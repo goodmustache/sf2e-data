@@ -1,0 +1,95 @@
+# sf2e-data
+
+Versioned, machine-readable Starfinder Second Edition game data. It is authored as YAML in the proto3 JSON mapping (lowerCamelCase keys) of the sf2e-schema model, and grouped by source and release date. Every release is kept. Consumers pick releases, and later releases override earlier ones. Bundles are published to GitHub Pages at `https://goodmustache.github.io/sf2e-data/v1/` and fetched by Telescope at runtime.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `sources/<sourceId>/source.yaml` | A source (book, scenario, errata document) |
+| `sources/<sourceId>/<YYYY-MM-DD>/release.yaml` | One release of that source |
+| `sources/<sourceId>/<YYYY-MM-DD>/entities/<type>/<id>.yaml` | One entity per file |
+| `sources/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml` | Overrides of entities from earlier releases |
+| `fixtures/sources/` | Invented ORIGINAL test data, same layout, never published |
+| `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Node |
+| `docs/specs/` | Living specs (`data-pipeline.md`) |
+| `raw/` | Local extraction output. Gitignored and never committed |
+
+Record shapes are provisional until sf2e-schema S1; see `sources/README.md`.
+
+## Licensing
+
+- **Game data** (`sources/`, `fixtures/`, generated bundles) is licensed under the ORC License (`LICENSE`).
+- **Tools** (`tools/`) are licensed under Apache-2.0 (`tools/LICENSE`).
+- `LEGAL.md`, `LICENSE`, `NOTICE` and `tools/LICENSE` are never edited without the maintainer's explicit approval.
+
+## Data rules
+
+- **One file per entity**, with a canonical id of the form `<type>.<slug>` (e.g. `feat.quick-reload`). The file name is the id.
+- **Every text block carries its text origin** (`text_origin`, the `origin` field): `VERBATIM_ORC`, `PARAPHRASE` or `ORIGINAL`.
+- **Verbatim text is mechanics only.** Lore, flavor, story, dialogue and setting description are Reserved Material: leave them out or paraphrase them.
+- **Proper nouns** appear only as names and descriptive references.
+- **Boons keep their official names** and ids.
+- **Every source** declares a verbatim `attribution` (title, ©, authors) and `trademarkNotice`. Run `pnpm attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`.
+- **Extraction output goes to `raw/`** (gitignored). Review it before anything moves into `sources/`. Extraction tooling arrives in roadmap S7a.
+- **Archives of Nethys** (2e.aonsrd.com) may be used only to validate and cross-check data. Never copy from it as a data source.
+- Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
+
+## Commands
+
+```sh
+pnpm install
+pnpm validate              # validate sources/
+pnpm validate:fixtures     # validate fixtures/sources/
+pnpm test                  # vitest (tests cite [DATA-NNN] ids)
+pnpm typecheck             # tsc from typescript@7 (the native compiler)
+pnpm bundle                # dist/v1/ from sources/ (add --include-fixtures for a preview)
+pnpm attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
+pnpm spec:check            # spec traceability
+pnpm guard                 # no PDFs/raw tracked, legal notices present
+```
+
+## Project family
+
+| Repo | Role |
+|---|---|
+| [telescope](https://github.com/goodmustache/telescope) | The SvelteKit SPA, plus pure-TypeScript engines (`ruleset`, `character`, `society`) |
+| [sf2e-schema](https://github.com/goodmustache/sf2e-schema) | The data model: Protobuf as source of truth, plus generated TypeScript and JSON Schema |
+| [sf2e-data](https://github.com/goodmustache/sf2e-data) | Versioned game data (YAML), grouped by source and release date, licensed under ORC |
+
+The cross-repo roadmap is in `telescope/docs/roadmap.md`.
+
+## How work is done: Spec-Driven Development (mandatory)
+
+Every feature and every bug fix follows this loop, using the **Superpowers** plugin:
+
+1. **Brainstorm** with the `superpowers:brainstorming` skill. The design doc goes in `docs/superpowers/specs/` and must name the requirement IDs it adds, changes or removes.
+2. **Update the living spec first.** Edit `docs/specs/<capability>.md` (conventions are in `docs/specs/README.md`) before writing any code.
+3. **Plan** with `superpowers:writing-plans`. The plan goes in `docs/superpowers/plans/`. The last task of every plan is "update living specs and run spec-gap-audit".
+4. **Implement with TDD** (`superpowers:test-driven-development`, `superpowers:subagent-driven-development`). Tests cite requirement IDs as `[AREA-NNN]`.
+5. **Verify.** Run `node scripts/spec-check.mjs`, the `spec-gap-audit` skill (or the `spec-auditor` agent), and `node scripts/repo-guard.mjs`. Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
+
+**Bugs.** Classify each bug before fixing it: *spec missing*, *spec wrong* or *code violates spec*. Fix the spec where needed, then add a regression test that cites the ID.
+
+**Cross-repo changes.** A schema change starts as an sf2e-schema spec and gets a semver tag. Consumers pin schema versions, and each consumer repo treats a version bump as its own spec.
+
+## Hard rules
+
+- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The user's books live outside the repos, at `~/Downloads/Starfinder PDFs`. A hook and CI both enforce this.
+- **Legal.**
+  - Keep the Paizo Community Use Policy (CUP) notice verbatim, along with the ORC notice and attribution in `LEGAL.md`. In telescope, the app's footer and `/legal` page also carry them.
+  - Game *mechanics* text may be reproduced verbatim under ORC, with attribution.
+  - Reserved Material can't be copied. That covers proper nouns, lore, flavor, story, dialogue, art and trade dress.
+  - Proper nouns may appear only as names and descriptive references.
+  - Don't use Paizo art, logos or trade dress.
+- **Free, with no tracking.** No analytics, telemetry, ads, accounts, gates, third-party fonts or CDNs. Don't add network origins beyond `'self'` and `goodmustache.github.io`.
+- **Companion, not a game engine.**
+  - Telescope fully calculates the character's numbers. It applies every bonus and penalty from equipment, boons, feats, spell effects, conditions and so on, follows the stacking rules, and shows breakdowns.
+  - It tracks state the player enters.
+  - It doesn't adjudicate outcomes against the GM's numbers, and it doesn't run encounters or NPCs.
+  - An optional dice roller is planned for later.
+- **No force-pushes**, and only push when the user asks you to.
+
+## Tooling
+- Node 26+, pnpm, TypeScript 7 (`tsgo`), and buf for the schema.
+- Run `scripts/setup-claude.sh` once per clone to install the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).
