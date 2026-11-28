@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install)",
+      "Bash(pnpm install --frozen-lockfile)",
+      "Bash(pnpm run *)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm test)",
+      "Bash(pnpm -r *)",
+      "Bash(buf lint *)",
+      "Bash(buf lint)",
+      "Bash(buf format *)",
+      "Bash(buf generate *)",
+      "Bash(buf generate)",
+      "Bash(buf breaking *)",
+      "Bash(node scripts/spec-check.mjs *)",
+      "Bash(node scripts/spec-check.mjs)",
+      "Bash(node scripts/repo-guard.mjs)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Edit(LEGAL.md)",
+      "Edit(LICENSE)",
+      "Edit(NOTICE)",
+      "Write(LEGAL.md)",
+      "Write(LICENSE)",
+      "Write(NOTICE)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git add -f *)",
+      "Bash(git add --force *)",
+      "Read(.env)",
+      "Read(.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-git.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-spec-check.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

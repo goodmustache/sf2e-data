@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+// Stop hook: runs the spec traceability check and surfaces failures as a
+// warning. It never blocks stopping (to avoid loops); CI is the hard gate.
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+let input = "";
+for await (const chunk of process.stdin) input += chunk;
+try {
+  if (JSON.parse(input)?.stop_hook_active) process.exit(0);
+} catch {
+  // ignore malformed input
+}
+
+const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+const script = join(root, "scripts", "spec-check.mjs");
+if (!existsSync(script)) process.exit(0);
+
+const res = spawnSync(process.execPath, [script, "--quiet"], { cwd: root, encoding: "utf8" });
+if (res.status !== 0) {
+  const detail = (res.stdout + res.stderr).trim().split("\n").slice(0, 15).join("\n");
+  process.stdout.write(
+    JSON.stringify({
+      systemMessage: `spec:check is failing — specs and tests are out of sync. Run the spec-gap-audit skill.\n${detail}`,
+    }),
+  );
+}
+process.exit(0);

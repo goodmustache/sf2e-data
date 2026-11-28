@@ -1,0 +1,45 @@
+# Living Specs
+
+This folder describes how the system behaves **today**. Its files are the source of truth for behavior, and every feature and bug fix keeps them current.
+
+| Kind | Where | Describes |
+|---|---|---|
+| Living spec | `docs/specs/<capability>.md` | Current behavior, written as numbered requirements |
+| Design doc | `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` | A proposed **change** (Superpowers brainstorming output) |
+| Plan | `docs/superpowers/plans/YYYY-MM-DD-<feature>.md` | The implementation steps for a change (Superpowers writing-plans output) |
+
+## File format
+
+```markdown
+---
+status: draft | implemented
+owner: <github handle or team>
+---
+# <Capability name>
+
+<One paragraph: what this capability is and why it exists.>
+
+## Requirements
+
+- **[RULESET-001]** Releases are applied in ascending `release_date` order.
+- **[RULESET-002]** When two releases define the same entity id, the later release wins.
+```
+
+- Each **requirement ID** is `<AREA>-<NNN>`, where AREA is uppercase (sub-areas are allowed, e.g. `CHAR-BUILD-012`). IDs are never reused or renumbered. If you remove a requirement, keep a strikethrough line with `(removed YYYY-MM-DD: reason)` and leave the bold-bracket ID markup off it.
+- `status: implemented` means every requirement in the file has at least one test. `scripts/spec-check.mjs` enforces this in CI.
+- **Tests** cite requirements by putting the ID in brackets in the test name, e.g. `it("[RULESET-002] later release wins", …)`.
+
+## Workflow
+
+1. Brainstorm with Superpowers. The resulting design doc lists the requirement IDs it adds, changes or removes.
+2. Update the living spec **first**, before writing code.
+3. Write tests that cite the IDs, then implement (TDD).
+4. Finish by running `node scripts/spec-check.mjs` and the `spec-gap-audit` skill.
+
+### Bug fixes
+Classify the bug before you fix it:
+- **Spec missing.** Add the requirement it reveals.
+- **Spec wrong.** Correct the requirement. Note what changed in the PR.
+- **Code violates spec.** No spec change is needed.
+
+In every case, add a regression test that cites the requirement ID.
