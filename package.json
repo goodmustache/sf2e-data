@@ -1,0 +1,30 @@
+{
+  "name": "sf2e-data",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Versioned, machine-readable Starfinder Second Edition game data (ORC). Tools under tools/ are Apache-2.0.",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "validate": "node tools/validate.ts sources",
+    "validate:fixtures": "node tools/validate.ts fixtures/sources",
+    "bundle": "node tools/bundle.ts",
+    "attribution": "node tools/attribution.ts",
+    "attribution:check": "node tools/attribution.ts --check",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "spec:check": "node scripts/spec-check.mjs",
+    "guard": "node scripts/repo-guard.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
