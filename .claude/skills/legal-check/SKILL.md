@@ -15,7 +15,7 @@ LEGAL.md is the reference. These rules are not optional.
    - the CUP notice is still verbatim;
    - the ORC notice, Reserved Material and Expressly Designated Licensed Material statements are still present.
 3. **Game data rules** (sf2e-data, or any fixture that contains game text):
-   - Every entity's text carries `text_origin` (`VERBATIM_ORC | PARAPHRASE | ORIGINAL`).
+   - Every entity's text declares its `origin` (`TextOrigin`: `VERBATIM_ORC | PARAPHRASE | ORIGINAL`).
    - Verbatim text is **mechanics only**. It must not include ancestry lore, setting descriptions, story or flavor paragraphs, dialogue, or scenario narrative. Those must be left out or paraphrased.
    - Proper nouns appear only as names and descriptive references. Flag any verbatim passage that contains a proper noun so a human can review it.
    - Every new source has a verbatim attribution line (title, ©, authors) and a trademark notice, and the generated attribution is regenerated.

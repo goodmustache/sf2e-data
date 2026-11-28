@@ -91,5 +91,5 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 - **No force-pushes**, and only push when the user asks you to.
 
 ## Tooling
-- Node 26+, pnpm, TypeScript 7 (`tsgo`), and buf for the schema.
+- Node 26+, pnpm, TypeScript 7 (native compiler, invoked as `tsc`), and buf for the schema.
 - Run `scripts/setup-claude.sh` once per clone to install the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).
