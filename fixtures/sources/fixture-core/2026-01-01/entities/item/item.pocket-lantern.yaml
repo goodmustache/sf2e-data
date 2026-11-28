@@ -1,0 +1,18 @@
+id: item.pocket-lantern
+type: item
+name: Pocket Lantern
+level: 0
+traits:
+  - name: tech
+  - name: bulk
+    value: L
+text:
+  - origin: ORIGINAL
+    markdown: >-
+      A palm-sized lamp that clips to clothing. It sheds bright light in a
+      10-foot radius for 8 hours before it needs recharging.
+    page: 2
+provenance:
+  sourceId: fixture-core
+  releaseDate: "2026-01-01"
+  page: 2

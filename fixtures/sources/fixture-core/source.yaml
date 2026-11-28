@@ -1,0 +1,11 @@
+# Fixture source: ORIGINAL invented content for tests and previews only.
+# Nothing in fixtures/ is Paizo content.
+id: fixture-core
+title: Fixture Core
+kind: FIXTURE
+productCode: FIXTURE-CORE
+publisher: goodmustache
+license: ORIGINAL
+attribution: Fixture data © 2026 Anand Gaitonde
+authors:
+  - Anand Gaitonde
