@@ -1,0 +1,31 @@
+# Source books and raw extraction output must NEVER be committed (see LEGAL.md)
+*.pdf
+*.PDF
+raw/
+
+# Local Claude Code overrides
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies / build output / caches
+node_modules/
+dist/
+build/
+.svelte-kit/
+.cache/
+coverage/
+test-results/
+playwright-report/
+gen/
+.venv/
+__pycache__/
+
+# Secrets
+.env
+.env.*
+!.env.example
