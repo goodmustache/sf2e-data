@@ -23,6 +23,7 @@ import {
   loadRoot,
   rel,
 } from "./load.ts";
+import { orderReleases, releaseKey } from "./order.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
 
@@ -213,14 +214,26 @@ function checkBundle(source: LoadedSource, release: LoadedRelease, report: Repor
 }
 
 /** Cross-file checks (release order, fold, closure, Reserved terms). */
-export function crossFileChecks(_result: LoadResult, _errors: ValidationError[]): void {}
+export function crossFileChecks(result: LoadResult, errors: ValidationError[], failedPaths: ReadonlySet<string>): void {
+  // Releases with a failed file stay in the graph but are not ordered: their JSON may not be schema-valid.
+  const skip = new Set<string>();
+  for (const source of result.sources) {
+    for (const release of source.releases) if (releaseFailed(source, release, failedPaths)) skip.add(releaseKey(source, release));
+  }
+  errors.push(...orderReleases(result.sources, skip).errors);
+}
+
+/** True when the source, the release, one of its files, or anything under its directory has an error. */
+function releaseFailed(source: LoadedSource, release: LoadedRelease, failedPaths: ReadonlySet<string>): boolean {
+  const dir = `${dirname(release.path)}${sep}`;
+  const files = [source.path, release.path, ...release.entities.map((e) => e.path), ...release.overrides.map((o) => o.path)];
+  return files.some((p) => failedPaths.has(p)) || [...failedPaths].some((p) => p.startsWith(dir));
+}
 
 export function validateLoaded(result: LoadResult, options: ValidateOptions = {}): ValidationError[] {
   const fixtures = options.fixtures ?? false;
   const errors: ValidationError[] = result.issues.map((i) => ({ ...i }));
   const report: Report = (path, message) => errors.push({ path, message });
-  const failed = (paths: string[], dir: string): boolean =>
-    errors.some((e) => paths.includes(e.path) || e.path.startsWith(`${dir}${sep}`));
 
   // Per file.
   for (const source of result.sources) {
@@ -233,15 +246,14 @@ export function validateLoaded(result: LoadResult, options: ValidateOptions = {}
   }
 
   // Per release.
+  const failedPaths = new Set(errors.map((e) => e.path));
   for (const source of result.sources) {
     for (const release of source.releases) {
-      const dir = dirname(release.path);
-      const files = [source.path, release.path, ...release.entities.map((e) => e.path), ...release.overrides.map((o) => o.path)];
-      if (!failed(files, dir)) checkBundle(source, release, report);
+      if (!releaseFailed(source, release, failedPaths)) checkBundle(source, release, report);
     }
   }
 
-  crossFileChecks(result, errors);
+  crossFileChecks(result, errors, new Set(errors.map((e) => e.path)));
   return errors;
 }
 

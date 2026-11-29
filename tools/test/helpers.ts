@@ -94,3 +94,25 @@ export function validTree(extra: Record<string, string> = {}): Record<string, st
     ...extra,
   };
 }
+
+/** A valid source.yaml with the given id and kind. */
+export const SOURCE_OF = (id: string, kind = "SOURCE_KIND_RULEBOOK"): string =>
+  SOURCE.replace("id: demo", `id: ${id}`).replace("SOURCE_KIND_RULEBOOK", kind);
+
+/** A release.yaml for `sourceId` at `date`, superseding `[sourceId, date]` pairs. */
+export const RELEASE_OF = (sourceId: string, date: string, supersedes: [string, string][] = []): string =>
+  `sourceId: ${sourceId}
+releaseDate: "${date}"
+label: Printing ${date}
+${supersedes.length ? "supersedes:\n" : ""}${supersedes.map(([s, d]) => `  - { sourceId: ${s}, releaseDate: "${d}" }\n`).join("")}`;
+
+/** Files for a source with one release per `[date, supersedes]` entry. */
+export function sourceTree(
+  id: string,
+  kind: string,
+  releases: [string, [string, string][]?][],
+): Record<string, string> {
+  const files: Record<string, string> = { [`${id}/source.yaml`]: SOURCE_OF(id, kind) };
+  for (const [date, sup] of releases) files[`${id}/${date}/release.yaml`] = RELEASE_OF(id, date, sup ?? []);
+  return files;
+}
