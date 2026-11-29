@@ -17,8 +17,15 @@ export const ORC_NOTICE =
 
 /** Renders ATTRIBUTION.md for the sources under `root`. Pure and deterministic. */
 export function generateAttribution(root: string): string {
+  // A placeholder (missing or broken source.yaml) has no attribution to list; validation reports it.
   const sources = loadRoot(root)
-    .sources.map((s) => s.data)
+    .sources.filter((s) => !s.placeholder)
+    .map((s) => ({
+      id: String(s.data.id ?? ""),
+      title: String(s.data.title ?? ""),
+      attribution: typeof s.data.attribution === "string" ? s.data.attribution : undefined,
+      trademarkNotice: typeof s.data.trademarkNotice === "string" ? s.data.trademarkNotice : undefined,
+    }))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   const lines: string[] = [

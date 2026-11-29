@@ -1,11 +1,12 @@
 id: feat.practice-swing
-type: feat
 name: Practice Swing
-level: 1
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
 traits:
   - name: general
 text:
-  - origin: ORIGINAL
+  - origin: TEXT_ORIGIN_ORIGINAL
     markdown: >-
       You take a moment to rehearse an attack. Until the start of your next
       turn, your next melee Strike gains a +1 circumstance bonus to the attack

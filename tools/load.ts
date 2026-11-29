@@ -4,104 +4,52 @@
 // Layout (DATA-001):
 //   <root>/<sourceId>/source.yaml
 //   <root>/<sourceId>/<YYYY-MM-DD>/release.yaml
-//   <root>/<sourceId>/<YYYY-MM-DD>/entities/<type>/<id>.yaml
+//   <root>/<sourceId>/<YYYY-MM-DD>/entities/<id-prefix>/<id>.yaml
 //   <root>/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml
-//
-// The record shapes below are PROVISIONAL. They mirror the proto3 JSON mapping
-// (lowerCamelCase keys) of the sf2e-schema model and will be replaced by the
-// generated types once sf2e-schema S1 is finalized.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
-import { parse } from "yaml";
+import { isMap, isScalar, isSeq, parseDocument, Scalar } from "yaml";
 
-export const TEXT_ORIGINS = ["VERBATIM_ORC", "PARAPHRASE", "ORIGINAL"] as const;
-export type TextOrigin = (typeof TEXT_ORIGINS)[number];
-
-export const OVERRIDE_OPS = ["REPLACE", "PATCH", "REMOVE", "ADD"] as const;
-export type OverrideOp = (typeof OVERRIDE_OPS)[number];
-
-export interface Source {
-  id: string;
-  title: string;
-  kind: string;
-  productCode?: string;
-  publisher: string;
-  license: string;
-  attribution: string;
-  trademarkNotice?: string;
-  authors?: string[];
-}
-
-export interface SourceRelease {
-  sourceId: string;
-  releaseDate: string;
-  label: string;
-  retrievedOn?: string;
-  supersedes?: string[];
-}
-
-export interface Trait {
-  name: string;
-  value?: string;
-}
-
-export interface TextBlock {
-  origin: TextOrigin;
-  markdown: string;
-  page?: number;
-}
-
-export interface Provenance {
-  sourceId: string;
-  releaseDate: string;
-  page?: number;
-}
-
-export interface Entity {
-  id: string;
-  type: string;
-  name: string;
-  level?: number;
-  traits?: Trait[];
-  text: TextBlock[];
-  provenance: Provenance;
-}
-
-export interface Override {
-  targetId: string;
-  op: OverrideOp;
-  reason: string;
-  entity?: Entity;
-  patch?: Partial<Entity>;
-}
+/** An unvalidated YAML mapping. The schema layers (tools/schema.ts) check its shape. */
+export type Json = Record<string, unknown>;
 
 /** A parsed YAML document plus where it came from. `data` is unvalidated. */
-export interface Doc<T> {
+export interface Doc {
   path: string;
-  data: T;
+  data: Json;
 }
 
-export interface LoadedEntity extends Doc<Entity> {
-  /** The `<type>` directory the file lives in. */
+export interface LoadedEntity extends Doc {
+  /** The `<id-prefix>` directory the file lives in. */
   typeDir: string;
   /** File name without the `.yaml` extension. */
   fileId: string;
 }
 
-export interface LoadedOverride extends Doc<Override> {
+export interface LoadedOverride extends Doc {
   fileId: string;
 }
 
-export interface LoadedRelease extends Doc<SourceRelease> {
+export interface LoadedRelease extends Doc {
   /** The `<YYYY-MM-DD>` folder name. */
   folder: string;
+  /**
+   * True when release.yaml is missing or failed to load: `data` is `{}` and the
+   * problem is a load issue on `path`. The release's files are still loaded.
+   */
+  placeholder?: boolean;
   entities: LoadedEntity[];
   overrides: LoadedOverride[];
 }
 
-export interface LoadedSource extends Doc<Source> {
+export interface LoadedSource extends Doc {
   /** The `<sourceId>` folder name. */
   folder: string;
+  /**
+   * True when source.yaml is missing or failed to load: `data` is `{}` and the
+   * problem is a load issue on `path`. The source's releases are still loaded.
+   */
+  placeholder?: boolean;
   releases: LoadedRelease[];
 }
 
@@ -118,12 +66,49 @@ export interface LoadResult {
 }
 
 const isDir = (p: string): boolean => existsSync(p) && statSync(p).isDirectory();
-const listDirs = (p: string): string[] =>
-  isDir(p) ? readdirSync(p).filter((n) => !n.startsWith(".") && isDir(join(p, n))).sort() : [];
-const listYaml = (p: string): string[] =>
-  isDir(p) ? readdirSync(p).filter((n) => n.endsWith(".yaml") && !isDir(join(p, n))).sort() : [];
+/** Entries of a directory, without dotfiles, sorted. */
+const entries = (p: string): string[] => (isDir(p) ? readdirSync(p).filter((n) => !n.startsWith(".")).sort() : []);
+const listDirs = (p: string): string[] => entries(p).filter((n) => isDir(join(p, n)));
+const isYamlFile = (p: string): boolean => p.endsWith(".yaml") && !isDir(p);
 
-function readYaml<T>(path: string, issues: LoadIssue[]): Doc<T> | undefined {
+/**
+ * DATA-001: reports every entry of `dir` that `allowed` rejects, so a file in
+ * the wrong place is not silently ignored. Dotfiles are skipped.
+ */
+function reportStrays(dir: string, allowed: (name: string) => boolean, expected: string, issues: LoadIssue[]): void {
+  for (const name of entries(dir)) {
+    if (!allowed(name)) issues.push({ path: join(dir, name), message: `unexpected entry in ${expected}` });
+  }
+}
+
+/** The `*.yaml` files of `dir`; anything else in it is reported. */
+function listYaml(dir: string, issues: LoadIssue[]): string[] {
+  reportStrays(dir, (n) => isYamlFile(join(dir, n)), `\`${basename(dir)}/\` (expected only \`<id>.yaml\` files)`, issues);
+  return entries(dir).filter((n) => isYamlFile(join(dir, n)));
+}
+
+/** Date keys whose scalars must be quoted strings (DATA-018). */
+const DATE_KEYS = new Set(["releaseDate", "retrievedOn"]);
+
+/** Collects the JSON path of every unquoted date scalar under `node`. */
+function findUnquotedDates(node: unknown, path: string, found: string[]): void {
+  if (isMap(node)) {
+    for (const pair of node.items) {
+      const key = isScalar(pair.key) ? String(pair.key.value) : String(pair.key);
+      const here = path ? `${path}.${key}` : key;
+      if (DATE_KEYS.has(key) && isScalar(pair.value)) {
+        const type = (pair.value as Scalar).type;
+        if (type !== Scalar.QUOTE_DOUBLE && type !== Scalar.QUOTE_SINGLE) found.push(here);
+      } else {
+        findUnquotedDates(pair.value, here, found);
+      }
+    }
+  } else if (isSeq(node)) {
+    node.items.forEach((item, i) => findUnquotedDates(item, `${path}[${i}]`, found));
+  }
+}
+
+function readYaml(path: string, issues: LoadIssue[]): Doc | undefined {
   let text: string;
   try {
     text = readFileSync(path, "utf8");
@@ -131,17 +116,21 @@ function readYaml<T>(path: string, issues: LoadIssue[]): Doc<T> | undefined {
     issues.push({ path, message: `cannot read file: ${(e as Error).message}` });
     return undefined;
   }
-  try {
-    const data = parse(text, { prettyErrors: true, uniqueKeys: true }) as unknown;
-    if (data === null || typeof data !== "object" || Array.isArray(data)) {
-      issues.push({ path, message: "YAML document must be a mapping" });
-      return undefined;
-    }
-    return { path, data: data as T };
-  } catch (e) {
-    issues.push({ path, message: `YAML parse error: ${(e as Error).message.split("\n")[0]}` });
+  const doc = parseDocument(text, { prettyErrors: true, uniqueKeys: true });
+  const first = doc.errors[0];
+  if (first) {
+    issues.push({ path, message: `YAML parse error: ${first.message.split("\n")[0]}` });
     return undefined;
   }
+  const data = doc.toJS() as unknown;
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    issues.push({ path, message: "YAML document must be a mapping" });
+    return undefined;
+  }
+  const unquoted: string[] = [];
+  findUnquotedDates(doc.contents, "", unquoted);
+  for (const p of unquoted) issues.push({ path, message: `date \`${p}\` must be quoted` });
+  return { path, data: data as Json };
 }
 
 /** Walks a data root and parses every source, release, entity and override file. */
@@ -149,45 +138,57 @@ export function loadRoot(root: string): LoadResult {
   const issues: LoadIssue[] = [];
   const sources: LoadedSource[] = [];
 
+  reportStrays(root, (n) => n === "README.md" || isDir(join(root, n)), "the data root (expected source folders and `README.md`)", issues);
   for (const sourceFolder of listDirs(root)) {
     const sourceDir = join(root, sourceFolder);
     const sourcePath = join(sourceDir, "source.yaml");
-    if (!existsSync(sourcePath)) {
-      issues.push({ path: sourcePath, message: "missing source.yaml" });
-      continue;
-    }
-    const source = readYaml<Source>(sourcePath, issues);
-    if (!source) continue;
+    // A missing or broken source.yaml leaves a placeholder, so its releases still load (and are skipped).
+    let source: Doc | undefined;
+    if (existsSync(sourcePath)) source = readYaml(sourcePath, issues);
+    else issues.push({ path: sourcePath, message: "missing source.yaml" });
+    const sourcePlaceholder = !source;
 
+    reportStrays(sourceDir, (n) => n === "source.yaml" || isDir(join(sourceDir, n)), "a source folder (expected `source.yaml` and release folders)", issues);
     const releases: LoadedRelease[] = [];
     for (const releaseFolder of listDirs(sourceDir)) {
       const releaseDir = join(sourceDir, releaseFolder);
+      reportStrays(
+        releaseDir,
+        (n) => (n === "release.yaml" && !isDir(join(releaseDir, n))) || ((n === "entities" || n === "overrides") && isDir(join(releaseDir, n))),
+        "a release folder (expected `release.yaml`, `entities/` and `overrides/`)",
+        issues,
+      );
       const releasePath = join(releaseDir, "release.yaml");
-      if (!existsSync(releasePath)) {
-        issues.push({ path: releasePath, message: "missing release.yaml" });
-        continue;
-      }
-      const release = readYaml<SourceRelease>(releasePath, issues);
-      if (!release) continue;
+      // Likewise a missing or broken release.yaml: its entities and overrides still load.
+      let release: Doc | undefined;
+      if (existsSync(releasePath)) release = readYaml(releasePath, issues);
+      else issues.push({ path: releasePath, message: "missing release.yaml" });
 
       const entities: LoadedEntity[] = [];
       const entitiesDir = join(releaseDir, "entities");
+      reportStrays(entitiesDir, (n) => isDir(join(entitiesDir, n)), "`entities/` (expected only `<id-prefix>/` folders)", issues);
       for (const typeDir of listDirs(entitiesDir)) {
-        for (const file of listYaml(join(entitiesDir, typeDir))) {
-          const doc = readYaml<Entity>(join(entitiesDir, typeDir, file), issues);
+        for (const file of listYaml(join(entitiesDir, typeDir), issues)) {
+          const doc = readYaml(join(entitiesDir, typeDir, file), issues);
           if (doc) entities.push({ ...doc, typeDir, fileId: basename(file, ".yaml") });
         }
       }
 
       const overrides: LoadedOverride[] = [];
-      for (const file of listYaml(join(releaseDir, "overrides"))) {
-        const doc = readYaml<Override>(join(releaseDir, "overrides", file), issues);
+      for (const file of listYaml(join(releaseDir, "overrides"), issues)) {
+        const doc = readYaml(join(releaseDir, "overrides", file), issues);
         if (doc) overrides.push({ ...doc, fileId: basename(file, ".yaml") });
       }
 
-      releases.push({ ...release, folder: releaseFolder, entities, overrides });
+      releases.push({
+        ...(release ?? { path: releasePath, data: {} }),
+        folder: releaseFolder,
+        ...(release ? {} : { placeholder: true }),
+        entities,
+        overrides,
+      });
     }
-    sources.push({ ...source, folder: sourceFolder, releases });
+    sources.push({ ...(source ?? { path: sourcePath, data: {} }), folder: sourceFolder, ...(sourcePlaceholder ? { placeholder: true } : {}), releases });
   }
 
   return { root, sources, issues };

@@ -1,0 +1,3 @@
+# Reserved terms checked by tools/validate.ts (DATA-016): a list of
+# `{ term, allowAsName }`. An empty list means none are checked yet.
+[]

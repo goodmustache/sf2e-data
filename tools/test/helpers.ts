@@ -20,11 +20,26 @@ export function tempTree(files: Record<string, string>): string {
   return dir;
 }
 
+/**
+ * Writes `files` under `<tmp>/sources/` and returns that path (a data root).
+ * A `"../reserved-terms.yaml"` key writes next to the root.
+ */
+export function tempRoot(files: Record<string, string>): string {
+  const dir = tempTree({});
+  const root = join(dir, "sources");
+  mkdirSync(root, { recursive: true });
+  for (const [path, contents] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), contents);
+  }
+  return root;
+}
+
 export const SOURCE = `id: demo
 title: Demo Source
-kind: RULEBOOK
+kind: SOURCE_KIND_RULEBOOK
 publisher: Example Publisher
-license: ORC
+license: LICENSE_ORC
 attribution: "Demo Source © 2026 Example Publisher, Author: A. Writer"
 trademarkNotice: Demo is a trademark of Example Publisher.
 authors: [A. Writer]
@@ -35,24 +50,47 @@ releaseDate: "${date}"
 label: Printing ${date}
 `;
 
-export const ENTITY = (id: string, date = "2026-01-01", origin = "ORIGINAL"): string => `id: ${id}
-type: ${id.split(".")[0]}
+const BODIES: Record<string, string> = {
+  feat: "feat: { level: 1, category: FEAT_CATEGORY_GENERAL }",
+  trait: "trait: {}",
+  item: "item: { level: 0, bulk: { kind: BULK_KIND_LIGHT } }",
+  "class-feature": "classFeature: {}",
+};
+
+/** The body member line for an id prefix (`feat` -> `feat: { ... }`). */
+export function bodyFor(id: string): string {
+  return BODIES[id.split(".")[0]!] ?? `${id.split(".")[0]}: {}`;
+}
+
+export interface EntityOptions {
+  date?: string;
+  origin?: string;
+  /** Replaces the derived body line (use `""` for no body). */
+  body?: string;
+}
+
+export const ENTITY = (id: string, { date = "2026-01-01", origin = "TEXT_ORIGIN_ORIGINAL", body }: EntityOptions = {}): string => {
+  const bodyLine = body ?? bodyFor(id);
+  const traits = id.startsWith("feat.") ? "traits:\n  - name: general\n" : "";
+  return `id: ${id}
 name: Example
-level: 1
-text:
+${traits}${bodyLine ? `${bodyLine}\n` : ""}text:
   - origin: ${origin}
     markdown: Some invented rules text.
 provenance:
   sourceId: demo
   releaseDate: "${date}"
 `;
+};
 
-/** A valid one-source, one-release, one-entity tree; extend or overwrite paths as needed. */
+/** A valid one-source, one-release tree; extend or overwrite paths as needed. */
 export function validTree(extra: Record<string, string> = {}): Record<string, string> {
   return {
     "demo/source.yaml": SOURCE,
     "demo/2026-01-01/release.yaml": RELEASE("2026-01-01"),
+    "demo/2026-01-01/entities/trait/trait.general.yaml": ENTITY("trait.general"),
     "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example"),
+    "../reserved-terms.yaml": "[]\n",
     ...extra,
   };
 }
