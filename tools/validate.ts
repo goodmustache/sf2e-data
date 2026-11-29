@@ -26,7 +26,8 @@ import {
 import { orderReleases, releaseKey } from "./order.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
-import { applyPatch, fieldMaskErrors, foldReleases, taintedIds } from "./state.ts";
+import { closureErrors } from "./refs.ts";
+import { applyPatch, fieldMaskErrors, foldReleases, type Resolved, taintedIds } from "./state.ts";
 
 export interface ValidationError {
   path: string;
@@ -253,7 +254,44 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   }
   const { order, errors: orderErrors } = orderReleases(result.sources, skip);
   errors.push(...orderErrors);
-  errors.push(...foldReleases(order, taintedIds(skipped, failedPaths)).errors);
+  // Releases left out of the order by a supersedes cycle are tolerated like skipped ones.
+  const ordered = new Set(order.map((o) => o.key));
+  for (const source of result.sources) {
+    for (const release of source.releases) {
+      const key = releaseKey(source, release);
+      if (!ordered.has(key) && !skip.has(key)) skipped.push(release);
+    }
+  }
+  const { snapshots, final, errors: foldErrors, tainted } = foldReleases(order, taintedIds(skipped, failedPaths));
+  errors.push(...foldErrors);
+
+  // DATA-011: references resolve in the state at their release, and in the final state.
+  const seen = new Set<string>();
+  const everDefined = new Set<string>();
+  const reported = new Set<string>(); // (path, id) pairs reported at their release
+  const add = (list: { path: string; message: string }[]): void => {
+    for (const e of list) {
+      const k = `${e.path}\0${e.message}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      errors.push(e);
+    }
+  };
+  for (const { release, key } of order) {
+    const snapshot = snapshots.get(key)!;
+    const own: Pick<Resolved, "json" | "path">[] = release.entities.map((e) => ({ json: e.data, path: e.path }));
+    for (const id of snapshot.keys()) everDefined.add(id);
+    for (const o of sortedOverrides(release)) {
+      const { op, entity, fieldMask } = o.data;
+      if (op === "OVERRIDE_OP_REPLACE" && isObj(entity)) own.push({ json: entity, path: o.path });
+      // A PATCH copies only the masked fields, so only those can dangle; a bad mask is reported elsewhere.
+      if (op === "OVERRIDE_OP_PATCH" && isObj(entity) && typeof fieldMask === "string" && fieldMaskErrors(fieldMask, undefined).length === 0) {
+        own.push({ json: applyPatch({}, entity, fieldMask), path: o.path });
+      }
+    }
+    add(closureErrors(own, snapshot, { tainted, reported }));
+  }
+  add(closureErrors(final.values(), final, { tainted, everDefined, reported }));
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */
