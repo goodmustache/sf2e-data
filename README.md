@@ -16,14 +16,15 @@ This is an unofficial fan project and is not affiliated with Paizo.
 ```
 sources/<sourceId>/source.yaml                               # a source and its attribution
 sources/<sourceId>/<YYYY-MM-DD>/release.yaml                 # one release of that source
-sources/<sourceId>/<YYYY-MM-DD>/entities/<type>/<id>.yaml    # one entity per file, e.g. feat.quick-reload
+sources/<sourceId>/<YYYY-MM-DD>/entities/<id-prefix>/<id>.yaml  # one entity per file, e.g. feat.quick-reload
 sources/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml    # changes to entities from earlier releases
 fixtures/sources/                                            # invented test data (same layout, never published)
+reserved-terms.yaml                                          # Reserved terms checked in prose (fixtures/reserved-terms.yaml for fixtures)
 tools/                                                       # TypeScript tooling (Apache-2.0)
 docs/specs/                                                  # living specs
 ```
 
-See [sources/README.md](sources/README.md) for the record fields. They are provisional until sf2e-schema finalizes the model.
+See [sources/README.md](sources/README.md) for the record fields. They follow sf2e-schema v0.1.0.
 
 ## Using the data
 

@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// Validates a data root (DATA-002, DATA-003, DATA-004, DATA-007 to DATA-010, DATA-012, DATA-018, DATA-019).
+// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019).
 //
 // Usage: node tools/validate.ts <root> [--fixtures]
 //
-// Three passes, each reporting errors against the file they came from:
+// Four passes, each reporting errors against the file they came from:
 //   1. Per file: the strict JSON Schema, `fromJson` and protovalidate for the
-//      file's message (tools/schema.ts), then the layout and consistency checks.
-//      A file the schema layers reject skips its own layout and consistency checks, so one
-//      mistake yields one error.
+//      file's message (tools/schema.ts), then the presence table
+//      (tools/presence.ts) and the layout and consistency checks. A file the
+//      schema layers reject skips the rest, so one mistake yields one error.
 //   2. Per release: protovalidate on the assembled `ReleaseBundle`, for the rules
 //      tied to the container (`release_bundle.entity_body`). Skipped for a
 //      release with any per-file error.
-//   3. Cross-file: `crossFileChecks`.
+//   3. Reserved terms (DATA-016): prose fields of the files that passed pass 1,
+//      against reserved-terms.yaml next to the root. A hit does not skip its
+//      release from pass 4 (the set of failed files is taken before this pass).
+//   4. Cross-file: `crossFileChecks`.
 import { dirname, sep } from "node:path";
 import { assembleBundle, sortedEntities, sortedOverrides } from "./assemble.ts";
 import {
