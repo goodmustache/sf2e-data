@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Validates a data root (DATA-002, DATA-003, DATA-004, DATA-007 to DATA-009, DATA-018, DATA-019).
+// Validates a data root (DATA-002, DATA-003, DATA-004, DATA-007 to DATA-010, DATA-012, DATA-018, DATA-019).
 //
 // Usage: node tools/validate.ts <root> [--fixtures]
 //
@@ -26,6 +26,7 @@ import {
 import { orderReleases, releaseKey } from "./order.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
+import { applyPatch, fieldMaskErrors, foldReleases, taintedIds } from "./state.ts";
 
 export interface ValidationError {
   path: string;
@@ -186,15 +187,39 @@ function checkOverrides(source: LoadedSource, release: LoadedRelease, report: Re
       if (seenTargets.has(o.targetId)) report(path, `duplicate override of \`${o.targetId}\` in release`);
       seenTargets.add(o.targetId);
     }
+    checkOverrideShape(o, path, report);
     if (o.op === "OVERRIDE_OP_REPLACE" && isObj(o.entity)) {
       checkEntityShape(o.entity, path, "override entity", sourceIdOf(source), releaseDateOf(release), report);
     } else if (o.op === "OVERRIDE_OP_PATCH" && isObj(o.entity)) {
       checkBodyPrefix(o.entity, path, "override entity", report);
-      const mask = typeof o.fieldMask === "string" ? o.fieldMask.split(",").map((m) => m.trim()) : [];
-      if (isObj(o.entity.provenance) && mask.some((m) => m === "provenance" || m.startsWith("provenance."))) {
-        checkProvenance(o.entity.provenance, path, sourceIdOf(source), releaseDateOf(release), report);
-      }
+      // The target-independent mask checks run here, per file, so a bad mask is reported on its file and
+      // never reaches `applyPatch` (the target-body check needs the target and runs in the fold).
+      const maskProblems = typeof o.fieldMask === "string" ? fieldMaskErrors(o.fieldMask, undefined) : [];
+      for (const m of maskProblems) report(path, m);
+      // Only the provenance fields the mask copies reach the result, so only those are compared.
+      const copied = typeof o.fieldMask === "string" && maskProblems.length === 0 ? applyPatch({}, o.entity, o.fieldMask).provenance : undefined;
+      if (isObj(copied)) checkProvenance(copied, path, sourceIdOf(source), releaseDateOf(release), report);
     }
+  }
+}
+
+/** DATA-012: `entity` and `fieldMask` match the op, and `entity.id` is the target. */
+function checkOverrideShape(o: Json, path: string, report: Report): void {
+  const op = typeof o.op === "string" ? o.op : "";
+  const hasEntity = isObj(o.entity);
+  const hasMask = isNonEmptyString(o.fieldMask);
+  if (op === "OVERRIDE_OP_REPLACE" || op === "OVERRIDE_OP_PATCH") {
+    if (!hasEntity) report(path, `\`${op}\` override must carry \`entity\``);
+    if (op === "OVERRIDE_OP_PATCH" && !hasMask) report(path, `\`${op}\` override must carry \`fieldMask\``);
+    if (op === "OVERRIDE_OP_REPLACE" && o.fieldMask !== undefined) report(path, `\`${op}\` override must not carry \`fieldMask\``);
+    // A missing `entity.id` or `targetId` is the presence table's error, not a mismatch.
+    const entityId = hasEntity ? (o.entity as Json).id : undefined;
+    if (isNonEmptyString(entityId) && isNonEmptyString(o.targetId) && entityId !== o.targetId) {
+      report(path, `override entity.id \`${String((o.entity as Json).id ?? "")}\` does not match targetId \`${String(o.targetId)}\``);
+    }
+  } else if (op === "OVERRIDE_OP_REMOVE") {
+    if (o.entity !== undefined) report(path, `\`${op}\` override must not carry \`entity\``);
+    if (o.fieldMask !== undefined) report(path, `\`${op}\` override must not carry \`fieldMask\``);
   }
 }
 
@@ -217,10 +242,18 @@ function checkBundle(source: LoadedSource, release: LoadedRelease, report: Repor
 export function crossFileChecks(result: LoadResult, errors: ValidationError[], failedPaths: ReadonlySet<string>): void {
   // Releases with a failed file stay in the graph but are not ordered: their JSON may not be schema-valid.
   const skip = new Set<string>();
+  const skipped: LoadedRelease[] = [];
   for (const source of result.sources) {
-    for (const release of source.releases) if (releaseFailed(source, release, failedPaths)) skip.add(releaseKey(source, release));
+    for (const release of source.releases) {
+      if (releaseFailed(source, release, failedPaths)) {
+        skip.add(releaseKey(source, release));
+        skipped.push(release);
+      }
+    }
   }
-  errors.push(...orderReleases(result.sources, skip).errors);
+  const { order, errors: orderErrors } = orderReleases(result.sources, skip);
+  errors.push(...orderErrors);
+  errors.push(...foldReleases(order, taintedIds(skipped, failedPaths)).errors);
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */

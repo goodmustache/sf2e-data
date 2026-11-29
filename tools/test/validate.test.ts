@@ -209,7 +209,7 @@ describe("required fields (presence table)", () => {
   it("[DATA-012] a PATCH partial must carry `entity.id`; fields outside its mask are not required", () => {
     const patch = "targetId: feat.example\nop: OVERRIDE_OP_PATCH\nfieldMask: name\nentity:\n  name: Renamed\n";
     const root = tempRoot(validTree({ "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"), "demo/2026-06-01/overrides/feat.example.yaml": patch }));
-    expect(messages(root)).toContain("override is missing required field `entity.id`");
+    expect(messages(root)).toEqual(["override is missing required field `entity.id`"]);
     const ok = tempRoot(
       validTree({ "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"), "demo/2026-06-01/overrides/feat.example.yaml": patch.replace("entity:\n", "entity:\n  id: feat.example\n") }),
     );
