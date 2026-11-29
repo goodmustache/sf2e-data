@@ -62,7 +62,7 @@ pnpm guard                 # no PDFs/raw tracked, legal notices present
 | [sf2e-schema](https://github.com/goodmustache/sf2e-schema) | The data model: Protobuf as source of truth, plus generated TypeScript and JSON Schema |
 | [sf2e-data](https://github.com/goodmustache/sf2e-data) | Versioned game data (YAML), grouped by source and release date, licensed under ORC |
 
-The cross-repo roadmap is in `telescope/docs/roadmap.md`.
+The cross-repo roadmap is the GitHub Project [goodmustache #1](https://github.com/orgs/goodmustache/projects/1): one draft item per Superpowers cycle (S0, S1, …), with `Step`, `Repos` and `Status` fields. When a step's brainstorm starts, set its item's Status to In progress; when its living spec reaches `status: implemented`, set it to Done (`gh project item-edit`, which needs the `project` token scope).
 
 ## How work is done: Spec-Driven Development (mandatory)
 
