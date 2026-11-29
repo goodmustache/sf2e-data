@@ -42,3 +42,4 @@ Starfinder Player Core © 2025, Paizo Inc. · Starfinder GM Core © 2025, Paizo 
 - **No tracking.** This project contains no analytics, telemetry, advertising, or third-party tracking of any kind.
 - **Free.** Access to this project is and will remain free of charge, with no accounts, sign-ups, or other gates.
 - **Code license.** Except where noted, original source code in this repository is licensed as described in `LICENSE` and `NOTICE`.
+- **Game rules stay under ORC.** Game mechanics in this repository, whether reproduced, paraphrased or summarized (for example the game data under `sources/` and `fixtures/`), are ORC Licensed Material and remain under the ORC License. The Apache License 2.0 in `LICENSE` and `NOTICE` covers only original code and other original, non-game material; it does not relicense ORC Licensed Material.
