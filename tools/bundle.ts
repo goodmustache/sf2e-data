@@ -19,8 +19,6 @@ import { type LoadResult, loadRoot, rel } from "./load.ts";
 import { schemaVersion } from "./schema.ts";
 import { validateLoaded } from "./validate.ts";
 
-/** Version of the bundle/manifest format. Will track the pinned sf2e-schema version. */
-export const SCHEMA_VERSION = schemaVersion();
 export const BUNDLE_API = "v1";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -99,7 +97,7 @@ export function bundle({ roots, outDir }: BundleOptions): BundleResult {
   mkdirSync(apiDir, { recursive: true });
   const files: string[] = [];
 
-  const manifest: Manifest = { schemaVersion: SCHEMA_VERSION, sources: [] };
+  const manifest: Manifest = { schemaVersion: schemaVersion(), sources: [] };
   for (const source of sources) {
     const entry: ManifestSource = {
       id: String(source.data.id),

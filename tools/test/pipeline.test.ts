@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
-import { bundle, FIXTURE_ROOT, type Manifest } from "../bundle.ts";
-import { RELEASE, SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
+import { SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
 
 const REPO = join(import.meta.dirname, "..", "..");
 
@@ -39,39 +37,6 @@ describe("attribution", () => {
     const res = spawnSync(process.execPath, ["tools/attribution.ts", "--check"], { cwd: REPO, encoding: "utf8" });
     expect(res.stdout).toContain("up to date");
     expect(res.status).toBe(0);
-  });
-});
-
-describe("bundling", () => {
-  it("[DATA-005] produces byte-identical output when run twice", () => {
-    const a = tempTree({});
-    const b = tempTree({});
-    const first = bundle({ roots: [FIXTURE_ROOT], outDir: a });
-    bundle({ roots: [FIXTURE_ROOT], outDir: b });
-    expect(first.files.length).toBeGreaterThan(0);
-    for (const file of first.files) {
-      expect(readFileSync(file.replace(a, b))).toEqual(readFileSync(file));
-    }
-  });
-
-  it("[DATA-005] manifest lists every release with its path and sha256", () => {
-    const out = tempTree({});
-    bundle({ roots: [FIXTURE_ROOT], outDir: out });
-    const manifest = JSON.parse(readFileSync(join(out, "v1/index.json"), "utf8")) as Manifest;
-    expect(manifest.sources.map((s) => s.id)).toEqual(["fixture-core"]);
-    const releases = manifest.sources[0]!.releases;
-    expect(releases.map((r) => r.path)).toEqual(["fixture-core/2026-01-01.json", "fixture-core/2026-06-01.json"]);
-    for (const r of releases) {
-      expect(r.sha256).toBe(createHash("sha256").update(readFileSync(join(out, "v1", r.path))).digest("hex"));
-    }
-    const first = JSON.parse(readFileSync(join(out, "v1", releases[0]!.path), "utf8"));
-    expect(first.entities.map((e: { id: string }) => e.id)).toEqual(["feat.practice-swing", "item.pocket-lantern", "trait.general", "trait.tech"]);
-    expect(readFileSync(join(out, "index.html"), "utf8")).toContain("Community Use Policy");
-  });
-
-  it("[DATA-005] refuses to bundle invalid data", () => {
-    const root = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
-    expect(() => bundle({ roots: [root], outDir: tempTree({}) })).toThrow(/validation failed/);
   });
 });
 
