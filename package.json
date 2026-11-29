@@ -20,6 +20,10 @@
     "guard": "node scripts/repo-guard.mjs"
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@bufbuild/protovalidate": "^1.3.0",
+    "@goodmustache/sf2e-schema": "github:goodmustache/sf2e-schema#v0.1.0",
+    "ajv": "^8.20.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {
