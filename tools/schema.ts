@@ -40,6 +40,19 @@ export function messageDesc(name: string): DescMessage {
   return m;
 }
 
+/** Every message in the `sf2e.v1` registry, including nested ones. */
+export function allMessages(): DescMessage[] {
+  const out: DescMessage[] = [];
+  for (const f of files) {
+    const visit = (m: DescMessage): void => {
+      out.push(m);
+      m.nestedMessages.forEach(visit);
+    };
+    f.messages.forEach(visit);
+  }
+  return out;
+}
+
 /** Resolves the enum descriptor `sf2e.v1.<name>`. */
 export function enumDesc(name: string): DescEnum {
   const e = registry.getEnum(`sf2e.v1.${name}`);

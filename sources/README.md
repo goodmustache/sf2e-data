@@ -28,7 +28,7 @@ The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and 
 
 ## Reserved terms
 
-`reserved-terms.yaml` sits next to the data root: `<repo>/reserved-terms.yaml` for `sources/` and `fixtures/reserved-terms.yaml` for `fixtures/sources/`. It is a list of `{ term, allowAsName }` entries. A whole-word, case-sensitive hit on an `allowAsName: false` term in author-written prose is a validation error. `allowAsName: true` terms are known names and are allowed everywhere. Both files are `[]` for now.
+`reserved-terms.yaml` sits next to the data root: `<repo>/reserved-terms.yaml` for `sources/` and `fixtures/reserved-terms.yaml` for `fixtures/sources/`. It is a list of `{ term, allowAsName }` entries. A whole-word, case-sensitive hit on an `allowAsName: false` term in author-written prose is a validation error. `allowAsName: true` terms are known names and are allowed everywhere. The check scans the prose fields only (text blocks, notes, labels, prompts, feat prerequisite/frequency/trigger/requirements text, action activity text, item usage, trait values, override reasons and errata refs, release labels), not names, ids or references. The real list is `[]` for now, and the fixture list holds one invented `allowAsName: true` term. A missing or malformed list is an error.
 
 Every text block has an `origin` of `TEXT_ORIGIN_VERBATIM_ORC`, `TEXT_ORIGIN_PARAPHRASE` or `TEXT_ORIGIN_ORIGINAL`. Verbatim text is mechanics only. Reserved Material (lore, flavor, story, dialogue, and proper nouns beyond names and descriptive references) must be left out or paraphrased. See [LEGAL.md](../LEGAL.md) and [CLAUDE.md](../CLAUDE.md).
 

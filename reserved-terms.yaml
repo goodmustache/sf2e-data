@@ -1,3 +1,6 @@
 # Reserved terms checked by tools/validate.ts (DATA-016): a list of
-# `{ term, allowAsName }`. An empty list means none are checked yet.
+# `{ term, allowAsName }`. Each source's author-written prose fields are scanned
+# for whole-word, case-sensitive hits. A hit on an `allowAsName: false` term fails
+# validation; `allowAsName: true` terms are known names, allowed everywhere.
+# An empty list means none are checked yet.
 []

@@ -23,6 +23,7 @@ import {
   loadRoot,
   rel,
 } from "./load.ts";
+import { loadReservedTerms, reservedHits, type ReservedTerm } from "./reserved.ts";
 import { orderReleases, releaseKey } from "./order.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
@@ -331,6 +332,21 @@ function releaseFailed(source: LoadedSource, release: LoadedRelease, failedPaths
   return files.some((p) => failedPaths.has(p)) || [...failedPaths].some((p) => p.startsWith(dir));
 }
 
+function reservedChecks(result: LoadResult, terms: ReservedTerm[], report: Report): void {
+  const scan = (name: MessageName, doc: { path: string; data: Json }): void => {
+    if (checkMessage(name, doc.data).length > 0) return;
+    for (const h of reservedHits(name, doc.data, terms)) report(doc.path, `Reserved term \`${h.term}\` in ${h.field}`);
+  };
+  if (!terms.some((t) => !t.allowAsName)) return;
+  for (const source of result.sources) {
+    for (const release of source.releases) {
+      scan("SourceRelease", release);
+      release.entities.forEach((e) => scan("Entity", e));
+      release.overrides.forEach((o) => scan("Override", o));
+    }
+  }
+}
+
 export function validateLoaded(result: LoadResult, options: ValidateOptions = {}): ValidationError[] {
   const fixtures = options.fixtures ?? false;
   const errors: ValidationError[] = result.issues.map((i) => ({ ...i }));
@@ -347,14 +363,23 @@ export function validateLoaded(result: LoadResult, options: ValidateOptions = {}
   }
 
   // Per release.
-  const failedPaths = new Set(errors.map((e) => e.path));
+  const perFileFailed = new Set(errors.map((e) => e.path));
   for (const source of result.sources) {
     for (const release of source.releases) {
-      if (!releaseFailed(source, release, failedPaths)) checkBundle(source, release, report);
+      if (!releaseFailed(source, release, perFileFailed)) checkBundle(source, release, report);
     }
   }
 
-  crossFileChecks(result, errors, new Set(errors.map((e) => e.path)));
+  // The files that fail the cross-file checks are fixed here: a Reserved-term hit is a prose problem that
+  // leaves the JSON valid, so it does not skip its release from the cross-file checks.
+  const failedPaths = new Set(errors.map((e) => e.path));
+
+  // DATA-016: Reserved terms, on the documents that passed the schema layers.
+  const { terms, issues } = loadReservedTerms(result.root);
+  errors.push(...issues);
+  reservedChecks(result, terms, report);
+
+  crossFileChecks(result, errors, failedPaths);
   return errors;
 }
 
