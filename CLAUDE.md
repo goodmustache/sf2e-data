@@ -31,8 +31,13 @@ Record shapes are provisional until sf2e-schema S1; see `sources/README.md`.
 - **Proper nouns** appear only as names and descriptive references.
 - **Boons keep their official names** and ids.
 - **Every source** declares a verbatim `attribution` (title, ©, authors) and `trademarkNotice`. Run `pnpm attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`.
-- **Extraction output goes to `raw/`** (gitignored). Review it before anything moves into `sources/`. Extraction tooling arrives in roadmap S7a.
-- **Archives of Nethys** (2e.aonsrd.com) may be used only to validate and cross-check data. Never copy from it as a data source.
+- **Extraction output goes to `raw/`** (gitignored). Compare it against AoN (next rule) before reviewing it, and keep the comparison report in `raw/` too. Review both before anything moves into `sources/`. Extraction tooling arrives in roadmap S7a; the comparison is S7b's `aon-check`.
+- **Use as much official text as possible, confirmed against Archives of Nethys** (AoN, https://2e.aonsrd.com). The book is the source of truth. For every mechanics text block:
+  - Extract the book text, then compare it with the matching AoN page after normalizing whitespace, PDF hyphenation and line or page breaks, curly quotes, dashes and action glyphs. AoN rewrites the book's page cross-references ("see page 23") as links or chapter and step names; treat those as equivalent.
+  - **Match:** store it verbatim as `VERBATIM_ORC`, using AoN's clean rendering (it avoids PDF extraction artifacts), with the book page in `page`. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
+  - **Differs:** store the book text as `VERBATIM_ORC` and log the difference. It may be an errata or FAQ change, which S7b triages.
+  - **Paraphrase** only Reserved Material (lore, flavor, story, dialogue, proper nouns beyond names) and text that can't be verified.
+  - Aim for the most `VERBATIM_ORC` coverage, tracked per release. AoN is never the source of a text the book doesn't contain.
 - Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
 
 ## Commands

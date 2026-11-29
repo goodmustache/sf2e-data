@@ -33,4 +33,6 @@ sources/
 
 Every text block has an `origin` of `VERBATIM_ORC`, `PARAPHRASE` or `ORIGINAL`. Verbatim text is mechanics only. Reserved Material (lore, flavor, story, dialogue, and proper nouns beyond names and descriptive references) must be left out or paraphrased. See [LEGAL.md](../LEGAL.md) and [CLAUDE.md](../CLAUDE.md).
 
+Prefer `VERBATIM_ORC` wherever the text is mechanics. Each extracted block is compared with the matching Archives of Nethys (AoN) page. If they match after normalizing layout artifacts and AoN's cross-reference wording, the block is stored verbatim from AoN's clean rendering, with the book page. If they differ, the book wins and the difference is logged for errata and FAQ triage. The full rule is in [CLAUDE.md](../CLAUDE.md) ("Use as much official text as possible").
+
 Run `pnpm validate` before committing, and `pnpm attribution` after adding or changing a `source.yaml`.
