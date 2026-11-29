@@ -26,7 +26,7 @@ import {
 import { orderReleases, releaseKey } from "./order.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
-import { closureErrors } from "./refs.ts";
+import { closureErrors, entityLocalErrors, grantedSpellcastingIds, spellcastingErrors } from "./refs.ts";
 import { applyPatch, fieldMaskErrors, foldReleases, type Resolved, taintedIds } from "./state.ts";
 
 export interface ValidationError {
@@ -162,6 +162,7 @@ function checkEntities(source: LoadedSource, release: LoadedRelease, report: Rep
     const e = entity.data;
     const path = entity.path;
     checkEntityShape(e, path, "entity", sourceIdOf(source), releaseDateOf(release), report);
+    for (const m of entityLocalErrors(e)) report(path, m);
     if (isNonEmptyString(e.id)) {
       if (e.id !== entity.fileId) report(path, `entity id \`${e.id}\` does not match its file name \`${entity.fileId}.yaml\``);
       const prefix = idPrefix(e.id);
@@ -191,12 +192,17 @@ function checkOverrides(source: LoadedSource, release: LoadedRelease, report: Re
     checkOverrideShape(o, path, report);
     if (o.op === "OVERRIDE_OP_REPLACE" && isObj(o.entity)) {
       checkEntityShape(o.entity, path, "override entity", sourceIdOf(source), releaseDateOf(release), report);
+      for (const m of entityLocalErrors(o.entity)) report(path, m);
     } else if (o.op === "OVERRIDE_OP_PATCH" && isObj(o.entity)) {
       checkBodyPrefix(o.entity, path, "override entity", report);
       // The target-independent mask checks run here, per file, so a bad mask is reported on its file and
       // never reaches `applyPatch` (the target-body check needs the target and runs in the fold).
       const maskProblems = typeof o.fieldMask === "string" ? fieldMaskErrors(o.fieldMask, undefined) : [];
       for (const m of maskProblems) report(path, m);
+      // A partial: the self-contained rules run on the masked subset only (the rest never reaches the
+      // result); the whole-entity rules run on the patched result in `crossFileChecks`.
+      const masked = typeof o.fieldMask === "string" && maskProblems.length === 0 ? applyPatch({}, o.entity, o.fieldMask) : {};
+      for (const m of entityLocalErrors(masked, { partial: true })) report(path, m);
       // Only the provenance fields the mask copies reach the result, so only those are compared.
       const copied = typeof o.fieldMask === "string" && maskProblems.length === 0 ? applyPatch({}, o.entity, o.fieldMask).provenance : undefined;
       if (isObj(copied)) checkProvenance(copied, path, sourceIdOf(source), releaseDateOf(release), report);
@@ -262,11 +268,11 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
       if (!ordered.has(key) && !skip.has(key)) skipped.push(release);
     }
   }
-  const { snapshots, final, errors: foldErrors, tainted } = foldReleases(order, taintedIds(skipped, failedPaths));
+  const { snapshots, final, errors: foldErrors, tainted, patches } = foldReleases(order, taintedIds(skipped, failedPaths));
   errors.push(...foldErrors);
 
   // DATA-011: references resolve in the state at their release, and in the final state.
-  const seen = new Set<string>();
+  const seen = new Set(errors.map((e) => `${e.path}\0${e.message}`));
   const everDefined = new Set<string>();
   const reported = new Set<string>(); // (path, id) pairs reported at their release
   const add = (list: { path: string; message: string }[]): void => {
@@ -292,6 +298,30 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
     add(closureErrors(own, snapshot, { tainted, reported }));
   }
   add(closureErrors(final.values(), final, { tainted, everDefined, reported }));
+
+  // DATA-002/013/015: a PATCH partial passed only the self-contained rules per file; run the whole-entity
+  // rules on each patched result, and report on the PATCH file only the errors that PATCH introduced
+  // (absent just before it), so a later PATCH is not blamed for an earlier one's mistake.
+  // DATA-009: the schema layers too, so a PATCH that empties or double-sets a oneof fails; then the
+  // presence table on the whole entity (tools/presence.ts).
+  const wholeEntityErrors = (json: Json): string[] => {
+    const schema = checkMessage("Entity", json).map((p) => `patched entity: ${p}`);
+    const presence = schema.length === 0 ? presenceErrors("Entity", json, { label: "patched entity" }) : [];
+    return [...schema, ...presence, ...entityLocalErrors(json)];
+  };
+  for (const { id, path, before, after } of patches) {
+    if (tainted.has(id)) continue;
+    const already = new Set(wholeEntityErrors(before));
+    for (const message of wholeEntityErrors(after)) if (!already.has(message)) add([{ path, message }]);
+  }
+
+  // DATA-014: spellcasting ids in the final state.
+  const tolerated = new Set<string>();
+  for (const release of skipped) {
+    for (const e of release.entities) grantedSpellcastingIds(e.data).forEach((id) => tolerated.add(id));
+    for (const o of release.overrides) grantedSpellcastingIds(o.data.entity).forEach((id) => tolerated.add(id));
+  }
+  add(spellcastingErrors(final, tainted, tolerated));
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */

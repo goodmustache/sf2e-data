@@ -123,6 +123,15 @@ export function taintedIds(releases: readonly LoadedRelease[], failedPaths: Read
   return ids;
 }
 
+/** One applied PATCH: the entity just before and just after it. */
+export interface AppliedPatch {
+  id: string;
+  /** The PATCH override file. */
+  path: string;
+  before: Json;
+  after: Json;
+}
+
 /**
  * Folds releases in order. `snapshots` maps each release key to the state after
  * it; `final` is the state after the last one. An override whose target is not in
@@ -131,7 +140,8 @@ export function taintedIds(releases: readonly LoadedRelease[], failedPaths: Read
  * per-file error never reaches the fold. Ids in `tainted` (see `taintedIds`)
  * belong to such releases: an override of an unknown tainted target is not
  * reported (the failed file already was) and not applied. `tainted` is returned
- * so later checks can tolerate references to those ids too.
+ * so later checks can tolerate references to those ids too. `patches` lists
+ * every applied PATCH in fold order, with the entity before and after it.
  */
 export function foldReleases(
   order: OrderedRelease[],
@@ -141,8 +151,10 @@ export function foldReleases(
   final: ReadonlyMap<string, Resolved>;
   errors: ValidationError[];
   tainted: ReadonlySet<string>;
+  patches: AppliedPatch[];
 } {
   const errors: ValidationError[] = [];
+  const patches: AppliedPatch[] = [];
   const snapshots = new Map<string, ReadonlyMap<string, Resolved>>();
   let state = new Map<string, Resolved>();
   for (const { release, key } of order) {
@@ -174,10 +186,11 @@ export function foldReleases(
           const json = applyPatch(target.json, entity, fieldMask);
           const contributors = [...target.contributors, { path: o.path, json: applyPatch({}, entity, fieldMask) }];
           state.set(targetId, { json, path: o.path, contributors });
+          patches.push({ id: targetId, path: o.path, before: target.json, after: json });
         }
       }
     }
     snapshots.set(key, state);
   }
-  return { snapshots, final: state, errors, tainted };
+  return { snapshots, final: state, errors, tainted, patches };
 }

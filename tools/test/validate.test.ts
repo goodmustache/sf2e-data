@@ -112,6 +112,36 @@ describe("validation", () => {
     expect(messages(root).some((m) => m.startsWith("duplicate override of `feat.example`"))).toBe(true);
   });
 
+  it.each([
+    ["name", "`name`"],
+    ["feat", "`body`"],
+    ["text,provenance", "`text`"],
+    ["text,provenance", "`provenance`"],
+  ])("[DATA-002] a PATCH with mask %s that strips a required field fails on the PATCH file", (mask, missing) => {
+    const root = tempRoot(
+      validTree({
+        "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+        "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity:\n  id: feat.example\n`,
+      }),
+    );
+    const errs = errorsOf(root).filter((e) => e.message.includes(missing));
+    expect(errs.map((e) => e.path)).toContain(join(root, "demo/2026-06-01/overrides/feat.example.yaml"));
+  });
+
+  it("[DATA-002] a required field stripped by one PATCH is reported on that PATCH only, not on a later PATCH", () => {
+    const root = tempRoot(
+      validTree({
+        "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+        "demo/2026-06-01/overrides/feat.example.yaml": "targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: text\nentity:\n  id: feat.example\n",
+        "demo/2026-09-01/release.yaml": RELEASE("2026-09-01"),
+        "demo/2026-09-01/overrides/feat.example.yaml": "targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: name\nentity:\n  id: feat.example\n  name: Renamed\n",
+      }),
+    );
+    expect(errorsOf(root)).toEqual([
+      { path: join(root, "demo/2026-06-01/overrides/feat.example.yaml"), message: "patched entity is missing required field `text`" },
+    ]);
+  });
+
   it("[DATA-003] fails when a text block has no origin or an unprefixed origin", () => {
     const missing = tempRoot(
       validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace("  - origin: TEXT_ORIGIN_ORIGINAL\n    markdown", "  - markdown") }),
