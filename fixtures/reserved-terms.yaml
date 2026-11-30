@@ -1,0 +1,8 @@
+# Reserved terms checked by tools/validate.ts (DATA-016): a list of
+# `{ term, allowAsName }`. Each source's author-written prose fields are scanned
+# for whole-word, case-sensitive hits. A hit on an `allowAsName: false` term fails
+# validation; `allowAsName: true` terms are known names, allowed everywhere.
+# This file lists invented terms for the fixtures. Never list a real Paizo term here.
+# Invented, not Paizo: a place name used once in the fixture feat's text.
+- term: Qorvel Reach
+  allowAsName: true

@@ -1,0 +1,11 @@
+id: trait.tech
+name: Tech
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A tag for gadgets and effects that rely on invented technology.
+    page: 3
+provenance:
+  sourceId: fixture-core
+  releaseDate: "2026-01-01"
+  page: 3

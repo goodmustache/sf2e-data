@@ -1,0 +1,11 @@
+id: trait.general
+name: General
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A tag for options that any character can take, whatever their training.
+    page: 3
+provenance:
+  sourceId: fixture-core
+  releaseDate: "2026-01-01"
+  page: 3

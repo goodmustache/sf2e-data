@@ -8,14 +8,15 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 |---|---|
 | `sources/<sourceId>/source.yaml` | A source (book, scenario, errata document) |
 | `sources/<sourceId>/<YYYY-MM-DD>/release.yaml` | One release of that source |
-| `sources/<sourceId>/<YYYY-MM-DD>/entities/<type>/<id>.yaml` | One entity per file |
+| `sources/<sourceId>/<YYYY-MM-DD>/entities/<id-prefix>/<id>.yaml` | One entity per file; `<id-prefix>` is the body member name with `_` as `-` (e.g. `entities/class-feature/class-feature.<slug>.yaml`) |
 | `sources/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml` | Overrides of entities from earlier releases |
 | `fixtures/sources/` | Invented ORIGINAL test data, same layout, never published |
+| `reserved-terms.yaml`, `fixtures/reserved-terms.yaml` | Reserved terms for `sources/` and `fixtures/sources/` (must sit next to the data root) |
 | `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Node |
 | `docs/specs/` | Living specs (`data-pipeline.md`) |
 | `raw/` | Local extraction output. Gitignored and never committed |
 
-Record shapes are provisional until sf2e-schema S1; see `sources/README.md`.
+Record shapes follow sf2e-schema v0.1.0; see `sources/README.md`.
 
 ## Licensing
 
@@ -25,19 +26,20 @@ Record shapes are provisional until sf2e-schema S1; see `sources/README.md`.
 
 ## Data rules
 
-- **One file per entity**, with a canonical id of the form `<type>.<slug>` (e.g. `feat.quick-reload`). The file name is the id.
-- **Every text block carries its text origin** (`text_origin`, the `origin` field): `VERBATIM_ORC`, `PARAPHRASE` or `ORIGINAL`.
+- **One file per entity**, with a canonical id of the form `<id-prefix>.<slug>` (e.g. `feat.quick-reload`), where the prefix is the body member name with `_` as `-`. The file name is the id and the folder is the prefix.
+- **Every text block carries its text origin** (the `origin` field): `TEXT_ORIGIN_VERBATIM_ORC`, `TEXT_ORIGIN_PARAPHRASE` or `TEXT_ORIGIN_ORIGINAL`.
 - **Verbatim text is mechanics only.** Lore, flavor, story, dialogue and setting description are Reserved Material: leave them out or paraphrase them.
+- **Reserved-term check.** `pnpm validate` scans author-written prose for the Reserved terms in `reserved-terms.yaml` (whole word, case-sensitive); a hit on an `allowAsName: false` term fails. Add terms there when Reserved Material is identified.
 - **Proper nouns** appear only as names and descriptive references.
 - **Boons keep their official names** and ids.
 - **Every source** declares a verbatim `attribution` (title, ©, authors) and `trademarkNotice`. Run `pnpm attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`.
 - **Extraction output goes to `raw/`** (gitignored). Compare it against AoN (next rule) before reviewing it, and keep the comparison report in `raw/` too. Review both before anything moves into `sources/`. Extraction tooling arrives in roadmap S7a; the comparison is S7b's `aon-check`.
 - **Use as much official text as possible, confirmed against Archives of Nethys** (AoN, https://2e.aonsrd.com). The book is the source of truth. For every mechanics text block:
   - Extract the book text, then compare it with the matching AoN page after normalizing whitespace, PDF hyphenation and line or page breaks, curly quotes, dashes and action glyphs. AoN rewrites the book's page cross-references ("see page 23") as links or chapter and step names; treat those as equivalent.
-  - **Match:** store it verbatim as `VERBATIM_ORC`, using AoN's clean rendering (it avoids PDF extraction artifacts), with the book page in `page`. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
-  - **Differs:** store the book text as `VERBATIM_ORC` and log the difference. It may be an errata or FAQ change, which S7b triages.
+  - **Match:** store it verbatim as `TEXT_ORIGIN_VERBATIM_ORC`, using AoN's clean rendering (it avoids PDF extraction artifacts), with the book page in `page`. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
+  - **Differs:** store the book text as `TEXT_ORIGIN_VERBATIM_ORC` and log the difference. It may be an errata or FAQ change, which S7b triages.
   - **Paraphrase** only Reserved Material (lore, flavor, story, dialogue, proper nouns beyond names) and text that can't be verified.
-  - Aim for the most `VERBATIM_ORC` coverage, tracked per release. AoN is never the source of a text the book doesn't contain.
+  - Aim for the most `TEXT_ORIGIN_VERBATIM_ORC` coverage, tracked per release. AoN is never the source of a text the book doesn't contain.
 - Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
 
 ## Commands

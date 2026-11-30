@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reserved-term check (DATA-016): author-written prose must not contain Paizo Reserved Material terms.
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fromJson, type JsonValue, ScalarType } from "@bufbuild/protobuf";
+import { reflect, type ReflectMessage } from "@bufbuild/protobuf/reflect";
+import { parse } from "yaml";
+import type { LoadIssue } from "./load.ts";
+import { type MessageName, messageDesc } from "./schema.ts";
+
+export interface ReservedTerm {
+  term: string;
+  allowAsName: boolean;
+}
+
+/** String fields scanned for Reserved terms (`<Message>.<proto_field>`). */
+export const SCANNED_FIELDS: readonly string[] = [
+  "TextBlock.markdown",
+  "Note.markdown",
+  "Effect.label",
+  "Modifier.label",
+  "SubclassSlot.label", // the only `label` on a body message
+  "ChoiceSet.prompt",
+  "FeatBody.prerequisites_text",
+  "FeatBody.frequency",
+  "FeatBody.trigger",
+  "FeatBody.requirements",
+  "ActionCost.activity_text",
+  "ItemBody.usage",
+  "Trait.value",
+  "Override.reason",
+  "Override.errata_ref",
+  "SourceRelease.label",
+];
+
+/** Every other string field: ids, names, references, enums-as-strings and source metadata. */
+export const SKIPPED_STRING_FIELDS: readonly string[] = [
+  "HeritageBody.ancestry_id",
+  "ClassAdvancement.feature_ids",
+  "SubclassSlot.id",
+  "SubclassSlot.subclass_kind",
+  "SubclassBody.class_id",
+  "SubclassBody.subclass_kind",
+  "ClassFeatureBody.class_id",
+  "ConditionBody.overrides",
+  "SpellBody.traditions",
+  "ReleaseBundle.schema_version",
+  "Manifest.schema_version",
+  "ManifestSource.id",
+  "ManifestSource.title",
+  "ManifestRelease.release_date",
+  "ManifestRelease.label",
+  "ManifestRelease.path",
+  "ManifestRelease.sha256",
+  "Trait.name",
+  "Provenance.source_id",
+  "Provenance.release_date",
+  "Effect.id",
+  "Effect.toggle_id",
+  "GrantEntity.entity_id",
+  "GrantEntity.choice_id",
+  "EntityIdList.ids",
+  "ChoiceSet.id",
+  "ChoiceFilter.traits",
+  "ChoiceFilter.matches_choice",
+  "ChoiceFilter.tradition_id",
+  "SetSpeed.movement_id",
+  "GrantSense.sense_id",
+  "GrantLanguage.fixed",
+  "Resource.id",
+  "DamageAdjustment.damage_type_id",
+  "Immunity.damage_type_id",
+  "Immunity.condition_id",
+  "Immunity.trait",
+  "GrantSpellcasting.id",
+  "GrantSpellcasting.tradition_id",
+  "GrantSpellcasting.spell_ids",
+  "GrantSpellcasting.choice_ids",
+  "Entity.id",
+  "Entity.name",
+  "Ref.choice_id",
+  "Ref.entity_id",
+  "WeaponDamage.damage_type_id",
+  "WeaponStats.group_id",
+  "Override.target_id",
+  "Term.value",
+  "Term.choice_id",
+  "Selector.key",
+  "Source.id",
+  "Source.title",
+  "Source.product_code",
+  "Source.publisher",
+  "Source.attribution",
+  "Source.trademark_notice",
+  "Source.authors",
+  "Source.homepage_url",
+  "SourceRelease.source_id",
+  "SourceRelease.release_date",
+  "SourceRelease.retrieved_on",
+  "ReleaseRef.source_id",
+  "ReleaseRef.release_date",
+];
+
+const SCANNED = new Set(SCANNED_FIELDS);
+
+/** Reads the list that sits next to the data root: `<dirname(root)>/reserved-terms.yaml`. */
+export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues: LoadIssue[] } {
+  const path = join(dirname(root), "reserved-terms.yaml");
+  const fail = (message: string): { terms: ReservedTerm[]; issues: LoadIssue[] } => ({ terms: [], issues: [{ path, message }] });
+  if (!existsSync(path)) return fail(`missing reserved-terms.yaml next to ${root}`);
+  let data: unknown;
+  try {
+    data = parse(readFileSync(path, "utf8"));
+  } catch (e) {
+    return fail(`invalid YAML: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
+  }
+  if (!Array.isArray(data)) return fail("reserved-terms.yaml must be a list of `{ term, allowAsName }`");
+  const terms: ReservedTerm[] = [];
+  const issues: LoadIssue[] = [];
+  const seen = new Map<string, boolean>();
+  data.forEach((item: unknown, i) => {
+    const o = item !== null && typeof item === "object" && !Array.isArray(item) ? (item as Record<string, unknown>) : undefined;
+    if (o && typeof o.term === "string" && o.term.trim() !== "" && typeof o.allowAsName === "boolean") {
+      if (o.term.trim() !== o.term) {
+        issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} has leading or trailing whitespace` });
+        return;
+      }
+      if (/[*_~`]/.test(o.term)) {
+        issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped` });
+        return;
+      }
+      const prior = seen.get(o.term);
+      if (prior !== undefined && prior !== o.allowAsName) {
+        issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} is listed again with a different allowAsName` });
+        return;
+      }
+      seen.set(o.term, o.allowAsName);
+      terms.push({ term: o.term, allowAsName: o.allowAsName });
+    } else {
+      issues.push({ path, message: `item ${i} must be \`{ term: <non-empty string>, allowAsName: <boolean> }\`` });
+    }
+  });
+  return issues.length ? { terms: [], issues } : { terms, issues };
+}
+
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines). */
+const termPattern = (term: string): string => term.split(/\s+/).map(escapeRe).join("\\s+");
+
+const ENTITIES: Record<string, string> = { nbsp: "\u00a0", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
+
+/** A code point from a numeric character reference, or the reference itself when it is out of range. */
+const fromCodePoint = (ref: string, n: number): string => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ref);
+
+/** Emphasis and code markers (`*`, `_`, `~`, backtick, with a preceding backslash). */
+const stripMarkers = (text: string): string => text.replace(/\\?[*_~`]+/g, "");
+
+/** Soft hyphen and zero-width characters (U+00AD, U+200B to U+200D, U+2060, U+FEFF). */
+const INVISIBLE = /[\u00ad\u200b-\u200d\u2060\ufeff]/g;
+/** NFC, with the invisible characters removed. */
+const clean = (text: string): string => text.normalize("NFC").replace(INVISIBLE, "");
+
+/**
+ * The variants of a prose string that are matched, so markup cannot hide a term:
+ * the raw text; the text with emphasis and code markers removed; the fully
+ * normalized text, where a backslash before ASCII punctuation or a newline is
+ * removed (Markdown escapes and hard line breaks), `&nbsp;`, `&amp;`, `&lt;`,
+ * `&gt;`, `&quot;`, `&#39;` and numeric character references are decoded, HTML
+ * tags (`<` or `</` then a letter, up to the next `>` on the line) are removed,
+ * and then the markers are removed; that text again with Markdown inline links
+ * (`[text](url)`, optionally with a quoted title) replaced by their text, in NFC,
+ * with the soft hyphen and zero-width characters removed; and the same with each
+ * tag replaced by a space instead of removed. Without allowed names, a hit in
+ * any variant counts, so each added normalization can only add hits; see
+ * `reservedHits` for how allowed names excuse a hit.
+ */
+export function proseVariants(raw: string): string[] {
+  const decoded = raw
+    .replace(/\\([!-/:-@[-`{-~\n])/g, "$1")
+    .replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (_, name: string) => ENTITIES[name]!)
+    .replace(/&#(\d+);/g, (ref, d: string) => fromCodePoint(ref, Number(d)))
+    .replace(/&#[xX]([0-9a-fA-F]+);/g, (ref, h: string) => fromCodePoint(ref, parseInt(h, 16)));
+  const TAG = /<\/?[A-Za-z][^<>\n]*>/g;
+  const full = decoded.replace(TAG, "");
+  // Markdown inline links `[text](url "title")` become their text.
+  const unlinked = decoded.replace(/\[([^[\]\n]*)\]\([^()\s]*(?:\s+"[^"\n]*")?\)/g, "$1");
+  return [raw, stripMarkers(raw), stripMarkers(full), stripMarkers(clean(unlinked.replace(TAG, ""))), stripMarkers(clean(unlinked.replace(TAG, " ")))];
+}
+
+/**
+ * The scanned-field hits of `json` (a schema-valid `name` document) against the
+ * `allowAsName: false` terms. Walks the parsed message by descriptor.
+ */
+export function reservedHits(name: MessageName, json: unknown, terms: ReservedTerm[]): { term: string; field: string }[] {
+  const pattern = (term: string): RegExp => new RegExp(`(?<![\\p{L}\\p{N}])${termPattern(clean(term))}(?![\\p{L}\\p{N}])`, "gu");
+  const banned = terms.filter((t) => !t.allowAsName).map((t) => ({ term: t.term, re: pattern(t.term) }));
+  const allowed = terms.filter((t) => t.allowAsName).map((t) => pattern(t.term));
+  if (banned.length === 0) return [];
+  const spans = (re: RegExp, text: string): [number, number][] => [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]);
+  /**
+   * A banned term hits when some variant has an occurrence not covered by an
+   * allowed-name match in that variant, and every variant in which an allowed
+   * name matches also has an uncovered occurrence (so markup that hides the
+   * allowed name in one variant does not turn it into a hit).
+   */
+  const hitIn = (re: RegExp, variants: string[]): boolean => {
+    const per = variants.map((text) => {
+      const names = allowed.flatMap((a) => spans(a, text));
+      const uncovered = spans(re, text).some(([s, e]) => !names.some(([ns, ne]) => ns <= s && e <= ne));
+      return { named: names.length > 0, uncovered };
+    });
+    return per.some((v) => v.uncovered) && per.every((v) => !v.named || v.uncovered);
+  };
+  const hits: { term: string; field: string }[] = [];
+  const seen = new Set<string>();
+  const test = (field: string, raw: string): void => {
+    const variants = proseVariants(raw);
+    for (const { term, re } of banned) {
+      if (hitIn(re, variants) && !seen.has(`${term}\0${field}`)) {
+        seen.add(`${term}\0${field}`);
+        hits.push({ term, field });
+      }
+    }
+  };
+  const walk = (r: ReflectMessage): void => {
+    for (const f of r.sortedFields) {
+      if (!r.isSet(f)) continue;
+      const field = `${r.desc.name}.${f.name}`;
+      const scanned = SCANNED.has(field);
+      const value = r.get(f);
+      if (f.fieldKind === "message") walk(value as ReflectMessage);
+      else if (f.fieldKind === "list") {
+        for (const item of value as Iterable<unknown>) {
+          if (f.listKind === "message") walk(item as ReflectMessage);
+          else if (scanned && typeof item === "string") test(field, item);
+        }
+      } else if (f.fieldKind === "map") {
+        for (const [, item] of value as Iterable<[unknown, unknown]>) {
+          if (f.mapKind === "message") walk(item as ReflectMessage);
+          else if (scanned && typeof item === "string") test(field, item);
+        }
+      } else if (scanned && f.scalar === ScalarType.STRING) test(field, value as string);
+    }
+  };
+  walk(reflect(messageDesc(name), fromJson(messageDesc(name), json as JsonValue)));
+  return hits;
+}

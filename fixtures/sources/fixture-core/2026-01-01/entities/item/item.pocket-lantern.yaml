@@ -1,13 +1,13 @@
 id: item.pocket-lantern
-type: item
 name: Pocket Lantern
-level: 0
+item:
+  level: 0
+  bulk:
+    kind: BULK_KIND_LIGHT
 traits:
   - name: tech
-  - name: bulk
-    value: L
 text:
-  - origin: ORIGINAL
+  - origin: TEXT_ORIGIN_ORIGINAL
     markdown: >-
       A palm-sized lamp that clips to clothing. It sheds bright light in a
       10-foot radius for 8 hours before it needs recharging.

@@ -3,4 +3,5 @@ releaseDate: "2026-06-01"
 label: Errata 1
 retrievedOn: "2026-06-01"
 supersedes:
-  - "2026-01-01"
+  - sourceId: fixture-core
+    releaseDate: "2026-01-01"

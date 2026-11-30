@@ -1,15 +1,16 @@
 targetId: feat.practice-swing
-op: REPLACE
+op: OVERRIDE_OP_REPLACE
 reason: Errata clarifies that the bonus applies only to the first Strike.
 entity:
   id: feat.practice-swing
-  type: feat
   name: Practice Swing
-  level: 1
+  feat:
+    level: 1
+    category: FEAT_CATEGORY_GENERAL
   traits:
     - name: general
   text:
-    - origin: ORIGINAL
+    - origin: TEXT_ORIGIN_ORIGINAL
       markdown: >-
         You take a moment to rehearse an attack. Until the start of your next
         turn, the first melee Strike you make gains a +1 circumstance bonus to

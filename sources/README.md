@@ -3,8 +3,6 @@
 Real game data lives here, one folder per source. This folder is empty until the first source is added (roadmap S7a).
 Invented test data lives in [`fixtures/sources/`](../fixtures/sources/) and uses the same layout.
 
-> **Provisional shape.** The field names below are a provisional version of the proto3 JSON mapping (lowerCamelCase keys) of the [sf2e-schema](https://github.com/goodmustache/sf2e-schema) model. They will be finalized by sf2e-schema S1, and JSON Schema validation is wired in at S2.
-
 ## Layout
 
 ```
@@ -13,26 +11,27 @@ sources/
     source.yaml                       # Source
     <YYYY-MM-DD>/                     # one folder per release; every release is kept
       release.yaml                    # SourceRelease
-      entities/<type>/<id>.yaml       # one Entity per file, e.g. entities/feat/feat.quick-reload.yaml
+      entities/<id-prefix>/<id>.yaml # one Entity per file, e.g. entities/feat/feat.quick-reload.yaml
       overrides/<targetId>.yaml       # Override of an entity from an earlier release
 ```
 
 - `<sourceId>` is lowercase kebab-case and equals `source.yaml`'s `id`.
 - The release folder name equals `release.yaml`'s `releaseDate`.
-- Entity ids are canonical `<type>.<slug>` (e.g. `feat.quick-reload`). The file name is the id, and the folder is the type.
+- Entity ids are canonical `<id-prefix>.<slug>` (e.g. `feat.quick-reload`). The id prefix is the entity's body member name with `_` changed to `-` (`class_feature` becomes `class-feature`). The file name is the id, and the folder is the id prefix (`entities/class-feature/class-feature.<slug>.yaml`).
+- Dates (`releaseDate`, `retrievedOn`, `provenance.releaseDate`, `supersedes[].releaseDate`) are quoted strings, e.g. `"2026-01-01"`.
+- Enum values use their full schema names, e.g. `SOURCE_KIND_RULEBOOK`, `LICENSE_ORC`, `TEXT_ORIGIN_VERBATIM_ORC`, `OVERRIDE_OP_REPLACE`.
 - Consumers choose which releases to use. Later releases override earlier ones.
 
 ## Records
 
-| Record | Fields |
-|---|---|
-| Source | `id`, `title`, `kind`, `productCode`, `publisher`, `license`, `attribution` (verbatim), `trademarkNotice` (verbatim), `authors[]` |
-| SourceRelease | `sourceId`, `releaseDate`, `label`, `retrievedOn`, `supersedes[]` |
-| Entity | `id`, `type`, `name`, `level`, `traits[{name, value}]`, `text[{origin, markdown, page}]`, `provenance{sourceId, releaseDate, page}` |
-| Override | `targetId`, `op` (`REPLACE`, `PATCH`, `REMOVE` or `ADD`), `reason`, plus `entity` (REPLACE/ADD) or `patch` (PATCH) |
+The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.1.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `pnpm validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
 
-Every text block has an `origin` of `VERBATIM_ORC`, `PARAPHRASE` or `ORIGINAL`. Verbatim text is mechanics only. Reserved Material (lore, flavor, story, dialogue, and proper nouns beyond names and descriptive references) must be left out or paraphrased. See [LEGAL.md](../LEGAL.md) and [CLAUDE.md](../CLAUDE.md).
+## Reserved terms
 
-Prefer `VERBATIM_ORC` wherever the text is mechanics. Each extracted block is compared with the matching Archives of Nethys (AoN) page. If they match after normalizing layout artifacts and AoN's cross-reference wording, the block is stored verbatim from AoN's clean rendering, with the book page. If they differ, the book wins and the difference is logged for errata and FAQ triage. The full rule is in [CLAUDE.md](../CLAUDE.md) ("Use as much official text as possible").
+`reserved-terms.yaml` sits next to the data root: `<repo>/reserved-terms.yaml` for `sources/` and `fixtures/reserved-terms.yaml` for `fixtures/sources/`. It is a list of `{ term, allowAsName }` entries. A whole-word, case-sensitive hit on an `allowAsName: false` term in author-written prose is a validation error. `allowAsName: true` terms are known names and are allowed everywhere. The check scans the prose fields only (text blocks, notes, labels, prompts, feat prerequisite/frequency/trigger/requirements text, action activity text, item usage, trait values, override reasons and errata refs, release labels), not names, ids or references. The real list is `[]` for now, and the fixture list holds one invented `allowAsName: true` term. A missing or malformed list is an error.
+
+Every text block has an `origin` of `TEXT_ORIGIN_VERBATIM_ORC`, `TEXT_ORIGIN_PARAPHRASE` or `TEXT_ORIGIN_ORIGINAL`. Verbatim text is mechanics only. Reserved Material (lore, flavor, story, dialogue, and proper nouns beyond names and descriptive references) must be left out or paraphrased. See [LEGAL.md](../LEGAL.md) and [CLAUDE.md](../CLAUDE.md).
+
+Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics. Each extracted block is compared with the matching Archives of Nethys (AoN) page. If they match after normalizing layout artifacts and AoN's cross-reference wording, the block is stored verbatim from AoN's clean rendering, with the book page. If they differ, the book wins and the difference is logged for errata and FAQ triage. The full rule is in [CLAUDE.md](../CLAUDE.md) ("Use as much official text as possible").
 
 Run `pnpm validate` before committing, and `pnpm attribution` after adding or changing a `source.yaml`.

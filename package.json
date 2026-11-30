@@ -10,7 +10,7 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "validate": "node tools/validate.ts sources",
-    "validate:fixtures": "node tools/validate.ts fixtures/sources",
+    "validate:fixtures": "node tools/validate.ts fixtures/sources --fixtures",
     "bundle": "node tools/bundle.ts",
     "attribution": "node tools/attribution.ts",
     "attribution:check": "node tools/attribution.ts --check",
@@ -20,6 +20,10 @@
     "guard": "node scripts/repo-guard.mjs"
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@bufbuild/protovalidate": "^1.3.0",
+    "@goodmustache/sf2e-schema": "github:goodmustache/sf2e-schema#v0.1.0",
+    "ajv": "^8.20.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {

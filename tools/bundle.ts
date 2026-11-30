@@ -12,13 +12,13 @@
 // overrides by targetId, and no timestamps are written.
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assembleBundle } from "./assemble.ts";
 import { type LoadResult, loadRoot, rel } from "./load.ts";
+import { schemaVersion } from "./schema.ts";
 import { validateLoaded } from "./validate.ts";
 
-/** Version of the bundle/manifest format. Will track the pinned sf2e-schema version. */
-export const SCHEMA_VERSION = "0.0.0";
 export const BUNDLE_API = "v1";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -80,12 +80,14 @@ export interface BundleResult {
 /** Validates every root, then writes the bundles. Throws if validation fails. */
 export function bundle({ roots, outDir }: BundleOptions): BundleResult {
   const loaded: LoadResult[] = roots.map((r) => loadRoot(r));
-  const errors = loaded.flatMap((l) => validateLoaded(l));
+  // Fixture mode (DATA-004) is explicit: only the committed fixture root gets it.
+  const errors = loaded.flatMap((l) => validateLoaded(l, { fixtures: resolve(l.root) === FIXTURE_ROOT }));
   if (errors.length) {
     throw new Error(`validation failed:\n${errors.map((e) => `  ${rel(e.path)}: ${e.message}`).join("\n")}`);
   }
 
-  const sources = loaded.flatMap((l) => l.sources).sort((a, b) => byString(a.folder, b.folder));
+  // Validation fails on any placeholder; skip them anyway so nothing is bundled from `data: {}`.
+  const sources = loaded.flatMap((l) => l.sources.filter((s) => !s.placeholder)).sort((a, b) => byString(a.folder, b.folder));
   for (let i = 1; i < sources.length; i++) {
     if (sources[i]!.folder === sources[i - 1]!.folder) throw new Error(`source \`${sources[i]!.folder}\` exists in more than one root`);
   }
@@ -95,30 +97,24 @@ export function bundle({ roots, outDir }: BundleOptions): BundleResult {
   mkdirSync(apiDir, { recursive: true });
   const files: string[] = [];
 
-  const manifest: Manifest = { schemaVersion: SCHEMA_VERSION, sources: [] };
+  const manifest: Manifest = { schemaVersion: schemaVersion(), sources: [] };
   for (const source of sources) {
     const entry: ManifestSource = {
-      id: source.data.id,
-      title: source.data.title,
-      kind: source.data.kind,
-      license: source.data.license,
+      id: String(source.data.id),
+      title: String(source.data.title),
+      kind: String(source.data.kind),
+      license: String(source.data.license),
       releases: [],
     };
-    for (const release of [...source.releases].sort((a, b) => byString(a.folder, b.folder))) {
-      const body = stableStringify({
-        schemaVersion: SCHEMA_VERSION,
-        source: source.data,
-        release: release.data,
-        entities: release.entities.map((e) => e.data).sort((a, b) => byString(a.id, b.id)),
-        overrides: release.overrides.map((o) => o.data).sort((a, b) => byString(a.targetId, b.targetId)),
-      });
+    for (const release of source.releases.filter((r) => !r.placeholder).sort((a, b) => byString(a.folder, b.folder))) {
+      const body = stableStringify(assembleBundle(source, release));
       const path = `${source.folder}/${release.folder}.json`;
       mkdirSync(join(apiDir, source.folder), { recursive: true });
       writeFileSync(join(apiDir, path), body);
       files.push(join(apiDir, path));
       entry.releases.push({
         releaseDate: release.folder,
-        label: release.data.label,
+        label: String(release.data.label ?? ""),
         path,
         sha256: createHash("sha256").update(body).digest("hex"),
         entityCount: release.entities.length,
