@@ -18,7 +18,7 @@ export function schemaVersion(): string {
   return (JSON.parse(readFileSync(packageJsonPath, "utf8")) as { version: string }).version;
 }
 
-const ajv = new Ajv2020({ strict: false, allErrors: true });
+const ajv = new Ajv2020({ strict: false, allErrors: true, verbose: true });
 for (const f of readdirSync(jsonSchemaDir).filter((n) => n.endsWith(".json"))) {
   ajv.addSchema(JSON.parse(readFileSync(join(jsonSchemaDir, f), "utf8")) as object);
 }
@@ -60,21 +60,41 @@ export function enumDesc(name: string): DescEnum {
   return e;
 }
 
+/** A JSON pointer into a schema message (so no escaped characters, plus an optional property) as a path: `/effects/0/note` -> `effects[0].note`. */
+function jsonPath(pointer: string, property?: string): string {
+  const segments = pointer.split("/").slice(1);
+  if (property !== undefined) segments.push(property);
+  return segments.reduce((path, s) => (/^\d+$/.test(s) ? `${path}[${s}]` : path ? `${path}.${s}` : s), "");
+}
+
+/** The default noun for a message's errors: its name in lower case. */
+export const labelOf = (name: string): string => name.charAt(0).toLowerCase() + name.slice(1);
+
+/** "<label> is missing required field `<path>`": the one wording for a missing field (DATA-002, DATA-007). */
+export const missingField = (label: string, path: string): string => `${label} is missing required field \`${path}\``;
+
 /**
  * Runs the strict JSON Schema, then `fromJson`, then protovalidate. Returns
  * human-readable problems; empty means valid. A failing layer skips the later ones.
+ * A missing required field is one `missingField` error and a rejected empty string one
+ * "must not be empty" error, both starting with `label` (default: the message name in lower case).
  */
-export function checkMessage(name: MessageName, json: unknown): string[] {
+export function checkMessage(name: MessageName, json: unknown, label: string = labelOf(name)): string[] {
   const validate = ajv.getSchema(`sf2e.v1.${name}.jsonschema.strict.json`);
   if (!validate) throw new Error(`no strict JSON Schema for ${name}`);
   if (validate(json) !== true) {
-    return (validate.errors ?? []).map((e) => {
+    const errors = validate.errors ?? [];
+    const problems = errors.map((e) => {
+      if (e.keyword === "required") return missingField(label, jsonPath(e.instancePath, String(e.params.missingProperty)));
+      if (e.data === "" && (e.keyword === "minLength" || e.keyword === "pattern")) return `${label} field \`${jsonPath(e.instancePath)}\` must not be empty`;
       let path = e.instancePath;
       let message = e.message ?? "";
       if (e.keyword === "additionalProperties") path = `${path}/${String((e.params as { additionalProperty: unknown }).additionalProperty)}`;
       if (e.keyword === "enum") message = `${message}: ${JSON.stringify((e.params as { allowedValues: unknown }).allowedValues)}`;
       return `${path} ${message}`.trim();
     });
+    // An empty string can fail both a length and a pattern rule: one error.
+    return [...new Set(problems)];
   }
   const desc = messageDesc(name);
   let msg;
