@@ -452,7 +452,7 @@ describe("entity-local checks in the pipeline [DATA-013] [DATA-015]", () => {
       { path: file, message: "patched entity is missing required field `provenance.releaseDate`" },
     ]);
   });
-  it("[DATA-002] a PATCH whose mask copies a body message must leave the patched body whole (hybrid h4)", () => {
+  it("[DATA-002] a PATCH whose mask copies a body message must leave the patched body whole", () => {
     const root = tempRoot(validTree({
       "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
       "demo/2026-06-01/overrides/feat.example.yaml":
@@ -489,14 +489,14 @@ describe("PATCH results and partials", () => {
   });
   const file = (root: string): string => join(root, "demo/2026-06-01/overrides/feat.example.yaml");
 
-  it("[DATA-009] a PATCH that empties a required oneof is schema-checked on the patched result (p6)", () => {
+  it("[DATA-009] a PATCH that empties a required oneof is schema-checked on the patched result", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": featWithPrereq, ...patchFile("feat.prerequisites.term", "") }));
     const errors = validateRoot(root);
     expect(errors.map((e) => e.path)).toEqual([file(root)]);
     expect(errors[0]!.message).toMatch(/^patched entity: .*prerequisites/);
   });
 
-  it("[DATA-009] a PATCH that double-sets a oneof is schema-checked on the patched result (p6)", () => {
+  it("[DATA-009] a PATCH that double-sets a oneof is schema-checked on the patched result", () => {
     const not = "  feat:\n    prerequisites:\n      not: { term: { kind: TERM_KIND_HAS_ENTITY, value: trait.general } }\n";
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": featWithPrereq, ...patchFile("feat.prerequisites.not", not) }));
     const errors = validateRoot(root);
@@ -594,7 +594,7 @@ describe("PATCH results and partials", () => {
     expect(validateRoot(root)).toEqual([{ path: file(root), message: "patched entity is missing required field `feat.category`" }]);
   });
 
-  it("[DATA-013] a PATCH partial's entity-local rules skip fields outside its mask (M4)", () => {
+  it("[DATA-013] a PATCH partial's entity-local rules skip fields outside its mask", () => {
     const dup = "  effects:\n    - { id: a, activation: ACTIVATION_PASSIVE, note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x } }\n    - { id: a, activation: ACTIVATION_PASSIVE, note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x } }\n";
     const root = tempRoot(validTree(patchFile("name", `  name: Renamed\n${dup}`)));
     expect(validateRoot(root)).toEqual([]);
@@ -602,7 +602,7 @@ describe("PATCH results and partials", () => {
     expect(validateRoot(masked).map((e) => e.message)).toContain("duplicate effect id `a`");
   });
 
-  it("[DATA-014] a spell selector key error is reported on the file that holds the key, not on a later PATCH (p3)", () => {
+  it("[DATA-014] a spell selector key error is reported on the file that holds the key, not on a later PATCH", () => {
     const dc = "effects:\n  - activation: ACTIVATION_PASSIVE\n    modifier:\n      selector: { target: SELECTOR_TARGET_SPELL_DC, key: nope }\n      bonusType: BONUS_TYPE_CIRCUMSTANCE\n      value: { constant: 1 }\n";
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example") + dc, ...patchFile("name", "  name: Renamed\n") }));
     expect(validateRoot(root)).toEqual([
