@@ -270,7 +270,7 @@ describe("PATCH provenance [DATA-019]", () => {
   });
 });
 
-describe("foldReleases (Review Focus 1) [DATA-012]", () => {
+describe("foldReleases [DATA-012]", () => {
   it("A defines, B patches, C redefines: final is C, B's snapshot holds B's patch", () => {
     const root = tempRoot({
       ...validTree({

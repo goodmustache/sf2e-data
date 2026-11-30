@@ -65,7 +65,7 @@ export function orderReleases(
       // A ReleaseRef names `sourceId@releaseDate`, which equals the folder key for valid data.
       const r = ref as { sourceId?: unknown; releaseDate?: unknown } | null;
       const refKey = `${str(r?.sourceId, "")}@${str(r?.releaseDate, "")}`;
-      // An incomplete ref is the presence table's error (tools/presence.ts), not an unknown release.
+      // An incomplete ref is reported by the schema layers, not as an unknown release.
       if (!str(r?.sourceId, "") || !str(r?.releaseDate, "")) continue;
       if (!nodes.has(refKey)) {
         errors.push({ path: node.release.path, message: `supersedes unknown release \`${refKey}\`` });

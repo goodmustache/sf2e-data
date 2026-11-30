@@ -176,7 +176,7 @@ describe("validation", () => {
   });
 });
 
-describe("required fields (presence table)", () => {
+describe("required fields", () => {
   const remove = (text: string, ...keys: string[]): string => keys.reduce((t, k) => t.replace(new RegExp(`^${k}:.*\\n`, "m"), ""), text);
 
   it("[DATA-002] an entity, source or release missing its identity fields fails", () => {
@@ -197,11 +197,11 @@ describe("required fields (presence table)", () => {
 
   it("[DATA-002] a source missing title, kind, publisher or license fails, one error each", () => {
     const root = tempRoot(validTree({ "demo/source.yaml": remove(SOURCE, "title", "kind", "publisher", "license") }));
-    expect(messages(root)).toEqual([
-      "source is missing required field `title`",
+    expect(messages(root).sort()).toEqual([
       "source is missing required field `kind`",
-      "source is missing required field `publisher`",
       "source is missing required field `license`",
+      "source is missing required field `publisher`",
+      "source is missing required field `title`",
     ]);
   });
 
@@ -215,7 +215,7 @@ describe("required fields (presence table)", () => {
   it("[DATA-002] nested required fields are enforced (effect activation, modifier bonusType, selector target)", () => {
     const effects = "effects:\n  - modifier:\n      selector: {}\n      value: { constant: 1 }\n";
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": `${ENTITY("feat.example")}${effects}` }));
-    expect(messages(root)).toEqual([
+    expect(messages(root).sort()).toEqual([
       "entity is missing required field `effects[0].activation`",
       "entity is missing required field `effects[0].modifier.bonusType`",
       "entity is missing required field `effects[0].modifier.selector.target`",
@@ -245,16 +245,110 @@ describe("required fields (presence table)", () => {
     );
     expect(messages(ok)).toEqual([]);
   });
+
+  it.each([
+    ["name", (e: string) => e.replace(/^name:.*\n/m, ""), "name"],
+    ["text", (e: string) => e.replace(/^text:\n(?:  .*\n)*/m, ""), "text"],
+    ["provenance", (e: string) => e.replace(/^provenance:\n(?:  .*\n)*/m, ""), "provenance"],
+    ["provenance.releaseDate", (e: string) => e.replace(/^  releaseDate:.*\n/m, ""), "provenance_release_date"],
+    ["body", (e: string) => e.replace(/^feat:.*\n/m, ""), "body"],
+    ["feat.category", (e: string) => e.replace(", category: FEAT_CATEGORY_GENERAL", ""), "feat_category"],
+  ] as const)("[DATA-002] a REPLACE entity without %s is one error on its file", (_, drop, rule) => {
+    const whole = ENTITY("feat.example").replaceAll("2026-01-01", "2026-06-01");
+    const tree = (entity: string): string =>
+      tempRoot(
+        validTree({
+          "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+          "demo/2026-06-01/overrides/feat.example.yaml": override("feat.example", "OVERRIDE_OP_REPLACE", entity),
+        }),
+      );
+    expect(messages(tree(whole))).toEqual([]);
+    expect(drop(whole)).not.toBe(whole);
+    const root = tree(drop(whole));
+    expect(errorsOf(root)).toEqual([
+      { path: join(root, "demo/2026-06-01/overrides/feat.example.yaml"), message: expect.stringContaining(`[override.replace_entity_${rule}]`) },
+    ]);
+  });
+
+  it.each([
+    ["source", "demo/source.yaml", remove(SOURCE, "attribution", "trademarkNotice"), "source is missing required field `attribution`"],
+    ["release", "demo/2026-01-01/release.yaml", remove(RELEASE("2026-02-02"), "sourceId"), "release is missing required field `sourceId`"],
+    [
+      "entity",
+      "demo/2026-01-01/entities/feat/feat.other.yaml",
+      `${ENTITY("feat.example").replace("sourceId: demo", "sourceId: elsewhere")}effects:\n  - note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x }\n`,
+      "entity is missing required field `effects[0].activation`",
+    ],
+    [
+      "override",
+      "demo/2026-06-01/overrides/feat.other.yaml",
+      "targetId: feat.example\nop: OVERRIDE_OP_PATCH\nfieldMask: name\nreason: errata\nentity:\n  name: Renamed\n",
+      "override is missing required field `entity.id`",
+    ],
+  ])("[DATA-002] a %s that fails the schema layers skips its other checks", (_, file, contents, message) => {
+    const root = tempRoot(validTree({ "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"), [file]: contents }));
+    expect(errorsOf(root)).toEqual([{ path: join(root, file), message }]);
+  });
+
+  it("[DATA-012] a REMOVE that carries `entity` or `fieldMask` gets only that error", () => {
+    const run = (extra: string): string[] =>
+      messages(
+        tempRoot(
+          validTree({
+            "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+            "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_REMOVE\nreason: errata\n${extra}`,
+          }),
+        ),
+      );
+    expect(run("entity: {}\n")).toEqual(["`OVERRIDE_OP_REMOVE` override must not carry `entity`"]);
+    expect(run("entity: { feat: { actionCost: {} } }\n")).toEqual(["`OVERRIDE_OP_REMOVE` override must not carry `entity`"]);
+    expect(run("fieldMask: name\n")).toEqual(["`OVERRIDE_OP_REMOVE` override must not carry `fieldMask`"]);
+    expect(run("fieldMask: 5\n")).toEqual(["`OVERRIDE_OP_REMOVE` override must not carry `fieldMask`"]);
+  });
+
+  it("[DATA-007] an empty string is reported once, under the file's own label", () => {
+    const root = tempRoot(
+      validTree({
+        "demo/2026-06-01/release.yaml": RELEASE("2026-06-01").replace(/^releaseDate:.*$/m, 'releaseDate: ""'),
+        "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace(/^id:.*$/m, 'id: ""'),
+      }),
+    );
+    expect(errorsOf(root)).toHaveLength(2);
+    expect(messages(root)).toContain("release field `releaseDate` must not be empty");
+    expect(messages(root)).toContain("entity field `id` must not be empty");
+  });
+
+  it.each(["name", "provenance", "provenance.page"])("[DATA-007] an empty `provenance.sourceId` in a PATCH partial is one error (mask `%s`)", (mask) => {
+    const root = tempRoot(
+      validTree({
+        "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+        "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_PATCH\nfieldMask: ${mask}\nreason: errata\nentity:\n  id: feat.example\n  name: Renamed\n  provenance: { sourceId: "", page: 3 }\n`,
+      }),
+    );
+    expect(messages(root)).toEqual(["override field `entity.provenance.sourceId` must not be empty"]);
+  });
+
+  it("[DATA-012] a deeper message a PATCH partial sets must be complete, whatever its mask", () => {
+    const run = (mask: string, entity: string): string[] =>
+      messages(
+        tempRoot(
+          validTree({
+            "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+            "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_PATCH\nfieldMask: ${mask}\nreason: errata\nentity:\n  id: feat.example\n${entity}`,
+          }),
+        ),
+      );
+    const missing = ["override is missing required field `entity.feat.actionCost.kind`"];
+    expect(run("name", "  name: Renamed\n  feat: { actionCost: { actions: 2 } }\n")).toEqual(missing);
+    expect(run("feat.actionCost.actions", "  feat: { actionCost: { actions: 2 } }\n")).toEqual(missing);
+    expect(run("name", "  name: Renamed\n  provenance: { page: 5 }\n")).toEqual([]);
+  });
 });
 
 describe("attribution", () => {
-  it("[DATA-004] fails validation when a non-fixture source lacks attribution or trademarkNotice", () => {
-    const root = tempRoot(
-      validTree({ "demo/source.yaml": SOURCE.replace(/^attribution:.*\n/m, "").replace(/^trademarkNotice:.*\n/m, "") }),
-    );
-    const msgs = messages(root);
-    expect(msgs).toContain("source is missing required field `attribution`");
-    expect(msgs).toContain("source is missing required field `trademarkNotice`");
+  it.each(["attribution", "trademarkNotice"])("[DATA-004] fails validation when a non-fixture source lacks %s", (field) => {
+    const root = tempRoot(validTree({ "demo/source.yaml": SOURCE.replace(new RegExp(`^${field}:.*\\n`, "m"), "") }));
+    expect(messages(root)).toContain(`source is missing required field \`${field}\``);
   });
 
   it("[DATA-004] fixture mode comes only from the explicit flag, never from the path", () => {
@@ -358,7 +452,7 @@ describe("ids, folders and provenance", () => {
         "demo/2026-06-01/overrides/feat.example.yaml": override("feat.example", "OVERRIDE_OP_REPLACE", strip(ENTITY("feat.example"), "{ page: 2 }")),
       }),
     );
-    expect(messages(replace)).toContain("override is missing required field `entity.provenance.sourceId`");
+    expect(messages(replace)).toContainEqual(expect.stringContaining("[override.replace_entity_provenance_source_id]"));
   });
 
   it("[DATA-001] loads the committed fixture source cleanly", () => {

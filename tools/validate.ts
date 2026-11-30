@@ -5,11 +5,12 @@
 //
 // Four passes, each reporting errors against the file they came from:
 //   1. Per file: the strict JSON Schema, `fromJson` and protovalidate for the
-//      file's message (tools/schema.ts), then the presence table
-//      (tools/presence.ts) and the layout and consistency checks. A file the
-//      schema layers reject skips the rest, so one mistake yields one error.
+//      file's message (tools/schema.ts), then the whole-entity fields of the
+//      presence table (tools/presence.ts) and the layout and consistency checks. A file the
+//      schema layers reject skips the rest, so one mistake yields one error. A
+//      REMOVE that carries `entity` or `fieldMask` gets only its shape error (DATA-012).
 //   2. Per release: protovalidate on the assembled `ReleaseBundle`, for the rules
-//      tied to the container (`release_bundle.entity_body`). Skipped for a
+//      tied to the container (`release_bundle.entity_*`). Skipped for a
 //      release with any per-file error.
 //   3. Reserved terms (DATA-016): prose fields of the files that passed pass 1,
 //      against reserved-terms.yaml next to the root. A hit does not skip its
@@ -60,17 +61,19 @@ const idPrefix = (id: string): string => id.split(".")[0] ?? "";
 type Report = (path: string, message: string) => void;
 
 /**
- * Runs the schema layers on one document and, when they pass, the presence
- * table (tools/presence.ts, DATA-002, DATA-012). Returns true when the schema
- * layers passed, so the layout and consistency checks run (each skips a field that is absent).
- * A bundle entity's missing body is left to `release_bundle.entity_body` (DATA-009).
+ * Runs the schema layers on one document and, for a bundle entity that passes
+ * them, the whole-entity fields of the presence table (tools/presence.ts,
+ * DATA-002). Returns true when the schema layers passed, so the layout and
+ * consistency checks run (each skips a field that is absent). A bundle entity's
+ * missing body is left to `release_bundle.entity_body` (DATA-009).
  */
 function schemaCheck(name: MessageName, doc: { path: string; data: Json }, report: Report, label: string): boolean {
-  const problems = checkMessage(name, doc.data);
+  const problems = checkMessage(name, doc.data, label);
   for (const p of problems) report(doc.path, p);
   if (problems.length > 0) return false;
-  const except = name === "Entity" ? new Set(["Entity.body"]) : undefined;
-  for (const p of presenceErrors(name, doc.data, { label, ...(except ? { except } : {}) })) report(doc.path, p);
+  if (name === "Entity") {
+    for (const p of presenceErrors(name, doc.data, { label, except: new Set(["Entity.body"]) })) report(doc.path, p);
+  }
   return true;
 }
 
@@ -102,7 +105,7 @@ function checkEntityShape(e: Json, path: string, where: string, sourceId: Expect
 
 /**
  * DATA-019: provenance names the containing source and release. Only the fields
- * present are compared: their presence is the presence table's (tools/presence.ts).
+ * present are compared: a missing one is reported by the schema layers or the presence table (DATA-002).
  */
 function checkProvenance(p: Json, path: string, sourceId: Expected, releaseDate: Expected, report: Report): void {
   const fields = [
@@ -137,7 +140,7 @@ function checkSource(source: LoadedSource, fixtures: boolean, report: Report): v
     report(path, `source id \`${s.id}\` does not match its folder name \`${source.folder}\``);
   }
   if (isNonEmptyString(s.id) && !SOURCE_ID_RE.test(s.id)) report(path, `source id \`${s.id}\` must be lowercase kebab-case`);
-  // DATA-004: the verbatim attribution is in the presence table; the trademark notice depends on the license.
+  // DATA-004: the verbatim attribution is required by the schema layers; the trademark notice depends on the license.
   const trademarkExempt = fixtures && s.license === "LICENSE_ORIGINAL";
   if (!trademarkExempt && !isNonEmptyString(s.trademarkNotice)) {
     report(path, "source is missing required field `trademarkNotice`");
@@ -180,12 +183,22 @@ function checkEntities(source: LoadedSource, release: LoadedRelease, report: Rep
   }
 }
 
+/**
+ * DATA-012: a REMOVE that carries `entity` or `fieldMask`. It gets only that error, since the schema layers
+ * would ask to complete them.
+ */
+const isMisshapenRemove = (o: Json): boolean => o.op === "OVERRIDE_OP_REMOVE" && (o.entity !== undefined || o.fieldMask !== undefined);
+
 function checkOverrides(source: LoadedSource, release: LoadedRelease, report: Report): void {
   const seenTargets = new Set<string>();
   for (const override of release.overrides) {
-    if (!schemaCheck("Override", override, report, "override")) continue;
     const o = override.data;
     const path = override.path;
+    if (isMisshapenRemove(o)) {
+      checkOverrideShape(o, path, report);
+      continue;
+    }
+    if (!schemaCheck("Override", override, report, "override")) continue;
     if (isNonEmptyString(o.targetId)) {
       if (o.targetId !== override.fileId) {
         report(path, `override targetId \`${o.targetId}\` does not match its file name \`${override.fileId}.yaml\``);
@@ -223,10 +236,8 @@ function checkOverrideShape(o: Json, path: string, report: Report): void {
     if (!hasEntity) report(path, `\`${op}\` override must carry \`entity\``);
     if (op === "OVERRIDE_OP_PATCH" && !hasMask) report(path, `\`${op}\` override must carry \`fieldMask\``);
     if (op === "OVERRIDE_OP_REPLACE" && o.fieldMask !== undefined) report(path, `\`${op}\` override must not carry \`fieldMask\``);
-    // A missing `entity.id` or `targetId` is the presence table's error, not a mismatch.
-    const entityId = hasEntity ? (o.entity as Json).id : undefined;
-    if (isNonEmptyString(entityId) && isNonEmptyString(o.targetId) && entityId !== o.targetId) {
-      report(path, `override entity.id \`${String((o.entity as Json).id ?? "")}\` does not match targetId \`${String(o.targetId)}\``);
+    if (hasEntity && (o.entity as Json).id !== o.targetId) {
+      report(path, `override entity.id \`${String((o.entity as Json).id)}\` does not match targetId \`${String(o.targetId)}\``);
     }
   } else if (op === "OVERRIDE_OP_REMOVE") {
     if (o.entity !== undefined) report(path, `\`${op}\` override must not carry \`entity\``);
@@ -303,20 +314,20 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   }
   add(closureErrors(final.values(), final, { tainted, everDefined, reported }));
 
-  // DATA-002/013/015: a PATCH partial passed only the self-contained rules per file; run the whole-entity
-  // rules on each patched result, and report on the PATCH file only the errors that PATCH introduced
-  // (absent just before it), so a later PATCH is not blamed for an earlier one's mistake.
-  // DATA-009: the schema layers too, so a PATCH that empties or double-sets a oneof fails; then the
-  // presence table on the whole entity (tools/presence.ts).
+  // DATA-002/009/013/015: a PATCH partial passed only the self-contained rules per file; run the schema layers,
+  // the presence table and the whole-entity rules on each patched result. A schema layer
+  // that fails hides the later ones and the presence table, so errors before and after a PATCH can't be
+  // compared: a PATCH is checked only if the entity was valid just before it. The first PATCH that breaks
+  // an entity is always reported, and no later one is blamed for it.
   const wholeEntityErrors = (json: Json): string[] => {
-    const schema = checkMessage("Entity", json).map((p) => `patched entity: ${p}`);
-    const presence = schema.length === 0 ? presenceErrors("Entity", json, { label: "patched entity" }) : [];
+    const label = "patched entity";
+    const schema = checkMessage("Entity", json, label).map((p) => (p.startsWith(`${label} `) ? p : `${label}: ${p}`));
+    const presence = schema.length === 0 ? presenceErrors("Entity", json, { label }) : [];
     return [...schema, ...presence, ...entityLocalErrors(json)];
   };
   for (const { id, path, before, after } of patches) {
-    if (tainted.has(id)) continue;
-    const already = new Set(wholeEntityErrors(before));
-    for (const message of wholeEntityErrors(after)) if (!already.has(message)) add([{ path, message }]);
+    if (tainted.has(id) || wholeEntityErrors(before).length > 0) continue;
+    add(wholeEntityErrors(after).map((message) => ({ path, message })));
   }
 
   // DATA-014: spellcasting ids in the final state.
@@ -345,7 +356,7 @@ function reservedChecks(result: LoadResult, terms: ReservedTerm[], report: Repor
     for (const release of source.releases) {
       scan("SourceRelease", release);
       release.entities.forEach((e) => scan("Entity", e));
-      release.overrides.forEach((o) => scan("Override", o));
+      release.overrides.filter((o) => !isMisshapenRemove(o.data)).forEach((o) => scan("Override", o));
     }
   }
 }

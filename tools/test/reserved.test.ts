@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { loadReservedTerms, reservedHits, SCANNED_FIELDS, SKIPPED_STRING_FIELDS } from "../reserved.ts";
 import { allMessages } from "../schema.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
-import { ENTITY, tempRoot, tempTree, validTree } from "./helpers.ts";
+import { ENTITY, RELEASE, tempRoot, tempTree, validTree } from "./helpers.ts";
 
 const TERMS = (...t: [string, boolean][]): string => t.map(([term, a]) => `- { term: ${JSON.stringify(term)}, allowAsName: ${a} }\n`).join("");
 const errorsOf = (root: string): ValidationError[] => validateRoot(root, { fixtures: false });
@@ -238,6 +238,19 @@ describe("Reserved-term check", () => {
       { path: entityPath(root), message: "Reserved term `Zed` in TextBlock.markdown" },
       { path: join(root, "demo/2026-01-01/entities/item/item.lamp.yaml"), message: "references unknown id `trait.no-such-trait`" },
     ]);
+  });
+
+  it("[DATA-012] [DATA-016] a REMOVE with a shape error is not scanned until it is fixed", () => {
+    const run = (extra: string): string[] =>
+      errorsOf(
+        tempRoot({
+          ...tree(TERMS(["Zed", false]), withText("Fine.")),
+          "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+          "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_REMOVE\nreason: About Zed.\n${extra}`,
+        }),
+      ).map((e) => e.message);
+    expect(run("fieldMask: name\n")).toEqual(["`OVERRIDE_OP_REMOVE` override must not carry `fieldMask`"]);
+    expect(run("")).toContain("Reserved term `Zed` in Override.reason");
   });
 
   it("reservedHits walks lists and nested messages", () => {

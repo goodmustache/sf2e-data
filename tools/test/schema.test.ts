@@ -5,16 +5,48 @@ const validSource = {
   id: "test-source",
   title: "Test Source",
   kind: "SOURCE_KIND_RULEBOOK",
+  publisher: "Test Publisher",
   license: "LICENSE_ORIGINAL",
+  attribution: "Test Source",
 };
 
 describe("schema layers", () => {
-  it("[DATA-017] schemaVersion is the pinned 0.1.0", () => {
-    expect(schemaVersion()).toBe("0.1.0");
+  it("[DATA-017] schemaVersion is the pinned 0.2.0", () => {
+    expect(schemaVersion()).toBe("0.2.0");
   });
 
   it("accepts a valid Source", () => {
     expect(checkMessage("Source", validSource)).toEqual([]);
+  });
+
+  it("[DATA-002] [DATA-007] a missing required field is reported with its JSON path, beside other problems", () => {
+    const { title: _, ...untitled } = validSource;
+    expect(checkMessage("Source", untitled)).toEqual(["source is missing required field `title`"]);
+    expect(checkMessage("Source", untitled, "patched source")).toEqual(["patched source is missing required field `title`"]);
+    expect(checkMessage("Source", { ...untitled, zzz: 1 }).sort()).toEqual([
+      "/zzz must NOT have additional properties",
+      "source is missing required field `title`",
+    ]);
+    expect(checkMessage("SourceRelease", { sourceId: "demo", releaseDate: "2026-01-01", supersedes: [{ sourceId: "demo" }] }, "release")).toEqual([
+      "release is missing required field `supersedes[0].releaseDate`",
+    ]);
+    const modifier = { selector: {}, bonusType: "BONUS_TYPE_UNTYPED", value: { constant: 1 } };
+    expect(checkMessage("Entity", { id: "feat.a", effects: [{ activation: "ACTIVATION_PASSIVE", modifier }] })).toEqual([
+      "entity is missing required field `effects[0].modifier.selector.target`",
+    ]);
+  });
+
+  it("[DATA-007] a rejected empty string is one error, required or not, with or without a pattern", () => {
+    const empty = (name: Parameters<typeof checkMessage>[0], json: unknown, path: string, label?: string): void =>
+      expect(checkMessage(name, json, label)).toEqual([`${label ?? name.charAt(0).toLowerCase() + name.slice(1)} field \`${path}\` must not be empty`]);
+    empty("Source", { ...validSource, title: "" }, "title");
+    empty("Entity", { id: "" }, "id");
+    empty("SourceRelease", { sourceId: "demo", releaseDate: "" }, "releaseDate", "release");
+    empty("Entity", { id: "feat.a", provenance: { sourceId: "" } }, "provenance.sourceId");
+    empty("Entity", { id: "feat.a", provenance: { releaseDate: "" } }, "provenance.releaseDate", "patched entity");
+    empty("Entity", { id: "subclass.a", subclass: { classId: "" } }, "subclass.classId");
+    empty("Entity", { id: "feat.a", text: [{ origin: "TEXT_ORIGIN_ORIGINAL", markdown: "" }] }, "text[0].markdown");
+    expect(checkMessage("Entity", { id: "Bad Id" }).join()).toContain("pattern");
   });
 
   it("[DATA-007] strict schema rejects an unprefixed enum", () => {

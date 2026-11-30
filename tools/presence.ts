@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Required-field presence (DATA-002, DATA-012). Under Editions 2023 a field left
-// out of the YAML looks the same as its default, protovalidate's pattern and
-// enum rules skip unset fields, and the strict JSON Schema has no `required`
-// list (except `TextBlock.origin`). This table is the single presence rule for
-// the validator. sf2e-schema v0.2.0 (MODEL-031) carries the same list as
-// `(buf.validate.field).required`.
+// Required-field presence (DATA-002, DATA-020). The table lists every
+// required field. The schema layers (tools/schema.ts) enforce its field entries
+// (sf2e-schema MODEL-031); the whole-entity entries are container rules there
+// (MODEL-032), which never see a patched result, so `presenceErrors` checks them
+// on bundle entities and patched results. A test fails when the table and the
+// pinned schema differ.
 import { fromJson, type DescField, type DescOneof, type JsonValue, ScalarType } from "@bufbuild/protobuf";
 import { reflect, type ReflectMessage } from "@bufbuild/protobuf/reflect";
-import { messageDesc, type MessageName } from "./schema.ts";
+import { labelOf, messageDesc, type MessageName, missingField } from "./schema.ts";
 
 /**
  * Required fields per `sf2e.v1` message, as JSON names. A name may also be a
@@ -25,7 +25,7 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   SourceRelease: ["sourceId", "releaseDate"],
   ReleaseRef: ["sourceId", "releaseDate"],
   Override: ["targetId", "op"],
-  // `id` always; the rest only on a whole entity (a PATCH partial carries what its mask copies).
+  // `id` always; the rest only on a whole entity (a PATCH partial may omit them).
   Entity: ["id", "name", "text", "provenance", "body"],
   Provenance: ["sourceId", "releaseDate"],
   TextBlock: ["origin", "markdown"],
@@ -69,23 +69,7 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   ManifestRelease: ["releaseDate", "path", "sha256"],
 };
 
-/** The only `Entity` field a PATCH partial must carry. */
-const PARTIAL_ENTITY_REQUIRED = ["id"];
-
 export interface PresenceOptions {
-  /**
-   * The document is a PATCH partial `Entity`: of its own fields only `id` is
-   * required. A nested message at or below a `mask` path is checked fully,
-   * except that at a mask leaf that is a body message or `Provenance` that
-   * message's own required fields are left to the patched result (messages
-   * inside it are still checked fully). A message that only leads to a deeper
-   * mask path is not checked, and fields outside the mask are not checked (they
-   * never reach the patched result). Without `mask`, every top-level field
-   * present is a mask leaf.
-   */
-  partial?: boolean;
-  /** The PATCH `fieldMask` (comma-separated JSON or proto paths). */
-  mask?: string;
   /** `<Message>.<jsonName>` entries not to report (left to another rule). */
   except?: ReadonlySet<string>;
   /** The noun the messages start with (default: the message name in lower case). */
@@ -93,24 +77,24 @@ export interface PresenceOptions {
 }
 
 /**
- * A walk mode: full (with `skipOwn`, the message's own required fields are not
- * checked but its children are), or partial with the remaining mask paths
- * (undefined: every field present is a mask leaf).
+ * Messages whose required fields only a whole entity must set: the bodies and
+ * `Provenance`. A PATCH partial may carry some of their fields, so the schema
+ * has container rules for them instead of field rules.
  */
-type Mode = { partial: false; skipOwn?: boolean } | { partial: true; top: boolean; mask: string[][] | undefined };
-const FULL: Mode = { partial: false };
-const SKIP_OWN: Mode = { partial: false, skipOwn: true };
-
-/**
- * Messages whose own required fields a PATCH partial may leave out at a mask
- * leaf (the hybrid rule): the body messages and `Provenance`. A PATCH can
- * replace them while carrying only some fields; the whole-entity check on the
- * patched result enforces them. Messages nested inside them are checked fully.
- */
-const PARTIAL_LEAF_EXEMPT = new Set([
+export const WHOLE_ENTITY_MESSAGES: ReadonlySet<string> = new Set([
   ...messageDesc("Entity").oneofs.find((o) => o.name === "body")!.fields.map((f) => f.message!.name),
   "Provenance",
 ]);
+
+/**
+ * The entries (`<Message>.<jsonName>`) the schema enforces on the field itself.
+ * The rest are whole-entity entries, enforced by container rules.
+ */
+export const FIELD_ENTRIES: ReadonlySet<string> = new Set(
+  Object.entries(REQUIRED_FIELDS).flatMap(([msg, names]) =>
+    WHOLE_ENTITY_MESSAGES.has(msg) ? [] : names.filter((n) => msg !== "Entity" || n === "id").map((n) => `${msg}.${n}`),
+  ),
+);
 
 function present(r: ReflectMessage, f: DescField): boolean {
   if (!r.isSet(f)) return false;
@@ -121,79 +105,42 @@ function present(r: ReflectMessage, f: DescField): boolean {
   }
   if (f.fieldKind === "enum") return v !== 0;
   if (f.fieldKind === "list") return (v as { size: number }).size > 0;
-  if (f.fieldKind === "map") return (v as { size: number }).size > 0;
   return true;
 }
 
 /**
- * The required fields of `json` (a `name` document that passed the schema
- * layers) that are unset or empty, each as "<label> is missing required field
- * `<json path>`". Walks the parsed message by descriptor, so nested messages,
- * lists, maps and oneofs are covered. An `Override` entity is checked as a
- * whole entity for REPLACE and as a partial (with its `fieldMask`) for PATCH.
+ * The required fields of `json` (a whole `name` document that passed the schema
+ * layers) that are unset or empty, as `missingField` messages. Walks the parsed
+ * message by descriptor, so nested messages and oneofs are covered. List items are
+ * skipped: they hold only field entries, which the schema layers enforce.
  */
 export function presenceErrors(name: MessageName | (string & {}), json: unknown, opts: PresenceOptions = {}): string[] {
   const desc = messageDesc(name);
-  const label = opts.label ?? name.charAt(0).toLowerCase() + name.slice(1);
+  const label = opts.label ?? labelOf(name);
   const except = opts.except ?? new Set<string>();
   const errors: string[] = [];
   const join = (path: string, seg: string): string => (path ? `${path}.${seg}` : seg);
 
-  const walk = (r: ReflectMessage, path: string, mode: Mode): void => {
+  const walk = (r: ReflectMessage, path: string): void => {
     const msg = r.desc.name;
-    const required = mode.partial
-      ? mode.top && msg === "Entity" ? PARTIAL_ENTITY_REQUIRED : []
-      : mode.skipOwn ? [] : (REQUIRED_FIELDS[msg] ?? []);
-    for (const jsonName of required) {
+    for (const jsonName of REQUIRED_FIELDS[msg] ?? []) {
       if (except.has(`${msg}.${jsonName}`)) continue;
       const field = r.desc.fields.find((f) => f.jsonName === jsonName);
       if (field) {
-        if (!present(r, field)) errors.push(`${label} is missing required field \`${join(path, jsonName)}\``);
+        if (!present(r, field)) errors.push(missingField(label, join(path, jsonName)));
         continue;
       }
       const oneof: DescOneof | undefined = r.desc.oneofs.find((o) => o.name === jsonName);
       if (oneof && r.oneofCase(oneof) === undefined) {
-        errors.push(`${label} is missing required field \`${join(path, jsonName)}\` (one member of the oneof must be set)`);
+        errors.push(`${missingField(label, join(path, jsonName))} (one member of the oneof must be set)`);
       }
     }
     for (const f of r.sortedFields) {
       if (!r.isSet(f)) continue;
-      let sub: Mode = FULL;
-      if (mode.partial && mode.mask) {
-        const paths = mode.mask.filter((p) => p[0] === f.jsonName || p[0] === f.name);
-        if (paths.length === 0) continue;
-        if (!paths.some((p) => p.length === 1)) sub = { partial: true, top: false, mask: paths.map((p) => p.slice(1)) };
-      }
-      if (mode.partial && sub === FULL && f.fieldKind === "message" && PARTIAL_LEAF_EXEMPT.has(f.message.name)) sub = SKIP_OWN;
-      const here = join(path, f.jsonName);
-      if (f.fieldKind === "message") {
-        if (msg === "Override" && f.name === "entity") walkOverrideEntity(r, f, here);
-        else walk(r.get(f) as ReflectMessage, here, sub);
-      } else if (f.fieldKind === "list" && f.listKind === "message") {
-        let i = 0;
-        for (const item of r.get(f) as Iterable<ReflectMessage>) walk(item, `${here}[${i++}]`, sub);
-      } else if (f.fieldKind === "map" && f.mapKind === "message") {
-        for (const [k, item] of r.get(f) as Iterable<[unknown, ReflectMessage]>) walk(item, `${here}[${String(k)}]`, sub);
-      }
+      if (f.fieldKind === "message") walk(r.get(f) as ReflectMessage, join(path, f.jsonName));
     }
   };
 
-  // REPLACE: a whole entity. PATCH: a partial, limited to its fieldMask. REMOVE or unset op: left to the shape check.
-  const walkOverrideEntity = (r: ReflectMessage, f: DescField, here: string): void => {
-    const opField = r.desc.fields.find((x) => x.name === "op")!;
-    const op = r.get(opField) as number;
-    const entity = r.get(f) as ReflectMessage;
-    if (op === 1) walk(entity, here, FULL);
-    else if (op === 2) {
-      const maskField = r.desc.fields.find((x) => x.name === "field_mask")!;
-      const paths = r.isSet(maskField) ? ((r.get(maskField) as ReflectMessage).message as unknown as { paths: string[] }).paths : [];
-      walk(entity, here, { partial: true, top: true, mask: paths.map((p) => p.split(".")) });
-    }
-  };
-
-  const top: Mode = opts.partial
-    ? { partial: true, top: true, mask: opts.mask === undefined ? undefined : opts.mask.split(",").map((p) => p.split(".")) }
-    : FULL;
-  walk(reflect(desc, fromJson(desc, json as JsonValue)), "", top);
+  walk(reflect(desc, fromJson(desc, json as JsonValue)), "");
   return errors;
 }

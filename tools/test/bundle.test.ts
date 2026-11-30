@@ -85,12 +85,12 @@ describe("bundling", () => {
 
   it("[DATA-017] schemaVersion is the pinned schema version in each bundle and the manifest", () => {
     const { out } = build();
-    expect(schemaVersion()).toBe("0.1.0");
+    expect(schemaVersion()).toBe("0.2.0");
     expect(bundler).not.toHaveProperty("SCHEMA_VERSION");
     const manifest = JSON.parse(readFileSync(join(out, "v1/index.json"), "utf8")) as Manifest;
-    expect(manifest.schemaVersion).toBe("0.1.0");
+    expect(manifest.schemaVersion).toBe("0.2.0");
     for (const r of manifest.sources.flatMap((s) => s.releases)) {
-      expect(JSON.parse(readFileSync(join(out, "v1", r.path), "utf8")).schemaVersion).toBe("0.1.0");
+      expect(JSON.parse(readFileSync(join(out, "v1", r.path), "utf8")).schemaVersion).toBe("0.2.0");
     }
   });
 });

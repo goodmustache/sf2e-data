@@ -24,7 +24,7 @@ sources/
 
 ## Records
 
-The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.1.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `pnpm validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
+The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.2.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `pnpm validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
 
 ## Reserved terms
 

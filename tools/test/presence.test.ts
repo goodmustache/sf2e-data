@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { type DescField, type DescMessage, ScalarType } from "@bufbuild/protobuf";
+import { type DescField, type DescMessage, getOption, ScalarType } from "@bufbuild/protobuf";
+import { field as fieldRules, message as messageRules } from "@goodmustache/sf2e-schema/ts/buf/validate/validate_pb.js";
 import { describe, expect, it } from "vitest";
-import { presenceErrors, REQUIRED_FIELDS } from "../presence.ts";
-import { messageDesc } from "../schema.ts";
+import { FIELD_ENTRIES, presenceErrors, REQUIRED_FIELDS } from "../presence.ts";
+import { allMessages, BODY_MEMBERS, messageDesc } from "../schema.ts";
 
 /** A minimal JSON value for `desc` that sets exactly its required fields (recursively). */
 function sample(desc: DescMessage, depth = 0): Record<string, unknown> {
@@ -68,14 +69,15 @@ describe("presence table", () => {
 
   it("[DATA-002] nested messages are walked, with the JSON path", () => {
     const entity = {
-      ...sample(messageDesc("Entity")),
-      effects: [{ activation: "ACTIVATION_PASSIVE", modifier: { selector: {}, value: { constant: 1 } } }],
+      id: "feat.a",
+      name: "A",
+      text: [{ origin: "TEXT_ORIGIN_ORIGINAL", markdown: "x" }],
       provenance: { sourceId: "demo" },
+      feat: {},
     };
     expect(presenceErrors("Entity", entity)).toEqual([
       "entity is missing required field `provenance.releaseDate`",
-      "entity is missing required field `effects[0].modifier.bonusType`",
-      "entity is missing required field `effects[0].modifier.selector.target`",
+      "entity is missing required field `feat.category`",
     ]);
   });
 
@@ -84,41 +86,47 @@ describe("presence table", () => {
     delete entity[keyFor(messageDesc("Entity"), "body")];
     expect(presenceErrors("Entity", entity, { except: new Set(["Entity.body"]) })).toEqual([]);
   });
+});
 
-  it("[DATA-012] a PATCH partial needs only `id`, and is checked fully only at or below its mask", () => {
-    expect(presenceErrors("Entity", { id: "feat.a" }, { partial: true, mask: "name" })).toEqual([]);
-    expect(presenceErrors("Entity", { name: "A" }, { partial: true, mask: "name" })).toEqual(["entity is missing required field `id`"]);
-    // `feat.level` reaches into FeatBody without replacing it: FeatBody's own required `category` is not demanded.
-    expect(presenceErrors("Entity", { id: "feat.a", feat: { level: 2 } }, { partial: true, mask: "feat.level" })).toEqual([]);
-    // At a mask leaf that is a body message or `Provenance`, that message's own required fields are
-    // left to the patched result (whole-entity check); messages nested inside it are checked fully.
-    expect(presenceErrors("Entity", { id: "feat.a", provenance: { page: 5 } }, { partial: true, mask: "provenance" })).toEqual([]);
-    expect(presenceErrors("Entity", { id: "feat.a", feat: { level: 3 } }, { partial: true, mask: "feat" })).toEqual([]);
-    expect(presenceErrors("Entity", { id: "feat.a", feat: { level: 3, actionCost: {} } }, { partial: true, mask: "feat" })).toEqual([
-      "entity is missing required field `feat.actionCost.kind`",
-    ]);
-    expect(presenceErrors("Entity", { id: "feat.a", feat: { actionCost: {} } }, { partial: true, mask: "feat.actionCost" })).toEqual([
-      "entity is missing required field `feat.actionCost.kind`",
-    ]);
-    // Other leaves are whole: a masked list of text blocks or effects carries complete items.
-    expect(presenceErrors("Entity", { id: "feat.a", text: [{ origin: "TEXT_ORIGIN_ORIGINAL" }] }, { partial: true, mask: "text" })).toEqual([
-      "entity is missing required field `text[0].markdown`",
-    ]);
-    // Fields outside the mask never reach the result and are not checked.
-    expect(presenceErrors("Entity", { id: "feat.a", provenance: {} }, { partial: true, mask: "name" })).toEqual([]);
+describe("the presence table matches the pinned schema", () => {
+  const suffixes = (ids: string[], prefix: string): string[] => ids.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length)).sort();
+
+  /** The CEL rule id suffix of a whole-entity entry: `name`, `provenance_source_id`, `feat_category`. */
+  const suffixOf = (msg: string, name: string): string => {
+    const proto = messageDesc(msg).fields.find((f) => f.jsonName === name)?.name ?? name;
+    if (msg === "Entity") return proto;
+    const member = BODY_MEMBERS.find((m) => messageDesc("Entity").fields.find((f) => f.name === m.proto)!.message!.name === msg);
+    return `${member?.proto ?? "provenance"}_${proto}`;
+  };
+  const container = ENTRIES.filter(([msg, name]) => !FIELD_ENTRIES.has(`${msg}.${name}`)).map(([msg, name]) => suffixOf(msg, name)).sort();
+
+  it("[DATA-020] the field entries are exactly the fields marked required", () => {
+    const marked = allMessages().flatMap((m) => m.fields.filter((f) => getOption(f, fieldRules).required).map((f) => `${m.name}.${f.jsonName}`));
+    expect([...FIELD_ENTRIES].sort()).toEqual(marked.sort());
   });
 
-  it("[DATA-012] an Override's entity is whole for REPLACE and partial (by its fieldMask) for PATCH", () => {
-    expect(presenceErrors("Override", { targetId: "feat.a", op: "OVERRIDE_OP_REPLACE", entity: { id: "feat.a", feat: {} } })).toEqual([
-      "override is missing required field `entity.name`",
-      "override is missing required field `entity.text`",
-      "override is missing required field `entity.provenance`",
-      "override is missing required field `entity.feat.category`",
-    ]);
-    expect(presenceErrors("Override", { targetId: "feat.a", op: "OVERRIDE_OP_PATCH", fieldMask: "name", entity: { id: "feat.a", name: "B" } })).toEqual([]);
-    expect(presenceErrors("Override", { op: "OVERRIDE_OP_PATCH", fieldMask: "text", entity: { id: "feat.a", text: [{ origin: "TEXT_ORIGIN_ORIGINAL" }] } })).toEqual([
-      "override is missing required field `targetId`",
-      "override is missing required field `entity.text[0].markdown`",
-    ]);
+  it("[DATA-020] the whole-entity entries are exactly the bundle entity rules", () => {
+    const rules = getOption(messageDesc("ReleaseBundle").fields.find((f) => f.name === "entities")!, fieldRules).type;
+    const ids = rules.case === "repeated" ? rules.value.items!.cel.map((c) => c.id) : [];
+    expect(suffixes(ids, "release_bundle.entity_")).toEqual(container);
+  });
+
+  it("[DATA-020] the whole-entity entries are exactly the REPLACE override rules", () => {
+    const ids = getOption(messageDesc("Override"), messageRules).cel.map((c) => c.id);
+    expect(suffixes(ids, "override.replace_entity_")).toEqual(container);
+  });
+
+  it("[DATA-020] no whole-entity message is inside a list or map, so the walk can skip those", () => {
+    const seen = new Set<string>();
+    const inside: string[] = [];
+    const visit = (m: DescMessage, inList: boolean): void => {
+      const key = `${m.typeName} ${inList}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (inList && (REQUIRED_FIELDS[m.name] ?? []).some((f) => !FIELD_ENTRIES.has(`${m.name}.${f}`))) inside.push(m.name);
+      for (const f of m.fields) if (f.message) visit(f.message, inList || f.fieldKind === "list" || f.fieldKind === "map");
+    };
+    visit(messageDesc("Entity"), false);
+    expect(inside).toEqual([]);
   });
 });
