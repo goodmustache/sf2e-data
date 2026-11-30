@@ -35,10 +35,7 @@
       "Bash(git push *)",
       "Edit(LEGAL.md)",
       "Edit(LICENSE)",
-      "Edit(NOTICE)",
-      "Write(LEGAL.md)",
-      "Write(LICENSE)",
-      "Write(NOTICE)"
+      "Edit(NOTICE)"
     ],
     "deny": [
       "Bash(git push --force *)",
