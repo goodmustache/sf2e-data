@@ -1,5 +1,5 @@
 ---
-status: draft
+status: implemented
 owner: goodmustache
 ---
 # Releases and publishing
