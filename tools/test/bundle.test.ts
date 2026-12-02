@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { assembleBundle } from "../assemble.ts";
 import * as bundler from "../bundle.ts";
-import { bundle, FIXTURE_ROOT, stableStringify } from "../bundle.ts";
+import { bundle, FIXTURE_ROOT, stableStringify, writeBundle } from "../bundle.ts";
 import { loadRoot } from "../load.ts";
 import { checkMessage, schemaVersion } from "../schema.ts";
+import { readPin } from "../../scripts/upstream-request.mjs";
 import { RELEASE, SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
+
+const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
+const LANDING = readFileSync(join(import.meta.dirname, "..", "site", "index.html"), "utf8");
+const DEFAULT_REPOSITORY = "goodmustache/sf2e-data";
 
 type Manifest = { schemaVersion: string; sources: { id: string; releases: { path: string; sha256: string }[] }[] };
 
@@ -85,12 +90,144 @@ describe("bundling", () => {
 
   it("[DATA-017] schemaVersion is the pinned schema version in each bundle and the manifest", () => {
     const { out } = build();
-    expect(schemaVersion()).toBe("0.2.0");
+    expect(schemaVersion()).toBe(EXPECTED);
     expect(bundler).not.toHaveProperty("SCHEMA_VERSION");
     const manifest = JSON.parse(readFileSync(join(out, "v1/index.json"), "utf8")) as Manifest;
-    expect(manifest.schemaVersion).toBe("0.2.0");
+    expect(manifest.schemaVersion).toBe(EXPECTED);
     for (const r of manifest.sources.flatMap((s) => s.releases)) {
-      expect(JSON.parse(readFileSync(join(out, "v1", r.path), "utf8")).schemaVersion).toBe("0.2.0");
+      expect(JSON.parse(readFileSync(join(out, "v1", r.path), "utf8")).schemaVersion).toBe(EXPECTED);
     }
+  });
+});
+
+describe("landing page and output directory", () => {
+  const hrefs = (html: string) => [...html.matchAll(/href="(https:\/\/github\.com[^"]*)"/g)].map((m) => m[1]);
+
+  it("[DATA-005] the landing page names goodmustache/sf2e-data by default", () => {
+    const { out } = build();
+    expect(readFileSync(join(out, "index.html"), "utf8")).toBe(LANDING);
+    expect(hrefs(LANDING)).toHaveLength(3);
+  });
+
+  it("[DATA-005] a fork's repository changes only the three links and the visible one", () => {
+    const out = tempTree({});
+    writeBundle({ roots: [FIXTURE_ROOT], outDir: out, repository: "acme/fork" });
+    const html = readFileSync(join(out, "index.html"), "utf8");
+    expect(hrefs(html)).toEqual([
+      "https://github.com/acme/fork",
+      "https://github.com/acme/fork/blob/main/ATTRIBUTION.md",
+      "https://github.com/acme/fork/blob/main/LEGAL.md",
+    ]);
+    expect(html).toContain(">github.com/acme/fork</a>");
+    expect(html).not.toContain(DEFAULT_REPOSITORY);
+    expect(html.replaceAll("acme/fork", DEFAULT_REPOSITORY)).toBe(LANDING);
+  });
+
+  it("[DATA-005] a malformed repository throws before anything is written", () => {
+    for (const repository of ["acme", "a/b/c", "../x", "owner/.", 'a/b"><script>', "a b/c", "a/b\n"]) {
+      const out = tempTree({});
+      expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: out, repository })).toThrow(/repository/);
+      expect(readdirSync(out)).toEqual([]);
+    }
+  });
+
+  it("[DATA-005] writeBundle needs an absent or empty outDir and deletes nothing", () => {
+    const out = tempTree({ "keep.txt": "keep" });
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: out })).toThrow(/empty/);
+    expect(readdirSync(out)).toEqual(["keep.txt"]);
+    const file = join(out, "keep.txt");
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: file })).toThrow(/empty/);
+    expect(readFileSync(file, "utf8")).toBe("keep");
+    const fresh = join(tempTree({}), "new", "dir");
+    writeBundle({ roots: [FIXTURE_ROOT], outDir: fresh });
+    expect(existsSync(join(fresh, "v1", "index.json"))).toBe(true);
+  });
+
+  it("[DATA-005] writeBundle validates before writing", () => {
+    const root = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
+    const out = tempTree({});
+    expect(() => writeBundle({ roots: [root], outDir: out })).toThrow(/validation failed/);
+    expect(readdirSync(out)).toEqual([]);
+  });
+
+  it("[DATA-005] bundle() clears outDir and rebuilds, but not when validation fails", () => {
+    const out = tempTree({ "stale.txt": "x" });
+    mkdirSync(join(out, "old"));
+    writeFileSync(join(out, "old", "a"), "x");
+    bundle({ roots: [FIXTURE_ROOT], outDir: out });
+    expect(readdirSync(out).sort()).toEqual(["index.html", "v1"]);
+
+    const bad = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
+    const kept = tempTree({ "stale.txt": "x" });
+    expect(() => bundle({ roots: [bad], outDir: kept })).toThrow(/validation failed/);
+    expect(readdirSync(kept)).toEqual(["stale.txt"]);
+  });
+
+  it("[DATA-005] bundle() rejects a malformed repository without clearing outDir", () => {
+    const kept = tempTree({ "stale.txt": "x" });
+    expect(() => bundle({ roots: [FIXTURE_ROOT], outDir: kept, repository: "nope" })).toThrow(/repository/);
+    expect(readdirSync(kept)).toEqual(["stale.txt"]);
+  });
+
+  /** `<tmp>/proj/repo` holding `sources/` (the data root) and a sentinel file; every path is inside a mkdtemp directory. */
+  const sandbox = (extra: Record<string, string> = {}) => {
+    const files: Record<string, string> = { "proj/repo/keep.txt": "keep" };
+    for (const [k, v] of Object.entries({ ...validTree({}), ...extra })) {
+      files[k.startsWith("../") ? `proj/repo/${k.slice(3)}` : `proj/repo/sources/${k}`] = v;
+    }
+    const base = tempTree(files);
+    return { base, proj: join(base, "proj"), repo: join(base, "proj", "repo"), root: join(base, "proj", "repo", "sources") };
+  };
+  const intact = (repo: string) => {
+    expect(readFileSync(join(repo, "keep.txt"), "utf8")).toBe("keep");
+    expect(existsSync(join(repo, "sources", "demo", "source.yaml"))).toBe(true);
+  };
+
+  it("[DATA-005] bundle() refuses an outDir that is or contains a root, and deletes nothing", () => {
+    const { proj, repo, root } = sandbox();
+    for (const outDir of [repo, root, proj]) {
+      expect(() => bundle({ roots: [root], outDir })).toThrow(/would be cleared/);
+      intact(repo);
+    }
+  });
+
+  it("[DATA-005] bundle() refuses an outDir that is or contains the working directory, and deletes nothing", () => {
+    const { proj, repo, root } = sandbox();
+    const cwd = process.cwd();
+    process.chdir(repo);
+    try {
+      for (const outDir of [".", "..", process.cwd(), proj]) {
+        expect(() => bundle({ roots: [FIXTURE_ROOT], outDir })).toThrow(/would be cleared/);
+        intact(repo);
+      }
+      expect(() => bundle({ roots: [root], outDir: "sources" })).toThrow(/would be cleared/);
+      intact(repo);
+    } finally {
+      process.chdir(cwd);
+    }
+  });
+
+  it("[DATA-005] bundle() refuses an outDir that holds a root named like `..data`, and still clears a sibling", () => {
+    const base = tempTree({ "out/keep.txt": "keep", "other/stale.txt": "x" });
+    const odd = join(base, "out", "..data");
+    const files = validTree({});
+    for (const [k, v] of Object.entries(files)) {
+      const path = join(odd, k);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, v);
+    }
+    expect(() => bundle({ roots: [odd], outDir: join(base, "out") })).toThrow(/would be cleared/);
+    expect(readFileSync(join(base, "out", "keep.txt"), "utf8")).toBe("keep");
+    expect(existsSync(join(odd, "demo", "source.yaml"))).toBe(true);
+    bundle({ roots: [FIXTURE_ROOT], outDir: join(base, "other") });
+    expect(existsSync(join(base, "other", "stale.txt"))).toBe(false);
+  });
+
+  it("[DATA-005] bundle() refuses an outDir that reaches a root through a symlink", () => {
+    const { repo, root } = sandbox();
+    const alias = join(tempTree({}), "alias");
+    symlinkSync(repo, alias);
+    expect(() => bundle({ roots: [root], outDir: alias })).toThrow(/would be cleared/);
+    intact(repo);
   });
 });

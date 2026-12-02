@@ -1,5 +1,9 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readPin } from "../../scripts/upstream-request.mjs";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, enumDesc, messageDesc, schemaVersion } from "../schema.ts";
+
+const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
 
 const validSource = {
   id: "test-source",
@@ -11,8 +15,8 @@ const validSource = {
 };
 
 describe("schema layers", () => {
-  it("[DATA-017] schemaVersion is the pinned 0.2.0", () => {
-    expect(schemaVersion()).toBe("0.2.0");
+  it("[DATA-017] schemaVersion is the installed schema version", () => {
+    expect(schemaVersion()).toBe(EXPECTED);
   });
 
   it("accepts a valid Source", () => {
