@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fromJson, type JsonValue, ScalarType } from "@bufbuild/protobuf";
 import { reflect, type ReflectMessage } from "@bufbuild/protobuf/reflect";
 import { parse } from "yaml";
+import { escapeRegExp, replaceUntilStable } from "../scripts/cli.mjs";
 import type { LoadIssue } from "./load.ts";
 import { type MessageName, messageDesc } from "./schema.ts";
 
@@ -143,9 +144,8 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
   return issues.length ? { terms: [], issues } : { terms, issues };
 }
 
-const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines). */
-const termPattern = (term: string): string => term.split(/\s+/).map(escapeRe).join("\\s+");
+const termPattern = (term: string): string => term.split(/\s+/).map(escapeRegExp).join("\\s+");
 
 const ENTITIES: Record<string, string> = { nbsp: "\u00a0", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
 
@@ -166,11 +166,13 @@ const clean = (text: string): string => text.normalize("NFC").replace(INVISIBLE,
  * normalized text, where a backslash before ASCII punctuation or a newline is
  * removed (Markdown escapes and hard line breaks), `&nbsp;`, `&amp;`, `&lt;`,
  * `&gt;`, `&quot;`, `&#39;` and numeric character references are decoded, HTML
- * tags (`<` or `</` then a letter, up to the next `>` on the line) are removed,
- * and then the markers are removed; that text again with Markdown inline links
- * (`[text](url)`, optionally with a quoted title) replaced by their text, in NFC,
- * with the soft hyphen and zero-width characters removed; and the same with each
- * tag replaced by a space instead of removed. Without allowed names, a hit in
+ * tags (`<` or `</` then a letter, up to the next `>` on the line) are removed
+ * until none is left, and then the markers are removed; that text again with
+ * Markdown inline links (`[text](url)`, optionally with a quoted title) replaced
+ * by their text until none is left, in NFC, with the soft hyphen and zero-width
+ * characters removed; and the same with each tag replaced by a space instead of
+ * removed, until none is left. Each pass can expose a tag or link that the
+ * previous one joined from its neighbours (`Pai<<b>/b>zo`). Without allowed names, a hit in
  * any variant counts, so each added normalization can only add hits; see
  * `reservedHits` for how allowed names excuse a hit.
  */
@@ -181,10 +183,10 @@ export function proseVariants(raw: string): string[] {
     .replace(/&#(\d+);/g, (ref, d: string) => fromCodePoint(ref, Number(d)))
     .replace(/&#[xX]([0-9a-fA-F]+);/g, (ref, h: string) => fromCodePoint(ref, parseInt(h, 16)));
   const TAG = /<\/?[A-Za-z][^<>\n]*>/g;
-  const full = decoded.replace(TAG, "");
+  const full = replaceUntilStable(decoded, TAG, "");
   // Markdown inline links `[text](url "title")` become their text.
-  const unlinked = decoded.replace(/\[([^[\]\n]*)\]\([^()\s]*(?:\s+"[^"\n]*")?\)/g, "$1");
-  return [raw, stripMarkers(raw), stripMarkers(full), stripMarkers(clean(unlinked.replace(TAG, ""))), stripMarkers(clean(unlinked.replace(TAG, " ")))];
+  const unlinked = replaceUntilStable(decoded, /\[([^[\]\n]*)\]\([^()\s]*(?:\s+"[^"\n]*")?\)/g, "$1");
+  return [raw, stripMarkers(raw), stripMarkers(full), stripMarkers(clean(replaceUntilStable(unlinked, TAG, ""))), stripMarkers(clean(replaceUntilStable(unlinked, TAG, " ")))];
 }
 
 /**

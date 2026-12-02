@@ -137,7 +137,7 @@ describe("buildSite", () => {
       ["repository", () => buildSite({ ...ok, repository: 'a/b"><script>' })],
       ["repository", () => buildSite({ ...ok, repository: "owner/." })],
     ];
-    for (const [what, call] of bad) expect(call, what).toThrow(new RegExp(what));
+    for (const [what, call] of bad) expect(call, what).toThrow(what);
     expect(existsSync(out)).toBe(false);
   });
 });

@@ -11,7 +11,7 @@
 // GH_TOKEN); a 404 means missing (a missing repository too, which also builds), any other gh
 // failure exits 1.
 import { spawnSync } from "node:child_process";
-import { parseOptions } from "./cli.mjs";
+import { escapeRegExp, parseOptions } from "./cli.mjs";
 import { parseVersion } from "./release.mjs";
 import { escapeForLog, readPin, schemaRequest } from "./upstream-request.mjs";
 
@@ -20,8 +20,6 @@ const ALWAYS = new Set(["push", "workflow_dispatch"]);
 const BUNDLE = "sf2e-data";
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The asset name pattern of a bundle: its archive is `<bundle>-<sha>-<run>-<attempt>.tar.gz`. */
 function assetPattern(bundle) {

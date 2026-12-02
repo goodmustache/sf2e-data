@@ -1,6 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // The option parser shared by the release scripts' command lines.
 
+/** Escapes every regular expression metacharacter in `text`, including the backslash, so it matches literally. */
+export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Applies `text.replace(pattern, replacement)` until the text stops changing. Removing or unwrapping a
+ * multi-character construct (an HTML tag, a Markdown link, a comment) once can join its neighbours into
+ * a new construct, so such a replacement repeats. `pattern` must be global and `replacement` must not
+ * grow the text, or this may not end.
+ */
+export function replaceUntilStable(text, pattern, replacement) {
+  for (let previous = text, next = text.replace(pattern, replacement); ; previous = next, next = next.replace(pattern, replacement)) {
+    if (next === previous) return next;
+  }
+}
+
 /**
  * Parses `--flag value` pairs. Returns the values by flag. Throws on an unknown flag, a positional
  * argument, a repeated flag, a missing value, a value that is another flag, or a missing required flag.

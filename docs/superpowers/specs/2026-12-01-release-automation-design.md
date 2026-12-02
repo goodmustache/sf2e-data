@@ -21,7 +21,7 @@ sf2e-data deploys `dist/` from `main` through `pages.yml`, has no versions, and 
 ## Design
 
 ### Assets
-The bundle archive is `sf2e-data-<sha>-<run>-<attempt>.tar.gz` on delta and `sf2e-data-vX.Y.Z.tar.gz` on semver. It holds exactly `<prefix>/v1/**`, `LICENSE`, `NOTICE`, `LEGAL.md` and `ATTRIBUTION.md`, where the prefix is the file name without `.tar.gz`. The bundle name is `sf2e-data` even in a renamed fork. `version.json` records `upstreams: { "sf2e-schema": { repo, ref, commit } }`.
+The bundle archive is `sf2e-data-<sha>-<run>-<attempt>.tar.gz` on delta and `sf2e-data-vX.Y.Z.tar.gz` on semver. It holds exactly `v1/**`, `LICENSE`, `NOTICE`, `LEGAL.md` and `ATTRIBUTION.md`, under the directory `sf2e-data-<sha>` on delta and `sf2e-data-vX.Y.Z` on semver. The bundle name is `sf2e-data` even in a renamed fork. `version.json` records `upstreams: { "sf2e-schema": { repo, ref, commit } }`.
 
 ### Upstream resolution (`scripts/upstream.mjs`)
 `upstream.mjs install --channel <delta|semver> --out <file>`:

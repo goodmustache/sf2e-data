@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for the option parser shared by the release scripts (docs/specs/release.md).
 import { describe, expect, it } from "vitest";
-import { parseOptions } from "../scripts/cli.mjs";
+import { parseOptions, replaceUntilStable } from "../scripts/cli.mjs";
 
 const spec = { required: ["--event", "--head"], optional: ["--before"] };
 
@@ -28,5 +28,18 @@ describe("parseOptions [RELEASE-002]", () => {
     ["a repeated flag", ["--event", "e", "--event", "f", "--head", "h"], /--event/],
   ])("rejects %s", (_n, args, message) => {
     expect(() => parseOptions(args, spec)).toThrow(message);
+  });
+});
+
+describe("replaceUntilStable [RELEASE-009]", () => {
+  it("[RELEASE-009] repeats until a removal can't join its neighbours into a new construct", () => {
+    expect(replaceUntilStable("<<b>b>", /<\/?[a-z][^<>]*>/g, "")).toBe("");
+    expect(replaceUntilStable("a<<i><b>b>c", /<\/?[a-z][^<>]*>/g, "")).toBe("ac");
+    expect(replaceUntilStable("//**/* b */x", /\/\*[\s\S]*?\*\//g, "")).toBe("x");
+  });
+
+  it("[RELEASE-009] returns an already-stable input unchanged", () => {
+    expect(replaceUntilStable("plain text", /<[^>]*>/g, "")).toBe("plain text");
+    expect(replaceUntilStable("", /<[^>]*>/g, "")).toBe("");
   });
 });

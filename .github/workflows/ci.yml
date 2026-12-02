@@ -2,27 +2,63 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm guard
-      - run: pnpm spec:check
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm validate
-      - run: pnpm validate:fixtures
-      - run: pnpm attribution:check
-      - run: pnpm bundle
+
+      - name: Install the schema
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SF2E_SCHEMA_REPO: ${{ vars.SF2E_SCHEMA_REPO }}
+          SF2E_SCHEMA_VERSION: ${{ vars.SF2E_SCHEMA_VERSION }}
+        run: node scripts/upstream.mjs install --channel semver --out "$RUNNER_TEMP/upstreams.json"
+
+      - name: Repo guard
+        run: pnpm guard
+
+      - name: Spec traceability
+        run: pnpm spec:check
+
+      - name: Release version and changelog
+        run: pnpm release:check
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Validate the sources
+        run: pnpm validate
+
+      - name: Validate the fixtures
+        run: pnpm validate:fixtures
+
+      - name: Attribution is up to date
+        run: pnpm attribution:check
+
+      - name: Bundle
+        run: pnpm bundle

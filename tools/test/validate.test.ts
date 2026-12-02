@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { escapeRegExp } from "../../scripts/cli.mjs";
 import { FIXTURE_ROOT } from "../bundle.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
 import { bodyFor, ENTITY, RELEASE, SOURCE, tempRoot, validTree } from "./helpers.ts";
@@ -177,7 +178,7 @@ describe("validation", () => {
 });
 
 describe("required fields", () => {
-  const remove = (text: string, ...keys: string[]): string => keys.reduce((t, k) => t.replace(new RegExp(`^${k}:.*\\n`, "m"), ""), text);
+  const remove = (text: string, ...keys: string[]): string => keys.reduce((t, k) => t.replace(new RegExp(`^${escapeRegExp(k)}:.*\\n`, "m"), ""), text);
 
   it("[DATA-002] an entity, source or release missing its identity fields fails", () => {
     const root = tempRoot(
@@ -347,7 +348,7 @@ describe("required fields", () => {
 
 describe("attribution", () => {
   it.each(["attribution", "trademarkNotice"])("[DATA-004] fails validation when a non-fixture source lacks %s", (field) => {
-    const root = tempRoot(validTree({ "demo/source.yaml": SOURCE.replace(new RegExp(`^${field}:.*\\n`, "m"), "") }));
+    const root = tempRoot(validTree({ "demo/source.yaml": SOURCE.replace(new RegExp(`^${escapeRegExp(field)}:.*\\n`, "m"), "") }));
     expect(messages(root)).toContain(`source is missing required field \`${field}\``);
   });
 
