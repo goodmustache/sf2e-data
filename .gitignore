@@ -29,3 +29,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Release build output
+_site/
+_out/
+notes.md
