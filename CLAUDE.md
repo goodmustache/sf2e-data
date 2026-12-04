@@ -13,7 +13,8 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 | `fixtures/sources/` | Invented ORIGINAL test data, same layout, never published |
 | `reserved-terms.yaml`, `fixtures/reserved-terms.yaml` | Reserved terms for `sources/` and `fixtures/sources/` (must sit next to the data root) |
 | `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Node |
-| `docs/specs/` | Living specs (`data-pipeline.md`) |
+| `scripts/`, `test/` | Scripts and their tests (Apache-2.0); `.github/workflows/publish.yml` runs the release scripts |
+| `docs/specs/` | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy |
 | `raw/` | Local extraction output. Gitignored and never committed |
 
 Record shapes follow sf2e-schema v0.2.0; see `sources/README.md`.
@@ -54,7 +55,21 @@ pnpm bundle                # dist/v1/ from sources/ (add --include-fixtures for 
 pnpm attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
 pnpm spec:check            # spec traceability
 pnpm guard                 # no PDFs/raw tracked, legal notices present
+pnpm release:check         # package.json version vs. tags and CHANGELOG.md (CI runs it)
 ```
+
+Scripts behind the release workflow: `node scripts/release.mjs plan ...` (versions), `node scripts/delta.mjs plan ...` (when delta rebuilds), `node scripts/upstream.mjs install --channel <delta|semver> --out <file>` (resolves and installs the schema; overrides need `GITHUB_ACTIONS=true`), `node scripts/build-site.mjs --channel <delta|semver> --commit <sha> --upstreams <file> --out <dir>` (a channel's site), `node scripts/build-archive.mjs --site <dir> --prefix <name> --out <file>` (the bundle archive) and `node scripts/pages.mjs --out <dir>` (assembles Pages from release assets; needs `GH_REPO` and `GH_TOKEN`). The site scripts need an absent or empty output directory.
+
+## Releases
+
+Two channels, both published by `.github/workflows/publish.yml` (`docs/specs/release.md`):
+
+- **delta**: every push to `main`. Prerelease and moving tag `delta`; Pages `/delta/`. Built with the schema's `delta`. `git fetch --tags` refuses to update an existing local `delta` without `--force`.
+- **semver**: a push that changes `version`, usually a merged PR. A version below the highest merged release tag fails, unless it is already released, which releases nothing. Lightweight, unsigned tag and release `vX.Y.Z`; Pages root, which serves delta until a first semver release with a site exists. Built with the schema pinned in `package.json`.
+
+A release is cut by merging a PR that sets `version` in `package.json` and the `## X.Y.Z` section of `CHANGELOG.md`. Nothing else is manual for a normal release (see `docs/versioning.md` for a refused tag and a force-push); `pnpm release:check` enforces it. `version` stays `0.0.0` until the first data release.
+
+Forks choose the schema with the variables `SF2E_SCHEMA_REPO` and `SF2E_SCHEMA_VERSION`; see `README.md`. Don't merge workflow edits while a release is pending: GitHub may refuse to tag a commit whose workflow files differ from `main`'s. Don't tag by hand otherwise.
 
 ## Project family
 
@@ -74,7 +89,7 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 2. **Update the living spec first.** Edit `docs/specs/<capability>.md` (conventions are in `docs/specs/README.md`) before writing any code.
 3. **Plan** with `superpowers:writing-plans`. The plan goes in `docs/superpowers/plans/`. The last task of every plan is "update living specs and run spec-gap-audit".
 4. **Implement with TDD** (`superpowers:test-driven-development`, `superpowers:subagent-driven-development`). Tests cite requirement IDs as `[AREA-NNN]`.
-5. **Verify.** Run `node scripts/spec-check.mjs`, the `spec-gap-audit` skill (or the `spec-auditor` agent), and `node scripts/repo-guard.mjs`. Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
+5. **Verify.** Run `node scripts/spec-check.mjs`, the `spec-gap-audit` skill (or the `spec-auditor` agent), and `node scripts/repo-guard.mjs`. CodeQL code scanning runs on every PR; it must report no open alert in the PR's diff. Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
 
 **Bugs.** Classify each bug before fixing it: *spec missing*, *spec wrong* or *code violates spec*. Fix the spec where needed, then add a regression test that cites the ID.
 
@@ -98,5 +113,5 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 - **No force-pushes**, and only push when the user asks you to.
 
 ## Tooling
-- Node 26+, pnpm, TypeScript 7 (native compiler, invoked as `tsc`), and buf for the schema.
+- Node 26+, pnpm, `jq` and `bash` (the workflow tests need them), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
 - Run `scripts/setup-claude.sh` once per clone to install the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).

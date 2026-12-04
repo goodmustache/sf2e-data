@@ -2,6 +2,7 @@
 import { type DescField, type DescMessage, getOption, ScalarType } from "@bufbuild/protobuf";
 import { field as fieldRules, message as messageRules } from "@goodmustache/sf2e-schema/ts/buf/validate/validate_pb.js";
 import { describe, expect, it } from "vitest";
+import { escapeRegExp } from "../../scripts/cli.mjs";
 import { FIELD_ENTRIES, presenceErrors, REQUIRED_FIELDS } from "../presence.ts";
 import { allMessages, BODY_MEMBERS, messageDesc } from "../schema.ts";
 
@@ -58,7 +59,7 @@ describe("presence table", () => {
     delete json[keyFor(desc, name)];
     const errors = presenceErrors(msg, json, { label: "x" });
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(new RegExp(`^x is missing required field \`${name}\``));
+    expect(errors[0]).toMatch(new RegExp(`^x is missing required field \`${escapeRegExp(name)}\``));
   });
 
   it("[DATA-002] an empty string or an empty list counts as unset", () => {

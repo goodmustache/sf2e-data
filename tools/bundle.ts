@@ -3,6 +3,9 @@
 //
 // Usage: node tools/bundle.ts [--include-fixtures] [--out <dir>]
 //
+// `pnpm bundle` clears the output directory first. `writeBundle` never deletes: its output
+// directory must be absent or empty.
+//
 // Writes:
 //   <out>/index.html                         landing page with the legal notices
 //   <out>/v1/index.json                      manifest of every source release
@@ -11,9 +14,10 @@
 // Output is deterministic: object keys are sorted, entities are sorted by id,
 // overrides by targetId, and no timestamps are written.
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, lstatSync, realpathSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validRepo } from "../scripts/upstream-request.mjs";
 import { assembleBundle } from "./assemble.ts";
 import { type LoadResult, loadRoot, rel } from "./load.ts";
 import { schemaVersion } from "./schema.ts";
@@ -25,6 +29,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = dirname(HERE);
 export const REAL_ROOT = join(REPO, "sources");
 export const FIXTURE_ROOT = join(REPO, "fixtures", "sources");
+export const DEFAULT_REPOSITORY = "goodmustache/sf2e-data";
 const LANDING_PAGE = join(HERE, "site", "index.html");
 
 /** JSON with recursively sorted object keys, 2-space indent and a trailing newline. */
@@ -41,6 +46,11 @@ export function stableStringify(value: unknown): string {
     return v;
   };
   return `${JSON.stringify(sort(value), null, 2)}\n`;
+}
+
+/** The landing page with its repository links pointing at `repository`. */
+function landingPage(repository: string): string {
+  return readFileSync(LANDING_PAGE, "utf8").replaceAll(DEFAULT_REPOSITORY, repository);
 }
 
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -70,6 +80,8 @@ export interface Manifest {
 export interface BundleOptions {
   roots: string[];
   outDir: string;
+  /** `owner/name` for the landing page's links. Defaults to `goodmustache/sf2e-data`. */
+  repository?: string;
 }
 
 export interface BundleResult {
@@ -77,8 +89,25 @@ export interface BundleResult {
   files: string[];
 }
 
-/** Validates every root, then writes the bundles. Throws if validation fails. */
-export function bundle({ roots, outDir }: BundleOptions): BundleResult {
+function checkRepository(repository: string): string {
+  if (!validRepo(repository)) throw new Error(`repository must be owner/name, got ${JSON.stringify(repository)}`);
+  return repository;
+}
+
+function checkEmpty(outDir: string): void {
+  let stat;
+  try {
+    stat = lstatSync(outDir);
+  } catch {
+    return;
+  }
+  if (stat.isSymbolicLink()) throw new Error(`outDir "${outDir}" is a symlink`);
+  if (!stat.isDirectory() || readdirSync(outDir).length > 0) throw new Error(`outDir "${outDir}" must be absent or an empty directory`);
+}
+
+/** Validates every root and the repository, and returns the bundleable sources. Throws before anything is written. */
+function prepare({ roots, repository = DEFAULT_REPOSITORY }: BundleOptions) {
+  checkRepository(repository);
   const loaded: LoadResult[] = roots.map((r) => loadRoot(r));
   // Fixture mode (DATA-004) is explicit: only the committed fixture root gets it.
   const errors = loaded.flatMap((l) => validateLoaded(l, { fixtures: resolve(l.root) === FIXTURE_ROOT }));
@@ -91,9 +120,46 @@ export function bundle({ roots, outDir }: BundleOptions): BundleResult {
   for (let i = 1; i < sources.length; i++) {
     if (sources[i]!.folder === sources[i - 1]!.folder) throw new Error(`source \`${sources[i]!.folder}\` exists in more than one root`);
   }
+  return sources;
+}
 
+/** Validates every root, then writes the bundles into `outDir`, which must be absent or empty. Never deletes. */
+export function writeBundle(o: BundleOptions): BundleResult {
+  const sources = prepare(o);
+  checkEmpty(o.outDir);
+  return write(sources, o);
+}
+
+/** The real path of `path`, or of its nearest existing ancestor with the rest appended. */
+function realish(path: string): string {
+  const abs = resolve(path);
+  if (existsSync(abs)) return realpathSync(abs);
+  const parent = dirname(abs);
+  return parent === abs ? abs : join(realish(parent), abs.slice(parent.length + 1));
+}
+
+/** Refuses an `outDir` that is, or contains, the working directory or a root. Nothing is cleared before this passes. */
+function checkClearable({ roots, outDir }: BundleOptions): void {
+  const out = realish(outDir);
+  for (const protectedPath of [process.cwd(), ...roots]) {
+    const rest = relative(out, realish(protectedPath));
+    const outside = rest === ".." || rest.startsWith(`..${sep}`) || isAbsolute(rest);
+    if (!outside) {
+      throw new Error(`outDir "${outDir}" is or contains "${protectedPath}" and would be cleared`);
+    }
+  }
+}
+
+/** Validates every root, clears `outDir`, then writes the bundles. Throws if validation fails, before clearing. */
+export function bundle(o: BundleOptions): BundleResult {
+  const sources = prepare(o);
+  checkClearable(o);
+  rmSync(o.outDir, { recursive: true, force: true });
+  return write(sources, o);
+}
+
+function write(sources: ReturnType<typeof prepare>, { outDir, repository = DEFAULT_REPOSITORY }: BundleOptions): BundleResult {
   const apiDir = join(outDir, BUNDLE_API);
-  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(apiDir, { recursive: true });
   const files: string[] = [];
 
@@ -126,7 +192,7 @@ export function bundle({ roots, outDir }: BundleOptions): BundleResult {
 
   writeFileSync(join(apiDir, "index.json"), stableStringify(manifest));
   files.push(join(apiDir, "index.json"));
-  copyFileSync(LANDING_PAGE, join(outDir, "index.html"));
+  writeFileSync(join(outDir, "index.html"), landingPage(repository));
   files.push(join(outDir, "index.html"));
   return { manifest, files };
 }

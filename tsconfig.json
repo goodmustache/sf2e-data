@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["tools/**/*.ts"]
+  "include": ["tools/**/*.ts", "scripts/*.d.mts", "test/**/*.ts"]
 }

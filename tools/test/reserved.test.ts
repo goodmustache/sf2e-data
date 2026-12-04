@@ -202,6 +202,15 @@ describe("Reserved-term check", () => {
     expect(hitTerms("See [here](https://example.com/Zed) now.", [["Zed", false]])).toEqual(["Zed"]);
   });
 
+  it("[DATA-016] a tag or link nested to hide a term does not hide it", () => {
+    const p: [string, boolean][] = [["Paizo", false]];
+    expect(hitTerms("Pai<<b>/b>zo", p)).toEqual(["Paizo"]);
+    expect(hitTerms("Pai<<<b>/b>/b>zo", p)).toEqual(["Paizo"]);
+    expect(hitTerms("Pai[[](a)](b)zo", p)).toEqual(["Paizo"]);
+    expect(hitTerms("Pai[[[](a)](b)](c)zo", p)).toEqual(["Paizo"]);
+    expect(hitTerms("Pai<<b>/b> zo", p)).toEqual([]);
+  });
+
   it("[DATA-016] a banned term inside an allowed name is not an error; outside it, it is", () => {
     const terms: [string, boolean][] = [["Eox", false], ["Eox Station", true]];
     expect(hitTerms("Docked at Eox Station.", terms)).toEqual([]);

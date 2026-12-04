@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // Spec traceability check (zero dependencies).
 //
 // Living specs live in docs/specs/*.md. Each requirement is a bullet that

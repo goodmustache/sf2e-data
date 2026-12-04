@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // Repository hygiene checks run in CI (zero dependencies):
 //   - no source PDFs or raw extraction output are tracked
 //   - required legal files exist and contain the required notices

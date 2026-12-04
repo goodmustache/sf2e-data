@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # One-time setup for contributing with Claude Code.
 # The plugins are enabled in the committed .claude/settings.json, but Claude Code
 # does not download plugins automatically, so each clone has to install them once.

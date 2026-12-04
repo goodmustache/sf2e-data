@@ -8,6 +8,7 @@ This is an unofficial fan project and is not affiliated with Paizo.
 
 - **Game data:** licensed under the [ORC License](LICENSE).
 - **Tools:** the code under `tools/` is licensed under Apache-2.0.
+- **Scripts and tests:** the code under `scripts/` and `test/` is licensed under Apache-2.0.
 - **Notices:** see [LEGAL.md](LEGAL.md) for the required notices and attribution.
 - **Not included:** the source PDFs and any other copyrighted source files.
 
@@ -36,6 +37,17 @@ https://goodmustache.github.io/sf2e-data/v1/index.json
 
 It lists every source, and each release of that source with its release date, bundle path and sha256. Each bundle (`v1/<sourceId>/<releaseDate>.json`) contains the source, the release, its entities and its overrides. Pin the releases you use by release date, apply them in ascending date order, and let later releases override earlier ones. Verify each bundle against the manifest's sha256.
 
+### Channels
+
+Two channels are published, each with a GitHub Release and a place on the Pages site. See [docs/versioning.md](docs/versioning.md) for when each builds and what a version means.
+
+| Channel | URL | Release |
+|---|---|---|
+| semver | `https://goodmustache.github.io/sf2e-data/v1/index.json` (the root) | Tag and release `vX.Y.Z` |
+| delta | `https://goodmustache.github.io/sf2e-data/delta/v1/index.json` | Prerelease and moving tag `delta` |
+
+The root serves delta until a semver release has a site. Each site has a `version.json` (`channel`, `version`, `commit` and `upstreams`, which records the schema repository, ref and commit it was built with). Each release also carries the bundle archive: `sf2e-data-vX.Y.Z.tar.gz` for semver, and `sf2e-data-<sha>-<run>-<attempt>.tar.gz` for delta. It holds `v1/`, `LICENSE`, `NOTICE`, `LEGAL.md` and `ATTRIBUTION.md`.
+
 ## Development
 
 Requires Node 26+ and pnpm. The tools are TypeScript files that Node runs directly (built-in type stripping); there is no build step.
@@ -50,9 +62,28 @@ pnpm bundle              # write dist/ (add --include-fixtures to preview with f
 pnpm attribution         # regenerate ATTRIBUTION.md after changing a source.yaml
 pnpm spec:check          # living-spec traceability
 pnpm guard               # no PDFs or raw/ tracked; legal notices present
+pnpm release:check       # version, tags and CHANGELOG.md agree
 ```
 
-CI runs all of these. Pushes to `main` publish `dist/` to GitHub Pages.
+`pnpm install` installs the schema pinned in `package.json`. CI installs it through `node scripts/upstream.mjs install --channel semver` and runs all of these. Pushes to `main` publish the channels with `.github/workflows/publish.yml`.
+
+## Forking
+
+A fork publishes both channels under its own name with no code change. Once:
+
+1. Enable Actions and the schedule on the fork. GitHub disables schedules in new forks, and again after 60 days without activity.
+2. Set Pages to "GitHub Actions" (Settings, Pages, Source).
+3. Leave immutable releases off, because publishing adds assets to the delta release, prunes old ones and moves its tag. Rebuilding a semver release also adds an asset to a published release. Immutable releases don't allow any of this.
+4. Update the contact in [LEGAL.md](LEGAL.md). This is legal text, and the one intended edit.
+
+A fork builds with the schema pinned in `package.json` (semver) and the schema's `delta` (delta). Builds run the full checks against the configured schema, so an incompatible schema fails publishing. To use another schema, set these repository variables (Settings, Secrets and variables, Actions, Variables). An empty variable counts as unset.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `SF2E_SCHEMA_REPO` | The schema repository, `owner/name` | The repository in the `package.json` pin |
+| `SF2E_SCHEMA_VERSION` | A schema tag, `vX.Y.Z`; semver builds only, delta ignores it | The tag in the `package.json` pin |
+
+Only the schema install steps and the delta plan read them, and a fork's own variables never apply to the pull requests it opens here. A schema repository set in `SF2E_SCHEMA_REPO` must publish its own delta channel (Actions enabled there); semver builds need only its tags. After changing a variable, run `publish.yml` by hand for each channel: the schedule compares the delta commit of the configured schema repository with the recorded one, so it misses a changed `SF2E_SCHEMA_VERSION` and a changed repository whose delta commit is the same. See [docs/versioning.md](docs/versioning.md).
 
 ## Contributing with Claude Code
 

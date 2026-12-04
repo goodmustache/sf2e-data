@@ -13,7 +13,7 @@ const packageDir = dirname(packageJsonPath);
 const jsonSchemaDir = join(packageDir, "gen", "jsonschema");
 const tsDir = join(packageDir, "gen", "ts", "sf2e", "v1");
 
-/** The pinned schema version (the schema package's `version`). */
+/** The installed schema version (the schema package's `version`). */
 export function schemaVersion(): string {
   return (JSON.parse(readFileSync(packageJsonPath, "utf8")) as { version: string }).version;
 }
