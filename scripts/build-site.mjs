@@ -11,8 +11,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeBundle } from "../tools/bundle.ts";
-import { parseOptions } from "./cli.mjs";
-import { escapeForLog, validRepo } from "./upstream-request.mjs";
+import { errorForLog, escapeForLog, parseJson, parseOptions } from "./cli.mjs";
+import { parseVersion } from "./release.mjs";
+import { validRepo } from "./upstream-request.mjs";
 
 const SHA = /^[0-9a-f]{40}$/;
 const SEMVER_TAG = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
@@ -36,7 +37,7 @@ function checkUpstreams(channel, upstreams) {
 
 /**
  * Builds one channel's site into `out`, which must be absent or an empty directory, from the
- * `sources/` of `root`. Throws before writing on invalid input.
+ * `sources/` of `root`. Throws before writing on invalid input, a `package.json` version included.
  */
 export function buildSite({ channel, commit, upstreams, repository, root = ".", out }) {
   if (!CHANNELS.has(channel)) throw new Error(`unknown channel ${escapeForLog(String(channel))}`);
@@ -47,7 +48,8 @@ export function buildSite({ channel, commit, upstreams, repository, root = ".", 
   }
   if (!out) throw new Error("missing out");
   const rootDir = resolve(root);
-  const version = JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8")).version;
+  const version = parseJson(readFileSync(join(rootDir, "package.json"), "utf8"), "package.json")?.version;
+  if (!parseVersion(version)) throw new Error(`package.json version must be X.Y.Z, got ${escapeForLog(String(version))}`);
   writeBundle({ roots: [join(rootDir, "sources")], outDir: resolve(out), repository: repository || undefined });
   writeFileSync(join(resolve(out), "version.json"), `${JSON.stringify({ channel, version, commit, upstreams }, null, 2)}\n`);
 }
@@ -59,7 +61,7 @@ if (import.meta.main) {
     try {
       upstreams = JSON.parse(readFileSync(opts["--upstreams"], "utf8"));
     } catch (e) {
-      throw new Error(`cannot read upstreams file ${escapeForLog(opts["--upstreams"])}: ${e.message}`);
+      throw new Error(`cannot read upstreams file ${escapeForLog(opts["--upstreams"])}: ${errorForLog(e)}`);
     }
     buildSite({
       channel: opts["--channel"],
@@ -69,7 +71,7 @@ if (import.meta.main) {
       repository: process.env.GITHUB_REPOSITORY,
     });
   } catch (e) {
-    console.error(`build-site: ${e.message}`);
+    console.error(`build-site: ${errorForLog(e)}`);
     process.exit(1);
   }
 }

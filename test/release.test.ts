@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md (RELEASE-001 to RELEASE-003).
+import { testEnv } from "./helpers/env.ts";
+import { escapeForLog } from "../scripts/cli.mjs";
+import { BAD_VERSIONS } from "./helpers/workflow.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +14,7 @@ import {
   compareVersions,
   parseVersion,
   planManual,
+  tagVersion,
   planPush,
   releaseTags,
 } from "../scripts/release.mjs";
@@ -19,7 +23,7 @@ const script = join(import.meta.dirname, "..", "scripts", "release.mjs");
 const dirs: string[] = [];
 
 // Without the user's configuration: no signing, hooks or templates, and an identity of its own.
-const ENV: NodeJS.ProcessEnv = { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+const ENV = testEnv();
 const GIT = ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com"];
 
 function tempDir(prefix: string): string {
@@ -47,7 +51,7 @@ function commitVersion(r: { dir: string; git: (...args: string[]) => string }, v
 }
 
 function cli(dir: string, ...args: string[]) {
-  const env: NodeJS.ProcessEnv = { ...ENV, GIT_CEILING_DIRECTORIES: dirname(dir) };
+  const env = testEnv({ GIT_CEILING_DIRECTORIES: dirname(dir) });
   return spawnSync("node", [script, ...args], { cwd: dir, encoding: "utf8", env });
 }
 
@@ -67,6 +71,17 @@ describe("versions", () => {
     for (const bad of ["01.0.0", "0.3", "v0.3.0", "0.3.0-rc.1", "0.3.0 ", "1.2.3.4", ""]) {
       expect(parseVersion(bad), bad).toBeUndefined();
     }
+  });
+
+  it("[RELEASE-001] parseVersion and tagVersion accept only strings", () => {
+    expect(parseVersion(["1.0.0"] as unknown as string)).toBeUndefined();
+    expect(tagVersion(["v1.0.0"] as unknown as string)).toBeUndefined();
+    expect(tagVersion({ toString: () => "v1.0.0" } as unknown as string)).toBeUndefined();
+  });
+
+  it("[RELEASE-001] tagVersion reads only a whole vX.Y.Z", () => {
+    expect(tagVersion("v1.0.0")).toBe("1.0.0");
+    for (const bad of ["v1.0.0\n::error::x", "x\nv1.0.0", "vnext", "1.0.0", "v1.0", "v01.0.0"]) expect(tagVersion(bad), bad).toBeUndefined();
   });
 
   it("[RELEASE-001] compareVersions compares numerically and throws on a malformed version", () => {
@@ -134,13 +149,13 @@ describe("releaseTags", () => {
     commitVersion(r, "0.1.1");
     r.git("tag", "v0.9.1");
     r.git("switch", "-q", "main");
-    expect(releaseTags(r.dir)).toEqual(["v0.10.0", "v0.9.1", "v0.2.0"]);
+    expect(releaseTags(r.dir, ENV)).toEqual(["v0.10.0", "v0.9.1", "v0.2.0"]);
     expect(releaseTags(r.dir, ENV, { merged: true })).toEqual(["v0.10.0", "v0.2.0"]);
   });
 
   it("[RELEASE-002] throws when git fails", () => {
     const dir = tempDir("release-nogit-");
-    const env: NodeJS.ProcessEnv = { ...ENV, GIT_CEILING_DIRECTORIES: dirname(dir) };
+    const env = testEnv({ GIT_CEILING_DIRECTORIES: dirname(dir) });
     expect(() => releaseTags(dir, env)).toThrow();
   });
 });
@@ -259,6 +274,23 @@ describe("planManual", () => {
 
   it("[RELEASE-002] throws when the tag to rebuild lacks scripts/release.mjs", () => {
     expect(() => planManual({ version: "0.2.0", tags: ["v0.2.0"], changelog, hasScript: () => false })).toThrow(/v0\.2\.0/);
+  });
+
+  it("[RELEASE-009] prints a tag without the script escaped", () => {
+    expect(() => planManual({ version: "0.2.0", tags: ["v0.2.0"], changelog, hasScript: () => false })).toThrow(
+      `${escapeForLog("v0.2.0")} does not contain`,
+    );
+  });
+
+  it("[RELEASE-001] rejects a version that is not a string, even one whose text is a tagged version", () => {
+    expect(() => planManual({ version: ["1.0.0"] as unknown as string, tags: ["v1.0.0"], changelog: "## 1.0.0\n\nx\n", hasScript })).toThrow(
+      `version ${escapeForLog("1.0.0")} is not X.Y.Z`,
+    );
+  });
+
+  it.each(BAD_VERSIONS)("[RELEASE-001] rejects a version with %s before reading the tags", (_n, bad) => {
+    const tags = { get length(): number { throw new Error("read the tags"); } } as unknown as string[];
+    expect(() => planManual({ version: bad as string, tags, changelog, hasScript })).toThrow(`version ${escapeForLog(String(bad))} is not X.Y.Z`);
   });
 });
 

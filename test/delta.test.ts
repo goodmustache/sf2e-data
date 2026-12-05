@@ -5,7 +5,9 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { escapeForLog } from "../scripts/cli.mjs";
 import { latestBuild, needsDelta, parseAssetName, parseVersionInfo, uploadedNames } from "../scripts/delta.mjs";
+import { testEnv } from "./helpers/env.ts";
 
 const repoRoot = join(import.meta.dirname, "..");
 
@@ -100,10 +102,24 @@ describe("parseAssetName [RELEASE-004]", () => {
   });
 });
 
+describe("asset names that are not strings [RELEASE-009]", () => {
+  it.each([null, 7, ["site-x"], { name: "x" }])("parseAssetName throws on %j, as the workflow's jq does", (name) => {
+    expect(() => parseAssetName(name as unknown as string)).toThrow(new Error(`an asset name must be a string, got ${escapeForLog(String(name))}`));
+  });
+
+  it("latestBuild throws on a name that is not a string", () => {
+    expect(() => latestBuild([...build(A, 1, 1), 7 as unknown as string], A)).toThrow(new Error('an asset name must be a string, got "7"'));
+  });
+});
+
 describe("uploadedNames [RELEASE-004]", () => {
-  it("drops assets whose state is not uploaded and keeps those without a state", () => {
-    const assets = [{ name: "a", state: "uploaded" }, { name: "b", state: "starter" }, { name: "c" }];
-    expect(uploadedNames(assets)).toEqual(["a", "c"]);
+  it("drops assets whose state is not uploaded and keeps those with a null or no state", () => {
+    const assets = [{ name: "a", state: "uploaded" }, { name: "b", state: "starter" }, { name: "c" }, { name: "d", state: null }];
+    expect(uploadedNames(assets)).toEqual(["a", "c", "d"]);
+  });
+
+  it.each([null, "x", 7, ["a"]])("[RELEASE-009] throws on an asset %j that is not an object, as the workflow's jq does", (a) => {
+    expect(() => uploadedNames([{ name: "a" }, a as unknown as { name: string }])).toThrow(new Error(`an asset must be an object, got ${escapeForLog(String(a))}`));
   });
 });
 
@@ -251,7 +267,7 @@ ${answer}
     const r = spawnSync("node", [script, "plan", ...args], {
       cwd: repoRoot,
       encoding: "utf8",
-      env: { PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...opts.env },
+      env: testEnv({ PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...opts.env }),
     });
     const calls = existsSync(log) ? readFileSync(log, "utf8") : "";
     /** The calls made for one repository, in order. */
@@ -461,6 +477,12 @@ else fail("unexpected " + s);`;
     const r = run(current("{nope"), ["--event", "schedule", "--head", A]);
     expect(r.status).toBe(0);
     expect(r.stdout).toBe("build=true\n");
+  });
+
+  it("[RELEASE-009] prints the gh error escaped", () => {
+    const r = run(`fail("gh: Server Error (HTTP 500)\\n::error::x");`, ["--event", "schedule", "--head", A]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe(`delta: gh api "repos/o/r/git/ref/tags/delta" failed (exit 1): ${escapeForLog("gh: Server Error (HTTP 500)\n::error::x")}\n`);
   });
 
   it("a 500 exits 1 with the gh error on stderr and nothing on stdout", () => {

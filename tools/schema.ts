@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createRegistry, fromJson, type DescEnum, type DescFile, type DescMessage, type JsonValue } from "@bufbuild/protobuf";
 import { createValidator } from "@bufbuild/protovalidate";
 import { Ajv2020 } from "ajv/dist/2020.js";
+import { parseJson } from "../scripts/cli.mjs";
 
 export type MessageName = "Source" | "SourceRelease" | "Entity" | "Override" | "ReleaseBundle" | "Manifest";
 
@@ -13,9 +14,16 @@ const packageDir = dirname(packageJsonPath);
 const jsonSchemaDir = join(packageDir, "gen", "jsonschema");
 const tsDir = join(packageDir, "gen", "ts", "sf2e", "v1");
 
+/** The `version` of the schema package.json at `path`. Throws if it is not JSON or has no version string. */
+export function readSchemaVersion(path: string): string {
+  const version = (parseJson(readFileSync(path, "utf8"), "the schema package.json") as { version?: unknown } | null)?.version;
+  if (typeof version !== "string") throw new Error("the schema package.json has no version string");
+  return version;
+}
+
 /** The installed schema version (the schema package's `version`). */
 export function schemaVersion(): string {
-  return (JSON.parse(readFileSync(packageJsonPath, "utf8")) as { version: string }).version;
+  return readSchemaVersion(packageJsonPath);
 }
 
 const ajv = new Ajv2020({ strict: false, allErrors: true, verbose: true });

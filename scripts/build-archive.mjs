@@ -11,8 +11,7 @@ import { closeSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openS
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { parseOptions } from "./cli.mjs";
-import { escapeForLog } from "./upstream-request.mjs";
+import { errorForLog, escapeForLog, parseOptions } from "./cli.mjs";
 
 const LEGAL = ["LICENSE", "NOTICE", "LEGAL.md", "ATTRIBUTION.md"];
 const PREFIX = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
@@ -20,8 +19,8 @@ const PREFIX = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 function noSymlinks(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.name.startsWith("._")) throw new Error(`${join(dir, entry.name)} is an AppleDouble file`);
-    if (entry.isSymbolicLink()) throw new Error(`${path} is a symlink`);
+    if (entry.name.startsWith("._")) throw new Error(`${escapeForLog(path)} is an AppleDouble file`);
+    if (entry.isSymbolicLink()) throw new Error(`${escapeForLog(path)} is a symlink`);
     if (entry.isDirectory()) noSymlinks(path);
   }
 }
@@ -40,16 +39,16 @@ export function buildArchive({ site, prefix, root = ".", out }) {
   const rootDir = resolve(root);
   const outFile = resolve(out);
   const v1 = join(siteDir, "v1");
-  if (!existsSync(v1) || lstatSync(v1).isSymbolicLink() || !lstatSync(v1).isDirectory()) throw new Error(`site has no v1 directory: ${v1}`);
+  if (!existsSync(v1) || lstatSync(v1).isSymbolicLink() || !lstatSync(v1).isDirectory()) throw new Error(`site has no v1 directory: ${escapeForLog(v1)}`);
   noSymlinks(v1);
   for (const name of LEGAL) {
     const path = join(rootDir, name);
-    if (!existsSync(path) && !isLink(path)) throw new Error(`missing ${name} in ${rootDir}`);
+    if (!existsSync(path) && !isLink(path)) throw new Error(`missing ${name} in ${escapeForLog(rootDir)}`);
     const stat = lstatSync(path);
     if (stat.isSymbolicLink()) throw new Error(`${name} is a symlink`);
     if (!stat.isFile()) throw new Error(`${name} is not a file`);
   }
-  if (isLink(outFile) || existsSync(outFile)) throw new Error(`out ${outFile} already exists`);
+  if (isLink(outFile) || existsSync(outFile)) throw new Error(`out ${escapeForLog(outFile)} already exists`);
 
   const stage = mkdtempSync(join(tmpdir(), "sf2e-archive-"));
   try {
@@ -66,7 +65,7 @@ export function buildArchive({ site, prefix, root = ".", out }) {
     });
     if (tar.status !== 0) {
       rmSync(temp, { force: true });
-      throw new Error(`tar failed: ${tar.stderr || tar.error?.message}`);
+      throw new Error(`tar failed: ${escapeForLog(tar.stderr || tar.error?.message || "")}`);
     }
     renameSync(temp, outFile);
   } finally {
@@ -87,7 +86,7 @@ if (import.meta.main) {
     const opts = parseOptions(process.argv.slice(2), { required: ["--site", "--prefix", "--out"] });
     buildArchive({ site: opts["--site"], prefix: opts["--prefix"], out: opts["--out"] });
   } catch (e) {
-    console.error(`build-archive: ${e.message}`);
+    console.error(`build-archive: ${errorForLog(e)}`);
     process.exit(1);
   }
 }

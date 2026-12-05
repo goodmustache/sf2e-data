@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for the schema request parsing in docs/specs/release.md (RELEASE-006) and the pin (DATA-017).
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { escapeForLog } from "../scripts/cli.mjs";
 import {
-  escapeForLog,
   parsePin,
   readPin,
   schemaRequest,
@@ -106,13 +109,6 @@ describe("validRepo", () => {
   });
 });
 
-describe("escapeForLog", () => {
-  it("[RELEASE-006] quotes, escapes control characters and percent-encodes %", () => {
-    expect(escapeForLog("a%b\r\nc")).toBe('"a%25b\\r\\nc"');
-    expect(escapeForLog("plain")).toBe('"plain"');
-  });
-});
-
 describe("parsePin", () => {
   it("[RELEASE-006] reads github:<owner>/<name>#vX.Y.Z", () => {
     expect(parsePin("github:goodmustache/sf2e-schema#v0.2.0")).toEqual(pin);
@@ -131,5 +127,28 @@ describe("readPin", () => {
     const read = readPin(fileURLToPath(new URL("..", import.meta.url)));
     expect(read.tag).toMatch(/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
     expect(validRepo(read.repo)).toBe(true);
+  });
+});
+
+describe("readPin of a malformed package.json", () => {
+  const rootWith = (text: string): string => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-data-pin-"));
+    writeFileSync(join(dir, "package.json"), text);
+    return dir;
+  };
+
+  it("[RELEASE-009] quotes the parse error of a package.json that isn't JSON", () => {
+    const text = '{"a\n::error::x';
+    let parseError = "";
+    try {
+      JSON.parse(text);
+    } catch (e) {
+      parseError = (e as Error).message;
+    }
+    expect(() => readPin(rootWith(text))).toThrow(new Error(`package.json is not valid JSON: ${escapeForLog(parseError)}`));
+  });
+
+  it.each(["null", "[]", '"x"', '{"dependencies":null}'])("[DATA-017] a package.json of %s has no pin", (text) => {
+    expect(() => readPin(rootWith(text))).toThrow(new Error("package.json has no @goodmustache/sf2e-schema dependency"));
   });
 });

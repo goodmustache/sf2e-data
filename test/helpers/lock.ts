@@ -4,10 +4,11 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { testEnv } from "./env.ts";
 
 /** `pnpm-lock.yaml` at HEAD of the repository at `cwd`. Throws unless git works and the lockfile is committed. */
 export function committedLock(cwd: string): string {
-  const r = spawnSync("git", ["show", "HEAD:pnpm-lock.yaml"], { cwd, encoding: "utf8" });
+  const r = spawnSync("git", ["show", "HEAD:pnpm-lock.yaml"], { cwd, encoding: "utf8", env: testEnv() });
   if (r.error || r.status !== 0) {
     throw new Error(`these tests read pnpm-lock.yaml at HEAD, so git is required and the lockfile must be committed: ${r.error?.message ?? r.stderr}`);
   }

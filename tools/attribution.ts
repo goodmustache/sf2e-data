@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { errorForLog } from "../scripts/cli.mjs";
 import { loadRoot, rel } from "./load.ts";
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -65,17 +66,22 @@ export function isAttributionCurrent(root: string, file: string): boolean {
 }
 
 function main(argv: string[]): number {
-  if (argv.includes("--check")) {
-    if (isAttributionCurrent(REAL_ROOT, ATTRIBUTION_FILE)) {
-      console.log("attribution: ATTRIBUTION.md is up to date");
-      return 0;
+  try {
+    if (argv.includes("--check")) {
+      if (isAttributionCurrent(REAL_ROOT, ATTRIBUTION_FILE)) {
+        console.log("attribution: ATTRIBUTION.md is up to date");
+        return 0;
+      }
+      console.log("ERROR ATTRIBUTION.md is out of date. Run `pnpm attribution` and commit the result.");
+      return 1;
     }
-    console.log("ERROR ATTRIBUTION.md is out of date. Run `pnpm attribution` and commit the result.");
+    writeFileSync(ATTRIBUTION_FILE, generateAttribution(REAL_ROOT));
+    console.log(`attribution: wrote ${rel(ATTRIBUTION_FILE)}`);
+    return 0;
+  } catch (e) {
+    console.error(`attribution: ${errorForLog(e)}`);
     return 1;
   }
-  writeFileSync(ATTRIBUTION_FILE, generateAttribution(REAL_ROOT));
-  console.log(`attribution: wrote ${rel(ATTRIBUTION_FILE)}`);
-  return 0;
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2)));

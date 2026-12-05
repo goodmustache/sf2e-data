@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { escapeRegExp } from "../../scripts/cli.mjs";
+import { escapeForLog, escapeRegExp } from "../../scripts/cli.mjs";
+import { testEnv } from "../../test/helpers/env.ts";
 import { FIXTURE_ROOT } from "../bundle.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
-import { bodyFor, ENTITY, RELEASE, SOURCE, tempRoot, validTree } from "./helpers.ts";
+import { asRoot, bodyFor, ENTITY, HOSTILE_NAME, RELEASE, SOURCE, tempRoot, unreadableLink, validTree } from "./helpers.ts";
 
+const REPO = join(import.meta.dirname, "..", "..");
 const errorsOf = (root: string, fixtures = false): ValidationError[] => validateRoot(root, { fixtures });
 const messages = (root: string, fixtures = false): string[] => errorsOf(root, fixtures).map((e) => e.message);
 const entityAt = (id: string, root: string, folder = id.split(".")[0]!): string => join(root, `demo/2026-01-01/entities/${folder}/${id}.yaml`);
@@ -458,5 +461,39 @@ describe("ids, folders and provenance", () => {
 
   it("[DATA-001] loads the committed fixture source cleanly", () => {
     expect(validateRoot(FIXTURE_ROOT, { fixtures: true })).toEqual([]);
+  });
+});
+
+describe("validate CLI", () => {
+  /** A tree whose file name holds a line break and `##[`, and whose override's fieldMask holds `\n::error::`. */
+  const probe = (): string =>
+    tempRoot(
+      validTree({
+        "demo/2026-01-01/entities/feat/feat.x\n##[error]y.yaml": "id: x\n",
+        "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+        "demo/2026-06-01/overrides/feat.example.yaml": 'targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: "name\\n::error::x"\nentity:\n  id: feat.example\n',
+      }),
+    );
+
+  it("[DATA-021] prints each error's path and message through escapeForLog", () => {
+    const root = probe();
+    const base = dirname(root);
+    const errors = errorsOf(root);
+    expect(errors.some((e) => e.path.includes("\n##[error]"))).toBe(true);
+    expect(errors.some((e) => e.message.includes("\n::error::"))).toBe(true);
+    const r = spawnSync(process.execPath, [join(REPO, "tools", "validate.ts"), "sources"], { cwd: base, encoding: "utf8", env: testEnv() });
+    const lines = errors.map((e) => `ERROR ${escapeForLog(relative(base, e.path))}: ${escapeForLog(e.message)}`);
+    expect(r.stdout).toBe(`${lines.join("\n")}\nvalidate sources: 1 source(s), 2 release(s), 3 entities, ${errors.length} error(s)\n`);
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(1);
+  });
+
+  it.skipIf(asRoot)("[DATA-021] prints an error it didn't expect through errorForLog and exits 1", () => {
+    // Kills dropping main's catch: Node's own report prints the path's line break and `::error::` as they are.
+    const root = tempRoot(validTree());
+    unreadableLink(root);
+    const r = spawnSync(process.execPath, [join(REPO, "tools", "validate.ts"), "sources"], { cwd: dirname(root), encoding: "utf8", env: testEnv() });
+    const message = `EACCES: permission denied, scandir '${join("sources", HOSTILE_NAME)}'`;
+    expect(r).toMatchObject({ status: 1, stdout: "", stderr: `validate: ${escapeForLog(message)}\n` });
   });
 });

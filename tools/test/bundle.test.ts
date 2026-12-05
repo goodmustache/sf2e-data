@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -8,7 +9,11 @@ import * as bundler from "../bundle.ts";
 import { bundle, FIXTURE_ROOT, stableStringify, writeBundle } from "../bundle.ts";
 import { loadRoot } from "../load.ts";
 import { checkMessage, schemaVersion } from "../schema.ts";
+import { escapeForLog } from "../../scripts/cli.mjs";
+import { testEnv } from "../../test/helpers/env.ts";
 import { readPin } from "../../scripts/upstream-request.mjs";
+import { rel } from "../load.ts";
+import { validateRoot } from "../validate.ts";
 import { RELEASE, SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
 
 const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
@@ -229,5 +234,48 @@ describe("landing page and output directory", () => {
     symlinkSync(repo, alias);
     expect(() => bundle({ roots: [root], outDir: alias })).toThrow(/would be cleared/);
     intact(repo);
+  });
+
+  it("[DATA-021] bundle() quotes each path and message of its errors through escapeForLog", () => {
+    const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.x\n##[error]y.yaml": "id: x\n" }));
+    const errors = validateRoot(root, { fixtures: false });
+    expect(errors).toHaveLength(1);
+    const lines = errors.map((e) => `  ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`);
+    expect(() => bundle({ roots: [root], outDir: join(tempTree({}), "out") })).toThrow(new Error(`validation failed:\n${lines.join("\n")}`));
+    const repository = "a#b";
+    expect(() => bundle({ roots: [FIXTURE_ROOT], outDir: join(tempTree({}), "out"), repository })).toThrow(new Error(`repository must be owner/name, got ${escapeForLog(repository)}`));
+    const base = tempTree({ "full\n::error::x/stale.txt": "x" });
+    const full = join(base, "full\n::error::x");
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: full })).toThrow(new Error(`outDir ${escapeForLog(full)} must be absent or an empty directory`));
+    const link = join(base, "link\n##[error]x");
+    symlinkSync(full, link);
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: link })).toThrow(new Error(`outDir ${escapeForLog(link)} is a symlink`));
+    const odd = join(base, "root\n::error::x");
+    for (const [k, v] of Object.entries(validTree({}))) {
+      mkdirSync(dirname(join(odd, k)), { recursive: true });
+      writeFileSync(join(odd, k), v);
+    }
+    expect(() => bundle({ roots: [odd], outDir: base })).toThrow(new Error(`outDir ${escapeForLog(base)} is or contains ${escapeForLog(odd)} and would be cleared`));
+  });
+
+  it("[DATA-021] bundle() quotes a source folder that two roots share", () => {
+    const roots = [tempRoot(validTree()), tempRoot(validTree())];
+    expect(() => bundle({ roots, outDir: join(tempTree({}), "out") })).toThrow(new Error(`source ${escapeForLog("demo")} exists in more than one root`));
+  });
+
+  it("[DATA-021] the bundle CLI quotes a system error's message", () => {
+    const file = join(tempTree({ "file": "x" }), "file");
+    const out = join(file, "out\n::error::x");
+    let message = "";
+    try {
+      bundle({ roots: [bundler.REAL_ROOT], outDir: out });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toContain("out\n::error::x");
+    const r = spawnSync(process.execPath, ["tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(`bundle: ${escapeForLog(message)}\n`);
   });
 });

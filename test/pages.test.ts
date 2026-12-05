@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md (RELEASE-005).
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
+import { escapeForLog } from "../scripts/cli.mjs";
 import { chooseSites, type Release } from "../scripts/pages.mjs";
+import { testEnv } from "./helpers/env.ts";
 
 const script = join(import.meta.dirname, "..", "scripts", "pages.mjs");
 const A = "a".repeat(40);
@@ -38,6 +41,40 @@ const delta = (sha: string, over: Partial<Release> = {}, run = 1, attempt = 1) =
 const DSITE = `site-${A}-1-1.tar.gz`;
 
 describe("chooseSites [RELEASE-005]", () => {
+  it.each([
+    ["a number", 7],
+    ["null", null],
+    ["an array", ["v1.0.0"]],
+  ])("[RELEASE-009] throws on a published release whose tag_name is %s, as the workflow's jq does", (_n, tag) => {
+    const bad = { ...semver("1.0.0"), tag_name: tag as unknown as string };
+    expect(() => chooseSites({ releases: [bad, delta(A)], deltaCommit: A })).toThrow(`a release's tag_name must be a string, got ${escapeForLog(String(tag))}`);
+  });
+
+  it("[RELEASE-009] skips the tag_name of a draft or prerelease", () => {
+    const draft = { ...semver("2.0.0", { draft: true }), tag_name: 7 as unknown as string };
+    const pre = { ...semver("3.0.0", { prerelease: true }), tag_name: null as unknown as string };
+    expect(chooseSites({ releases: [draft, pre, semver("1.0.0")], deltaCommit: undefined }).root).toEqual({ tag: "v1.0.0", asset: "site.tar.gz" });
+  });
+
+  it.each([
+    ["a number", 7],
+    ["null", null],
+  ])("[RELEASE-009] throws on an uploaded asset whose name is %s, as the workflow's jq does", (_n, name) => {
+    const bad = { ...semver("1.0.0"), assets: [{ name: name as unknown as string, state: "uploaded" }] };
+    expect(() => chooseSites({ releases: [bad], deltaCommit: undefined })).toThrow(`an asset name must be a string, got ${escapeForLog(String(name))}`);
+  });
+
+  it("[RELEASE-009] throws on an asset that is not an object", () => {
+    const bad = { ...semver("1.0.0"), assets: [null as unknown as { name: string; state: string }] };
+    expect(() => chooseSites({ releases: [bad], deltaCommit: undefined })).toThrow('an asset must be an object, got "null"');
+  });
+
+  it.each(["v1.0.0\n::error::x", "x\nv1.0.0", "vnext", "v1.0"])("ignores a release tagged %j", (tag) => {
+    const bad = rel(tag, ["site.tar.gz"]);
+    expect(() => chooseSites({ releases: [bad], deltaCommit: undefined })).toThrow(/no site/);
+    expect(chooseSites({ releases: [bad, delta(A)], deltaCommit: A }).root).toEqual({ tag: "delta", asset: DSITE });
+  });
+
   it("uses semver at the root and delta at /delta/", () => {
     expect(chooseSites({ releases: [delta(A), semver("1.0.0")], deltaCommit: A })).toEqual({
       root: { tag: "v1.0.0", asset: "site.tar.gz" },
@@ -132,6 +169,18 @@ describe("chooseSites [RELEASE-005]", () => {
     expect(chooseSites({ releases }).root.tag).toBe("v1.0.0");
   });
 
+  it('[RELEASE-005] counts only a draft or prerelease of true, as the workflow\'s jq does, so "false" is neither', () => {
+    const notTrue = "false" as unknown as boolean;
+    // Kills `!r.draft` (truthiness) in either filter and in the delta lookup.
+    expect(chooseSites({ releases: [semver("2.0.0", { draft: notTrue }), semver("1.0.0")] }).root.tag).toBe("v2.0.0");
+    expect(chooseSites({ releases: [semver("2.0.0", { prerelease: notTrue }), semver("1.0.0")] }).root.tag).toBe("v2.0.0");
+    expect(chooseSites({ releases: [delta(A, { draft: notTrue })], deltaCommit: A }).delta).toEqual({ tag: "delta", asset: DSITE });
+    for (const over of [{ draft: notTrue }, { prerelease: notTrue }]) {
+      const bad = { ...semver("1.0.0", over), tag_name: 7 as unknown as string };
+      expect(() => chooseSites({ releases: [bad, delta(A)], deltaCommit: A })).toThrow(new Error('a release\'s tag_name must be a string, got "7"'));
+    }
+  });
+
   it("finds the highest among 150 releases", () => {
     const releases = Array.from({ length: 150 }, (_, i) => semver(`0.${i}.0`)).reverse();
     expect(chooseSites({ releases }).root.tag).toBe("v0.149.0");
@@ -154,7 +203,8 @@ describe("chooseSites [RELEASE-005]", () => {
 
 describe("pages.mjs [RELEASE-005]", () => {
   /** A tar.gz whose root is a site containing `files` (path -> content). */
-  function archive(name: string, files: Record<string, string>) {
+  /** An archive of `files`, whose entries are named `entries` when given, else `./<path>`. */
+  function archive(name: string, files: Record<string, string>, entries: string[] = ["."]) {
     const src = tmp("src-");
     for (const [p, c] of Object.entries(files)) {
       mkdirSync(join(src, p, ".."), { recursive: true });
@@ -162,7 +212,7 @@ describe("pages.mjs [RELEASE-005]", () => {
     }
     const dir = tmp("assets-");
     const file = join(dir, name);
-    const r = spawnSync("tar", ["-czf", file, "-C", src, "."]);
+    const r = spawnSync("tar", ["-czf", file, "-C", src, ...entries], { env: testEnv() });
     expect(r.status).toBe(0);
     return file;
   }
@@ -172,6 +222,8 @@ describe("pages.mjs [RELEASE-005]", () => {
     ref?: string;
     assets?: Record<string, string>;
     fail?: string;
+    /** Appended to the stub's download failure message. */
+    noise?: string;
   }
 
   function run(s: Setup, args: string[], env: Record<string, string | undefined> = {}) {
@@ -185,6 +237,7 @@ describe("pages.mjs [RELEASE-005]", () => {
 const fs = require("node:fs");
 const path = require("node:path");
 const a = process.argv.slice(2);
+fs.writeFileSync(${JSON.stringify(join(dir, "cwd"))}, process.cwd());
 const s = a.join(" ");
 fs.appendFileSync(${JSON.stringify(log)}, s + "\\n");
 const out = (x) => process.stdout.write(x);
@@ -194,7 +247,7 @@ ${s.fail ?? ""}
 if (a[0] === "release" && a[1] === "download") {
   const name = a[a.indexOf("--pattern") + 1];
   const dir = a[a.indexOf("--dir") + 1];
-  if (!assets[name]) fail("no asset " + name);
+  if (!assets[name]) fail("no asset " + name + ${JSON.stringify(s.noise ?? "")});
   fs.copyFileSync(assets[name], path.join(dir, name));
 } else if (s.includes("git/ref/tags/delta")) { ${ref} }
 else if (s.includes("/releases?per_page=100") && s.includes("--slurp")) { out(JSON.stringify(${JSON.stringify(s.pages ?? [[]])})); }
@@ -203,13 +256,19 @@ else fail("unexpected " + s);
     );
     chmodSync(gh, 0o755);
     const r = spawnSync("node", [script, ...args], {
+      cwd: dir,
       encoding: "utf8",
-      env: { PATH: `${dir}${delimiter}${process.env.PATH}`, GH_REPO: "o/r", GH_TOKEN: "t", ...env },
+      env: testEnv({ PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...env }),
     });
-    return { ...r, calls: existsSync(log) ? readFileSync(log, "utf8") : "" };
+    return { ...r, dir, cwd: existsSync(join(dir, "cwd")) ? readFileSync(join(dir, "cwd"), "utf8") : "", calls: existsSync(log) ? readFileSync(log, "utf8") : "" };
   }
 
   const read = (p: string) => readFileSync(p, "utf8");
+
+  it("runs from a directory of its own, not the repository", () => {
+    const r = run({ pages: [[semver("1.0.0")]] }, ["--out", join(tmp("out-"), "site")]);
+    expect(realpathSync(r.cwd)).toBe(realpathSync(r.dir));
+  });
 
   it("unpacks both sites, flattening slurped pages", () => {
     const out = join(tmp("out-"), "site");
@@ -308,6 +367,71 @@ else fail("unexpected " + s);
     expect(existsSync(out)).toBe(false);
   });
 
+  it("[RELEASE-009] prints a failed download's stderr escaped", () => {
+    const noise = "\n::error::x";
+    const r = run({ pages: [[semver("1.0.0")]], noise }, ["--out", join(tmp("out-"), "site")]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(escapeForLog(`no asset site.tar.gz${noise}`));
+    for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
+  });
+
+  it("[RELEASE-009] prints a failed gh api call's stderr escaped", () => {
+    const r = run({ pages: [[semver("1.0.0")]], ref: `fail("gh: Server Error (HTTP 500)\\n::error::x");` }, ["--out", join(tmp("out-"), "site")]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(escapeForLog("gh: Server Error (HTTP 500)\n::error::x"));
+    for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
+  });
+
+  it("[RELEASE-005] fails when the root archive names its top-level delta entry .//delta/", () => {
+    const out = join(tmp("out-"), "site");
+    const root = archive("site.tar.gz", { "index.html": "root", "delta/x.html": "x" }, ["index.html", ".//delta/x.html"]);
+    expect(spawnSync("tar", ["-tzf", root], { encoding: "utf8", env: testEnv() }).stdout).toContain(".//delta/x.html");
+    const r = run({ pages: [[semver("1.0.0"), delta(A)]], assets: { "site.tar.gz": root, [DSITE]: archive("d.tar.gz", { "index.html": "delta" }) } }, ["--out", out]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(`${escapeForLog("site.tar.gz")} has a top-level "delta" entry`);
+    expect(existsSync(out)).toBe(false);
+  });
+
+  /** A tar.gz whose members carry exactly these names, which `tar -c` would rewrite, written as ustar by hand. */
+  function namedArchive(files: Record<string, string>): string {
+    const blocks: Buffer[] = [];
+    for (const [name, content] of Object.entries(files)) {
+      const header = Buffer.alloc(512);
+      const field = (offset: number, length: number, value: string) => header.write(value, offset, length, "latin1");
+      field(0, 100, name);
+      field(100, 8, "0000644\0");
+      field(108, 8, "0000000\0");
+      field(116, 8, "0000000\0");
+      field(124, 12, `${content.length.toString(8).padStart(11, "0")}\0`);
+      field(136, 12, "00000000000\0");
+      field(148, 8, "        ");
+      field(156, 1, "0");
+      field(257, 8, "ustar\u000000");
+      let sum = 0;
+      for (const b of header) sum += b;
+      field(148, 8, `${sum.toString(8).padStart(6, "0")}\0 `);
+      const body = Buffer.alloc(Math.ceil(content.length / 512) * 512);
+      body.write(content, "latin1");
+      blocks.push(header, body);
+    }
+    blocks.push(Buffer.alloc(1024));
+    const file = join(tmp("assets-"), "site.tar.gz");
+    writeFileSync(file, gzipSync(Buffer.concat(blocks)));
+    return file;
+  }
+
+  // GNU tar, as on the runner, strips leading slashes and everything through the last `..` component.
+  it.each(["/delta/x.html", "//delta/x.html", "../delta/x.html", "a/../../delta/x.html", "a/b/../delta/x.html"])("[RELEASE-005] fails when the root archive names its top-level delta entry %s, which tar extracts into delta/", (member) => {
+    const out = join(tmp("out-"), "site");
+    const root = namedArchive({ "index.html": "root", [member]: "x" });
+    expect(spawnSync("tar", ["-tzf", root], { encoding: "utf8", env: testEnv() }).stdout).toBe(`index.html\n${member}\n`);
+    const r = run({ pages: [[semver("1.0.0"), delta(A)]], assets: { "site.tar.gz": root, [DSITE]: archive("d.tar.gz", { "index.html": "delta" }) } }, ["--out", out]);
+    // Kills dropping the leading-slash strip, or the strip through the last `..`, in hasTopLevelDelta.
+    expect(r.stderr).toBe(`pages: ${escapeForLog("site.tar.gz")} has a top-level "delta" entry, which would collide with the delta site\n`);
+    expect(r.status).toBe(1);
+    expect(existsSync(out)).toBe(false);
+  });
+
   it("fails when the root archive has its own top-level delta entry", () => {
     const out = join(tmp("out-"), "site");
     const r = run(
@@ -322,6 +446,7 @@ else fail("unexpected " + s);
     );
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/delta/);
+    expect(r.stderr).toContain(escapeForLog("site.tar.gz"));
     expect(existsSync(out)).toBe(false);
   });
 
@@ -418,5 +543,46 @@ else fail("unexpected " + s);
     const r = run({}, args, env);
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
+  });
+});
+
+describe("pages.mjs tar failure [RELEASE-009]", () => {
+  it("[RELEASE-009] prints the archive path of a failed tar through escapeForLog", () => {
+    const base = mkdtempSync(join(tmpdir(), "pages-hostile-"));
+    const hostileTmp = join(base, "t\n::error::x##[error]y");
+    mkdirSync(hostileTmp);
+    const stub = mkdtempSync(join(tmpdir(), "pages-stub-"));
+    const corrupt = join(stub, "corrupt.tar.gz");
+    writeFileSync(corrupt, "not an archive");
+    const gh = join(stub, "gh");
+    writeFileSync(
+      gh,
+      `#!/usr/bin/env node
+const fs = require("node:fs");
+const path = require("node:path");
+const a = process.argv.slice(2);
+const s = a.join(" ");
+fs.writeFileSync(${JSON.stringify(join(stub, "cwd"))}, process.cwd());
+if (a[0] === "release" && a[1] === "download") fs.copyFileSync(${JSON.stringify(corrupt)}, path.join(a[a.indexOf("--dir") + 1], a[a.indexOf("--pattern") + 1]));
+else if (s.includes("git/ref/tags/delta")) process.stdout.write(JSON.stringify({ object: { type: "commit", sha: "${A}" } }));
+else if (s.includes("--slurp")) process.stdout.write(JSON.stringify([[${JSON.stringify(semver("1.0.0"))}]]));
+else { process.stderr.write("unexpected " + s + "\\n"); process.exit(1); }
+`,
+    );
+    chmodSync(gh, 0o755);
+    const r = spawnSync("node", [script, "--out", join(base, "site")], {
+      cwd: base,
+      encoding: "utf8",
+      env: testEnv({ PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", TMPDIR: hostileTmp }),
+    });
+    const cwd = readFileSync(join(stub, "cwd"), "utf8");
+    expect(realpathSync(cwd)).toBe(realpathSync(base));
+    rmSync(base, { recursive: true, force: true });
+    rmSync(stub, { recursive: true, force: true });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toContain("tar ");
+    expect(r.stderr).not.toContain("##[");
+    for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
+    expect(r.stderr.trimEnd().split("\n")).toHaveLength(1);
   });
 });
