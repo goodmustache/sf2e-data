@@ -87,7 +87,7 @@ Only the schema install steps and the delta plan read them, and a fork's own var
 
 ## Contributing with Claude Code
 
-1. Run `scripts/setup-claude.sh` once per clone to install the Claude Code plugins enabled in `.claude/settings.json`.
+1. Run `scripts/setup-claude.sh` once per clone. It sets `core.hooksPath` to `.githooks`, whose hooks refuse a commit or a branch update that would add a PDF or `raw/` output, and installs the Claude Code plugins enabled in `.claude/settings.json`.
 2. Work specs-first: update the living spec in `docs/specs/` before the code, and cite requirement IDs in tests (see [docs/specs/README.md](docs/specs/README.md)).
 3. Run the `data-reviewer` agent on new or changed data, and the `legal-check` skill before merging anything that touches game data, notices or dependencies.
 

@@ -1,0 +1,34 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Refuses a branch update that makes a commit adding a source PDF or raw extraction output reachable (DATA-022). It runs
+# for every command that moves a branch or HEAD (commit, merge, cherry-pick, rebase, am, revert, reset, fetch into a
+# branch, ...), including those that run no pre-commit hook. Deletions, symbolic-ref updates, tags, refs/stash and
+# refs/remotes/* are left alone; a commit reachable only from them is checked when a branch moves to it, so only
+# branches count as checked. scripts/setup-claude.sh points core.hooksPath here.
+set -eu
+[ "${1-}" = prepared ] || exit 0
+top=$(git rev-parse --show-toplevel)
+cd "$top"
+status=0
+checked=
+while read -r _old new ref; do
+  case $ref in
+    HEAD | refs/heads/*) ;;
+    *) continue ;;
+  esac
+  case $new in
+    *[!0-9a-f]* | "") continue ;; # a symbolic ref (ref:<target>)
+    *[!0]*) ;;
+    *) continue ;; # a deletion
+  esac
+  case " $checked " in
+    *" $new "*) continue ;;
+  esac
+  checked="$checked $new"
+  # Quiet unless it fails: this runs on every branch update.
+  if ! out=$(node scripts/repo-guard.mjs --commits "$new" --not --branches </dev/null 2>&1); then
+    printf '%s\n' "$out" >&2
+    status=1
+  fi
+done
+exit "$status"

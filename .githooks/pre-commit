@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Refuses a commit that stages a source PDF or raw extraction output (DATA-022).
+# scripts/setup-claude.sh points core.hooksPath here.
+set -eu
+top=$(git rev-parse --show-toplevel)
+cd "$top"
+exec node scripts/repo-guard.mjs --staged
