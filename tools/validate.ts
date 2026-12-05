@@ -17,6 +17,7 @@
 //      release from pass 4 (the set of failed files is taken before this pass).
 //   4. Cross-file: `crossFileChecks`.
 import { dirname, sep } from "node:path";
+import { errorForLog, escapeForLog } from "../scripts/cli.mjs";
 import { assembleBundle, sortedEntities, sortedOverrides } from "./assemble.ts";
 import {
   type Json,
@@ -409,15 +410,20 @@ function main(argv: string[]): number {
     return 2;
   }
   const options: ValidateOptions = argv.includes("--fixtures") ? { fixtures: true } : {};
-  const result = loadRoot(root);
-  const errors = validateLoaded(result, options);
-  for (const e of errors) console.log(`ERROR ${rel(e.path)}: ${e.message}`);
-  const releases = result.sources.reduce((n, s) => n + s.releases.length, 0);
-  const entities = result.sources.reduce((n, s) => n + s.releases.reduce((m, r) => m + r.entities.length, 0), 0);
-  console.log(
-    `validate ${root}: ${result.sources.length} source(s), ${releases} release(s), ${entities} entit${entities === 1 ? "y" : "ies"}, ${errors.length} error(s)`,
-  );
-  return errors.length ? 1 : 0;
+  try {
+    const result = loadRoot(root);
+    const errors = validateLoaded(result, options);
+    for (const e of errors) console.log(`ERROR ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`);
+    const releases = result.sources.reduce((n, s) => n + s.releases.length, 0);
+    const entities = result.sources.reduce((n, s) => n + s.releases.reduce((m, r) => m + r.entities.length, 0), 0);
+    console.log(
+      `validate ${root}: ${result.sources.length} source(s), ${releases} release(s), ${entities} entit${entities === 1 ? "y" : "ies"}, ${errors.length} error(s)`,
+    );
+    return errors.length ? 1 : 0;
+  } catch (e) {
+    console.error(`validate: ${errorForLog(e)}`);
+    return 1;
+  }
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2)));

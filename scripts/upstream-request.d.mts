@@ -23,6 +23,3 @@ export function schemaRequest(i: {
   env: Record<string, string | undefined>;
   pin: SchemaPin;
 }): { repo: string; tag?: string; overridden: boolean };
-
-/** `JSON.stringify`, then `%`, CR and LF percent-encoded. */
-export function escapeForLog(text: string): string;

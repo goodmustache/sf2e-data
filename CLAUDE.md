@@ -97,7 +97,7 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 
 ## Hard rules
 
-- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The user's books live outside the repos, at `~/Downloads/Starfinder PDFs`. A hook and CI both enforce this.
+- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The user's books live outside the repos, at `~/Downloads/Starfinder PDFs`. The pre-commit and reference-transaction hooks in `.githooks/` refuse a commit or a branch update that would add them, a Claude Code hook blocks commands that would add them or turn those hooks off, and CI, which checks the tree and every commit a push or pull request brings, is the gate.
 - **Legal.**
   - Keep the Paizo Community Use Policy (CUP) notice verbatim, along with the ORC notice and attribution in `LEGAL.md`. In telescope, the app's footer and `/legal` page also carry them.
   - Game *mechanics* text may be reproduced verbatim under ORC, with attribution.
@@ -114,4 +114,4 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 
 ## Tooling
 - Node 26+, pnpm, `jq` and `bash` (the workflow tests need them), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
-- Run `scripts/setup-claude.sh` once per clone to install the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).
+- Run `scripts/setup-claude.sh` once per clone. It sets `core.hooksPath` to `.githooks` (the pre-commit and reference-transaction hooks; the Claude Code hook blocks commits and branch moves until it is set) and installs the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).

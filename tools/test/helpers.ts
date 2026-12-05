@@ -1,13 +1,38 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach } from "vitest";
 
 const created: string[] = [];
+const locked: string[] = [];
 afterEach(() => {
+  while (locked.length) chmodSync(locked.pop()!, 0o700);
   while (created.length) rmSync(created.pop()!, { recursive: true, force: true });
 });
+
+/** A line break and a workflow command, as a hostile file name would carry them. */
+export const HOSTILE_NAME = "x\n::error::pwn";
+
+/**
+ * Links `dir/HOSTILE_NAME` to a directory this process can't list (macOS's /var/root, elsewhere a mode-000 directory
+ * in `dir`), so reading it fails with EACCES. Returns the link's path. Root can list anything: check `asRoot` first.
+ */
+export function unreadableLink(dir: string): string {
+  let target = "/var/root";
+  if (process.platform !== "darwin") {
+    target = join(dir, "..", "locked");
+    mkdirSync(target);
+    chmodSync(target, 0);
+    locked.push(target);
+  }
+  const link = join(dir, HOSTILE_NAME);
+  symlinkSync(target, link);
+  return link;
+}
+
+/** True when this process runs as root, which no permission stops. */
+export const asRoot = process.getuid?.() === 0;
 
 /** Creates a temp directory populated with `files` (relative path -> contents). */
 export function tempTree(files: Record<string, string>): string {

@@ -14,70 +14,80 @@
 // Warns (does not fail) for untested IDs in `status: draft` specs.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, basename } from "node:path";
+import { errorForLog, escapeForLog } from "./cli.mjs";
 
-const root = process.cwd();
-const quiet = process.argv.includes("--quiet");
-const SPEC_DIR = join(root, "docs", "specs");
-const ID = "[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\\d{3}";
-const DEF_RE = new RegExp(`^\\s*[-*]\\s+\\*\\*\\[(${ID})\\]\\*\\*`, "gm");
-const REF_RE = new RegExp(`\\[(${ID})\\]`, "g");
-const TEST_FILE_RE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^test_.*\.py$)|(_test\.(py|go)$)/;
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".svelte-kit", "gen", ".venv", "raw", ".cache", "coverage"]);
+function main() {
+  const root = process.cwd();
+  const quiet = process.argv.includes("--quiet");
+  const SPEC_DIR = join(root, "docs", "specs");
+  const ID = "[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\\d{3}";
+  const DEF_RE = new RegExp(`^\\s*[-*]\\s+\\*\\*\\[(${ID})\\]\\*\\*`, "gm");
+  const REF_RE = new RegExp(`\\[(${ID})\\]`, "g");
+  const TEST_FILE_RE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^test_.*\.py$)|(_test\.(py|go)$)/;
+  const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".svelte-kit", "gen", ".venv", "raw", ".cache", "coverage"]);
 
-function walk(dir, out = []) {
-  let entries;
-  try {
-    entries = readdirSync(dir);
-  } catch {
+  function walk(dir, out = []) {
+    let entries;
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return out;
+    }
+    for (const name of entries) {
+      if (SKIP_DIRS.has(name)) continue;
+      const p = join(dir, name);
+      const st = statSync(p);
+      if (st.isDirectory()) walk(p, out);
+      else out.push(p);
+    }
     return out;
   }
-  for (const name of entries) {
-    if (SKIP_DIRS.has(name)) continue;
-    const p = join(dir, name);
-    const st = statSync(p);
-    if (st.isDirectory()) walk(p, out);
-    else out.push(p);
+
+  const defs = new Map(); // id -> { file, status }
+  const errors = [];
+  const warnings = [];
+
+  for (const file of walk(SPEC_DIR).filter((f) => f.endsWith(".md") && basename(f) !== "README.md")) {
+    const text = readFileSync(file, "utf8");
+    const status = /^status:\s*(\w+)/m.exec(text)?.[1] ?? "draft";
+    for (const m of text.matchAll(DEF_RE)) {
+      const id = m[1];
+      if (defs.has(id)) errors.push(`${id} is defined twice (${escapeForLog(relative(root, defs.get(id).file))}, ${escapeForLog(relative(root, file))})`);
+      defs.set(id, { file, status });
+    }
   }
-  return out;
-}
 
-const defs = new Map(); // id -> { file, status }
-const errors = [];
-const warnings = [];
-
-for (const file of walk(SPEC_DIR).filter((f) => f.endsWith(".md") && basename(f) !== "README.md")) {
-  const text = readFileSync(file, "utf8");
-  const status = /^status:\s*(\w+)/m.exec(text)?.[1] ?? "draft";
-  for (const m of text.matchAll(DEF_RE)) {
-    const id = m[1];
-    if (defs.has(id)) errors.push(`${id} is defined twice (${relative(root, defs.get(id).file)}, ${relative(root, file)})`);
-    defs.set(id, { file, status });
+  const refs = new Map(); // id -> [files]
+  for (const file of walk(root).filter((f) => TEST_FILE_RE.test(basename(f)))) {
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(REF_RE)) {
+      const id = m[1];
+      if (!refs.has(id)) refs.set(id, new Set());
+      refs.get(id).add(relative(root, file));
+    }
   }
-}
 
-const refs = new Map(); // id -> [files]
-for (const file of walk(root).filter((f) => TEST_FILE_RE.test(basename(f)))) {
-  const text = readFileSync(file, "utf8");
-  for (const m of text.matchAll(REF_RE)) {
-    const id = m[1];
-    if (!refs.has(id)) refs.set(id, new Set());
-    refs.get(id).add(relative(root, file));
+  for (const [id, files] of refs) {
+    if (!defs.has(id)) errors.push(`${id} is referenced by ${[...files].map((f) => escapeForLog(f)).join(", ")} but not defined in any spec`);
   }
+  for (const [id, { file, status }] of defs) {
+    if (refs.has(id)) continue;
+    const msg = `${id} (${escapeForLog(relative(root, file))}) has no test`;
+    if (status === "implemented") errors.push(msg);
+    else warnings.push(msg);
+  }
+
+  if (!quiet) {
+    console.log(`spec-check: ${defs.size} requirement(s), ${refs.size} referenced by tests`);
+    for (const w of warnings) console.log(`  warn  ${w}`);
+  }
+  for (const e of errors) console.log(`  ERROR ${e}`);
+  process.exit(errors.length ? 1 : 0);
 }
 
-for (const [id, files] of refs) {
-  if (!defs.has(id)) errors.push(`${id} is referenced by ${[...files].join(", ")} but not defined in any spec`);
+try {
+  main();
+} catch (e) {
+  console.error(`spec-check: ${errorForLog(e)}`);
+  process.exit(1);
 }
-for (const [id, { file, status }] of defs) {
-  if (refs.has(id)) continue;
-  const msg = `${id} (${relative(root, file)}) has no test`;
-  if (status === "implemented") errors.push(msg);
-  else warnings.push(msg);
-}
-
-if (!quiet) {
-  console.log(`spec-check: ${defs.size} requirement(s), ${refs.size} referenced by tests`);
-  for (const w of warnings) console.log(`  warn  ${w}`);
-}
-for (const e of errors) console.log(`  ERROR ${e}`);
-process.exit(errors.length ? 1 : 0);

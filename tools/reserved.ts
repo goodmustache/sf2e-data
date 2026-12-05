@@ -198,7 +198,7 @@ export function reservedHits(name: MessageName, json: unknown, terms: ReservedTe
   const banned = terms.filter((t) => !t.allowAsName).map((t) => ({ term: t.term, re: pattern(t.term) }));
   const allowed = terms.filter((t) => t.allowAsName).map((t) => pattern(t.term));
   if (banned.length === 0) return [];
-  const spans = (re: RegExp, text: string): [number, number][] => [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]);
+  const spans = (regex: RegExp, text: string): [number, number][] => [...text.matchAll(regex)].map((m) => [m.index, m.index + m[0].length]);
   /**
    * A banned term hits when some variant has an occurrence not covered by an
    * allowed-name match in that variant, and every variant in which an allowed

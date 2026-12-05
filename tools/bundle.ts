@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, realpathSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { errorForLog, escapeForLog } from "../scripts/cli.mjs";
 import { validRepo } from "../scripts/upstream-request.mjs";
 import { assembleBundle } from "./assemble.ts";
 import { type LoadResult, loadRoot, rel } from "./load.ts";
@@ -90,7 +91,7 @@ export interface BundleResult {
 }
 
 function checkRepository(repository: string): string {
-  if (!validRepo(repository)) throw new Error(`repository must be owner/name, got ${JSON.stringify(repository)}`);
+  if (!validRepo(repository)) throw new Error(`repository must be owner/name, got ${escapeForLog(repository)}`);
   return repository;
 }
 
@@ -101,8 +102,8 @@ function checkEmpty(outDir: string): void {
   } catch {
     return;
   }
-  if (stat.isSymbolicLink()) throw new Error(`outDir "${outDir}" is a symlink`);
-  if (!stat.isDirectory() || readdirSync(outDir).length > 0) throw new Error(`outDir "${outDir}" must be absent or an empty directory`);
+  if (stat.isSymbolicLink()) throw new Error(`outDir ${escapeForLog(outDir)} is a symlink`);
+  if (!stat.isDirectory() || readdirSync(outDir).length > 0) throw new Error(`outDir ${escapeForLog(outDir)} must be absent or an empty directory`);
 }
 
 /** Validates every root and the repository, and returns the bundleable sources. Throws before anything is written. */
@@ -112,13 +113,13 @@ function prepare({ roots, repository = DEFAULT_REPOSITORY }: BundleOptions) {
   // Fixture mode (DATA-004) is explicit: only the committed fixture root gets it.
   const errors = loaded.flatMap((l) => validateLoaded(l, { fixtures: resolve(l.root) === FIXTURE_ROOT }));
   if (errors.length) {
-    throw new Error(`validation failed:\n${errors.map((e) => `  ${rel(e.path)}: ${e.message}`).join("\n")}`);
+    throw new Error(`validation failed:\n${errors.map((e) => `  ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`).join("\n")}`);
   }
 
   // Validation fails on any placeholder; skip them anyway so nothing is bundled from `data: {}`.
   const sources = loaded.flatMap((l) => l.sources.filter((s) => !s.placeholder)).sort((a, b) => byString(a.folder, b.folder));
   for (let i = 1; i < sources.length; i++) {
-    if (sources[i]!.folder === sources[i - 1]!.folder) throw new Error(`source \`${sources[i]!.folder}\` exists in more than one root`);
+    if (sources[i]!.folder === sources[i - 1]!.folder) throw new Error(`source ${escapeForLog(sources[i]!.folder)} exists in more than one root`);
   }
   return sources;
 }
@@ -145,7 +146,7 @@ function checkClearable({ roots, outDir }: BundleOptions): void {
     const rest = relative(out, realish(protectedPath));
     const outside = rest === ".." || rest.startsWith(`..${sep}`) || isAbsolute(rest);
     if (!outside) {
-      throw new Error(`outDir "${outDir}" is or contains "${protectedPath}" and would be cleared`);
+      throw new Error(`outDir ${escapeForLog(outDir)} is or contains ${escapeForLog(protectedPath)} and would be cleared`);
     }
   }
 }
@@ -207,7 +208,7 @@ function main(argv: string[]): number {
     console.log(`bundle: ${manifest.sources.length} source(s), ${releases} release(s) -> ${rel(outDir)}`);
     return 0;
   } catch (e) {
-    console.error(`bundle: ${(e as Error).message}`);
+    console.error(`bundle: ${errorForLog(e)}`);
     return 1;
   }
 }

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md: the structure and wiring of the workflows.
+import { testEnv } from "./helpers/env.ts";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { replaceUntilStable } from "../scripts/cli.mjs";
+import { escapeForLog, escapeRegExp, replaceUntilStable } from "../scripts/cli.mjs";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { evaluate, interpolate, loadWorkflow, removeTempDirs, root, runJob, shells, tempDir, type Job, type Need, type State, type Step, type Workflow } from "./helpers/workflow.js";
+import { BAD_SHAS, evaluate, interpolate, loadWorkflow, removeTempDirs, root, runJob, shells, tempDir, type Job, type Need, type State, type Step, type Workflow } from "./helpers/workflow.js";
 import { committedLock, installedSchemaVersion, lockedSchemaCommit } from "./helpers/lock.ts";
+import { lex } from "./helpers/source.ts";
 
 const workflow = loadWorkflow("publish.yml");
 const ci = loadWorkflow("ci.yml");
@@ -40,7 +42,7 @@ const stepIndex = (job: Job, text: string) => {
 };
 
 const git = (dir: string, ...args: string[]) => {
-  const r = spawnSync("git", ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8" });
+  const r = spawnSync("git", ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8", env: testEnv() });
   expect(r.stderr).toBe("");
   expect(r.status).toBe(0);
   return r.stdout.trim();
@@ -55,6 +57,19 @@ function scriptsRepo(): string {
 
 vi.setConfig({ testTimeout: 30_000 });
 afterAll(removeTempDirs);
+
+describe("YAML files other tools read [RELEASE-004]", () => {
+  // GitHub reads YAML as 1.1, where U+0085, U+2028 and U+2029 are line breaks. Requiring printable ASCII rules those out, along with anything else a 1.1 parser could read differently.
+  const workflows = readdirSync(join(root, ".github", "workflows")).map((f) => join(".github", "workflows", f));
+  it.each(workflows)("[RELEASE-004] %s is printable ASCII", (file) => {
+    const lines = readFileSync(join(root, file), "utf8").split("\n");
+    const bad = lines.flatMap((line, i) => (/[^\t\x20-\x7e]/.test(line) ? [`${i + 1}: ${JSON.stringify(line)}`] : []));
+    expect(bad).toEqual([]);
+  });
+  it("[RELEASE-004] checks both workflows", () => {
+    expect(workflows).toEqual(expect.arrayContaining([join(".github", "workflows", "ci.yml"), join(".github", "workflows", "publish.yml")]));
+  });
+});
 
 describe("triggers [RELEASE-004]", () => {
   it("[RELEASE-004] runs on pushes to main, one schedule and manually per channel", () => {
@@ -100,8 +115,8 @@ describe("triggers [RELEASE-004]", () => {
 describe("publish order [RELEASE-004]", () => {
   it("[RELEASE-004] publish-delta uploads assets before it moves the tag, and prunes after", () => {
     const job = jobs["publish-delta"]!;
-    const create = stepIndex(job, "gh release create delta");
-    const upload = stepIndex(job, "gh release upload delta");
+    const create = stepIndex(job, "release create delta");
+    const upload = stepIndex(job, "release upload delta");
     const move = stepIndex(job, "git/refs/tags/delta");
     const prune = stepIndex(job, "releases/assets/");
     expect(Math.max(create, upload)).toBeLessThan(move);
@@ -147,6 +162,9 @@ describe("publish order [RELEASE-004]", () => {
   });
 });
 
+/** `text` without its parenthesised groups, nested ones included. */
+const withoutGroups = (text: string) => replaceUntilStable(text, /\([^()]*\)/g, "");
+
 describe("channel independence and permissions [RELEASE-007]", () => {
   it("[RELEASE-007] has exactly the planned jobs", () => {
     expect(Object.keys(jobs).sort()).toEqual(
@@ -158,7 +176,12 @@ describe("channel independence and permissions [RELEASE-007]", () => {
     const condition = jobs[name]!.if!;
     expect(condition === GUARD || condition.startsWith(`${GUARD} && `)).toBe(true);
     // A top-level || would bypass the guard.
-    expect(jobs[name]!.if!.replace(/\([^()]*\)/g, "")).not.toContain("||");
+    expect(withoutGroups(jobs[name]!.if!)).not.toContain("||");
+  });
+
+  it("[RELEASE-007] strips nested parentheses before looking for a top-level ||", () => {
+    expect(withoutGroups("a && (b || (c || d))")).toBe("a && ");
+    expect(withoutGroups("a && (b || (c || d)) || e")).toContain("||");
   });
 
   it("[RELEASE-007] no delta job needs a semver job or the reverse", () => {
@@ -237,6 +260,96 @@ describe("the publish workflow", () => {
   it.each(Object.keys(jobs))("[RELEASE-007] %s has a timeout", (name) => {
     expect(jobs[name]!["timeout-minutes"]).toBe(name.startsWith("build-") || name === "deploy" ? 15 : 10);
   });
+
+  const runSteps = Object.entries(jobs).flatMap(([job, j]) => j.steps.filter((s) => s.run !== undefined).map((s): [string, string] => [`${job}: ${s.name}`, s.run!]));
+  const code = (run: string) => run.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
+  /** A direct call of gh or jq: the word, quoted or not, after a start of command, a substitution or a pipe. */
+  const DIRECT = /(^|[\s;&|(!$`"'{])["']?(gh|jq)["']?(?=[\s;|&)`]|$)/m;
+
+  it.each([
+    ["gh api x", true],
+    ["`gh api x`", true],
+    ['"gh" api x', true],
+    ["'jq' .", true],
+    ["x=$(gh api x)", true],
+    ["x | jq .", true],
+    ["a && jq", true],
+    ["run_gh '' api x", false],
+    ["run_jq -r .id", false],
+    ['run_jq -r "$escape_jq"', false],
+    ['run_jq -r "$id_jq"\' .id | id\'', false],
+    ["gh pr list --jq .x", true],
+    ["run_gh '' pr list --jq .x", false],
+  ])("[RELEASE-009] the direct-call check reads %j as a direct call: %s", (line, direct) => {
+    expect(DIRECT.test(code(line))).toBe(direct);
+  });
+
+  it("[RELEASE-009] the direct-call check skips comments", () => {
+    expect(DIRECT.test(code("# gh api x\nrun_gh '' api x"))).toBe(false);
+  });
+
+  it.each(runSteps)("[RELEASE-009] %s calls gh and jq only through run_gh and run_jq", (_name, run) => {
+    expect(code(run)).not.toMatch(DIRECT);
+    expect(run).not.toMatch(/\b(relay|run_gh|run_jq)\(\)/);
+    expect(run).not.toMatch(/\b(escape_jq|id_jq)=/);
+    if (/\b(run_gh|run_jq|relay|escape_jq|id_jq)\b/.test(run)) expect(run).toMatch(/^set -euo pipefail\neval "\$GH_HELPERS"$/m);
+  });
+
+  it("[RELEASE-009] defines the helpers once, in the workflow's env", () => {
+    const helpers = workflow.env?.["GH_HELPERS"] ?? "";
+    for (const f of ["relay", "run_gh", "run_jq"]) expect(helpers).toMatch(new RegExp(`^${escapeRegExp(f)}\\(\\) `, "m"));
+    for (const v of ["escape_jq", "id_jq"]) expect(helpers).toMatch(new RegExp(`^${escapeRegExp(v)}='`, "m"));
+    for (const j of Object.values(jobs)) expect(j.env ?? {}).not.toHaveProperty("GH_HELPERS");
+  });
+
+  /** Runs `script` under `bash` with the workflow's helpers loaded. */
+  const helpers = (bash: string, script: string, args: string[], vars: Record<string, string> = {}) =>
+    spawnSync(bash, ["--noprofile", "--norc", "-eo", "pipefail", "-c", `eval "$GH_HELPERS"; ${script}`, "bash", ...args], {
+      encoding: "utf8",
+      env: testEnv({ GH_HELPERS: workflow.env?.["GH_HELPERS"], ...vars }),
+      maxBuffer: 64 * 1024 * 1024,
+    });
+
+  it.each(shells)("[RELEASE-009] escape_jq in %s writes what escapeForLog writes", (bash) => {
+    const inputs = [
+      ...Array.from({ length: 0x7f }, (_, i) => `a${String.fromCharCode(i + 1)}b`),
+      "##[error]x",
+      "::error::x\n::warning::y",
+      "a\u2028b\u2029c",
+      "\u00e9\u{1f600}",
+      "",
+    ];
+    const r = helpers(bash, `for a in "$@"; do printf '%s' "$a" | jq -Rrs "$escape_jq"; done`, inputs);
+    expect(r.stderr).toBe("");
+    expect(r.stdout.split("\n").slice(0, -1)).toEqual(inputs.map(escapeForLog));
+  });
+
+  it.each(shells)("[RELEASE-009] relay in %s ends the step with the tool's stderr escaped, a NUL included", (bash) => {
+    const temp = tempDir("relay-");
+    const content = "a\u0000b\n::error::x##[error]y\u2028";
+    writeFileSync(join(temp, "stderr"), content);
+    const r = helpers(bash, "relay gh; echo after", [], { RUNNER_TEMP: temp });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(`::error::gh failed: ${escapeForLog(content)}\n`);
+  });
+
+  it.each(shells)("[RELEASE-009] relay in %s drops the report's trailing line breaks only", (bash) => {
+    const temp = tempDir("relay-");
+    writeFileSync(join(temp, "stderr"), "a\n\n\nb\n\n");
+    const r = helpers(bash, "relay gh", [], { RUNNER_TEMP: temp });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe(`::error::gh failed: ${escapeForLog("a\n\n\nb")}\n`);
+  });
+
+  it.each(shells)("[RELEASE-009] relay in %s relays a report of more than 2 MB whole", (bash) => {
+    const temp = tempDir("relay-");
+    const content = `${"x".repeat(3 * 1024 * 1024)}#end`;
+    writeFileSync(join(temp, "stderr"), content);
+    const r = helpers(bash, "relay jq", [], { RUNNER_TEMP: temp });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe(`::error::jq failed: ${escapeForLog(content)}\n`);
+  });
 });
 
 describe("builds", () => {
@@ -285,7 +398,7 @@ describe("builds", () => {
   };
   const buildNeeds = (channel: string): Record<string, Need> =>
     channel === "delta" ? { "plan-delta": { outputs: { build: "true" } } } : { "plan-semver": { outputs: { release: "true", rebuild: "false", tag: "v1.2.3" } } };
-  const list = (file: string) => spawnSync("tar", ["-tzf", file], { encoding: "utf8" }).stdout.split("\n").filter((l) => l && !l.endsWith("/")).sort();
+  const list = (file: string) => spawnSync("tar", ["-tzf", file], { encoding: "utf8", env: testEnv() }).stdout.split("\n").filter((l) => l && !l.endsWith("/")).sort();
 
   it.each([
     ["delta", "the default schema", {}, SCHEMA],
@@ -537,7 +650,7 @@ describe.each(shells)("run blocks under %s", (shell) => {
     ),
   );
   it.each(blocks)("[RELEASE-007] %s is valid bash", (_name, run) => {
-    const r = spawnSync(shell, ["-n"], { input: run, encoding: "utf8" });
+    const r = spawnSync(shell, ["-n"], { input: run, encoding: "utf8", env: testEnv() });
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
   });
@@ -588,6 +701,7 @@ describe("CI [RELEASE-001]", () => {
     expect(job.steps.flatMap((s) => (s.run ? [s.run.trim()] : []))).toEqual([
       upstreamRun("semver"),
       "pnpm guard",
+      expect.stringContaining('node "$guard" --commits'),
       "pnpm spec:check",
       "pnpm release:check",
       "pnpm typecheck",
@@ -608,6 +722,147 @@ describe("CI [RELEASE-001]", () => {
     }
     const { scripts } = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
     expect(scripts["release:check"]).toBe("node scripts/release.mjs check");
+  });
+});
+
+describe("CI checks every commit the event brings [DATA-006]", () => {
+  const step = ci.jobs["check"]!.steps.find((s) => s.name === "Every commit adds no forbidden file")!;
+  const ZERO = "0".repeat(40);
+
+  /** A repository with commits c0 (the real scripts), c1 (adds x.pdf) and c2 (removes it). */
+  function history() {
+    const dir = scriptsRepo();
+    git(dir, "add", "scripts");
+    git(dir, "commit", "-q", "-m", "c0");
+    writeFileSync(join(dir, "x.pdf"), "x");
+    git(dir, "add", "x.pdf");
+    git(dir, "commit", "-q", "-m", "c1");
+    git(dir, "rm", "-q", "x.pdf");
+    git(dir, "commit", "-q", "-m", "c2");
+    const [c2, c1, c0] = git(dir, "rev-list", "HEAD").split("\n") as [string, string, string];
+    return { dir, c0, c1, c2 };
+  }
+
+  interface Event {
+    event_name: string;
+    before?: string;
+    sha?: string;
+    base?: string;
+    head?: string;
+  }
+  /** Runs the step in `dir` as GitHub would for `event`, with its env interpolated from the event. */
+  function runStep(dir: string, e: Event) {
+    const context = {
+      github: { event_name: e.event_name, sha: e.sha, event: { before: e.before, pull_request: { base: { sha: e.base }, head: { sha: e.head } } } },
+    };
+    const env = Object.fromEntries(Object.entries(step.env ?? {}).map(([k, v]) => [k, interpolate(v, context)]));
+    return spawnSync(shells[0]!, ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run!], {
+      cwd: dir,
+      env: testEnv({ ...env, RUNNER_TEMP: tempDir("runner-temp-") }),
+      encoding: "utf8",
+    });
+  }
+  /** Commits `files` (written, or removed when null) in `dir` and returns the commit. */
+  function commit(dir: string, files: Record<string, string | null>): string {
+    for (const [f, text] of Object.entries(files)) {
+      if (text === null) git(dir, "rm", "-q", f);
+      else {
+        writeFileSync(join(dir, f), text);
+        git(dir, "add", "-f", f);
+      }
+    }
+    git(dir, "commit", "-q", "--allow-empty", "-m", "c");
+    return git(dir, "rev-parse", "HEAD");
+  }
+  const NO_OP = "process.exit(0);\n";
+  /** A repo-guard from before --commits, which ignores its arguments and checks the tree, and one that refuses them. */
+  const OLD = 'console.log("repo-guard: ok");\n';
+  const REFUSES = 'console.error("repo-guard: unknown argument --commits");\nprocess.exit(1);\n';
+  const FALLBACK = "::notice::the base commit's repo-guard has no --commits, so this commit's runs\n";
+
+  it("is unconditional and takes the event's commits only through env", () => {
+    expect(step.if).toBeUndefined();
+    expect(step["continue-on-error"]).toBeUndefined();
+    expect(step.run).not.toContain("${{");
+  });
+
+  it("checks a pull request's commits from its base, not its tree alone", () => {
+    // Kills checking only the head commit (c2 has no PDF) and reading the push values for a pull request.
+    const { dir, c0, c1, c2 } = history();
+    const failed = runStep(dir, { event_name: "pull_request", base: c0, head: c2, before: c1, sha: c2 });
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toBe(`ERROR forbidden file in commit ${c1}: "x.pdf"\n`);
+    expect(runStep(dir, { event_name: "pull_request", base: c1, head: c2, before: c0, sha: c2 })).toMatchObject({ status: 0, stdout: "repo-guard: ok\n" });
+  });
+
+  it("checks a push's commits from before to after", () => {
+    // Kills reading the pull request values for a push, and an exclusive range taken the wrong way round.
+    const { dir, c0, c1, c2 } = history();
+    expect(runStep(dir, { event_name: "push", before: c0, sha: c2, base: c1, head: c2 }).status).toBe(1);
+    expect(runStep(dir, { event_name: "push", before: c1, sha: c2, base: c0, head: c2 })).toMatchObject({ status: 0, stdout: "repo-guard: ok\n" });
+  });
+
+  it("checks every commit on a new branch, whose push has an all-zero before", () => {
+    // Kills passing the zero SHA to rev-list (it isn't a commit) or skipping the check.
+    const { dir, c0, c1, c2 } = history();
+    const failed = runStep(dir, { event_name: "push", before: ZERO, sha: c2 });
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toBe(`ERROR forbidden file in commit ${c1}: "x.pdf"\n`);
+    expect(runStep(dir, { event_name: "push", before: ZERO, sha: c0 })).toMatchObject({ status: 0, stdout: "repo-guard: ok\n" });
+  });
+
+  it("runs the base commit's repo-guard, so a pull request can't turn it off", () => {
+    // Kills running the checked-out copy: here it is a no-op that the pull request brings with the PDF.
+    const { dir, c2 } = history();
+    const head = commit(dir, { "scripts/repo-guard.mjs": NO_OP, "y.pdf": "y" });
+    expect(runStep(dir, { event_name: "pull_request", base: c2, head })).toMatchObject({ status: 1, stdout: `ERROR forbidden file in commit ${head}: "y.pdf"\n` });
+    expect(runStep(dir, { event_name: "push", before: c2, sha: head })).toMatchObject({ status: 1, stdout: `ERROR forbidden file in commit ${head}: "y.pdf"\n` });
+  });
+
+  it.each<[string, Record<string, string | null>]>([
+    ["has a repo-guard that ignores --commits", { "scripts/repo-guard.mjs": OLD }],
+    ["has a repo-guard that refuses --commits", { "scripts/repo-guard.mjs": REFUSES }],
+    ["has no scripts/cli.mjs", { "scripts/cli.mjs": null }],
+  ])("runs the checked-out repo-guard when the base commit %s", (_name, base) => {
+    // Kills dropping the fallback (the base copy would pass or fail to extract), and a probe that accepts any refusal.
+    const { dir, c0 } = history();
+    const old = commit(dir, base);
+    git(dir, "checkout", "-q", c0, "--", "scripts");
+    const head = commit(dir, { "y.pdf": "y" });
+    expect(runStep(dir, { event_name: "pull_request", base: old, head })).toMatchObject({
+      status: 1,
+      stdout: `${FALLBACK}ERROR forbidden file in commit ${head}: "y.pdf"\n`,
+    });
+  });
+
+  it("fails when git can't find a commit", () => {
+    // A push after a force-push can name a before that's gone; kills treating that as nothing to check.
+    const { dir, c2 } = history();
+    expect(runStep(dir, { event_name: "push", before: "e".repeat(40), sha: c2 }).status).toBe(1);
+  });
+
+  describe.each(BAD_SHAS)("[RELEASE-009] a commit with %s", (_n, bad) => {
+    it.each<[string, Event]>([
+      ["a pull request base", { event_name: "pull_request", base: bad, head: "a".repeat(40) }],
+      ["a pull request head", { event_name: "pull_request", base: "a".repeat(40), head: bad }],
+      ["a push before", { event_name: "push", before: bad, sha: "a".repeat(40) }],
+      ["a push after", { event_name: "push", before: "a".repeat(40), sha: bad }],
+      ["a missing value", { event_name: "pull_request", head: bad }],
+    ])("as %s is refused before git sees it", (_where, event) => {
+      // Kills dropping either half of the SHA check.
+      const r = runStep(scriptsRepo(), event);
+      expect(r.status).toBe(1);
+      expect(r.stdout).toBe("::error::the event's commits are not full SHAs\n");
+    });
+
+    it("is refused by repo-guard --commits too", () => {
+      // RELEASE-009: the workflow's check and repo-guard's argument check refuse the same values.
+      for (const arg of [bad, `${"a".repeat(40)}..${bad}`]) {
+        const r = spawnSync(process.execPath, ["scripts/repo-guard.mjs", "--commits", arg], { cwd: scriptsRepo(), env: testEnv(), encoding: "utf8" });
+        expect(r.status).toBe(1);
+        expect(r.stderr).toBe(`repo-guard: --commits takes full SHAs, A..B of full SHAs, --not, --branches and --tags, not ${escapeForLog(arg)}\n`);
+      }
+    });
   });
 });
 
@@ -739,11 +994,16 @@ describe("fork independence [RELEASE-006]", () => {
 
   /** Reads of the environment in a script, other than of a named variable that is allowed. */
   const ALLOWED_ENV = ["GITHUB_REPOSITORY", "GH_REPO", "GITHUB_ACTIONS", "GITHUB_ENV", "SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "PATH"];
-  const otherReads = (source: string) =>
-    [...source.matchAll(/node:process|["']process["']|\bprocess\s*\[|\bprocess\?|[=(]\s*process\b(?!\.)|\bprocess\.env\b(?:\.(\w+))?[^\n]?/g)]
+  const otherReads = (source: string) => {
+    const { stripped, masked } = lex(source);
+    // A module specifier is a whole string literal; everything else is read from the code with literals and comments masked.
+    const specifiers = [...stripped.matchAll(/(["'])(?:node:)?process\1/g)].map(([text]) => text);
+    const reads = [...masked.matchAll(/\bprocess\s*\[|\bprocess\?|[=(]\s*process\b(?!\.)|\bprocess\.env\b(?:\.(\w+))?[^\n]?/g)]
       // The whole environment, passed on to a child process.
       .filter(([text, name]) => (name === undefined ? !/^process\.env[,)]$/.test(text) : !ALLOWED_ENV.includes(name)))
       .map(([text]) => text);
+    return [...specifiers, ...reads];
+  };
 
   it("[RELEASE-006] the environment check finds every kind of read", () => {
     for (const source of [
@@ -760,6 +1020,7 @@ describe("fork independence [RELEASE-006]", () => {
       expect(otherReads(source), source).not.toEqual([]);
     }
     expect(otherReads("f(process.cwd(), process.env, process.env.GH_REPO); g(process.env);\nprocess.exit(1)")).toEqual([]);
+    expect(otherReads("const s = \"process.env.SF2E_OTHER\"; // process.env.SF2E_OTHER\n/* process[\"env\"] */ const t = `process.env.SF2E_OTHER`;")).toEqual([]);
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads only the variables it may", (file) => {

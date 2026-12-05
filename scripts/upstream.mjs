@@ -12,9 +12,9 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseOptions } from "./cli.mjs";
-import { api, buildVersionText, deltaCommit, parseVersionInfo } from "./delta.mjs";
-import { escapeForLog, readPin, schemaRequest, validRepo } from "./upstream-request.mjs";
+import { errorForLog, escapeForLog, parseJson, parseOptions } from "./cli.mjs";
+import { buildVersionText, deltaCommit, parseVersionInfo, tagCommit } from "./delta.mjs";
+import { readPin, schemaRequest, validRepo } from "./upstream-request.mjs";
 
 const SCHEMA = "@goodmustache/sf2e-schema";
 const BUNDLE = "sf2e-schema";
@@ -24,34 +24,23 @@ const SPEC = /^github:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+#[A-Za-z0-9_.-]+$/;
 const OVERRIDES = /^(?:overrides|'overrides'|"overrides")[ \t]*:/m;
 const DEPENDENCY_GROUPS = ["dependencies", "devDependencies", "optionalDependencies"];
 
-/** Commit `tag` names in `repo`, peeling annotated tags, or undefined when the tag is absent. */
-function tagCommit(repo, tag) {
-  const read = (path) => {
-    const out = api([path]);
-    return out === undefined ? undefined : JSON.parse(out).object;
-  };
-  let ref = read(`repos/${repo}/git/ref/tags/${tag}`);
-  while (ref?.type === "tag") ref = read(`repos/${repo}/git/tags/${ref.sha}`);
-  return ref?.sha;
-}
-
 /**
  * Resolves the schema request through `gh`. Semver: the tag's commit; its version is the tag's.
  * Delta: the `delta` tag's commit, whose current complete build must have a version file naming that
- * commit and channel `delta`; its version is that file's. The tag is read before the release.
+ * commit and channel `delta`; its version is that file's. The tag is read before the release. `gh` runs with `env`.
  */
-export function resolveUpstream({ channel, repo, tag }) {
+export function resolveUpstream({ channel, repo, tag, env }) {
   if (!validRepo(repo)) throw new Error(`the schema repository must be owner/name, got ${escapeForLog(repo)}`);
   if (channel === "semver") {
     if (typeof tag !== "string" || !TAG.test(tag)) throw new Error(`the schema tag must be vX.Y.Z, got ${escapeForLog(String(tag))}`);
-    const commit = tagCommit(repo, tag);
+    const commit = tagCommit(repo, tag, env);
     if (commit === undefined) throw new Error(`${repo} has no tag ${tag}`);
     return { upstream: { repo, ref: tag, commit }, version: tag.slice(1) };
   }
   if (channel !== "delta") throw new Error(`unknown channel ${escapeForLog(String(channel))}`);
-  const commit = deltaCommit(repo);
+  const commit = deltaCommit(repo, env);
   if (commit === undefined) throw new Error(`${repo} has no delta tag`);
-  const info = parseVersionInfo(buildVersionText(repo, commit, BUNDLE));
+  const info = parseVersionInfo(buildVersionText(repo, commit, BUNDLE, env));
   if (!info || info.commit !== commit || info.channel !== "delta") {
     throw new Error(`${repo}'s delta commit ${commit} has no complete build with a delta version.json for that commit`);
   }
@@ -86,7 +75,7 @@ function readKey(body) {
   } else if (body.startsWith('"')) {
     for (let i = 1; i < body.length; i++) {
       if (body[i] === "\\") i++;
-      else if (body[i] === '"') return { key: JSON.parse(body.slice(0, i + 1)), rest: body.slice(i + 1) };
+      else if (body[i] === '"') return { key: parseJson(body.slice(0, i + 1), "a pnpm-lock.yaml key"), rest: body.slice(i + 1) };
     }
   } else {
     const end = body.search(/:(?:[ \t]|$)/);
@@ -97,7 +86,7 @@ function readKey(body) {
 
 function unquote(value) {
   if (/^'.*'$/.test(value)) return value.slice(1, -1).replaceAll("''", "'");
-  if (/^".*"$/.test(value)) return JSON.parse(value);
+  if (/^".*"$/.test(value)) return parseJson(value, "a pnpm-lock.yaml value");
   return value;
 }
 
@@ -142,6 +131,19 @@ function importedVersions(doc) {
   return versions;
 }
 
+/** The entries of a one-line flow mapping such as `{integrity: x, tarball: y}`; undefined if it isn't one or repeats a key. */
+function flowEntries(text) {
+  const m = /^\{(.*)\}$/.exec(text);
+  if (!m) return undefined;
+  const entries = new Map();
+  for (const part of m[1].split(",")) {
+    const e = /^\s*([A-Za-z]+): (\S+)\s*$/.exec(part);
+    if (!e || entries.has(e[1])) return undefined;
+    entries.set(e[1], e[2]);
+  }
+  return entries;
+}
+
 /**
  * Checks that the lockfile resolves the schema once, to `repo` (case-insensitively) at `commit`: the
  * project document's importer, its one `packages` entry and its one `snapshots` entry. Throws otherwise.
@@ -167,12 +169,12 @@ export function assertLocked(lockText, { repo, commit }) {
   for (const section of ["packages", "snapshots"]) {
     const entries = [...(doc.get(section)?.children.keys() ?? [])].filter((k) => k.startsWith(`${SCHEMA}@`));
     if (entries.length !== 1 || entries[0] !== key) {
-      const found = entries.map(escapeForLog).join(", ") || "none";
+      const found = entries.map((k) => escapeForLog(k)).join(", ") || "none";
       throw new Error(`pnpm-lock.yaml ${section} must have one ${SCHEMA} entry, ${escapeForLog(key)}; found ${found}`);
     }
   }
   const resolution = doc.get("packages").children.get(key).children.get("resolution")?.value ?? "";
-  const tarball = /tarball: ([^,}\s]+)/.exec(resolution)?.[1];
+  const tarball = flowEntries(resolution)?.get("tarball");
   if (tarball !== version) throw new Error(`pnpm-lock.yaml packages resolves ${SCHEMA} from ${escapeForLog(String(tarball))}, not ${escapeForLog(version)}`);
 }
 
@@ -182,7 +184,7 @@ function pnpm(args, env, cwd) {
     Object.entries(env).filter(([k, v]) => v !== undefined && k !== "GH_TOKEN" && k !== "GITHUB_TOKEN"),
   );
   const r = spawnSync("pnpm", args, { cwd, env: child, stdio: ["ignore", 2, 2] });
-  if (r.error) throw new Error(`pnpm failed: ${r.error.message}`);
+  if (r.error) throw new Error(`pnpm failed: ${escapeForLog(r.error.message)}`);
   if (r.status !== 0) throw new Error(`pnpm ${args.join(" ")} failed (exit ${r.status})`);
 }
 
@@ -190,7 +192,7 @@ function pnpm(args, env, cwd) {
  * Installs the requested schema in `root`. A semver request equal to the pin installs the frozen
  * lockfile; any other request is an override, refused outside GitHub Actions. Then checks the
  * lockfile and the installed version, writes the upstream to `out` and the expected version to
- * GITHUB_ENV. `gh` runs with this process's environment.
+ * GITHUB_ENV. `gh` runs with `env`.
  */
 export function install({ channel, env, root, out }) {
   if (channel !== "delta" && channel !== "semver") throw new Error(`--channel must be delta or semver, got ${escapeForLog(String(channel))}`);
@@ -205,12 +207,13 @@ export function install({ channel, env, root, out }) {
     workspace = existsSync(workspacePath) ? readFileSync(workspacePath, "utf8") : undefined;
     if (workspace !== undefined && OVERRIDES.test(workspace)) throw new Error("pnpm-workspace.yaml already has overrides:, so the schema override can't be added");
   }
-  const { upstream, version } = resolveUpstream({ channel, repo: request.repo, tag: request.tag });
+  const { upstream, version } = resolveUpstream({ channel, repo: request.repo, tag: request.tag, env });
   if (override) writeFileSync(workspacePath, workspaceWithOverride(workspace, `github:${upstream.repo}#${upstream.commit}`));
   pnpm(["install", override ? "--no-frozen-lockfile" : "--frozen-lockfile"], env, root);
   assertLocked(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"), upstream);
-  const installed = JSON.parse(readFileSync(join(root, "node_modules", SCHEMA, "package.json"), "utf8")).version;
-  if (installed !== version) throw new Error(`installed ${SCHEMA} is ${escapeForLog(String(installed))}, expected ${version}`);
+  const installed = parseJson(readFileSync(join(root, "node_modules", SCHEMA, "package.json"), "utf8"), `installed ${SCHEMA} package.json`)?.version;
+  if (typeof installed !== "string") throw new Error(`installed ${SCHEMA} package.json has no version string`);
+  if (installed !== version) throw new Error(`installed ${SCHEMA} is ${escapeForLog(installed)}, expected ${version}`);
   writeFileSync(out, `${JSON.stringify({ "sf2e-schema": upstream }, null, 2)}\n`);
   if (env.GITHUB_ENV) appendFileSync(env.GITHUB_ENV, `EXPECTED_SCHEMA_VERSION=${version}\n`);
   return { upstream, version };
@@ -228,7 +231,7 @@ if (import.meta.main) {
   try {
     main(process.argv.slice(2));
   } catch (e) {
-    console.error(`upstream: ${e.message}`);
+    console.error(`upstream: ${errorForLog(e)}`);
     process.exit(1);
   }
 }

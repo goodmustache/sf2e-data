@@ -12,7 +12,7 @@ export interface Upstream {
  * version file naming that commit and channel `delta`; the version is that file's. Throws naming the
  * repository when it can't resolve.
  */
-export function resolveUpstream(i: { channel: "delta" | "semver"; repo: string; tag?: string }): { upstream: Upstream; version: string };
+export function resolveUpstream(i: { channel: "delta" | "semver"; repo: string; tag?: string; env?: NodeJS.ProcessEnv }): { upstream: Upstream; version: string };
 
 /**
  * `pnpm-workspace.yaml` with an `overrides:` entry that installs `spec` for the schema, appended to
@@ -31,7 +31,7 @@ export function assertLocked(lockText: string, i: { repo: string; commit: string
  * semver request equal to the pin installs the frozen lockfile; any other request is an override,
  * refused unless `env.GITHUB_ACTIONS` is `true`. Then checks the lockfile and the installed version,
  * writes `{ "sf2e-schema": Upstream }` to `out` and appends `EXPECTED_SCHEMA_VERSION` to
- * `env.GITHUB_ENV` when set. `gh` runs with this process's environment.
+ * `env.GITHUB_ENV` when set. `gh` runs with `env`, passed through `resolveUpstream`.
  */
 export function install(i: {
   channel: "delta" | "semver";

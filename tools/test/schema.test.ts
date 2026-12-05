@@ -1,7 +1,10 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { escapeForLog } from "../../scripts/cli.mjs";
 import { readPin } from "../../scripts/upstream-request.mjs";
-import { BODY_MEMBERS, bodyMemberOf, checkMessage, enumDesc, messageDesc, schemaVersion } from "../schema.ts";
+import { BODY_MEMBERS, bodyMemberOf, checkMessage, enumDesc, messageDesc, readSchemaVersion, schemaVersion } from "../schema.ts";
 
 const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
 
@@ -17,6 +20,30 @@ const validSource = {
 describe("schema layers", () => {
   it("[DATA-017] schemaVersion is the installed schema version", () => {
     expect(schemaVersion()).toBe(EXPECTED);
+  });
+
+  it("[DATA-017] readSchemaVersion refuses a package.json that is not JSON or has no version string", () => {
+    const dir = mkdtempSync(join(tmpdir(), "schema-pkg-"));
+    const parseError = (() => {
+      try {
+        JSON.parse("{ nope");
+      } catch (e) {
+        return (e as Error).message;
+      }
+    })();
+    const cases: [string, string][] = [
+      ["{ nope", `the schema package.json is not valid JSON: ${escapeForLog(parseError)}`],
+      ["null", "the schema package.json has no version string"],
+      ['{"version":1}', "the schema package.json has no version string"],
+    ];
+    for (const [i, [text, message]] of cases.entries()) {
+      const file = join(dir, `${i}.json`);
+      writeFileSync(file, text);
+      expect(() => readSchemaVersion(file), text).toThrow(new Error(message));
+    }
+    const ok = join(dir, "ok.json");
+    writeFileSync(ok, '{"version":"9.8.7"}');
+    expect(readSchemaVersion(ok)).toBe("9.8.7");
   });
 
   it("accepts a valid Source", () => {
