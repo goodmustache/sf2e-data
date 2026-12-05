@@ -20,8 +20,39 @@ if ! command -v typescript-language-server >/dev/null 2>&1; then
   npm install -g typescript-language-server typescript
 fi
 
-claude plugin install superpowers@claude-plugins-official --scope project
-claude plugin install typescript-lsp@claude-plugins-official --scope project
+# A plugin installed for the user, from any marketplace, is already available
+# here, and installing it again from another marketplace fails. If the list
+# can't be read, the plugin is installed as usual.
+user_plugin() {
+  { claude plugin list --json 2>/dev/null || true; } | node -e '
+    let text = "";
+    process.stdin.on("data", (chunk) => (text += chunk));
+    process.stdin.on("end", () => {
+      const name = process.argv[1];
+      let list = [];
+      try {
+        list = JSON.parse(text);
+      } catch {}
+      const found = (Array.isArray(list) ? list : []).find(
+        (p) => p?.scope === "user" && typeof p.id === "string" && p.id.startsWith(`${name}@`),
+      );
+      if (found) process.stdout.write(found.id);
+    });
+  ' "$1"
+}
+
+install_plugin() {
+  local name=${1%@*} installed
+  installed=$(user_plugin "$name")
+  if [ -n "$installed" ]; then
+    echo "$name is already installed for your user ($installed); skipping."
+  else
+    claude plugin install "$1" --scope project
+  fi
+}
+
+install_plugin superpowers@claude-plugins-official
+install_plugin typescript-lsp@claude-plugins-official
 
 echo "Done. Start Claude Code in this folder, accept the workspace trust prompt,"
 echo "then run /plugin to confirm Superpowers and typescript-lsp are active."
