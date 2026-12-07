@@ -34,7 +34,7 @@ owner: <github handle or team>
 1. Brainstorm with Superpowers. The resulting design doc lists the requirement IDs it adds, changes or removes.
 2. Update the living spec **first**, before writing code.
 3. Write tests that cite the IDs, then implement (TDD).
-4. Finish by running `node scripts/spec-check.mjs` and the `spec-gap-audit` skill.
+4. Finish by running `bun scripts/spec-check.mjs` and the `spec-gap-audit` skill.
 
 ### Bug fixes
 Classify the bug before you fix it:
