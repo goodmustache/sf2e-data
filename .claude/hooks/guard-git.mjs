@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // PreToolUse hook (Bash), early feedback for DATA-022: blocks a git command that would add a source PDF or raw
 // extraction output, force an add, or skip the pre-commit hook; and a git command that makes commits or moves a branch
 // while the git hooks in .githooks/ that refuse them may not run: core.hooksPath isn't .githooks, the command sets

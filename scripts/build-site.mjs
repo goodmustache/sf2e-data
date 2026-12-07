@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
 // Builds one channel's site (docs/specs/release.md), run from the repository root.
 //

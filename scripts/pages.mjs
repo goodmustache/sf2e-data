@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
 // Assembles the Pages site from release assets (docs/specs/release.md), run in the deploy job.
 //

@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
 // Resolves and installs the @goodmustache/sf2e-schema upstream (docs/specs/release.md).
 //

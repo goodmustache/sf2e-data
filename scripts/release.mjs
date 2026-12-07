@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
 // Version logic for the semver channel (docs/specs/release.md).
 //

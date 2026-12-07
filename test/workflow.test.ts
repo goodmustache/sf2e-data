@@ -721,7 +721,7 @@ describe("CI [RELEASE-001]", () => {
       expect(x["continue-on-error"]).toBeUndefined();
     }
     const { scripts } = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-    expect(scripts["release:check"]).toBe("node scripts/release.mjs check");
+    expect(scripts["release:check"]).toBe("bun scripts/release.mjs check");
   });
 });
 

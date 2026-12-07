@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Stop hook: runs the spec traceability check and surfaces failures as a
 // warning. It never blocks stopping (to avoid loops); CI is the hard gate.
 import { spawnSync } from "node:child_process";
