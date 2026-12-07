@@ -50,22 +50,23 @@ The root serves delta until a semver release has a site. Each site has a `versio
 
 ## Development
 
-Requires Node 26+ and pnpm. The tools are TypeScript files that Node runs directly (built-in type stripping); there is no build step.
+Requires Bun 1.4.5+. Bun runs the TypeScript tools directly; there is no build step.
 
 ```sh
-pnpm install
-pnpm validate            # validate sources/
-pnpm validate:fixtures   # validate fixtures/sources/
-pnpm test                # vitest
-pnpm typecheck           # TypeScript 7
-pnpm bundle              # write dist/ (add --include-fixtures to preview with fixture data)
-pnpm attribution         # regenerate ATTRIBUTION.md after changing a source.yaml
-pnpm spec:check          # living-spec traceability
-pnpm guard               # no PDFs or raw/ tracked; legal notices present
-pnpm release:check       # version, tags and CHANGELOG.md agree
+bun install
+bun run validate            # validate sources/
+bun run validate:fixtures   # validate fixtures/sources/
+bun run test                # vitest
+bun run typecheck           # TypeScript 7
+bun run lint                # type-aware Oxlint, .oxlintrc.json
+bun run bundle              # write dist/ (add --include-fixtures to preview with fixture data)
+bun run attribution         # regenerate ATTRIBUTION.md after changing a source.yaml
+bun run spec:check          # living-spec traceability
+bun run guard               # no PDFs or raw/ tracked; legal notices present
+bun run release:check       # version, tags and CHANGELOG.md agree
 ```
 
-`pnpm install` installs the schema pinned in `package.json`. CI installs it through `node scripts/upstream.mjs install --channel semver` and runs all of these. Pushes to `main` publish the channels with `.github/workflows/publish.yml`.
+`bun install` installs the schema pinned in `package.json`. CI installs it through `bun scripts/upstream.mjs install --channel semver` and runs all of these. Pushes to `main` publish the channels with `.github/workflows/publish.yml`.
 
 ## Forking
 

@@ -65,7 +65,7 @@ describe("attribution", () => {
     const check = () => spawnSync(process.execPath, ["--no-env-file", "tools/attribution.ts", "--check"], { cwd: repo, encoding: "utf8", env: testEnv() });
     expect(check()).toMatchObject({ status: 0, stdout: "attribution: ATTRIBUTION.md is up to date\n", stderr: "" });
     writeFileSync(join(repo, "sources", "demo", "source.yaml"), SOURCE.replace("Author: A. Writer", "Author: B. Writer"));
-    expect(check()).toMatchObject({ status: 1, stdout: "ERROR ATTRIBUTION.md is out of date. Run `pnpm attribution` and commit the result.\n", stderr: "" });
+    expect(check()).toMatchObject({ status: 1, stdout: "ERROR ATTRIBUTION.md is out of date. Run `bun run attribution` and commit the result.\n", stderr: "" });
   });
 });
 

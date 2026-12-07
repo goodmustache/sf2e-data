@@ -9,7 +9,7 @@ Merge a PR to `main` that sets both of these, and nothing else is manual for a n
 - `version` in `package.json`.
 - The `## X.Y.Z` section of `CHANGELOG.md`, which becomes the start of the release notes.
 
-CI's `pnpm release:check` enforces both. On the push, `.github/workflows/publish.yml` sees the changed version, builds it with the schema pinned in `package.json`, tags the pushed commit, creates the release and updates the Pages root. The tag is lightweight and not signed; the commit is typically one that GitHub signed.
+CI's `bun run release:check` enforces both. On the push, `.github/workflows/publish.yml` sees the changed version, builds it with the schema pinned in `package.json`, tags the pushed commit, creates the release and updates the Pages root. The tag is lightweight and not signed; the commit is typically one that GitHub signed.
 
 GitHub may refuse to tag a commit whose workflow files differ from `main`'s. Don't merge a workflow edit until a pending release is published. If the tag is refused, push it by hand and re-run the workflow (this recovery is untested).
 

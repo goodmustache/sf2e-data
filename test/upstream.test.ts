@@ -314,10 +314,10 @@ describe("packageJsonWithOverride", () => {
   });
 
   it("[RELEASE-006] packageJsonWithOverride keeps the other keys", () => {
-    const pkg = { name: "x", scripts: { a: "b" }, dependencies: { y: "1" }, pnpm: { overrides: { z: "2" } } };
+    const pkg = { name: "x", scripts: { a: "b" }, dependencies: { y: "1" }, trustedDependencies: ["z"] };
     const text = packageJsonWithOverride(JSON.stringify(pkg), SPEC);
     expect(text).toBe(`${JSON.stringify({ ...pkg, overrides: OVERRIDE }, null, 2)}\n`);
-    expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "scripts", "dependencies", "pnpm", "overrides"]);
+    expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "scripts", "dependencies", "trustedDependencies", "overrides"]);
   });
 
   it("[RELEASE-006] packageJsonWithOverride refuses a package.json with a repeated key", () => {

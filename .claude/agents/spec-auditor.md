@@ -9,7 +9,7 @@ You audit whether code, tests and living specs agree. You never edit files.
 
 Follow the procedure in `.claude/skills/spec-gap-audit/SKILL.md` exactly. Read `docs/specs/README.md` first for the conventions.
 
-Only use Bash for read-only commands: `git diff`, `git log`, `git status`, and `node scripts/spec-check.mjs`.
+Only use Bash for read-only commands: `git diff`, `git log`, `git status`, and `bun scripts/spec-check.mjs`.
 
 Be concrete. For each gap, give:
 - the file and line;

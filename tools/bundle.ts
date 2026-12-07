@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Builds the published bundles (DATA-005).
 //
-// Usage: node tools/bundle.ts [--include-fixtures] [--out <dir>]
+// Usage: bun tools/bundle.ts [--include-fixtures] [--out <dir>]
 //
-// `pnpm bundle` clears the output directory first. `writeBundle` never deletes: its output
+// `bun run bundle` clears the output directory first. `writeBundle` never deletes: its output
 // directory must be absent or empty.
 //
 // Writes:
