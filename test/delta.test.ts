@@ -248,7 +248,7 @@ describe("delta.mjs plan [RELEASE-004]", () => {
       (upstream === null ? NOT_FOUND : `out(JSON.stringify({ object: { type: "commit", sha: "${upstream}" } }));`);
     writeFileSync(
       gh,
-      `#!/usr/bin/env node
+      `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const a = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(log)}, a.join(" ") + "\\n");
@@ -264,7 +264,7 @@ ${answer}
 `,
     );
     chmodSync(gh, 0o755);
-    const r = spawnSync("node", [script, "plan", ...args], {
+    const r = spawnSync(process.execPath, ["--no-env-file", script, "plan", ...args], {
       cwd: repoRoot,
       encoding: "utf8",
       env: testEnv({ PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...opts.env }),

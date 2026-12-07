@@ -164,7 +164,7 @@ export interface State extends RepoState {
 }
 
 // Pages hold two items, so a script that reads only the first page is caught.
-const STUB = `#!${process.execPath}
+const STUB = `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const path = require("node:path");
 const dir = __dirname;
@@ -315,7 +315,7 @@ if (argv[0] === "release" && (argv[1] === "create" || argv[1] === "upload")) {
 
 // A stub pnpm that logs each call, whether it sees a GitHub token, and the schema version it is told to expect. `install` links this repository's
 // node_modules, so the real schema is installed, and an override in pnpm-workspace.yaml locks what it names.
-const PNPM = `#!${process.execPath}
+const PNPM = `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const path = require("node:path");
 const argv = process.argv.slice(2);

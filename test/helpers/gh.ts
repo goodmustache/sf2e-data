@@ -39,7 +39,7 @@ export interface GhState {
 }
 
 // Pages hold two items, so a script that reads only the first page is caught.
-const STUB = `#!${process.execPath}
+const STUB = `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const path = require("node:path");
 const argv = process.argv.slice(2);

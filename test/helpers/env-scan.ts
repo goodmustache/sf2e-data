@@ -203,8 +203,13 @@ export function violations(source: string): string[] {
       out.push(`\`${name}\` used other than as a direct call, which hides it from the scan`);
       continue;
     }
-    const why = envProblem(lexed, callArgs(lexed, m.index + m[0].length + open[0].length - 1));
+    const args = callArgs(lexed, m.index + m[0].length + open[0].length - 1);
+    const why = envProblem(lexed, args);
     if (why !== undefined) out.push(`${name}(…) ${why}`);
+    if (args[0]?.text === "process.execPath" && !/^\[\s*(?:"--no-env-file"|'--no-env-file'|`--no-env-file`)\s*[,\]]/.test(args[1]?.text ?? "")) out.push("process.execPath started without --no-env-file");
+  }
+  for (const m of lexed.stripped.matchAll(/`#!\$\{process\.execPath\}(?! --no-env-file)/g)) {
+    if (lexed.masked[m.index] === "`") out.push("process.execPath shebang without --no-env-file");
   }
   for (const space of namespaces) {
     for (const m of text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(space)}(?![\\w$])(?!\\s*(?:\\?\\.|\\.)\\s*[A-Za-z_$])`, "g"))) {

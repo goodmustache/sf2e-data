@@ -105,6 +105,27 @@ describe("child process environments in test/ and tools/test/ [RELEASE-010]", ()
     }
   });
 
+  it("[RELEASE-010] the scan flags a Bun child without --no-env-file", () => {
+    for (const source of ["spawnSync(process.execPath, [script], { env: testEnv() });", 'execFileSync(process.execPath, ["-e", code], { env: testEnv() });']) {
+      expect(violations(source)).toContain("process.execPath started without --no-env-file");
+    }
+  });
+
+  it("[RELEASE-010] the scan allows a Bun child with --no-env-file first", () => {
+    expect(violations('spawnSync(process.execPath, ["--no-env-file", script], { env: testEnv() });')).toEqual([]);
+  });
+
+  it("[RELEASE-010] the scan flags a Bun shebang without --no-env-file", () => {
+    for (const source of ["writeFileSync(f, `#!${process.execPath}\\nprocess.exit(1);\\n`);", "const STUB = `#!${process.execPath}\\nprocess.exit(1);\\n`;"]) {
+      expect(violations(source)).toContain("process.execPath shebang without --no-env-file");
+    }
+  });
+
+  it("[RELEASE-010] the scan allows a Bun shebang with --no-env-file and ignores one inside a string", () => {
+    expect(violations("writeFileSync(f, `#!${process.execPath} --no-env-file\\nprocess.exit(1);\\n`);")).toEqual([]);
+    expect(violations("const fixture = '`#!${process.execPath} --no-env-file\\n`';")).toEqual([]);
+  });
+
   it("[RELEASE-010] the scan flags a call of a script function that takes an env without one", () => {
     for (const source of [
       "latestTag(dir);",

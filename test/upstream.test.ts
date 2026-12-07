@@ -60,7 +60,7 @@ function resolve(state: GhState, input: { channel: "delta" | "semver"; repo: str
   const code = `import { resolveUpstream } from ${JSON.stringify(pathToFileURL(script).href)};
 try { process.stdout.write(JSON.stringify(resolveUpstream({ ...JSON.parse(process.argv[1]), env: process.env }))); }
 catch (e) { process.stderr.write(e.message); process.exit(1); }`;
-  const r = spawnSync(process.execPath, ["--input-type=module", "-e", code, JSON.stringify(input)], {
+  const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify(input)], {
     encoding: "utf8",
     env: testEnv({ PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_TOKEN: "t" }),
   });
@@ -80,7 +80,7 @@ describe("resolveUpstream's environment [RELEASE-010]", () => {
 const [input, env] = JSON.parse(process.argv[1]);
 try { process.stdout.write(JSON.stringify(resolveUpstream({ ...input, env }))); }
 catch (e) { process.stderr.write(e.message); process.exit(1); }`;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code, JSON.stringify([input, env])], {
+    const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify([input, env])], {
       encoding: "utf8",
       env: testEnv({ PATH: `${own}${delimiter}${process.env["PATH"]}`, GH_TOKEN: "t" }),
     });
@@ -209,7 +209,7 @@ describe("tagCommit [RELEASE-009]", () => {
 const [repo, tag] = JSON.parse(process.argv[1]);
 try { process.stdout.write(String(tagCommit(repo, tag, process.env))); }
 catch (e) { process.stderr.write(e.message); process.exit(1); }`;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code, JSON.stringify([repo, tag])], {
+    const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify([repo, tag])], {
       encoding: "utf8",
       env: testEnv({ PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_TOKEN: "t" }),
     });
@@ -462,7 +462,7 @@ describe("upstream.mjs install", () => {
   }
 
   // A stub pnpm that logs its argv and whether it sees GH_TOKEN, then installs the schema's package.json.
-  const PNPM = `#!${process.execPath}
+  const PNPM = `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const path = require("node:path");
 const state = JSON.parse(fs.readFileSync(path.join(__dirname, "pnpm.json"), "utf8"));
@@ -487,7 +487,7 @@ if (state.lock !== undefined) fs.writeFileSync("pnpm-lock.yaml", state.lock);
     const githubEnv = join(temp, "env");
     writeFileSync(githubEnv, "EARLIER=1\n");
     const out = join(temp, "upstreams.json");
-    const r = spawnSync(process.execPath, [script, "install", "--channel", s.channel ?? "semver", "--out", out], {
+    const r = spawnSync(process.execPath, ["--no-env-file", script, "install", "--channel", s.channel ?? "semver", "--out", out], {
       cwd: root,
       encoding: "utf8",
       env: testEnv({
@@ -543,7 +543,7 @@ if (state.lock !== undefined) fs.writeFileSync("pnpm-lock.yaml", state.lock);
 const [env, root, out] = JSON.parse(process.argv[1]);
 try { process.stdout.write(JSON.stringify(install({ channel: "semver", env, root, out }))); }
 catch (e) { process.stderr.write(e.message); process.exit(1); }`;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code, JSON.stringify([env, root, out])], {
+    const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify([env, root, out])], {
       encoding: "utf8",
       env: testEnv({ PATH: own, GH_TOKEN: "t" }),
     });
@@ -698,7 +698,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     ["an unknown channel", ["install", "--channel", "beta", "--out", "x"]],
     ["an unknown command", ["resolve", "--channel", "semver", "--out", "x"]],
   ])("[RELEASE-006] exits 1 on %s", (_name, args) => {
-    const r = spawnSync(process.execPath, [script, ...args], { encoding: "utf8", env: testEnv() });
+    const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], { encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
   });

@@ -273,7 +273,7 @@ describe("landing page and output directory", () => {
       message = (e as Error).message;
     }
     expect(message).toContain("out\n::error::x");
-    const r = spawnSync(process.execPath, ["tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
+    const r = spawnSync(process.execPath, ["--no-env-file", "tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
     expect(r.stderr).toBe(`bundle: ${escapeForLog(message)}\n`);

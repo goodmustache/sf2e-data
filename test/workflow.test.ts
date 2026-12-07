@@ -858,7 +858,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
     it("is refused by repo-guard --commits too", () => {
       // RELEASE-009: the workflow's check and repo-guard's argument check refuse the same values.
       for (const arg of [bad, `${"a".repeat(40)}..${bad}`]) {
-        const r = spawnSync(process.execPath, ["scripts/repo-guard.mjs", "--commits", arg], { cwd: scriptsRepo(), env: testEnv(), encoding: "utf8" });
+        const r = spawnSync(process.execPath, ["--no-env-file", "scripts/repo-guard.mjs", "--commits", arg], { cwd: scriptsRepo(), env: testEnv(), encoding: "utf8" });
         expect(r.status).toBe(1);
         expect(r.stderr).toBe(`repo-guard: --commits takes full SHAs, A..B of full SHAs, --not, --branches and --tags, not ${escapeForLog(arg)}\n`);
       }

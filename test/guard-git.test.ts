@@ -24,7 +24,7 @@ function spawnHook(command: string, { cwd = import.meta.dirname, project }: { cw
 
 /** Runs the Claude hook (at `script`) with `input` on stdin. */
 function spawnInput(input: string, { cwd = import.meta.dirname, project, script = hook }: { cwd?: string; project?: string; script?: string } = {}) {
-  return spawnSync(process.execPath, [script], {
+  return spawnSync(process.execPath, ["--no-env-file", script], {
     cwd,
     env: testEnv(project === undefined ? {} : { CLAUDE_PROJECT_DIR: project }),
     input,

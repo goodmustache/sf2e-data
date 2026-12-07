@@ -233,7 +233,7 @@ describe("pages.mjs [RELEASE-005]", () => {
     const ref = s.ref ?? `out(JSON.stringify({ object: { type: "commit", sha: "${A}" } }));`;
     writeFileSync(
       gh,
-      `#!/usr/bin/env node
+      `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const path = require("node:path");
 const a = process.argv.slice(2);
@@ -255,7 +255,7 @@ else fail("unexpected " + s);
 `,
     );
     chmodSync(gh, 0o755);
-    const r = spawnSync("node", [script, ...args], {
+    const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], {
       cwd: dir,
       encoding: "utf8",
       env: testEnv({ PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...env }),
@@ -557,7 +557,7 @@ describe("pages.mjs tar failure [RELEASE-009]", () => {
     const gh = join(stub, "gh");
     writeFileSync(
       gh,
-      `#!/usr/bin/env node
+      `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const path = require("node:path");
 const a = process.argv.slice(2);
@@ -570,7 +570,7 @@ else { process.stderr.write("unexpected " + s + "\\n"); process.exit(1); }
 `,
     );
     chmodSync(gh, 0o755);
-    const r = spawnSync("node", [script, "--out", join(base, "site")], {
+    const r = spawnSync(process.execPath, ["--no-env-file", script, "--out", join(base, "site")], {
       cwd: base,
       encoding: "utf8",
       env: testEnv({ PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", TMPDIR: hostileTmp }),

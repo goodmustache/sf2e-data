@@ -196,7 +196,7 @@ describe("buildSite", () => {
 
 describe("build-site CLI", () => {
   function run(args: string[], cwd: string, extra: Record<string, string> = {}) {
-    return spawnSync("node", [script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
+    return spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
   }
   function upstreamsFile(value: unknown = deltaUpstreams): string {
     const file = join(tempDir("site-up-"), "upstreams.json");

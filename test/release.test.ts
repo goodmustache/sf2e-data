@@ -52,7 +52,7 @@ function commitVersion(r: { dir: string; git: (...args: string[]) => string }, v
 
 function cli(dir: string, ...args: string[]) {
   const env = testEnv({ GIT_CEILING_DIRECTORIES: dirname(dir) });
-  return spawnSync("node", [script, ...args], { cwd: dir, encoding: "utf8", env });
+  return spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd: dir, encoding: "utf8", env });
 }
 
 function parseOutput(stdout: string): Record<string, string> {
