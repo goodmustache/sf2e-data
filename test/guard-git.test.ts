@@ -657,7 +657,7 @@ describe("[DATA-022] scripts/setup-claude.sh", () => {
     mkdirSync(join(dir, "scripts"));
     copyFileSync(join(root, "scripts", "setup-claude.sh"), join(dir, "scripts", "setup-claude.sh"));
     const stubs = tempDir("guard-git-stubs-");
-    for (const name of ["claude", "typescript-language-server", "npm"]) {
+    for (const name of ["claude", "typescript-language-server"]) {
       writeFileSync(join(stubs, name), "#!/bin/sh\nexit 0\n");
       chmodSync(join(stubs, name), 0o755);
     }
