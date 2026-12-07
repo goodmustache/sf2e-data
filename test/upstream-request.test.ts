@@ -3,10 +3,12 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { committedPackageJson } from "./helpers/lock.ts";
+import { root } from "./helpers/workflow.ts";
 import { escapeForLog } from "../scripts/cli.mjs";
 import {
+  parseJsonText,
   parsePin,
   readPin,
   schemaRequest,
@@ -123,8 +125,10 @@ describe("parsePin", () => {
 });
 
 describe("readPin", () => {
-  it("[DATA-017] the repository's pin is an exact vX.Y.Z tag", () => {
-    const read = readPin(fileURLToPath(new URL("..", import.meta.url)));
+  it("[DATA-017] the repository's committed pin is an exact vX.Y.Z tag", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-data-pin-"));
+    writeFileSync(join(dir, "package.json"), committedPackageJson(root));
+    const read = readPin(dir);
     expect(read.tag).toMatch(/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
     expect(validRepo(read.repo)).toBe(true);
   });
@@ -150,5 +154,53 @@ describe("readPin of a malformed package.json", () => {
 
   it.each(["null", "[]", '"x"', '{"dependencies":null}'])("[DATA-017] a package.json of %s has no pin", (text) => {
     expect(() => readPin(rootWith(text))).toThrow(new Error("package.json has no @goodmustache/sf2e-schema dependency"));
+  });
+});
+
+describe("parseJsonText", () => {
+  it.each([
+    ['{"a":1,"b":[true,null,"x"],"c":{"d":-1.5e3,"e":"\\u0041\\n"}}'],
+    ['[{"a":1},{"a":2}]'],
+    ['{"a":{"k":1},"b":{"k":2}}'],
+    ['"just a string"'],
+    [' \n{ "s" : "a,}]\\"" } \t'],
+  ])("[RELEASE-006] reads %j as JSON.parse does", (text) => {
+    expect(parseJsonText(text, "x")).toEqual(JSON.parse(text));
+  });
+
+  it("[RELEASE-006] allows trailing commas only when asked, outside strings", () => {
+    expect(parseJsonText('{"a":[1,2,],"b":"x,}",}', "x", { trailingCommas: true })).toEqual({ a: [1, 2], b: "x,}" });
+    expect(() => parseJsonText('{"a":1,}', "x")).toThrow(/^x is not valid JSON: /);
+  });
+
+  it.each([
+    ["at the top level", '{"packages":{},"packages":{}}', "packages"],
+    ["in a nested object", '{"workspaces":{"":{"dependencies":{"s":"1","s":"2"}}}}', "s"],
+    ["inside an array", '[{"a":1,"b":2,"a":3}]', "a"],
+    ["written with an escape", '{"a":1,"\\u0061":2}', "a"],
+    ["after a trailing comma", '{"a":[1,],"a":2,}', "a"],
+  ])("[RELEASE-006] rejects a key repeated %s", (_name, text, key) => {
+    expect(() => parseJsonText(text, "bun.lock", { trailingCommas: true })).toThrow(new Error(`bun.lock is not valid JSON: duplicate key ${escapeForLog(key)}`));
+  });
+
+  it("[RELEASE-006] quotes a syntax error", () => {
+    let parseError = "";
+    try {
+      JSON.parse("{");
+    } catch (e) {
+      parseError = (e as Error).message;
+    }
+    expect(() => parseJsonText("{", "bun.lock", { trailingCommas: true })).toThrow(new Error(`bun.lock is not valid JSON: ${escapeForLog(parseError)}`));
+  });
+});
+
+describe("readPin of a package.json with a repeated key", () => {
+  it("[RELEASE-006] refuses a duplicate dependencies", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-data-pin-"));
+    writeFileSync(
+      join(dir, "package.json"),
+      '{"dependencies":{"@goodmustache/sf2e-schema":"github:evil/x#v0.2.0"},"dependencies":{"@goodmustache/sf2e-schema":"github:goodmustache/sf2e-schema#v0.2.0"}}',
+    );
+    expect(() => readPin(dir)).toThrow(new Error('package.json is not valid JSON: duplicate key "dependencies"'));
   });
 });

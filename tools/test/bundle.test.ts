@@ -11,12 +11,12 @@ import { loadRoot } from "../load.ts";
 import { checkMessage, schemaVersion } from "../schema.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
-import { readPin } from "../../scripts/upstream-request.mjs";
+import { committedPin } from "../../test/helpers/lock.ts";
 import { rel } from "../load.ts";
 import { validateRoot } from "../validate.ts";
 import { RELEASE, SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
 
-const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
+const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? committedPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
 const LANDING = readFileSync(join(import.meta.dirname, "..", "site", "index.html"), "utf8");
 const DEFAULT_REPOSITORY = "goodmustache/sf2e-data";
 

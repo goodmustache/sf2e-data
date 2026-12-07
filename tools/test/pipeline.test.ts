@@ -7,6 +7,7 @@ import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { asRoot, HOSTILE_NAME, SOURCE, tempRoot, tempTree, unreadableLink, validTree } from "./helpers.ts";
+import { committedPackageJson } from "../../test/helpers/lock.ts";
 import { BAD_SHAS } from "../../test/helpers/workflow.ts";
 
 const REPO = join(import.meta.dirname, "..", "..");
@@ -42,7 +43,7 @@ describe("attribution", () => {
     const repo = tempTree({});
     cpSync(join(REPO, "tools"), join(repo, "tools"), { recursive: true, filter: (src) => !src.includes("node_modules") });
     cpSync(join(REPO, "scripts"), join(repo, "scripts"), { recursive: true });
-    copyFileSync(join(REPO, "package.json"), join(repo, "package.json"));
+    writeFileSync(join(repo, "package.json"), committedPackageJson(REPO));
     symlinkSync(join(REPO, "node_modules"), join(repo, "node_modules"));
     cpSync(tempRoot(validTree()), join(repo, "sources"), { recursive: true });
     return repo;
