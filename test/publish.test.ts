@@ -5,6 +5,7 @@ import { escapeForLog } from "../scripts/cli.mjs";
 import { latestBuild, parseAssetName, uploadedNames } from "../scripts/delta.mjs";
 import { chooseSites } from "../scripts/pages.mjs";
 import { compareVersions, parseVersion, tagVersion } from "../scripts/release.mjs";
+import { byCode } from "./helpers/sort.ts";
 import { BAD, BAD_IDS, BAD_SHAS, BAD_VERSIONS, GOOD_IDS, nestedTag, removeTempDirs, requireJq, runJob, shells, type GitObject, type State, type StubRelease } from "./helpers/workflow.js";
 
 const OLD = "0".repeat(39) + "1";
@@ -120,7 +121,7 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     const create = r.writes.find((c) => c[1] === "create")!;
     expect(create.slice(0, 3)).toEqual(["release", "create", "delta"]);
     expect(create).toEqual(expect.arrayContaining(["--prerelease", "--latest=false", "--target", SHA]));
-    expect(create.filter((a) => a.includes(SHA) && a !== SHA).map((a) => a.split("/").pop()).sort()).toEqual(build(SHA).sort());
+    expect(create.filter((a) => a.includes(SHA) && a !== SHA).map((a) => a.split("/").pop() ?? "").sort(byCode)).toEqual(build(SHA).sort(byCode));
     expect(r.writes[0]).toBe(create);
     expect(r.state.refs["tags/delta"]).toEqual(commit(SHA));
     expect(names(r.state, "delta")).toEqual(build(SHA).sort());

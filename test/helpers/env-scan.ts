@@ -212,7 +212,7 @@ export function violations(source: string): string[] {
     if (lexed.masked[m.index] === "`") out.push("process.execPath shebang without --no-env-file");
   }
   for (const space of namespaces) {
-    for (const m of text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(space)}(?![\\w$])(?!\\s*(?:\\?\\.|\\.)\\s*[A-Za-z_$])`, "g"))) {
+    for (const _match of text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(space)}(?![\\w$])(?!\\s*(?:\\?\\.|\\.)\\s*[A-Za-z_$])`, "g"))) {
       out.push(`child_process namespace \`${space}\` used other than through a member`);
     }
   }

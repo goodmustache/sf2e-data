@@ -13,7 +13,7 @@ export function escapeRegExp(text: string): string;
  * multi-character construct can't join its neighbours into a new one. `pattern` must be global and
  * `replacement` must not grow the text.
  */
-export function replaceUntilStable(text: string, pattern: RegExp, replacement: string | ((match: string, ...rest: any[]) => string)): string;
+export function replaceUntilStable(text: string, pattern: RegExp, replacement: string | ((match: string, ...rest: unknown[]) => string)): string;
 
 /** Parses JSON text; a syntax error is rethrown with its message quoted through escapeForLog. `what` names the text. */
 export function parseJson(text: string, what: string): unknown;

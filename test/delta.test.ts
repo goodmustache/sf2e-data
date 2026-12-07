@@ -54,7 +54,7 @@ describe("parseVersionInfo [RELEASE-005]", () => {
     ["upstream without commit", JSON.stringify(info({ upstreams: { d: { repo: "o/d", ref: "main" } } }))],
     ["upstream bad commit", JSON.stringify(info({ upstreams: { d: { repo: "o/d", ref: "main", commit: "x" } } }))],
   ])("rejects %s", (_name, text) => {
-    expect(parseVersionInfo(text as string | undefined)).toBeUndefined();
+    expect(parseVersionInfo(text)).toBeUndefined();
   });
 });
 
@@ -106,8 +106,13 @@ describe("parseAssetName [RELEASE-004]", () => {
 });
 
 describe("asset names that are not strings [RELEASE-009]", () => {
-  it.each([null, 7, ["site-x"], { name: "x" }])("parseAssetName throws on %j, as the workflow's jq does", (name) => {
-    expect(() => parseAssetName(name as unknown as string)).toThrow(new Error(`an asset name must be a string, got ${escapeForLog(String(name))}`));
+  it.each([
+    [null, "null"],
+    [7, "7"],
+    [["site-x"], "site-x"],
+    [{ name: "x" }, "[object Object]"],
+  ])("parseAssetName throws on %j, as the workflow's jq does", (name, shown) => {
+    expect(() => parseAssetName(name as unknown as string)).toThrow(new Error(`an asset name must be a string, got ${escapeForLog(shown)}`));
   });
 
   it("latestBuild throws on a name that is not a string", () => {

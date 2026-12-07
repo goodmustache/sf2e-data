@@ -39,7 +39,7 @@ export function stableStringify(value: unknown): string {
     if (Array.isArray(v)) return v.map(sort);
     if (v !== null && typeof v === "object") {
       return Object.fromEntries(
-        Object.keys(v as object)
+        Object.keys(v)
           .sort()
           .map((k) => [k, sort((v as Record<string, unknown>)[k])]),
       );
@@ -181,7 +181,7 @@ function write(sources: ReturnType<typeof prepare>, { outDir, repository = DEFAU
       files.push(join(apiDir, path));
       entry.releases.push({
         releaseDate: release.folder,
-        label: String(release.data.label ?? ""),
+        label: typeof release.data.label === "string" ? release.data.label : "",
         path,
         sha256: createHash("sha256").update(body).digest("hex"),
         entityCount: release.entities.length,

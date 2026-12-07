@@ -478,7 +478,7 @@ export async function runJob(input: JobInput): Promise<JobRun> {
       const files = input.artifacts?.[name];
       if (!files) throw new Error(`no artifact "${name}"`);
       for (const [file, text] of Object.entries(files)) {
-        const target = join(work, String(step.with?.["path"] ?? "."), file);
+        const target = join(work, typeof step.with?.["path"] === "string" ? step.with["path"] : ".", file);
         mkdirSync(dirname(target), { recursive: true });
         writeFileSync(target, text);
       }

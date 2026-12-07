@@ -22,8 +22,8 @@ export function generateAttribution(root: string): string {
   const sources = loadRoot(root)
     .sources.filter((s) => !s.placeholder)
     .map((s) => ({
-      id: String(s.data.id ?? ""),
-      title: String(s.data.title ?? ""),
+      id: typeof s.data.id === "string" ? s.data.id : "",
+      title: typeof s.data.title === "string" ? s.data.title : "",
       attribution: typeof s.data.attribution === "string" ? s.data.attribution : undefined,
       trademarkNotice: typeof s.data.trademarkNotice === "string" ? s.data.trademarkNotice : undefined,
     }))

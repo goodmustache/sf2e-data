@@ -14,7 +14,6 @@ import { asRoot } from "../tools/test/helpers.ts";
 
 const scripts = join(import.meta.dirname, "..", "scripts");
 const HOSTILE = "\n::error::x##[error]y";
-const REPORT = 'report "line" # with \\ backslash';
 /** Relayed stderr is trimmed, so a hostile line has to follow text to stay on its own line. */
 const RELAYED = "a\n::error::x##[error]y";
 const SHA = "a".repeat(40);

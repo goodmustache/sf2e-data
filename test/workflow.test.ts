@@ -9,6 +9,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { BAD_SHAS, evaluate, interpolate, loadWorkflow, removeTempDirs, root, runJob, shells, tempDir, type Job, type Need, type State, type Step, type Workflow } from "./helpers/workflow.js";
 import { committedLock, installedSchemaVersion, lockedSchemaCommit } from "./helpers/lock.ts";
 import { lex } from "./helpers/source.ts";
+import { byCode } from "./helpers/sort.ts";
 
 const workflow = loadWorkflow("publish.yml");
 const ci = loadWorkflow("ci.yml");
@@ -157,8 +158,8 @@ describe("publish order [RELEASE-004]", () => {
   it("[RELEASE-003] the notes come from plan-semver in their own artifact", () => {
     const plan = uses(jobs["plan-semver"]!, "actions/upload-artifact");
     expect(plan.map((s) => s.with)).toEqual([expect.objectContaining({ name: "notes", path: "notes.md" })]);
-    const names = uses(jobs["publish-semver"]!, "actions/download-artifact").map((s) => s.with!["name"]);
-    expect(names.sort()).toEqual(["notes", "semver"]);
+    const names = uses(jobs["publish-semver"]!, "actions/download-artifact").map((s) => s.with!["name"] as string);
+    expect(names.sort(byCode)).toEqual(["notes", "semver"]);
   });
 });
 

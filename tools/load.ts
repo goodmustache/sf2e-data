@@ -97,7 +97,7 @@ function findUnquotedDates(node: unknown, path: string, found: string[]): void {
       const key = isScalar(pair.key) ? String(pair.key.value) : String(pair.key);
       const here = path ? `${path}.${key}` : key;
       if (DATE_KEYS.has(key) && isScalar(pair.value)) {
-        const type = (pair.value as Scalar).type;
+        const type = pair.value.type;
         if (type !== Scalar.QUOTE_DOUBLE && type !== Scalar.QUOTE_SINGLE) found.push(here);
       } else {
         findUnquotedDates(pair.value, here, found);

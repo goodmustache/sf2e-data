@@ -179,7 +179,7 @@ describe("resolveUpstream, semver", () => {
     ["a path for a sha", { type: "tag", sha: "../x" }, `the v0.2.0 tag's object must have a 40-hex sha, got "../x"`],
     ["a commit with a path", { type: "commit", sha: "../x" }, `the v0.2.0 tag's object must have a 40-hex sha, got "../x"`],
   ])("[RELEASE-009] refuses %s before any call uses it", (_n, object, message) => {
-    const r = semver({ refs: { "tags/v0.2.0": object as GitObject } });
+    const r = semver({ refs: { "tags/v0.2.0": object } });
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(message);
     expect(r.paths).toEqual([`repos/${SCHEMA}/git/ref/tags/v0.2.0`]);

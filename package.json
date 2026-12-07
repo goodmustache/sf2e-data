@@ -14,6 +14,7 @@
     "bundle": "bun tools/bundle.ts",
     "attribution": "bun tools/attribution.ts",
     "attribution:check": "bun tools/attribution.ts --check",
+    "lint": "oxlint --type-aware",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun --bun vitest run",
     "spec:check": "bun scripts/spec-check.mjs",
@@ -29,6 +30,8 @@
   },
   "devDependencies": {
     "@types/node": "26.6.11",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
