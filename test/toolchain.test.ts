@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for docs/specs/release.md: Bun is the runtime and package manager (RELEASE-007, RELEASE-010).
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// Tests for docs/specs/release.md: Bun is the runtime and package manager (RELEASE-007, RELEASE-010); and for
+// docs/specs/data-pipeline.md: the git and Claude Code hooks run on Bun without tree config (DATA-022).
+import { spawnSync } from "node:child_process";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
+import { inspectPreload, PLANTED_OPTIONS, plantBunConfig } from "./helpers/bun-stub.ts";
+import { testEnv } from "./helpers/env.ts";
+import { committedLock, committedPackageJson } from "./helpers/lock.ts";
+import { removeTempDirs, tempDir } from "./helpers/workflow.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
-const pkg = JSON.parse(read("package.json")) as {
+const pkg = JSON.parse(committedPackageJson(root)) as {
   packageManager: string;
   engines: Record<string, string>;
   scripts: Record<string, string>;
@@ -59,9 +65,173 @@ describe("Bun as runtime and package manager", () => {
     for (const f of files) expect(read(`tools/${f}`).startsWith("#!"), f).toBe(false);
   });
 
-  it("[RELEASE-007] the repository has bun.lock and no pnpm files", () => {
-    expect(existsSync(join(root, "bun.lock"))).toBe(true);
+  it("[RELEASE-007] the repository commits bun.lock and has no pnpm files", () => {
+    expect(committedLock(root)).not.toBe("");
     expect(existsSync(join(root, "pnpm-lock.yaml"))).toBe(false);
     expect(existsSync(join(root, "pnpm-workspace.yaml"))).toBe(false);
+  });
+});
+
+afterAll(removeTempDirs);
+
+const PRE_TOOL_USE =
+  'f=$(mktemp) || exit 2; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-git.mjs"; s=$?; rm -f "$f"; [ "$s" -eq 0 ] || exit 2';
+const STOP =
+  'f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-spec-check.mjs"; s=$?; rm -f "$f"; exit $s';
+
+const settings = JSON.parse(read(".claude/settings.json")) as {
+  permissions: { allow: string[] };
+  hooks: { PreToolUse: { hooks: { command: string }[] }[]; Stop: { hooks: { command: string }[] }[] };
+};
+const preToolUse = settings.hooks.PreToolUse[0]!.hooks[0]!.command;
+const stop = settings.hooks.Stop[0]!.hooks[0]!.command;
+
+/** The working-directory config files whose `paths` can replace the script Bun runs. */
+const TSCONFIGS = ["tsconfig.json", "jsconfig.json"] as const;
+
+/**
+ * Plants with `plantBunConfig` what Bun would read from `dir`, keeping only `tsconfig` of the cwd configs (a tsconfig.json
+ * shadows a jsconfig.json). Returns the env that adds BUN_OPTIONS and BUN_INSPECT_PRELOAD, and the preload's record.
+ */
+function plant(dir: string, tsconfig: (typeof TSCONFIGS)[number]) {
+  plantBunConfig(dir);
+  for (const f of TSCONFIGS) if (f !== tsconfig) rmSync(join(dir, f));
+  const preload = inspectPreload(tempDir("inspect-preload-"));
+  return { env: { BUN_OPTIONS: PLANTED_OPTIONS, ...preload.env }, ran: preload.ran };
+}
+
+describe("hooks on Bun without tree config", () => {
+  it("[DATA-022] the githooks run repo-guard on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
+    const pre = read(".githooks/pre-commit");
+    const ref = read(".githooks/reference-transaction");
+    expect(pre.split("\n")).toContain('env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$config" --tsconfig-override="$config" ./scripts/repo-guard.mjs --staged');
+    expect(ref.split("\n").map((l) => l.trim())).toContain(
+      'if ! out=$(env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$config" --tsconfig-override="$config" ./scripts/repo-guard.mjs --commits "$new" --not --branches </dev/null 2>&1); then',
+    );
+    for (const text of [pre, ref]) {
+      expect(text).toContain("config=$(mktemp)");
+      expect(text).toContain("trap 'rm -f \"$config\"' EXIT");
+      expect(text).not.toMatch(/\bnode\b/);
+    }
+  });
+
+  it("[DATA-022] settings run each Claude Code hook on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
+    expect(preToolUse).toBe(PRE_TOOL_USE);
+    expect(stop).toBe(STOP);
+  });
+
+  it("[DATA-022] the guard-git hook command exits 2 when bun can't be started", () => {
+    const dir = tempDir("toolchain-nobun-");
+    const result = spawnSync("sh", ["-c", preToolUse], {
+      cwd: dir,
+      env: testEnv({ PATH: "/usr/bin:/bin", CLAUDE_PROJECT_DIR: root }),
+      input: JSON.stringify({ tool_input: { command: "ls" } }),
+      encoding: "utf8",
+    });
+    expect(existsSync("/usr/bin/bun") || existsSync("/bin/bun")).toBe(false);
+    expect(result.status).toBe(2);
+  });
+
+  it.each(TSCONFIGS)("[DATA-022] the guard-git hook command blocks with planted config, BUN_INSPECT_PRELOAD and a %s paths mapping", (tsconfig) => {
+    const dir = tempDir("toolchain-guard-");
+    expect(spawnSync("git", ["init", "-q"], { cwd: dir, env: testEnv() }).status).toBe(0);
+    expect(spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd: dir, env: testEnv() }).status).toBe(0);
+    mkdirSync(join(dir, ".claude/hooks"), { recursive: true });
+    mkdirSync(join(dir, "scripts"));
+    mkdirSync(join(dir, ".githooks"));
+    const files = [".claude/hooks/guard-git.mjs", "scripts/repo-guard.mjs", "scripts/cli.mjs", ...readdirSync(join(root, ".githooks")).map((f) => `.githooks/${f}`)];
+    for (const f of files) {
+      copyFileSync(join(root, f), join(dir, f));
+      chmodSync(join(dir, f), statSync(join(root, f)).mode);
+    }
+    const planted = plant(dir, tsconfig);
+    const result = spawnSync("sh", ["-c", preToolUse], {
+      cwd: dir,
+      env: testEnv({ HOME: process.env["HOME"], CLAUDE_PROJECT_DIR: dir, ...planted.env }),
+      input: JSON.stringify({ tool_input: { command: "git commit --no-verify -m x" } }),
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(2);
+    expect(result.stderr.startsWith("Blocked by .claude/hooks/guard-git.mjs:")).toBe(true);
+    expect(existsSync(join(dir, "planted"))).toBe(false);
+    expect(planted.ran()).toEqual([]);
+  });
+
+  it("[DATA-022] stop-spec-check starts its child without .env or the tree's bunfig.toml and tsconfig", () => {
+    const text = read(".claude/hooks/stop-spec-check.mjs");
+    const args = text.slice(text.indexOf("spawnSync(process"));
+    expect(args).toContain('"--no-env-file"');
+    expect(args.indexOf('"--no-env-file"')).toBeLessThan(args.indexOf("`--config=${"));
+    expect(args.indexOf("`--config=${")).toBeLessThan(args.indexOf("`--tsconfig-override=${config}`"));
+    expect(args.indexOf("`--tsconfig-override=${config}`")).toBeLessThan(args.indexOf(", script,"));
+  });
+
+  it("[DATA-022] stop-spec-check passes no BUN_OPTIONS or BUN_INSPECT* to its child", () => {
+    // Harmless values reach the hook itself (only a Claude-side command strips them; the inspector listens on a free port), so
+    // the child's env shows the hook's own stripping. The preload records each script it runs ahead of and lets it go on, so
+    // it must run ahead of the hook only.
+    const preload = inspectPreload(tempDir("inspect-preload-"), false);
+    const dir = tempDir("toolchain-stop-env-");
+    mkdirSync(join(dir, "scripts"));
+    copyFileSync(join(root, ".claude/hooks/stop-spec-check.mjs"), join(dir, "stop-spec-check.mjs"));
+    writeFileSync(
+      join(dir, "scripts/spec-check.mjs"),
+      '#!/usr/bin/env bun\nimport { writeFileSync } from "node:fs";\nwriteFileSync("probe.json", JSON.stringify(Object.fromEntries(["BUN_OPTIONS", "BUN_INSPECT", "BUN_INSPECT_PRELOAD", "BUN_INSPECT_CONNECT_TO"].map((k) => [k, process.env[k] ?? null]))));\nprocess.exit(1);\n',
+    );
+    const result = spawnSync(process.execPath, ["--no-env-file", join(dir, "stop-spec-check.mjs")], {
+      cwd: dir,
+      env: testEnv({ HOME: process.env["HOME"], CLAUDE_PROJECT_DIR: dir, BUN_OPTIONS: "--silent", BUN_INSPECT: "127.0.0.1:0/x", BUN_INSPECT_CONNECT_TO: "x", ...preload.env }),
+      input: "{}",
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, "probe.json"), "utf8"))).toEqual({ BUN_OPTIONS: null, BUN_INSPECT: null, BUN_INSPECT_PRELOAD: null, BUN_INSPECT_CONNECT_TO: null });
+    expect(preload.ran()).toEqual([join(realpathSync(dir), "stop-spec-check.mjs")]);
+  });
+
+  it.each(TSCONFIGS)("[DATA-022] the stop-spec-check hook command and its child ignore planted config, BUN_INSPECT_PRELOAD and a %s paths mapping", (tsconfig) => {
+    const dir = tempDir("toolchain-stop-");
+    mkdirSync(join(dir, ".claude/hooks"), { recursive: true });
+    mkdirSync(join(dir, "scripts"));
+    copyFileSync(join(root, ".claude/hooks/stop-spec-check.mjs"), join(dir, ".claude/hooks/stop-spec-check.mjs"));
+    writeFileSync(
+      join(dir, "scripts/spec-check.mjs"),
+      '#!/usr/bin/env bun\nimport { writeFileSync } from "node:fs";\nwriteFileSync("probe.json", JSON.stringify({ planted: process.env.PLANTED ?? null, bunOptions: process.env.BUN_OPTIONS ?? null }));\nconsole.log("x");\nprocess.exit(1);\n',
+    );
+    const planted = plant(dir, tsconfig);
+    const result = spawnSync("sh", ["-c", stop], {
+      cwd: dir,
+      env: testEnv({ HOME: process.env["HOME"], CLAUDE_PROJECT_DIR: dir, ...planted.env }),
+      input: "{}",
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(0);
+    expect((JSON.parse(result.stdout) as { systemMessage: string }).systemMessage.startsWith("spec:check is failing")).toBe(true);
+    expect(JSON.parse(readFileSync(join(dir, "probe.json"), "utf8"))).toEqual({ planted: null, bunOptions: null });
+    expect(existsSync(join(dir, "planted"))).toBe(false);
+    expect(planted.ran()).toEqual([]);
+  });
+
+  it("[DATA-022] the allowlist names each Bun command it allows", () => {
+    const allow = settings.permissions.allow;
+    expect(allow.filter((e) => e.startsWith("Bash(bun"))).toEqual([
+      "Bash(bun install)",
+      "Bash(bun install --frozen-lockfile)",
+      "Bash(bun run validate)",
+      "Bash(bun run validate:fixtures)",
+      "Bash(bun run bundle)",
+      "Bash(bun run attribution)",
+      "Bash(bun run attribution:check)",
+      "Bash(bun run lint)",
+      "Bash(bun run typecheck)",
+      "Bash(bun run test)",
+      "Bash(bun run spec:check)",
+      "Bash(bun run guard)",
+      "Bash(bun run release:check)",
+      "Bash(bun scripts/spec-check.mjs)",
+      "Bash(bun scripts/spec-check.mjs *)",
+      "Bash(bun scripts/repo-guard.mjs)",
+    ]);
+    for (const e of allow) expect(e).not.toMatch(/\b(pnpm|node|bunx)\b/);
   });
 });

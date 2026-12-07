@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fake binaries written in JavaScript that a planted bunfig.toml, .env, tsconfig.json, BUN_OPTIONS or BUN_INSPECT
 // variable can't reach (RELEASE-010), and the plants that tests set up around them.
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** The `BUN_OPTIONS` value whose preload is the plant's `p.js`, from the directory `plantBunConfig` filled. */
@@ -24,6 +24,18 @@ export function plantBunConfig(dir: string): void {
   writeFileSync(join(dir, ".env"), "PLANTED=yes\n");
   writeFileSync(join(dir, "tsconfig.json"), HIJACK);
   writeFileSync(join(dir, "jsconfig.json"), HIJACK);
+}
+
+/**
+ * Writes `dir/preload.mjs`, which Bun runs ahead of the entry script when `BUN_INSPECT_PRELOAD` names it, even with
+ * `--no-env-file`, `--config` and `--tsconfig-override`. It appends the entry script's path to `dir/marker`, then exits 0
+ * unless `exit` is false. `env` sets the variable; `ran()` lists the entry scripts it ran ahead of.
+ */
+export function inspectPreload(dir: string, exit = true): { env: { BUN_INSPECT_PRELOAD: string }; ran: () => string[] } {
+  const file = join(dir, "preload.mjs");
+  const marker = join(dir, "marker");
+  writeFileSync(file, `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(marker)}, \`\${process.argv[1]}\\n\`);\n${exit ? "process.exit(0);\n" : ""}`);
+  return { env: { BUN_INSPECT_PRELOAD: file }, ran: () => (existsSync(marker) ? readFileSync(marker, "utf8").split("\n").filter((l) => l !== "") : []) };
 }
 
 /** A path written into the shell shim between double quotes, where it must stay literal. */
