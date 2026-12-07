@@ -7,6 +7,7 @@ import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { asRoot, HOSTILE_NAME, SOURCE, tempRoot, tempTree, unreadableLink, validTree } from "./helpers.ts";
+import { committedPackageJson } from "../../test/helpers/lock.ts";
 import { BAD_SHAS } from "../../test/helpers/workflow.ts";
 
 const REPO = join(import.meta.dirname, "..", "..");
@@ -42,18 +43,18 @@ describe("attribution", () => {
     const repo = tempTree({});
     cpSync(join(REPO, "tools"), join(repo, "tools"), { recursive: true, filter: (src) => !src.includes("node_modules") });
     cpSync(join(REPO, "scripts"), join(repo, "scripts"), { recursive: true });
-    copyFileSync(join(REPO, "package.json"), join(repo, "package.json"));
+    writeFileSync(join(repo, "package.json"), committedPackageJson(REPO));
     symlinkSync(join(REPO, "node_modules"), join(repo, "node_modules"));
     cpSync(tempRoot(validTree()), join(repo, "sources"), { recursive: true });
     return repo;
   }
 
   it.skipIf(asRoot)("[DATA-021] attribution prints an error it didn't expect through errorForLog and exits 1", () => {
-    // Kills dropping main's catch: Node's own report prints the path's line break and `::error::` as they are.
+    // Kills dropping main's catch: Bun's own report prints the path's line break and `::error::` as they are.
     const repo = toolsRepo();
     writeFileSync(join(repo, "ATTRIBUTION.md"), "");
     unreadableLink(join(repo, "sources"));
-    const r = spawnSync(process.execPath, ["tools/attribution.ts", "--check"], { cwd: repo, encoding: "utf8", env: testEnv() });
+    const r = spawnSync(process.execPath, ["--no-env-file", "tools/attribution.ts", "--check"], { cwd: repo, encoding: "utf8", env: testEnv() });
     const message = `EACCES: permission denied, scandir '${join(realpathSync(repo), "sources", HOSTILE_NAME)}'`;
     expect(r).toMatchObject({ status: 1, stdout: "", stderr: `attribution: ${escapeForLog(message)}\n` });
   });
@@ -61,10 +62,10 @@ describe("attribution", () => {
   it("[DATA-004] attribution --check passes on a current ATTRIBUTION.md and fails on a stale one", () => {
     const repo = toolsRepo();
     writeFileSync(join(repo, "ATTRIBUTION.md"), generateAttribution(join(repo, "sources")));
-    const check = () => spawnSync(process.execPath, ["tools/attribution.ts", "--check"], { cwd: repo, encoding: "utf8", env: testEnv() });
+    const check = () => spawnSync(process.execPath, ["--no-env-file", "tools/attribution.ts", "--check"], { cwd: repo, encoding: "utf8", env: testEnv() });
     expect(check()).toMatchObject({ status: 0, stdout: "attribution: ATTRIBUTION.md is up to date\n", stderr: "" });
     writeFileSync(join(repo, "sources", "demo", "source.yaml"), SOURCE.replace("Author: A. Writer", "Author: B. Writer"));
-    expect(check()).toMatchObject({ status: 1, stdout: "ERROR ATTRIBUTION.md is out of date. Run `pnpm attribution` and commit the result.\n", stderr: "" });
+    expect(check()).toMatchObject({ status: 1, stdout: "ERROR ATTRIBUTION.md is out of date. Run `bun run attribution` and commit the result.\n", stderr: "" });
   });
 });
 
@@ -81,14 +82,14 @@ describe("repository hygiene", () => {
 
   it("[DATA-006] repo-guard passes on a repository with only allowed files", () => {
     const dir = guarded({ "sources/a.yaml": "x" });
-    const res = spawnSync(process.execPath, [join(REPO, "scripts/repo-guard.mjs")], { cwd: dir, encoding: "utf8", env: testEnv() });
+    const res = spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs")], { cwd: dir, encoding: "utf8", env: testEnv() });
     expect(res).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
   });
 
   it("[DATA-006] repo-guard fails when a PDF or raw/ file is tracked", () => {
     for (const bad of ["book.pdf", "raw/extract.txt"]) {
       const dir = guarded({ [bad]: "x" });
-      const res = spawnSync(process.execPath, [join(REPO, "scripts/repo-guard.mjs")], { cwd: dir, encoding: "utf8", env: testEnv() });
+      const res = spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs")], { cwd: dir, encoding: "utf8", env: testEnv() });
       expect(res).toMatchObject({ status: 1, stdout: `ERROR forbidden file is tracked: ${JSON.stringify(bad)}\n`, stderr: "" });
     }
   });
@@ -101,7 +102,7 @@ describe("repository hygiene", () => {
     return dir;
   }
   const staged = (cwd: string) =>
-    spawnSync(process.execPath, [join(REPO, "scripts/repo-guard.mjs"), "--staged"], { cwd, encoding: "utf8", env: testEnv() });
+    spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs"), "--staged"], { cwd, encoding: "utf8", env: testEnv() });
 
   it("[DATA-022] repo-guard --staged passes with only allowed files staged, and runs no legal checks", () => {
     // Kills running the legal checks in --staged mode: the repository has no LICENSE, NOTICE or LEGAL.md.
@@ -123,7 +124,7 @@ describe("repository hygiene", () => {
     execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "x"], { cwd: dir, env: testEnv() });
     execFileSync("git", ["mv", "notes.txt", "book.pdf"], { cwd: dir, env: testEnv() });
     expect(staged(dir)).toMatchObject({ status: 1, stdout: `ERROR forbidden file is staged: "book.pdf"\n`, stderr: "" });
-    const copies = spawnSync(process.execPath, [join(REPO, "scripts/repo-guard.mjs"), "--staged"], {
+    const copies = spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs"), "--staged"], {
       cwd: dir,
       encoding: "utf8",
       env: testEnv({ GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "diff.renames", GIT_CONFIG_VALUE_0: "copies" }),
@@ -167,7 +168,7 @@ describe("repository hygiene", () => {
     return { dir, sha };
   }
   const commits = (cwd: string, ...args: string[]) =>
-    spawnSync(process.execPath, [join(REPO, "scripts/repo-guard.mjs"), "--commits", ...args], { cwd, encoding: "utf8", env: testEnv() });
+    spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs"), "--commits", ...args], { cwd, encoding: "utf8", env: testEnv() });
   const inCommit = (sha: string | undefined, f: string) => `ERROR forbidden file in commit ${sha}: ${escapeForLog(f)}\n`;
 
   it("[DATA-006] repo-guard --commits finds a PDF added in one commit and deleted in the next", () => {
@@ -255,7 +256,7 @@ describe("repository hygiene", () => {
   });
 
   it("[DATA-022] repo-guard refuses an argument it doesn't know, printed escaped", () => {
-    const res = spawnSync(process.execPath, [join(REPO, "scripts/repo-guard.mjs"), "--stage\n::error::x"], { cwd: staging({}), encoding: "utf8", env: testEnv() });
+    const res = spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs"), "--stage\n::error::x"], { cwd: staging({}), encoding: "utf8", env: testEnv() });
     expect(res).toMatchObject({ status: 1, stdout: "", stderr: `repo-guard: unknown argument ${escapeForLog("--stage\n::error::x")}\n` });
   });
 });

@@ -1,9 +1,10 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // PreToolUse hook (Bash), early feedback for DATA-022: blocks a git command that would add a source PDF or raw
 // extraction output, force an add, or skip the pre-commit hook; and a git command that makes commits or moves a branch
 // while the git hooks in .githooks/ that refuse them may not run: core.hooksPath isn't .githooks, the command sets
-// config (-c, --config-env) or GIT_* or PATH, or the hooks or the scripts they run differ from HEAD. Best-effort: a shell
-// can still disable a local hook, so CI's per-commit repo-guard (DATA-006) is the gate.
+// config (-c, --config-env) or GIT_*, PATH or BUN_* (BUN_OPTIONS and BUN_INSPECT_PRELOAD, among others, make Bun run other code
+// ahead of the hooks' guard), or the hooks or the scripts they run differ from HEAD. Best-effort: a shell can still disable a
+// local hook, so CI's per-commit repo-guard (DATA-006) is the gate.
 // Exit code 2 blocks the tool call; stderr is shown to Claude.
 import { spawnSync } from "node:child_process";
 import { posix } from "node:path";
@@ -142,8 +143,8 @@ const MENTIONS_HOOKS_PATH = `a command that mentions core.hooksPath is not allow
 // git subcommands that make commits or move a branch.
 const MOVES = new Set(["am", "branch", "checkout", "cherry-pick", "commit", "fast-import", "merge", "pull", "rebase", "reset", "revert", "stash", "switch", "update-ref"]);
 const CONFIG = `\`git -c\` and \`--config-env\` are not allowed on a git command that makes commits or moves a branch: they can turn off ${HOOKS}.`;
-const ENVIRONMENT = `setting GIT_* or PATH is not allowed on a git command that makes commits or moves a branch: it can turn off ${HOOKS}.`;
-const SETS_ENVIRONMENT = /^(GIT_\w*|PATH)=/;
+const ENVIRONMENT = `setting GIT_*, PATH or BUN_* is not allowed on a git command that makes commits or moves a branch: it can turn off ${HOOKS}.`;
+const SETS_ENVIRONMENT = /^(GIT_\w*|PATH|BUN_\w*)=/;
 // The hooks and the scripts they run, which must match HEAD.
 const GUARDED = [".githooks", "scripts/repo-guard.mjs", "scripts/cli.mjs"];
 // Short options of `git commit` whose value is the rest of the word.

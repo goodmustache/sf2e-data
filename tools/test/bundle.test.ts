@@ -11,12 +11,12 @@ import { loadRoot } from "../load.ts";
 import { checkMessage, schemaVersion } from "../schema.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
-import { readPin } from "../../scripts/upstream-request.mjs";
+import { committedPin } from "../../test/helpers/lock.ts";
 import { rel } from "../load.ts";
 import { validateRoot } from "../validate.ts";
 import { RELEASE, SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
 
-const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
+const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? committedPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
 const LANDING = readFileSync(join(import.meta.dirname, "..", "site", "index.html"), "utf8");
 const DEFAULT_REPOSITORY = "goodmustache/sf2e-data";
 
@@ -273,7 +273,7 @@ describe("landing page and output directory", () => {
       message = (e as Error).message;
     }
     expect(message).toContain("out\n::error::x");
-    const r = spawnSync(process.execPath, ["tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
+    const r = spawnSync(process.execPath, ["--no-env-file", "tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
     expect(r.stderr).toBe(`bundle: ${escapeForLog(message)}\n`);

@@ -8,7 +8,6 @@ import { ENTITY, RELEASE, SOURCE_OF, RELEASE_OF, sourceTree, tempRoot, validTree
 
 const indent = (text: string): string => text.replace(/^/gm, "  ").trimEnd();
 const messages = (files: Record<string, string>): string[] => validateRoot(tempRoot(files)).map((e) => e.message);
-const dataEntity = (id: string, extra: string): string => ENTITY(id, { body: "" }) + extra;
 
 describe("collectRefs [DATA-011]", () => {
   it("resolves a trait by name, never by value", () => {

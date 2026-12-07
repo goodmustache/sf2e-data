@@ -45,10 +45,13 @@ export function needsDelta(i: {
 /** Runs `gh api` with `env` (GH_TOKEN from it; the default is this process's environment). Returns stdout, or undefined on HTTP 404. Throws on any other failure. */
 export function api(args: string[], env?: NodeJS.ProcessEnv): string | undefined;
 /**
- * Commit `tag` (`delta` or `vX.Y.Z`) names in `repo`, peeling at most 5 nested annotated tags, or undefined
- * when the tag is absent. An answer without a commit or tag object, a missing tag object or a deeper nest
- * throws, as it does in the workflow. `gh` runs with `env`.
+ * The object `tag` (`delta` or `vX.Y.Z`) points at in `repo` (the tag object of an annotated tag, the commit of a
+ * lightweight one) and the commit it names, peeling at most 5 nested annotated tags; undefined when the tag is
+ * absent. An answer without a commit or tag object, a missing tag object or a deeper nest throws, as it does in the
+ * workflow. `gh` runs with `env`.
  */
+export function tagObject(repo: string, tag: string, env?: NodeJS.ProcessEnv): { object: string; commit: string } | undefined;
+/** The commit `tag` names in `repo`, read as `tagObject` reads it, or undefined when the tag is absent. `gh` runs with `env`. */
 export function tagCommit(repo: string, tag: string, env?: NodeJS.ProcessEnv): string | undefined;
 /** Commit the `delta` tag points at, peeling annotated tags, or undefined when the tag is absent. */
 export function deltaCommit(repo: string, env?: NodeJS.ProcessEnv): string | undefined;

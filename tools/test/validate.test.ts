@@ -254,7 +254,7 @@ describe("required fields", () => {
     ["name", (e: string) => e.replace(/^name:.*\n/m, ""), "name"],
     ["text", (e: string) => e.replace(/^text:\n(?:  .*\n)*/m, ""), "text"],
     ["provenance", (e: string) => e.replace(/^provenance:\n(?:  .*\n)*/m, ""), "provenance"],
-    ["provenance.releaseDate", (e: string) => e.replace(/^  releaseDate:.*\n/m, ""), "provenance_release_date"],
+    ["provenance.releaseDate", (e: string) => e.replace(/^ {2}releaseDate:.*\n/m, ""), "provenance_release_date"],
     ["body", (e: string) => e.replace(/^feat:.*\n/m, ""), "body"],
     ["feat.category", (e: string) => e.replace(", category: FEAT_CATEGORY_GENERAL", ""), "feat_category"],
   ] as const)("[DATA-002] a REPLACE entity without %s is one error on its file", (_, drop, rule) => {
@@ -481,7 +481,7 @@ describe("validate CLI", () => {
     const errors = errorsOf(root);
     expect(errors.some((e) => e.path.includes("\n##[error]"))).toBe(true);
     expect(errors.some((e) => e.message.includes("\n::error::"))).toBe(true);
-    const r = spawnSync(process.execPath, [join(REPO, "tools", "validate.ts"), "sources"], { cwd: base, encoding: "utf8", env: testEnv() });
+    const r = spawnSync(process.execPath, ["--no-env-file", join(REPO, "tools", "validate.ts"), "sources"], { cwd: base, encoding: "utf8", env: testEnv() });
     const lines = errors.map((e) => `ERROR ${escapeForLog(relative(base, e.path))}: ${escapeForLog(e.message)}`);
     expect(r.stdout).toBe(`${lines.join("\n")}\nvalidate sources: 1 source(s), 2 release(s), 3 entities, ${errors.length} error(s)\n`);
     expect(r.stderr).toBe("");
@@ -489,10 +489,10 @@ describe("validate CLI", () => {
   });
 
   it.skipIf(asRoot)("[DATA-021] prints an error it didn't expect through errorForLog and exits 1", () => {
-    // Kills dropping main's catch: Node's own report prints the path's line break and `::error::` as they are.
+    // Kills dropping main's catch: Bun's own report prints the path's line break and `::error::` as they are.
     const root = tempRoot(validTree());
     unreadableLink(root);
-    const r = spawnSync(process.execPath, [join(REPO, "tools", "validate.ts"), "sources"], { cwd: dirname(root), encoding: "utf8", env: testEnv() });
+    const r = spawnSync(process.execPath, ["--no-env-file", join(REPO, "tools", "validate.ts"), "sources"], { cwd: dirname(root), encoding: "utf8", env: testEnv() });
     const message = `EACCES: permission denied, scandir '${join("sources", HOSTILE_NAME)}'`;
     expect(r).toMatchObject({ status: 1, stdout: "", stderr: `validate: ${escapeForLog(message)}\n` });
   });

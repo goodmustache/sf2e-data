@@ -1,7 +1,7 @@
 ---
 name: spec-gap-audit
 description: Audit the current branch for gaps between the living specs (docs/specs) and the code/tests. Use before finishing any feature or bug fix, before opening a PR, or when asked whether specs and code are in sync.
-allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(node scripts/spec-check.mjs *) Bash(node scripts/spec-check.mjs)
+allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(bun scripts/spec-check.mjs *) Bash(bun scripts/spec-check.mjs)
 ---
 
 # Spec Gap Audit
@@ -13,7 +13,7 @@ The goal is to make sure that every behavior change on this branch is described 
 1. **Collect the change.**
    - Run `git diff --stat origin/main...HEAD` and `git diff origin/main...HEAD`.
    - If the working tree has uncommitted changes, also run `git status` and `git diff`.
-2. **Run the mechanical check:** `node scripts/spec-check.mjs`. Record every ERROR and warning.
+2. **Run the mechanical check:** `bun scripts/spec-check.mjs`. Record every ERROR and warning.
 3. **Map changes to requirements.** For each changed source file (not tests or docs), list:
    - the behavior that changed, in one line each;
    - the requirement ID(s) in `docs/specs/*.md` that describe it.

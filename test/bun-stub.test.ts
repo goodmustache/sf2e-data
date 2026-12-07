@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tests for the fake binaries of test/helpers/bun-stub.ts (RELEASE-010).
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, expect, it } from "vitest";
+import { PLANTED_OPTIONS, plantBunConfig, writeBunStub } from "./helpers/bun-stub.ts";
+import { testEnv } from "./helpers/env.ts";
+
+const dirs: string[] = [];
+afterAll(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+function tempDir(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  dirs.push(dir);
+  return dir;
+}
+
+it("[RELEASE-010] a stub written by writeBunStub ignores a planted bunfig.toml, .env, tsconfig.json and BUN_OPTIONS, and reports BUN_OPTIONS", () => {
+  const stub = tempDir("stub-");
+  const planted = tempDir("planted-");
+  const temp = tempDir("temp-");
+  writeBunStub(
+    stub,
+    "probe",
+    `process.stdout.write(JSON.stringify({ planted: process.env.PLANTED ?? null, opts: process.env.STUB_BUN_OPTIONS ?? null, bun: process.env.BUN_OPTIONS ?? null, inspect: process.env.STUB_BUN_INSPECT_PRELOAD ?? null, inspectBun: process.env.BUN_INSPECT_PRELOAD ?? null }));\n`,
+  );
+  plantBunConfig(planted);
+  const inspectMarker = join(temp, "inspect-marker");
+  const inspectPreload = join(temp, "inspect.js");
+  writeFileSync(inspectPreload, `require("node:fs").writeFileSync(${JSON.stringify(inspectMarker)}, "ran");\n`);
+  const r = spawnSync(join(stub, "probe"), [], {
+    cwd: planted,
+    encoding: "utf8",
+    env: testEnv({ BUN_OPTIONS: PLANTED_OPTIONS, BUN_INSPECT_PRELOAD: inspectPreload }),
+  });
+  expect(r.stderr).toBe("");
+  expect(r.status).toBe(0);
+  expect(JSON.parse(r.stdout)).toEqual({ planted: null, opts: PLANTED_OPTIONS, bun: null, inspect: inspectPreload, inspectBun: null });
+  expect(existsSync(join(planted, "planted"))).toBe(false);
+  expect(existsSync(inspectMarker)).toBe(false);
+});

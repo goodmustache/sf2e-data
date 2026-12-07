@@ -6,21 +6,28 @@
   },
   "permissions": {
     "allow": [
-      "Bash(pnpm install)",
-      "Bash(pnpm install --frozen-lockfile)",
-      "Bash(pnpm run *)",
-      "Bash(pnpm test *)",
-      "Bash(pnpm test)",
-      "Bash(pnpm -r *)",
+      "Bash(bun install)",
+      "Bash(bun install --frozen-lockfile)",
+      "Bash(bun run validate)",
+      "Bash(bun run validate:fixtures)",
+      "Bash(bun run bundle)",
+      "Bash(bun run attribution)",
+      "Bash(bun run attribution:check)",
+      "Bash(bun run lint)",
+      "Bash(bun run typecheck)",
+      "Bash(bun run test)",
+      "Bash(bun run spec:check)",
+      "Bash(bun run guard)",
+      "Bash(bun run release:check)",
       "Bash(buf lint *)",
       "Bash(buf lint)",
       "Bash(buf format *)",
       "Bash(buf generate *)",
       "Bash(buf generate)",
       "Bash(buf breaking *)",
-      "Bash(node scripts/spec-check.mjs *)",
-      "Bash(node scripts/spec-check.mjs)",
-      "Bash(node scripts/repo-guard.mjs)",
+      "Bash(bun scripts/spec-check.mjs)",
+      "Bash(bun scripts/spec-check.mjs *)",
+      "Bash(bun scripts/repo-guard.mjs)",
       "Bash(git * push *)",
       "Bash(git diff *)",
       "Bash(git diff)",
@@ -58,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-git.mjs\""
+            "command": "f=$(mktemp) || exit 2; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=\"$f\" --tsconfig-override=\"$f\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-git.mjs\"; s=$?; rm -f \"$f\"; [ \"$s\" -eq 0 ] || exit 2"
           }
         ]
       }
@@ -68,7 +75,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-spec-check.mjs\""
+            "command": "f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=\"$f\" --tsconfig-override=\"$f\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-spec-check.mjs\"; s=$?; rm -f \"$f\"; exit $s"
           }
         ]
       }

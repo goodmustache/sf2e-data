@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
 // Decides when the delta channel is rebuilt (docs/specs/release.md).
 //
@@ -142,16 +142,18 @@ function gitObject(object, tag) {
 }
 
 /**
- * Commit `tag` (`delta` or `vX.Y.Z`) names in `repo`, peeling at most 5 nested annotated tags, or undefined
- * when the tag is absent. An answer without a commit or tag object, a missing tag object or a deeper nest
- * throws, as it does in the workflow. `gh` runs with `env`.
+ * The object `tag` (`delta` or `vX.Y.Z`) points at in `repo` (the tag object of an annotated tag, the commit of a
+ * lightweight one) and the commit it names, peeling at most 5 nested annotated tags; undefined when the tag is
+ * absent. An answer without a commit or tag object, a missing tag object or a deeper nest throws, as it does in the
+ * workflow. `gh` runs with `env`.
  */
-export function tagCommit(repo, tag, env) {
+export function tagObject(repo, tag, env) {
   checkRepository(repo);
   if (typeof tag !== "string" || !TAG_NAME.test(tag)) throw new Error(`the tag must be delta or vX.Y.Z, got ${escapeForLog(String(tag))}`);
   const answer = apiJson(`repos/${repo}/git/ref/tags/${tag}`, env);
   if (answer === undefined) return undefined;
-  let ref = gitObject(answer?.object, tag);
+  const first = gitObject(answer?.object, tag);
+  let ref = first;
   for (let depth = 0; ref.type === "tag"; depth++) {
     if (depth === MAX_TAG_DEPTH) throw new Error(`the ${tag} tag is an annotated tag nested more than ${MAX_TAG_DEPTH} levels`);
     const path = `repos/${repo}/git/tags/${ref.sha}`;
@@ -159,7 +161,12 @@ export function tagCommit(repo, tag, env) {
     if (object === undefined) throw new Error(`gh api ${escapeForLog(path)} found no tag object`);
     ref = gitObject(object?.object, tag);
   }
-  return ref.sha;
+  return { object: first.sha, commit: ref.sha };
+}
+
+/** The commit `tag` names in `repo`, read as `tagObject` reads it, or undefined when the tag is absent. */
+export function tagCommit(repo, tag, env) {
+  return tagObject(repo, tag, env)?.commit;
 }
 
 /** Commit the `delta` tag points at, peeling annotated tags, or undefined when the tag is absent. */

@@ -24,7 +24,7 @@ sources/
 
 ## Records
 
-The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.2.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `pnpm validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
+The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.2.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
 
 ## Reserved terms
 
@@ -34,4 +34,4 @@ Every text block has an `origin` of `TEXT_ORIGIN_VERBATIM_ORC`, `TEXT_ORIGIN_PAR
 
 Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics. Each extracted block is compared with the matching Archives of Nethys (AoN) page. If they match after normalizing layout artifacts and AoN's cross-reference wording, the block is stored verbatim from AoN's clean rendering, with the book page. If they differ, the book wins and the difference is logged for errata and FAQ triage. The full rule is in [CLAUDE.md](../CLAUDE.md) ("Use as much official text as possible").
 
-Run `pnpm validate` before committing, and `pnpm attribution` after adding or changing a `source.yaml`.
+Run `bun run validate` before committing, and `bun run attribution` after adding or changing a `source.yaml`.

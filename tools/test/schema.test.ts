@@ -3,10 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { escapeForLog } from "../../scripts/cli.mjs";
-import { readPin } from "../../scripts/upstream-request.mjs";
+import { committedPin } from "../../test/helpers/lock.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, enumDesc, messageDesc, readSchemaVersion, schemaVersion } from "../schema.ts";
 
-const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? readPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
+const EXPECTED = process.env.EXPECTED_SCHEMA_VERSION ?? committedPin(join(import.meta.dirname, "..", "..")).tag.slice(1);
 
 const validSource = {
   id: "test-source",

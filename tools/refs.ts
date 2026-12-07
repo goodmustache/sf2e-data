@@ -252,7 +252,7 @@ export function entityLocalErrors(entity: Json, { partial = false }: EntityLocal
     if (isObj(o.grantEntity) && str(o.grantEntity.choiceId) !== "") needChoice(str(o.grantEntity.choiceId), "GrantEntity choiceId");
     if (str(o.target).startsWith("SELECTOR_TARGET_")) {
       const problem = selectorKeyProblem(o.target as string, str(o.key));
-      if (problem) errors.push(`selector ${o.target} has key \`${str(o.key)}\`; expected ${problem}`);
+      if (problem) errors.push(`selector ${str(o.target)} has key \`${str(o.key)}\`; expected ${problem}`);
     }
     if (kind.startsWith("TERM_KIND_")) termErrors(o, kind, errors, needChoice, partial ? undefined : toggleIds);
     if (kind.startsWith("REF_KIND_")) {

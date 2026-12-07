@@ -120,7 +120,7 @@ describe("buildArchive", () => {
 });
 
 describe("build-archive CLI", () => {
-  const run = (args: string[], cwd: string, extra: Record<string, string> = {}) => spawnSync(process.execPath, [script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
+  const run = (args: string[], cwd: string, extra: Record<string, string> = {}) => spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
 
   it("[RELEASE-008] archives from the current directory", () => {
     const { site, root } = fixture();
@@ -167,7 +167,7 @@ describe("build-archive CLI", () => {
     const bin = tempDir("archive-bin-");
     writeFileSync(
       join(bin, "tar"),
-      `#!${process.execPath}\nprocess.stderr.write(JSON.stringify(Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort()) + "\\n::error::boom");\nprocess.exit(1);\n`,
+      `#!${process.execPath} --no-env-file\nprocess.stderr.write(JSON.stringify(Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort()) + "\\n::error::boom");\nprocess.exit(1);\n`,
       { mode: 0o755 },
     );
     const extra = { PATH: `${bin}${delimiter}${process.env["PATH"]}`, SECRET: "x" };

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019).
 //
-// Usage: node tools/validate.ts <root> [--fixtures]
+// Usage: bun tools/validate.ts <root> [--fixtures]
 //
 // Four passes, each reporting errors against the file they came from:
 //   1. Per file: the strict JSON Schema, `fromJson` and protovalidate for the
@@ -406,7 +406,7 @@ function main(argv: string[]): number {
   const args = argv.filter((a) => !a.startsWith("--"));
   const root = args[0];
   if (!root) {
-    console.error("usage: node tools/validate.ts <root> [--fixtures]");
+    console.error("usage: bun tools/validate.ts <root> [--fixtures]");
     return 2;
   }
   const options: ValidateOptions = argv.includes("--fixtures") ? { fixtures: true } : {};

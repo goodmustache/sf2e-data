@@ -103,9 +103,9 @@ describe("escapeForLog [RELEASE-009]", () => {
 
 describe("escapeForLog of a non-string [RELEASE-009]", () => {
   it("[RELEASE-009] quotes undefined, null and numbers instead of throwing", () => {
-    expect(escapeForLog(undefined as unknown as string)).toBe('"undefined"');
-    expect(escapeForLog(null as unknown as string)).toBe('"null"');
-    expect(escapeForLog(5 as unknown as string)).toBe('"5"');
+    expect(escapeForLog(undefined)).toBe('"undefined"');
+    expect(escapeForLog(null)).toBe('"null"');
+    expect(escapeForLog(5)).toBe('"5"');
   });
 });
 

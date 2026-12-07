@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
 // Builds one channel's site (docs/specs/release.md), run from the repository root.
 //
@@ -61,7 +61,7 @@ if (import.meta.main) {
     try {
       upstreams = JSON.parse(readFileSync(opts["--upstreams"], "utf8"));
     } catch (e) {
-      throw new Error(`cannot read upstreams file ${escapeForLog(opts["--upstreams"])}: ${errorForLog(e)}`);
+      throw new Error(`cannot read upstreams file ${escapeForLog(opts["--upstreams"])}: ${errorForLog(e)}`, { cause: e });
     }
     buildSite({
       channel: opts["--channel"],

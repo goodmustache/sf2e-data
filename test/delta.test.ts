@@ -4,10 +4,13 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { latestBuild, needsDelta, parseAssetName, parseVersionInfo, uploadedNames } from "../scripts/delta.mjs";
 import { testEnv } from "./helpers/env.ts";
+import { writeGhStub, type GhState } from "./helpers/gh.ts";
+import { committedPackageJson } from "./helpers/lock.ts";
 
 const repoRoot = join(import.meta.dirname, "..");
 
@@ -51,7 +54,7 @@ describe("parseVersionInfo [RELEASE-005]", () => {
     ["upstream without commit", JSON.stringify(info({ upstreams: { d: { repo: "o/d", ref: "main" } } }))],
     ["upstream bad commit", JSON.stringify(info({ upstreams: { d: { repo: "o/d", ref: "main", commit: "x" } } }))],
   ])("rejects %s", (_name, text) => {
-    expect(parseVersionInfo(text as string | undefined)).toBeUndefined();
+    expect(parseVersionInfo(text)).toBeUndefined();
   });
 });
 
@@ -103,8 +106,13 @@ describe("parseAssetName [RELEASE-004]", () => {
 });
 
 describe("asset names that are not strings [RELEASE-009]", () => {
-  it.each([null, 7, ["site-x"], { name: "x" }])("parseAssetName throws on %j, as the workflow's jq does", (name) => {
-    expect(() => parseAssetName(name as unknown as string)).toThrow(new Error(`an asset name must be a string, got ${escapeForLog(String(name))}`));
+  it.each([
+    [null, "null"],
+    [7, "7"],
+    [["site-x"], "site-x"],
+    [{ name: "x" }, "[object Object]"],
+  ])("parseAssetName throws on %j, as the workflow's jq does", (name, shown) => {
+    expect(() => parseAssetName(name as unknown as string)).toThrow(new Error(`an asset name must be a string, got ${escapeForLog(shown)}`));
   });
 
   it("latestBuild throws on a name that is not a string", () => {
@@ -248,7 +256,7 @@ describe("delta.mjs plan [RELEASE-004]", () => {
       (upstream === null ? NOT_FOUND : `out(JSON.stringify({ object: { type: "commit", sha: "${upstream}" } }));`);
     writeFileSync(
       gh,
-      `#!/usr/bin/env node
+      `#!${process.execPath} --no-env-file
 const fs = require("node:fs");
 const a = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(log)}, a.join(" ") + "\\n");
@@ -264,8 +272,9 @@ ${answer}
 `,
     );
     chmodSync(gh, 0o755);
-    const r = spawnSync("node", [script, "plan", ...args], {
-      cwd: repoRoot,
+    writeFileSync(join(dir, "package.json"), committedPackageJson(repoRoot));
+    const r = spawnSync(process.execPath, ["--no-env-file", script, "plan", ...args], {
+      cwd: dir,
       encoding: "utf8",
       env: testEnv({ PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...opts.env }),
     });
@@ -520,5 +529,40 @@ else fail("unexpected " + s);`;
     const r = run(`fail("must not be called");`, args);
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
+  });
+});
+
+describe("tagObject [RELEASE-006]", () => {
+  const T = "f".repeat(40);
+  const annotated: GhState = { repos: { "o/r": { refs: { "tags/v1.0.0": { type: "tag", sha: T } }, tags: { [T]: { type: "commit", sha: C } } } } };
+  const lightweight: GhState = { repos: { "o/r": { refs: { "tags/v1.0.0": { type: "commit", sha: C } } } } };
+
+  /** Calls delta.mjs's `name` for o/r's v1.0.0 in a child whose PATH starts with the stub `gh`. */
+  function call(name: "tagObject" | "tagCommit", state: GhState) {
+    const stub = mkdtempSync(join(tmpdir(), "gh-"));
+    dirs.push(stub);
+    writeGhStub(stub, state);
+    const code = `import * as delta from ${JSON.stringify(pathToFileURL(script).href)};
+process.stdout.write(JSON.stringify(delta[${JSON.stringify(name)}]("o/r", "v1.0.0", process.env) ?? null));`;
+    const r = spawnSync(process.execPath, ["--no-env-file", "-e", code], {
+      encoding: "utf8",
+      env: testEnv({ PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_TOKEN: "t" }),
+    });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    return JSON.parse(r.stdout) as unknown;
+  }
+
+  it("[RELEASE-006] tagObject returns an annotated tag's object and its commit", () => {
+    expect(call("tagObject", annotated)).toEqual({ object: T, commit: C });
+  });
+
+  it("[RELEASE-006] tagObject returns a lightweight tag's commit twice", () => {
+    expect(call("tagObject", lightweight)).toEqual({ object: C, commit: C });
+  });
+
+  it("[RELEASE-006] tagCommit returns the commit an annotated or lightweight tag names", () => {
+    expect(call("tagCommit", annotated)).toBe(C);
+    expect(call("tagCommit", lightweight)).toBe(C);
   });
 });

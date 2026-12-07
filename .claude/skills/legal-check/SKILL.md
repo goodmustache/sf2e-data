@@ -1,7 +1,7 @@
 ---
 name: legal-check
 description: Check a change for compliance with the Paizo Community Use Policy, the ORC License and this project's privacy rules. Use before merging anything that touches game data, legal notices, UI text and branding, network calls or dependencies.
-allowed-tools: Read Grep Glob Bash(git diff *) Bash(git ls-files *) Bash(node scripts/repo-guard.mjs)
+allowed-tools: Read Grep Glob Bash(git diff *) Bash(git ls-files *) Bash(bun scripts/repo-guard.mjs)
 ---
 
 # Legal & Privacy Check
@@ -10,7 +10,7 @@ LEGAL.md is the reference. These rules are not optional.
 
 ## Checks
 
-1. **Run `node scripts/repo-guard.mjs`.** It confirms that no PDFs or `raw/` files are tracked and that the required notice text is present in LEGAL.md.
+1. **Run `bun scripts/repo-guard.mjs`.** It confirms that no PDFs or `raw/` files are tracked and that the required notice text is present in LEGAL.md.
 2. **Notices unchanged.** If the diff touches LEGAL.md, LICENSE, NOTICE or the app's footer or `/legal` page:
    - the CUP notice is still verbatim;
    - the ORC notice, Reserved Material and Expressly Designated Licensed Material statements are still present.

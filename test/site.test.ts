@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md (RELEASE-005).
+import { byCode } from "./helpers/sort.ts";
 import { testEnv } from "./helpers/env.ts";
 import { spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -41,7 +42,7 @@ function fakeRoot(): string {
   return root;
 }
 
-const snapshot = (dir: string) => readdirSync(dir, { recursive: true }).sort();
+const snapshot = (dir: string) => readdirSync(dir, { recursive: true, encoding: "utf8" }).sort(byCode);
 
 /** Every file under `dir`, by relative path, with its text. */
 function tree(dir: string): Record<string, string> {
@@ -196,7 +197,7 @@ describe("buildSite", () => {
 
 describe("build-site CLI", () => {
   function run(args: string[], cwd: string, extra: Record<string, string> = {}) {
-    return spawnSync("node", [script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
+    return spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
   }
   function upstreamsFile(value: unknown = deltaUpstreams): string {
     const file = join(tempDir("site-up-"), "upstreams.json");

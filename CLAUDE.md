@@ -12,7 +12,7 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 | `sources/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml` | Overrides of entities from earlier releases |
 | `fixtures/sources/` | Invented ORIGINAL test data, same layout, never published |
 | `reserved-terms.yaml`, `fixtures/reserved-terms.yaml` | Reserved terms for `sources/` and `fixtures/sources/` (must sit next to the data root) |
-| `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Node |
+| `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Bun |
 | `scripts/`, `test/` | Scripts and their tests (Apache-2.0); `.github/workflows/publish.yml` runs the release scripts |
 | `docs/specs/` | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy |
 | `raw/` | Local extraction output. Gitignored and never committed |
@@ -30,10 +30,10 @@ Record shapes follow sf2e-schema v0.2.0; see `sources/README.md`.
 - **One file per entity**, with a canonical id of the form `<id-prefix>.<slug>` (e.g. `feat.quick-reload`), where the prefix is the body member name with `_` as `-`. The file name is the id and the folder is the prefix.
 - **Every text block carries its text origin** (the `origin` field): `TEXT_ORIGIN_VERBATIM_ORC`, `TEXT_ORIGIN_PARAPHRASE` or `TEXT_ORIGIN_ORIGINAL`.
 - **Verbatim text is mechanics only.** Lore, flavor, story, dialogue and setting description are Reserved Material: leave them out or paraphrase them.
-- **Reserved-term check.** `pnpm validate` scans author-written prose for the Reserved terms in `reserved-terms.yaml` (whole word, case-sensitive); a hit on an `allowAsName: false` term fails. Add terms there when Reserved Material is identified.
+- **Reserved-term check.** `bun run validate` scans author-written prose for the Reserved terms in `reserved-terms.yaml` (whole word, case-sensitive); a hit on an `allowAsName: false` term fails. Add terms there when Reserved Material is identified.
 - **Proper nouns** appear only as names and descriptive references.
 - **Boons keep their official names** and ids.
-- **Every source** declares a verbatim `attribution` (title, ©, authors) and `trademarkNotice`. Run `pnpm attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`.
+- **Every source** declares a verbatim `attribution` (title, ©, authors) and `trademarkNotice`. Run `bun run attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`.
 - **Extraction output goes to `raw/`** (gitignored). Compare it against AoN (next rule) before reviewing it, and keep the comparison report in `raw/` too. Review both before anything moves into `sources/`. Extraction tooling arrives in roadmap S7a; the comparison is S7b's `aon-check`.
 - **Use as much official text as possible, confirmed against Archives of Nethys** (AoN, https://2e.aonsrd.com). The book is the source of truth. For every mechanics text block:
   - Extract the book text, then compare it with the matching AoN page after normalizing whitespace, PDF hyphenation and line or page breaks, curly quotes, dashes and action glyphs. AoN rewrites the book's page cross-references ("see page 23") as links or chapter and step names; treat those as equivalent.
@@ -46,19 +46,20 @@ Record shapes follow sf2e-schema v0.2.0; see `sources/README.md`.
 ## Commands
 
 ```sh
-pnpm install
-pnpm validate              # validate sources/
-pnpm validate:fixtures     # validate fixtures/sources/
-pnpm test                  # vitest (tests cite [DATA-NNN] ids)
-pnpm typecheck             # tsc from typescript@7 (the native compiler)
-pnpm bundle                # dist/v1/ from sources/ (add --include-fixtures for a preview)
-pnpm attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
-pnpm spec:check            # spec traceability
-pnpm guard                 # no PDFs/raw tracked, legal notices present
-pnpm release:check         # package.json version vs. tags and CHANGELOG.md (CI runs it)
+bun install
+bun run validate              # validate sources/
+bun run validate:fixtures     # validate fixtures/sources/
+bun run test                  # vitest (tests cite [DATA-NNN] ids)
+bun run typecheck             # tsc from typescript@7 (the native compiler)
+bun run lint                  # type-aware Oxlint, .oxlintrc.json
+bun run bundle                # dist/v1/ from sources/ (add --include-fixtures for a preview)
+bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
+bun run spec:check            # spec traceability
+bun run guard                 # no PDFs/raw tracked, legal notices present
+bun run release:check         # package.json version vs. tags and CHANGELOG.md (CI runs it)
 ```
 
-Scripts behind the release workflow: `node scripts/release.mjs plan ...` (versions), `node scripts/delta.mjs plan ...` (when delta rebuilds), `node scripts/upstream.mjs install --channel <delta|semver> --out <file>` (resolves and installs the schema; overrides need `GITHUB_ACTIONS=true`), `node scripts/build-site.mjs --channel <delta|semver> --commit <sha> --upstreams <file> --out <dir>` (a channel's site), `node scripts/build-archive.mjs --site <dir> --prefix <name> --out <file>` (the bundle archive) and `node scripts/pages.mjs --out <dir>` (assembles Pages from release assets; needs `GH_REPO` and `GH_TOKEN`). The site scripts need an absent or empty output directory.
+Scripts behind the release workflow: `bun scripts/release.mjs plan ...` (versions), `bun scripts/delta.mjs plan ...` (when delta rebuilds), `bun scripts/upstream.mjs install --channel <delta|semver> --out <file>` (resolves and installs the schema; overrides need `GITHUB_ACTIONS=true`), `bun scripts/build-site.mjs --channel <delta|semver> --commit <sha> --upstreams <file> --out <dir>` (a channel's site), `bun scripts/build-archive.mjs --site <dir> --prefix <name> --out <file>` (the bundle archive) and `bun scripts/pages.mjs --out <dir>` (assembles Pages from release assets; needs `GH_REPO` and `GH_TOKEN`). The site scripts need an absent or empty output directory.
 
 ## Releases
 
@@ -67,7 +68,7 @@ Two channels, both published by `.github/workflows/publish.yml` (`docs/specs/rel
 - **delta**: every push to `main`. Prerelease and moving tag `delta`; Pages `/delta/`. Built with the schema's `delta`. `git fetch --tags` refuses to update an existing local `delta` without `--force`.
 - **semver**: a push that changes `version`, usually a merged PR. A version below the highest merged release tag fails, unless it is already released, which releases nothing. Lightweight, unsigned tag and release `vX.Y.Z`; Pages root, which serves delta until a first semver release with a site exists. Built with the schema pinned in `package.json`.
 
-A release is cut by merging a PR that sets `version` in `package.json` and the `## X.Y.Z` section of `CHANGELOG.md`. Nothing else is manual for a normal release (see `docs/versioning.md` for a refused tag and a force-push); `pnpm release:check` enforces it. `version` stays `0.0.0` until the first data release.
+A release is cut by merging a PR that sets `version` in `package.json` and the `## X.Y.Z` section of `CHANGELOG.md`. Nothing else is manual for a normal release (see `docs/versioning.md` for a refused tag and a force-push); `bun run release:check` enforces it. `version` stays `0.0.0` until the first data release.
 
 Forks choose the schema with the variables `SF2E_SCHEMA_REPO` and `SF2E_SCHEMA_VERSION`; see `README.md`. Don't merge workflow edits while a release is pending: GitHub may refuse to tag a commit whose workflow files differ from `main`'s. Don't tag by hand otherwise.
 
@@ -89,7 +90,7 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 2. **Update the living spec first.** Edit `docs/specs/<capability>.md` (conventions are in `docs/specs/README.md`) before writing any code.
 3. **Plan** with `superpowers:writing-plans`. The plan goes in `docs/superpowers/plans/`. The last task of every plan is "update living specs and run spec-gap-audit".
 4. **Implement with TDD** (`superpowers:test-driven-development`, `superpowers:subagent-driven-development`). Tests cite requirement IDs as `[AREA-NNN]`.
-5. **Verify.** Run `node scripts/spec-check.mjs`, the `spec-gap-audit` skill (or the `spec-auditor` agent), and `node scripts/repo-guard.mjs`. CodeQL code scanning runs on every PR; it must report no open alert in the PR's diff. Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
+5. **Verify.** Run `bun scripts/spec-check.mjs`, the `spec-gap-audit` skill (or the `spec-auditor` agent), and `bun scripts/repo-guard.mjs`. CodeQL code scanning runs on every PR; it must report no open alert in the PR's diff. Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
 
 **Bugs.** Classify each bug before fixing it: *spec missing*, *spec wrong* or *code violates spec*. Fix the spec where needed, then add a regression test that cites the ID.
 
@@ -97,7 +98,7 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 
 ## Hard rules
 
-- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The user's books live outside the repos, at `~/Downloads/Starfinder PDFs`. The pre-commit and reference-transaction hooks in `.githooks/` refuse a commit or a branch update that would add them, a Claude Code hook blocks commands that would add them or turn those hooks off, and CI, which checks the tree and every commit a push or pull request brings, is the gate.
+- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The user's books live outside the repos, at `~/Downloads/Starfinder PDFs`. The pre-commit and reference-transaction hooks in `.githooks/` refuse a commit or a branch update that would add them, a Claude Code hook blocks commands that would add them or turn those hooks off, and CI is the gate: its per-commit step runs the base branch's copy of repo-guard over every commit a push or pull request brings, so the pull request can't change it. CI's "Repo guard" and `bun run spec:check` steps run the pull request's own scripts on its tree, so a pull request can change their result (it always could, by editing the scripts); like a manual run on an untrusted branch, they are advisory.
 - **Legal.**
   - Keep the Paizo Community Use Policy (CUP) notice verbatim, along with the ORC notice and attribution in `LEGAL.md`. In telescope, the app's footer and `/legal` page also carry them.
   - Game *mechanics* text may be reproduced verbatim under ORC, with attribution.
@@ -113,5 +114,5 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 - **No force-pushes**, and only push when the user asks you to.
 
 ## Tooling
-- Node 26+, pnpm, `jq` and `bash` (the workflow tests need them), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
+- Bun 1.4.5, Oxlint 1.96.0 with oxlint-tsgolint 7.0.2009 (type-aware lint), `jq` and `bash` (the workflow tests need them), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
 - Run `scripts/setup-claude.sh` once per clone. It sets `core.hooksPath` to `.githooks` (the pre-commit and reference-transaction hooks; the Claude Code hook blocks commits and branch moves until it is set) and installs the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).

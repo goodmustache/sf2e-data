@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A stub `gh` that answers `gh api` reads for several repositories from a state file.
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { writeBunStub } from "./bun-stub.ts";
 
 export interface GitObject {
   type: string;
@@ -39,8 +40,7 @@ export interface GhState {
 }
 
 // Pages hold two items, so a script that reads only the first page is caught.
-const STUB = `#!${process.execPath}
-const fs = require("node:fs");
+const STUB = `const fs = require("node:fs");
 const path = require("node:path");
 const argv = process.argv.slice(2);
 fs.appendFileSync(path.join(__dirname, "calls.log"), JSON.stringify(argv) + "\\n");
@@ -101,10 +101,9 @@ if ((m = /^git\\/ref\\/(.+)$/.exec(p))) {
 } else die("unexpected " + argv.join(" "));
 `;
 
-/** Writes the stub `gh` and its state into `dir`, which goes first on PATH. */
+/** Writes the stub `gh` (through `writeBunStub`) and its state into `dir`, which goes first on PATH. */
 export function writeGhStub(dir: string, state: GhState): void {
-  writeFileSync(join(dir, "gh"), STUB);
-  chmodSync(join(dir, "gh"), 0o755);
+  writeBunStub(dir, "gh", STUB);
   writeFileSync(join(dir, "state.json"), JSON.stringify(state));
 }
 

@@ -23,3 +23,10 @@ export function schemaRequest(i: {
   env: Record<string, string | undefined>;
   pin: SchemaPin;
 }): { repo: string; tag?: string; overridden: boolean };
+
+/**
+ * Parses JSON like `JSON.parse`, but throws `<what> is not valid JSON: duplicate key <escaped key>` for an
+ * object key repeated at any depth, and `<what> is not valid JSON: <escaped message>` on a syntax error.
+ * With `trailingCommas`, a comma before `}` or `]` is allowed.
+ */
+export function parseJsonText(text: string, what: string, options?: { trailingCommas?: boolean }): unknown;

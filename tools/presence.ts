@@ -137,7 +137,7 @@ export function presenceErrors(name: MessageName | (string & {}), json: unknown,
     }
     for (const f of r.sortedFields) {
       if (!r.isSet(f)) continue;
-      if (f.fieldKind === "message") walk(r.get(f) as ReflectMessage, join(path, f.jsonName));
+      if (f.fieldKind === "message") walk(r.get(f), join(path, f.jsonName));
     }
   };
 
