@@ -1,4 +1,5 @@
 env = false
+telemetry = false
 
 [install]
 linker = "isolated"

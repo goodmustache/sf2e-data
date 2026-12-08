@@ -11,7 +11,7 @@ import { testEnv } from "./helpers/env.ts";
 import { assertLocked, packageJsonWithOverride, parseBunLock } from "../scripts/upstream.mjs";
 import { committedLock, committedPackageJson, lockedSchemaObject } from "./helpers/lock.ts";
 import { BUN_RUNTIME_VARIABLES, plantBunConfig, writeBunStub } from "./helpers/bun-stub.ts";
-import { ghCalls, writeGhStub, type GhState, type GitObject, type StubAsset, type StubRelease } from "./helpers/gh.ts";
+import { ghCalls, ghEnvs, UNRECORDED_ENV, writeGhStub, type GhState, type GitObject, type StubAsset, type StubRelease } from "./helpers/gh.ts";
 import { nestedTag } from "./helpers/workflow.ts";
 
 const repoRoot = join(import.meta.dirname, "..");
@@ -452,11 +452,14 @@ describe("upstream.mjs install", () => {
     config: string | undefined;
     exists: boolean;
     empty: boolean;
+    /** Its env names, sorted, without the ones `UNRECORDED_ENV` leaves out and the `STUB_` ones. */
     env: string[];
+    /** The `BUN_RUNTIME_VARIABLES` its caller set, which `writeBunStub` handed to the code as `STUB_<name>`. */
+    runtime: string[];
   }
 
-  // A stub bun that logs its argv, its --config= file and which of BUN_OPTIONS, the BUN_INSPECT variables, GH_TOKEN,
-  // GITHUB_TOKEN, SECRET and NODE_OPTIONS it got (writeBunStub hands the first four to the code as STUB_<name>),
+  // A stub bun that logs its argv, its --config= file, the names in its env and which Bun runtime variables it got
+  // (writeBunStub hands those to the code as STUB_<name>),
   // then installs the schema's package.json and leaves the lockfile the test chose.
   const BUN = `const fs = require("node:fs");
 const path = require("node:path");
@@ -464,8 +467,10 @@ const state = JSON.parse(fs.readFileSync(path.join(__dirname, "bun.json"), "utf8
 const argv = process.argv.slice(2);
 const config = argv.find((a) => a.startsWith("--config="))?.slice("--config=".length);
 const exists = config !== undefined && fs.existsSync(config);
-const env = [...${JSON.stringify(BUN_RUNTIME_VARIABLES.map((v) => `STUB_${v}`))}, "GH_TOKEN", "GITHUB_TOKEN", "SECRET", "NODE_OPTIONS"].filter((k) => k in process.env);
-fs.appendFileSync(path.join(__dirname, "bun.log"), JSON.stringify({ argv, config, exists, empty: exists && fs.readFileSync(config, "utf8") === "", env }) + "\\n");
+const saved = ${JSON.stringify(BUN_RUNTIME_VARIABLES.map((v) => `STUB_${v}`))};
+const env = Object.keys(process.env).filter((k) => !${JSON.stringify(UNRECORDED_ENV)}.includes(k) && !saved.includes(k)).sort();
+const runtime = saved.filter((k) => k in process.env).map((k) => k.slice("STUB_".length));
+fs.appendFileSync(path.join(__dirname, "bun.log"), JSON.stringify({ argv, config, exists, empty: exists && fs.readFileSync(config, "utf8") === "", env, runtime }) + "\\n");
 const dir = path.join(process.cwd(), "node_modules", "@goodmustache", "sf2e-schema");
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, "package.json"), state.manifest ?? JSON.stringify({ name: "@goodmustache/sf2e-schema", version: state.installed }));
@@ -473,6 +478,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
 `;
 
   const repoPackageJson = committedPackageJson(repoRoot);
+  const HOME = tempDir("home-");
 
   /** Writes the stub gh and bun into a new directory, with what the stub bun installs. */
   function stubs(s: Pick<Setup, "gh" | "installed" | "manifest" | "lock">): string {
@@ -516,11 +522,13 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
       encoding: "utf8",
       env: testEnv({
         PATH: `${stub}${delimiter}${process.env["PATH"]}`,
+        HOME,
         GH_TOKEN: "t",
         GITHUB_TOKEN: "t",
         SECRET: "s",
         NODE_OPTIONS: "--max-old-space-size=1",
         GITHUB_ENV: githubEnv,
+        DO_NOT_TRACK: undefined,
         BUN_OPTIONS: `--preload ${preload}`,
         BUN_INSPECT_PRELOAD: inspectPreload,
         ...s.env,
@@ -531,6 +539,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
       root,
       bun: bunCalls(stub),
       gh: ghCalls(stub),
+      ghEnvs: ghEnvs(stub),
       out: existsSync(out) ? (JSON.parse(readFileSync(out, "utf8")) as unknown) : undefined,
       githubEnv: readFileSync(githubEnv, "utf8"),
       packageJson: readFileSync(join(root, "package.json"), "utf8"),
@@ -558,7 +567,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
    * `--tsconfig-override`), without BUN_OPTIONS, the BUN_INSPECT variables or tokens. Each marker has only the line
    * of upstream.mjs's own Bun.
    */
-  function expectCleanInstall(r: ReturnType<typeof install>, frozen: boolean) {
+  function expectCleanInstall(r: ReturnType<typeof install>, frozen: boolean, names = ["HOME", "PATH"]) {
     expect(r.bun).toHaveLength(1);
     const call = r.bun[0]!;
     const f = call.config ?? "";
@@ -569,7 +578,8 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     expect(call.exists).toBe(true);
     expect(call.empty).toBe(true);
     expect(existsSync(f)).toBe(false);
-    expect(call.env).toEqual([]);
+    expect(call.env).toEqual(names);
+    expect(call.runtime).toEqual([]);
     expect(r.marker).toBe("ran\n");
     expect(r.inspectMarker).toBe("ran\n");
   }
@@ -592,6 +602,37 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     expectCleanInstall(r, true);
     expect(r.planted).toBe(false);
   });
+
+  it.each([
+    ["set", { BUN_INSTALL: tempDir("bun-install-") }, ["BUN_INSTALL", "HOME", "PATH"]],
+    ["unset", {}, ["HOME", "PATH"]],
+  ])("[RELEASE-010] with BUN_INSTALL %s, bun gets exactly PATH, HOME and BUN_INSTALL when set, and no token or Bun runtime variable", (_name, extra, names) => {
+    const r = install({ gh: pinTag(), installed: "0.2.0", env: extra });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expectCleanInstall(r, true, names);
+  });
+
+  it.each([
+    ["set", { DO_NOT_TRACK: "1" }, ["DO_NOT_TRACK", "HOME", "PATH"]],
+    ["unset", {}, ["HOME", "PATH"]],
+  ])("[RELEASE-010] with DO_NOT_TRACK %s, bun gets DO_NOT_TRACK only when set", (_name, extra, names) => {
+    const r = install({ gh: pinTag(), installed: "0.2.0", env: extra });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expectCleanInstall(r, true, names);
+  });
+
+  it.each([[SCHEMA], ["GoodMustache/SF2E-Schema"]])(
+    "[RELEASE-010] with SF2E_SCHEMA_REPO %s and the pin's tag, gh gets exactly PATH, HOME and GH_TOKEN from main",
+    (repo) => {
+      const r = install({ gh: pinTag(), installed: "0.2.0", env: { SF2E_SCHEMA_REPO: repo, SF2E_SCHEMA_VERSION: "v0.2.0" } });
+      expect(r.stderr).toBe("");
+      expect(r.status).toBe(0);
+      expect(r.ghEnvs.length).toBeGreaterThan(0);
+      expect(r.ghEnvs).toEqual(r.ghEnvs.map(() => ["GH_TOKEN", "HOME", "PATH"]));
+    },
+  );
 
   it("[RELEASE-010] install runs gh and bun with the env it is given, not this process's", () => {
     const given = stubs({ gh: pinTag(), installed: "0.2.0" });

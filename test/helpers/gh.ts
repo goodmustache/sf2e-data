@@ -2,7 +2,7 @@
 // A stub `gh` that answers `gh api` reads for several repositories from a state file.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { writeBunStub } from "./bun-stub.ts";
+import { BUN_RUNTIME_VARIABLES, writeBunStub } from "./bun-stub.ts";
 
 export interface GitObject {
   type: string;
@@ -39,11 +39,24 @@ export interface GhState {
   fail?: { match: string; status: number; message?: string }[];
 }
 
+/**
+ * Names the stub leaves out of its env record: the one macOS adds to every process, and `PWD`, which the shell of the
+ * `writeBunStub` shim sets whether or not its caller did. Every other name reaches the record as the caller passed it.
+ * A `STUB_<name>` the shim saved is recorded as the caller's `<name>`.
+ */
+export const UNRECORDED_ENV = ["__CF_USER_TEXT_ENCODING", "PWD"];
+
 // Pages hold two items, so a script that reads only the first page is caught.
 const STUB = `const fs = require("node:fs");
 const path = require("node:path");
 const argv = process.argv.slice(2);
 fs.appendFileSync(path.join(__dirname, "calls.log"), JSON.stringify(argv) + "\\n");
+const saved = ${JSON.stringify(BUN_RUNTIME_VARIABLES.map((v) => `STUB_${v}`))};
+const names = Object.keys(process.env)
+  .filter((k) => !${JSON.stringify(UNRECORDED_ENV)}.includes(k))
+  .map((k) => (saved.includes(k) ? k.slice("STUB_".length) : k))
+  .sort();
+fs.appendFileSync(path.join(__dirname, "envs.log"), JSON.stringify(names) + "\\n");
 const state = JSON.parse(fs.readFileSync(path.join(__dirname, "state.json"), "utf8"));
 const httpError = (status, message) => {
   process.stdout.write(JSON.stringify({ message, status: String(status) }));
@@ -110,6 +123,16 @@ export function writeGhStub(dir: string, state: GhState): void {
 /** The argv of each call the stub in `dir` received, in order. */
 export function ghCalls(dir: string): string[][] {
   const log = join(dir, "calls.log");
+  if (!existsSync(log)) return [];
+  return readFileSync(log, "utf8")
+    .trim()
+    .split("\n")
+    .map((l) => JSON.parse(l) as string[]);
+}
+
+/** The env names of each call the stub in `dir` received, sorted and without the `UNRECORDED_ENV` names, in call order. */
+export function ghEnvs(dir: string): string[][] {
+  const log = join(dir, "envs.log");
   if (!existsSync(log)) return [];
   return readFileSync(log, "utf8")
     .trim()
