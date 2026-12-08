@@ -25,8 +25,17 @@ if ! command -v typescript-language-server >/dev/null 2>&1; then
   bin=$(bun pm bin -g)
   if [ -L "$bin/typescript-language-server" ]; then
     entry=$(realpath "$bin/typescript-language-server")
+    # The entry goes into the wrapper as one single-quoted word, so nothing in it is expanded; a
+    # newline can't be written that way on one line, so it is refused (every non-printable byte shown as `?`).
+    case $entry in
+      *$'\n'*)
+        echo "Refusing to wrap an entry path that contains a newline: $(printf %s "$entry" | LC_ALL=C tr -c '[:print:]' '?')" >&2
+        exit 1
+        ;;
+    esac
+    quoted=${entry//\'/\'\\\'\'}
     rm -f "$bin/typescript-language-server"
-    printf '#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null "%s" "$@"\n' "$entry" > "$bin/typescript-language-server"
+    printf '#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null '"'"'%s'"'"' "$@"\n' "$quoted" > "$bin/typescript-language-server"
     chmod 755 "$bin/typescript-language-server"
   fi
   case ":$PATH:" in
