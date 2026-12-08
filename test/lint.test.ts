@@ -245,8 +245,8 @@ describe("Oxlint", () => {
     expect(enabled).toEqual(TOP_RULES);
   });
 
-  it("[DATA-023] the config ignores generated and build output", () => {
-    expect(config.ignorePatterns).toEqual(["**/dist/", "**/build/", "**/.svelte-kit/", "**/node_modules/"]);
+  it("[DATA-023] the config ignores generated and build output, and the guard-git subtree", () => {
+    expect(config.ignorePatterns).toEqual(["**/dist/", "**/build/", "**/.svelte-kit/", "**/node_modules/", "guard-git/"]);
   });
 
   it("[DATA-023] every comment in the config is a whole line", () => {

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # One-time setup for contributing with Claude Code.
-# It points git at .githooks, whose pre-commit hook refuses source PDFs and raw/
+# It points git at guard-git/githooks, whose pre-commit hook refuses source PDFs and raw/
 # output (DATA-022). The plugins are enabled in the committed .claude/settings.json,
 # but Claude Code does not download plugins automatically, so each clone has to
 # install them once.
 set -euo pipefail
 
-git -C "$(dirname "$0")/.." config core.hooksPath .githooks
+git -C "$(dirname "$0")/.." config core.hooksPath guard-git/githooks
 
 if ! command -v claude >/dev/null 2>&1; then
   echo "Claude Code CLI not found. Install it first: https://code.claude.com" >&2

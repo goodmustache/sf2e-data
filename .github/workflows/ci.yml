@@ -70,7 +70,7 @@ jobs:
           if [[ $base != 0000000000000000000000000000000000000000 ]]; then
             copy=${RUNNER_TEMP:?}/guard
             mkdir -p "$copy"
-            if git archive "$base" scripts/repo-guard.mjs scripts/cli.mjs 2>/dev/null | tar -x -C "$copy" \
+            if git archive "$base" scripts/repo-guard.mjs scripts/cli.mjs guard-git/forbidden.mjs guard-git/log.mjs 2>/dev/null | tar -x -C "$copy" \
               && ! probe=$(env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$cfg" --tsconfig-override="$cfg" "$copy/scripts/repo-guard.mjs" --commits 2>&1 >/dev/null) \
               && [[ $probe == "repo-guard: --commits needs a commit" ]]; then
               guard=$copy/scripts/repo-guard.mjs
@@ -87,6 +87,9 @@ jobs:
 
       - name: Repo guard
         run: bun run guard
+
+      - name: guard-git drift
+        run: bun scripts/guard-git-drift.mjs
 
       - uses: actions/cache@v6
         with:

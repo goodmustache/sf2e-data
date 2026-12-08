@@ -1,14 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Refuses a branch update that makes a commit adding a source PDF or raw extraction output reachable (DATA-022). It runs
+# Refuses a branch update that makes a commit adding a source PDF or raw extraction output reachable (GUARD-001). It runs
 # for every command that moves a branch or HEAD (commit, merge, cherry-pick, rebase, am, revert, reset, fetch into a
 # branch, ...), including those that run no pre-commit hook. Deletions, symbolic-ref updates, tags, refs/stash and
 # refs/remotes/* are left alone; a commit reachable only from them is checked when a branch moves to it, so only
-# branches count as checked. scripts/setup-claude.sh points core.hooksPath here.
+# branches count as checked. The host's setup (scripts/setup-claude.sh) points core.hooksPath at guard-git/githooks; this
+# hook runs the host's ./scripts/repo-guard.mjs from the top level.
 # The script runs on Bun with an empty file outside the tree as its config and tsconfig, no .env, and none of
 # BUN_OPTIONS, BUN_INSPECT, BUN_INSPECT_PRELOAD or BUN_INSPECT_CONNECT_TO (each can make Bun run other code first), so
 # a planted bunfig.toml (a preload), .env, tsconfig.json or jsconfig.json (whose paths can replace the script itself)
-# or one of those variables can't change its verdict.
+# or one of those variables can't change its verdict. The entry is spelled ./scripts/repo-guard.mjs: Bun runs a bare
+# name that isn't a file as the package.json script of that name, so a missing guard would pass.
 set -eu
 [ "${1-}" = prepared ] || exit 0
 top=$(git rev-parse --show-toplevel)
