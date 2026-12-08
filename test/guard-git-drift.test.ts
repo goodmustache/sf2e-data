@@ -72,15 +72,27 @@ describe("the guard-git drift check [DATA-024]", () => {
     expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
   });
 
+  it("[DATA-024] uses the newest squash, not the highest tag, after pulling back to an older tag", () => {
+    const up = upstream();
+    const dir = host(up.url);
+    release(up, "v0.2.0");
+    git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.2.0");
+    git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.1.0");
+    expect(git(dir, "rev-parse", "HEAD:guard-git")).toBe(git(up.dir, "rev-parse", "v0.1.0^{tree}"));
+    const r = run(dir, ["--remote", up.url]);
+    expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+  });
+
   it("[DATA-024] fails when guard-git/ is the older tag's tree after a newer squash", () => {
     const up = upstream();
     const dir = host(up.url);
     release(up, "v0.2.0");
     git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.2.0");
     commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => false;\n" }, "revert the pull");
+    expect(git(dir, "rev-parse", "HEAD:guard-git")).toBe(git(up.dir, "rev-parse", "v0.1.0^{tree}"));
     const r = run(dir, ["--remote", up.url]);
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/^guard-git-drift: guard-git\/ differs from the tree of [0-9a-f]{40}\n$/);
+    expect(r.stderr).toBe("guard-git-drift: guard-git/ differs from the tree of " + git(up.dir, "rev-parse", "v0.2.0") + "\n");
   });
 
   it("[DATA-024] fails when a file under guard-git/ is edited", () => {
@@ -89,7 +101,7 @@ describe("the guard-git drift check [DATA-024]", () => {
     commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => true;\n" });
     const r = run(dir, ["--remote", up.url]);
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/^guard-git-drift: guard-git\/ differs from the tree of [0-9a-f]{40}\n$/);
+    expect(r.stderr).toBe("guard-git-drift: guard-git/ differs from the tree of " + git(up.dir, "rev-parse", "v0.1.0") + "\n");
   });
 
   it("[DATA-024] fails when guard-git/ was squashed from an untagged upstream commit", () => {
