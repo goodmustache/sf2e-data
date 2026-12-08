@@ -51,7 +51,8 @@ describe("schema layers", () => {
   });
 
   it("[DATA-002] [DATA-007] a missing required field is reported with its JSON path, beside other problems", () => {
-    const { title: _, ...untitled } = validSource;
+    const untitled: Record<string, unknown> = { ...validSource };
+    delete untitled["title"];
     expect(checkMessage("Source", untitled)).toEqual(["source is missing required field `title`"]);
     expect(checkMessage("Source", untitled, "patched source")).toEqual(["patched source is missing required field `title`"]);
     expect(checkMessage("Source", { ...untitled, zzz: 1 }).sort()).toEqual([

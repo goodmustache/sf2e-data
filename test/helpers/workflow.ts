@@ -450,7 +450,7 @@ export function evaluate(expr: string, context: Record<string, unknown>): string
     if (v === undefined && path === "runner.os") return "Linux";
     return v ?? "";
   };
-  const hashFiles = (..._patterns: string[]) => HASH_FILES;
+  const hashFiles = () => HASH_FILES;
   const format = (text: string, ...args: unknown[]) => text.replace(/\{(\d)\}/g, (_, i: string) => String(args[Number(i)]));
   const token = /\s*('[^']*'|==|!=|&&|\|\||[!(),]|[A-Za-z_][\w-]*(?:\.[\w-]+)*)/y;
   let js = "";

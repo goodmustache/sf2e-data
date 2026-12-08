@@ -212,9 +212,8 @@ export function violations(source: string): string[] {
     if (lexed.masked[m.index] === "`") out.push("process.execPath shebang without --no-env-file");
   }
   for (const space of namespaces) {
-    for (const _match of text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(space)}(?![\\w$])(?!\\s*(?:\\?\\.|\\.)\\s*[A-Za-z_$])`, "g"))) {
-      out.push(`child_process namespace \`${space}\` used other than through a member`);
-    }
+    const bare = text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(space)}(?![\\w$])(?!\\s*(?:\\?\\.|\\.)\\s*[A-Za-z_$])`, "g"));
+    out.push(...Array.from(bare, () => `child_process namespace \`${space}\` used other than through a member`));
   }
   for (const [name, index] of envFunctions()) {
     for (const m of text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*\\(`, "g"))) {

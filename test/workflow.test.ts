@@ -1124,7 +1124,8 @@ describe("fork independence [RELEASE-006]", () => {
   function places(pattern: RegExp) {
     const found: { at: string; env: Record<string, string>; outside: boolean }[] = [];
     const record = (at: string, thing: object, env: Record<string, string> | undefined) => {
-      const { env: _env, ...rest } = thing as { env?: unknown };
+      const rest: Record<string, unknown> = { ...thing };
+      delete rest["env"];
       const held = Object.fromEntries(Object.entries(env ?? {}).filter(([k, v]) => pattern.test(k) || pattern.test(String(v))));
       const outside = pattern.test(JSON.stringify(rest));
       if (Object.keys(held).length > 0 || outside) found.push({ at, env: held, outside });
