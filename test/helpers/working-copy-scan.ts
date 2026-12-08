@@ -94,17 +94,23 @@ function rootNames(lexed: Lexed, depth: number): Set<string> {
   return roots;
 }
 
-/** Whether the arguments join a root and a path to package.json or bun.lock: `join(root, "package.json")`, `new URL("../bun.lock", import.meta.url)`. */
-function rootedTarget(args: Arg[], roots: Set<string>, depth: number): boolean {
+/** Whether the arguments join a root and a path to package.json or bun.lock: `join(root, "package.json")`, `new URL("../bun.lock", import.meta.url)`, or `join(root, dir, "package.json")`, whose `dir` can be `"."`. */
+function rootedTarget(args: Arg[], roots: Set<string>, depth: number, fixed: (text: string) => boolean): boolean {
   const at = args.findIndex((a) => TARGET.test(literal(a.text)?.split("/").at(-1) ?? ""));
   if (at === -1) return false;
   const climbs = literal(args[at]!.text)!.split("/").filter((s) => s !== "" && s !== ".").slice(0, -1);
   if (climbs.some((s) => s !== "..")) return false;
   const base = args.filter((_a, i) => i !== at);
   const literals = base.filter((a) => literal(a.text) !== undefined);
+  // A segment bound to literal directory names leads below the root, as a literal one does.
+  if (base.some((a, i) => i > 0 && fixed(a.text))) return false;
   const others = base.filter((a) => literal(a.text) === undefined);
-  if (others.length !== 1) return false;
   const climbed = literals.reduce((n, a) => n + (dots(a.text) ?? Number.NaN), climbs.length);
+  if (others.length > 1) {
+    const first = others[0]!.text.trim();
+    return climbed === 0 && (roots.has(first) || /^process\s*\.\s*cwd\s*\(\s*\)$/.test(first));
+  }
+  if (others.length !== 1) return false;
   if (roots.has(others[0]!.text.trim()) || /^process\s*\.\s*cwd\s*\(\s*\)$/.test(others[0]!.text.trim())) return climbed === 0;
   return /\bimport\s*\.\s*meta\s*\.\s*(?:dirname|url)\b/.test(others[0]!.text) && climbed + (dots(others[0]!.text) ?? Number.NaN) === depth;
 }
@@ -154,6 +160,13 @@ function rootReaders(lexed: Lexed, roots: Set<string>): string[] {
   return out;
 }
 
+/** Whether a reader's argument ends in package.json or bun.lock: a literal, or a join or template ending in one. */
+function endsInTarget(text: string): boolean {
+  const value = literal(text);
+  if (value !== undefined) return TARGET.test(value);
+  return /["'`/](?:\.\/)?(?:package\.json|bun\.lock)["'`]\s*\)?\s*$/.test(text.trim());
+}
+
 /** The index of the bracket closing the one at `open`. */
 function closing(masked: string, open: number): number {
   let depth = 0;
@@ -172,10 +185,17 @@ export function violations(source: string, file?: string): string[] {
   const all = bindings(lexed);
   const initializer = (name: string): string | undefined => all.find(([n]) => n === name)?.[1];
   const show = (index: number, args: Arg[]): string => `${lexed.stripped.slice(index, lexed.stripped.indexOf("(", index))}(${args.map((a) => a.text.trim()).join(", ")})`.replace(/\s+/g, " ");
+  // A segment bound to literal path segments, none of them "." or "": `const RULESET = join("packages", "ruleset")`.
+  const fixed = (text: string): boolean => {
+    const init = initializer(text.trim());
+    if (init === undefined) return false;
+    const parts = /^(?:path\s*\.\s*)?join\s*\(([\s\S]*)\)$/.exec(init)?.[1]?.split(",") ?? [init];
+    return parts.every((p) => /^[\w@-][\w@.-]*$/.test(literal(p) ?? ""));
+  };
   const out: string[] = [];
 
   for (const { index, args } of calls(lexed, ANY_CALL)) {
-    if (rootedTarget(args, roots, depth)) out.push(`the working tree's file: \`${show(index, args)}\``);
+    if (rootedTarget(args, roots, depth, fixed)) out.push(`the working tree's file: \`${show(index, args)}\``);
   }
   for (const { name, index, args } of calls(lexed, FS_READ_CALL)) {
     if (TARGET.test(literal(args[0]?.text ?? "") ?? "")) out.push(`a path relative to the working directory: \`${show(index, args)}\``);
@@ -184,7 +204,7 @@ export function violations(source: string, file?: string): string[] {
   const readers = rootReaders(lexed, roots);
   for (const reader of readers) {
     for (const { index, args } of calls(lexed, new RegExp(`(?<![\\w$])(${escapeRegExp(reader)})\\s*\\(`, "g"))) {
-      if (TARGET.test(literal(args[0]?.text ?? "") ?? "")) out.push(`the working tree's file through a helper: \`${show(index, args)}\``);
+      if (endsInTarget(args[0]?.text ?? "")) out.push(`the working tree's file through a helper: \`${show(index, args)}\``);
     }
   }
   for (const { index, args } of calls(lexed, READ_PIN_CALL)) {

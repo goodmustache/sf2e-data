@@ -3,7 +3,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { testEnv } from "./helpers/env.ts";
 import { scan, violations } from "./helpers/env-scan.ts";
 import { sourceFiles } from "./helpers/regexp-scan.ts";
 
@@ -11,6 +12,15 @@ describe("child process environments in test/ and tools/test/ [RELEASE-010]", ()
   it("[RELEASE-010] every child process gets an env built from scratch", () => {
     expect(scan(["test", "tools/test"], [".ts"])).toEqual([]);
   }, 30_000);
+
+  it("[RELEASE-010] testEnv passes DO_NOT_TRACK only when it is set", () => {
+    vi.stubEnv("DO_NOT_TRACK", "1");
+    expect(testEnv().DO_NOT_TRACK).toBe("1");
+    vi.unstubAllEnvs();
+    vi.stubEnv("DO_NOT_TRACK", undefined);
+    expect("DO_NOT_TRACK" in testEnv()).toBe(false);
+    vi.unstubAllEnvs();
+  });
 
   it("[RELEASE-010] the scan flags the whole environment, however it is spelled", () => {
     for (const source of [

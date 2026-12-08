@@ -364,7 +364,8 @@ if (command === "install") {
   const m = /^github:([^#]+)#([0-9a-f]{40})$/.exec(pkg.overrides?.["@goodmustache/sf2e-schema"] ?? "");
   if (m) {
     const lock = fs.readFileSync("bun.lock", "utf8");
-    fs.writeFileSync("bun.lock", lock.replace(/(@goodmustache\\/sf2e-schema@github:)[^#"]+#[0-9a-f]+/, "$1" + m[1] + "#" + m[2].slice(0, 7)));
+    const label = (m[1].replace("/", "-") + "-" + m[2].slice(0, 7)).toLowerCase();
+    fs.writeFileSync("bun.lock", lock.replace(/(@goodmustache\\/sf2e-schema@github:)[^#"]+#[0-9a-f]+/, "$1" + m[1] + "#" + m[2].slice(0, 7)).replace(/"goodmustache-sf2e-schema-[0-9a-f]+"/, JSON.stringify(label)));
   }
 } else if (command !== "run" && command !== "--filter") {
   process.stderr.write("unexpected " + argv.join(" ") + "\\n");
@@ -450,7 +451,7 @@ export function evaluate(expr: string, context: Record<string, unknown>): string
     if (v === undefined && path === "runner.os") return "Linux";
     return v ?? "";
   };
-  const hashFiles = (..._patterns: string[]) => HASH_FILES;
+  const hashFiles = () => HASH_FILES;
   const format = (text: string, ...args: unknown[]) => text.replace(/\{(\d)\}/g, (_, i: string) => String(args[Number(i)]));
   const token = /\s*('[^']*'|==|!=|&&|\|\||[!(),]|[A-Za-z_][\w-]*(?:\.[\w-]+)*)/y;
   let js = "";

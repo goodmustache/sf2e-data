@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { escapeForLog, escapeRegExp, replaceUntilStable } from "../scripts/cli.mjs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { BAD_SHAS, HASH_FILES, evaluate, interpolate, loadWorkflow, removeTempDirs, root, runJob, shells, tempDir, type Job, type Need, type State, type Step, type Workflow, type BunCall } from "./helpers/workflow.js";
-import { inspectPreload, PLANTED_OPTIONS, plantBunConfig } from "./helpers/bun-stub.ts";
+import { inspectPreload, PLANTED_OPTIONS, plantBunConfig, TSCONFIGS } from "./helpers/bun-stub.ts";
 import { committedLock, committedPackageJson, installedSchemaVersion, lockedSchemaObject } from "./helpers/lock.ts";
 import { lex } from "./helpers/source.ts";
 import { byCode } from "./helpers/sort.ts";
@@ -75,6 +75,19 @@ function scriptsRepo(): string {
 
 vi.setConfig({ testTimeout: 30_000 });
 afterAll(removeTempDirs);
+
+describe.each([
+  ["ci.yml", ci],
+  ["publish.yml", workflow],
+])("%s turns off Bun's crash reports [RELEASE-007]", (_name, wf) => {
+  it("[RELEASE-007] sets DO_NOT_TRACK to 1 for every job at workflow level, and no job sets it", () => {
+    expect(wf.env?.["DO_NOT_TRACK"]).toBe("1");
+    for (const job of Object.values(wf.jobs)) {
+      expect(job.env?.["DO_NOT_TRACK"]).toBeUndefined();
+      for (const step of job.steps) expect(step.env?.["DO_NOT_TRACK"]).toBeUndefined();
+    }
+  });
+});
 
 describe("YAML files other tools read [RELEASE-004]", () => {
   // GitHub reads YAML as 1.1, where U+0085, U+2028 and U+2029 are line breaks. Requiring printable ASCII rules those out, along with anything else a 1.1 parser could read differently.
@@ -1001,13 +1014,14 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
     }
   });
 
-  it("a bunfig.toml preload, a .env, a tsconfig.json and jsconfig.json paths mapping, BUN_OPTIONS and BUN_INSPECT_PRELOAD in the checkout change nothing", () => {
+  it.each(TSCONFIGS)("a bunfig.toml preload, a .env, a %s paths mapping, BUN_OPTIONS and BUN_INSPECT_PRELOAD in the checkout change nothing", (tsconfig) => {
     // The plants write dir/planted, and the preload appends to its marker; either one running at all is a failure.
     const preload = inspectPreload(tempDir("inspect-preload-"));
     const options = { BUN_OPTIONS: PLANTED_OPTIONS, ...preload.env };
     const plant = (dir: string) => {
-      plantBunConfig(dir);
-      git(dir, "add", "-f", "bunfig.toml", "p.js", ".env", "tsconfig.json", "jsconfig.json");
+      plantBunConfig(dir, tsconfig);
+      expect(existsSync(join(dir, TSCONFIGS.find((f) => f !== tsconfig)!))).toBe(false);
+      git(dir, "add", "-f", "bunfig.toml", "p.js", ".env", tsconfig);
     };
     const { dir, c2 } = history();
     plant(dir);
@@ -1124,7 +1138,8 @@ describe("fork independence [RELEASE-006]", () => {
   function places(pattern: RegExp) {
     const found: { at: string; env: Record<string, string>; outside: boolean }[] = [];
     const record = (at: string, thing: object, env: Record<string, string> | undefined) => {
-      const { env: _env, ...rest } = thing as { env?: unknown };
+      const rest: Record<string, unknown> = { ...thing };
+      delete rest["env"];
       const held = Object.fromEntries(Object.entries(env ?? {}).filter(([k, v]) => pattern.test(k) || pattern.test(String(v))));
       const outside = pattern.test(JSON.stringify(rest));
       if (Object.keys(held).length > 0 || outside) found.push({ at, env: held, outside });
@@ -1176,14 +1191,50 @@ describe("fork independence [RELEASE-006]", () => {
     );
   });
 
-  it.each(scripts)("[RELEASE-006] scripts/%s names the repository variables only if it parses the schema request", (file) => {
-    expect(VARIABLE_NAMES.test(code(file))).toBe(file === "upstream-request.mjs");
+  /** The text of a script's `function main`, from its name to its closing brace, without comments. */
+  const mainOf = (file: string) => {
+    const { stripped, masked } = lex(read(`scripts/${file}`));
+    const start = masked.search(/\bfunction\s+main\s*\(/);
+    expect(start, file).toBeGreaterThanOrEqual(0);
+    // The body's brace is the first one after the parameter list's closing parenthesis.
+    let depth = 0;
+    let i = masked.indexOf("(", start);
+    for (; i < masked.length; i++) {
+      if (masked[i] === "(") depth++;
+      else if (masked[i] === ")" && --depth === 0) break;
+    }
+    i = masked.indexOf("{", i);
+    for (depth = 0; i < masked.length; i++) {
+      if (masked[i] === "{") depth++;
+      else if (masked[i] === "}" && --depth === 0) return stripped.slice(start, i + 1);
+    }
+    throw new Error(`scripts/${file} has no closed function main`);
+  };
+  const named = (text: string) => text.match(new RegExp(VARIABLE_NAMES, "g")) ?? [];
+
+  it("[RELEASE-006] the names check finds every occurrence", () => {
+    expect(named("SF2E_SCHEMA_REPO; x.SF2E_SCHEMA_VERSION SF2E_SCHEMA_REPO")).toEqual(["SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "SF2E_SCHEMA_REPO"]);
+  });
+
+  /** The repository variables `upstream.mjs` names, in `main` only, where it builds the environment it passes on. */
+  const UPSTREAM_VARIABLES = ["SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION"];
+
+  it.each(scripts)("[RELEASE-006] scripts/%s names the repository variables only where it may", (file) => {
+    const all = named(code(file));
+    if (file === "upstream-request.mjs") expect(all.length).toBeGreaterThan(0);
+    else if (file === "upstream.mjs") {
+      // The CLI reads them by name in main and passes them on, so nothing else in the script names them.
+      expect(named(mainOf(file))).toEqual(all);
+      expect([...new Set(all)].sort()).toEqual(UPSTREAM_VARIABLES);
+    } else expect(all).toEqual([]);
   });
 
   it("[RELEASE-006] only the CLIs of delta.mjs and upstream.mjs pass the environment to the schema request", () => {
     const callers = scripts.filter((f) => f !== "upstream-request.mjs" && /\bschemaRequest\b/.test(code(f)));
     expect(callers.sort()).toEqual(["delta.mjs", "upstream.mjs"]);
-    expect(scripts.filter((f) => /\benv: process\.env\b/.test(code(f))).sort()).toEqual(["delta.mjs", "upstream.mjs"]);
+    // delta.mjs passes the whole environment on; upstream.mjs passes the repository variables from process.env by name.
+    expect(scripts.filter((f) => /\benv: process\.env\b/.test(code(f))).sort()).toEqual(["delta.mjs"]);
+    for (const name of UPSTREAM_VARIABLES) expect(mainOf("upstream.mjs")).toContain(`${name}: process.env.${name},`);
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads GITHUB_ACTIONS and GITHUB_ENV only if it installs the schema", (file) => {
@@ -1192,13 +1243,15 @@ describe("fork independence [RELEASE-006]", () => {
 
   /** Reads of the environment in a script, other than of a named variable that is allowed. */
   const ALLOWED_ENV = ["GITHUB_REPOSITORY", "GH_REPO", "GITHUB_ACTIONS", "GITHUB_ENV", "SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "PATH"];
-  const otherReads = (source: string) => {
+  /** What `upstream.mjs` reads besides: the variables its install child processes get. */
+  const INSTALL_ENV = ["HOME", "GH_TOKEN", "BUN_INSTALL", "DO_NOT_TRACK"];
+  const otherReads = (source: string, allowed = ALLOWED_ENV) => {
     const { stripped, masked } = lex(source);
     // A module specifier is a whole string literal; everything else is read from the code with literals and comments masked.
     const specifiers = [...stripped.matchAll(/(["'])(?:node:)?process\1/g)].map(([text]) => text);
     const reads = [...masked.matchAll(/\bprocess\s*\[|\bprocess\?|[=(]\s*process\b(?!\.)|\bprocess\.env\b(?:\.(\w+))?[^\n]?/g)]
       // The whole environment, passed on to a child process.
-      .filter(([text, name]) => (name === undefined ? !/^process\.env[,)]$/.test(text) : !ALLOWED_ENV.includes(name)))
+      .filter(([text, name]) => (name === undefined ? !/^process\.env[,)]$/.test(text) : !allowed.includes(name)))
       .map(([text]) => text);
     return [...specifiers, ...reads];
   };
@@ -1222,7 +1275,7 @@ describe("fork independence [RELEASE-006]", () => {
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads only the variables it may", (file) => {
-    expect(otherReads(read(`scripts/${file}`))).toEqual([]);
+    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : ALLOWED_ENV)).toEqual([]);
   });
 
   it.each(WORKFLOWS)("[RELEASE-006] %s takes its repository from the running repository", (file) => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // scripts/setup-claude.sh: core.hooksPath and the Claude Code plugins (DATA-022).
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, lstatSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { inspectPreload } from "./helpers/bun-stub.ts";
@@ -27,17 +27,23 @@ function linkTool(bin: string, name: string) {
   symlinkSync(found, join(bin, name));
 }
 
+/** `text` as one literal word for /bin/sh. */
+function sq(text: string) {
+  return `'${text.replaceAll("'", "'\\''")}'`;
+}
+
 /** A stub `bun` that logs `add -g` and `pm bin -g`, and hands everything else to the real Bun. */
 function bunStub(bin: string, globalDir: string, globalBin: string | undefined) {
+  const [qBin, qDir, qBinOut] = [sq(bin), sq(globalDir), sq(globalBin ?? bin)];
   const stub = `#!/bin/sh
 if [ "$1 $2" = "add -g" ]; then
-  echo "$*" >> "${bin}/bun.log"
-  mkdir -p "${globalDir}/node_modules/typescript-language-server/lib"
-  printf 'stub cli\n' > "${globalDir}/node_modules/typescript-language-server/lib/cli.mjs"
-  ${globalBin === undefined ? `ln -sf "${globalDir}/node_modules/typescript-language-server/lib/cli.mjs" "${bin}/typescript-language-server"` : ":"}
+  echo "$*" >> ${qBin}/bun.log
+  mkdir -p ${qDir}/node_modules/typescript-language-server/lib
+  printf 'stub cli\n' > ${qDir}/node_modules/typescript-language-server/lib/cli.mjs
+  ${globalBin === undefined ? `ln -sf ${qDir}/node_modules/typescript-language-server/lib/cli.mjs ${qBin}/typescript-language-server` : ":"}
   exit 0
 fi
-if [ "$1 $2 $3" = "pm bin -g" ]; then echo "${globalBin ?? bin}"; exit 0; fi
+if [ "$1 $2 $3" = "pm bin -g" ]; then echo ${qBinOut}; exit 0; fi
 exec "${process.execPath}" --no-env-file "$@"
 `;
   writeFileSync(join(bin, "bun"), stub);
@@ -45,7 +51,7 @@ exec "${process.execPath}" --no-env-file "$@"
 }
 
 /** Runs a copy of setup-claude.sh in a new git repository; `installed` is what `claude plugin list --json` prints (a string as is). */
-function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true, globalBin?: string) {
+function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true, globalBin?: string, globalName = "global", shell = "bash") {
   const repo = tempDir("setup-claude-");
   mkdirSync(join(repo, "scripts"));
   copyFileSync(join(REPO, "scripts/setup-claude.sh"), join(repo, "scripts/setup-claude.sh"));
@@ -57,7 +63,7 @@ function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true,
     writeFileSync(join(bin, "typescript-language-server"), "#!/bin/sh\n");
     chmodSync(join(bin, "typescript-language-server"), 0o755);
   }
-  const globalDir = tempDir("setup-claude-global-");
+  const globalDir = join(tempDir("setup-claude-global-"), globalName);
   linkTool(bin, "git");
   linkTool(bin, "bash");
   bunStub(bin, globalDir, globalBin);
@@ -67,7 +73,7 @@ function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true,
   writeFileSync(join(bin, "list-rc"), String(listRc));
   writeFileSync(join(bin, "install-rc"), String(installRc));
   writeFileSync(join(bin, "installs.log"), "");
-  const res = spawnSync("bash", [join(repo, "scripts/setup-claude.sh")], {
+  const res = spawnSync(shell, [join(repo, "scripts/setup-claude.sh")], {
     cwd: repo,
     encoding: "utf8",
     env: testEnv({ PATH: `${bin}:/usr/bin:/bin` }),
@@ -101,8 +107,36 @@ describe("setup-claude.sh", () => {
     expect(stat.isFile()).toBe(true);
     expect(stat.mode & 0o777).toBe(0o755);
     expect(readFileSync(wrapper, "utf8")).toBe(
-      `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null "${realpathSync(cli)}" "$@"\n`,
+      `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null '${realpathSync(cli)}' "$@"\n`,
     );
+  });
+
+  it.each(["bash", "/bin/bash"].flatMap((shell) => [
+    ["a space, a $ and a variable name", "a b$HOME`x\"y", shell],
+    ["a single quote", "it's", shell],
+    ["a command substitution", "$(touch pwned)", shell],
+  ]))("[DATA-022] the typescript-language-server wrapper keeps an entry path with %s literal under %s", (_case, name, shell) => {
+    const { res, bin, globalDir } = setup([], 0, 0, false, undefined, name, shell);
+    expect(res.status, res.stderr).toBe(0);
+    const cli = join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs");
+    writeFileSync(cli, 'console.log("server");\n');
+    const wrapper = join(bin, "typescript-language-server");
+    expect(readFileSync(wrapper, "utf8")).toContain(` bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null ${sq(realpathSync(cli))} "$@"\n`);
+    const bunBin = tempDir("setup-claude-realbun-");
+    symlinkSync(process.execPath, join(bunBin, "bun"));
+    const project = tempDir("setup-claude-project-");
+    const run = spawnSync(wrapper, ["--stdio"], { cwd: project, encoding: "utf8", env: testEnv({ PATH: `${bunBin}:/usr/bin:/bin` }) });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toBe("server\n");
+    expect(existsSync(join(project, "pwned"))).toBe(false);
+  });
+
+  it.each(["bash", "/bin/bash"])("[DATA-022] refuses an entry path that contains a newline under %s, leaving the link in place", (shell) => {
+    const { res, bin } = setup([], 0, 0, false, undefined, "a\nb\x1b[31m\rc", shell);
+    expect(res.status).not.toBe(0);
+    expect(res.stderr).toContain("/a?b?[31m?c/node_modules/");
+    expect(res.stderr.split("").every((c) => c === "\n" || (c >= " " && c !== "\x7f"))).toBe(true);
+    expect(lstatSync(join(bin, "typescript-language-server")).isSymbolicLink()).toBe(true);
   });
 
   it.each([

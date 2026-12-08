@@ -22,6 +22,7 @@ defaults:
     shell: bash
 
 env:
+  DO_NOT_TRACK: "1"
   # Loaded by every run block that calls gh or jq, with eval "$GH_HELPERS". Each call goes through run_gh or run_jq, so the
   # log gets what the tool wrote to stderr as one escaped line (RELEASE-009).
   GH_HELPERS: |

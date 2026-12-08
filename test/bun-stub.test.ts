@@ -18,6 +18,18 @@ function tempDir(prefix: string): string {
   return dir;
 }
 
+it.each(["tsconfig.json", "jsconfig.json"] as const)("[RELEASE-010] plantBunConfig plants %s alone when asked for it, and both by default", (tsconfig) => {
+  const only = tempDir("plant-one-");
+  plantBunConfig(only, tsconfig);
+  const other = tsconfig === "tsconfig.json" ? "jsconfig.json" : "tsconfig.json";
+  expect(existsSync(join(only, tsconfig))).toBe(true);
+  expect(existsSync(join(only, other))).toBe(false);
+  const both = tempDir("plant-both-");
+  plantBunConfig(both);
+  expect(existsSync(join(both, "tsconfig.json"))).toBe(true);
+  expect(existsSync(join(both, "jsconfig.json"))).toBe(true);
+});
+
 it("[RELEASE-010] a stub written by writeBunStub ignores a planted bunfig.toml, .env, tsconfig.json and BUN_OPTIONS, and reports BUN_OPTIONS", () => {
   const stub = tempDir("stub-");
   const planted = tempDir("planted-");

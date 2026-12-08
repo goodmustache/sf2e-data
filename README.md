@@ -50,7 +50,7 @@ The root serves delta until a semver release has a site. Each site has a `versio
 
 ## Development
 
-Requires Bun 1.4.5+. Bun runs the TypeScript tools directly; there is no build step.
+Requires Bun 1.4.5+. Bun runs the TypeScript tools directly; there is no build step. Set `DO_NOT_TRACK=1` in your shell: the repository's `bunfig.toml` turns Bun's crash reports off, but the guards, Claude Code hooks, language-server wrapper and schema install run Bun with an empty `--config`, so they read only the variable.
 
 ```sh
 bun install

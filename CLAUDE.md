@@ -114,5 +114,6 @@ Every feature and every bug fix follows this loop, using the **Superpowers** plu
 - **No force-pushes**, and only push when the user asks you to.
 
 ## Tooling
-- Bun 1.4.5, Oxlint 1.96.0 with oxlint-tsgolint 7.0.2009 (type-aware lint), `jq` and `bash` (the workflow tests need them), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
+- Set `DO_NOT_TRACK=1` in your shell so Bun uploads no crash reports (`bunfig.toml` sets `telemetry = false`, but the guards, the Claude Code hooks, the language-server wrapper and the schema install run Bun with an empty `--config` that skips it, so they read only the variable); CI sets it at workflow level.
+- Bun 1.4.5, Oxlint 1.96.0 with oxlint-tsgolint 7.0.2009 (type-aware lint), `jq` and `bash` (the workflow tests need them), `/bin/dash` (the test stubs run under it), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
 - Run `scripts/setup-claude.sh` once per clone. It sets `core.hooksPath` to `.githooks` (the pre-commit and reference-transaction hooks; the Claude Code hook blocks commits and branch moves until it is set) and installs the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).
