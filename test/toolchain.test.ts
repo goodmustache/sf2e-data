@@ -75,7 +75,7 @@ describe("Bun as runtime and package manager", () => {
 afterAll(removeTempDirs);
 
 const PRE_TOOL_USE =
-  'f=$(mktemp) || exit 2; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-git.mjs"; s=$?; rm -f "$f"; [ "$s" -eq 0 ] || exit 2';
+  'f=$(mktemp) || exit 2; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/guard-git/guard-git.mjs"; s=$?; rm -f "$f"; [ "$s" -eq 0 ] || exit 2';
 const STOP =
   'f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-spec-check.mjs"; s=$?; rm -f "$f"; exit $s';
 
@@ -107,20 +107,6 @@ function plant(dir: string, tsconfig: (typeof TSCONFIGS)[number]) {
 }
 
 describe("hooks on Bun without tree config", () => {
-  it("[DATA-022] the githooks run repo-guard on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
-    const pre = read(".githooks/pre-commit");
-    const ref = read(".githooks/reference-transaction");
-    expect(pre.split("\n")).toContain('env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$config" --tsconfig-override="$config" ./scripts/repo-guard.mjs --staged');
-    expect(ref.split("\n").map((l) => l.trim())).toContain(
-      'if ! out=$(env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$config" --tsconfig-override="$config" ./scripts/repo-guard.mjs --commits "$new" --not --branches </dev/null 2>&1); then',
-    );
-    for (const text of [pre, ref]) {
-      expect(text).toContain("config=$(mktemp)");
-      expect(text).toContain("trap 'rm -f \"$config\"' EXIT");
-      expect(text).not.toMatch(/\bnode\b/);
-    }
-  });
-
   it("[DATA-022] settings run each Claude Code hook on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
     expect(preToolUse).toBe(PRE_TOOL_USE);
     expect(stop).toBe(STOP);
@@ -141,11 +127,10 @@ describe("hooks on Bun without tree config", () => {
   it.each(TSCONFIGS)("[DATA-022] the guard-git hook command blocks with planted config, BUN_INSPECT_PRELOAD and a %s paths mapping", (tsconfig) => {
     const dir = tempDir("toolchain-guard-");
     expect(spawnSync("git", ["init", "-q"], { cwd: dir, env: testEnv() }).status).toBe(0);
-    expect(spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd: dir, env: testEnv() }).status).toBe(0);
-    mkdirSync(join(dir, ".claude/hooks"), { recursive: true });
+    expect(spawnSync("git", ["config", "core.hooksPath", "guard-git/githooks"], { cwd: dir, env: testEnv() }).status).toBe(0);
     mkdirSync(join(dir, "scripts"));
-    mkdirSync(join(dir, ".githooks"));
-    const files = [".claude/hooks/guard-git.mjs", "scripts/repo-guard.mjs", "scripts/cli.mjs", ...readdirSync(join(root, ".githooks")).map((f) => `.githooks/${f}`)];
+    mkdirSync(join(dir, "guard-git/githooks"), { recursive: true });
+    const files = ["guard-git/guard-git.mjs", "guard-git/forbidden.mjs", "guard-git/log.mjs", "scripts/repo-guard.mjs", "scripts/cli.mjs", ...readdirSync(join(root, "guard-git/githooks")).map((f) => `guard-git/githooks/${f}`)];
     for (const f of files) {
       copyFileSync(join(root, f), join(dir, f));
       chmodSync(join(dir, f), statSync(join(root, f)).mode);
@@ -158,7 +143,7 @@ describe("hooks on Bun without tree config", () => {
       encoding: "utf8",
     });
     expect(result.status).toBe(2);
-    expect(result.stderr.startsWith("Blocked by .claude/hooks/guard-git.mjs:")).toBe(true);
+    expect(result.stderr.startsWith("Blocked by guard-git/guard-git.mjs:")).toBe(true);
     expect(existsSync(join(dir, "planted"))).toBe(false);
     expect(planted.ran()).toEqual([]);
   });

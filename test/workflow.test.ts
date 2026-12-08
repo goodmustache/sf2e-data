@@ -989,7 +989,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
     // Kills dropping the fallback (the base copy would pass or fail to extract), and a probe that accepts any refusal.
     const { dir, c0 } = history();
     const old = commit(dir, base);
-    git(dir, "checkout", "-q", c0, "--", "scripts");
+    git(dir, "checkout", "-q", c0, "--", "scripts", "guard-git");
     const head = commit(dir, { "y.pdf": "y" });
     expect(runStep(dir, { event_name: "pull_request", base: old, head })).toMatchObject({
       status: 1,

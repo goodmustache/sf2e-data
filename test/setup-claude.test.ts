@@ -187,7 +187,7 @@ describe("setup-claude.sh", () => {
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain("superpowers is already installed for your user (superpowers@anthropic-plugin-directory); skipping.");
     expect(installs).toEqual(["typescript-lsp@claude-plugins-official --scope project"]);
-    expect(hooksPath).toBe(".githooks\n");
+    expect(hooksPath).toBe("guard-git/githooks\n");
   });
 
   it("[DATA-022] installs both plugins when neither is installed for the user", () => {
@@ -200,7 +200,7 @@ describe("setup-claude.sh", () => {
       "superpowers@claude-plugins-official --scope project",
       "typescript-lsp@claude-plugins-official --scope project",
     ]);
-    expect(hooksPath).toBe(".githooks\n");
+    expect(hooksPath).toBe("guard-git/githooks\n");
   });
 
   it.each([
@@ -220,6 +220,6 @@ describe("setup-claude.sh", () => {
     const { res, installs, hooksPath } = setup([], 1);
     expect(res.status).not.toBe(0);
     expect(installs).toEqual(["superpowers@claude-plugins-official --scope project"]);
-    expect(hooksPath).toBe(".githooks\n");
+    expect(hooksPath).toBe("guard-git/githooks\n");
   });
 });

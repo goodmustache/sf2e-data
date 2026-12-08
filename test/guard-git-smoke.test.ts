@@ -1,0 +1,97 @@
+// Tests for docs/specs/data-pipeline.md: the hooks are the guard-git subtree, wired into this repository (DATA-022).
+import { spawnSync } from "node:child_process";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { delimiter, dirname, join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { testEnv } from "./helpers/env.ts";
+import { removeTempDirs, root, tempDir } from "./helpers/workflow.ts";
+
+afterAll(removeTempDirs);
+
+const read = (path: string): string => readFileSync(join(root, path), "utf8");
+
+const settings = JSON.parse(read(".claude/settings.json")) as { hooks: { PreToolUse: { hooks: { command: string }[] }[] } };
+const PRE_TOOL_USE = settings.hooks.PreToolUse[0]?.hooks[0]?.command ?? "";
+
+/** What the host needs from the working tree for the hooks to run: the subtree's entry points and the host scripts they call. */
+const FILES = [
+  "guard-git/guard-git.mjs",
+  "guard-git/forbidden.mjs",
+  "guard-git/log.mjs",
+  "guard-git/githooks/pre-commit",
+  "guard-git/githooks/reference-transaction",
+  "scripts/repo-guard.mjs",
+  "scripts/cli.mjs",
+  "scripts/setup-claude.sh",
+];
+
+function git(cwd: string, ...args: string[]) {
+  return spawnSync("git", args, { cwd, env: testEnv(), encoding: "utf8" });
+}
+
+/** A repository holding FILES as the working tree has them, committed without hooks, then set up by scripts/setup-claude.sh (its `claude` and language server are stubs). */
+function hostRepo(): string {
+  const dir = tempDir("guard-git-smoke-");
+  for (const f of FILES) {
+    mkdirSync(join(dir, dirname(f)), { recursive: true });
+    copyFileSync(join(root, f), join(dir, f));
+    chmodSync(join(dir, f), statSync(join(root, f)).mode);
+  }
+  writeFileSync(join(dir, "package.json"), "{}\n");
+  expect(git(dir, "init", "-q").status).toBe(0);
+  for (const [k, v] of [["user.name", "t"], ["user.email", "t@example.com"], ["commit.gpgsign", "false"]] as const) expect(git(dir, "config", k, v).status).toBe(0);
+  expect(git(dir, "add", "-A").status).toBe(0);
+  expect(git(dir, "commit", "-q", "-m", "host").status).toBe(0);
+  const stubs = tempDir("guard-git-smoke-stubs-");
+  for (const name of ["claude", "typescript-language-server"]) {
+    writeFileSync(join(stubs, name), "#!/bin/sh\nexit 0\n");
+    chmodSync(join(stubs, name), 0o755);
+  }
+  const setup = spawnSync("bash", [join(dir, "scripts/setup-claude.sh")], { cwd: dir, env: testEnv({ PATH: `${stubs}${delimiter}${process.env["PATH"]}` }), encoding: "utf8" });
+  expect(setup.status, setup.stderr).toBe(0);
+  return dir;
+}
+
+function claudeHook(dir: string, command: string) {
+  return spawnSync("sh", ["-c", PRE_TOOL_USE], { cwd: dir, env: testEnv({ HOME: process.env["HOME"], CLAUDE_PROJECT_DIR: dir }), input: JSON.stringify({ tool_input: { command } }), encoding: "utf8" });
+}
+
+describe("the host runs guard-git from the subtree", () => {
+  it("[DATA-022] settings, setup and the host scripts name guard-git/", () => {
+    expect(PRE_TOOL_USE).toContain('"${CLAUDE_PROJECT_DIR}/guard-git/guard-git.mjs"');
+    expect(PRE_TOOL_USE).not.toContain(".claude/hooks/guard-git.mjs");
+    expect(read("scripts/setup-claude.sh")).toContain("config core.hooksPath guard-git/githooks");
+    expect(read("scripts/repo-guard.mjs")).toContain('from "../guard-git/forbidden.mjs"');
+    expect(read("scripts/cli.mjs")).toContain('from "../guard-git/log.mjs"');
+    expect(read("scripts/cli.d.mts")).toContain('from "../guard-git/log.d.mts"');
+  });
+
+  it("[DATA-022] a commit that stages a PDF is refused, and so are the commands that would get around the hooks", () => {
+    const dir = hostRepo();
+    expect(git(dir, "config", "--get", "core.hooksPath").stdout).toBe("guard-git/githooks\n");
+    writeFileSync(join(dir, "x.pdf"), "%PDF\n");
+    expect(git(dir, "add", "-f", "x.pdf").status).toBe(0);
+    const commit = git(dir, "commit", "-m", "pdf");
+    expect(commit.status).not.toBe(0);
+    expect(commit.stderr + commit.stdout).toContain("forbidden file is staged");
+    expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
+
+    for (const command of ["git add x.pdf", "git commit -n -m x"]) {
+      const result = claudeHook(dir, command);
+      expect(result.status, command).toBe(2);
+      expect(result.stderr, command).toContain("guard-git/guard-git.mjs");
+    }
+    expect(claudeHook(dir, "git status").status).toBe(0);
+  });
+
+  it("[DATA-022] a package.json script named scripts/repo-guard.mjs does not stand in for the deleted guard", () => {
+    const dir = hostRepo();
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { "scripts/repo-guard.mjs": "exit 0" } }));
+    rmSync(join(dir, "scripts/repo-guard.mjs"));
+    writeFileSync(join(dir, "x.pdf"), "%PDF\n");
+    expect(git(dir, "add", "-f", "x.pdf", "package.json").status).toBe(0);
+    const commit = git(dir, "commit", "-m", "pdf");
+    expect(commit.status).not.toBe(0);
+    expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
+  });
+});
