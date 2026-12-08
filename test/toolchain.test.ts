@@ -90,12 +90,14 @@ const stop = settings.hooks.Stop[0]!.hooks[0]!.command;
  * Plants with `plantBunConfig` what Bun would read from `dir`, with only `tsconfig` of the cwd configs (a tsconfig.json
  * shadows a jsconfig.json). Returns the env that adds BUN_OPTIONS and BUN_INSPECT_PRELOAD, and the preload's record.
  */
-/** Copies the Stop hook, and the module it loads, into the layout of the repository under dir. */
+/** Copies the Stop hook, and the modules it loads (scripts/cli.mjs, guard-git/log.mjs), into the layout of the repository under dir. */
 function copyStopHook(dir: string): void {
   mkdirSync(join(dir, ".claude/hooks"), { recursive: true });
   mkdirSync(join(dir, "scripts"), { recursive: true });
   copyFileSync(join(root, ".claude/hooks/stop-spec-check.mjs"), join(dir, ".claude/hooks/stop-spec-check.mjs"));
   copyFileSync(join(root, "scripts/cli.mjs"), join(dir, "scripts/cli.mjs"));
+  mkdirSync(join(dir, "guard-git"), { recursive: true });
+  copyFileSync(join(root, "guard-git/log.mjs"), join(dir, "guard-git/log.mjs"));
 }
 
 function plant(dir: string, tsconfig: (typeof TSCONFIGS)[number]) {

@@ -43,6 +43,7 @@ describe("attribution", () => {
     const repo = tempTree({});
     cpSync(join(REPO, "tools"), join(repo, "tools"), { recursive: true, filter: (src) => !src.includes("node_modules") });
     cpSync(join(REPO, "scripts"), join(repo, "scripts"), { recursive: true });
+    cpSync(join(REPO, "guard-git"), join(repo, "guard-git"), { recursive: true, filter: (src) => !src.includes("node_modules") });
     writeFileSync(join(repo, "package.json"), committedPackageJson(REPO));
     symlinkSync(join(REPO, "node_modules"), join(repo, "node_modules"));
     cpSync(tempRoot(validTree()), join(repo, "sources"), { recursive: true });

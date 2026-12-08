@@ -26,6 +26,9 @@ function main() {
   const TEST_FILE_RE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^test_.*\.py$)|(_test\.(py|go)$)/;
   const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".svelte-kit", "gen", ".venv", "raw", ".cache", "coverage"]);
 
+  // guard-git/ is a subtree with its own specs and GUARD IDs, which aren't this repository's.
+  const SUBTREE = join(root, "guard-git");
+
   function walk(dir, out = []) {
     let entries;
     try {
@@ -36,6 +39,7 @@ function main() {
     for (const name of entries) {
       if (SKIP_DIRS.has(name)) continue;
       const p = join(dir, name);
+      if (p === SUBTREE) continue;
       const st = statSync(p);
       if (st.isDirectory()) walk(p, out);
       else out.push(p);

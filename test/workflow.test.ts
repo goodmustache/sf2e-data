@@ -35,6 +35,7 @@ const UPSTREAM_ENV = {
   SF2E_SCHEMA_VERSION: "${{ vars.SF2E_SCHEMA_VERSION }}",
 };
 const REPO_GUARD = "bun run guard";
+const DRIFT = "bun scripts/guard-git-drift.mjs";
 const CHECKS = ["bun run typecheck", "bun run test", "bun run validate", "bun run validate:fixtures", "bun run attribution:check"];
 const SETUP_BUN = "oven-sh/setup-bun@v2";
 const CACHE_WITH = { path: "~/.bun/install/cache", key: "bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}" };
@@ -69,6 +70,7 @@ const git = (dir: string, ...args: string[]) => {
 function scriptsRepo(): string {
   const dir = tempDir("repo-");
   cpSync(join(root, "scripts"), join(dir, "scripts"), { recursive: true });
+  cpSync(join(root, "guard-git"), join(dir, "guard-git"), { recursive: true, filter: (src) => !src.includes("node_modules") });
   git(dir, "init", "-q");
   return dir;
 }
@@ -415,7 +417,7 @@ describe("builds", () => {
   /** A repository with the real scripts, tools and sources at version 1.2.3, whose HEAD isn't the run's commit. */
   function dataRepo() {
     const dir = tempDir("repo-");
-    for (const d of ["scripts", "tools", "sources"]) cpSync(join(root, d), join(dir, d), { recursive: true });
+    for (const d of ["scripts", "tools", "sources", "guard-git"]) cpSync(join(root, d), join(dir, d), { recursive: true });
     for (const f of ["reserved-terms.yaml", "LICENSE", "NOTICE", "LEGAL.md", "ATTRIBUTION.md", ".gitignore"]) cpSync(join(root, f), join(dir, f));
     writeFileSync(join(dir, "bun.lock"), committedLock(root));
     const pkg = JSON.parse(committedPackageJson(root));
@@ -818,6 +820,7 @@ describe("CI [RELEASE-001]", () => {
       NO_NODE.trim(),
       expect.stringContaining('"$guard" --commits'),
       REPO_GUARD,
+      DRIFT,
       upstreamRun("semver"),
       "bun run spec:check",
       "bun run release:check",
@@ -845,6 +848,7 @@ describe("CI [RELEASE-001]", () => {
       at(isNoNode),
       at((s) => s.name === "Every commit adds no forbidden file"),
       run(REPO_GUARD),
+      run(DRIFT),
       at((s) => s.uses?.startsWith("actions/cache@") === true),
       at((s) => s.name === "Install the schema"),
       run("bun run spec:check"),
@@ -888,7 +892,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
   /** A repository with commits c0 (the real scripts), c1 (adds x.pdf) and c2 (removes it). */
   function history() {
     const dir = scriptsRepo();
-    git(dir, "add", "scripts");
+    git(dir, "add", "scripts", "guard-git");
     git(dir, "commit", "-q", "-m", "c0");
     writeFileSync(join(dir, "x.pdf"), "x");
     git(dir, "add", "x.pdf");
@@ -979,6 +983,8 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
     ["has a repo-guard that ignores --commits", { "scripts/repo-guard.mjs": OLD }],
     ["has a repo-guard that refuses --commits", { "scripts/repo-guard.mjs": REFUSES }],
     ["has no scripts/cli.mjs", { "scripts/cli.mjs": null }],
+    ["has no guard-git/forbidden.mjs", { "guard-git/forbidden.mjs": null }],
+    ["has no guard-git/log.mjs", { "guard-git/log.mjs": null }],
   ])("runs the checked-out repo-guard when the base commit %s", (_name, base) => {
     // Kills dropping the fallback (the base copy would pass or fail to extract), and a probe that accepts any refusal.
     const { dir, c0 } = history();
@@ -989,6 +995,32 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
       status: 1,
       stdout: `${FALLBACK}ERROR forbidden file in commit ${head}: "y.pdf"\n`,
     });
+  });
+
+  it("[DATA-024] CI runs the drift check in its own step, unconditionally", () => {
+    const steps = ci.jobs["check"]!.steps.filter((s) => s.run?.includes("guard-git-drift"));
+    expect(steps).toHaveLength(1);
+    expect(steps[0]).toMatchObject({ name: "guard-git drift", run: DRIFT });
+    expect(steps[0]!.if).toBeUndefined();
+    expect(steps[0]!["continue-on-error"]).toBeUndefined();
+  });
+
+  it("extracts guard-git's forbidden.mjs and log.mjs with the base's repo-guard and cli", () => {
+    // Kills dropping the guard-git paths: a base repo-guard that imports ../guard-git/ would not load from its copy.
+    expect(step.run).toContain('git archive "$base" scripts/repo-guard.mjs scripts/cli.mjs guard-git/forbidden.mjs guard-git/log.mjs 2>/dev/null | tar -x -C "$copy"');
+    const { dir, c2 } = history();
+    const BASE = [
+      'import { forbidden } from "../guard-git/forbidden.mjs";',
+      'import { escapeForLog } from "../guard-git/log.mjs";',
+      'if (process.argv.length === 3) { console.error("repo-guard: --commits needs a commit"); process.exit(1); }',
+      'console.log(`BASE ${forbidden("a.pdf")} ${escapeForLog("x")}`);',
+      "process.exit(1);",
+      "",
+    ].join("\n");
+    const base = commit(dir, { "scripts/repo-guard.mjs": BASE });
+    const head = commit(dir, { "y.txt": "y" });
+    expect(runStep(dir, { event_name: "pull_request", base, head })).toMatchObject({ status: 1, stdout: 'BASE true "x"\n' });
+    expect(c2).toMatch(/^[0-9a-f]{40}$/);
   });
 
   it("fails when the checked-out repo-guard is missing, rather than run a package.json script of its name", () => {
@@ -1090,6 +1122,7 @@ describe("upstream steps [RELEASE-006]", () => {
       "No node",
       ...(file === "ci.yml" ? ["Every commit adds no forbidden file"] : []),
       "Repo guard",
+      ...(file === "ci.yml" ? ["guard-git drift"] : []),
       "actions/cache@v6",
     ]);
     expect(step.name).toBe("Install the schema");
