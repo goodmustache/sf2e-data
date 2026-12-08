@@ -382,13 +382,23 @@ function setsVariable(name, args) {
   if (ASSIGNS.has(name)) return true;
   return args.some((a) => ARITH_TESTS.has(a)) && args.some((a) => !STRING_TESTS.has(a) && ARITH_ASSIGNS.test(a));
 }
-// Commands that only read the files they name.
+// Commands that only read the files they name, when readsOnly.
 const READS = new Set(["cat", "less", "head", "tail", "ls", "grep", "rg", "wc", "diff", "stat", "file"]);
-// Commands that change nothing in a directory, so one run from inside a protected path is not a change of it: the READS,
-// the shell's directory and test builtins, and these git subcommands (`add`, `stage` and `commit` change no file in the
-// work tree; a commit has its own rules).
+// Commands that change nothing in a directory, so one run from inside a protected path is not a change of it: the READS
+// when readsOnly, the shell's directory and test builtins, and these git subcommands (`add`, `stage` and `commit` change
+// no file in the work tree; a commit has its own rules).
 const HARMLESS = new Set([...READS, "cd", "chdir", "pushd", "popd", "pwd", "echo", "true", "false", ":", "test", "[", "[["]);
 const HARMLESS_GIT = new Set(["status", "log", "diff", "show", "add", "stage", "commit"]);
+
+/**
+ * True if the command `name` with arguments `words` only reads (READS): nothing is `assigned` before it (`LESSOPEN` makes
+ * less run a command, `RIPGREP_CONFIG_PATH` gives rg options), and it isn't rg with `--pre`, which runs a command.
+ */
+function readsOnly(name, words, assigned) {
+  if (!READS.has(name) || assigned) return false;
+  // Any word, even after `--`: an option can take `--` as its value (`rg -e -- --pre cmd`).
+  return name !== "rg" || !words.some((w) => w === "--pre" || w.startsWith("--pre="));
+}
 // A path segment that is, or is in, a protected path (GUARD-006's guard-git/ and scripts, and .git/) of the host or one of its worktrees.
 const PROTECTED_SEGMENT = /(^|\/)(guard-git|githooks|\.git)(\/|$)/i;
 
@@ -505,6 +515,34 @@ function hashesCommit(args) {
     if (type === null) return false;
     const value = type[1] === "" ? args[i + 1] : type[1];
     return value !== "blob" && value !== "tree";
+  });
+}
+
+/**
+ * True if `git add`, `stage` or `update-index`'s options `args` have `--chmod` (or a prefix git accepts): it can stage a
+ * hook not executable without naming it.
+ */
+function chmods(args) {
+  return args.some((o) => isOption(o, "--chmod"));
+}
+
+// Config keys that run a subcommand (an alias) or read a config file the hook doesn't see (an include).
+const HIDDEN_CONFIG_KEYS = /^(alias|include|includeif)\./i;
+// Variables that give git config: GIT_CONFIG, and every GIT_CONFIG_*.
+const CONFIG_VARIABLES = /^GIT_CONFIG(_\w*)?(\[[^\]]*\])?\+?=/;
+
+/**
+ * True if git's global option `tokens` set config the hook can't see the effect of (`-c`, `--config-env`): a
+ * HIDDEN_CONFIG_KEYS key, or a key the hook can't read. A substitution is cut from its word, so a word that holds one
+ * counts wherever it is.
+ */
+function hidesConfig(tokens) {
+  return tokens.some((t, k) => {
+    const attached = t.word.startsWith("--config-env=");
+    const value = t.word === "-c" || t.word === "--config-env" ? tokens[k + 1] : attached ? t : undefined;
+    if (value === undefined) return false;
+    const key = (attached ? value.word.slice("--config-env=".length) : value.word).split("=", 1)[0];
+    return value.dynamic === true || value.glob === true || key.includes("$") || HIDDEN_CONFIG_KEYS.test(key);
   });
 }
 
@@ -743,8 +781,16 @@ function checkCommand(tokens, state) {
   const words = tokens.map((t) => t.word);
   let i = 0;
   let setsEnvironment = false;
+  // Whether anything is set, unset or cleared for the command, whatever the variable (readsOnly), and whether that gives
+  // git config (CONFIG_VARIABLES).
+  let assigned = false;
+  let configures = false;
   for (;;) {
-    for (; i < words.length && ASSIGNMENT.test(words[i]); i++) setsEnvironment ||= changesVariable(words[i]);
+    for (; i < words.length && ASSIGNMENT.test(words[i]); i++) {
+      assigned = true;
+      configures ||= CONFIG_VARIABLES.test(words[i]);
+      setsEnvironment ||= changesVariable(words[i]);
+    }
     if (words[i] === "function" || words[i] === "repeat" || (words[i] === "coproc" && words[i + 2] === "{")) {
       // The function's or the coprocess's name, or zsh's `repeat` count.
       i += 2;
@@ -758,8 +804,11 @@ function checkCommand(tokens, state) {
     if (spec !== undefined) {
       // env's `-i`, `-` and `-u`, and exec's `-c`, clear or unset variables; no other wrapper has these options.
       i = skipOptions(spec, words, i + 1, (o, value) => {
-        if (o === "i" || o === "-" || o === "--ignore-environment" || o === "c") setsEnvironment = true;
-        else if (o === "u" || o === "--unset") setsEnvironment ||= value === undefined || changesVariable(value);
+        if (o === "i" || o === "-" || o === "--ignore-environment" || o === "c") setsEnvironment = assigned = true;
+        else if (o === "u" || o === "--unset") {
+          assigned = true;
+          setsEnvironment ||= value === undefined || changesVariable(value);
+        }
       });
       if (i === -1) return state.git ? UNPARSABLE : undefined;
       continue;
@@ -778,22 +827,25 @@ function checkCommand(tokens, state) {
   state.stepped = false;
   const moves = changeDirectory(tokens.slice(i), name, state);
   if (moves !== undefined) return moves;
-  const blocked = checkGit(tokens.slice(i), name, setsEnvironment, state);
+  const blocked = checkGit(tokens.slice(i), name, setsEnvironment, configures, state);
   if (blocked !== undefined) return blocked;
-  if (setsVariable(name, words.slice(i + 1)) || (!READS.has(name) && (close === -1 ? tokens : tokens.slice(0, close + 1)).some(namesHooks))) {
+  if (setsVariable(name, words.slice(i + 1)) || (!readsOnly(name, words.slice(i + 1), assigned) && (close === -1 ? tokens : tokens.slice(0, close + 1)).some(namesHooks))) {
     state.changed = true;
   }
   // From inside a protected path, any command that may write, name nothing the hook reads: `rm -rf .`, `find . -delete`.
-  if (!state.stepped && !changesNothing(tokens.slice(i), name) && inProtectedPath(state)) state.changed = true;
+  if (!state.stepped && !changesNothing(tokens.slice(i), name, assigned) && inProtectedPath(state)) state.changed = true;
   // The words after the next word in STARTS are read as a command too; a word in STARTS that is only an argument can
   // block a command that does not run.
   const next = words.findIndex((w, j) => j > Math.max(i, close) && STARTS.has(words[j - 1]));
   return next === -1 ? undefined : checkCommand(tokens.slice(next), state);
 }
 
-/** True if the command `tokens`, whose base name is `name`, only reads or moves the shell (HARMLESS, HARMLESS_GIT). */
-function changesNothing(tokens, name) {
-  if (HARMLESS.has(name)) return true;
+/**
+ * True if the command `tokens`, whose base name is `name`, only reads or moves the shell (HARMLESS, HARMLESS_GIT): a
+ * READS command only when readsOnly, with `assigned` saying whether anything is set or unset before it.
+ */
+function changesNothing(tokens, name, assigned) {
+  if ((HARMLESS.has(name) && !READS.has(name)) || readsOnly(name, tokens.slice(1).map((t) => t.word), assigned)) return true;
   if (name.toLowerCase() === "git") return HARMLESS_GIT.has(gitInvocation(tokens.slice(1).map((t) => t.word)).subcommand);
   return name.toLowerCase().startsWith("git-") && HARMLESS_GIT.has(name.slice(4));
 }
@@ -886,8 +938,11 @@ function whereProblem(tokens, at, state) {
   return undefined;
 }
 
-/** Why the command `tokens`, whose command word's base name is `name`, is blocked when it runs git, or undefined. */
-function checkGit(tokens, name, setsEnvironment, state) {
+/**
+ * Why the command `tokens`, whose command word's base name is `name`, is blocked when it runs git, or undefined.
+ * `configures` says whether an assignment before it gives git config (CONFIG_VARIABLES).
+ */
+function checkGit(tokens, name, setsEnvironment, configures, state) {
   const words = tokens.map((t) => t.word);
   let invocation;
   // macOS finds `GIT` on its case-insensitive disk; `git-<sub>` runs the subcommand.
@@ -896,6 +951,10 @@ function checkGit(tokens, name, setsEnvironment, state) {
   else return undefined;
   if (tokens.some((t) => t.expands) || tokens[invocation.at + 1]?.glob) return UNPARSABLE;
   const { options, subcommand, args } = invocation;
+  // update-index reads options after a `--` that `--cacheinfo <mode> <object> <path>` takes as its path.
+  const end = subcommand === "update-index" ? -1 : args.indexOf("--");
+  if ((subcommand === "add" || subcommand === "stage" || subcommand === "update-index") && chmods(end === -1 ? args : args.slice(0, end))) state.changed = true;
+  if (configures || hidesConfig(tokens.slice(1, invocation.at + 1))) state.changed = true;
   if (subcommand === "add" || subcommand === "stage") return checkAdd(args);
   if (subcommand === "update-index") return checkUpdateIndex(args);
   if (subcommand === "mv") return forbiddenPaths(args.filter((a) => !a.startsWith("-")));

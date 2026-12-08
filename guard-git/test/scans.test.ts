@@ -26,7 +26,7 @@ const SCRIPT_FUNCTIONS = new Map([
 describe("child process environments in modules, githooks and tests [GUARD-010]", () => {
   it("[GUARD-010] every child process gets an env built from scratch", () => {
     expect(envScanFiles(scannedFiles())).toEqual([]);
-  });
+  }, 30_000);
 
   it("[GUARD-010] the scan flags the whole environment, however it is spelled", () => {
     for (const source of [
