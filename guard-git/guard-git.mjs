@@ -3,10 +3,10 @@
 // PreToolUse hook (Bash), early feedback for the GUARD requirements in docs/spec.md: blocks a git command that would add a
 // source PDF or raw extraction output, force an add, or skip the pre-commit hook (GUARD-004); and a git command that makes
 // commits or moves a branch while the git hooks in guard-git/githooks/ that refuse them may not run: core.hooksPath isn't
-// guard-git/githooks, the command sets config (-c, --config-env) or a variable outside an allowlist (GUARD-005), or
-// guard-git/ or the scripts the githooks run differ from HEAD (GUARD-006), in the repository the command runs in (after the
-// input's `cd`s and `git -C`) or in any of its worktrees (GUARD-007). Best-effort: a shell can still disable a local hook,
-// so the host CI's per-commit repo-guard is the gate.
+// guard-git/githooks, the command sets config or a program (-c, --config-env, --exec-path=) or a variable outside an
+// allowlist (GUARD-005), or guard-git/ or the scripts the githooks run differ from HEAD (GUARD-006), in the repository the
+// command runs in (after the input's `cd`s and `git -C`) or in any of its worktrees (GUARD-007). Best-effort: a shell can
+// still disable a local hook, so the host CI's per-commit repo-guard is the gate.
 // Exit code 2 blocks the tool call; stderr is shown to Claude.
 import { spawnSync } from "node:child_process";
 import { lstatSync, realpathSync, statSync } from "node:fs";
@@ -37,8 +37,9 @@ try {
  * command (`;`, `&&`, `||`, `|`, `&`, a newline), `(` and `)` for a subshell or a command substitution (`$(`, a
  * backtick, a process substitution `<(` or `>(`; a bare `(`, which is not a substitution, has `subshell: true`), and `>`
  * for a redirection (`>`, `>>`, `>&`, `>|`, `<`, `<&`, `<<<`, `&>`; `{ input: true }` when it only reads), whose target is the
- * next word. A word has `glob: true` when it holds an unquoted `*`, `?` or `[…]`, and `expands: true` when it starts
- * with an unquoted zsh `=cmd`, `~name` or `~[…]`. An unquoted word of
+ * next word. A word has `glob: true` when it holds an unquoted `*`, `?` or `[…]`, `expands: true` when it starts
+ * with an unquoted zsh `=cmd`, `~name` or `~[…]`, and `splits: true` when it holds an unquoted parameter expansion or
+ * substitution, which word splitting can make several words or none. An unquoted word of
  * digits or `{name}` that ends where `<` or `>` starts is the redirection's fd, not a word. A substitution is part of
  * its word and adds no text to it; a word made only of substitutions is `{ word: "", empty: true }`, which bash drops
  * when it expands to nothing. `#` starts a comment only at the start of a word. A heredoc's body is skipped; the body of
@@ -76,14 +77,17 @@ export function tokenize(text, heredoc = false) {
   let glob = false;
   let bracket = false;
   let expands = false;
+  // Whether the current word has an unquoted parameter expansion or substitution, which word splitting can make several
+  // words or none.
+  let splits = false;
   const end = () => {
-    const flags = { ...(glob && { glob }), ...(expands && { expands }) };
+    const flags = { ...(glob && { glob }), ...(expands && { expands }), ...(splits && { splits }) };
     if (word !== "" || literal) tokens.push({ word, ...flags });
     else if (inWord) tokens.push({ word, empty: true });
     word = "";
     inWord = literal = false;
     plain = true;
-    brace = list = glob = bracket = expands = false;
+    brace = list = glob = bracket = expands = splits = false;
   };
   const op = (value) => {
     end();
@@ -104,11 +108,11 @@ export function tokenize(text, heredoc = false) {
       stack.push({ close, quoted, subshell, arith, pending });
     } else {
       // A substitution sits in its word, which goes on after it.
-      stack.push({ close, quoted, subshell, arith, pending, word, literal, brace, list, glob, bracket, expands });
+      stack.push({ close, quoted, subshell, arith, pending, word, literal, brace, list, glob, bracket, expands, splits });
       word = "";
       inWord = literal = false;
       plain = true;
-      brace = list = glob = bracket = expands = false;
+      brace = list = glob = bracket = expands = splits = false;
     }
     quoted = false;
     tokens.push({ op: "(", ...(subshell && { subshell }), ...(arith && { arith }) });
@@ -122,9 +126,10 @@ export function tokenize(text, heredoc = false) {
     quoted = outer.quoted;
     tokens.push({ op: ")" });
     if (!outer.subshell) {
-      ({ word, literal, brace, list, glob, bracket, expands } = outer);
+      ({ word, literal, brace, list, glob, bracket, expands, splits } = outer);
       inWord = true;
       plain = false;
+      if (outer.quoted === false) splits = true;
     }
   };
   for (let i = 0; i < text.length; i++) {
@@ -240,12 +245,13 @@ export function tokenize(text, heredoc = false) {
       else if (/[~=^]/.test(text[i + 2])) unparsable = true;
       const stop = close === -1 ? text.length - 1 : close;
       word += text.slice(i, stop + 1);
-      inWord = true;
+      inWord = splits = true;
       i = stop;
     } else {
       if (c === "$" && (text[i + 1] === "'" || text[i + 1] === '"')) unparsable = true;
       // zsh's `$~name`, `$=name` and `$^name`.
       else if (c === "$" && /[~=^]/.test(text[i + 1] ?? "")) unparsable = true;
+      else if (c === "$" && /[\w@*#?!$-]/.test(text[i + 1] ?? "")) splits = true;
       else if ((c === "=" || c === "~") && !inWord && /^[\w[]/.test(text[i + 1] ?? "")) expands = true;
       else if (c === "{") brace = true;
       else if (brace && (c === "," || (c === "." && text[i + 1] === "."))) list = true;
@@ -391,13 +397,16 @@ const HARMLESS = new Set([...READS, "cd", "chdir", "pushd", "popd", "pwd", "echo
 const HARMLESS_GIT = new Set(["status", "log", "diff", "show", "add", "stage", "commit"]);
 
 /**
- * True if the command `name` with arguments `words` only reads (READS): nothing is `assigned` before it (`LESSOPEN` makes
- * less run a command, `RIPGREP_CONFIG_PATH` gives rg options), and it isn't rg with `--pre`, which runs a command.
+ * True if the command `name` with arguments `args` (tokens) only reads (READS): nothing is `assigned` before it
+ * (`LESSOPEN` makes less run a command, `RIPGREP_CONFIG_PATH` gives rg options), and it isn't rg with `--pre`, which runs
+ * a command, or with a word that can expand to `--pre`: one that holds a parameter expansion or a substitution, wherever
+ * in it they are (`--pre$X`, `"$X"--pre`, `"$P"`). A READS command that isn't readsOnly runs a command, so it counts as
+ * a change (checkCommand) wherever it runs, whatever it names.
  */
-function readsOnly(name, words, assigned) {
+function readsOnly(name, args, assigned) {
   if (!READS.has(name) || assigned) return false;
   // Any word, even after `--`: an option can take `--` as its value (`rg -e -- --pre cmd`).
-  return name !== "rg" || !words.some((w) => w === "--pre" || w.startsWith("--pre="));
+  return name !== "rg" || !args.some((t) => t.word === "--pre" || t.word.startsWith("--pre=") || t.dynamic || /\$[\w@*#?!${-]/.test(t.word));
 }
 // A path segment that is, or is in, a protected path (GUARD-006's guard-git/ and scripts, and .git/) of the host or one of its worktrees.
 const PROTECTED_SEGMENT = /(^|\/)(guard-git|githooks|\.git)(\/|$)/i;
@@ -526,26 +535,6 @@ function chmods(args) {
   return args.some((o) => isOption(o, "--chmod"));
 }
 
-// Config keys that run a subcommand (an alias) or read a config file the hook doesn't see (an include).
-const HIDDEN_CONFIG_KEYS = /^(alias|include|includeif)\./i;
-// Variables that give git config: GIT_CONFIG, and every GIT_CONFIG_*.
-const CONFIG_VARIABLES = /^GIT_CONFIG(_\w*)?(\[[^\]]*\])?\+?=/;
-
-/**
- * True if git's global option `tokens` set config the hook can't see the effect of (`-c`, `--config-env`): a
- * HIDDEN_CONFIG_KEYS key, or a key the hook can't read. A substitution is cut from its word, so a word that holds one
- * counts wherever it is.
- */
-function hidesConfig(tokens) {
-  return tokens.some((t, k) => {
-    const attached = t.word.startsWith("--config-env=");
-    const value = t.word === "-c" || t.word === "--config-env" ? tokens[k + 1] : attached ? t : undefined;
-    if (value === undefined) return false;
-    const key = (attached ? value.word.slice("--config-env=".length) : value.word).split("=", 1)[0];
-    return value.dynamic === true || value.glob === true || key.includes("$") || HIDDEN_CONFIG_KEYS.test(key);
-  });
-}
-
 /** True unless `git config`'s `args` only read: `get`, `list`, `--get…`, `--list`, or one name with options that only choose a file or format. */
 function writesConfig(args) {
   if (args[0] === "get" || args[0] === "list") return false;
@@ -565,7 +554,7 @@ const HOOKS_PATH = /hookspath/i;
 const MENTIONS_HOOKS_PATH = `a command that mentions core.hooksPath is not allowed: ${HOOKS} depend on it.`;
 // git subcommands that make commits or move a branch (GUARD-005); subtree runs commit-tree and merge.
 const MOVES = new Set(["am", "branch", "checkout", "cherry-pick", "commit", "fast-import", "merge", "pull", "rebase", "reset", "revert", "stash", "subtree", "switch", "update-ref"]);
-const CONFIG = `\`git -c\` and \`--config-env\` are not allowed on a git command that makes commits or moves a branch: they can turn off ${HOOKS}.`;
+const CONFIG = `\`git -c\`, \`--config-env\` and \`--exec-path=\` are not allowed on a git command that makes commits or moves a branch: they can turn off ${HOOKS}.`;
 const KEEPS =
   "GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_AUTHOR_DATE, GIT_COMMITTER_NAME, GIT_COMMITTER_EMAIL, GIT_COMMITTER_DATE, GIT_EDITOR, GIT_SEQUENCE_EDITOR, EDITOR, VISUAL, LANG, LC_* and TZ";
 const ENVIRONMENT = `setting, unsetting or clearing a variable other than ${KEEPS} is not allowed on a git command that makes commits or moves a branch: git and the hooks' sh and bun read others that can turn off ${HOOKS}.`;
@@ -775,20 +764,18 @@ function mayBeGit(token) {
 /**
  * Why one simple command, `tokens`, is blocked, or undefined. `state` follows the input's directories (changeDirectory,
  * whereProblem), `state.git` says whether the input contains git or a word that can expand to it, and `state.changed` whether an earlier command in the input
- * can change what the hooks check; a command that can sets it.
+ * can change what the hooks check; a command that can sets it, and a git command with a variable outside the allowlist
+ * set, unset or cleared before it can (checkGit).
  */
 function checkCommand(tokens, state) {
   const words = tokens.map((t) => t.word);
   let i = 0;
   let setsEnvironment = false;
-  // Whether anything is set, unset or cleared for the command, whatever the variable (readsOnly), and whether that gives
-  // git config (CONFIG_VARIABLES).
+  // Whether anything is set, unset or cleared for the command, whatever the variable (readsOnly).
   let assigned = false;
-  let configures = false;
   for (;;) {
     for (; i < words.length && ASSIGNMENT.test(words[i]); i++) {
       assigned = true;
-      configures ||= CONFIG_VARIABLES.test(words[i]);
       setsEnvironment ||= changesVariable(words[i]);
     }
     if (words[i] === "function" || words[i] === "repeat" || (words[i] === "coproc" && words[i + 2] === "{")) {
@@ -827,9 +814,13 @@ function checkCommand(tokens, state) {
   state.stepped = false;
   const moves = changeDirectory(tokens.slice(i), name, state);
   if (moves !== undefined) return moves;
-  const blocked = checkGit(tokens.slice(i), name, setsEnvironment, configures, state);
+  const blocked = checkGit(tokens.slice(i), name, setsEnvironment, state);
   if (blocked !== undefined) return blocked;
-  if (setsVariable(name, words.slice(i + 1)) || (!readsOnly(name, words.slice(i + 1), assigned) && (close === -1 ? tokens : tokens.slice(0, close + 1)).some(namesHooks))) {
+  if (
+    setsVariable(name, words.slice(i + 1)) ||
+    (READS.has(name) && !readsOnly(name, tokens.slice(i + 1), assigned)) ||
+    (!readsOnly(name, tokens.slice(i + 1), assigned) && (close === -1 ? tokens : tokens.slice(0, close + 1)).some(namesHooks))
+  ) {
     state.changed = true;
   }
   // From inside a protected path, any command that may write, name nothing the hook reads: `rm -rf .`, `find . -delete`.
@@ -845,7 +836,7 @@ function checkCommand(tokens, state) {
  * READS command only when readsOnly, with `assigned` saying whether anything is set or unset before it.
  */
 function changesNothing(tokens, name, assigned) {
-  if ((HARMLESS.has(name) && !READS.has(name)) || readsOnly(name, tokens.slice(1).map((t) => t.word), assigned)) return true;
+  if ((HARMLESS.has(name) && !READS.has(name)) || readsOnly(name, tokens.slice(1), assigned)) return true;
   if (name.toLowerCase() === "git") return HARMLESS_GIT.has(gitInvocation(tokens.slice(1).map((t) => t.word)).subcommand);
   return name.toLowerCase().startsWith("git-") && HARMLESS_GIT.has(name.slice(4));
 }
@@ -938,11 +929,38 @@ function whereProblem(tokens, at, state) {
   return undefined;
 }
 
+// An `@` expansion (`$@`, `${@…}`, `${name[@]…}`), which is zero or several words even when quoted.
+const SPREADS = /\$(@|\{[^}]*@)/;
+
+/**
+ * True if a word of the git command `tokens` up to its subcommand, at `at` after `git`, can shift the words after it: a
+ * variable, a substitution or a glob in git's options or subcommand, or in an option's value (the word after a SEPARATE
+ * option, or after the `=` of an option) one that is unquoted, a glob or holds an `@` expansion. Any other quoted value is
+ * one word.
+ */
+function shifts(tokens, at) {
+  for (let k = 1; k <= at + 1 && k < tokens.length; k++) {
+    const t = tokens[k];
+    if (t.splits || t.glob || SPREADS.test(t.word)) return true;
+    // `--git-dir="$G"`: the value attached after `=` stays in the option's word.
+    if ((t.dynamic || t.word.includes("$")) && !(k <= at && /^-[^$]*=/.test(t.word))) return true;
+    if (k <= at && SEPARATE.has(t.word) && k + 1 < tokens.length) {
+      k++;
+      if (tokens[k].splits || tokens[k].glob || SPREADS.test(tokens[k].word)) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Why the command `tokens`, whose command word's base name is `name`, is blocked when it runs git, or undefined.
- * `configures` says whether an assignment before it gives git config (CONFIG_VARIABLES).
+ * `setsEnvironment` says whether a variable outside the allowlist is set, unset or cleared for it. A git command that
+ * runs with config or a program the hook doesn't check (`-c`, `--config-env`, `--exec-path=`, OTHER_REPOSITORY, such a
+ * variable, or a word up to the subcommand that holds a variable, a substitution or a glob) sets `state.changed`,
+ * unless it makes commits or moves a branch itself: that one is blocked with its own message (CONFIG, ENVIRONMENT,
+ * GIT_DIR, WHERE).
  */
-function checkGit(tokens, name, setsEnvironment, configures, state) {
+function checkGit(tokens, name, setsEnvironment, state) {
   const words = tokens.map((t) => t.word);
   let invocation;
   // macOS finds `GIT` on its case-insensitive disk; `git-<sub>` runs the subcommand.
@@ -954,7 +972,13 @@ function checkGit(tokens, name, setsEnvironment, configures, state) {
   // update-index reads options after a `--` that `--cacheinfo <mode> <object> <path>` takes as its path.
   const end = subcommand === "update-index" ? -1 : args.indexOf("--");
   if ((subcommand === "add" || subcommand === "stage" || subcommand === "update-index") && chmods(end === -1 ? args : args.slice(0, end))) state.changed = true;
-  if (configures || hidesConfig(tokens.slice(1, invocation.at + 1))) state.changed = true;
+  // git puts the exec path first on the PATH its hooks run with.
+  const configures = options.some((o) => o.startsWith("-c") || o.startsWith("--config-env") || o.startsWith("--exec-path="));
+  // A word up to the subcommand that the hook can't read. A substitution is cut from its word, so a word that holds one
+  // counts wherever it is.
+  const unreadable = tokens.slice(1, invocation.at + 2).some((t) => t.dynamic || t.glob || t.word.includes("$"));
+  const runsUnchecked = setsEnvironment || configures || unreadable || options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]));
+  if (runsUnchecked && !MOVES.has(subcommand)) state.changed = true;
   if (subcommand === "add" || subcommand === "stage") return checkAdd(args);
   if (subcommand === "update-index") return checkUpdateIndex(args);
   if (subcommand === "mv") return forbiddenPaths(args.filter((a) => !a.startsWith("-")));
@@ -962,18 +986,21 @@ function checkGit(tokens, name, setsEnvironment, configures, state) {
   if (subcommand === "commit-tree") return `\`git commit-tree\` is not allowed: it skips ${SKIPS}.`;
   if (subcommand === "config" && writesConfig(args)) state.changed = true;
   if (MAKES_REPOSITORY.has(subcommand) && !(subcommand === "worktree" && args[0] === "list")) state.repository = true;
-  // A substitution before the subcommand can be a directory, an option or nothing, which shifts the words after it.
-  if (tokens.slice(1, invocation.at + 2).some((t) => t.dynamic) && words.some((w) => MOVES.has(w))) return WHERE;
-  if (!MOVES.has(subcommand)) return undefined;
+  // A word before the subcommand that can shift a later word into it: a variable, a substitution or a glob in git's
+  // options or subcommand can be an option, a directory or nothing, and an option's value that word splitting or a glob
+  // can make several words or none takes a different word as the value.
+  if (!MOVES.has(subcommand)) return shifts(tokens, invocation.at) && words.some((w) => MOVES.has(w)) ? WHERE : undefined;
+  // A command that makes commits or moves a branch gets its own message first.
   if (subcommand === "commit") {
     const end = args.indexOf("--");
     if ((end === -1 ? args : args.slice(0, end)).some(skipsHooks)) return NO_VERIFY;
   }
-  if (options.some((o) => o.startsWith("-c") || o.startsWith("--config-env"))) return CONFIG;
+  if (configures) return CONFIG;
   if (setsEnvironment) return ENVIRONMENT;
+  if (options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]))) return GIT_DIR;
+  if (unreadable) return WHERE;
   if (state.changed) return SAME_INPUT;
   if (state.repository) return NEW_REPO;
-  if (options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]))) return GIT_DIR;
   return whereProblem(tokens, invocation.at, state);
 }
 
@@ -1003,8 +1030,10 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
   const finish = (c) => {
     const writes = c.targets.filter((t) => !t.input);
     if (writes.some(namesHooks) || (writes.length > 0 && inProtectedPath(state))) state.changed = true;
-    // The word a substitution is in is dynamic: the hook can't tell what it is.
-    const tokens = c.dynamic === undefined ? c.tokens : c.tokens.map((t, k) => (c.dynamic.some((d) => Math.min(d, c.tokens.length - 1) === k) ? { ...t, dynamic: true } : t));
+    // The word a substitution is in is dynamic: the hook can't tell what it is. A word made only of unquoted
+    // substitutions is dropped, so the word after it is marked, and marked as split too.
+    const at = (marks, k) => marks !== undefined && marks.some((d) => Math.min(d, c.tokens.length - 1) === k);
+    const tokens = c.tokens.map((t, k) => ({ ...t, ...(at(c.dynamic, k) && { dynamic: true }), ...(at(c.dropped, k) && { splits: true }) }));
     const blocked = checkCommand(tokens, state);
     if (blocked !== undefined) return blocked;
     return writes.some((t) => IN_GIT_DIR.test(t.word)) ? GIT_WRITE : undefined;
@@ -1022,6 +1051,7 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
       if ((outer.some((o) => o.arith) && ARITH_ASSIGNS.test(t.word)) || EXPANSION_ASSIGNS.test(t.word)) state.changed = true;
       if (target !== undefined) current.targets.push({ ...t, input: target.input === true });
       else if (!t.empty) current.tokens.push(t);
+      else (current.dropped ??= []).push(current.tokens.length);
       target = undefined;
       continue;
     }
