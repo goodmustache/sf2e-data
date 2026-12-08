@@ -39,6 +39,12 @@ function upstream() {
   return { dir, url: `file://${dir}` };
 }
 
+/** Commits a change to the upstream and tags it `tag`. */
+function release(up: { dir: string }, tag: string) {
+  commit(up.dir, { "forbidden.mjs": "export const forbidden = () => true;\n" }, tag);
+  git(up.dir, "tag", tag);
+}
+
 /** A host repository that added the upstream's `ref` as guard-git/ with `git subtree add --squash`. */
 function host(url: string, ref = "v0.1.0") {
   const dir = tempDir("drift-host-");
@@ -55,6 +61,26 @@ describe("the guard-git drift check [DATA-024]", () => {
     const up = upstream();
     const r = run(host(up.url), ["--remote", up.url]);
     expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+  });
+
+  it("[DATA-024] uses the newest subtree squash", () => {
+    const up = upstream();
+    const dir = host(up.url);
+    release(up, "v0.2.0");
+    git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.2.0");
+    const r = run(dir, ["--remote", up.url]);
+    expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+  });
+
+  it("[DATA-024] fails when guard-git/ is the older tag's tree after a newer squash", () => {
+    const up = upstream();
+    const dir = host(up.url);
+    release(up, "v0.2.0");
+    git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.2.0");
+    commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => false;\n" }, "revert the pull");
+    const r = run(dir, ["--remote", up.url]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/^guard-git-drift: guard-git\/ differs from the tree of [0-9a-f]{40}\n$/);
   });
 
   it("[DATA-024] fails when a file under guard-git/ is edited", () => {
