@@ -6,12 +6,11 @@
 //
 // Reads the request from SF2E_SCHEMA_REPO and SF2E_SCHEMA_VERSION (semver only) and the
 // package.json pin, resolves it through `gh api` (GH_TOKEN), runs `bun install` in the current
-// directory with an empty external config and without GH_TOKEN, GITHUB_TOKEN, BUN_OPTIONS and the
-// BUN_INSPECT variables, and checks bun.lock and the installed version. Prints
-// `sf2e-schema: <repo>@<ref> (<commit>)` on stdout, writes `{ "sf2e-schema": <upstream> }` to --out
+// directory with an empty external config and only PATH, HOME, BUN_INSTALL and DO_NOT_TRACK, and
+// checks bun.lock and the installed version. Prints `sf2e-schema: <repo>@<ref> (<commit>)` on stdout, writes `{ "sf2e-schema": <upstream> }` to --out
 // and appends `EXPECTED_SCHEMA_VERSION=X.Y.Z` to GITHUB_ENV when it is set.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, lstatSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { errorForLog, escapeForLog, parseOptions } from "./cli.mjs";
@@ -21,11 +20,14 @@ import { parseJsonText, readPin, schemaRequest, validRepo } from "./upstream-req
 const SCHEMA = "@goodmustache/sf2e-schema";
 const BUNDLE = "sf2e-schema";
 const TAG = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
+const INTEGRITY = /^sha512-[A-Za-z0-9+/]+={0,2}$/;
 const SPEC = /^github:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+#[A-Za-z0-9_.-]+$/;
 const LOCKED = /^github:([^/#]+)\/([^/#]+)#([0-9a-fA-F]{7,40})$/;
 const DEPENDENCY_GROUPS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
-/** Variables that make Bun run code or change its options before the command: never passed to the install. */
-const BUN_RUNTIME_VARIABLES = ["BUN_OPTIONS", "BUN_INSPECT", "BUN_INSPECT_PRELOAD", "BUN_INSPECT_CONNECT_TO"];
+/** The refusal of an override when the tree has a `.npmrc`. */
+const NPMRC_REFUSED = `the tree has a ".npmrc", which an unfrozen install would read, so the schema override is refused`;
+const PATCHED_REFUSED = `package.json patches ${SCHEMA}, which would change the installed files`;
+const isObject = (value) => value !== null && typeof value === "object";
 const OVERRIDES_REFUSED = "package.json already has overrides, so the schema override can't be added";
 
 /** The `bun.lock` workspace key of the root package. */
@@ -55,10 +57,23 @@ export function resolveUpstream({ channel, repo, tag, env }) {
   return { upstream: { repo, ref: "delta", commit }, object: commit, version: info.version };
 }
 
-/** The parsed `package.json` text, which must be an object without an own `overrides` key. */
-function packageWithoutOverrides(text) {
+/** Whether a `patchedDependencies` key (`<name>` or `<name>@<version>`) names the schema. */
+const patchesSchema = (key) => key === SCHEMA || key.startsWith(`${SCHEMA}@`);
+
+/** Whether `patched`, a `patchedDependencies` value, has a key that names the schema. */
+const namesSchema = (patched) => isObject(patched) && Object.keys(patched).some(patchesSchema);
+
+/** The parsed `package.json` text, which must be an object that doesn't patch the schema. */
+function parsedPackage(text) {
   const pkg = parseJsonText(text, "package.json");
   if (pkg === null || typeof pkg !== "object" || Array.isArray(pkg)) throw new Error("package.json must be a JSON object");
+  if (namesSchema(pkg.patchedDependencies)) throw new Error(PATCHED_REFUSED);
+  return pkg;
+}
+
+/** The parsed `package.json` text, which must also be an object without an own `overrides` key. */
+function packageWithoutOverrides(text) {
+  const pkg = parsedPackage(text);
   if (Object.hasOwn(pkg, "overrides")) throw new Error(OVERRIDES_REFUSED);
   return pkg;
 }
@@ -79,11 +94,9 @@ export function parseBunLock(text) {
   return parseJsonText(text, "bun.lock", { trailingCommas: true });
 }
 
-const isObject = (value) => value !== null && typeof value === "object";
-
 /**
  * Checks that `bun.lock` lists the schema once, in the root package, and resolves it from `repo` (case-insensitively)
- * at a short name that is a prefix of `object`. Throws at the first of RELEASE-006's six checks that fails.
+ * at a short name that is a prefix of `object`. Throws at the first of RELEASE-006's eight checks, then its patch check, that fails.
  */
 export function assertLocked(lockText, { repo, object }) {
   const lock = parseBunLock(lockText);
@@ -104,12 +117,18 @@ export function assertLocked(lockText, { repo, object }) {
   if (keys.length !== 1 || keys[0] !== SCHEMA) {
     throw new Error(`bun.lock packages must have one ${SCHEMA} entry, keyed ${SCHEMA}; found ${keys.map((k) => escapeForLog(k)).join(", ") || "none"}`);
   }
-  const res = packages[SCHEMA][0].slice(SCHEMA.length + 1);
+  const entry = packages[SCHEMA];
+  const res = entry[0].slice(SCHEMA.length + 1);
   const m = LOCKED.exec(res);
   if (!m) throw new Error(`bun.lock resolves ${SCHEMA} from ${escapeForLog(res)}, which isn't a GitHub object`);
   if (`${m[1]}/${m[2]}`.toLowerCase() !== repo.toLowerCase() || !object.toLowerCase().startsWith(m[3].toLowerCase())) {
     throw new Error(`bun.lock resolves ${SCHEMA} from ${escapeForLog(res)}, not ${repo}@${object}`);
   }
+  const label = `${`${m[1]}-${m[2]}`.toLowerCase()}-${m[3]}`;
+  if (entry[2] !== label) throw new Error(`bun.lock records ${SCHEMA}'s cache as ${escapeForLog(String(entry[2]))}, not ${label}`);
+  if (typeof entry[3] !== "string" || !INTEGRITY.test(entry[3])) throw new Error(`bun.lock has no sha512 integrity for ${SCHEMA}`);
+  const patched = isObject(lock.patchedDependencies) ? Object.keys(lock.patchedDependencies).find(patchesSchema) : undefined;
+  if (patched !== undefined) throw new Error(`bun.lock patches ${SCHEMA} (${escapeForLog(patched)})`);
 }
 
 /**
@@ -128,6 +147,17 @@ export function bunInstallArgs(override, configFile) {
   ];
 }
 
+/** Whether `file` exists, as a file, directory or link. */
+function pathExists(file) {
+  try {
+    lstatSync(file);
+    return true;
+  } catch (e) {
+    if (e?.code === "ENOENT") return false;
+    throw e;
+  }
+}
+
 /** Calls `run` with an empty `bunfig.toml` in a new temporary directory, which is removed afterwards. */
 function withEmptyBunConfig(run) {
   const dir = mkdtempSync(join(tmpdir(), "upstream-bun-"));
@@ -140,36 +170,46 @@ function withEmptyBunConfig(run) {
   }
 }
 
-/** Runs bun in `cwd` with `env` minus GH_TOKEN, GITHUB_TOKEN, BUN_OPTIONS and the BUN_INSPECT variables; its output goes to stderr. */
+/**
+ * Runs bun in `cwd` with only PATH, HOME, BUN_INSTALL (where Bun keeps the cache the CI cache restores) and
+ * DO_NOT_TRACK (Bun's crash reports off), the last two when set, from `env`, so no token and no BUN_OPTIONS or
+ * BUN_INSPECT variable reaches it; its output goes to stderr.
+ */
 function bun(args, env, cwd) {
-  const child = Object.fromEntries(
-    Object.entries(env).filter(([k, v]) => v !== undefined && k !== "GH_TOKEN" && k !== "GITHUB_TOKEN" && !BUN_RUNTIME_VARIABLES.includes(k)),
-  );
+  const child = {
+    PATH: env.PATH,
+    HOME: env.HOME,
+    ...(env.BUN_INSTALL === undefined ? {} : { BUN_INSTALL: env.BUN_INSTALL }),
+    ...(env.DO_NOT_TRACK === undefined ? {} : { DO_NOT_TRACK: env.DO_NOT_TRACK }),
+  };
   const r = spawnSync("bun", args, { cwd, env: child, stdio: ["ignore", 2, 2] });
   if (r.error) throw new Error(`bun failed: ${escapeForLog(r.error.message)}`);
   if (r.status !== 0) throw new Error(`bun ${args.join(" ")} failed (exit ${r.status})`);
 }
 
 /**
- * Installs the requested schema in `root`. A semver request equal to the pin installs the frozen
- * lockfile; any other request is an override in `package.json`, refused outside GitHub Actions or when
- * `package.json` already has `overrides`. Then checks bun.lock and the installed version, writes the
- * upstream to `out` and the expected version to GITHUB_ENV. `gh` runs with `env`.
+ * Installs the requested schema in `root`. Every install first reads `package.json` (an object, no key repeated)
+ * and refuses one that patches the schema, before any `gh` call or Bun run. A semver request equal to the pin installs
+ * the frozen lockfile; any other request is an override in `package.json`, refused outside GitHub Actions or when
+ * `package.json` already has `overrides` or the root has a `.npmrc`. Then checks bun.lock and the installed version, writes the
+ * upstream to `out` and the expected version to GITHUB_ENV. `gh` runs with only PATH, HOME and GH_TOKEN from `env`.
  */
 export function install({ channel, env, root, out }) {
   if (channel !== "delta" && channel !== "semver") throw new Error(`--channel must be delta or semver, got ${escapeForLog(String(channel))}`);
   const request = schemaRequest({ channel, env, pin: readPin(root) });
   const override = channel === "delta" || request.overridden;
   const packagePath = join(root, "package.json");
-  let packageText;
+  const packageText = readFileSync(packagePath, "utf8");
+  parsedPackage(packageText);
   if (override) {
     if (env.GITHUB_ACTIONS !== "true") {
       throw new Error(`installing ${request.repo}@${request.tag ?? "delta"} overrides the ${SCHEMA} pin, which is only done in GitHub Actions`);
     }
-    packageText = readFileSync(packagePath, "utf8");
     packageWithoutOverrides(packageText);
+    if (pathExists(join(root, ".npmrc"))) throw new Error(NPMRC_REFUSED);
   }
-  const { upstream, object, version } = resolveUpstream({ channel, repo: request.repo, tag: request.tag, env });
+  const gh = { PATH: env.PATH, HOME: env.HOME, GH_TOKEN: env.GH_TOKEN };
+  const { upstream, object, version } = resolveUpstream({ channel, repo: request.repo, tag: request.tag, env: gh });
   if (override) writeFileSync(packagePath, packageJsonWithOverride(packageText, `github:${upstream.repo}#${upstream.commit}`));
   withEmptyBunConfig((file) => bun(bunInstallArgs(override, file), env, root));
   assertLocked(readFileSync(join(root, "bun.lock"), "utf8"), { repo: upstream.repo, object: override ? upstream.commit : object });
@@ -185,7 +225,22 @@ function main(args) {
   const [command, ...rest] = args;
   if (command !== "install") throw new Error("usage: upstream.mjs install --channel <delta|semver> --out <file>");
   const opts = parseOptions(rest, { required: ["--channel", "--out"] });
-  const { upstream } = install({ channel: opts["--channel"], env: process.env, root: ".", out: opts["--out"] });
+  const { upstream } = install({
+    channel: opts["--channel"],
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      GH_TOKEN: process.env.GH_TOKEN,
+      BUN_INSTALL: process.env.BUN_INSTALL,
+      DO_NOT_TRACK: process.env.DO_NOT_TRACK,
+      SF2E_SCHEMA_REPO: process.env.SF2E_SCHEMA_REPO,
+      SF2E_SCHEMA_VERSION: process.env.SF2E_SCHEMA_VERSION,
+      GITHUB_ACTIONS: process.env.GITHUB_ACTIONS === "true" ? "true" : undefined,
+      GITHUB_ENV: process.env.GITHUB_ENV,
+    },
+    root: ".",
+    out: opts["--out"],
+  });
   process.stdout.write(`sf2e-schema: ${upstream.repo}@${upstream.ref} (${upstream.commit})\n`);
 }
 

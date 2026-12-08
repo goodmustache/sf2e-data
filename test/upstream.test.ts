@@ -335,12 +335,17 @@ describe("packageJsonWithOverride", () => {
 
 describe("assertLocked", () => {
   const ROOT_WS = `{"":{"dependencies":{"@goodmustache/sf2e-schema":"github:o/r#v0.2.0"}}}`;
-  const ENTRY = (res: string) => `["@goodmustache/sf2e-schema@${res}",{},"o-r-3833801","sha512-x"]`;
+  const ENTRY = (res: string, label = "o-r-3833801", integrity = ',"sha512-x"') => `["@goodmustache/sf2e-schema@${res}",{},"${label}"${integrity}]`;
   const PACKAGES = `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801")},}`;
   const lock = (workspaces = ROOT_WS, packages = PACKAGES) => `{"lockfileVersion":1,"workspaces":${workspaces},"packages":${packages},}`;
   const VALID = lock();
   const O = { repo: "o/r", object: PIN_OBJECT };
   const resolves = (res: string, tail: string) => `bun.lock resolves @goodmustache/sf2e-schema from ${escapeForLog(res)}, ${tail}`;
+
+  it("[RELEASE-006] a patchedDependencies that names another package passes", () => {
+    const other = `${VALID.slice(0, -2)},"patchedDependencies":{"left-pad@1.0.0":"patches/x.patch"}}`;
+    expect(() => assertLocked(other, O)).not.toThrow();
+  });
 
   it("[RELEASE-006] the valid lock is the one with trailing commas", () => {
     expect(VALID).toBe(
@@ -351,8 +356,10 @@ describe("assertLocked", () => {
   it("[RELEASE-006] passes for a short name that is a prefix of the object, in any case", () => {
     expect(() => assertLocked(VALID, O)).not.toThrow();
     expect(() => assertLocked(VALID, { repo: "O/R", object: PIN_OBJECT.toUpperCase() })).not.toThrow();
-    const upper = lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:O/R#3833801CA9")}}`);
+    const upper = lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:O/R#3833801CA9", "o-r-3833801CA9")}}`);
     expect(() => assertLocked(upper, O)).not.toThrow();
+    const lowered = lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:O/R#3833801CA9", "o-r-3833801ca9")}}`);
+    expect(() => assertLocked(lowered, O)).toThrow(`as ${escapeForLog("o-r-3833801ca9")}, not o-r-3833801CA9`);
   });
 
   it("[RELEASE-006] the committed bun.lock locks a prefix of the pin's tag object", () => {
@@ -408,6 +415,14 @@ describe("assertLocked", () => {
     ["a short name under 7 hex digits (5)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#383380")}}`), O, resolves("github:o/r#383380", "which isn't a GitHub object")],
     ["another object (6)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833802")}}`), O, resolves("github:o/r#3833802", `not o/r@${PIN_OBJECT}`)],
     ["another repository (6)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:x/r#3833801")}}`), O, resolves("github:x/r#3833801", `not o/r@${PIN_OBJECT}`)],
+    ["a cache label of another commit (7)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "o-r-530e1a3")}}`), O, `bun.lock records @goodmustache/sf2e-schema's cache as ${escapeForLog("o-r-530e1a3")}, not o-r-3833801`],
+    ["a cache label of another repository (7)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "x-y-3833801")}}`), O, `bun.lock records @goodmustache/sf2e-schema's cache as ${escapeForLog("x-y-3833801")}, not o-r-3833801`],
+    ["a missing cache label (7)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":["@goodmustache/sf2e-schema@github:o/r#3833801",{}]}`), O, `bun.lock records @goodmustache/sf2e-schema's cache as ${escapeForLog("undefined")}, not o-r-3833801`],
+    ["a missing integrity (8)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "o-r-3833801", "")}}`), O, "bun.lock has no sha512 integrity for @goodmustache/sf2e-schema"],
+    ["a non-sha512 integrity (8)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "o-r-3833801", ',"md5-x"')}}`), O, "bun.lock has no sha512 integrity for @goodmustache/sf2e-schema"],
+    ["an integrity with an empty body (8)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "o-r-3833801", ',"sha512-"')}}`), O, "bun.lock has no sha512 integrity for @goodmustache/sf2e-schema"],
+    ["an integrity that is not base64 (8)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "o-r-3833801", ',"sha512-!!"')}}`), O, "bun.lock has no sha512 integrity for @goodmustache/sf2e-schema"],
+    ["patchedDependencies naming the schema (after 8)", `${VALID.slice(0, -2)},"patchedDependencies":{"@goodmustache/sf2e-schema@github:o/r#3833801":"patches/x.patch"}}`, O, `bun.lock patches @goodmustache/sf2e-schema (${escapeForLog("@goodmustache/sf2e-schema@github:o/r#3833801")})`],
     ["a requested object the short name doesn't start (6)", VALID, { repo: "o/r", object: Q }, resolves("github:o/r#3833801", `not o/r@${Q}`)],
   ])("[RELEASE-006] fails for %s", (_name, text, expected, message) => {
     expect(() => assertLocked(text, expected)).toThrow(new Error(message));
@@ -428,6 +443,8 @@ describe("upstream.mjs install", () => {
     plant?: boolean;
     env?: Record<string, string>;
     channel?: string;
+    /** Plant a .npmrc with this text in the root. */
+    npmrc?: string;
   }
 
   interface BunCall {
@@ -438,8 +455,8 @@ describe("upstream.mjs install", () => {
     env: string[];
   }
 
-  // A stub bun that logs its argv, its --config= file and which of BUN_OPTIONS, the BUN_INSPECT variables, GH_TOKEN and
-  // GITHUB_TOKEN it got (writeBunStub hands the first four to the code as STUB_<name>),
+  // A stub bun that logs its argv, its --config= file and which of BUN_OPTIONS, the BUN_INSPECT variables, GH_TOKEN,
+  // GITHUB_TOKEN, SECRET and NODE_OPTIONS it got (writeBunStub hands the first four to the code as STUB_<name>),
   // then installs the schema's package.json and leaves the lockfile the test chose.
   const BUN = `const fs = require("node:fs");
 const path = require("node:path");
@@ -447,7 +464,7 @@ const state = JSON.parse(fs.readFileSync(path.join(__dirname, "bun.json"), "utf8
 const argv = process.argv.slice(2);
 const config = argv.find((a) => a.startsWith("--config="))?.slice("--config=".length);
 const exists = config !== undefined && fs.existsSync(config);
-const env = [...${JSON.stringify(BUN_RUNTIME_VARIABLES.map((v) => `STUB_${v}`))}, "GH_TOKEN", "GITHUB_TOKEN"].filter((k) => k in process.env);
+const env = [...${JSON.stringify(BUN_RUNTIME_VARIABLES.map((v) => `STUB_${v}`))}, "GH_TOKEN", "GITHUB_TOKEN", "SECRET", "NODE_OPTIONS"].filter((k) => k in process.env);
 fs.appendFileSync(path.join(__dirname, "bun.log"), JSON.stringify({ argv, config, exists, empty: exists && fs.readFileSync(config, "utf8") === "", env }) + "\\n");
 const dir = path.join(process.cwd(), "node_modules", "@goodmustache", "sf2e-schema");
 fs.mkdirSync(dir, { recursive: true });
@@ -479,6 +496,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     const stub = stubs(s);
     const root = tempDir("root-");
     const temp = tempDir("temp-");
+    if (s.npmrc !== undefined) writeFileSync(join(root, ".npmrc"), s.npmrc);
     writeFileSync(join(root, "package.json"), s.packageJson ?? repoPackageJson);
     writeFileSync(join(root, "bun.lock"), realLock);
     if (s.plant) plantBunConfig(root);
@@ -500,6 +518,8 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
         PATH: `${stub}${delimiter}${process.env["PATH"]}`,
         GH_TOKEN: "t",
         GITHUB_TOKEN: "t",
+        SECRET: "s",
+        NODE_OPTIONS: "--max-old-space-size=1",
         GITHUB_ENV: githubEnv,
         BUN_OPTIONS: `--preload ${preload}`,
         BUN_INSPECT_PRELOAD: inspectPreload,
@@ -526,10 +546,11 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
   });
   const ACTIONS = { GITHUB_ACTIONS: "true" };
   const COMMITTED = `@github:${SCHEMA}#${LOCKED}"`;
-  /** The committed lockfile with the schema resolved from `repo` at the short name `hex`. */
+  /** The committed lockfile with the schema resolved from `repo` at the short name `hex`, and the cache label that goes with it. */
   function lockFor(repo: string, hex: string): string {
     expect(realLock.split(COMMITTED)).toHaveLength(2);
-    return realLock.replace(COMMITTED, `@github:${repo}#${hex}"`);
+    const label = `${repo.replace("/", "-")}-${hex}`.toLowerCase();
+    return realLock.replace(COMMITTED, `@github:${repo}#${hex}"`).replace(`"${SCHEMA.replace("/", "-").replace("@", "")}-${LOCKED}"`, `"${label}"`);
   }
 
   /**
@@ -724,6 +745,61 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.gh).toEqual([]);
     expect(r.bun).toEqual([]);
     expect(r.out).toBeUndefined();
+  });
+
+  it("[RELEASE-006] a tree with both overrides and a .npmrc is refused for its overrides first", () => {
+    const packageJson = `${JSON.stringify({ ...(JSON.parse(repoPackageJson) as object), overrides: { foo: "1.0.0" } }, null, 2)}\n`;
+    const r = install({ gh: { repos: {} }, installed: "0.3.0", channel: "delta", env: ACTIONS, packageJson, npmrc: "registry=http://127.0.0.1:1/\n" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe("upstream: package.json already has overrides, so the schema override can't be added\n");
+    expect(r.bun).toEqual([]);
+  });
+
+  const NPMRC = "registry=http://127.0.0.1:1/\n";
+  const withNpmrc = (s: Setup) => install({ ...s, npmrc: NPMRC });
+  const npmrcMessage = () => `upstream: the tree has a ".npmrc", which an unfrozen install would read, so the schema override is refused\n`;
+
+  it.each([
+    ["a semver override", "semver", { SF2E_SCHEMA_VERSION: "v0.1.0" }],
+    ["delta", "delta", {}],
+  ])("[RELEASE-006] %s refuses a tree with a .npmrc before any gh call, rewrite or bun", (_name, channel, extra) => {
+    const r = withNpmrc({ gh: { repos: {} }, installed: "0.2.0", channel, env: { ...ACTIONS, ...extra } });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe(npmrcMessage());
+    expect(r.gh).toEqual([]);
+    expect(r.bun).toEqual([]);
+    expect(r.packageJson).toBe(repoPackageJson);
+    expect(r.out).toBeUndefined();
+    expect(r.githubEnv).toBe("EARLIER=1\n");
+  });
+
+  it("[RELEASE-006] a pin install is frozen and still runs with a .npmrc present", () => {
+    const r = withNpmrc({ gh: pinTag(), installed: "0.2.0" });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expectCleanInstall(r, true);
+  });
+
+  it.each([
+    ["a pin install", "semver", {}],
+    ["an override install", "delta", ACTIONS],
+  ])("[RELEASE-006] %s refuses a package.json that patches the schema before any gh call", (_name, channel, env) => {
+    const pkg = JSON.parse(repoPackageJson) as object;
+    const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "@goodmustache/sf2e-schema@0.2.0": "patches/x.patch" } }, null, 2)}\n`;
+    const r = install({ gh: pinTag(), installed: "0.2.0", channel, env, packageJson });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe("upstream: package.json patches @goodmustache/sf2e-schema, which would change the installed files\n");
+    expect(r.gh).toEqual([]);
+    expect(r.bun).toEqual([]);
+    expect(r.packageJson).toBe(packageJson);
+  });
+
+  it("[RELEASE-006] a package.json that patches another package installs", () => {
+    const pkg = JSON.parse(repoPackageJson) as object;
+    const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "left-pad@1.0.0": "patches/x.patch" } }, null, 2)}\n`;
+    const r = install({ gh: pinTag(), installed: "0.2.0", packageJson });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
   });
 
   it("[RELEASE-006] rejects a variable that isn't valid before any gh call, escaped", () => {
