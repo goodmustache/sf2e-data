@@ -2,11 +2,11 @@
 // guard-git.mjs as an entry point: it loads ./log.mjs and ./forbidden.mjs in its top-level try, so a missing or broken one is
 // printed as one escaped line and blocks git, and every value it reports is printed through escapeForLog (GUARD-009).
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { escapeForLog } from "../log.mjs";
+import { errorForLog, escapeForLog } from "../log.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { listedFiles, root } from "./helpers/repo.ts";
 import { lex } from "./helpers/source.ts";
@@ -149,7 +149,7 @@ describe("entry points that can't load ./log.mjs or ./forbidden.mjs [GUARD-009]"
       const message = JSON.parse(quoted) as string;
       // The entry point's own escape agrees with escapeForLog.
       expect(quoted).toBe(escapeForLog(message));
-      if (state === "missing") expect(message).toContain(join(NAME, f));
+      if (state === "missing") expect(message).toBe("Cannot find module './" + module + "' imported from " + join(realpathSync(dir), f));
       else expect(message).toBe(importError(join(dir, module)));
       expectNoCommand(out);
     });
@@ -326,10 +326,14 @@ describe("guard-git.mjs log escaping [GUARD-009]", () => {
   });
 
   it("[GUARD-009] prints an error that is not a plain Error once", () => {
-    const r = hook("git commit -m x", join(tempDir("log-hook-"), "missing"));
+    const missing = join(tempDir("log-hook-"), "missing");
+    const r = hook("git commit -m x", missing);
     expect(r.status).toBe(2);
-    expect(r.stderr).toMatch(
-      /^Blocked by guard-git\/guard-git\.mjs: could not read core\.hooksPath \(".*ENOENT.*"\), so the git hooks in guard-git\/githooks\/ that refuse PDFs and raw\/ output would not run\. Run scripts\/setup-claude\.sh first\.\n$/,
-    );
+    const { error } = spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: missing, env: testEnv() });
+    // A missing git binary reports a different message from a missing directory.
+    const noBinary = spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: root, env: { ...testEnv(), PATH: join(tempDir("log-hook-"), "bin") } }).error;
+    expect(noBinary?.message).toBeDefined();
+    expect(error?.message).not.toBe(noBinary?.message);
+    expect(r.stderr).toBe(`${BLOCKED}could not read core.hooksPath (${errorForLog(error)}), so ${HOOKS} would not run. Run scripts/setup-claude.sh first.\n`);
   });
 });
