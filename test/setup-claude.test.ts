@@ -225,7 +225,7 @@ describe("setup-claude.sh", () => {
   eachShell("[DATA-022] refuses an entry path that contains a newline under %s, leaving the link in place", (shell) => {
     const { res, bin } = setup([], 0, 0, false, undefined, "a\nb\x1b[31m\rc", shell);
     expect(res.status).not.toBe(0);
-    expect(res.stderr).toContain("/a?b?[31m?c/node_modules/");
+    expect(res.stderr).toMatch(/^Refusing to wrap an entry path that contains a newline: \/.*\/a\?b\?\[31m\?c\/node_modules\/typescript-language-server\/lib\/cli\.mjs\n$/);
     expect(res.stderr.split("").every((c) => c === "\n" || (c >= " " && c !== "\x7f"))).toBe(true);
     expect(lstatSync(join(bin, "typescript-language-server")).isSymbolicLink()).toBe(true);
   });
@@ -263,8 +263,7 @@ describe("setup-claude.sh", () => {
     const globalBin = tempDir("setup-claude-globalbin-");
     const { res } = setup([], 0, 0, false, globalBin);
     expect(res.status, res.stderr).toBe(0);
-    expect(res.stderr).toContain(`Warning: ${globalBin} is not on your PATH`);
-    expect(res.stderr).toContain("Add it to PATH");
+    expect(res.stderr).toBe(`Warning: ${globalBin} is not on your PATH, so Claude Code can't find typescript-language-server there. Add it to PATH (for example in your shell profile) and restart Claude Code.\n`);
   });
 
   it("[DATA-022] does not warn when Bun's global bin is on PATH", () => {

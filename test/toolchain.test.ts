@@ -40,8 +40,11 @@ describe("Bun as runtime and package manager", () => {
     expect(pkg.engines).toEqual({ bun: ">=1.4.5" });
   });
 
-  it("[RELEASE-007] package scripts run on Bun", () => {
-    for (const [name, script] of Object.entries(BUN_SCRIPTS)) expect(pkg.scripts[name], name).toBe(script);
+  it.each(Object.entries(BUN_SCRIPTS))("[RELEASE-007] package script %s runs on Bun", (name, script) => {
+    expect(pkg.scripts[name]).toBe(script);
+  });
+
+  it("[RELEASE-007] no package script uses pnpm or node", () => {
     for (const [name, script] of Object.entries(pkg.scripts)) {
       expect(script, name).not.toContain("pnpm");
       expect(script, name).not.toMatch(/\bnode\b/);

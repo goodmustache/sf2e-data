@@ -22,12 +22,20 @@ describe("schemaRequest", () => {
     ["unset", {}],
     ["empty", { SF2E_SCHEMA_REPO: "", SF2E_SCHEMA_VERSION: "" }],
   ])("[RELEASE-006] %s variables give the pin", (_name, env) => {
-    for (const channel of ["delta", "semver"] as const) {
-      const request = schemaRequest({ channel, env, pin });
-      expect(request.repo).toBe(pin.repo);
-      expect(request.overridden).toBe(false);
-      expect(request.tag).toBe(channel === "semver" ? pin.tag : undefined);
-    }
+    const request = schemaRequest({ channel: "semver", env, pin });
+    expect(request.repo).toBe(pin.repo);
+    expect(request.overridden).toBe(false);
+    expect(request.tag).toBe(pin.tag);
+  });
+
+  it.each([
+    ["unset", {}],
+    ["empty", { SF2E_SCHEMA_REPO: "", SF2E_SCHEMA_VERSION: "" }],
+  ])("[RELEASE-006] %s variables give the delta channel the pin's repository and no tag", (_name, env) => {
+    const request = schemaRequest({ channel: "delta", env, pin });
+    expect(request.repo).toBe(pin.repo);
+    expect(request.overridden).toBe(false);
+    expect(request.tag).toBeUndefined();
   });
 
   it("[RELEASE-006] a fork's repository and a version override the pin", () => {
@@ -91,12 +99,13 @@ describe("schemaRequest", () => {
     } catch (error) {
       message = (error as Error).message;
     }
-    expect(message).toContain(escapeForLog(value));
+    const rule = name === "SF2E_SCHEMA_REPO" ? "owner/name" : "vX.Y.Z";
+    expect(message).toBe(`${name} must be ${rule}, got ${escapeForLog(value)}`);
     expect(message).not.toMatch(/[\r\n]/);
   });
 
   it("[RELEASE-006] delta rejects a bad repository but not a bad version", () => {
-    expect(() => schemaRequest({ channel: "delta", env: { SF2E_SCHEMA_REPO: "../x" }, pin })).toThrow();
+    expect(() => schemaRequest({ channel: "delta", env: { SF2E_SCHEMA_REPO: "../x" }, pin })).toThrow(new Error("SF2E_SCHEMA_REPO must be owner/name, got \"../x\""));
     expect(() => schemaRequest({ channel: "delta", env: { SF2E_SCHEMA_VERSION: "bogus" }, pin })).not.toThrow();
   });
 });
@@ -119,7 +128,7 @@ describe("parsePin", () => {
   it.each(["github:a/b", "github:a/b#main", "^0.2.0", "github:a/b#v0.2", "github:../b#v0.2.0"])(
     "[RELEASE-006] rejects %s",
     (spec) => {
-      expect(() => parsePin(spec)).toThrow();
+      expect(() => parsePin(spec)).toThrow(new Error(`the @goodmustache/sf2e-schema pin must be github:<owner>/<name>#vX.Y.Z, got ${escapeForLog(spec)}`));
     },
   );
 });
