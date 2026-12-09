@@ -1346,3 +1346,21 @@ describe("fork independence [RELEASE-006]", () => {
     for (const r of repos) expect(r).toBe("${{ github.repository }}");
   });
 });
+
+describe("gitignore release output", () => {
+  const check = (path: string) => {
+    const dir = tempDir("ignore-");
+    cpSync(join(root, ".gitignore"), join(dir, ".gitignore"));
+    const git = (...args: string[]) => spawnSync("git", args, { cwd: dir, encoding: "utf8", env: testEnv() });
+    expect(git("init", "-q").status).toBe(0);
+    return git("check-ignore", "--no-index", path);
+  };
+
+  it.each(["_site/index.html", "_out/version.json", "notes.md"])("[RELEASE-004] ignores %s at the repo root", (path) => {
+    expect(check(path)).toMatchObject({ status: 0, stdout: `${path}\n`, stderr: "" });
+  });
+
+  it.each(["a/_site/x", "a/_out/x", "a/notes.md"])("[RELEASE-004] does not ignore the nested %s", (path) => {
+    expect(check(path)).toMatchObject({ status: 1, stdout: "", stderr: "" });
+  });
+});
