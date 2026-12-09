@@ -835,6 +835,32 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.packageJson).toBe(packageJson);
   });
 
+  it("[RELEASE-006] the patch refusal comes before the Actions check on an override", () => {
+    const pkg = JSON.parse(repoPackageJson) as object;
+    const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "@goodmustache/sf2e-schema": "patches/x.patch" } }, null, 2)}\n`;
+    for (const s of [
+      { gh: { repos: { [SCHEMA]: deltaRepo() } }, installed: "0.3.0", channel: "delta" as const, env: {} as Record<string, string> },
+      { gh: pinTag(), installed: "0.2.0", env: { SF2E_SCHEMA_VERSION: "v0.1.0" } },
+    ]) {
+      const r = install({ ...s, packageJson });
+      expect(r.status).toBe(1);
+      expect(r.stderr).toBe("upstream: package.json patches @goodmustache/sf2e-schema, which would change the installed files\n");
+      expect(r.gh).toEqual([]);
+      expect(r.bun).toEqual([]);
+    }
+  });
+
+  it("[RELEASE-006] the repository the pin names is recorded as written, without case folding", () => {
+    const written = "GoodMustache/SF2E-Schema";
+    const pkg = JSON.parse(repoPackageJson) as { dependencies: Record<string, string> };
+    pkg.dependencies["@goodmustache/sf2e-schema"] = `github:${written}#v0.2.0`;
+    const r = install({ gh: pinTag(), installed: "0.2.0", packageJson: `${JSON.stringify(pkg, null, 2)}\n` });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(`sf2e-schema: ${written}@v0.2.0 (${P})\n`);
+    expect(r.out).toEqual({ "sf2e-schema": { repo: written, ref: "v0.2.0", commit: P } });
+  });
+
   it("[RELEASE-006] a package.json that patches another package installs", () => {
     const pkg = JSON.parse(repoPackageJson) as object;
     const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "left-pad@1.0.0": "patches/x.patch" } }, null, 2)}\n`;
