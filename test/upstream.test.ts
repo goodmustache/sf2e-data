@@ -216,6 +216,7 @@ try { process.stdout.write(String(tagCommit(repo, tag, process.env))); }
 catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify([repo, tag])], {
       encoding: "utf8",
+      cwd: tempDir("cwd-"),
       env: testEnv({ PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_TOKEN: "t" }),
     });
     return { status: r.status, stdout: r.stdout, stderr: r.stderr, paths: ghCalls(stub).map((c) => c[1] ?? "") };
