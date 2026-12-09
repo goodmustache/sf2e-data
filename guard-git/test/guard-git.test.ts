@@ -76,7 +76,8 @@ const UNPARSABLE =
 const READS_PATHS = "`git add --pathspec-from-file`, `git update-index --index-info` and `git update-index --add --stdin` are not allowed: the hook can't check the paths they read.";
 const HASH_OBJECT = `\`git hash-object -t\` with a type other than blob or tree is not allowed: it can make a commit that skips ${SKIPS}.`;
 const GIT_WRITE = `a redirection into .git/ is not allowed: it can move a branch without ${HOOKS}.`;
-const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that writes git config, sets or unsets a variable other than ${KEEPS}, or names .git, guard-git, a git config file or a script the hooks run: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
+const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that can change what the hooks check or runs a command they don't check: one that writes git config; runs git with -c, --config-env, --exec-path, --git-dir, --work-tree or --bare, or with a variable, a substitution or a glob before its subcommand; runs git add or update-index with --chmod; sets, unsets or clears a variable other than ${KEEPS}; runs rg with --pre; or names .git, guard-git, a git config file or a script the hooks run: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
+const SHIFTS = `a git command is not allowed when a word up to its subcommand comes from a variable, a substitution or a glob that can be several words or none, or is the subcommand itself: the hook can't tell which subcommand and options run, or where. Write git's options and subcommand out, and quote a variable that is an option's value (\`git -C "$D" status\`).`;
 const FLAGGED = `${GUARDED} include a file that git is told not to check for changes (assume-unchanged or skip-worktree), so ${HOOKS} may not run as committed. Ask the user to run this command.`;
 
 /** Every spelling of `--force` that `git add` accepts: git takes any unambiguous prefix of a long option. */
@@ -254,11 +255,52 @@ describe("guard-git hook: git commit", () => {
     ["git commit -m x &>/dev/null --no-verify", NO_VERIFY], // `&>` ends the command
     ["git commit -m 'x --no-verify", UNPARSABLE], // an unterminated quote
     ['git commit -m "$(echo x', UNPARSABLE], // an unterminated substitution
+    ["X=--exec-path=/tmp/e; git \"$=X\" commit -m x", UNPARSABLE], // zsh splits $=X even in double quotes
+    ['git "$~X" log; git commit -m x', SHIFTS],
+    ['git "$^X" commit -m x', UNPARSABLE],
+    ['git "${=X}" commit -m x', UNPARSABLE],
+    ['git "${~X}" commit -m x', UNPARSABLE],
+    ['git "${^X}" commit -m x', UNPARSABLE],
+    ["git \"$\\\nX\" commit -m x", UNPARSABLE], // a line continuation after $ still expands
+    ["git $\\\nX commit -m x", UNPARSABLE],
+    ["rg \"$\\\nX\" f; git commit -m x", UNPARSABLE],
+    // The shell removes backslashes from a backtick's text before it reads it, so a backslash or a heredoc there isn't read.
+    ["echo `git \\$X commit -m x`", UNPARSABLE],
+    ['echo "`git \\${X} commit -m x`"', UNPARSABLE],
+    ["echo `cat <<E\n$(git \\$X commit)\nE\n`", UNPARSABLE],
+    ['echo `echo "\\$(git commit -n)"`', UNPARSABLE],
+    ['echo `echo "\\`git commit -n\\`"`', UNPARSABLE],
+    ["echo `git \\\\\ncommit -n`", UNPARSABLE],
+    ["echo \"`git -c \\\"a.b='\\\" commit -n -m \\\"'\\\"`\"", UNPARSABLE],
+    ["echo `echo '\\$(git commit -n)'`", UNPARSABLE],
+    ["echo `git -C \\$D log`; git commit -m x", UNPARSABLE],
+    ["echo `rg \\$X f`; git commit -m x", UNPARSABLE],
+    // A `'` in arithmetic or a subscript is no quote: bash 5.3 and zsh expand what it holds, then fail without stopping.
+    ["(( '${GIT_DIR==/tmp/x}' )); git commit -m x", UNPARSABLE],
+    ["set -a; (( '${GIT_CONFIG_GLOBAL==y}' )); git commit -m x", UNPARSABLE],
+    ["set -a; for (( '${GIT_CONFIG_GLOBAL==y}'; 0; )); do :; done; git commit -m x", UNPARSABLE],
+    ["echo $(( '$(git commit -n -m x)' ))", UNPARSABLE],
+    ["(( '$(git commit -n -m x)' ))", UNPARSABLE],
+    ["echo $[ '$(git commit -n -m x)' ]", UNPARSABLE], // zsh's $[…] is arithmetic
+    ["a['$(git commit -n -m x)']=1", UNPARSABLE],
+    ["echo $[a[0]+'$(git commit -n -m x)']", UNPARSABLE], // the `]` closes a subscript, not the $[
+    ["a=(1); echo $[a[0]+'$(git commit -n -m x)']; git status", UNPARSABLE],
+    ["a[b[0]+'$(git commit -n -m x)']=1", UNPARSABLE],
+    ["x=1; a[b[0]+'$(git commit -n -m x)']=1", UNPARSABLE],
+    // A heredoc's body starts after the substitution that follows its `<<` closes.
+    ["cat <<E; echo `true\ngit commit -n -m x\nE\n`\nE", UNPARSABLE],
+    ["cat <<E; echo $(true\ngit commit -n -m x\nE\n)\nE", UNPARSABLE],
+    ['cat <<E; echo "`true\ngit commit -n -m x\nE\n`"\nE', UNPARSABLE],
     ['git commit -m "x', UNPARSABLE], // an unterminated double quote
     ["git commit -m `echo \\`echo x\\``", UNPARSABLE], // nested backticks
     ["g\\it commit -m 'x", UNPARSABLE], // a git that is spelled with an escape
     ["git --attr-source HEAD commit --no-verify", NO_VERIFY], // --attr-source's value is read as the subcommand
     ["env -u FOO git commit --no-verify", NO_VERIFY], // env's -u value ends the wrapper walk
+    // A case-insensitive disk runs `git SUBTREE` as git-subtree, so subcommands are compared in any case.
+    ["git --exec-path=/tmp/e SUBTREE add --prefix=p HEAD", CONFIG],
+    ["GIT_DIR=/tmp/x git Subtree merge --prefix=p HEAD", ENVIRONMENT],
+    ["HOME=/x git-SUBTREE add --prefix=p HEAD", ENVIRONMENT],
+    ["git COMMIT --no-verify -m x", NO_VERIFY],
   ])("[GUARD-004] [GUARD-008] blocks %j", (command, message) => {
     expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(message));
   });
@@ -499,7 +541,6 @@ describe("[GUARD-008] guard-git hook: redirections with an fd, comments and word
     "\\2>x git commit -n -m x",
     "a2>x git commit -n -m x",
     "2a>x git commit -n -m x",
-    "$(true)2>x git commit -n -m x",
     "'{fd}'>x git commit -n -m x",
     "{1x}>x git commit -n -m x",
     "2&>x git commit -n -m x", // `&>` takes no fd
@@ -526,13 +567,16 @@ describe("[GUARD-008] guard-git hook: redirections with an fd, comments and word
     ["echo ${x:-'a'}; git commit -m x", UNPARSABLE],
     ["echo ${x; git commit -n -m x", UNPARSABLE],
     ["git status ${x", UNPARSABLE], // an unclosed `${` is not read, even with nothing after it
-    // An unquoted substitution that expands to nothing leaves no word, so git is the command's name.
-    ["$(true) git commit -n -m x", NO_VERIFY],
-    ["$(true)git commit -n -m x", NO_VERIFY],
-    ["`true` git commit -n -m x", NO_VERIFY],
-    ["$((0))git add -f a.pdf", FORCE],
-    ["g$(true)it commit -n -m x", NO_VERIFY],
-    ['"g$(true)it" commit -n -m x', NO_VERIFY],
+    // A substitution before or in the command's name can be nothing, a wrapper or an assignment (`env A=1`).
+    ["$(true) git commit -n -m x", SHIFTS],
+    ["$(true)git commit -n -m x", SHIFTS],
+    ["`true` git commit -n -m x", SHIFTS],
+    ["$((0))git add -f a.pdf", SHIFTS],
+    ["g$(true)it commit -n -m x", SHIFTS],
+    // A `)` of a case pattern inside a substitution doesn't close it.
+    ['echo "$(case x in x) git commit -n -m x;; esac)"', UNPARSABLE],
+    ["cat <<E\n$(case x in x) git commit -n -m x;; esac)\nE", UNPARSABLE],
+    ['"g$(true)it" commit -n -m x', SHIFTS],
     // A substitution in a redirection's target leaves the whole target to skip, and a process substitution is a word.
     ['>"x$(true)" git commit -n -m x', NO_VERIFY],
     [">x$(true) git commit -n -m x", NO_VERIFY],
@@ -550,7 +594,6 @@ describe("[GUARD-008] guard-git hook: redirections with an fd, comments and word
     "echo a #; git commit -n -m x",
     "echo a \\\n#; git commit -n -m x",
     "cat <<'E'\nx\nE\n#; git commit -n -m x",
-    '"$(true)" git commit -n -m x', // a quoted empty word stays, so the command is ""
   ])("allows %j", (command) => {
     // Kills leaving the word open after a subshell, an operator or a heredoc, and dropping a quoted empty word.
     expect(spawnHook(command, { project })).toMatchObject(allowed);
@@ -883,8 +926,8 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
     // A key the hook can't read can be an alias.
     ['git -c "$(printf alias.x)=add --chmod=-x -A" x; git commit -m x', SAME_INPUT],
     ['git --config-env="$(printf alias.x)=V" x; git commit -m x', SAME_INPUT],
-    ["git -c ${X:-alias.x}='add --chmod=-x -A' x; git commit -m x", SAME_INPUT],
-    ["git -c a* x; git commit -m x", SAME_INPUT], // a glob
+    ["git -c ${X:-alias.x}='add --chmod=-x -A' x; git commit -m x", SHIFTS],
+    ["git -c a* x; git commit -m x", SHIFTS], // a glob
     // Config from variables, and from a file an include reads.
     ["GIT_CONFIG_PARAMETERS=\"'alias.x=add --chmod=-x -A'\" git x; git commit -m x", SAME_INPUT],
     ["GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.x GIT_CONFIG_VALUE_0='add --chmod=-x -A' git x; git commit -m x", SAME_INPUT],
@@ -898,10 +941,10 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
     ["git -c core.pager=cat log; git commit -m x", SAME_INPUT],
     ["git -c core.pager='sh -c \"rm -rf gu*\"' log; git commit -m x", SAME_INPUT],
     ["git -c core.fsmonitor=x status; git commit -m x", SAME_INPUT],
-    ["git $X x; git commit -m x", SAME_INPUT],
-    ["git -$(echo c) alias.x=y x; git commit -m x", SAME_INPUT],
+    ["git $X x; git commit -m x", SHIFTS],
+    ["git -$(echo c) alias.x=y x; git commit -m x", SHIFTS],
     ['git -C "$D" status; git commit -m x', SAME_INPUT],
-    ["git -C s* status; git commit -m x", SAME_INPUT], // a glob that can match no protected name
+    ["git -C s* status; git commit -m x", SHIFTS], // a glob that can match no protected name
     ["HOME=/tmp/h git x; git commit -m x", SAME_INPUT],
     ["XDG_CONFIG_HOME=/tmp/h git x; git commit -m x", SAME_INPUT],
     ["env HOME=/tmp/h git x; git commit -m x", SAME_INPUT],
@@ -914,6 +957,9 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
     ["git --git-dir=/tmp/r x; git commit -m x", SAME_INPUT],
     ["git --work-tree=/tmp x; git commit -m x", SAME_INPUT],
     ["git --bare x; git commit -m x", SAME_INPUT],
+    ["rg --pre=cat f; git commit -m x", SAME_INPUT],
+    ["cat <<E\n${X=1}\nE\ngit commit -m x", SAME_INPUT], // an unquoted heredoc's body expands
+    ['echo "${x=y}"; git commit -m x', SAME_INPUT], // sets x
   ])("blocks %j", (command, message) => {
     expect(spawnHook(command, { project })).toMatchObject(blocked(message));
   });
@@ -973,6 +1019,17 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
     "git -C . status; git commit -m x", // words the hook reads
     'git log -n "$N"; git commit -m x', // a variable after the subcommand
     "GIT_AUTHOR_NAME=x git log; git commit -m x",
+    // A backslash in backticks that the shell keeps as it is.
+    'X=`git branch --show-current | tr -d "\\n"`; echo $X',
+    'echo `printf "%s\\n" a`; git status',
+    // A $ in single quotes or after a backslash is a character.
+    "git -C 'a$b' status; git commit -m x",
+    "git -C a\\$b status; git commit -m x",
+    'git -C "a\\$b" status; git commit -m x',
+    "rg '$HOME' f; git commit -m x",
+    "rg '--pre$' f",
+    "echo '${x=y}'; git commit -m x",
+    "cat <<'E'\n${X=1}\nE\ngit commit -m x", // a quoted heredoc's body does not
   ])("allows %j", (command) => {
     expect(spawnHook(command, { project })).toMatchObject(allowed);
   });
@@ -999,11 +1056,6 @@ describe("[GUARD-005] guard-git hook: variables set, unset or cleared on or befo
     ["GIT_CONFIG_GLOBAL=/tmp/x git commit -m x", ENVIRONMENT],
     ["GIT_EXEC_PATH=/tmp git am x", ENVIRONMENT],
     ["LD_PRELOAD=/tmp/x.so git commit -m x", ENVIRONMENT],
-    // The exec path comes first on the hooks' PATH, so they would run its bun.
-    ["git --exec-path=/tmp/e commit -m x", CONFIG],
-    ["git --exec-path=/tmp/e branch; git commit -m x", CONFIG],
-    ["git --exec-path=/tmp/e stash list; git commit -m x", CONFIG],
-    ["git --exec-path=/tmp/e subtree x; git commit -m x", CONFIG],
     ["DYLD_INSERT_LIBRARIES=/tmp/x.dylib git commit -m x", ENVIRONMENT],
     ["FOO=1 git commit -m x", ENVIRONMENT],
     ["path=/tmp git commit -m x", ENVIRONMENT], // zsh ties path to PATH
@@ -1136,6 +1188,7 @@ describe("[GUARD-005] guard-git hook: variables set, unset or cleared on or befo
     "echo $((1 == 1)) $((2 >= 1)) $((1 <= 2)) $((1 != 2)); git commit -m x",
     "[ 1 -eq 1 -a x = x ]; test 1 -eq 1 -o x =~ y; git commit -m x",
     "echo $[1+2]; git commit -m x",
+    "echo $[a[0]+1]; git commit -m x",
     "printf '%s' x; git commit -m x",
     "print -r x; git commit -m x",
     'git commit -m "${x}=y"',
@@ -1170,6 +1223,11 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
     ["git --config-env=core.x=Y reset --hard", CONFIG], // kills matching only `-c`
     ["git --config-env core.x=Y rebase main", CONFIG], // the same, with a separate value
     ["git -C x -c a=b cherry-pick y", CONFIG], // kills checking only the first option
+    // The exec path comes first on the hooks' PATH, so they would run its bun.
+    ["git --exec-path=/tmp/e commit -m x", CONFIG],
+    ["git --exec-path=/tmp/e branch; git commit -m x", CONFIG],
+    ["git --exec-path=/tmp/e stash list; git commit -m x", CONFIG],
+    ["git --exec-path=/tmp/e subtree x; git commit -m x", CONFIG],
     ["GIT_CONFIG_COUNT=1 git commit -m x", ENVIRONMENT],
     ["PATH=/tmp/fake:$PATH git commit -m x", ENVIRONMENT], // kills matching only GIT_*
     ["TZ=UTC GIT_DIR=x git merge y", ENVIRONMENT], // kills checking only the first assignment
@@ -1469,6 +1527,12 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     ["builtin cd ../wt; git commit -m x", true], // kills ignoring cd after a wrapper
     ["cd .. && cd wt && git commit -m x", true], // kills resolving a cd from the first directory only
     ["git -C ../wt commit -m x", true], // kills ignoring git -C
+    ["env -C ../wt git commit -m x", true], // kills ignoring env's -C
+    ["env -C../wt git commit -m x", true],
+    ["env --chdir ../wt git commit -m x", true],
+    ["env --chdir=../wt git commit -m x", true],
+    ["cd .. && env -C wt git commit -m x", true],
+    ["env -C .. git -C wt commit -m x", true], // env's -C, then git's
     ["git -C .. -C wt commit -m x", true], // kills reading only the last -C
     ["cd .. && git -C wt commit -m x", true], // kills resolving -C from the first directory only
     ["git -C ../wt commit -m \"$(cat msg)\"", true], // a substitution after the subcommand doesn't hide the directory
@@ -1494,7 +1558,7 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     expect(run("git commit -m x", wt)).toMatchObject(blocked(NO_HOOKS));
   });
 
-  it.each(["git commit -m x", "cd ../wt && git commit -m x", "git -C ../wt switch -c y", "cd sub && git commit -m x", "cd ./sub && git commit -m x", "(cd sub && ls) && git commit -m x"])(
+  it.each(["git commit -m x", "cd ../wt && git commit -m x", "env -C ../wt git commit -m x", "git -C ../wt switch -c y", "cd sub && git commit -m x", "cd ./sub && git commit -m x", "(cd sub && ls) && git commit -m x"])(
     "allows %j while every worktree runs the hooks",
     (command) => {
       // Kills blocking every command when a worktree exists.
@@ -1534,29 +1598,93 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     "while false; do cd sub; done; git commit -m x",
     "while cd sub; do git commit -m x; done",
     'git -C "$d" commit -m x',
-    "git -C $(echo sub) commit -m x",
-    "git -C `echo sub` commit -m x",
     'git -C "$(echo sub)" commit -m x',
+    'git -C "$D" SUBTREE add --prefix=p HEAD', // subcommands are compared in any case
     "git -C s* commit -m x",
     "git $(echo -C sub) commit -m x", // a substitution that is a whole word marks the word after it
-    // A parameter expansion or a glob before the subcommand can be an option, a directory or nothing.
-    "git $X commit -m x",
-    'git "$X" commit -m x',
-    "X=--exec-path=/tmp/e; git $X commit -m x",
-    "git $X show reset", // X=-C makes reset the subcommand
-    "git -C $D show reset", // an unquoted value can be nothing, so `-C show reset`
     "git --namespace a* commit -m x",
-    // A quoted `@` expansion can be several words or none, so `-C . commit` or `--git-dir=.git reset log`.
-    'git -C "${a[@]}" . commit --no-verify -m x',
-    'git -C "$@" . commit --no-verify -m x',
-    'git --git-dir="${a[@]}" log reset --hard',
-    'git -c "${a[@]}" . commit --no-verify -m x',
     'git -c core.pager=x log; git -C "$D" commit -m x', // WHERE comes before SAME_INPUT
     "cp -R . ../copy && git -C ../copy commit -m x", // a directory that doesn't exist yet can be another repository
   ])("blocks %j: the hook can't tell the directory", (command) => {
     // Kills checking the repository the command starts in, which here runs the hooks.
     const { main } = setup(null);
     expect(run(command, main)).toMatchObject(blocked(WHERE));
+  });
+
+  it.each([
+    // A word up to the subcommand that can be several words or none, or the subcommand itself, can hold the real
+    // subcommand, its options and its directory.
+    "git -C $(echo sub) commit -m x",
+    "git -C `echo sub` commit -m x",
+    // A parameter expansion or a glob before the subcommand can be an option, a directory or nothing.
+    "git $X commit -m x",
+    'git "$X" commit -m x',
+    "X=--exec-path=/tmp/e; git $X commit -m x",
+    "git $X show reset", // X=-C makes reset the subcommand
+    "git -C $D show reset", // an unquoted value can be nothing, so `-C show reset`
+    "git $D msg", // D="--exec-path=/tmp/e commit -am"
+    'git "$X" -n -m x', // X=commit
+    "git $X log",
+    "git $(echo commit) -n -m x",
+    "git -C $D status",
+    'git -C "$a[@]" . --exec-path=/tmp/e commit -m x', // zsh: an empty array gives `-C . --exec-path=… commit`
+    'git -C "${(A)a}" . --exec-path=/tmp/e commit -m x', // zsh flags that split or spread in double quotes
+    'git -C "${(s: :)a}" . commit -m x',
+    'git -C "${(f)a}" . commit -m x',
+    'git -C "${(z)a}" . commit -m x',
+    'git -C "${(=)a}" . commit -m x',
+    // A quoted `@` expansion can be several words or none, so `-C . commit` or `--git-dir=.git reset log`.
+    'git -C "${a[@]}" . commit --no-verify -m x',
+    'git -C "$@" . commit --no-verify -m x',
+    'git --git-dir="${a[@]}" log reset --hard',
+    'git -c "${a[@]}" . commit --no-verify -m x',
+    'git -C "${!a[@]}" . commit -m x',
+    'git "$é" commit -m x', // zsh reads a non-ASCII name
+    'git -C "${a[@]@Q}" . commit -m x',
+    // zsh's flags are open-ended, so any flag group, a zip or a nested expansion can be several words.
+    'git -C "${(0)X}" status',
+    'git --git-dir="${(0)X}" log',
+    'git -C "${(Z+n+)X}" status',
+    'git -C "${(P)n}" status',
+    'git -C "${(e)X}" status',
+    'git -C "${a:^b}" status',
+    'git -C "${a:^^b}" status',
+    'git -C "${${X}}" status',
+    // `git-<sub>` whose subcommand comes from a variable or a substitution.
+    "git-$X -n -m x",
+    '"$(git --exec-path)"/git-$X -n -m x',
+    "git-$(echo commit) -n -m x",
+    // A command name from a variable can be nothing or a wrapper, so the git after it can run.
+    "time $X git commit -n -m x",
+    "nohup $X git commit -m x",
+    'env "$X" git commit -m x', // X=GIT_DIR=… is an assignment to env
+    "$X git commit -m x",
+    '"$(echo env)" git commit -n -m x', // a substitution can be a wrapper, so the git runs
+    '"$(true)" git commit -n -m x',
+    "$(true)2>x git commit -n -m x", // `$(echo env A=)2` runs `env A=2 git …`
+    "$(echo env A=1) git commit -m x",
+    "env $(echo GIT_DIR=/x) git commit -m x",
+    // A wrapper option's value from a substitution or variable can be nothing or several words.
+    "exec -a $(echo x) git commit -n -m x",
+    "exec -a $X git commit -m x",
+    'exec -a "$@" git commit -m x',
+    "env -u $(echo FOO) git commit -n -m x",
+    "env -C $(echo sub) git commit -n -m x",
+    "/usr/bin/time -o $(echo f) git commit -n -m x",
+    "time -o $X git commit -m x",
+    // A git spelled with a variable or a substitution in it.
+    '/x/git-core/git-co"$(echo mm)"it -n -m x',
+    '"$X"git commit -n -m x',
+    "${X}git commit -n -m x",
+    'g"$(echo i)"t commit -n -m x',
+    '$X "$(which git)" commit -n -m x',
+    // Only plain names, specials and bash operators are one word in quotes; zsh reads `$é` and `$*[@]`.
+    'git -C "$é[@]" status',
+    'git -C "$*[@]" status',
+    'git -C "$a[@]" status',
+  ])("blocks %j: the hook can't tell which subcommand runs", (command) => {
+    const { main } = setup(null);
+    expect(run(command, main)).toMatchObject(blocked(SHIFTS));
   });
 
   it.each<[string, string]>([
@@ -1570,13 +1698,59 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     expect(run(command, main)).toMatchObject(blocked(message));
   });
 
-  it.each(['git -C "$D" show reset', 'git -C "$D" log --format=%H commit', 'git -C "$R" grep merge', 'git --git-dir="$G" log reset'])(
+  it.each(['git -C "$D" show reset', 'git -C "$D" log --format=%H commit', 'git -C "$R" grep merge', 'git --git-dir="$G" log reset', 'git -C "$D" status', 'git -C "${x@Q}" show reset'])(
     "allows %j: a quoted value is one word, so the subcommand doesn't make commits",
     (command) => {
       const { main } = setup(null);
       expect(run(command, main)).toMatchObject(allowed);
     },
   );
+
+  it.each([
+    'git -C "${D:-.}" status',
+    'git -C "${dirs[0]}" log',
+    "$EDITOR notes.txt",
+    '"$PAGER" git-notes.md',
+    "env -C . git status",
+    "env -C sub git commit -m x",
+    'git -C "${#a[@]}" status',
+    'git -C "$(git rev-parse --show-toplevel)" status',
+    'git -C "${x@Q}" status',
+    'git -C "${D:-$HOME}" status',
+    '"$(git rev-parse --show-toplevel)"/scripts/build.sh',
+    "env -C sub ls; git commit -m x",
+    "git worktree LIST; git commit -m x",
+    'echo "$(case $x in a) echo b;; esac)"', // no git, so nothing to block
+    // An unquoted heredoc's body is text; only its substitutions run.
+    'git commit -m "$(cat <<EOF\nfix guard-git/ hook\nEOF\n)"',
+    'cat <<EOF\nsee .git/config\nEOF\ngit commit -m x',
+  ])("allows %j", (command) => {
+    const { main } = setup(null);
+    expect(run(command, main)).toMatchObject(allowed);
+  });
+
+  it.each<[string, string]>([
+    // A heredoc's substitutions and its `${…=…}` still run.
+    ["cat <<EOF\n$(touch guard-git/x)\nEOF\ngit commit -m x", SAME_INPUT],
+    ["cat <<EOF\n${GIT_DIR=x}\nEOF\ngit commit -m x", SAME_INPUT],
+    // env's -C moves the command as cd and git -C do.
+    ['env -C "$D" git commit -m x', WHERE],
+    ['env --chdir "$D" git commit -m x', WHERE],
+    ["env -C s* git commit -m x", SHIFTS], // a glob can be several words
+    ["env -C missing git commit -m x", WHERE],
+    // env's -C can move any command into a protected path.
+    ['env -C "$D" rm -rf .; git commit -m x', SAME_INPUT],
+    ['env -C "$D" git restore .; git commit -m x', SAME_INPUT],
+    ["env -C guard-git rm x; git commit -m x", SAME_INPUT],
+    ["env -C sub/.. rm -rf .git/hooks; git commit -m x", SAME_INPUT],
+    // zsh's unbraced subscript is arithmetic that can assign.
+    ['echo "$a[GIT_CONFIG_COUNT=1]"; git commit -m x', SAME_INPUT],
+    // A case-insensitive disk runs RG as rg.
+    ["RG --pre ./x .; git commit -m x", SAME_INPUT],
+  ])("blocks %j", (command, message) => {
+    const { main } = setup(null);
+    expect(run(command, main)).toMatchObject(blocked(message));
+  });
 
   it.each(['cd "$d" && git commit -m x', 'git -C "$d" commit -m x', "cd - && git commit -m x", "cd +1 && git commit -m x", "cd s* && git commit -m x", "git -C s* commit -m x", "cd ~nobody && git commit -m x", "cd ~- && git commit -m x"])("blocks %j when a directory has that name", (command) => {
     // Kills reading a variable, `cd -`, a stack entry, a glob or a user's home as the directory its word spells.
@@ -1832,5 +2006,203 @@ describe("[GUARD-005] [GUARD-007] guard-git hook: commands run from inside a pro
 
   it("allows a write from outside guard-git/", () => {
     expect(spawnHook("echo x > out; rm -rf build; git commit -m x", { project: main })).toMatchObject(allowed);
+  });
+});
+
+describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git hook: words made only of substitutions, heredoc input, names with variables, and zsh subscripts", () => {
+  const ARGS =
+    "`git commit` is not allowed with an unquoted substitution, or a word that came out of one with nothing in it, among its arguments, and a quoted variable or substitution that is not the value of an option: the hook can't tell whether the words it makes include `--no-verify` or `-n`. Quote the substitution as an option's value (`-m \"$(…)\"`).";
+  const project = hooked();
+  const verdictOf = async (command: string) => (await load()).check(command, project);
+
+  it.each([
+    // A word that is only unquoted substitutions counts among the arguments, as any number of words.
+    "git config $(printf core.%sPath hooks) /dev/null; git commit -qm x",
+    'git config $(printf "core.%sPath /dev/null" hooks) --local; git commit -m x',
+    "git config `printf core.%sPath hooks` /dev/null && git commit -m x",
+    "git config core.editor $(echo vi); git commit -m x",
+    'export $(printf "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.%sPath GIT_CONFIG_VALUE_0=/dev/null" hooks); git commit -qm x',
+    "typeset -x $(echo GIT_DIR=/x); git commit -m x",
+    "declare -x $(echo GIT_DIR=/x); git commit -m x",
+    "readonly $(echo GIT_DIR=/x); git commit -m x",
+    "unset $(echo HOME); git commit -m x",
+    "git add $(echo a.pdf); git commit -m x",
+    "git update-index --add $(echo a.pdf); git commit -m x",
+    "git mv x $(echo a.pdf); git commit -m x",
+    "git hash-object -w $(echo -t commit) x; git commit -m x",
+    "git update-index $(echo --index-info) <x; git commit -m x",
+    "git add $(echo --pathspec-from-file=x); git commit -m x",
+    // A heredoc's body is input to the command it feeds, quoted or not.
+    "xargs chmod -x <<EOF\nguard-git/githooks/pre-commit\nguard-git/githooks/reference-transaction\nEOF\ngit commit -qm x",
+    "xargs chmod -x <<'EOF'\nguard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    "sh <<EOF\nchmod -x guard-git/githooks/pre-commit guard-git/githooks/reference-transaction\nEOF\ngit commit -qm x",
+    "sh <<'EOF'\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    "cat <<EOF | sh\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -m x",
+    "cat <<'EOF' | xargs rm\nguard-git/githooks/pre-commit\nEOF\ngit commit -m x",
+    "sh <<EOF\nrm .git/hooks\nEOF\ngit commit -m x",
+    "bash <<EOF\nchmod -x guard-g\"it\"/githooks/pre-commit\nEOF\ngit commit -m x",
+    "(sh) <<EOF\nrm .git/hooks\nEOF\ngit commit -m x",
+    "while read f; do rm $f; done <<EOF\n.git/hooks\nEOF\ngit commit -m x",
+    // zsh subscripts that assign.
+    'echo "$@[GIT_CONFIG_COUNT=1]"; git commit -m x',
+    'echo "$+a[GIT_CONFIG_COUNT=1]"; git commit -m x',
+    "echo $@[x=1]; git commit -m x",
+    // A word that splits or spreads but isn't empty counts too.
+    'git config --local$(printf " core.%sPath /dev/null" hooks); git commit -qm x',
+    'export LANG$(printf " GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.%sPath GIT_CONFIG_VALUE_0=/dev/null" hooks); git commit -qm x',
+    'export LANG$(echo _X)=1; git commit -m x',
+    'set -- core.hooks$(echo P)ath /dev/null; git config --local "$@"; git commit -qm x',
+    'for LANG in "core.hooks$(echo P)ath /dev/null"; do git config --local $LANG; done; git commit -qm x',
+    "for path in /tmp/fake; do git commit -m x; done",
+    "for p$X in a; do git commit -m x; done",
+    "printf -$(echo v) PATH '/x:%s' \"$PATH\"; git commit -qm x",
+    "printf -${X:-v} PATH '/x:%s' \"$PATH\"; git commit -qm x",
+    'printf "$1" PATH x; git commit -m x',
+    "git config --local $KV; git commit -m x",
+    'git config --local "${a[@]}"; git commit -m x',
+    "git config --local core.$(echo editor); git commit -m x",
+    "git add $f; git commit -m x",
+    'git add "$@"; git commit -m x',
+    'git add x$(echo " a.pdf"); git commit -m x',
+    "git update-index --add $f; git commit -m x",
+    'git hash-object -w x$(echo " -t commit") y; git commit -m x',
+    // A here-string is input, and a reader's arguments reach the next stage.
+    "sh <<< 'chmod -x guard-git/githooks/pre-commit guard-git/githooks/reference-transaction'; git commit -qm x",
+    "xargs chmod -x <<< 'guard-git/githooks/pre-commit'; git commit -qm x",
+    "sh <<< \"rm .git/hooks\"; git commit -m x",
+    "ls guard-git/githooks/pre-commit guard-git/githooks/reference-transaction | xargs chmod -x; git commit -qm x",
+    "grep -l . guard-git/githooks/pre-commit | xargs chmod -x; git commit -qm x",
+    "bash <<'EOF'\nchmod -x */*hooks/pre-* */*hooks/ref*\nEOF\ngit commit -qm x",
+    // The pipe's input goes to the next stage, whatever that stage holds.
+    'cat <<EOF | sh -s "$(echo x)"\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x',
+    "cat <<EOF | { echo; sh; }\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    "cat <<EOF | LANG=$(echo C) sh\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    "cat <<EOF | sh 2>$(echo /dev/null)\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    'cat <<EOF | $(echo sh)\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x',
+    'cat <<EOF | "$(echo sh)"\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x',
+    "cat <<EOF | (echo; sh)\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    "cat <<EOF | cat | sh\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    "{ cat <<EOF; } | sh\nchmod -x guard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
+    // env -C to a directory the hook can't read, with a git command that makes no commits.
+    'env -C "$D" git status; git commit -m x',
+    'env -C "$D" git log; git commit -m x',
+  ])("blocks %j before a commit as a change", async (command) => {
+    expect(await verdictOf(command)).toBe(SAME_INPUT);
+  });
+
+  it.each([
+    "git commit $(echo -n) -m x",
+    "git commit -m x $(echo -n)",
+    "git commit -m $(echo x -n)",
+    "git commit $(echo -n)",
+    'git commit "$(echo -- -n)" -m x',
+    "git commit -m x $(echo)$(echo)",
+    'set -- -n; git commit -qm x "$1"',
+    'f() { git commit -m x "$1"; }; f -n',
+    'for LANG in -n; do git commit -m x "$LANG"; done',
+    'git commit -m x "$LANG"',
+  ])("blocks %j: a commit's arguments that can hold -n", async (command) => {
+    expect(await verdictOf(command)).toBe(ARGS);
+  });
+
+  it.each([
+    '"$X"it commit -n -m x',
+    '"$X"t commit -n -m x',
+    '$X"it" commit -n -m x',
+    '/usr/bin/"$X"it commit -n -m x',
+    '"$Y"ommit -n -m x',
+    '"$(which git)" commit -n -m x',
+    "$(which git) commit -n -m x",
+    "`which git` commit -n -m x",
+    '"$X"git commit -n -m x',
+    '$X/git commit -n -m x',
+    '$X ./git-commit -n -m x',
+    '"$X[1]"it commit -n -m x',
+    '"$Y:h"it commit -n -m x',
+    '"$é"it commit -n -m x',
+    '"$X[1]"it config core.hooks$(echo P)ath /dev/null; "$X[1]"it commit -qm x',
+    'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooks$(echo P)ath GIT_CONFIG_VALUE_0=/dev/null "$X[1]"it commit -qm x',
+  ])("blocks %j: a name that can be git", async (command) => {
+    expect(await verdictOf(command)).toBe(SHIFTS);
+  });
+
+  it.each([
+    '"$HOME/.bun/bin/bun" test "$f"; git status',
+    'git status; "$PWD/node_modules/.bin/vitest" run "$T"',
+    'ROOT=$(git rev-parse --show-toplevel); "$ROOT/scripts/x.sh" "$ROOT"',
+    '"$(git rev-parse --show-toplevel)"/scripts/x.sh "$1"',
+    '"$EDITOR" "$f"; git status',
+    'git diff --stat; for f in a b; do "$f" "$1"; done',
+    "$GITHUB_WORKSPACE/scripts/build.sh",
+    '"$GIT_ROOT"/scripts/check.sh',
+    '"$(git rev-parse --show-toplevel)/scripts/x.sh" --check',
+    "$EDITOR notes.txt",
+    '"${EDITOR:-vi}" notes.txt',
+    'git -C "$D" status',
+    "env -C sub git status",
+    'git commit -m "$(echo in case of)"',
+    'echo "$(git log -1 --format=%s | grep -i case)"',
+    "git commit -am \"x $(date)\"",
+    'git commit -m "$(cat <<\'EOF\'\nfix guard-git/githooks and .git/config\nEOF\n)"',
+    'git commit -m "$(cat <<EOF\nfix guard-git/githooks and .git/config\nEOF\n)"',
+    "git commit -F - <<EOF\nfix guard-git/githooks and .git/config\nEOF",
+    "git commit -F - <<'EOF'\nfix guard-git/githooks and .git/config\nEOF",
+    "cat <<EOF\nguard-git/githooks .git/config\nEOF\ngit commit -m x",
+    "cat <<'EOF' | grep guard-git\nguard-git/githooks\nEOF\ngit commit -m x",
+    "git commit -m x -- a.txt",
+    'git commit --message "$(echo hi)" -a',
+    'git commit -m a -m "$(echo b)"',
+    'git log $BASE..HEAD; git commit -m x',
+    'git diff --name-only | xargs bunx prettier --write; git commit -m x',
+    'cat <<EOF > notes.md\nsee .git/hooks and guard-git/githooks\nEOF\ngit commit -m x',
+    'gh pr create --body "$(cat <<EOF\nsee guard-git/githooks and .git/config\nEOF\n)"',
+    'for f in $(git diff --name-only); do bunx prettier --check "$f"; done; git commit -m x',
+    '"$EDITOR" "$(git rev-parse --show-toplevel)"',
+    '"$GIT_EDITOR" notes.txt',
+    '"$BUN" test "$(git diff --name-only)"',
+    'git status; "$PY" "${f}s"',
+    'git add "$f"; git commit -m x',
+    'git commit -m "$MSG" -- "$f"',
+    'git commit -am "$MSG"',
+    'git config --get "$KEY"; git commit -m x',
+    'export LANG=C; git commit -m x',
+    "printf '%s\\n' \"$x\"; git commit -m x",
+    'git ls-files -m | xargs prettier --write; git commit -m x',
+    'cat .gitignore | grep pdf; git commit -m x',
+    'ls guard-git/githooks; git diff --name-only | xargs prettier --check; git commit -m x',
+    "git commit -F - <<EOF\nx * y\nEOF",
+    "python3 <<EOF\nprint(2 * 3, a*b)\nEOF\ngit commit -m x",
+  ])("allows %j", async (command) => {
+    expect(await verdictOf(command)).toBeUndefined();
+  });
+
+  it("still blocks a case statement that runs a commit in a substitution", async () => {
+    expect(await verdictOf('echo "$(case x in x) git commit -n -m x;; esac)"')).toBe(UNPARSABLE);
+    expect(await verdictOf('echo "$(echo a; case x in x) git commit -n -m x;; esac)"')).toBe(UNPARSABLE);
+    expect(await verdictOf('echo "$(\ncase x in x) git commit -n -m x;; esac)"')).toBe(UNPARSABLE);
+  });
+
+  it.each([
+    'echo "$(time case a in a) git config core.hooks\\Path /dev/null; git commit -qm x ;; esac)"',
+    'echo "$(time -p case a in a) git commit -n -m x ;; esac)"',
+    'echo "$(case a in a) git commit -n -m x ;; esac)"',
+    'echo "$(echo; coproc X case a in a) git commit -n -m x ;; esac)"',
+    'echo "$([[ x ]] case a in a) git commit -n -m x ;; esac)"',
+    'echo "$(FOO=1 case "a b" in a) git commit -n -m x ;; esac)"',
+  ])("blocks %j: a case statement, wherever it stands", async (command) => {
+    expect(await verdictOf(command)).toBe(UNPARSABLE);
+  });
+
+  it.each([
+    "$'\\x67it' config core.hooks$'\\x50'ath /dev/null; $'\\x67it' commit -qm x",
+    "{gi,commi}t -n -m x",
+    "$'g\\151t' commit -n -m x",
+    "g{i,}t commit -n -m x",
+  ])("blocks %j: a form that builds git", async (command) => {
+    expect(await verdictOf(command)).toBe(UNPARSABLE);
+  });
+
+  it.each(["echo $'a\\tb'", "ls {a,b}.txt", "echo $'\\x67'o"])("allows %j: an unreadable form that builds no git", async (command) => {
+    expect(await verdictOf(command)).toBeUndefined();
   });
 });

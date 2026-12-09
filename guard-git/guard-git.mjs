@@ -32,6 +32,19 @@ try {
   importError = error;
 }
 
+// A `$` in double quotes is one word only in these forms: an ASCII name (`$name`, or `$name[…]` without `@` in the
+// subscript), a digit, a special parameter (`$*`, `$#`, `$?`, `$-`, `$$`, `$!`) with no subscript after it, and a
+// `${…}` that doesn't start with `@`, `!`, a zsh flag group `(…)` (zsh's flags are open-ended), a nested `$` or `"`, and
+// holds no `[@]` or zip `:^`. Anything else, such as `$@`, zsh's `$é[@]` (a non-ASCII name) or `$*[@]`, can be zero or
+// several words (spreads). A transformation such as `${x@Q}`, or a count `${#name[@]}`, is one word. `${!}`, the last
+// background job's PID, and a flag that joins (`${(j: :)a}`) count as spreading: they err toward blocking. A `$` before
+// any other ASCII character is no expansion.
+// A parameter expansion's text as zsh reads it, after the `$`: `${…}`, a name (ASCII or not) with its subscripts and modifiers, a
+// digit or a special parameter.
+const SKIPPED = /^\$(?:\{[^}]*\}|(?:[A-Za-z_]|\P{ASCII})(?:\w|\P{ASCII})*(?:\[[^\]]*\])*(?::g?[a-zA-Z&])*|\d|[*#?$!@-])/u;
+const ONE_WORD = /^\$([A-Za-z_]\w*(?!\w|\P{ASCII}|\[[^\]]*@)|\d|[*#?$!-](?!\[)|\{(?!@|!|\(|\$|"|[^}#]*\[@\]|[^}]*:\^))/u;
+const spreadsAt = (text) => !ONE_WORD.test(text) && /^\$(\P{ASCII}|[\w@*#?$!{-])/u.test(text);
+
 /**
  * Splits shell text into words (quotes and backslash escapes removed) and operators: `;` for anything that ends a
  * command (`;`, `&&`, `||`, `|`, `&`, a newline), `(` and `)` for a subshell or a command substitution (`$(`, a
@@ -39,14 +52,17 @@ try {
  * for a redirection (`>`, `>>`, `>&`, `>|`, `<`, `<&`, `<<<`, `&>`; `{ input: true }` when it only reads), whose target is the
  * next word. A word has `glob: true` when it holds an unquoted `*`, `?` or `[…]`, `expands: true` when it starts
  * with an unquoted zsh `=cmd`, `~name` or `~[…]`, and `splits: true` when it holds an unquoted parameter expansion or
- * substitution, which word splitting can make several words or none. An unquoted word of
+ * substitution, which word splitting can make several words or none. A word has `param: true` when it holds a `$` that
+ * can start an expansion: any `$` unquoted, in double quotes or in an unquoted heredoc's body, other than one before
+ * whitespace, a closing `"` or the end, and
+ * `spreads: true` when one can spread (spreadsAt). An unquoted word of
  * digits or `{name}` that ends where `<` or `>` starts is the redirection's fd, not a word. A substitution is part of
  * its word and adds no text to it; a word made only of substitutions is `{ word: "", empty: true }`, which bash drops
  * when it expands to nothing. `#` starts a comment only at the start of a word. A heredoc's body is skipped; the body of
  * one whose delimiter is unquoted adds its tokens as `tokenize(body, true)` reads them: one word, with the
  * tokens of each substitution in it. In arithmetic (`$((…))`, or `((…))` where a word can start) only quotes,
  * substitutions and `(`, `)` are read; `<`, `>`, operators and `#` are characters. A quote, substitution or backtick
- * that is not closed, backticks nested in backticks, a heredoc that can't be read (see heredocWord, heredocBody, and one
+ * that is not closed, backticks nested in backticks, a backslash or a heredoc in backticks, a heredoc that can't be read (see heredocWord, heredocBody, and one
  * started in a substitution that closes before its body), a single `)` that ends arithmetic, and the unquoted forms that
  * change a word in ways the hook does not read (an ANSI-C `$'…'` or locale `$"…"` quote, a `${…}` holding a space,
  * quote, `$`, backtick, backslash, `{`, `(`, `)` or operator, zsh's `$=`, `$~`, `$^`, `${=…}`, `${~…}` and `${^…}`, a brace expansion `{a,b}` or `{a..b}`, a glob `*`, `?` or
@@ -80,18 +96,76 @@ export function tokenize(text, heredoc = false) {
   // Whether the current word has an unquoted parameter expansion or substitution, which word splitting can make several
   // words or none.
   let splits = false;
+  // Whether the current word has a `$` that can start an expansion (see expansion; a `$` in single quotes or after a
+  // backslash is a character), and whether one is an `@` expansion, which is zero or several words even when quoted.
+  let param = false;
+  let spreads = false;
+  // The word's literal text (outside expansions, quotes removed), whether an expansion or a substitution is in its last
+  // path segment, and whether one there mentions git. `pos` is the index being read, and `expEnd` where the parameter
+  // expansion that started before it ends.
+  let lits = "";
+  let tail = false;
+  let gitSub = false;
+  // Whether a `=` is in the word's literal text, and whether an expansion or substitution comes before it (or the word has
+  // none): it can be part of the name an assignment sets.
+  let eq = false;
+  let nameOpen = false;
+  // Where each unquoted `case` in a substitution or backtick is in `tokens`.
+  const cases = [];
+  let pos = 0;
+  let expEnd = 0;
+  // Adds a character or characters to the word as literal text.
+  const put = (s) => {
+    word += s;
+    if (pos < expEnd) return;
+    lits += s;
+    if (s.includes("=")) eq = true;
+    if (s.includes("/")) tail = gitSub = false;
+  };
+  // Notes the parameter expansion that starts at the `$` at `at`: its text is no literal text.
+  const skip = (at) => {
+    const m = SKIPPED.exec(text.slice(at));
+    if (m === null) return;
+    expEnd = at + m[0].length;
+    tail = true;
+    if (!eq) nameOpen = true;
+  };
+  // The depth of `[` left open in s after `depth` already open, or -1 once a `'` comes while one is open: in a
+  // subscript or zsh's `$[…]` a `'` is no quote, and bash and zsh expand what it holds before they fail.
+  const brackets = (s, depth) => {
+    for (const ch of s) {
+      if (depth > 0 && ch === "'") return -1;
+      if (ch === "[") depth++;
+      else if (ch === "]" && depth > 0 && --depth === 0) return 0;
+    }
+    return depth;
+  };
+  const expansion = (at) => {
+    const next = text[at + 1] ?? "";
+    // A `$` before a line continuation, zsh's `$=`, `$~`, `$^`, `${=…}`, `${~…}` and `${^…}`, quoted or not, and a zsh
+    // `$[…]` that holds a `'` (no quote there) or doesn't close, are not read.
+    if ((next === "\\" && text[at + 2] === "\n") || (next === "[" && brackets(text.slice(at + 2), 1) !== 0) || /[~=^]/.test(next) || (next === "{" && /[~=^]/.test(text[at + 2] ?? ""))) unparsable = true;
+    // Any other `$` can start an expansion, unless whitespace, a closing `"` or the end follows it.
+    if (next === "" || /\s/.test(next) || (quoted === '"' && next === '"')) return;
+    param = true;
+    if (spreadsAt(text.slice(at))) spreads = true;
+  };
   const end = () => {
-    const flags = { ...(glob && { glob }), ...(expands && { expands }), ...(splits && { splits }) };
-    if (word !== "" || literal) tokens.push({ word, ...flags });
-    else if (inWord) tokens.push({ word, empty: true });
-    word = "";
+    const flags = { ...(glob && { glob }), ...(expands && { expands }), ...(splits && { splits }), ...(param && { param }), ...(spreads && { spreads }) };
+    // A case pattern's `)` in a substitution or backtick would close it here, and the rest would be read as its word (see
+    // the end of tokenize).
+    if (word === "case" && !literal && stack.some((s) => !s.subshell)) cases.push(tokens.length);
+    if (word !== "" || literal) tokens.push({ word, lit: lits, ...(tail && { tail }), ...(gitSub && { gitSub }), ...(nameOpen && { nameOpen }), ...flags });
+    else if (inWord) tokens.push({ word, empty: true, ...(gitSub && { gitSub }) });
+    word = lits = "";
+    tail = gitSub = eq = nameOpen = false;
     inWord = literal = false;
     plain = true;
-    brace = list = glob = bracket = expands = splits = false;
+    brace = list = glob = bracket = expands = splits = param = spreads = false;
   };
-  const op = (value) => {
+  const op = (value, extra) => {
     end();
-    tokens.push({ op: value });
+    tokens.push({ op: value, ...extra });
   };
   // Ends the word before a redirection; an unquoted all-digit or `{name}` word is the redirection's fd.
   const fd = () => {
@@ -108,16 +182,23 @@ export function tokenize(text, heredoc = false) {
       stack.push({ close, quoted, subshell, arith, pending });
     } else {
       // A substitution sits in its word, which goes on after it.
-      stack.push({ close, quoted, subshell, arith, pending, word, literal, brace, list, glob, bracket, expands, splits });
-      word = "";
+      stack.push({ close, quoted, subshell, arith, pending, at: pos, mark: tokens.length, word, lits, tail, gitSub, eq, nameOpen, literal, brace, list, glob, bracket, expands, splits, param, spreads });
+      word = lits = "";
+      tail = gitSub = eq = nameOpen = false;
       inWord = literal = false;
       plain = true;
-      brace = list = glob = bracket = expands = splits = false;
+      brace = list = glob = bracket = expands = splits = param = spreads = false;
     }
     quoted = false;
     tokens.push({ op: "(", ...(subshell && { subshell }), ...(arith && { arith }) });
   };
   const closes = (c) => stack.length > 0 && stack.at(-1).close === c;
+  // The shell removes a backslash before `$`, a backtick or a backslash, and before `"` in a backtick in double quotes,
+  // from a backtick's text before it reads it (`\$X` expands there), so such a backslash or a heredoc in a backtick, at
+  // any depth, is not read.
+  const inBackticks = () => stack.some((s) => s.close === "`");
+  const removedInBackticks = (next) =>
+    inBackticks() && (/[$`\\]/.test(next ?? "") || (next === '"' && stack.some((s) => s.close === "`" && s.quoted === '"')));
   const close = () => {
     end();
     const outer = stack.pop();
@@ -126,7 +207,11 @@ export function tokenize(text, heredoc = false) {
     quoted = outer.quoted;
     tokens.push({ op: ")" });
     if (!outer.subshell) {
-      ({ word, literal, brace, list, glob, bracket, expands, splits } = outer);
+      ({ word, lits, tail, gitSub, eq, nameOpen, literal, brace, list, glob, bracket, expands, splits, param, spreads } = outer);
+      tail = true;
+      if (!eq) nameOpen = true;
+      // A word of the substitution that mentions git, other than as a command's name, can be part of a git name.
+      if (tokens.some((t, k) => k > outer.mark && t.word !== undefined && /git/i.test(t.word) && tokens[k - 1].op !== ";" && tokens[k - 1].op !== "(")) gitSub = true;
       inWord = true;
       plain = false;
       if (outer.quoted === false) splits = true;
@@ -134,16 +219,24 @@ export function tokenize(text, heredoc = false) {
   };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
+    pos = i;
+    if (c === "\\" && removedInBackticks(text[i + 1])) unparsable = true;
     if (quoted) {
       if (c === '"' && quoted === '"') quoted = false;
       else if (c === "\\" && i + 1 < text.length && '"\\$`\n'.includes(text[i + 1])) {
-        if (text[++i] !== "\n") word += text[i];
+        if (text[++i] !== "\n") put(text[i]);
       } else if (c === "$" && text[i + 1] === "(") {
         const arith = text[i + 2] === "(";
         i += arith ? 2 : 1;
         open(")", false, arith);
       } else if (c === "`") open("`");
-      else word += c;
+      else {
+        if (c === "$") {
+          expansion(i);
+          skip(i);
+        }
+        put(c);
+      }
       continue;
     }
     if (stack.length > 0 && stack.at(-1).arith && !"\\'\"$`".includes(c)) {
@@ -158,7 +251,7 @@ export function tokenize(text, heredoc = false) {
         }
       } else if (c === " " || c === "\t" || c === "\n") end();
       else {
-        word += c;
+        put(c);
         inWord = true;
       }
       continue;
@@ -166,7 +259,7 @@ export function tokenize(text, heredoc = false) {
     if (c === "\\") {
       if (i + 1 < text.length && text[++i] !== "\n") {
         if (text[i] === "`" && closes("`")) unparsable = true;
-        word += text[i];
+        put(text[i]);
         inWord = true;
         plain = false;
       }
@@ -174,7 +267,10 @@ export function tokenize(text, heredoc = false) {
       const close = text.indexOf("'", i + 1);
       if (close === -1) unparsable = true;
       const stop = close === -1 ? text.length : close;
-      word += text.slice(i + 1, stop);
+      put(text.slice(i + 1, stop));
+      if (inBackticks() && /\\[$`\\"]/.test(text.slice(i + 1, stop))) unparsable = true;
+      // In arithmetic or an array subscript a `'` is no quote: bash and zsh expand what it holds before they fail.
+      if (stack.at(-1)?.arith || (/^[A-Za-z_]\w*\[/.test(word) && brackets(word, 0) !== 0)) unparsable = true;
       inWord = literal = true;
       plain = false;
       i = stop;
@@ -187,38 +283,56 @@ export function tokenize(text, heredoc = false) {
     } else if (c === " " || c === "\t") end();
     else if (c === "\n") {
       op(";");
+      // A heredoc started before a substitution takes its body from after the substitution closes.
+      if (heredocs.length > 0 && stack.some((s) => !s.subshell && s.pending > 0)) unparsable = true;
       for (const here of heredocs.splice(0)) {
         const body = heredocBody(text, i, here);
+        here.token.text = body?.text ?? "";
         if (body === undefined) {
           unparsable = true;
           i = text.length;
           break;
         }
-        if (!here.quoted) for (const t of tokenize(body.text, true)) tokens.push(t);
+        // An unquoted body's text is no command: only its substitutions run (its words are marked `body`).
+        let depth = 0;
+        if (!here.quoted) {
+          for (const t of tokenize(body.text, true)) {
+            if (t.op === "(") depth++;
+            else if (t.op === ")") depth--;
+            tokens.push((depth === 0 && t.word !== undefined) || (t.op === "(" && depth === 1) ? { ...t, body: true } : t);
+          }
+        }
         i = body.end;
       }
     } else if (c === "&" && text[i + 1] === ">") {
       op(">");
       i += text[i + 2] === ">" ? 2 : 1;
-    } else if (c === ";" || c === "&" || c === "|") op(";");
+    } else if (c === ";" || c === "&" || c === "|") op(";", c === "|" ? { pipe: true } : undefined);
     else if ((c === "<" || c === ">") && text[i + 1] === "(") {
       // A process substitution, part of a word.
       i++;
       open(")");
     } else if (c === "<" && text[i + 1] === "<" && text[i + 2] !== "<") {
       fd();
+      if (inBackticks()) unparsable = true;
       const here = heredocWord(text, i + 2);
       if (here.unparsable) unparsable = true;
-      else heredocs.push(here);
+      else {
+        // The command takes the heredoc as input; its text is set when the body is read.
+        here.token = { heredoc: true, text: "" };
+        tokens.push(here.token);
+        heredocs.push(here);
+      }
       i = here.end - 1;
     } else if (c === "<" || c === ">") {
       fd();
       end();
       // A redirection that only reads (`<`, `<&`, `<<<`) is marked; in `<>`, which also writes, the `>` adds a second one.
-      tokens.push(c === "<" ? { op: ">", input: true } : { op: ">" });
+      const here = c === "<" && text[i + 1] === "<";
+      tokens.push(c === "<" ? { op: ">", input: true, ...(here && { here }) } : { op: ">" });
       // `>&`, `<&`, `>|` and `<<<` are one operator.
       if (text[i + 1] === "&" || (c === ">" && text[i + 1] === "|")) i++;
-      else if (c === "<" && text[i + 1] === "<") i += 2;
+      else if (here) i += 2;
     } else if (c === "(" && !inWord) {
       // `((` where a word can start is arithmetic.
       const arith = text[i + 1] === "(";
@@ -244,14 +358,20 @@ export function tokenize(text, heredoc = false) {
       // zsh's `${~…}`, `${=…}` and `${^…}` turn on globbing, word splitting or brace-style expansion of the value.
       else if (/[~=^]/.test(text[i + 2])) unparsable = true;
       const stop = close === -1 ? text.length - 1 : close;
+      expansion(i);
+      skip(i);
       word += text.slice(i, stop + 1);
       inWord = splits = true;
       i = stop;
     } else {
+      if (c === "$") {
+        expansion(i);
+        skip(i);
+      }
       if (c === "$" && (text[i + 1] === "'" || text[i + 1] === '"')) unparsable = true;
       // zsh's `$~name`, `$=name` and `$^name`.
       else if (c === "$" && /[~=^]/.test(text[i + 1] ?? "")) unparsable = true;
-      else if (c === "$" && /[\w@*#?!$-]/.test(text[i + 1] ?? "")) splits = true;
+      else if (c === "$" && /[\w@*#?!$-]|\P{ASCII}/u.test(text[i + 1] ?? "")) splits = true;
       else if ((c === "=" || c === "~") && !inWord && /^[\w[]/.test(text[i + 1] ?? "")) expands = true;
       else if (c === "{") brace = true;
       else if (brace && (c === "," || (c === "." && text[i + 1] === "."))) list = true;
@@ -261,11 +381,26 @@ export function tokenize(text, heredoc = false) {
       } else if ("*?[".includes(c) && word.startsWith("-")) unparsable = true;
       if (c === "*" || c === "?" || (c === "]" && bracket)) glob = true;
       else if (c === "[") bracket = true;
-      word += c;
+      put(c);
       inWord = true;
     }
   }
   end();
+  // A `case` whose second word after it is `in` (or zsh's `{`) is a case statement, wherever it stands.
+  for (const at of cases) {
+    let depth = 0;
+    let words = 0;
+    for (let k = at + 1; k < tokens.length && depth >= 0; k++) {
+      const t = tokens[k];
+      if (t.op === "(") depth++;
+      else if (t.op === ")") depth--;
+      else if (t.op === ";" && depth === 0) break;
+      else if (t.word !== undefined && depth === 0 && !t.body && ++words === 2) {
+        if (t.word === "in" || t.word === "{") unparsable = true;
+        break;
+      }
+    }
+  }
   if (quoted === '"' || stack.length > 0 || heredocs.length > 0) unparsable = true;
   if (unparsable) tokens.push({ unparsable: true });
   return tokens;
@@ -365,11 +500,16 @@ const KEEPS_HOOKS = /^(GIT_(AUTHOR|COMMITTER)_(NAME|EMAIL|DATE)|GIT_EDITOR|GIT_S
 const DECLARES = new Set(["export", "declare", "typeset", "readonly", "local", "integer", "float", "private", "unset"]);
 // Loops that set the variable their first word names (`for ((…))` is read as arithmetic).
 const LOOPS = new Set(["for", "select", "foreach"]);
+// A loop variable that is a lowercase name sets a shell variable, not one of the environment that git and the hooks read,
+// unless it is one zsh ties to an uppercase one (`path` is PATH).
+const PLAIN_LOOP_VARIABLE = /^[a-z][a-z0-9_]*$/;
+const TIED = new Set(["path", "cdpath", "fpath", "manpath", "mailpath", "module_path", "psvar", "watch", "fignore", "histchars"]);
 // Commands that set variables their words or input name.
 const ASSIGNS = new Set(["read", "getopts", "mapfile", "readarray", "vared", "let", "getln", "zparseopts", "zmodload"]);
-// An arithmetic assignment, increment or decrement; and a `${…}` or `$[…]` that holds one or a `=` default.
+// An arithmetic assignment, increment or decrement; and a `${…}`, `$[…]` or zsh subscript `$name[…]` that holds one or
+// a `=` default.
 const ARITH_ASSIGNS = /(?<![=!<>])=(?!=)|\+\+|--/;
-const EXPANSION_ASSIGNS = /\$\{[^}]*?(=|\+\+|--)|\$\[[^\]]*?(=|\+\+|--)/;
+const EXPANSION_ASSIGNS = /\$\{[^}]*?(=|\+\+|--)|\$(\P{ASCII}|[\w@*#?$!+-])*\[[^\]]*?(=|\+\+|--)/u;
 // `test` and `[[` operators that read their operands as arithmetic, and those that read strings.
 const ARITH_TESTS = new Set(["-eq", "-ne", "-lt", "-le", "-gt", "-ge"]);
 const STRING_TESTS = new Set(["=", "==", "!=", "=~"]);
@@ -379,14 +519,30 @@ function changesVariable(word) {
   return !KEEPS_HOOKS.test(word.replace(/\+?=[\s\S]*$/, ""));
 }
 
-/** Whether the command `name` with arguments `args` sets or unsets a variable that can turn off the hooks. */
-function setsVariable(name, args) {
-  if (DECLARES.has(name)) return args.some((a) => !a.startsWith("-") && !a.startsWith("+") && changesVariable(a));
-  if (LOOPS.has(name)) return args.length > 0 && changesVariable(args[0]);
-  if (name === "printf" || name === "print") return args.some((a) => /^-\w*v/.test(a));
-  if (name === "set") return args.some((a) => /^[-+]\w*A/.test(a));
+/**
+ * Whether the command `name` with arguments `args` (tokens) sets or unsets a variable that can turn off the hooks.
+ * `gaps` are the positions in `args` before which a word made only of unquoted substitutions, which is any number of
+ * words, was dropped. A word that can be any name (a variable, a substitution, a split word or a zsh `$name` with
+ * something after it) counts as one that changes a variable.
+ */
+function setsVariable(name, args, gaps = []) {
+  const unknown = (t) => t.splits || t.spreads || t.dynamic || t.param;
+  const names = (t) => changesVariable(t.word) || t.nameOpen === true;
+  if (DECLARES.has(name)) return gaps.length > 0 || args.some((t) => !t.word.startsWith("-") && !t.word.startsWith("+") && names(t));
+  if (LOOPS.has(name)) return gaps.includes(0) || (args.length > 0 && (args[0].nameOpen === true || (changesVariable(args[0].word) && !PLAIN_LOOP_VARIABLE.test(args[0].word) || TIED.has(args[0].word))));
+  if (name === "printf" || name === "print" || name === "set") {
+    // The options end at the first word that is known and isn't one (or at `--`); a word that can be an option or
+    // several words before it can be `-v` or `-A`.
+    for (const [k, t] of args.entries()) {
+      if (gaps.includes(k) || unknown(t)) return true;
+      if (name === "set" ? /^[-+]\w*A/.test(t.word) : /^-\w*v/.test(t.word)) return true;
+      if (t.word === "--" || !/^[-+]/.test(t.word)) return false;
+    }
+    return gaps.length > 0;
+  }
   if (ASSIGNS.has(name)) return true;
-  return args.some((a) => ARITH_TESTS.has(a)) && args.some((a) => !STRING_TESTS.has(a) && ARITH_ASSIGNS.test(a));
+  const words = args.map((t) => t.word);
+  return words.some((a) => ARITH_TESTS.has(a)) && words.some((a) => !STRING_TESTS.has(a) && ARITH_ASSIGNS.test(a));
 }
 // Commands that only read the files they name, when readsOnly.
 const READS = new Set(["cat", "less", "head", "tail", "ls", "grep", "rg", "wc", "diff", "stat", "file"]);
@@ -406,14 +562,14 @@ const HARMLESS_GIT = new Set(["status", "log", "diff", "show", "add", "stage", "
 function readsOnly(name, args, assigned) {
   if (!READS.has(name) || assigned) return false;
   // Any word, even after `--`: an option can take `--` as its value (`rg -e -- --pre cmd`).
-  return name !== "rg" || !args.some((t) => t.word === "--pre" || t.word.startsWith("--pre=") || t.dynamic || /\$[\w@*#?!${-]/.test(t.word));
+  return name !== "rg" || !args.some((t) => t.word === "--pre" || t.word.startsWith("--pre=") || t.dynamic || t.param);
 }
 // A path segment that is, or is in, a protected path (GUARD-006's guard-git/ and scripts, and .git/) of the host or one of its worktrees.
 const PROTECTED_SEGMENT = /(^|\/)(guard-git|githooks|\.git)(\/|$)/i;
 
 /**
  * The index of the command after a wrapper's options in `words` from `i`, or -1 when an option isn't in `spec`. Each
- * option's letter or long name goes to `option`, with its value.
+ * option's letter or long name goes to `option`, with its value and the index of the word that holds the value.
  */
 function skipOptions(spec, words, i, option) {
   for (; i < words.length && words[i].startsWith("-"); i++) {
@@ -431,12 +587,14 @@ function skipOptions(spec, words, i, option) {
         continue;
       }
       if (!spec.longValues?.includes(name)) return -1;
-      option(name, word.includes("=") ? word.slice(name.length + 1) : words[++i]);
+      if (word.includes("=")) option(name, word.slice(name.length + 1), i);
+      else option(name, words[++i], i);
       continue;
     }
     for (let j = 1; j < word.length; j++) {
       if (spec.values?.includes(word[j])) {
-        option(word[j], j === word.length - 1 ? words[++i] : word.slice(j + 1));
+        if (j === word.length - 1) option(word[j], words[++i], i);
+        else option(word[j], word.slice(j + 1), i);
         break;
       }
       if (!spec.flags?.includes(word[j])) return -1;
@@ -536,9 +694,12 @@ function chmods(args) {
 }
 
 /** True unless `git config`'s `args` only read: `get`, `list`, `--get…`, `--list`, or one name with options that only choose a file or format. */
-function writesConfig(args) {
+function writesConfig(tokens) {
+  const args = tokens.map((t) => t.word);
   if (args[0] === "get" || args[0] === "list") return false;
   if (args.some((a) => a.startsWith("--get") || a === "--list" || a === "-l")) return false;
+  // A word that can be several words, none or any option may write.
+  if (tokens.some((t) => t.splits || t.spreads || t.dynamic || t.param)) return true;
   const reads = ["--global", "--system", "--local", "--worktree", "--includes", "--no-includes", "--show-origin", "--show-scope", "--null", "-z", "--name-only", "--bool", "--int", "--path"];
   return args.some((a) => a.startsWith("-") && !reads.includes(a)) || args.filter((a) => !a.startsWith("-")).length > 1;
 }
@@ -550,6 +711,8 @@ const UNPARSABLE =
   "this command has a quote or a substitution that is not closed, or a form the hook can't read (`$'…'`, `$\"…\"`, a brace expansion, a glob in an option or a command name, a zsh `=`, `~` or `$=` expansion, or a wrapper option it doesn't know), so a command that contains git is blocked.";
 const READS_PATHS =
   "`git add --pathspec-from-file`, `git update-index --index-info` and `git update-index --add --stdin` are not allowed: the hook can't check the paths they read.";
+const ARGS =
+  "`git commit` is not allowed with an unquoted substitution, or a word that came out of one with nothing in it, among its arguments, and a quoted variable or substitution that is not the value of an option: the hook can't tell whether the words it makes include `--no-verify` or `-n`. Quote the substitution as an option's value (`-m \"$(…)\"`).";
 const HOOKS_PATH = /hookspath/i;
 const MENTIONS_HOOKS_PATH = `a command that mentions core.hooksPath is not allowed: ${HOOKS} depend on it.`;
 // git subcommands that make commits or move a branch (GUARD-005); subtree runs commit-tree and merge.
@@ -560,7 +723,7 @@ const KEEPS =
 const ENVIRONMENT = `setting, unsetting or clearing a variable other than ${KEEPS} is not allowed on a git command that makes commits or moves a branch: git and the hooks' sh and bun read others that can turn off ${HOOKS}.`;
 const HASH_OBJECT = `\`git hash-object -t\` with a type other than blob or tree is not allowed: it can make a commit that skips ${SKIPS}.`;
 const GIT_WRITE = `a redirection into .git/ is not allowed: it can move a branch without ${HOOKS}.`;
-const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that writes git config, sets or unsets a variable other than ${KEEPS}, or names .git, guard-git, a git config file or a script the hooks run: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
+const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that can change what the hooks check or runs a command they don't check: one that writes git config; runs git with -c, --config-env, --exec-path, --git-dir, --work-tree or --bare, or with a variable, a substitution or a glob before its subcommand; runs git add or update-index with --chmod; sets, unsets or clears a variable other than ${KEEPS}; runs rg with --pre; or names .git, guard-git, a git config file or a script the hooks run: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
 // A path in .git/.
 const IN_GIT_DIR = /(^|\/)\.git(\/|$)/i;
 // Words that name .git, guard-git or a file in it that the hook or the githooks load (guard-git.mjs, forbidden.mjs, log.mjs,
@@ -576,6 +739,7 @@ const GUARDED = ["guard-git", "scripts/repo-guard.mjs", "scripts/cli.mjs"];
 const SHORT_VALUES = "mFcCtSu";
 const NO_HOOKS = `HEAD does not have guard-git/githooks/pre-commit and guard-git/githooks/reference-transaction as executable files, so ${HOOKS} would not run.`;
 const WHERE = `a git command that makes commits or moves a branch is not allowed where the hook can't tell which directory it runs in (after \`cd -\`, \`pushd\` or \`popd\`, a \`cd\` or \`git -C\` to a directory that doesn't exist yet or comes from a variable, a substitution or CDPATH, or a \`cd\` after it or in an input with a loop or a function): ${HOOKS} are checked in that directory's repository. Run the \`cd\` on its own first.`;
+const SHIFTS = `a git command is not allowed when a word up to its subcommand comes from a variable, a substitution or a glob that can be several words or none, or is the subcommand itself: the hook can't tell which subcommand and options run, or where. Write git's options and subcommand out, and quote a variable that is an option's value (\`git -C "$D" status\`).`;
 const NEW_REPO = `a git command that makes commits or moves a branch is not allowed after \`git init\`, \`git clone\`, \`git submodule\` or \`git worktree\` in the same input: ${HOOKS} are checked in the repositories that exist before the input runs. Run that command on its own first.`;
 const GIT_DIR = `\`git --git-dir\`, \`--work-tree\` and \`--bare\` are not allowed on a git command that makes commits or moves a branch: they can run it where ${HOOKS} don't run.`;
 // git's global options that point it at another repository or work tree.
@@ -773,11 +937,16 @@ function checkCommand(tokens, state) {
   let setsEnvironment = false;
   // Whether anything is set, unset or cleared for the command, whatever the variable (readsOnly).
   let assigned = false;
+  // The directories env's -C and --chdir move the command to, as tokens (whereProblem).
+  const chdirs = [];
+  let first = -1;
   for (;;) {
     for (; i < words.length && ASSIGNMENT.test(words[i]); i++) {
       assigned = true;
       setsEnvironment ||= changesVariable(words[i]);
     }
+    // Wrappers, their options and values, and the name start after the leading assignments (shiftsName).
+    if (first === -1) first = i;
     if (words[i] === "function" || words[i] === "repeat" || (words[i] === "coproc" && words[i + 2] === "{")) {
       // The function's or the coprocess's name, or zsh's `repeat` count.
       i += 2;
@@ -790,7 +959,8 @@ function checkCommand(tokens, state) {
     const spec = i < words.length ? WRAPPERS.get(posix.basename(words[i]).toLowerCase()) : undefined;
     if (spec !== undefined) {
       // env's `-i`, `-` and `-u`, and exec's `-c`, clear or unset variables; no other wrapper has these options.
-      i = skipOptions(spec, words, i + 1, (o, value) => {
+      i = skipOptions(spec, words, i + 1, (o, value, at) => {
+        if (spec === WRAPPERS.get("env") && (o === "C" || o === "--chdir")) chdirs.push({ ...(tokens[at] ?? {}), word: value ?? "" });
         if (o === "i" || o === "-" || o === "--ignore-environment" || o === "c") setsEnvironment = assigned = true;
         else if (o === "u" || o === "--unset") {
           assigned = true;
@@ -802,33 +972,94 @@ function checkCommand(tokens, state) {
     }
     break;
   }
+  // A heredoc's text, and what a pipe carries to this command, is its input (GUARD-008): unless the command only reads or
+  // makes a commit message, input that names .git, guard-git or a script the hooks run can be run or used as paths.
+  if (tokens.input !== undefined && tokens.input !== "") {
+    const lower = i < words.length ? posix.basename(words[i]).toLowerCase() : "";
+    const sub = lower === "git" ? gitInvocation(words.slice(i + 1)).subcommand?.toLowerCase() : undefined;
+    if (READS.has(lower) || lower === "echo" || sub === "commit" || sub === "tag") state.passed = [state.passed, tokens.input].filter((x) => x !== undefined && x !== "").join("\n");
+    else if (tokens.input.replace(/['"\\]/g, "").split(/[\s;&|()<>`$]+/).some((w) => w !== "" && namesHooks({ word: w, glob: w.includes("/") && /[*?[]/.test(w) }))) state.changed = true;
+  }
   if (i >= words.length) {
     // Assignments alone set variables for the rest of the shell.
     if (setsEnvironment) state.changed = true;
     return undefined;
   }
   if (tokens[i].glob || tokens[i].expands) return state.git ? UNPARSABLE : undefined;
+  if (shiftsName(tokens, first, i, state)) return SHIFTS;
   // A `[[ … ]]` ends at its `]]`.
   const close = words[i] === "[[" ? words.indexOf("]]", i + 1) : -1;
+  // Builtins such as cd match only in lower case; a case-insensitive disk runs any other command in any case.
   const name = posix.basename(words[i]);
+  const lower = name.toLowerCase();
   state.stepped = false;
   const moves = changeDirectory(tokens.slice(i), name, state);
   if (moves !== undefined) return moves;
-  const blocked = checkGit(tokens.slice(i), name, setsEnvironment, state);
+  state.dropped = tokens.dropped.map((p) => p - i);
+  const blocked = checkGit(tokens.slice(i), lower, setsEnvironment, state, chdirs);
   if (blocked !== undefined) return blocked;
+  if (READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) state.passed = [state.passed, words.slice(i + 1).join(" ")].filter((x) => x !== undefined && x !== "").join("\n");
   if (
-    setsVariable(name, words.slice(i + 1)) ||
-    (READS.has(name) && !readsOnly(name, tokens.slice(i + 1), assigned)) ||
-    (!readsOnly(name, tokens.slice(i + 1), assigned) && (close === -1 ? tokens : tokens.slice(0, close + 1)).some(namesHooks))
+    setsVariable(name, tokens.slice(i + 1), tokens.dropped.map((p) => p - i - 1).filter((p) => p >= 0)) ||
+    (READS.has(lower) ? !readsOnly(lower, tokens.slice(i + 1), assigned) : (close === -1 ? tokens : tokens.slice(0, close + 1)).some(namesHooks))
   ) {
     state.changed = true;
   }
   // From inside a protected path, any command that may write, name nothing the hook reads: `rm -rf .`, `find . -delete`.
-  if (!state.stepped && !changesNothing(tokens.slice(i), name, assigned) && inProtectedPath(state)) state.changed = true;
+  // env's -C can move it to a directory the hook can't read or a protected one.
+  if (!state.stepped && !changesNothing(tokens.slice(i), lower, assigned) && (inProtectedPath(state) || movedToProtected(chdirs, state))) state.changed = true;
   // The words after the next word in STARTS are read as a command too; a word in STARTS that is only an argument can
   // block a command that does not run.
   const next = words.findIndex((w, j) => j > Math.max(i, close) && STARTS.has(words[j - 1]));
-  return next === -1 ? undefined : checkCommand(tokens.slice(next), state);
+  if (next === -1) return undefined;
+  const rest = tokens.slice(next);
+  rest.dropped = tokens.dropped.map((p) => p - next);
+  rest.droppedGit = tokens.droppedGit.map((p) => p - next);
+  rest.input = "";
+  return checkCommand(rest, state);
+}
+
+// Names a word that holds a variable or a substitution can be part of: git and git-<sub>.
+const GIT_NAMES = ["git", ...["add", "stage", "mv", "config", "update-index", "hash-object", "commit-tree", ...MOVES].map((sub) => `git-${sub}`)];
+
+/**
+ * True if the words that start a command, from `first` (after its assignments) through its name at `i`, can run a git
+ * command the hook doesn't see (GUARD-007): the name holds a variable or a substitution and its literal text can be
+ * part of a git name (`"$X"git`, `g"$(echo i)"t`, `git-co"$(…)"it`), or, in an input that contains git, a wrapper's
+ * option or value that can be nothing, several words or `env A=1` (unquoted, `"$@"` or a glob), or a name from a
+ * variable or a substitution, comes before a word that can be git: a git name, which a dropped substitution before it
+ * marks as split, or a later variable or substitution whose literal text can be part of one.
+ */
+function shiftsName(tokens, first, i, state) {
+  const varies = (t) => t.param || t.dynamic || t.splits || t.spreads;
+  // A word's literal text, as the tokenizer read it, is a git name or part of one: `git` or `git-<sub>` after any
+  // directory, or, when the variable or substitution is in the last path segment, part of `git` or of `git-<sub>`, or a
+  // substitution or variable that mentions git.
+  const partOfGit = (t) => {
+    const base = posix.basename(t.lit ?? "").toLowerCase();
+    if (/^git(-|$)/.test(base)) return true;
+    if (t.tail !== true) return false;
+    return t.gitSub === true || (base !== "" && (/^g?i?t?$/.test(base) || (base.length >= 2 && GIT_NAMES.some((n) => n.includes(base)))));
+  };
+  // Run as git: its base name, or a git-<sub> found by name or under git's exec path.
+  const named = (t) => /^git$/i.test(posix.basename(t.word)) || /^git-[\w-]+$/i.test(posix.basename(t.word));
+  if (varies(tokens[i]) && partOfGit(tokens[i])) return true;
+  // A word that was only a substitution that mentions git, before the name.
+  if (tokens.droppedGit.some((p) => p <= i)) return true;
+  if (!state.git) return false;
+  const shifty = tokens.slice(first, i + 1).findIndex((t, k) => (first + k === i ? varies(t) : t.splits || t.spreads || t.glob));
+  if (shifty === -1) return false;
+  return tokens.some((t, k) => (k >= first + shifty && named(t)) || (k > first + shifty && varies(t) && partOfGit(t)));
+}
+
+/** True if env's -C moves a command, from any directory the shell can be in, to one the hook can't read or a protected one. */
+function movedToProtected(chdirs, state) {
+  if (chdirs.length === 0) return false;
+  return [state.primary, ...state.dirs].some((from) => {
+    let dir = from;
+    for (const c of chdirs) dir = dir === undefined ? undefined : directoryOf(c, dir);
+    return dir === undefined || isProtectedDirectory(dir);
+  });
 }
 
 /**
@@ -837,8 +1068,8 @@ function checkCommand(tokens, state) {
  */
 function changesNothing(tokens, name, assigned) {
   if ((HARMLESS.has(name) && !READS.has(name)) || readsOnly(name, tokens.slice(1), assigned)) return true;
-  if (name.toLowerCase() === "git") return HARMLESS_GIT.has(gitInvocation(tokens.slice(1).map((t) => t.word)).subcommand);
-  return name.toLowerCase().startsWith("git-") && HARMLESS_GIT.has(name.slice(4));
+  if (name.toLowerCase() === "git") return HARMLESS_GIT.has(gitInvocation(tokens.slice(1).map((t) => t.word)).subcommand?.toLowerCase());
+  return name.toLowerCase().startsWith("git-") && HARMLESS_GIT.has(name.slice(4).toLowerCase());
 }
 
 /** True if `dir` or its real path is in a protected path (PROTECTED_SEGMENT). */
@@ -862,7 +1093,7 @@ function inProtectedPath(state) {
  */
 function directoryOf(token, from) {
   const word = token.word;
-  if (token.dynamic || token.glob || token.expands || word.includes("$") || /^[-+]/.test(word)) return undefined;
+  if (token.dynamic || token.glob || token.expands || token.param || /^[-+]/.test(word)) return undefined;
   if (word === "~" || word.startsWith("~/")) return process.env.HOME === undefined ? undefined : posix.resolve(process.env.HOME, `.${word.slice(1)}`);
   if (word.startsWith("~")) return undefined;
   return posix.resolve(from, word);
@@ -875,7 +1106,7 @@ function directoryOf(token, from) {
  * the one where every cd succeeds. Returns WHERE for a cd after a command that makes commits or moves a branch.
  */
 function changeDirectory(tokens, name, state) {
-  const auto = tokens.length === 1 && !tokens[0].dynamic && !tokens[0].word.includes("$") && isDirectory(posix.resolve(state.primary, tokens[0].word));
+  const auto = tokens.length === 1 && !tokens[0].dynamic && !tokens[0].param && isDirectory(posix.resolve(state.primary, tokens[0].word));
   if (!["cd", "chdir", "pushd", "popd"].includes(name) && !auto) return undefined;
   if (state.moved) return WHERE;
   state.cd = true;
@@ -907,10 +1138,16 @@ function changeDirectory(tokens, name, state) {
  * (from each directory the shell can be in, after `git -C`). A directory other than the input's first that doesn't
  * exist or is in no repository is skipped: a git command there fails.
  */
-function whereProblem(tokens, at, state) {
+function whereProblem(tokens, at, state, chdirs = []) {
   if (state.lost || (state.cd && state.repeats)) return WHERE;
   let primary = state.primary;
   let dirs = state.dirs;
+  for (const dir of chdirs) {
+    const to = directoryOf(dir, primary);
+    if (to === undefined || !isDirectory(to)) return WHERE;
+    dirs = dirs.map((d) => directoryOf(dir, d));
+    primary = to;
+  }
   for (let k = 1; k <= at; k++) {
     if (!SEPARATE.has(tokens[k].word)) continue;
     k++;
@@ -929,11 +1166,8 @@ function whereProblem(tokens, at, state) {
   return undefined;
 }
 
-// An `@` expansion (`$@`, `${@…}`, `${name[@]…}`), which is zero or several words even when quoted.
-const SPREADS = /\$(@|\{[^}]*@)/;
-
 /**
- * True if a word of the git command `tokens` up to its subcommand, at `at` after `git`, can shift the words after it: a
+ * True if a word of the git command `tokens` up to its subcommand, at `at` after `git`, can shift git's words (SHIFTS): a
  * variable, a substitution or a glob in git's options or subcommand, or in an option's value (the word after a SEPARATE
  * option, or after the `=` of an option) one that is unquoted, a glob or holds an `@` expansion. Any other quoted value is
  * one word.
@@ -941,12 +1175,12 @@ const SPREADS = /\$(@|\{[^}]*@)/;
 function shifts(tokens, at) {
   for (let k = 1; k <= at + 1 && k < tokens.length; k++) {
     const t = tokens[k];
-    if (t.splits || t.glob || SPREADS.test(t.word)) return true;
+    if (t.splits || t.glob || t.spreads) return true;
     // `--git-dir="$G"`: the value attached after `=` stays in the option's word.
-    if ((t.dynamic || t.word.includes("$")) && !(k <= at && /^-[^$]*=/.test(t.word))) return true;
+    if ((t.dynamic || t.param) && !(k <= at && /^-[^$]*=/.test(t.word))) return true;
     if (k <= at && SEPARATE.has(t.word) && k + 1 < tokens.length) {
       k++;
-      if (tokens[k].splits || tokens[k].glob || SPREADS.test(tokens[k].word)) return true;
+      if (tokens[k].splits || tokens[k].glob || tokens[k].spreads) return true;
     }
   }
   return false;
@@ -960,7 +1194,7 @@ function shifts(tokens, at) {
  * unless it makes commits or moves a branch itself: that one is blocked with its own message (CONFIG, ENVIRONMENT,
  * GIT_DIR, WHERE).
  */
-function checkGit(tokens, name, setsEnvironment, state) {
+function checkGit(tokens, name, setsEnvironment, state, chdirs = []) {
   const words = tokens.map((t) => t.word);
   let invocation;
   // macOS finds `GIT` on its case-insensitive disk; `git-<sub>` runs the subcommand.
@@ -968,7 +1202,11 @@ function checkGit(tokens, name, setsEnvironment, state) {
   else if (name.toLowerCase().startsWith("git-")) invocation = { options: [], subcommand: name.slice(4), at: -1, args: words.slice(1) };
   else return undefined;
   if (tokens.some((t) => t.expands) || tokens[invocation.at + 1]?.glob) return UNPARSABLE;
-  const { options, subcommand, args } = invocation;
+  // `git-$X`: the subcommand comes from a variable or a substitution (cut from the word, so the name ends at `git-`).
+  if (invocation.at === -1 && (tokens[0].splits || invocation.subcommand === "" || invocation.subcommand.includes("$"))) return SHIFTS;
+  const { options, args } = invocation;
+  // A case-insensitive disk runs `git SUBTREE` as git-subtree.
+  const subcommand = invocation.subcommand?.toLowerCase();
   // update-index reads options after a `--` that `--cacheinfo <mode> <object> <path>` takes as its path.
   const end = subcommand === "update-index" ? -1 : args.indexOf("--");
   if ((subcommand === "add" || subcommand === "stage" || subcommand === "update-index") && chmods(end === -1 ? args : args.slice(0, end))) state.changed = true;
@@ -976,24 +1214,28 @@ function checkGit(tokens, name, setsEnvironment, state) {
   const configures = options.some((o) => o.startsWith("-c") || o.startsWith("--config-env") || o.startsWith("--exec-path="));
   // A word up to the subcommand that the hook can't read. A substitution is cut from its word, so a word that holds one
   // counts wherever it is.
-  const unreadable = tokens.slice(1, invocation.at + 2).some((t) => t.dynamic || t.glob || t.word.includes("$"));
+  const unreadable = tokens.slice(1, invocation.at + 2).some((t) => t.dynamic || t.glob || t.param) || chdirs.some((c) => directoryOf(c, state.primary) === undefined);
   const runsUnchecked = setsEnvironment || configures || unreadable || options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]));
   if (runsUnchecked && !MOVES.has(subcommand)) state.changed = true;
+  // A dropped word is any number of words, which these rules can't count.
+  const gap = state.dropped.some((p) => p >= invocation.at + 2);
+  const argTokens = tokens.slice(tokens.length - args.length);
+  if ((gap || argTokens.some((t) => t.splits || t.spreads)) && ["add", "stage", "update-index", "mv", "hash-object", "config"].includes(subcommand)) state.changed = true;
   if (subcommand === "add" || subcommand === "stage") return checkAdd(args);
   if (subcommand === "update-index") return checkUpdateIndex(args);
   if (subcommand === "mv") return forbiddenPaths(args.filter((a) => !a.startsWith("-")));
   if (subcommand === "hash-object") return hashesCommit(args) ? HASH_OBJECT : undefined;
   if (subcommand === "commit-tree") return `\`git commit-tree\` is not allowed: it skips ${SKIPS}.`;
-  if (subcommand === "config" && writesConfig(args)) state.changed = true;
-  if (MAKES_REPOSITORY.has(subcommand) && !(subcommand === "worktree" && args[0] === "list")) state.repository = true;
-  // A word before the subcommand that can shift a later word into it: a variable, a substitution or a glob in git's
-  // options or subcommand can be an option, a directory or nothing, and an option's value that word splitting or a glob
-  // can make several words or none takes a different word as the value.
-  if (!MOVES.has(subcommand)) return shifts(tokens, invocation.at) && words.some((w) => MOVES.has(w)) ? WHERE : undefined;
+  if (subcommand === "config" && writesConfig(argTokens)) state.changed = true;
+  if (MAKES_REPOSITORY.has(subcommand) && !(subcommand === "worktree" && args[0]?.toLowerCase() === "list")) state.repository = true;
+  // A word up to the subcommand that can shift git's words (shifts) can hold the real subcommand and its options, so the
+  // hook can't tell what runs or where.
+  if (!MOVES.has(subcommand)) return shifts(tokens, invocation.at) ? SHIFTS : undefined;
   // A command that makes commits or moves a branch gets its own message first.
   if (subcommand === "commit") {
     const end = args.indexOf("--");
     if ((end === -1 ? args : args.slice(0, end)).some(skipsHooks)) return NO_VERIFY;
+    if (gap || hasUncountedArgs(argTokens, end)) return ARGS;
   }
   if (configures) return CONFIG;
   if (setsEnvironment) return ENVIRONMENT;
@@ -1001,7 +1243,78 @@ function checkGit(tokens, name, setsEnvironment, state) {
   if (unreadable) return WHERE;
   if (state.changed) return SAME_INPUT;
   if (state.repository) return NEW_REPO;
-  return whereProblem(tokens, invocation.at, state);
+  return whereProblem(tokens, invocation.at, state, chdirs);
+}
+
+/**
+ * True if the arguments `tokens` of `git commit`, up to `end` (the index of `--`, or -1), have a word that can be
+ * several words or none, or a variable or a substitution that is not the value of an option: it can make `-n` or `--no-verify`.
+ */
+function hasUncountedArgs(tokens, end) {
+  const takesValue = (a) => /^-[a-zA-Z]*[mFcCtS]$/.test(a) || ["--message", "--file", "--author", "--date", "--template", "--reuse-message", "--reedit-message", "--squash", "--trailer", "--pathspec-from-file"].some((o) => !a.includes("=") && isOption(a, o));
+  // An option with its value attached: `--message="$m"`, `-m"$m"`.
+  const holdsValue = (w) => (w.startsWith("--") ? w.includes("=") : /^-[a-mo-zA-Z]*[mFcCtS]/.test(w));
+  let value = false;
+  for (const t of end === -1 ? tokens : tokens.slice(0, end)) {
+    if (t.splits || t.spreads || ((t.dynamic || t.param) && !value && !holdsValue(t.word))) return true;
+    value = !value && takesValue(t.word);
+  }
+  return false;
+}
+
+const ANSI_C = { n: "\n", t: "\t", r: "\r", a: "\x07", b: "\b", e: "\x1b", E: "\x1b", f: "\f", v: "\v", "\\": "\\", "'": "'", '"': '"', "?": "?" };
+
+/** The text of a `$'…'` body as the shell reads it: escapes (`\xHH`, octal, `\u`, `\U`, `\n`) decoded. */
+function decodeAnsiC(body) {
+  return body.replace(/\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|.)/gs, (_, e) => {
+    if (/^[xuU]/.test(e) && e.length > 1) return String.fromCodePoint(Number.parseInt(e.slice(1), 16));
+    if (/^[0-7]/.test(e)) return String.fromCharCode(Number.parseInt(e, 8));
+    return ANSI_C[e] ?? e;
+  });
+}
+
+/** The words `word` expands to by brace expansion (`g{i,}t` is `git` and `gt`), up to a cap. */
+function braces(word, cap = 256) {
+  const out = [];
+  const walk = (w) => {
+    if (out.length >= cap) return;
+    let depth = 0;
+    let open = -1;
+    for (let i = 0; i < w.length; i++) {
+      if (w[i] === "{") {
+        if (depth === 0) open = i;
+        depth++;
+      } else if (w[i] === "}" && depth > 0 && --depth === 0) {
+        const inner = w.slice(open + 1, i);
+        const parts = [];
+        let level = 0;
+        let from = 0;
+        for (let k = 0; k <= inner.length; k++) {
+          if (k === inner.length || (inner[k] === "," && level === 0)) {
+            parts.push(inner.slice(from, k));
+            from = k + 1;
+          } else if (inner[k] === "{") level++;
+          else if (inner[k] === "}") level--;
+        }
+        if (parts.length > 1) {
+          for (const part of parts) walk(w.slice(0, open) + part + w.slice(i + 1));
+          return;
+        }
+      }
+    }
+    out.push(w);
+  };
+  walk(word);
+  return out;
+}
+
+/**
+ * True if a word of `command` can build the text `git` that the hook can't read in it: a `$'…'` string that decodes to
+ * it, or a brace list that expands to it (`$'\x67it'`, `g{i,}t`). Quotes and backslashes are dropped first.
+ */
+function buildsGit(command) {
+  const decoded = command.replace(/\$'((?:[^'\\]|\\.)*)'/gs, (_, body) => decodeAnsiC(body)).replace(/['"\\]/g, "");
+  return decoded.split(/\s+/).some((word) => braces(word).some((w) => /git/i.test(w)));
 }
 
 /** Why `command` is blocked, or undefined when it may run. `projectDir` is the directory the command starts in. */
@@ -1011,7 +1324,7 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
   const tokens = tokenize(command);
   const start = posix.resolve(projectDir);
   const state = {
-    git: /git/i.test(command) || tokens.some(mayBeGit),
+    git: /git/i.test(command) || tokens.some(mayBeGit) || buildsGit(command),
     changed: false,
     // Where the shell can be: see changeDirectory and whereProblem.
     start,
@@ -1034,25 +1347,44 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
     // substitutions is dropped, so the word after it is marked, and marked as split too.
     const at = (marks, k) => marks !== undefined && marks.some((d) => Math.min(d, c.tokens.length - 1) === k);
     const tokens = c.tokens.map((t, k) => ({ ...t, ...(at(c.dynamic, k) && { dynamic: true }), ...(at(c.dropped, k) && { splits: true }) }));
+    // Where the dropped words were, those that mention git, and the text of the heredocs and the pipe that feed the command.
+    tokens.dropped = c.dropped ?? [];
+    tokens.droppedGit = c.droppedGit ?? [];
+    tokens.input = [...c.inputs, carry?.text].filter((x) => x !== undefined && x !== "").join("\n");
+    groups = Math.max(0, groups + c.tokens.filter((t) => t.word === "{").length - c.tokens.filter((t) => t.word === "}").length);
     const blocked = checkCommand(tokens, state);
     if (blocked !== undefined) return blocked;
     return writes.some((t) => IN_GIT_DIR.test(t.word)) ? GIT_WRITE : undefined;
   };
   // The command that each substitution or subshell interrupts, and whether it is a subshell.
   const outer = [];
-  let current = { tokens: [], targets: [] };
+  let current = { tokens: [], targets: [], inputs: [] };
   // The redirection operator whose target is the next word.
   let target;
+  // What a pipe carries into the stage after it, the depth of substitutions and subshells and the open `{` groups it was
+  // made at: it lasts until a `;` ends that stage (GUARD-008).
+  let carry;
+  let groups = 0;
   for (const t of [...tokens, { op: ";" }]) {
     if (t.unparsable) return state.git ? UNPARSABLE : undefined;
     if (t.word !== undefined) {
       if (HOOKS_PATH.test(t.word)) return MENTIONS_HOOKS_PATH;
       // Arithmetic and `${…}` can set variables for the rest of the shell.
-      if ((outer.some((o) => o.arith) && ARITH_ASSIGNS.test(t.word)) || EXPANSION_ASSIGNS.test(t.word)) state.changed = true;
-      if (target !== undefined) current.targets.push({ ...t, input: target.input === true });
-      else if (!t.empty) current.tokens.push(t);
-      else (current.dropped ??= []).push(current.tokens.length);
+      if ((outer.some((o) => o.arith) && ARITH_ASSIGNS.test(t.word)) || ((t.param || outer.some((o) => o.arith)) && EXPANSION_ASSIGNS.test(t.word))) state.changed = true;
+      if (target !== undefined) {
+        current.targets.push({ ...t, input: target.input === true });
+        if (target.here) current.inputs.push(t.word);
+      }
+      else if (t.empty) {
+        (current.dropped ??= []).push(current.tokens.length);
+        if (t.gitSub) (current.droppedGit ??= []).push(current.tokens.length);
+      }
+      else if (!t.body) current.tokens.push(t);
       target = undefined;
+      continue;
+    }
+    if (t.heredoc) {
+      current.inputs.push(t.text);
       continue;
     }
     if (t.op === ">") {
@@ -1064,20 +1396,28 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
         // The words before a subshell are a command of their own.
         const blocked = finish(current);
         if (blocked !== undefined) return blocked;
-        current = { tokens: [], targets: [] };
+        current = { tokens: [], targets: [], inputs: [] };
       }
-      if (!t.subshell && target === undefined) (current.dynamic ??= []).push(current.tokens.length);
+      if (!t.subshell && target === undefined && !t.body) (current.dynamic ??= []).push(current.tokens.length);
       outer.push({ current, subshell: t.subshell === true, arith: t.arith === true, target });
-      current = { tokens: [], targets: [] };
+      current = { tokens: [], targets: [], inputs: [] };
       target = undefined;
       continue;
     }
     const blocked = finish(current);
     if (blocked !== undefined) return blocked;
+    // A pipe feeds the next stage what the commands that only read pass on.
+    if (t.op === ";" && t.pipe) {
+      carry = { text: state.passed, depth: outer.length, groups };
+      state.passed = undefined;
+    } else if (t.op === ";") {
+      if (carry !== undefined && outer.length <= carry.depth && groups <= carry.groups) carry = undefined;
+      if (outer.length === 0 && groups === 0) state.passed = undefined;
+    }
     const back = t.op === ")" ? outer.pop() : undefined;
     // A command starts after a subshell, a function's `()` or a case pattern's `)`; a substitution in a redirection's
     // target leaves the target to read.
-    current = back === undefined || back.subshell ? { tokens: [], targets: [] } : back.current;
+    current = back === undefined || back.subshell ? { tokens: [], targets: [], inputs: [] } : back.current;
     target = back !== undefined && !back.subshell ? back.target : undefined;
   }
   return undefined;
