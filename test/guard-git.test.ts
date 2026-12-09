@@ -3,7 +3,7 @@
 // them (GUARD-004 to GUARD-009).
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { errorForLog, escapeForLog } from "../log.mjs";
 import { testEnv } from "./helpers/env.ts";
@@ -62,21 +62,22 @@ const SKIPS = "the pre-commit hook that refuses PDFs and raw/ output";
 const NO_VERIFY = `\`git commit --no-verify\` and \`-n\` are not allowed: they skip ${SKIPS}.`;
 const COMMIT_TREE = `\`git commit-tree\` is not allowed: it skips ${SKIPS}.`;
 const HOOKS = "the git hooks in guard-git/githooks/ that refuse PDFs and raw/ output";
-const HOOKS_PATH = `a command that mentions core.hooksPath is not allowed: ${HOOKS} depend on it.`;
+const HOOKS_PATH = `a command that sets core.hooksPath is not allowed: ${HOOKS} depend on it.`;
 const SETUP = `so ${HOOKS} would not run. Run scripts/setup-claude.sh first.`;
 const CONFIG = `\`git -c\`, \`--config-env\` and \`--exec-path=\` are not allowed on a git command that makes commits or moves a branch: they can turn off ${HOOKS}.`;
 const KEEPS =
   "GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_AUTHOR_DATE, GIT_COMMITTER_NAME, GIT_COMMITTER_EMAIL, GIT_COMMITTER_DATE, GIT_EDITOR, GIT_SEQUENCE_EDITOR, EDITOR, VISUAL, LANG, LC_* and TZ";
 const ENVIRONMENT = `setting, unsetting or clearing a variable other than ${KEEPS} is not allowed on a git command that makes commits or moves a branch: git and the hooks' sh and bun read others that can turn off ${HOOKS}.`;
 const GUARDED = "guard-git, scripts/repo-guard.mjs, scripts/cli.mjs";
-const DIFFER = `${GUARDED} differ from HEAD, so ${HOOKS} may not run as committed. Ask the user to run this command.`;
+const differ = (...paths: string[]) => `${GUARDED} differ from HEAD (${paths.map((p) => JSON.stringify(p)).join(", ")}), so ${HOOKS} may not run as committed. Ask the user to run this command.`;
 const UNSET = `core.hooksPath is not set, ${SETUP}`;
 const UNPARSABLE =
   "this command has a quote or a substitution that is not closed, or a form the hook can't read (`$'…'`, `$\"…\"`, a brace expansion, a glob in an option or a command name, a zsh `=`, `~` or `$=` expansion, or a wrapper option it doesn't know), so a command that contains git is blocked.";
 const READS_PATHS = "`git add --pathspec-from-file`, `git update-index --index-info` and `git update-index --add --stdin` are not allowed: the hook can't check the paths they read.";
 const HASH_OBJECT = `\`git hash-object -t\` with a type other than blob or tree is not allowed: it can make a commit that skips ${SKIPS}.`;
 const GIT_WRITE = `a redirection into .git/ is not allowed: it can move a branch without ${HOOKS}.`;
-const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that can change what the hooks check or runs a command they don't check: one that writes git config; runs git with -c, --config-env, --exec-path, --git-dir, --work-tree or --bare, or with a variable, a substitution or a glob before its subcommand; runs git add or update-index with --chmod; sets, unsets or clears a variable other than ${KEEPS}; runs rg with --pre; or names .git, guard-git, a git config file or a script the hooks run: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
+const SPLIT_ADD = " A word that is several words or none, such as an unquoted `$(...)`, keeps `git add` from being checked: quote it, or pass the names through `xargs git add`.";
+const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that can change what the hooks check or runs a command they don't check: one that writes git config; runs git with -c, --config-env, --exec-path, --git-dir, --work-tree or --bare, or with a variable, a substitution or a glob before its subcommand; runs git add or update-index with --chmod; sets, unsets or clears a variable other than ${KEEPS}; runs rg with --pre; names .git, guard-git, a git config file or a script the hooks run, or a glob that can match one; writes a .gitignore; runs \`source\` or \`.\`; or runs from inside .git or guard-git: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
 const SHIFTS = `a git command is not allowed when a word up to its subcommand comes from a variable, a substitution or a glob that can be several words or none, or is the subcommand itself: the hook can't tell which subcommand and options run, or where. Write git's options and subcommand out, and quote a variable that is an option's value (\`git -C "$D" status\`).`;
 const FLAGGED = `${GUARDED} include a file that git is told not to check for changes (assume-unchanged or skip-worktree), so ${HOOKS} may not run as committed. Ask the user to run this command.`;
 
@@ -200,6 +201,17 @@ describe("[GUARD-004] [GUARD-008] guard-git hook: git add", () => {
     ["env -i git add -f x", FORCE], // a flag without a value is only skipped
   ])("blocks %j", (command, message) => {
     expect(spawnHook(command)).toMatchObject(blocked(message));
+  });
+
+  it("reads an alias from the repository a -C option names", () => {
+    const other = hooked();
+    git(other, "config", "alias.nv", "commit -n");
+    git(other, "config", "alias.ci", "commit");
+    const project = hooked();
+    expect(spawnHook(`git -C ${other} nv -m x`, { project })).toMatchObject(blocked(NO_VERIFY));
+    expect(spawnHook(`git -C ${other} ci -m x`, { project })).toMatchObject(allowed);
+    expect(spawnHook(`git -C ${dirname(other)} -C ${basename(other)} nv -m x`, { project })).toMatchObject(blocked(NO_VERIFY));
+    expect(spawnHook(`git -C ${other} commit -n -m x`, { project })).toMatchObject(blocked(NO_VERIFY));
   });
 
   it.each(FORCE_SPELLINGS)("git add accepts %s as --force", (spelling) => {
@@ -337,11 +349,38 @@ describe("guard-git hook: git commit", () => {
     'git config core.hoo"ksP"ath x',
     "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=x git commit -m x",
     "printf '[core]\\nhookspath = x\\n' >> .git/config",
+    "printf '[core]\\nhookspath = x\\n' >>! .git/config",
+    "git -ccore.hooksPath=/dev/null status",
+    "git --config-env=core.hooksPath=V status",
+    "git --config-env core.hookspath=V status",
+    "GIT_CONFIG_PARAMETERS=\"'core.hookspath'='x'\" git status",
+    "export GIT_CONFIG_KEY_0=core.hooksPath",
+    "git config --global core.hooksPath x",
+    "git config -f ~/.gitconfig core.hooksPath x",
+    "git config core.hooksPath=x",
+    "echo '[core]\nhookspath = x' | tee ~/.gitconfig",
+    "cat >> ~/.gitconfig <<EOF\n[core]\n\thooksPath = x\nEOF",
+    "sed -i 's/^/hookspath=x/' .git/config",
+  ])("[GUARD-004] blocks %j, which can set core.hooksPath", (command) => {
+    // Kills matching case-sensitively, matching only the raw text, or matching only a git config write, a -c, an env or a config file write.
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(HOOKS_PATH));
+  });
+
+  it.each([
     "git status; echo hooksPath",
     "git status # core.hooksPath",
-  ])("[GUARD-004] blocks %j, which mentions core.hooksPath", (command) => {
-    // Kills matching case-sensitively, matching only the raw text, or matching only the unquoted words (a comment).
-    expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(HOOKS_PATH));
+    'git commit -m "docs: explain core.hooksPath setup"',
+    'gh pr create --title x --body "Run setup so core.hooksPath points at guard-git/githooks"',
+    "rg -n hooksPath docs/",
+    "git log --oneline -S hooksPath",
+    "git config --get core.hooksPath",
+    "git config core.hooksPath",
+    "git config --list | grep -i hookspath",
+    "git config -f ~/.gitconfig --get core.hooksPath",
+    "rg -n hooksPath .git/config",
+  ])("[GUARD-004] allows %j, which only mentions core.hooksPath", (command) => {
+    // Kills matching the text of the whole command or of any word.
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
   });
 
   it("[GUARD-006] blocks a commit while core.hooksPath is unset, and allows other git commands", () => {
@@ -471,12 +510,20 @@ describe("[GUARD-008] guard-git hook: shell syntax before a command, and words i
     'git commit $"--no-verify" -m x',
     "git add $'--force' x",
     "git config core.hooks$'P'ath /tmp && git commit -m x",
-    "git {commit,-n} -m x",
-    "git add x.{pdf,txt}",
-    "git add x.pd{f..f}",
     "git commit --no-verif? -m x",
     "git commit -[n] -m x",
     "git commit --no-v* -m x",
+    // zsh flag groups are unreadable outside a for list, quoted or not.
+    'git -C "${(A)a}" . --exec-path=/tmp/e commit -m x',
+    'git -C "${(s: :)a}" . commit -m x',
+    'git -C "${(f)a}" . commit -m x',
+    'git -C "${(z)a}" . commit -m x',
+    'git -C "${(=)a}" . commit -m x',
+    'git -C "${(0)X}" status',
+    'git --git-dir="${(0)X}" log',
+    'git -C "${(Z+n+)X}" status',
+    'git -C "${(P)n}" status',
+    'git -C "${(e)X}" status',
   ])("blocks %j as unreadable", (command) => {
     expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(UNPARSABLE));
   });
@@ -619,10 +666,6 @@ describe("[GUARD-008] guard-git hook: redirections with an fd, comments and word
   ])("allows %j", (command) => {
     // Kills keeping a brace open past its `}`, or failing closed on these forms.
     expect(spawnHook(command, { project })).toMatchObject(allowed);
-  });
-
-  it.each(["git {commit,-n} -m x", "git add x.pd{f..f}", "git add {a,b}", "git add x{a}{b,c}"])("still blocks %j as unreadable", (command) => {
-    expect(spawnHook(command, { project })).toMatchObject(blocked(UNPARSABLE));
   });
 
   it.each<[string, string]>([
@@ -863,7 +906,18 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
     ["cat x >| ./.git/HEAD", GIT_WRITE],
     ["echo x 2>> .GIT/packed-refs", GIT_WRITE],
     ["cat <> .git/HEAD", GIT_WRITE],
+    ["echo x &>! .git/config", GIT_WRITE],
+    ["echo x &>>! .git/config", GIT_WRITE],
+    ["echo x &> .git/config", GIT_WRITE],
     // A command earlier in the input changes what the hooks check before the input runs.
+    ["printf '!tests/fixtures/*.pdf\\n' >> .gitignore && git add -A && git commit -m x", SAME_INPUT],
+    ["echo '!fixtures/sample.pdf' > tests/.gitignore && git add tests && git commit -m x", SAME_INPUT],
+    ["echo x > .GITIGNORE; git commit -m x", SAME_INPUT],
+    ["sed -i 's/pdf/txt/' .gitignore; git commit -m x", SAME_INPUT],
+    ["echo '!a.pdf' | tee -a sub/.gitignore; git commit -m x", SAME_INPUT],
+    ["cp /tmp/ignore .gitignore && git commit -m x", SAME_INPUT],
+    ["mv new-ignore .gitignore && git commit -m x", SAME_INPUT],
+    ["echo '!a.pdf' >> .git/info/exclude; git commit -m x", GIT_WRITE],
     ["rm -rf guard-git/githooks; git commit -m x", SAME_INPUT],
     ["GIT_DIR=x ls; git commit -m x", SAME_INPUT],
     ["rg --pre rm zzz; git commit -am x", SAME_INPUT],
@@ -977,6 +1031,11 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
     "git config --get user.name; git commit -m x",
     "git config get user.name && git commit -m x",
     "git config --list; git commit -m x",
+    "git config -l; git commit -m x",
+    "git config --global --get-regexp alias; git commit -m x",
+    "git config --file x.cfg --get core.x; git commit -m x",
+    "git config get --all user.name; git commit -m x",
+    "for f g in a b c d; do :; done; git commit -m x",
     "git config --global user.name; git commit -m x",
     "git config --show-origin; git commit -m x", // no name: git only prints usage
     "cat guard-git/githooks/pre-commit && git commit -m x", // cat only reads
@@ -1105,11 +1164,73 @@ describe("[GUARD-005] guard-git hook: variables set, unset or cleared on or befo
     ["private PATH=1; git commit -m x", SAME_INPUT],
     ["unset PATH; git commit -m x", SAME_INPUT],
     ["unset GIT_DIR; git commit -m x", SAME_INPUT],
-    ["x=1; git commit -m x", SAME_INPUT],
+    ["X=1; git commit -m x", SAME_INPUT],
+    ["IFS=; git commit -m x", SAME_INPUT],
+    ["x=1 PATH=2; git commit -m x", SAME_INPUT],
+    ["path+=x; git commit -m x", SAME_INPUT],
+    ["msg[PATH=1]=x; git commit -m x", SAME_INPUT], // a subscript is arithmetic
+    ["export msg=x; git commit -m x", SAME_INPUT], // exported, so it reaches git and the hooks
+    ["export msg; git commit -m x", SAME_INPUT],
+    ["declare -x msg=x; git commit -m x", SAME_INPUT],
+    ["typeset -gx msg; git commit -m x", SAME_INPUT],
+    ["typeset -ix n=1; git commit -m x", SAME_INPUT],
+    ["declare -n ref=PATH; git commit -m x", SAME_INPUT], // a reference sets what it names
+    ["local -n ref=HOME; git commit -m x", SAME_INPUT],
+    ["declare -a files PATH; git commit -m x", SAME_INPUT],
+    ["local msg=x PATH=y; git commit -m x", SAME_INPUT],
+    ["unset path; git commit -m x", SAME_INPUT],
+    ["declare path=x; git commit -m x", SAME_INPUT],
+    ["unset msg PATH; git commit -m x", SAME_INPUT],
+    ["unset msg $X; git commit -m x", SAME_INPUT],
+    ["for do PATH in a; do :; done; git commit -m x", SAME_INPUT], // a do before any name is a name
+    ["for do path in a; do :; done; git commit -m x", SAME_INPUT],
+    ["for _f PATH in a; do :; done; git commit -m x", SAME_INPUT],
+    ["read -r MSG; git commit -m x", SAME_INPUT],
+    ["read -r msg PATH < f; git commit -m x", SAME_INPUT],
+    ["read -r path < f; git commit -m x", SAME_INPUT],
+    ["read -p PATH x < f; git commit -m x", SAME_INPUT], // a value that can be a name is checked as one
+    ["read -r; git commit -m x", SAME_INPUT], // sets REPLY
+    ["read -r a[PATH=1] < f; git commit -m x", SAME_INPUT],
+    ['read -r "$name" < f; git commit -m x', SAME_INPUT],
+    ["read -r $name < f; git commit -m x", SAME_INPUT],
+    ["mapfile -t FILES < f; git commit -m x", SAME_INPUT],
+    ["mapfile -t < f; git commit -m x", SAME_INPUT], // sets MAPFILE
+    ["mapfile -C 'rm -rf x' -c 1 files < f; git commit -m x", SAME_INPUT], // runs a command
+    ["readarray -t PATH < f; git commit -m x", SAME_INPUT],
+    ["getopts ab OPT; git commit -m x", SAME_INPUT],
+    ["getopts ab; git commit -m x", SAME_INPUT],
+    ["vared -p x PATH; git commit -m x", SAME_INPUT],
+    ["getln PATH; git commit -m x", SAME_INPUT],
+    ["let PATH=1 i=2; git commit -m x", SAME_INPUT],
+    ["let i=1 PATH++; git commit -m x", SAME_INPUT],
+    ["let path=1; git commit -m x", SAME_INPUT],
+    ["let 'a[PATH=1]=2'; git commit -m x", SAME_INPUT],
+    ["let $X; git commit -m x", SAME_INPUT],
+    ["let; git commit -m x", SAME_INPUT],
+    ["(( count++, PATH++ )); git commit -m x", SAME_INPUT],
+    ["(( i = 1, PATH = 2 )); git commit -m x", SAME_INPUT],
+    ["echo $((count+1, PATH=2)); git commit -m x", SAME_INPUT],
+    ["echo $((i<<=2, PATH<<=1)); git commit -m x", SAME_INPUT],
+    ["(( path++ )); git commit -m x", SAME_INPUT],
+    ["(( a[PATH=1]++ )); git commit -m x", SAME_INPUT],
+    ["((++PATH)); git commit -m x", SAME_INPUT],
+    ["((--PATH)); git commit -m x", SAME_INPUT],
+    ["(( $X = 1 )); git commit -m x", SAME_INPUT],
+    ["for ((i=0, PATH=0; i<3; i++)); do :; done; git commit -m x", SAME_INPUT],
     ["path=(/tmp/fake $path); git commit -m x", SAME_INPUT],
     ["for PATH in /tmp/fake; do git commit -m x; done", SAME_INPUT],
     ["select PATH in /tmp/fake; do git commit -m x; done", SAME_INPUT],
     ["foreach PATH (/tmp/fake); git commit -m x; end", SAME_INPUT],
+    ["for f PATH in x /tmp/fake; do :; done; git commit -m x", SAME_INPUT],
+    ["for f PATH (x /tmp/fake) :; git commit -m x", SAME_INPUT],
+    ["foreach f PATH (x /tmp/fake) :; end; git commit -m x", SAME_INPUT],
+    ["select f GIT_DIR in x y; do :; done; git commit -m x", SAME_INPUT],
+    ["for f path in x y; do :; done; git commit -m x", SAME_INPUT],
+    ["git config core.fsmonitor --get-x; git commit -m x", SAME_INPUT],
+    ["git config alias.x -l; git commit -m x", SAME_INPUT],
+    ["git config core.x --list; git commit -m x", SAME_INPUT],
+    ["git config set core.d --get-y; git commit -m x", SAME_INPUT],
+    ["git config core.x -- --get; git commit -m x", SAME_INPUT],
     ["read PATH <<< /tmp/fake; git commit -m x", SAME_INPUT],
     ["getopts a PATH; git commit -m x", SAME_INPUT],
     ["mapfile PATH < x; git commit -m x", SAME_INPUT],
@@ -1176,6 +1297,52 @@ describe("[GUARD-005] guard-git hook: variables set, unset or cleared on or befo
     "export -n TZ; git commit -m x",
     "typeset +x TZ; git commit -m x",
     "for TZ in UTC; do git commit -m x; done",
+    // A plain name is a shell variable, not part of the environment git and the hooks read.
+    "x=1; git commit -m x",
+    "x=1 git commit -m x",
+    'msg="feat: x"; git commit -m "$msg"',
+    "msg+=y; git commit -m x",
+    "branch=$(git branch --show-current); git rebase origin/main",
+    "files=(a b); git commit -m x",
+    "_x=1 camelCase=2 snake_case=3 a1=4; git commit -m x",
+    "local msg=x; git commit -m x",
+    "unset msg; git commit -m x",
+    "unset -v msg files; git commit -m x",
+    "declare -a files=(a b); git commit -m x",
+    "typeset -a files; git commit -m x",
+    "typeset -i n=3; git commit -m x",
+    "integer n=1; git commit -m x",
+    "readonly msg=x; git commit -m x",
+    "declare +x msg; git commit -m x",
+    "env -u foo git commit -m x",
+    "for _f in a; do :; done; git commit -m x",
+    "for myFile in a; do :; done; git commit -m x",
+    "for f do :; done; git commit -m x",
+    "for f in a; do for do2 in b; do :; done; done; git commit -m x",
+    "read -r msg < msg.txt; git commit -m x",
+    'read -r msg < msg.txt; git commit -m "$msg"',
+    'read -r -p "Enter a message: " msg; git commit -m "$msg"',
+    "read -rn1 key; git commit -m x",
+    "read -r -d '' msg < f; git commit -m x",
+    "read -a parts < f; git commit -m x",
+    "read -u 3 -t 5 line; git commit -m x",
+    "IFS= read -r f < x; git commit -m x",
+    "git ls-files | while read -r f; do echo \"$f\"; done; git commit -m x",
+    "while IFS= read -r f; do echo \"$f\"; done < <(git ls-files); git commit -m x",
+    "mapfile -t files < f; git commit -m x",
+    "readarray -t -d '' files < f; git commit -m x",
+    "getopts ab opt; git commit -m x",
+    "count=0; for f in a b; do count=$((count+1)); done; git commit -m x",
+    "for ((i=0; i<3; i++)); do echo $i; done; git commit -m x",
+    "(( count++ )); git commit -m x",
+    "((count++, i--)); git commit -m x",
+    "(( total += n * 2 )); git commit -m x",
+    "(( i = j == 1 ? 2 : 3 )); git commit -m x",
+    "echo $((count+1)); git commit -m x",
+    "let i=1; git commit -m x",
+    "let 'i = i + 1' j++; git commit -m x",
+    "let i+=2 --j; git commit -m x",
+    "[[ n -eq 1 ]] && git commit -m x",
     // Variables set only for a command that doesn't move a branch, and expansions that don't assign.
     "NODE_OPTIONS=x pnpm test; git commit -m x",
     "BUN_OPTIONS=x bun run test; git commit -m x",
@@ -1248,15 +1415,15 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
 
   const files = { "guard-git/githooks/pre-commit": "#!/bin/sh\n", "scripts/repo-guard.mjs": "a\n", "scripts/cli.mjs": "b\n", "notes.txt": "c\n" };
 
-  it.each<[string, (dir: string) => void]>([
-    ["a hook made not executable", (dir) => chmodSync(join(dir, "guard-git/githooks/pre-commit"), 0o644)],
-    ["a hook removed", (dir) => rmSync(join(dir, "guard-git/githooks/pre-commit"))],
-    ["a hook added", (dir) => writeFileSync(join(dir, "guard-git/githooks/post-commit"), "")],
-    ["a hook added that status.showUntrackedFiles hides", (dir) => (git(dir, "config", "status.showUntrackedFiles", "no"), writeFileSync(join(dir, "guard-git/githooks/post-commit"), ""))],
-    ["an ignored hook added", (dir) => (writeFileSync(join(dir, ".gitignore"), "post-commit\n"), writeFileSync(join(dir, "guard-git/githooks/post-commit"), ""))],
-    ["repo-guard edited", (dir) => writeFileSync(join(dir, "scripts/repo-guard.mjs"), "x\n")],
-    ["cli.mjs edited", (dir) => writeFileSync(join(dir, "scripts/cli.mjs"), "x\n")],
-    ["repo-guard edited and staged", (dir) => (writeFileSync(join(dir, "scripts/repo-guard.mjs"), "x\n"), git(dir, "add", "scripts"))],
+  it.each<[string, (dir: string) => void, string]>([
+    ["a hook made not executable", (dir) => chmodSync(join(dir, "guard-git/githooks/pre-commit"), 0o644), "guard-git/githooks/pre-commit"],
+    ["a hook removed", (dir) => rmSync(join(dir, "guard-git/githooks/pre-commit")), "guard-git/githooks/pre-commit"],
+    ["a hook added", (dir) => writeFileSync(join(dir, "guard-git/githooks/post-commit"), ""), "guard-git/githooks/post-commit"],
+    ["a hook added that status.showUntrackedFiles hides", (dir) => (git(dir, "config", "status.showUntrackedFiles", "no"), writeFileSync(join(dir, "guard-git/githooks/post-commit"), "")), "guard-git/githooks/post-commit"],
+    ["an ignored hook added", (dir) => (writeFileSync(join(dir, ".gitignore"), "post-commit\n"), writeFileSync(join(dir, "guard-git/githooks/post-commit"), "")), "guard-git/githooks/post-commit"],
+    ["repo-guard edited", (dir) => writeFileSync(join(dir, "scripts/repo-guard.mjs"), "x\n"), "scripts/repo-guard.mjs"],
+    ["cli.mjs edited", (dir) => writeFileSync(join(dir, "scripts/cli.mjs"), "x\n"), "scripts/cli.mjs"],
+    ["repo-guard edited and staged", (dir) => (writeFileSync(join(dir, "scripts/repo-guard.mjs"), "x\n"), git(dir, "add", "scripts")), "scripts/repo-guard.mjs"],
     [
       "repo-guard edited and staged, and HEAD replaced by a commit of it",
       (dir) => {
@@ -1266,12 +1433,14 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
         const out = (...args: string[]) => spawnSync("git", args, { cwd: dir, env: testEnv(), encoding: "utf8" }).stdout.trim();
         git(dir, "replace", "HEAD", out(...IDENTITY, "commit-tree", "-m", "r", "-p", "HEAD", out("write-tree")));
       },
+      "scripts/repo-guard.mjs",
     ],
-  ])("[GUARD-006] blocks a commit with %s", (_name, change) => {
+  ])("[GUARD-006] blocks a commit with %s", (_name, change, path) => {
     // Kills dropping the comparison with HEAD, a path from it, or comparing with the index instead of HEAD.
+    // The message names the differing file.
     const dir = hooked(files);
     change(dir);
-    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(DIFFER));
+    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(differ(path)));
     expect(spawnHook("git status", { project: dir })).toMatchObject(allowed);
   });
 
@@ -1289,6 +1458,24 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
     expect(spawnHook("git status", { project: dir })).toMatchObject(allowed);
   });
 
+  it("[GUARD-006] names every differing file, up to five and a count of the rest", () => {
+    // Kills naming only the first file, or listing without a bound.
+    const dir = hooked(files);
+    writeFileSync(join(dir, "scripts/repo-guard.mjs"), "x\n");
+    writeFileSync(join(dir, "scripts/cli.mjs"), "x\n");
+    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(differ("scripts/cli.mjs", "scripts/repo-guard.mjs")));
+    for (const n of [1, 2, 3, 4]) writeFileSync(join(dir, "guard-git", `x${n}`), "x\n");
+    const out = spawnHook("git commit -m x", { project: dir });
+    expect(out.stderr).toContain('differ from HEAD ("scripts/cli.mjs", "scripts/repo-guard.mjs", "guard-git/x1", "guard-git/x2", "guard-git/x3" and 1 more), so');
+  });
+
+  it("[GUARD-006] names the path of a file whose name has a newline, escaped", () => {
+    // Kills printing a path raw: a newline would start a line the user could take for the hook's own.
+    const dir = hooked(files);
+    writeFileSync(join(dir, "guard-git", "a\nb"), "x\n");
+    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(differ("guard-git/a\nb")));
+  });
+
   it("[GUARD-006] blocks a commit with a file edited behind core.fsmonitor", () => {
     // Kills running status with the repository's core.fsmonitor: a hook that reports no changes hides the edit.
     const dir = hooked(files);
@@ -1299,7 +1486,7 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
     git(dir, "status", "--porcelain");
     writeFileSync(join(dir, "scripts/repo-guard.mjs"), "x\n");
     expect(spawnSync("git", ["status", "--porcelain", "--", "scripts"], { cwd: dir, env: testEnv(), encoding: "utf8" }).stdout).toBe("");
-    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(DIFFER));
+    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(differ("scripts/repo-guard.mjs")));
   });
 
   it.each([
@@ -1319,7 +1506,7 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
     writeFileSync(file, "x\n");
     utimesSync(file, before.atime, before.mtime);
     expect(spawnSync("git", ["status", "--porcelain", "--", "scripts"], { cwd: dir, env: testEnv(), encoding: "utf8" }).stdout).toBe("");
-    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(DIFFER));
+    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(differ("scripts/repo-guard.mjs")));
   });
 
   it("[GUARD-006] allows a commit with other files changed, and blocks one when git can't compare", () => {
@@ -1386,8 +1573,8 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
 describe("guard-git hook: a host's guard-git/ and git subtree", () => {
   const SUBTREE = "git subtree pull --prefix guard-git origin v1";
 
-  it.each<[string, (dir: string) => void]>([
-    ["an untracked guard-git/x", (dir) => writeFileSync(join(dir, "guard-git", "x"), "x\n")],
+  it.each<[string, (dir: string) => void, string]>([
+    ["an untracked guard-git/x", (dir) => writeFileSync(join(dir, "guard-git", "x"), "x\n"), "guard-git/x"],
     [
       "an ignored guard-git/node_modules/x",
       (dir) => {
@@ -1395,19 +1582,20 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
         writeFileSync(join(dir, "guard-git", "node_modules", "x"), "x\n");
         expect(spawnSync("git", ["check-ignore", "-q", "guard-git/node_modules/x"], { cwd: dir, env: testEnv() }).status).toBe(0);
       },
+      "guard-git/node_modules/x",
     ],
-  ])("[GUARD-006] %s blocks git commit", (_name, change) => {
+  ])("[GUARD-006] %s blocks git commit", (_name, change, path) => {
     // Kills comparing only the files HEAD has under guard-git/, or skipping untracked or ignored ones.
     const dir = host();
     expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(allowed);
     change(dir);
-    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(DIFFER));
+    expect(spawnHook("git commit -m x", { project: dir })).toMatchObject(blocked(differ(path)));
   });
 
   it.each<[string, string, (dir: string) => void, string]>([
-    ["-c user.name=x", "git -c user.name=x ", () => {}, CONFIG],
+    ["-c a=b", "git -c a=b ", () => {}, CONFIG],
     ["BUN_OPTIONS=x", "BUN_OPTIONS=x git ", () => {}, ENVIRONMENT],
-    ["an edited guard-git/guard-git.mjs", "git ", (dir) => writeFileSync(join(dir, "guard-git", "guard-git.mjs"), "x\n"), DIFFER],
+    ["an edited guard-git/guard-git.mjs", "git ", (dir) => writeFileSync(join(dir, "guard-git", "guard-git.mjs"), "x\n"), differ("guard-git/guard-git.mjs")],
   ])("[GUARD-005] git subtree pull is blocked as git merge is, with %s", (_name, prefix, change, message) => {
     // Kills leaving subtree out of the commands that make commits or move a branch.
     const dir = host();
@@ -1476,7 +1664,7 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
 
 describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a git command runs in", () => {
   const NO_HOOKS = `HEAD does not have guard-git/githooks/pre-commit and guard-git/githooks/reference-transaction as executable files, so ${HOOKS} would not run.`;
-  const WHERE = `a git command that makes commits or moves a branch is not allowed where the hook can't tell which directory it runs in (after \`cd -\`, \`pushd\` or \`popd\`, a \`cd\` or \`git -C\` to a directory that doesn't exist yet or comes from a variable, a substitution or CDPATH, or a \`cd\` after it or in an input with a loop or a function): ${HOOKS} are checked in that directory's repository. Run the \`cd\` on its own first.`;
+  const WHERE = `a git command that makes commits or moves a branch is not allowed where the hook can't tell which directory it runs in (after \`cd -\`, a \`pushd\` or \`popd\` the hook can't follow, a \`cd\` or \`git -C\` to a directory that doesn't exist yet or comes from a variable, a substitution or CDPATH, or a \`cd\` after it or in an input with a loop or a function): ${HOOKS} are checked in that directory's repository. Run the \`cd\` on its own first.`;
   const NEW_REPO = `a git command that makes commits or moves a branch is not allowed after \`git init\`, \`git clone\`, \`git submodule\` or \`git worktree\` in the same input: ${HOOKS} are checked in the repositories that exist before the input runs. Run that command on its own first.`;
   const GIT_DIR = `\`git --git-dir\`, \`--work-tree\` and \`--bare\` are not allowed on a git command that makes commits or moves a branch: they can run it where ${HOOKS} don't run.`;
   const inWorktree = (wt: string, why: string) => `in the worktree ${escapeForLog(wt)}, ${why}`;
@@ -1567,6 +1755,60 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     },
   );
 
+  it.each([
+    'cd "$(git rev-parse --show-toplevel)" && git commit -m x',
+    'cd -P "$(git rev-parse --show-toplevel)" && git commit -m x',
+    'cd sub && cd "$(git rev-parse --show-toplevel)" && git commit -m x',
+    "pushd sub && git commit -m x",
+    "pushd sub && popd && git commit -m x",
+    "pushd ./sub && pushd .. && popd && popd && git commit -m x",
+    "pushd -- sub && git commit -m x",
+    "pushd sub >/dev/null && git commit -m x",
+  ])("follows a literal directory, the top of the repository, pushd and popd: allows %j", (command) => {
+    const { main } = setup("HEAD");
+    expect(run(command, main)).toMatchObject(allowed);
+  });
+
+  it.each([
+    "cd $(git rev-parse --show-toplevel) && git commit -m x", // unquoted, it can split
+    'cd x"$(git rev-parse --show-toplevel)" && git commit -m x',
+    'cd "$(git rev-parse --show-toplevel)"/sub && git commit -m x',
+    'cd "$(git rev-parse --show-toplevel)" sub && git commit -m x',
+    'cd "$(git rev-parse --show-toplevel; ls)" && git commit -m x',
+    'cd "$(git rev-parse --show-cdup)" && git commit -m x',
+    'cd "$(git -C sub rev-parse --show-toplevel)" && git commit -m x',
+    'cd "$(git rev-parse --show-toplevel $X)" && git commit -m x',
+    "popd && git commit -m x",
+    "pushd && git commit -m x",
+    "pushd sub && popd && popd && git commit -m x",
+    "pushd -n sub && git commit -m x",
+    "pushd +1 && git commit -m x",
+    "pushd - && git commit -m x",
+    "pushd sub other && git commit -m x",
+    "pushd nowhere && git commit -m x",
+    'pushd "$d" && git commit -m x',
+    "pushd sub && popd +1 && git commit -m x",
+    "pushd sub && popd -n && git commit -m x",
+  ])("blocks %j: the hook can't tell the directory", (command) => {
+    const { main } = setup("HEAD");
+    expect(run(command, main)).toMatchObject(blocked(WHERE));
+  });
+
+  it("takes the top of the repository of the directory the shell is in", () => {
+    // Kills reading the top as the project directory: from wt, the top is wt, which lacks the hooks.
+    const { main, wt } = setup();
+    expect(run('cd "$(git rev-parse --show-toplevel)" && git commit -m x', main, { cwd: wt })).toMatchObject(blocked(NO_HOOKS));
+  });
+
+  it.each(["cd $(git rev-parse --show-toplevel) && git commit -m x", "cd $(echo sub) && git commit -m x", "pushd $(echo sub) && git commit -m x"])(
+    "blocks %j with HOME a directory outside any repository: the dropped word is not a bare cd",
+    (command) => {
+      // Kills reading `cd` with its only word dropped as a bare cd to HOME, where the commit would be skipped.
+      const { parent, main } = setup("HEAD");
+      expect(run(command, main, { extra: { HOME: parent } })).toMatchObject(blocked(WHERE));
+    },
+  );
+
   it.each<[string, Record<string, string>]>([
     ["cd ~/wt && git commit -m x", {}], // kills reading ~ as a directory named ~
     ["git -C ~/wt commit -m x", {}],
@@ -1588,7 +1830,6 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     "cd ~nobody && git commit -m x",
     "cd sub other && git commit -m x",
     "cd && git commit -m x", // HOME is unset
-    "pushd sub && git commit -m x",
     "pushd && git commit -m x",
     "popd; git commit -m x",
     "echo \"$CDPATH\"; cd sub && git commit -m x",
@@ -1628,11 +1869,6 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     "git $(echo commit) -n -m x",
     "git -C $D status",
     'git -C "$a[@]" . --exec-path=/tmp/e commit -m x', // zsh: an empty array gives `-C . --exec-path=… commit`
-    'git -C "${(A)a}" . --exec-path=/tmp/e commit -m x', // zsh flags that split or spread in double quotes
-    'git -C "${(s: :)a}" . commit -m x',
-    'git -C "${(f)a}" . commit -m x',
-    'git -C "${(z)a}" . commit -m x',
-    'git -C "${(=)a}" . commit -m x',
     // A quoted `@` expansion can be several words or none, so `-C . commit` or `--git-dir=.git reset log`.
     'git -C "${a[@]}" . commit --no-verify -m x',
     'git -C "$@" . commit --no-verify -m x',
@@ -1642,11 +1878,6 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     'git "$é" commit -m x', // zsh reads a non-ASCII name
     'git -C "${a[@]@Q}" . commit -m x',
     // zsh's flags are open-ended, so any flag group, a zip or a nested expansion can be several words.
-    'git -C "${(0)X}" status',
-    'git --git-dir="${(0)X}" log',
-    'git -C "${(Z+n+)X}" status',
-    'git -C "${(P)n}" status',
-    'git -C "${(e)X}" status',
     'git -C "${a:^b}" status',
     'git -C "${a:^^b}" status',
     'git -C "${${X}}" status',
@@ -1862,7 +2093,7 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
         return inWorktree(wt, `core.hooksPath is "hooks", not "guard-git/githooks", ${SETUP}`);
       },
     ],
-    ["with repo-guard edited", (_main, wt) => (writeFileSync(join(wt, "scripts/repo-guard.mjs"), "x\n"), inWorktree(wt, DIFFER))],
+    ["with repo-guard edited", (_main, wt) => (writeFileSync(join(wt, "scripts/repo-guard.mjs"), "x\n"), inWorktree(wt, differ("scripts/repo-guard.mjs")))],
   ])("blocks a commit in the main worktree while another is %s", (_name, change) => {
     // Kills skipping a worktree the hook can't read, and reading core.hooksPath once for all worktrees.
     const { main, wt } = setup("HEAD");
@@ -1909,7 +2140,7 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     for (const h of GIT_HOOKS) {
       const { main } = setup(null);
       change(main, `guard-git/githooks/${h}`);
-      expect(run("git commit -m x", main)).toMatchObject(blocked(DIFFER));
+      expect(run("git commit -m x", main)).toMatchObject(blocked(differ(`guard-git/githooks/${h}`)));
     }
   });
 
@@ -1932,7 +2163,7 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
     // Kills comparing only the hooks' modes: every guarded file's type and executable bit must match HEAD.
     const { main } = setup(null);
     change(main);
-    expect(run("git commit -m x", main)).toMatchObject(blocked(DIFFER));
+    expect(run("git commit -m x", main)).toMatchObject(blocked(differ("scripts/cli.mjs")));
   });
 });
 
@@ -2026,12 +2257,10 @@ describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git 
     "declare -x $(echo GIT_DIR=/x); git commit -m x",
     "readonly $(echo GIT_DIR=/x); git commit -m x",
     "unset $(echo HOME); git commit -m x",
-    "git add $(echo a.pdf); git commit -m x",
     "git update-index --add $(echo a.pdf); git commit -m x",
     "git mv x $(echo a.pdf); git commit -m x",
     "git hash-object -w $(echo -t commit) x; git commit -m x",
     "git update-index $(echo --index-info) <x; git commit -m x",
-    "git add $(echo --pathspec-from-file=x); git commit -m x",
     // A heredoc's body is input to the command it feeds, quoted or not.
     "xargs chmod -x <<EOF\nguard-git/githooks/pre-commit\nguard-git/githooks/reference-transaction\nEOF\ngit commit -qm x",
     "xargs chmod -x <<'EOF'\nguard-git/githooks/pre-commit\nEOF\ngit commit -qm x",
@@ -2061,9 +2290,6 @@ describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git 
     "git config --local $KV; git commit -m x",
     'git config --local "${a[@]}"; git commit -m x',
     "git config --local core.$(echo editor); git commit -m x",
-    "git add $f; git commit -m x",
-    'git add "$@"; git commit -m x',
-    'git add x$(echo " a.pdf"); git commit -m x',
     "git update-index --add $f; git commit -m x",
     'git hash-object -w x$(echo " -t commit") y; git commit -m x',
     // A here-string is input, and a reader's arguments reach the next stage.
@@ -2088,6 +2314,33 @@ describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git 
     'env -C "$D" git log; git commit -m x',
   ])("blocks %j before a commit as a change", async (command) => {
     expect(await verdictOf(command)).toBe(SAME_INPUT);
+  });
+
+  it.each([
+    "git add $(echo a.pdf); git commit -m x",
+    "git add $(git diff --name-only) && git commit -m x",
+    "git stage $(git diff --name-only) && git commit -m x",
+    "git add $(echo --pathspec-from-file=x); git commit -m x",
+    "git add $f; git commit -m x",
+    'git add "$@"; git commit -m x',
+    'git add x$(echo " a.pdf"); git commit -m x',
+  ])("blocks %j before a commit, and suggests quoting or xargs", async (command) => {
+    // Kills the message not saying how to write the command so the hook can check it.
+    expect(await verdictOf(command)).toBe(SAME_INPUT + SPLIT_ADD);
+  });
+
+  it.each([
+    'git add "$(git diff --name-only)" && git commit -m x',
+    "git diff --name-only | xargs git add && git commit -m x",
+    "git diff -z --name-only | xargs -0 git add && git commit -m x",
+  ])("allows %j, the forms the message suggests", async (command) => {
+    // Kills suggesting a form the hook blocks.
+    expect(await verdictOf(command)).toBeUndefined();
+  });
+
+  it("does not suggest quoting for a git command other than add and stage", async () => {
+    // Kills adding the suggestion to every message that is SAME_INPUT.
+    expect(await verdictOf("git mv x $(echo a.pdf); git commit -m x")).toBe(SAME_INPUT);
   });
 
   it.each([
@@ -2169,6 +2422,11 @@ describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git 
     "printf '%s\\n' \"$x\"; git commit -m x",
     'git ls-files -m | xargs prettier --write; git commit -m x',
     'cat .gitignore | grep pdf; git commit -m x',
+    "git add .gitignore && git commit -m x",
+    "git check-ignore -v .gitignore; git commit -m x",
+    "rg pdf .gitignore; git commit -m x",
+    "echo .gitignore; git commit -m x",
+    "echo x >> notes.gitignore.txt; git commit -m x",
     'ls guard-git/githooks; git diff --name-only | xargs prettier --check; git commit -m x',
     "git commit -F - <<EOF\nx * y\nEOF",
     "python3 <<EOF\nprint(2 * 3, a*b)\nEOF\ngit commit -m x",
@@ -2204,5 +2462,678 @@ describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git 
 
   it.each(["echo $'a\\tb'", "ls {a,b}.txt", "echo $'\\x67'o"])("allows %j: an unreadable form that builds no git", async (command) => {
     expect(await verdictOf(command)).toBeUndefined();
+  });
+});
+
+describe("[GUARD-005] guard-git hook: globs that can't name a protected file", () => {
+  const project = hooked();
+
+  it.each([
+    "git add packages/ruleset/*; git commit -m x",
+    "git add packages/*/src; git commit -m x",
+    "git add -- *; git commit -m x",
+    "rm -rf dist/*; git commit -m x",
+    "mv tmp/* docs/; git add docs; git commit -m x",
+    "prettier --write src/*; git add -A; git commit -m x",
+    "for d in packages/*; do echo $d; done; git commit -m x",
+    "bun test packages/*; git commit -m x",
+    "echo *; git commit -m x",
+    "rm -rf dist/*/x[0-9]; git commit -m x",
+    "rm -rf Packages/*; git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    "rm -rf *; git commit -m x",
+    "rm -rf ./*; git commit -m x",
+    "rm -rf ../*; git commit -m x",
+    "rm -rf dist/../*; git commit -m x",
+    "rm -rf ~/.git*; git commit -m x",
+    "rm -rf /x/.git*; git commit -m x",
+    "rm -rf scripts/*; git commit -m x",
+    "rm -rf guard-git/*; git commit -m x",
+    "rm -rf GUARD-GIT/*; git commit -m x",
+    "rm -rf .git/*; git commit -m x",
+    "rm -rf */log.mjs; git commit -m x",
+    "rm -rf *//cli.mjs; git commit -m x",
+    "chmod -x */*hooks/pre-*; git commit -m x",
+    "chmod -x ./*/*hooks/pre-*; git commit -m x",
+    "git checkout -- *; git commit -m x",
+  ])("blocks %j: a glob that can match a protected name", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject({ status: 2 });
+  });
+});
+
+describe("[GUARD-008] guard-git hook: brace expansion of literal text and zsh list items", () => {
+  const project = hooked();
+
+  it.each([
+    "git add src/{a,b}.ts",
+    "git add {a,b}",
+    "git add x{a}{b,c}",
+    "git add packages/ruleset/src/{a,b}.ts && git commit -m x",
+    "git diff -- packages/{ruleset,character}",
+    "for i in {1..3}; do echo $i; done; git commit -m x",
+    "for c in {a..c}; do echo $c; done; git commit -m x",
+    "git add src/{a,b}/{c,d}.ts src/x{,.bak}",
+    "git add f{01..03}.txt f{1..9..4}.txt",
+    "for k v in ${(kv)assoc}; do echo $k; done; git commit -m x",
+    "for f in ${=files}; do echo $f; done; git commit -m x",
+    "for f in $=files ${~glob} ${^arr}; do echo $f; done; git commit -m x",
+    "for x in a; do for f in ${(@k)m}; do echo $f; done; done; git commit -m x",
+    "select f in ${=files}; do echo $f; done; git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    ["git add x.{pdf,txt}", "x.pdf"],
+    ["git add x.pd{f..f}", "x.pdf"],
+    ["git {commit,-n} -m x", "--no-verify"],
+    ["git add src/{a,b}.ts raw/{x,y}", "raw/x"],
+    ["git add f{01..03}.{txt,pdf}", "f01.pdf"],
+    ["git add {a..c}.pdf", "a.pdf"],
+    ["git add x{a}.{b,pdf}", "x{a}.pdf"],
+  ])("blocks %j: its expansion holds %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject({ status: 2 });
+  });
+
+  it.each([
+    "git commit{,} -n -m x",
+    "git commit --no-{verify,x} -m x",
+    "git add {a,$b}",
+    "git add {a,'b'}",
+    "git add {a..b..}",
+    "{gi,commi}t -n -m x",
+    "g{i,}t commit -n -m x",
+    "for ${=f} in a; do :; done; git commit -m x",
+    "for f in a; do ${=f} commit; done; git commit -m x",
+    "echo ${(e)x}; git commit -m x",
+    "git add ${=files}",
+  ])("blocks %j as unreadable or by its expansion", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject({ status: 2 });
+  });
+});
+
+describe("[GUARD-005] guard-git hook: git config reads, safe keys, editors and pagers", () => {
+  const project = hooked();
+
+  it.each([
+    // Options that only pick a type, a default or a format make a read.
+    "git config --type bool core.bare; git commit -m x",
+    "git config --type=bool core.bare; git commit -m x",
+    "git config --default x core.y; git commit -m x",
+    "git config --fixed-value core.y; git commit -m x",
+    "git config --bool-or-int core.y; git commit -m x",
+    "git config --expiry-date core.y; git commit -m x",
+    "git config -zl; git commit -m x",
+    "git config -z -l; git commit -m x",
+    "git config --null --name-only core.y; git commit -m x",
+    "git config --file x.cfg --type=int core.y; git commit -m x",
+    // A read of a config file doesn't name it as a change.
+    "git config -f ~/.gitconfig -l; git commit -m x",
+    "git config --file ~/.gitconfig --get user.name; git commit -m x",
+    "git config --global -l --show-origin; git commit -m x",
+    // A write of a safe key changes nothing the hooks check.
+    'git config user.email "a@b.c" && git commit -m x',
+    "git config user.name x && git commit -m x",
+    "git config --global core.editor vim && git commit -m x",
+    "git config --unset user.signingkey; git commit -m x",
+    "git config --local --add user.name x; git commit -m x",
+    "git config set user.name x; git commit -m x",
+    "git config unset user.name; git commit -m x",
+    "git config --global pull.rebase true; git commit -m x",
+    "git config -f ~/.gitconfig user.email a@b.c; git commit -m x",
+    "git config USER.Email a@b.c; git commit -m x",
+    // -c with an editor or an identity only chooses one.
+    "git -c sequence.editor=: rebase -i --autosquash main",
+    "git -c core.editor=vim commit -m x",
+    "git -c user.name=a -c user.email=b@c.d commit -m x",
+    "git -ccore.editor=vim commit -m x",
+    "git -c sequence.editor=: log; git commit -m x",
+    // A pager of cat or less, or none, on a command that makes no commit.
+    "GIT_PAGER=cat git log -3; git commit -m x",
+    "PAGER=cat git log; git commit -m x",
+    "GIT_PAGER=less git diff; git commit -m x",
+    "GIT_PAGER= git log; git commit -m x",
+    "env GIT_PAGER=cat git show HEAD; git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    ["git config core.hooksPath x; git commit -m x", HOOKS_PATH],
+    ["git config core.fsmonitor x; git commit -m x", SAME_INPUT],
+    ["git config core.sshCommand x; git commit -m x", SAME_INPUT],
+    ["git config --global core.pager x; git commit -m x", SAME_INPUT],
+    ["git config pager.log x; git commit -m x", SAME_INPUT],
+    ["git config sequence.editor x; git commit -m x", SAME_INPUT],
+    ["git config diff.external x; git commit -m x", SAME_INPUT],
+    ["git config filter.a.clean x; git commit -m x", SAME_INPUT],
+    ["git config gpg.program x; git commit -m x", SAME_INPUT],
+    ["git config credential.helper x; git commit -m x", SAME_INPUT],
+    ["git config core.askpass x; git commit -m x", SAME_INPUT],
+    ["git config core.worktree x; git commit -m x", SAME_INPUT],
+    ["git config core.bare true; git commit -m x", SAME_INPUT],
+    ["git config alias.ci commit; git commit -m x", SAME_INPUT],
+    ["git config include.path x; git commit -m x", SAME_INPUT],
+    ["git config includeIf.gitdir:/x.path y; git commit -m x", SAME_INPUT],
+    ["git config web.cmd x; git commit -m x", SAME_INPUT],
+    ["git config web.command x; git commit -m x", SAME_INPUT],
+    ["git config core.unknownkey x; git commit -m x", SAME_INPUT],
+    ["git config user.email $(echo x); git commit -m x", SAME_INPUT],
+    ["git config $K x; git commit -m x", SAME_INPUT],
+    ["git config --edit; git commit -m x", SAME_INPUT],
+    ["git config --type bool core.bare true; git commit -m x", SAME_INPUT],
+    ["git config --type bool -- core.bare true; git commit -m x", SAME_INPUT],
+    ["git config --global --remove-section user; git commit -m x", SAME_INPUT],
+    ["git -c core.pager=x commit -m x", CONFIG],
+    ["git -c user.name=a -c core.fsmonitor=x commit -m x", CONFIG],
+    ["git -c sequence.editor=x -c alias.y=z rebase -i main", CONFIG],
+    ["git -c user.name=$(echo a) commit -m x", CONFIG],
+    ["git --config-env=user.name=X commit -m x", CONFIG],
+    ["git -c core.pager=x log; git commit -m x", SAME_INPUT],
+    ["GIT_PAGER=cat git commit -m x", ENVIRONMENT],
+    ["GIT_PAGER=cat git rebase -i main", ENVIRONMENT],
+    ["PAGER=cat; git commit -m x", SAME_INPUT],
+    ["GIT_PAGER='cat -n' git log; git commit -m x", SAME_INPUT],
+    ["PAGER=less$X git log; git commit -m x", SAME_INPUT],
+    ["GIT_PAGER=cat GIT_DIR=x git log; git commit -m x", SAME_INPUT],
+    ["GIT_PAGER=cat HOME=/tmp git log; git commit -m x", SAME_INPUT],
+  ])("blocks %j", (command, message) => {
+    expect(spawnHook(command, { project })).toMatchObject(blocked(message));
+  });
+});
+
+describe("[GUARD-005] guard-git hook: readers, harmless git commands, hook scripts that run, and sourced files", () => {
+  const project = hooked();
+
+  it.each([
+    "git log --oneline -- guard-git/; git commit -m x",
+    "git diff --stat -- guard-git; git commit -m x",
+    "git status guard-git; git commit -m x",
+    "git show --stat HEAD -- guard-git; git commit -m x",
+    "git add guard-git/guard-git.mjs && git commit -m x",
+    "sed -n 1,20p guard-git/guard-git.mjs; git commit -m x",
+    "sed -n '/foo/p' guard-git/guard-git.mjs; git commit -m x",
+    "sed -n '$p' guard-git/guard-git.mjs; git commit -m x",
+    "sed -n 2,4!p guard-git/guard-git.mjs; git commit -m x",
+    "sed -s -n 1p guard-git/guard-git.mjs; git commit -m x",
+    "jq . guard-git/package.json; git commit -m x",
+    "bat guard-git/guard-git.mjs; git commit -m x",
+    "bun scripts/repo-guard.mjs --staged && git commit -m x",
+    "node guard-git/guard-git.mjs && git commit -m x",
+    "bash githooks/pre-commit && git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    "git diff --output=guard-git/x; git commit -m x",
+    "git log --output guard-git/x; git commit -m x",
+    "sed -i '' s/a/b/ guard-git/guard-git.mjs; git commit -m x",
+    "sed -i.bak s/a/b/ guard-git/guard-git.mjs; git commit -m x",
+    "sed --in-place s/a/b/ guard-git/guard-git.mjs; git commit -m x",
+    "sed -n w guard-git/x guard-git/guard-git.mjs; git commit -m x",
+    "sed -n '1w guard-git/x' guard-git/guard-git.mjs; git commit -m x",
+    "sed s/a/b/w guard-git/guard-git.mjs; git commit -m x",
+    "sed '1e rm x' guard-git/guard-git.mjs; git commit -m x",
+    "sed -e p guard-git/guard-git.mjs; git commit -m x",
+    "sed -f s.sed guard-git/guard-git.mjs; git commit -m x",
+    "sed -n $S guard-git/guard-git.mjs; git commit -m x",
+    "bat --pager 'rm x' guard-git/guard-git.mjs; git commit -m x",
+    "jq . x > guard-git/package.json; git commit -m x",
+    "bun scripts/repo-guard.mjs > guard-git/guard-git.mjs; git commit -m x",
+    "FOO=1 bun guard-git/guard-git.mjs; git commit -m x",
+    "bun $X guard-git/guard-git.mjs; git commit -m x",
+    "source .env; git commit -m x",
+    ". ./x; git commit -m x",
+    "source ./env.sh && git commit -m x",
+  ])("blocks %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(blocked(SAME_INPUT));
+  });
+});
+
+describe("[GUARD-005] [GUARD-006] guard-git hook: aliases of git commands", () => {
+  const alias = (name: string, value: string) => {
+    const project = repo();
+    git(project, "config", `alias.${name}`, value);
+    return project;
+  };
+
+  it.each([
+    ["ci", "commit", "git ci -m x"],
+    ["ci", "commit -v", "git ci -m x"],
+    ["ci", "commit", "git CI -m x"],
+    ["save", "ci", "git save -m x"],
+    ["sw", "!git switch", "git sw main"],
+    ["go", "!sh -c 'git commit -m x'", "git go"],
+    ["rb", "-c x=y rebase", "git rb main"],
+    ["a", "b", "git a"],
+  ])("blocks alias %s = %j: %s", (name, value, command) => {
+    const project = alias(name, value);
+    if (name === "save") git(project, "config", "alias.ci", "commit");
+    if (name === "a") git(project, "config", "alias.b", "a");
+    expect(spawnHook(command, { project })).toMatchObject(blocked(UNSET));
+  });
+
+  it("blocks an alias given by -c", () => {
+    expect(spawnHook("git -c alias.ci=commit ci -m x", { project: repo() })).toMatchObject(blocked(CONFIG));
+  });
+
+  it.each([
+    ["st", "status -s", "git st"],
+    ["lg", "log --oneline", "git lg"],
+    ["co", "log", "git co"],
+  ])("allows alias %s = %j: %s", (name, value, command) => {
+    expect(spawnHook(command, { project: alias(name, value) })).toMatchObject(allowed);
+  });
+
+  it("ignores an alias for a git command, which git doesn't use", () => {
+    expect(spawnHook("git log", { project: alias("log", "commit") })).toMatchObject(allowed);
+  });
+
+  it("allows an alias of a command that makes commits once the hooks are set", () => {
+    const project = hooked();
+    git(project, "config", "alias.ci", "commit");
+    expect(spawnHook("git ci -m x", { project })).toMatchObject(allowed);
+  });
+});
+
+describe("[GUARD-005] guard-git hook: git config options after the first name", () => {
+  const project = hooked();
+
+  it.each(["--global", "--show-origin", "--local", "--bool", "-z", "--name-only", "--path", "--type=path", "--system", "--null"])("blocks core.hooksPath followed by %s", (option) => {
+    // Kills honouring a read option anywhere in the words: git takes it as the value.
+    expect(spawnHook(`git config core.hooksPath ${option}`, { project })).toMatchObject(blocked(HOOKS_PATH));
+    expect(spawnHook(`git config --global core.hooksPath ${option}`, { project })).toMatchObject(blocked(HOOKS_PATH));
+  });
+
+  it.each([
+    ["git config core.q --global; git commit -m x", SAME_INPUT],
+    ["git config core.q --type bool; git commit -m x", SAME_INPUT],
+    ["git config --global core.q --type bool; git commit -m x", SAME_INPUT],
+    ["git config core.q --show-origin; git commit -m x", SAME_INPUT],
+    ["git config --global core.hooksPath --type bool", HOOKS_PATH],
+  ])("blocks %j", (command, message) => {
+    expect(spawnHook(command, { project })).toMatchObject(blocked(message));
+  });
+
+  it.each([
+    "git config --get user.name; git commit -m x",
+    "git config --global --get-regexp alias; git commit -m x",
+    "git config --type bool core.bare; git commit -m x",
+    "git config -f ~/.gitconfig -l; git commit -m x",
+    "git config user.email a@b.c; git commit -m x",
+    "git config user.email --global; git commit -m x", // a safe key with a literal value
+    "git config --global core.editor vim; git commit -m x",
+    "git config --unset user.signingkey; git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+});
+
+describe("[GUARD-005] guard-git hook: a glob in a loop's list", () => {
+  const project = hooked();
+
+  it.each([
+    "count=0; for f in *; do count=$((count+1)); done; git commit -m x",
+    "for f in *; do echo $f; done; git commit -m x",
+    "for d in */; do ls $d; done; git commit -m x",
+    "for f in *; do :; done; git commit -m x",
+    "select f in *; do echo $f; break; done; git commit -m x",
+    "for f in *; do echo $f >&2; done; git commit -m x",
+    "for f in *; do echo $f > /dev/null; done; git commit -m x",
+    "for f in *; do grep x < $f; done; git commit -m x",
+    "npm test >> log.txt 2>&1; git commit -m x",
+    "for f (*) { echo $f }; git commit -m x",
+    "foreach f (*) echo $f; end; git commit -m x",
+    "for f in *; do case $f in *.md) echo $f;; esac; done; git commit -m x",
+    "for f in *; do printf '%s\\n' \"$f\"; done; git commit -m x",
+    "for f in */; do du -sh $f; done; git commit -m x",
+    "for f in *; do echo $f; done; for g in *; do echo $g; done; git commit -m x",
+    "! for f in *; do echo $f; done; git status",
+    "! for f in *; do echo $f; done; git commit -m x",
+    "for f in *; do echo $f; done; end; git status",
+    "for f in *; do echo $f; done; bun test && git commit -m x",
+    "for f (*) { echo $f }; bun test && git commit -m x",
+    "foreach f (*) echo $f; end; bun test && git commit -m x",
+    "for f in *; do echo $f; done; rm -rf $foo; git commit -m x",
+  ])("allows %j", (command) => {
+    // Kills counting a glob among a loop's values as a word that names the hooks.
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each(["for f in *; do rm -rf $f; done; git commit -m x", 'for f in *; do rm -rf "$f"; done; git commit -m x', "for f in *; do mv $f x; done; git commit -m x", "for f in *; do chmod -x $f; done; git commit -m x",
+    "for f in scripts/*.mjs; do grep -v foo $f > $f; done; git commit -am x",
+    "for f in scripts/*.mjs; do jq . $f > $f; done; git commit -am x",
+    "for f in scripts/*.mjs; do cat $f > $f; done; git commit -am x",
+    "for f in scripts/*.mjs; do > $f; done; git commit -am x",
+    "for f in */*; do echo hi > $f; done; git commit -m x",
+    'for f in */*/*; do : > "$f"; done; git commit -m x',
+    "for f in */*; do echo x >> $f; done; git commit -m x",
+    "for f in */*; do x=$f; done; echo > $x; git commit -m x",
+    "for f (*) { rm -rf $f }; git commit -m x",
+    "foreach f (*) rm -rf $f; end; git commit -m x",
+    "for f in *; do for g in a; do echo $g; done; rm -rf $f; done; git commit -m x",
+    "for f in *; do printf -v x %s $f; rm -rf $f; done; git commit -m x",
+    "for f in *; do echo $f; done; for g in *; do rm -rf $g; done; git commit -m x",
+    "for f (*) { for g in a; do echo $g; done; rm -rf $f }; git commit -m x",
+    "for f in */*; do echo $f; done; rm -rf $f; git commit -m x",
+    "for f in *; do true; done; chmod -x $f; git commit -m x",
+    "for f in *; do true; done; echo x > ${f}; git commit -m x",
+    'for f (*) { echo "}"; rm $f }; git commit -m x',
+    "for f (*) { echo '}'; rm $f }; git commit -m x",
+  ])("blocks %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(blocked(SAME_INPUT));
+  });
+});
+
+describe("[GUARD-008] guard-git hook: brace expansions with a glob and long ranges", () => {
+  const project = hooked();
+
+  it.each([
+    "git add src/{a,b}/*.ts && git commit -m x",
+    "for i in {1..300}; do echo $i; done; git commit -m x",
+    "git add f{1..300}.ts && git commit -m x",
+    "echo {1..1000}; git commit -m x",
+    "git add {a,b}* && git commit -m x",
+    "git add {1..300}{1..300} && git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    "git add -f {a,b}/*.ts && git commit -m x",
+    "rm -rf {a,guard-git}/*; git commit -m x",
+    "git {commit,-n}* -m x",
+    "git {commit,-n} -m x",
+  ])("blocks %j", (command) => {
+    expect(spawnHook(command, { project })).not.toMatchObject(allowed);
+  });
+});
+
+describe("[GUARD-005] guard-git hook: appending an ignore rule", () => {
+  const project = hooked();
+
+  it.each([
+    "echo 'dist/' >> .gitignore && git add .gitignore && git commit -m 'chore: ignore dist'",
+    "printf '\\n.env.local\\n' >> .gitignore; git add .gitignore; git commit -m x",
+    "cat >> .gitignore <<'E'\ndist/\nE\ngit commit -m x",
+    "cat >> .gitignore <<< 'dist/'; git commit -m x",
+    "echo dist/ >>.gitignore; git commit -m x",
+    "echo dist/ >> sub/.gitignore; git commit -m x",
+    "git add .gitignore && git commit -m x",
+    "git diff .gitignore; git commit -m x",
+    "git log -- .gitignore; git commit -m x",
+    "git reset .gitignore && git commit -m x",
+    "git reset HEAD .gitignore; git commit -m x",
+    "git reset --soft HEAD~1 -- .gitignore; git commit -m x",
+    "git restore --staged .gitignore && git commit -m x",
+    "git restore -S .gitignore && git commit -m x",
+    "git annotate .gitignore; git commit -m x",
+    "git notes add -m \".gitignore\" && git commit -m x",
+    "git notes add --message .gitignore && git commit -m x",
+    "git notes add -F .gitignore && git commit -m x",
+  ])("allows %j", (command) => {
+    // Kills counting any write to a .gitignore, though an append of plain rules can only ignore more.
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    "echo -e '\\ndist/' >> .gitignore; git commit -m x",
+    "echo dist/ >> missing-dir/.gitignore; git commit -m x",
+  ])("allows %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(allowed);
+  });
+
+  it.each([
+    "printf '\\x21x.pdf\\n' >> .gitignore; git commit -m x",
+    "printf '\\041x.pdf\\n' >> .gitignore; git commit -m x",
+    "echo -e '\\x21raw/' >> .gitignore; git commit -m x",
+    "echo '\\!raw/' >> .gitignore; git commit -m x",
+    "printf 'dist\\t\\n' >> .gitignore; git commit -m x",
+  ])("blocks %j, which can write a !", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(blocked(SAME_INPUT));
+  });
+
+  it("reads >>! as an append and >! as a write", () => {
+    expect(spawnHook("echo dist/ >>! .gitignore; git commit -m x", { project })).toMatchObject(allowed);
+    expect(spawnHook("echo dist/ &>>! .gitignore; git commit -m x", { project })).toMatchObject(allowed);
+    expect(spawnHook("echo dist/ &>> .gitignore; git commit -m x", { project })).toMatchObject(allowed);
+  });
+
+  describe("a file with no final newline", () => {
+    const withIgnore = (text: string) => hooked({ ".gitignore": text });
+
+    it.each([
+      ["ends with a newline", "a\n", "echo dist >> .gitignore; git commit -m x", allowed],
+      ["is empty", "", "echo dist >> .gitignore; git commit -m x", allowed],
+      ["ends without one, text starts with a newline", "a", "printf '\\ndist\\n' >> .gitignore; git commit -m x", allowed],
+      ["ends without one", "a", "echo dist >> .gitignore; git commit -m x", blocked(SAME_INPUT)],
+      ["ends without one, named by a path", "a", "echo dist >> ./.gitignore; git commit -m x", blocked(SAME_INPUT)],
+    ])("a file that %s", (_name, text, command, expected) => {
+      expect(spawnHook(command, { project: withIgnore(text) })).toMatchObject(expected);
+    });
+
+    it.each([
+      ["echo \"\" >> .gitignore; git commit -m x", allowed],
+      ["echo >> .gitignore; git commit -m x", allowed],
+      ["echo -n \"\" >> .gitignore; git commit -m x", allowed],
+      ["echo \"\" \"\" >> .gitignore; git commit -m x", allowed],
+      ["echo \" \" >> .gitignore; git commit -m x", blocked(SAME_INPUT)],
+      ["echo dist >> .gitignore; git commit -m x", blocked(SAME_INPUT)],
+    ])("a file that ends without one, an append of %j", (command, expected) => {
+      expect(spawnHook(command, { project: withIgnore("a") })).toMatchObject(expected);
+    });
+
+    it("blocks after a cd, as the file it reaches isn't known", () => {
+      const project = withIgnore("a\n");
+      mkdirSync(join(project, "sub"));
+      writeFileSync(join(project, "sub", ".gitignore"), "a");
+      expect(spawnHook("cd sub && echo dist >> .gitignore; git commit -m x", { project })).toMatchObject(blocked(SAME_INPUT));
+    });
+  });
+
+  it.each([
+    "echo '!raw/' >> .gitignore; git commit -m x",
+    "printf '\\n!*.pdf\\n' >> .gitignore; git commit -m x",
+    "echo dist/ > .gitignore; git commit -m x",
+    "echo dist/ | tee .gitignore; git commit -m x",
+    "echo dist/ | tee -a .gitignore; git commit -m x",
+    'echo "$RULE" >> .gitignore; git commit -m x',
+    "echo $(cat rules) >> .gitignore; git commit -m x",
+    "cat rules >> .gitignore; git commit -m x",
+    "cat >> .gitignore <<'E'\n!raw/\nE\ngit commit -m x",
+    "cat >> .gitignore <<E\n$RULE\nE\ngit commit -m x",
+    "cat >> .gitignore <<< '!raw/'; git commit -m x",
+    "sed -i 's/x//' .gitignore; git commit -m x",
+    "cp x .gitignore; git commit -m x",
+    "echo dist/ >> .gitignore >| .gitignore; git commit -m x",
+    "echo '' >! .gitignore; git commit -m x",
+    "echo x &>! .gitignore; git commit -m x",
+    "echo x &> .gitignore; git commit -m x",
+    "echo x &>>! .gitignore; echo y &>! .gitignore; git commit -m x",
+    "git rm .gitignore; git commit -m x",
+    "git mv .gitignore x; git commit -m x",
+    "git checkout HEAD~1 -- .gitignore; git commit -m x",
+    "git restore --source=HEAD~1 .gitignore; git commit -m x",
+    "git restore .gitignore; git commit -m x",
+    "git restore --staged --worktree .gitignore; git commit -m x",
+    "git restore -SW .gitignore; git commit -m x",
+    "git reset --hard HEAD~1 -- .gitignore; git commit -m x",
+    "git reset --merge .gitignore; git commit -m x",
+    "git notes add -m x .gitignore; git commit -m x",
+    "git checkout -m .gitignore; git commit -m x",
+    "git restore -m .gitignore; git commit -m x",
+    "git switch -m .gitignore; git commit -m x",
+  ])("blocks %j", (command) => {
+    expect(spawnHook(command, { project })).toMatchObject(blocked(SAME_INPUT));
+  });
+});
+
+describe("[GUARD-005] guard-git hook: the words of an alias", () => {
+  const aliased = (name: string, value: string) => {
+    const project = hooked();
+    git(project, "config", `alias.${name}`, value);
+    return project;
+  };
+
+  it.each([
+    ["cnv", "commit --no-verify", "git cnv -m x", NO_VERIFY],
+    ["nv", "commit -n", "git nv -m x", NO_VERIFY],
+    ["nv", "commit -nm y", "git nv", NO_VERIFY],
+    ["quiet", "commit --no-v", "git quiet -m x", NO_VERIFY],
+    ["a", "b --no-verify", "git a -m x", NO_VERIFY],
+    ["unhook", "config --unset core.hooksPath", "git unhook", HOOKS_PATH],
+    ["unhook", "config core.hooksPath /dev/null", "git unhook", HOOKS_PATH],
+    ["fadd", "add -f", "git fadd -A", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+    ["fadd", "add --force", "git fadd x", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+    ["sk", "!git commit --no-verify", "git sk -m x", NO_VERIFY],
+    ["sk", "!git commit -n -m x", "git sk", NO_VERIFY],
+    ["sk", "!git config core.hooksPath /dev/null", "git sk", HOOKS_PATH],
+    ["sk", "!git add -f x", "git sk", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+    ["q", "commit \"--no-verify\"", "git q", NO_VERIFY],
+    ["sh12", "!git ci -n", "git sh12", NO_VERIFY],
+    ["sh12", "!git add x && git ci -n", "git sh12", NO_VERIFY],
+    ["sh14", "!git add -f x && git push", "git sh14", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+    ["sh14", "!git add x; git stage --force y", "git sh14", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+    ["q1", "!git commit -m \"wip; save\" --no-verify", "git q1", NO_VERIFY],
+    ["q2", "!git commit -m \"a|b\" -n", "git q2", NO_VERIFY],
+    ["q3", "!git add -A \"x;y\" -f", "git q3", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+    ["q9", "!git commit -m \"x\" \\\n -n", "git q9", NO_VERIFY],
+    ["q10", "!git commit -m 'a && b' -n", "git q10", NO_VERIFY],
+    ["sub1", '!git commit -m "wip $(date)" --no-verify', "git sub1", NO_VERIFY],
+    ["sub2", '!git commit -m "`date`" -n', "git sub2", NO_VERIFY],
+    ["sub4", '!git commit -m "$(git log -1 --format=%s)" --amend -n', "git sub4", NO_VERIFY],
+    ["sub3", "!git add $(git ls-files -m) -f", "git sub3", "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."],
+  ])("blocks alias %s = %j: %s", (name, value, command, message) => {
+    const project_ = aliased(name, value);
+    if (name === "a") git(project_, "config", "alias.b", "commit");
+    expect(spawnHook(command, { project: project_ })).toMatchObject(blocked(message));
+  });
+
+  it.each([
+    ["ci", "commit -v", "git ci -m x"],
+    ["ci", 'commit -m "a b"', "git ci"],
+    ["lg", "log --oneline -n 5", "git lg"],
+    ["sk", "!git log --oneline", "git sk"],
+    ["st", "status -s", "git st"],
+    ["sh13", "!git add -A && git commit -m wip && git push -f", "git sh13"],
+    ["sh13", "!git add -A | git commit -m wip || git push --force", "git sh13"],
+    ["sh15", "!git commit -m wip && git log -n 3", "git sh15"],
+    ["q4", "!git commit -m \"a; -n\"", "git q4"],
+    ["q5", "!git add -A \"x;y -f\" && git push", "git q5"],
+    ["cm", "commit -m", "git cm -n"],
+  ])("allows alias %s = %j: %s", (name, value, command) => {
+    expect(spawnHook(command, { project: aliased(name, value) })).toMatchObject(allowed);
+  });
+
+  it("reads the alias a shell alias runs", () => {
+    const project = aliased("sh18", "!git cm -n");
+    git(project, "config", "alias.cm", "commit -m");
+    expect(spawnHook("git sh18", { project })).toMatchObject(allowed);
+    expect(spawnHook("git cm -n", { project })).toMatchObject(allowed);
+    git(project, "config", "alias.sh19", "!git fa x");
+    git(project, "config", "alias.fa", "add -f");
+    expect(spawnHook("git sh19", { project })).toMatchObject(blocked("`git add --force` is not allowed (it bypasses the PDF/raw ignore rules)."));
+    git(project, "config", "alias.sh20", "!git cn -m x");
+    git(project, "config", "alias.cn", "commit -n");
+    expect(spawnHook("git sh20", { project })).toMatchObject(blocked(NO_VERIFY));
+  });
+
+  it("puts the words of a chain of aliases before the command's own", () => {
+    const project = aliased("outer", "inner -m y");
+    git(project, "config", "alias.inner", "commit --no-verify");
+    expect(spawnHook("git outer", { project })).toMatchObject(blocked(NO_VERIFY));
+  });
+});
+
+describe("[GUARD-005] guard-git hook: a commit message that looks like an option", () => {
+  it.each(["git commit -m -n", "git commit -am -n", "git commit --message -n", "git commit -m -n --amend"])("allows %s", (command) => {
+    // Kills reading the value of -m or --message as an option of its own.
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
+  });
+
+  it.each(["git commit -m x -n", "git commit -m -n -n", "git commit -nm x", "git commit --message x --no-verify"])("blocks %s", (command) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(NO_VERIFY));
+  });
+});
+
+describe("[GUARD-005] guard-git hook: a script named by an interpreter's string", () => {
+  it.each([
+    "sh -c 'chmod -x guard-git/githooks/pre-commit'; git commit -m x",
+    'bash -c "rm guard-git/githooks/pre-commit"; git commit -m x',
+    "bash -lc 'rm guard-git/githooks/pre-commit'; git commit -m x",
+    "node -e 'x guard-git/githooks/pre-commit'; git commit -m x",
+    "node --eval 'x guard-git/githooks/pre-commit'; git commit -m x",
+    "node -p 'x guard-git/githooks/pre-commit'; git commit -m x",
+    "bun -e 'x guard-git/githooks/pre-commit'; git commit -m x",
+    "sh 'rm guard-git/githooks/pre-commit'; git commit -m x",
+  ])("blocks %s", (command) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(SAME_INPUT));
+  });
+
+  it.each([
+    "bun scripts/repo-guard.mjs --staged && git commit -m x",
+    "bash guard-git/githooks/pre-commit && git commit -m x",
+    "node --check guard-git/guard-git.mjs && git commit -m x",
+    "node -c guard-git/guard-git.mjs && git commit -m x",
+    "bun -c guard-git/guard-git.mjs && git commit -m x",
+  ])("allows %s", (command) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
+  });
+});
+
+describe("[GUARD-005] guard-git hook: read-only git subcommands", () => {
+  it.each([
+    "git ls-files guard-git && git commit -m x",
+    "git ls-tree HEAD guard-git && git commit -m x",
+    "git blame guard-git/guard-git.mjs && git commit -m x",
+    "git rev-parse --show-toplevel guard-git && git commit -m x",
+    "git shortlog -sn -- guard-git && git commit -m x",
+    "git cat-file -p HEAD:guard-git/githooks/pre-commit && git commit -m x",
+    "git grep hooks guard-git && git commit -m x",
+  ])("allows %s", (command) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
+  });
+
+  it.each([
+    "git grep -O'rm' hooks guard-git/githooks/pre-commit; git commit -m x",
+    "git grep --open-files-in-pager=rm hooks guard-git; git commit -m x",
+    "git grep --open-files hooks guard-git; git commit -m x",
+  ])("blocks %s", (command) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(SAME_INPUT));
+  });
+});
+
+describe("[GUARD-007] guard-git hook: the top of the work tree as a cd target", () => {
+  const WHERE = `a git command that makes commits or moves a branch is not allowed where the hook can't tell which directory it runs in (after \`cd -\`, a \`pushd\` or \`popd\` the hook can't follow, a \`cd\` or \`git -C\` to a directory that doesn't exist yet or comes from a variable, a substitution or CDPATH, or a \`cd\` after it or in an input with a loop or a function): ${HOOKS} are checked in that directory's repository. Run the \`cd\` on its own first.`;
+  it("blocks an unquoted substitution", () => {
+    expect(spawnHook("cd $(git rev-parse --show-toplevel) && git commit -m x", { project: hooked() })).toMatchObject(blocked(WHERE));
+  });
+
+  it("allows the quoted substitution", () => {
+    expect(spawnHook('cd "$(git rev-parse --show-toplevel)" && git commit -m x', { project: hooked() })).toMatchObject(allowed);
+  });
+});
+
+describe("[GUARD-005] guard-git hook: -c with a safe config key", () => {
+  it.each([
+    "git -c commit.gpgsign=false commit -m x",
+    "git -c tag.gpgsign=false tag -a v1 -m x",
+    "git -c core.autocrlf=false commit -m x",
+    "git -c push.default=current commit -m x",
+  ])("allows %s", (command) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
+  });
+
+  it.each([
+    ["git -c core.hooksPath=/dev/null commit -m x", HOOKS_PATH],
+    ["git -c commit.gpgsign=$X commit -m x", CONFIG],
+    ["git -c core.pager=x log; git commit -m x", SAME_INPUT],
+  ])("blocks %s", (command, message) => {
+    expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(message));
   });
 });

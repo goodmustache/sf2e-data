@@ -16,6 +16,9 @@ const PROCESS_MODULE = /["'`](?:node:)?process["'`]\s*$/;
 /** Members every object has: `process.env.valueOf()` would hand out the whole environment. */
 const OBJECT_MEMBERS = new Set(Object.getOwnPropertyNames(Object.prototype));
 
+/** The text just before `end`: the patterns that read back from a position need only the last few tokens, and reading the whole prefix for each match makes the scan quadratic in the file. */
+const tail = (text: string, end: number): string => text.slice(Math.max(0, end - 256), end);
+
 /** The members read after the `process` that ends at `end`, as far as the first two: a name, or null for a computed one. */
 function members(stripped: string, end: number): Array<string | null> {
   const chain: Array<string | null> = [];
@@ -38,7 +41,7 @@ function wholeEnvironment({ masked, stripped }: Lexed): string[] {
   const show = (index: number, length: number): string => stripped.slice(index, index + length).replace(/\s+/g, " ");
   for (const m of masked.matchAll(/(?<![\w$]|(?<!\.)\.)(?:globalThis\s*\.\s*)?process(?![\w$])/g)) {
     const chain = members(stripped, m.index + m[0].length);
-    if (chain.length === 0 && /\btypeof\s+$/.test(masked.slice(0, m.index))) continue;
+    if (chain.length === 0 && /\btypeof\s+$/.test(tail(masked, m.index))) continue;
     if (chain.length === 0) out.push(`\`process\` used as a value, so the whole environment can be reached: \`${show(m.index, m[0].length)}\``);
     else if (chain[0] === null) out.push("a computed member of `process`");
     else if (chain[0] === "env" && (chain.length === 1 || (typeof chain[1] === "string" && OBJECT_MEMBERS.has(chain[1])))) {
@@ -99,10 +102,10 @@ function findParameter(masked: string, name: string): boolean {
       if ("([{".includes(masked[close]!)) depth++;
       else if (")]}".includes(masked[close]!) && --depth === 0) break;
     }
-    const before = /([\w$]*)\s*$/.exec(masked.slice(0, open))![1]!;
+    const before = /([\w$]*)\s*$/.exec(tail(masked, open))![1]!;
     const after = masked.slice(close + 1);
     const declaration =
-      /\bfunction\s*\*?\s*[\w$]*\s*$/.test(masked.slice(0, open)) || /^\s*(?::[^;{=]*)?=>/.test(after) || (!NOT_FUNCTIONS.has(before) && before !== "" && /^\s*(?::[^;{=]*)?\{/.test(after) && !/(?:\.|\bnew\s+)\s*$/.test(masked.slice(0, open - before.length)));
+      /\bfunction\s*\*?\s*[\w$]*\s*$/.test(tail(masked, open)) || /^\s*(?::[^;{=]*)?=>/.test(after) || (!NOT_FUNCTIONS.has(before) && before !== "" && /^\s*(?::[^;{=]*)?\{/.test(after) && !/(?:\.|\bnew\s+)\s*$/.test(tail(masked, open - before.length)));
     if (!declaration) continue;
     const parameters = splitTop(masked.slice(open + 1, close)).map(([a, b]) => masked.slice(open + 1 + a, open + 1 + b).trim());
     if (parameters.some((p) => /^([\w$]+)\s*(?:[?:=]|$)/.exec(p)?.[1] === name || namesIn(/^\{([^}]*)/.exec(p)?.[1]).includes(name))) return true;
@@ -181,7 +184,7 @@ export function violations(source: string, scriptFunctions: Map<string, number> 
   const text = without(lexed.masked, ranges);
   for (const m of text.matchAll(CALL_NAME)) {
     const name = m[1]!;
-    const before = text.slice(0, m.index);
+    const before = tail(text, m.index);
     if (/\bfunction\s+$/.test(before)) continue;
     const receiver = /([\w$]*)\s*(?:\?\.|\.)\s*$/.exec(before);
     if (receiver !== null && AMBIGUOUS.has(name) && !namespaces.includes(receiver[1]!)) continue;
@@ -206,7 +209,7 @@ export function violations(source: string, scriptFunctions: Map<string, number> 
   }
   for (const m of text.matchAll(/(?<![\w$.])([\w$]+)\s*\(/g)) {
     const index = scriptFunctions.get(m[1]!);
-    if (index === undefined || /\bfunction\s+$/.test(text.slice(0, m.index))) continue;
+    if (index === undefined || /\bfunction\s+$/.test(tail(text, m.index))) continue;
     const name = m[1]!;
     const args = callArgs(lexed, m.index + m[0].length - 1);
     if (args.length <= index && !args.some((a) => a.masked.startsWith("..."))) out.push(`${name}(…) without its env argument`);
