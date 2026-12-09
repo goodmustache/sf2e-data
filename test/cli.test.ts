@@ -46,18 +46,19 @@ describe("replaceUntilStable [RELEASE-009]", () => {
 });
 
 describe("escapeRegExp [RELEASE-009]", () => {
-  it("[RELEASE-009] escapes every syntax character, the backslash included", () => {
-    for (const c of "\\.*+?^${}()|[]") expect(escapeRegExp(c), c).toBe(`\\${c}`);
+  it.each([..."\\.*+?^${}()|[]"])("[RELEASE-009] escapes the syntax character %s", (c) => {
+    expect(escapeRegExp(c)).toBe(`\\${c}`);
+  });
+
+  it("[RELEASE-009] escapes the backslash within text and leaves other text alone", () => {
     expect(escapeRegExp("a\\.b")).toBe("a\\\\\\.b");
     expect(escapeRegExp("plain-text 1")).toBe("plain-text 1");
   });
 
-  it("[RELEASE-009] a regex built from escaped text matches exactly that text", () => {
-    for (const text of ["\\.*+?^${}()|[]/-", "a\\.b", "\\", "(a|b)+"]) {
-      const exact = new RegExp(`^${escapeRegExp(text)}$`);
-      expect(exact.test(text), text).toBe(true);
-      expect(exact.test(`${text}x`), text).toBe(false);
-    }
+  it.each(["\\.*+?^${}()|[]/-", "a\\.b", "\\", "(a|b)+"])("[RELEASE-009] a regex built from escaped text matches exactly that text: %j", (text) => {
+    const exact = new RegExp(`^${escapeRegExp(text)}$`);
+    expect(exact.test(text)).toBe(true);
+    expect(exact.test(`${text}x`)).toBe(false);
   });
 });
 
