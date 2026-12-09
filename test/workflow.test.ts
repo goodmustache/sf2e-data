@@ -334,10 +334,15 @@ describe("the publish workflow", () => {
     if (/\b(run_gh|run_jq|relay|escape_jq|id_jq)\b/.test(run)) expect(run).toMatch(/^set -euo pipefail\neval "\$GH_HELPERS"$/m);
   });
 
-  it("[RELEASE-009] defines the helpers once, in the workflow's env", () => {
-    const helpers = workflow.env?.["GH_HELPERS"] ?? "";
-    for (const f of ["relay", "run_gh", "run_jq"]) expect(helpers).toMatch(new RegExp(`^${escapeRegExp(f)}\\(\\) `, "m"));
-    for (const v of ["escape_jq", "id_jq"]) expect(helpers).toMatch(new RegExp(`^${escapeRegExp(v)}='`, "m"));
+  it.each(["relay", "run_gh", "run_jq"])("[RELEASE-009] defines the helper function %s in the workflow's env", (f) => {
+    expect(workflow.env?.["GH_HELPERS"] ?? "").toMatch(new RegExp(`^${escapeRegExp(f)}\\(\\) `, "m"));
+  });
+
+  it.each(["escape_jq", "id_jq"])("[RELEASE-009] defines the helper variable %s in the workflow's env", (v) => {
+    expect(workflow.env?.["GH_HELPERS"] ?? "").toMatch(new RegExp(`^${escapeRegExp(v)}='`, "m"));
+  });
+
+  it("[RELEASE-009] defines the helpers only in the workflow's env, in no job's", () => {
     for (const j of Object.values(jobs)) expect(j.env ?? {}).not.toHaveProperty("GH_HELPERS");
   });
 
@@ -502,7 +507,7 @@ describe("builds", () => {
     const r = await runJob({ job: `build-${channel}`, shell: shells[0]!, work, sha: runSha, needs, state: { repos: { "fork/schema": schemaRepo() } } });
     expect(r.ok).toBe(false);
     expect(r.failed).toBe("Install the schema");
-    expect(r.output).toContain(SCHEMA);
+    expect(r.output).toBe(`upstream: ${SCHEMA} has no ${channel === "delta" ? "delta tag" : `tag v${INSTALLED}`}\n`);
     expect(r.bun.map((c) => c.argv.join(" "))).toEqual(["run guard"]);
     expect(r.uploads).toEqual({});
   });
@@ -1055,9 +1060,10 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
     const hijack = JSON.stringify({ scripts: { "scripts/repo-guard.mjs": "echo HIJACKED" } });
     const head = commit(dir, { "scripts/repo-guard.mjs": null, "package.json": hijack, "y.pdf": "y" });
     const r = runStep(dir, { event_name: "pull_request", base: old, head });
-    expect(r.status).toBe(1);
+    // Bun's exit code and its one-line report of the missing module are Bun's own.
+    expect(r.status).not.toBe(0);
     expect(r.stdout).toBe(FALLBACK);
-    expect(r.stderr).toContain('Module not found "./scripts/repo-guard.mjs"');
+    expect(r.stderr).toMatch(/^[^\n]*scripts\/repo-guard\.mjs[^\n]*\n$/);
     expect(`${r.stdout}${r.stderr}`).not.toContain("HIJACKED");
   });
 
@@ -1116,13 +1122,11 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
       expect(r.stdout).toBe("::error::the event's commits are not full SHAs\n");
     });
 
-    it("is refused by repo-guard --commits too", () => {
+    it.each([bad, `${"a".repeat(40)}..${bad}`])("is refused by repo-guard --commits too: %j", (arg) => {
       // RELEASE-009: the workflow's check and repo-guard's argument check refuse the same values.
-      for (const arg of [bad, `${"a".repeat(40)}..${bad}`]) {
-        const r = spawnSync(process.execPath, ["--no-env-file", "scripts/repo-guard.mjs", "--commits", arg], { cwd: scriptsRepo(), env: testEnv(), encoding: "utf8" });
-        expect(r.status).toBe(1);
-        expect(r.stderr).toBe(`repo-guard: --commits takes full SHAs, A..B of full SHAs, --not, --branches and --tags, not ${escapeForLog(arg)}\n`);
-      }
+      const r = spawnSync(process.execPath, ["--no-env-file", "scripts/repo-guard.mjs", "--commits", arg], { cwd: scriptsRepo(), env: testEnv(), encoding: "utf8" });
+      expect(r.status).toBe(1);
+      expect(r.stderr).toBe(`repo-guard: --commits takes full SHAs, A..B of full SHAs, --not, --branches and --tags, not ${escapeForLog(arg)}\n`);
     });
   });
 });
@@ -1160,16 +1164,15 @@ describe("upstream steps [RELEASE-006]", () => {
     if (file === "ci.yml") expect(job.if).toBeUndefined();
   });
 
-  it("[RELEASE-006] the upstream file is $RUNNER_TEMP/upstreams.json wherever it is named", () => {
-    for (const [file] of WORKFLOWS) {
-      const text = read(join(".github/workflows", file));
-      const named = [...text.matchAll(/\S*upstreams\.json\S*/g)].map((m) => m[0]);
-      expect(named.length, file).toBeGreaterThan(0);
-      for (const n of named) expect(n, file).toBe(UPSTREAMS);
-    }
-    for (const name of ["build-delta", "build-semver"]) {
-      expect(jobs[name]!.steps.filter((s) => s.run?.includes(`--upstreams ${UPSTREAMS}`))).toHaveLength(1);
-    }
+  it.each(WORKFLOWS.map(([file]) => file))("[RELEASE-006] the upstream file is $RUNNER_TEMP/upstreams.json wherever %s names it", (file) => {
+    const text = read(join(".github/workflows", file));
+    const named = [...text.matchAll(/\S*upstreams\.json\S*/g)].map((m) => m[0]);
+    expect(named.length, file).toBeGreaterThan(0);
+    for (const n of named) expect(n, file).toBe(UPSTREAMS);
+  });
+
+  it.each(["build-delta", "build-semver"])("[RELEASE-006] %s passes the upstream file to exactly one step", (name) => {
+    expect(jobs[name]!.steps.filter((s) => s.run?.includes(`--upstreams ${UPSTREAMS}`))).toHaveLength(1);
   });
 });
 
@@ -1292,7 +1295,10 @@ describe("fork independence [RELEASE-006]", () => {
     expect(callers.sort()).toEqual(["delta.mjs", "upstream.mjs"]);
     // delta.mjs passes the whole environment on; upstream.mjs passes the repository variables from process.env by name.
     expect(scripts.filter((f) => /\benv: process\.env\b/.test(code(f))).sort()).toEqual(["delta.mjs"]);
-    for (const name of UPSTREAM_VARIABLES) expect(mainOf("upstream.mjs")).toContain(`${name}: process.env.${name},`);
+  });
+
+  it.each(UPSTREAM_VARIABLES)("[RELEASE-006] upstream.mjs passes %s from process.env by name", (name) => {
+    expect(mainOf("upstream.mjs")).toContain(`${name}: process.env.${name},`);
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads GITHUB_ACTIONS and GITHUB_ENV only if it installs the schema", (file) => {
@@ -1316,20 +1322,21 @@ describe("fork independence [RELEASE-006]", () => {
     return [...specifiers, ...reads];
   };
 
-  it("[RELEASE-006] the environment check finds every kind of read", () => {
-    for (const source of [
-      "process.env.SF2E_OTHER;",
-      'process.env["SF2E_OTHER"]',
-      "const { SF2E_OTHER } = process.env;",
-      "process.env?.SF2E_OTHER",
-      'import { env } from "node:process";',
-      'import process from "process";',
-      "const p = process;",
-      "const { env } = process;",
-      'process["env"].SF2E_OTHER',
-    ]) {
-      expect(otherReads(source), source).not.toEqual([]);
-    }
+  it.each([
+    "process.env.SF2E_OTHER;",
+    'process.env["SF2E_OTHER"]',
+    "const { SF2E_OTHER } = process.env;",
+    "process.env?.SF2E_OTHER",
+    'import { env } from "node:process";',
+    'import process from "process";',
+    "const p = process;",
+    "const { env } = process;",
+    'process["env"].SF2E_OTHER',
+  ])("[RELEASE-006] the environment check finds the read %j", (source) => {
+    expect(otherReads(source)).not.toEqual([]);
+  });
+
+  it("[RELEASE-006] the environment check ignores allowed reads, literals and comments", () => {
     expect(otherReads("f(process.cwd(), process.env, process.env.GH_REPO); g(process.env);\nprocess.exit(1)")).toEqual([]);
     expect(otherReads("const s = \"process.env.SF2E_OTHER\"; // process.env.SF2E_OTHER\n/* process[\"env\"] */ const t = `process.env.SF2E_OTHER`;")).toEqual([]);
   });
