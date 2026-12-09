@@ -304,7 +304,9 @@ jobs:
             run_gh '' api -X POST "repos/$GH_REPO/git/refs" -f ref=refs/tags/delta -f sha="$GITHUB_SHA" --silent
           fi
 
-      # The tag has moved, so a failure here must not stop the deploy. The next publish prunes what is left.
+      # The tag has moved, so a failure here must not stop the deploy. The next publish prunes what is left. An asset
+      # uploaded in the last 30 minutes, twice the deploy job's timeout, is never pruned. A missing or unreadable
+      # updated_at fails the step before anything is deleted.
       - name: Prune old assets
         if: steps.current.outputs.publish == 'true'
         continue-on-error: true
@@ -322,13 +324,16 @@ jobs:
           run_gh '' api --paginate --slurp "repos/$GH_REPO/releases/$release/assets?per_page=100" > "$RUNNER_TEMP/assets.json"
           new="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           run_jq -r --arg name "$BUILD_ASSET" --arg new "$new" --arg previous "$PREVIOUS" "$id_jq"'
-            .[][]
+            now as $now
+            | .[][]
             | (.id | id) as $id
+            | .updated_at as $uploaded
             | .name
             | capture($name)
             | select((.kind == "version") == (.extension == "json"))
             | "\(.commit)-\(.run)-\(.attempt)"
             | select(. != $new and . != $previous)
+            | select(($uploaded | fromdateiso8601) <= $now - 1800)
             | $id' "$RUNNER_TEMP/assets.json" > "$RUNNER_TEMP/old"
           while read -r id; do
             if ! [[ $id =~ ^[1-9][0-9]*$ ]]; then

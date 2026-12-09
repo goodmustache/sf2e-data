@@ -17,7 +17,11 @@ const RUN_ID = "7";
 
 const commit = (sha: string) => ({ type: "commit", sha });
 let nextAsset = 100;
-const asset = (name: string, state?: string | null) => ({ id: nextAsset++, name, ...(state === undefined ? {} : { state }) });
+/** An `updated_at` `minutes` ago, as GitHub writes it. */
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+/** Uploaded a day ago, so pruning may delete it. */
+const UPLOADED = ago(24 * 60);
+const asset = (name: string, state?: string | null) => ({ id: nextAsset++, name, updated_at: UPLOADED, ...(state === undefined ? {} : { state }) });
 const release = (id: number, tag_name: string, names: string[], over: Partial<StubRelease> = {}): StubRelease => ({
   id,
   tag_name,
@@ -150,6 +154,33 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     const isBuild = (n: string) => parseAssetName(n)?.sha !== undefined;
     const unrelated = assets.map(([n]) => n).filter((n) => !isBuild(n));
     expect(names(r.state, "delta")).toEqual([...(id === undefined ? [] : build(PREV, id)), ...unrelated, ...build(SHA)].sort());
+  });
+
+  it("[RELEASE-004] pruning spares an asset uploaded within the last 30 minutes", async () => {
+    const at = (names: string[], minutes: number) => names.map((n) => ({ ...asset(n), updated_at: ago(minutes) }));
+    const assets = [...at(build(OLD, "3-1"), 31), ...at(build(OLD, "4-1"), 29), ...at(build(PREV, "5-1"), 31)];
+    const r = await run(published({ releases: [release(1, "delta", [], { prerelease: true, assets })] }));
+    expect(r.ok).toBe(true);
+    expect(r.tolerated).toEqual([]);
+    expect(names(r.state, "delta")).toEqual([...build(OLD, "4-1"), ...build(PREV, "5-1"), ...build(SHA)].sort());
+  });
+
+  it.each<[string, string | null | undefined]>([
+    ["missing", undefined],
+    ["null", null],
+    ["not a timestamp", "yesterday"],
+    ["a timestamp with a fraction", "2026-01-01T00:00:00.123Z"],
+  ])("[RELEASE-004] an updated_at that is %s fails the prune before anything is deleted", async (_name, updated) => {
+    const odd = build(OLD, "4-1").map((n) => {
+      const { id, name } = asset(n);
+      return updated === undefined ? { id, name } : { id, name, updated_at: updated };
+    });
+    const assets = [...build(OLD, "3-1").map((n) => asset(n)), ...odd, ...build(PREV, "5-1").map((n) => asset(n))];
+    const r = await run(published({ releases: [release(1, "delta", [], { prerelease: true, assets })] }));
+    expect(r.ok).toBe(true);
+    expect(r.tolerated).toEqual(["Prune old assets"]);
+    jqRelayed(r.output);
+    expect(joined(r.writes).filter((w) => w.includes("DELETE"))).toEqual([]);
   });
 
   it("[RELEASE-004] pruning deletes only delta asset names", async () => {
@@ -329,10 +360,13 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     expect(current(r.state, PREV)).toBe("5-1");
     expect(current(r.state, SHA)).toBeUndefined();
 
+    // The failed attempt's own assets are minutes old, so the re-run spares them [RELEASE-004].
+    const leftover = names(r.state, "delta").filter((n) => n.includes(`${SHA}-7-1.`));
+    expect(leftover.length).toBe(after + 1);
     const again = await run({ ...r.state, fail: [] }, { attempt: "2" });
     expect(again.ok).toBe(true);
     expect(again.state.refs["tags/delta"]).toEqual(commit(SHA));
-    expect(names(again.state, "delta")).toEqual([...build(PREV, "5-1"), ...build(SHA, "7-2")].sort());
+    expect(names(again.state, "delta")).toEqual([...build(PREV, "5-1"), ...build(SHA, "7-2"), ...leftover].sort());
   });
 
   it("[RELEASE-004] a first publish that fails part way leaves no release, and a re-run publishes", async () => {
@@ -362,7 +396,8 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     const again = await run({ ...stopped.state, fail: [] }, { attempt: "2" });
     expect(again.ok).toBe(true);
     expect(again.state.refs["tags/delta"]).toEqual(commit(SHA));
-    expect(names(again.state, "delta")).toEqual([...build(PREV, "5-1"), ...build(SHA, "7-2")].sort());
+    // The stopped attempt uploaded its build minutes ago, so the re-run spares it [RELEASE-004].
+    expect(names(again.state, "delta")).toEqual([...build(PREV, "5-1"), ...build(SHA, "7-1"), ...build(SHA, "7-2")].sort());
   });
 
   it("[RELEASE-004] leftover delta drafts are deleted before the upload, and no other draft is", async () => {
@@ -439,7 +474,7 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
       refused(r);
     });
     it("[RELEASE-009] an asset id is refused in the prune, which deletes nothing", async () => {
-      const old = { id: asId(bad), name: build(OLD, "4-1")[0]! };
+      const old = { id: asId(bad), name: build(OLD, "4-1")[0]!, updated_at: UPLOADED };
       const r = await run(published({ releases: [release(1, "delta", [...build(PREV, "5-1")], { prerelease: true, assets: [old, ...build(PREV, "5-1").map((n) => asset(n))] })] }));
       expect(r.tolerated).toEqual(["Prune old assets"]);
       expect(r.output).toMatch(/^::error::/m);

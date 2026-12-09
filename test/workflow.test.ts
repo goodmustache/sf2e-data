@@ -11,6 +11,7 @@ import { inspectPreload, PLANTED_OPTIONS, plantBunConfig, TSCONFIGS } from "./he
 import { committedLock, committedPackageJson, installedSchemaVersion, lockedSchemaObject } from "./helpers/lock.ts";
 import { lex } from "./helpers/source.ts";
 import { byCode } from "./helpers/sort.ts";
+import { parse } from "yaml";
 
 const workflow = loadWorkflow("publish.yml");
 const ci = loadWorkflow("ci.yml");
@@ -791,9 +792,33 @@ describe("pinned actions and replaced workflows", () => {
     expect(interpolate(CACHE_WITH.key, { runner: { os: "macOS" } })).toBe(`bun-macOS-${HASH_FILES}`);
   });
 
+  // A workflow can publish only through a token that may write. A scope left out of a `permissions` map is
+  // `none`; a job without `permissions`, under a workflow without them, gets the repository's default token, which may
+  // write, so that is a grant too.
+  const grants = (wf: { permissions?: unknown; jobs?: Record<string, { permissions?: unknown }> }) => {
+    const writes = (where: string, p: unknown) =>
+      p === undefined ? [] : typeof p === "object" && p !== null ? Object.entries(p).filter(([, v]) => v !== "read" && v !== "none").map(([k, v]) => `${where} ${k}: ${String(v)}`) : p === "read-all" ? [] : [`${where} ${JSON.stringify(p)}`];
+    return [
+      ...writes("workflow", wf.permissions),
+      ...Object.entries(wf.jobs ?? {}).flatMap(([name, job]) => (job.permissions === undefined && wf.permissions === undefined ? [`${name} default`] : writes(name, job.permissions))),
+    ];
+  };
+
+  it.each<[string, string]>([
+    ["a job that writes Pages", "permissions: {}\njobs:\n  deploy:\n    permissions:\n      pages: write\n"],
+    ["a workflow that writes contents", "permissions:\n  contents: write\njobs:\n  tag: {}\n"],
+    ["write-all", "permissions: write-all\njobs:\n  tag: {}\n"],
+    ["the default token", "jobs:\n  tag: {}\n"],
+  ])("[RELEASE-007] the publishing check finds %s", (_name, text) => {
+    expect(grants(parse(text))).not.toEqual([]);
+  });
+
   it("[RELEASE-007] publish.yml is the only publishing workflow", () => {
-    expect(existsSync(join(root, ".github/workflows/pages.yml"))).toBe(false);
-    expect(existsSync(join(root, ".github/workflows/release.yml"))).toBe(false);
+    const dir = join(root, ".github/workflows");
+    const others = readdirSync(dir).filter((f) => f !== "publish.yml");
+    expect(others.filter((f) => !/\.ya?ml$/.test(f))).toEqual([]);
+    expect(others).toContain("ci.yml");
+    for (const f of others) expect(grants(loadWorkflow(f) as Parameters<typeof grants>[0]), f).toEqual([]);
   });
 });
 
