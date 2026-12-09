@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/data-pipeline.md: guard-git/ is the tree of a guard-git tag (DATA-024).
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { testEnv } from "./helpers/env.ts";
+import { gitWrapper } from "./helpers/git-wrapper.ts";
 import { removeTempDirs, root, tempDir } from "./helpers/workflow.ts";
 import { DEFAULT_REMOTE } from "../scripts/guard-git-drift.mjs";
 
@@ -198,5 +199,28 @@ describe("guard-git drift check [DATA-024]", () => {
 
   it("[DATA-024] defaults to the goodmustache/guard-git remote", () => {
     expect(DEFAULT_REMOTE).toBe("https://github.com/goodmustache/guard-git");
+  });
+});
+
+describe("the environment of guard-git-drift.mjs's git [RELEASE-006]", () => {
+  it("[RELEASE-006] gives each git call exactly PATH, GIT_NO_REPLACE_OBJECTS and GIT_TERMINAL_PROMPT, not HOME", () => {
+    const up = upstream();
+    const dir = host(up.url, "v0.1.0");
+    const wrapperDirs: string[] = [];
+    try {
+      const w = gitWrapper(wrapperDirs);
+      const r = spawnSync(process.execPath, ["--no-env-file", script, "--remote", up.url], {
+        cwd: dir,
+        encoding: "utf8",
+        env: testEnv({ PATH: w.path, HOME: tempDir("guard-git-home-"), SECRET: "s" }),
+        timeout: 20_000,
+      });
+      expect(r).toMatchObject({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+      const calls = w.calls();
+      expect(calls.length).toBeGreaterThan(0);
+      expect(calls.map((c) => c.env)).toEqual(calls.map(() => ["GIT_NO_REPLACE_OBJECTS", "GIT_TERMINAL_PROMPT", "PATH"]));
+    } finally {
+      for (const d of wrapperDirs) rmSync(d, { recursive: true, force: true });
+    }
   });
 });

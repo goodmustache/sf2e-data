@@ -113,9 +113,9 @@ export function needsDelta({ event, head, deltaCommit, info, upstreams }) {
   return Object.entries(upstreams).some(([name, commit]) => info.upstreams[name]?.commit !== commit);
 }
 
-/** Runs `gh api` with `env`. Returns stdout, or undefined on HTTP 404. Throws on any other failure. */
+/** Runs `gh api` with only `PATH`, `HOME`, `GH_REPO` and `GH_TOKEN` from `env` (RELEASE-006). Returns stdout, or undefined on HTTP 404. Throws on any other failure. */
 export function api(args, env) {
-  const r = spawnSync("gh", ["api", ...args], { env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync("gh", ["api", ...args], { env: { PATH: env.PATH, HOME: env.HOME, GH_REPO: env.GH_REPO, GH_TOKEN: env.GH_TOKEN }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (r.error) throw new Error(`gh failed: ${escapeForLog(r.error.message)}`);
   if (r.status === 0) return r.stdout;
   const stderr = r.stderr.trim();

@@ -3,6 +3,7 @@
 import { testEnv } from "./helpers/env.ts";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { BAD_VERSIONS } from "./helpers/workflow.ts";
+import { gitWrapper } from "./helpers/git-wrapper.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,6 +18,7 @@ import {
   tagVersion,
   planPush,
   releaseTags,
+  latestTag,
 } from "../scripts/release.mjs";
 
 const script = join(import.meta.dirname, "..", "scripts", "release.mjs");
@@ -669,5 +671,83 @@ describe("changelogSection", () => {
   it("[RELEASE-003] returns undefined when the section is absent or empty", () => {
     expect(changelogSection("", "0.3.0")).toBeUndefined();
     expect(changelogSection("## 0.3.0\n\n  \n## 0.2.0\n\nx\n", "0.3.0")).toBeUndefined();
+  });
+});
+
+describe("the environment of release.mjs's git [RELEASE-006]", () => {
+  function envRepo(): { dir: string; git: (...args: string[]) => string; commit: (version: string) => string } {
+    const r = tempRepo();
+    const commit = (version: string) => {
+      writeFileSync(join(r.dir, "CHANGELOG.md"), `# Changelog\n\n## ${version}\n\nChanged.\n`);
+      return commitVersion(r, version, version);
+    };
+    return { ...r, commit };
+  }
+
+  /** The items of `expected` that occur in `argvs` in this order, so a missing or reordered call shortens the result. */
+  function inOrder(argvs: string[][], expected: string[][]): string[][] {
+    const found: string[][] = [];
+    for (const argv of argvs) {
+      const next = expected[found.length];
+      if (next !== undefined && JSON.stringify(argv) === JSON.stringify(next)) found.push(argv);
+    }
+    return found;
+  }
+
+  function plan(dir: string, path: string, ...args: string[]) {
+    return spawnSync(process.execPath, ["--no-env-file", script, "plan", ...args], {
+      cwd: dir,
+      encoding: "utf8",
+      env: testEnv({ PATH: path, HOME: tempDir("release-home-"), SECRET: "s", GIT_CEILING_DIRECTORIES: dirname(dir) }),
+    });
+  }
+
+  it("[RELEASE-006] plan --event push gives each git call exactly PATH and HOME", () => {
+    const r = envRepo();
+    const before = r.commit("0.1.0");
+    r.commit("0.2.0");
+    const w = gitWrapper(dirs);
+    const out = plan(r.dir, w.path, "--event", "push", "--before", before);
+    expect([out.status, out.stderr, out.stdout]).toEqual([0, "", "release=true\nrebuild=false\ntag=v0.2.0\n"]);
+    const calls = w.calls();
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.map((c) => c.env)).toEqual(calls.map(() => ["HOME", "PATH"]));
+    const expected = [
+      ["cat-file", "-e", before],
+      ["merge-base", "--is-ancestor", before, "HEAD"],
+      ["show", `${before}:package.json`],
+      ["rev-parse", "HEAD"],
+    ];
+    expect(inOrder(calls.map((c) => c.argv), expected)).toEqual(expected);
+  });
+
+  it("[RELEASE-006] plan --event manual and check give each git call exactly PATH and HOME", () => {
+    const r = envRepo();
+    mkdirSync(join(r.dir, "scripts"));
+    writeFileSync(join(r.dir, "scripts", "release.mjs"), "");
+    r.commit("0.2.0");
+    r.git("tag", "v0.2.0");
+    const w = gitWrapper(dirs);
+    const out = plan(r.dir, w.path, "--event", "manual");
+    expect([out.status, out.stderr, out.stdout]).toEqual([0, "", "release=false\nrebuild=true\ntag=v0.2.0\n"]);
+    const env = testEnv({ PATH: w.path, HOME: tempDir("release-home-"), SECRET: "s", GIT_CEILING_DIRECTORIES: dirname(r.dir) });
+    const check = spawnSync(process.execPath, ["--no-env-file", script, "check"], { cwd: r.dir, encoding: "utf8", env });
+    expect([check.status, check.stderr]).toEqual([0, ""]);
+    const calls = w.calls();
+    expect(calls.map((c) => c.env)).toEqual(calls.map(() => ["HOME", "PATH"]));
+    const expected = [["cat-file", "-e", "v0.2.0:scripts/release.mjs"], ["tag", "--list", "v*"]];
+    expect(inOrder(calls.map((c) => c.argv), expected)).toEqual(expected);
+  });
+
+  it.each([
+    ["releaseTags", (dir: string, e: Record<string, string | undefined>) => releaseTags(dir, e)],
+    ["latestTag", (dir: string, e: Record<string, string | undefined>) => [latestTag(dir, e)]],
+  ])("[RELEASE-006] %s gives git exactly PATH and HOME of the env it is passed", (_name, call) => {
+    const r = envRepo();
+    r.commit("0.2.0");
+    r.git("tag", "v0.2.0");
+    const w = gitWrapper(dirs);
+    expect(call(r.dir, { PATH: w.path, HOME: tempDir("release-home-"), SECRET: "s" })).toEqual(["v0.2.0"]);
+    expect(w.calls()).toEqual([{ argv: ["tag", "--list", "v*"], env: ["HOME", "PATH"] }]);
   });
 });

@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, cpSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { asRoot, HOSTILE_NAME, SOURCE, tempRoot, tempTree, unreadableLink, validTree } from "./helpers.ts";
 import { committedPackageJson } from "../../test/helpers/lock.ts";
 import { BAD_SHAS } from "../../test/helpers/workflow.ts";
+import { gitWrapper } from "../../test/helpers/git-wrapper.ts";
 
 const REPO = join(import.meta.dirname, "..", "..");
+const wrapperDirs: string[] = [];
+afterAll(() => {
+  for (const d of wrapperDirs) rmSync(d, { recursive: true, force: true });
+});
+
 const IDENTITY = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
 
 describe("attribution", () => {
@@ -221,6 +227,29 @@ describe("repository hygiene", () => {
     ]);
     execFileSync("git", ["replace", sha["b"]!, sha["a"]!], { cwd: dir, env: testEnv() });
     expect(commits(dir, sha["b"]!)).toMatchObject({ status: 1, stdout: inCommit(sha["b"], "b.pdf"), stderr: "" });
+  });
+
+  it("[RELEASE-006] gives each git call exactly PATH, HOME, the GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE it was given, and GIT_NO_REPLACE_OBJECTS", () => {
+    // Kills passing git the whole environment: SECRET and the test's git configuration variables must not reach it.
+    const dir = staging({ "notes.txt": "x" }, "notes.txt");
+    const w = gitWrapper(wrapperDirs);
+    const guard = (cwd: string, args: string[], extra: Record<string, string> = {}) =>
+      spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs"), ...args], {
+        cwd,
+        encoding: "utf8",
+        env: testEnv({ PATH: w.path, HOME: tempTree({}), SECRET: "s", ...extra }),
+      });
+    const hook = { GIT_DIR: join(dir, ".git"), GIT_INDEX_FILE: join(dir, ".git/index"), GIT_WORK_TREE: dir };
+    expect(guard(tempTree({}), ["--staged"], hook)).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
+    const withHook = w.calls();
+    expect(withHook.length).toBeGreaterThan(0);
+    expect(withHook.map((c) => c.env)).toEqual(withHook.map(() => ["GIT_DIR", "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_WORK_TREE", "HOME", "PATH"]));
+    expect(guard(dir, ["--staged"])).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
+    const { dir: repo, sha } = history([["b", "echo x > notes.txt && git add notes.txt"]]);
+    expect(guard(repo, ["--commits", sha["b"]!])).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
+    const plain = w.calls().slice(withHook.length);
+    expect(plain.map((c) => c.argv[0])).toEqual(expect.arrayContaining(["diff", "rev-list"]));
+    expect(plain.map((c) => c.env)).toEqual(plain.map(() => ["GIT_NO_REPLACE_OBJECTS", "HOME", "PATH"]));
   });
 
   it.each<[string, string[]]>([

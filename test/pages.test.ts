@@ -224,6 +224,8 @@ describe("pages.mjs [RELEASE-005]", () => {
     fail?: string;
     /** Appended to the stub's download failure message. */
     noise?: string;
+    /** Puts a `tar` on PATH that records its env names and runs the real one. */
+    tar?: string;
   }
 
   function run(s: Setup, args: string[], env: Record<string, string | undefined> = {}) {
@@ -240,6 +242,7 @@ const a = process.argv.slice(2);
 fs.writeFileSync(${JSON.stringify(join(dir, "cwd"))}, process.cwd());
 const s = a.join(" ");
 fs.appendFileSync(${JSON.stringify(log)}, s + "\\n");
+fs.appendFileSync(${JSON.stringify(join(dir, "envs.log"))}, "gh " + Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort().join(" ") + "\\n");
 const out = (x) => process.stdout.write(x);
 const fail = (x) => { process.stderr.write(x + "\\n"); process.exit(1); };
 const assets = ${JSON.stringify(s.assets ?? {})};
@@ -255,12 +258,23 @@ else fail("unexpected " + s);
 `,
     );
     chmodSync(gh, 0o755);
+    if (s.tar !== undefined) {
+      writeFileSync(
+        join(dir, "tar"),
+        `#!${process.execPath} --no-env-file
+require("node:fs").appendFileSync(${JSON.stringify(join(dir, "envs.log"))}, "tar " + Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort().join(" ") + "\\n");
+process.exit(require("node:child_process").spawnSync(${JSON.stringify(s.tar)}, process.argv.slice(2), { stdio: "inherit" }).status ?? 1);
+`,
+      );
+      chmodSync(join(dir, "tar"), 0o755);
+    }
     const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], {
       cwd: dir,
       encoding: "utf8",
       env: testEnv({ PATH: `${dir}${delimiter}${process.env["PATH"]}`, GH_REPO: "o/r", GH_TOKEN: "t", ...env }),
     });
-    return { ...r, dir, cwd: existsSync(join(dir, "cwd")) ? readFileSync(join(dir, "cwd"), "utf8") : "", calls: existsSync(log) ? readFileSync(log, "utf8") : "" };
+    const envs = existsSync(join(dir, "envs.log")) ? readFileSync(join(dir, "envs.log"), "utf8").trim().split("\n") : [];
+    return { ...r, dir, envs, cwd: existsSync(join(dir, "cwd")) ? readFileSync(join(dir, "cwd"), "utf8") : "", calls: existsSync(log) ? readFileSync(log, "utf8") : "" };
   }
 
   const read = (p: string) => readFileSync(p, "utf8");
@@ -268,6 +282,27 @@ else fail("unexpected " + s);
   it("runs from a directory of its own, not the repository", () => {
     const r = run({ pages: [[semver("1.0.0")]] }, ["--out", join(tmp("out-"), "site")]);
     expect(realpathSync(r.cwd)).toBe(realpathSync(r.dir));
+  });
+
+  it("[RELEASE-006] gh gets only GH_REPO, GH_TOKEN, HOME and PATH, and tar only HOME and PATH", () => {
+    const realTar = spawnSync("sh", ["-c", "command -v tar"], { encoding: "utf8", env: testEnv() }).stdout.trim();
+    const out = join(tmp("out-"), "site");
+    const r = run(
+      {
+        pages: [[semver("1.0.0"), delta(A)]],
+        assets: {
+          "site.tar.gz": archive("site.tar.gz", { "index.html": "root" }),
+          [DSITE]: archive("d.tar.gz", { "index.html": "delta" }),
+        },
+        tar: realTar,
+      },
+      ["--out", out],
+      { HOME: tmpdir(), SECRET: "s" },
+    );
+    expect([r.status, r.stderr]).toEqual([0, ""]);
+    expect(read(join(out, "delta", "index.html"))).toBe("delta");
+    expect(r.envs.filter((e) => e.startsWith("tar ")).length).toBeGreaterThan(0);
+    expect(new Set(r.envs)).toEqual(new Set(["gh GH_REPO GH_TOKEN HOME PATH", "tar HOME PATH"]));
   });
 
   it("unpacks both sites, flattening slurped pages", () => {

@@ -260,6 +260,7 @@ describe("delta.mjs plan [RELEASE-004]", () => {
 const fs = require("node:fs");
 const a = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(log)}, a.join(" ") + "\\n");
+fs.appendFileSync(${JSON.stringify(join(dir, "envs.log"))}, Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort().join(" ") + "\\n");
 const out = (s) => process.stdout.write(s);
 const fail = (s) => { process.stderr.write(s + "\\n"); process.exit(1); };
 const path = a[1] || "";
@@ -285,7 +286,8 @@ ${answer}
         .split("\n")
         .filter((l) => l.split(" ")[1]?.startsWith(`repos/${repo}/`))
         .map((l) => l.split(" ")[1]);
-    return { ...r, calls, callsFor };
+    const envs = existsSync(join(dir, "envs.log")) ? readFileSync(join(dir, "envs.log"), "utf8").trim().split("\n") : [];
+    return { ...r, calls, callsFor, envs };
   }
 
   const REF = (type: string, sha: string) => `out(JSON.stringify({ object: { type: "${type}", sha: "${sha}" } }));`;
@@ -342,6 +344,14 @@ else if (s.includes("releases/assets/")) {
 }
 else fail("unexpected " + s);`;
   const schedule = ["--event", "schedule", "--head", A];
+
+  it("[RELEASE-006] gh gets only GH_REPO, GH_TOKEN, HOME and PATH", () => {
+    const r = run(release([[]]), schedule, { env: { HOME: tmpdir(), SECRET: "s" } });
+    expect([r.status, r.stderr]).toEqual([0, ""]);
+    expect(r.callsFor(SCHEMA).length).toBeGreaterThan(0);
+    expect(r.callsFor("o/r").length).toBeGreaterThan(0);
+    expect(new Set(r.envs)).toEqual(new Set(["GH_REPO GH_TOKEN HOME PATH"]));
+  });
   /** Version info of a build of A made with the schema's `delta` at U. */
   const currentInfo = JSON.stringify(info({ upstreams: { "sf2e-schema": { repo: SCHEMA, ref: "delta", commit: U } } }));
 

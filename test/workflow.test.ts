@@ -1300,9 +1300,11 @@ describe("fork independence [RELEASE-006]", () => {
   });
 
   /** Reads of the environment in a script, other than of a named variable that is allowed. */
-  const ALLOWED_ENV = ["GITHUB_REPOSITORY", "GH_REPO", "GITHUB_ACTIONS", "GITHUB_ENV", "SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "PATH"];
+  const ALLOWED_ENV = ["GITHUB_REPOSITORY", "GH_REPO", "GITHUB_ACTIONS", "GITHUB_ENV", "SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "PATH", "HOME", "GH_TOKEN"];
   /** What `upstream.mjs` reads besides: the variables its install child processes get. */
   const INSTALL_ENV = ["HOME", "GH_TOKEN", "BUN_INSTALL", "DO_NOT_TRACK"];
+  /** What `repo-guard.mjs` reads besides: the variables git sets for a hook to name the repository and the index. */
+  const HOOK_GIT_ENV = ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"];
   const otherReads = (source: string, allowed = ALLOWED_ENV) => {
     const { stripped, masked } = lex(source);
     // A module specifier is a whole string literal; everything else is read from the code with literals and comments masked.
@@ -1333,7 +1335,7 @@ describe("fork independence [RELEASE-006]", () => {
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads only the variables it may", (file) => {
-    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : ALLOWED_ENV)).toEqual([]);
+    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : file === "repo-guard.mjs" ? [...ALLOWED_ENV, ...HOOK_GIT_ENV] : ALLOWED_ENV)).toEqual([]);
   });
 
   it.each(WORKFLOWS)("[RELEASE-006] %s takes its repository from the running repository", (file) => {

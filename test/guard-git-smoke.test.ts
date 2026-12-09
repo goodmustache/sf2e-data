@@ -101,6 +101,40 @@ describe("the host runs guard-git from the subtree", () => {
   });
 });
 
+describe("the environment of repo-guard.mjs's git [RELEASE-006]", () => {
+  it("[RELEASE-006] [DATA-022] reads the index the commit is made from, named by GIT_INDEX_FILE", () => {
+    const dir = hostRepo();
+    const env = testEnv({ GIT_INDEX_FILE: join(tempDir("guard-git-index-"), "index") });
+    const inIndex = (...args: string[]) => spawnSync("git", args, { cwd: dir, env, encoding: "utf8" });
+    expect(inIndex("read-tree", "HEAD").status).toBe(0);
+    writeFileSync(join(dir, "x.pdf"), "%PDF\n");
+    expect(inIndex("add", "-f", "x.pdf").status).toBe(0);
+    expect(git(dir, "diff", "--cached", "--name-only").stdout).toBe("");
+    const commit = inIndex("commit", "-m", "pdf");
+    expect({ status: commit.status, stderr: commit.stderr }).toEqual({ status: 1, stderr: 'ERROR forbidden file is staged: "x.pdf"\n' });
+    expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
+  });
+
+  it("[RELEASE-006] [DATA-022] finds the repository through GIT_DIR and GIT_WORK_TREE", () => {
+    const dir = hostRepo();
+    const gitDir = join(tempDir("guard-git-gitdir-"), "repo.git");
+    cpSync(join(dir, ".git"), gitDir, { recursive: true });
+    rmSync(join(dir, ".git"), { recursive: true });
+    const env = testEnv({ GIT_DIR: gitDir, GIT_WORK_TREE: dir });
+    const apart = (...args: string[]) => spawnSync("git", args, { cwd: dir, env, encoding: "utf8" });
+    writeFileSync(join(dir, "x.pdf"), "%PDF\n");
+    expect(apart("add", "-f", "x.pdf").status).toBe(0);
+    const refused = apart("commit", "-m", "pdf");
+    expect({ status: refused.status, stderr: refused.stderr }).toEqual({ status: 1, stderr: 'ERROR forbidden file is staged: "x.pdf"\n' });
+    expect(apart("rm", "-q", "--cached", "x.pdf").status).toBe(0);
+    writeFileSync(join(dir, "notes.txt"), "x\n");
+    expect(apart("add", "notes.txt").status).toBe(0);
+    const clean = apart("commit", "-q", "-m", "notes");
+    expect({ status: clean.status, stderr: clean.stderr }).toEqual({ status: 0, stderr: "repo-guard: ok\n" });
+    expect(apart("rev-list", "--count", "HEAD").stdout).toBe("2\n");
+  });
+});
+
 describe("repo-guard without a usable guard-git/", () => {
   /** A repository holding `scripts/` and the guard-git/ files named in `files` (name -> text; `null` copies the real file). */
   function bare(files: Record<string, string | null> = {}): string {

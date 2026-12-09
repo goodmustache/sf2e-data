@@ -48,7 +48,7 @@ describe("Bun as runtime and package manager", () => {
     }
   });
 
-  it("[RELEASE-007] every script's shebang is bun, except the one that can't be edited", () => {
+  it("[RELEASE-007] every script's shebang is bun, except the guarded repo-guard.mjs", () => {
     const files = ["scripts", ".claude/hooks"].flatMap((dir) =>
       readdirSync(join(root, dir))
         .filter((f) => f.endsWith(".mjs"))

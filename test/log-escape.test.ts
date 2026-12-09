@@ -118,7 +118,7 @@ describe("GH_REPO and gh failures [RELEASE-009]", () => {
   it("[RELEASE-009] delta.mjs prints the gh path of a failed call escaped", () => {
     const { dir } = stubGh("boom");
     const url = pathToFileURL(join(scripts, "delta.mjs")).href;
-    const code = "import(process.argv[1]).then((m) => { try { m.api([process.argv[2]]); } catch (e) { console.error(e.message); } });";
+    const code = "import(process.argv[1]).then((m) => { try { m.api([process.argv[2]], process.env); } catch (e) { console.error(e.message); } });";
     const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, url, `repos/o/r${HOSTILE}/x`], { cwd: tempDir("log-cwd-"), encoding: "utf8", env: testEnv({ PATH: `${dir}${delimiter}${GIT_ENV.PATH}` }) });
     expect(r.stderr).toContain(escapeForLog(`repos/o/r${HOSTILE}/x`));
     noCommand(r);
