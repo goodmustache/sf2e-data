@@ -495,6 +495,37 @@ else fail("unexpected " + s);
     expect(read(join(out, "delta", "index.html"))).toBe("delta A");
   });
 
+  it("[RELEASE-005] a release published after the listing is left for the next run", () => {
+    const listed = join(tmp("state-"), "listed");
+    const later = semver("1.0.0");
+    const assets = {
+      "site.tar.gz": archive("site.tar.gz", { "index.html": "root" }),
+      [DSITE]: archive(DSITE, { "index.html": "delta" }),
+    };
+    // v1.0.0 is published once the releases have been listed: it is in every listing after the first.
+    const publishAfterListing = `if (s.includes("/releases?per_page=100")) {
+  const releases = fs.existsSync(${JSON.stringify(listed)}) ? ${JSON.stringify([[delta(A), later]])} : ${JSON.stringify([[delta(A)]])};
+  fs.writeFileSync(${JSON.stringify(listed)}, "");
+  out(JSON.stringify(releases));
+  process.exit(0);
+}`;
+    const first = join(tmp("out-"), "site");
+    const r = run({ fail: publishAfterListing, assets }, ["--out", first]);
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expect(r.calls.split("\n").filter((c) => c.includes("/releases?per_page=100"))).toHaveLength(1);
+    expect(r.calls).not.toContain("release download v1.0.0");
+    expect(read(join(first, "index.html"))).toBe("delta");
+    expect(r.stdout).toBe(`root=delta/${DSITE}\ndelta=delta/${DSITE}\n`);
+
+    const second = join(tmp("out-"), "site");
+    const next = run({ fail: publishAfterListing, assets }, ["--out", second]);
+    expect(next.stderr).toBe("");
+    expect(next.status).toBe(0);
+    expect(read(join(second, "index.html"))).toBe("root");
+    expect(next.stdout).toBe(`root=v1.0.0/site.tar.gz\ndelta=delta/${DSITE}\n`);
+  });
+
   describe("temporary files", () => {
     const leftovers = (dir: string) => readdirSync(dir);
 
