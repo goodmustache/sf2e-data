@@ -85,15 +85,12 @@ describe("fieldMask paths [DATA-012]", () => {
 
   it("`item.level` on a feat target fails, naming the body mismatch", () => {
     const errs = fieldMaskErrors("item.level", "feat");
-    expect(errs).toHaveLength(1);
-    expect(errs[0]).toContain("`item`");
-    expect(errs[0]).toContain("`feat`");
+    expect(errs).toEqual(["fieldMask path `item.level` names body member `item` but the target's body member is `feat`"]);
   });
 
   it("`Feat.level` (not lowerCamelCase) fails", () => {
     const errs = fieldMaskErrors("Feat.level", "feat");
-    expect(errs).toHaveLength(1);
-    expect(errs[0]).toContain("lowerCamelCase");
+    expect(errs).toEqual(["fieldMask path `Feat.level` segment `Feat` is not lowerCamelCase"]);
   });
 
   it("`nope` fails", () => {
@@ -102,8 +99,7 @@ describe("fieldMask paths [DATA-012]", () => {
 
   it("`id` fails", () => {
     const errs = fieldMaskErrors("id", "feat");
-    expect(errs).toHaveLength(1);
-    expect(errs[0]).toContain("`id`");
+    expect(errs).toEqual(["fieldMask path `id` names `id`, which an override cannot change"]);
   });
 
   it("a path through a scalar fails", () => {
@@ -119,22 +115,26 @@ describe("fieldMask paths [DATA-012]", () => {
 });
 
 describe("fieldMask paths naming inherited properties [DATA-012]", () => {
+  it.each(["constructor", "toString", "valueOf", "feat.constructor", "text,constructor"])("applyPatch does not throw on the inherited property in fieldMask %s", (mask) => {
+    expect(() => applyPatch({ id: "feat.a", feat: { level: 1 } }, { id: "feat.a" }, mask)).not.toThrow();
+  });
+
   it("applyPatch copies and deletes own properties only", () => {
-    for (const mask of ["constructor", "toString", "valueOf", "feat.constructor", "text,constructor"]) {
-      expect(() => applyPatch({ id: "feat.a", feat: { level: 1 } }, { id: "feat.a" }, mask), mask).not.toThrow();
-    }
     expect(applyPatch({ id: "feat.a", feat: { level: 1 } }, { id: "feat.a" }, "constructor")).toEqual({ id: "feat.a", feat: { level: 1 } });
     expect(applyPatch({ feat: { level: 1 } }, { feat: { level: 2 } }, "feat.constructor,feat.level")).toEqual({ feat: { level: 2 } });
   });
 
-  it("a PATCH whose fieldMask names an inherited property is a per-file mask error, not a crash", () => {
-    for (const mask of ["constructor", "toString", "valueOf", "feat.constructor", "text,constructor"]) {
-      const root = tempRoot(withOverrides({ [`${OVR}/feat.example.yaml`]: override("feat.example", "OVERRIDE_OP_PATCH", { entity: patchEntity("feat.example"), mask }) }));
-      let errors: { path: string; message: string }[] = [];
-      expect(() => (errors = validateRoot(root)), mask).not.toThrow();
-      expect(errors.length, mask).toBeGreaterThan(0);
-      expect(errors.filter((e) => !(e.path === join(root, OVR, "feat.example.yaml") && e.message.startsWith("fieldMask path"))), mask).toEqual([]);
-    }
+  it.each([
+    ["constructor", "fieldMask path `constructor` `constructor` does not exist on Entity"],
+    ["toString", "fieldMask path `toString` `toString` does not exist on Entity"],
+    ["valueOf", "fieldMask path `valueOf` `valueOf` does not exist on Entity"],
+    ["feat.constructor", "fieldMask path `feat.constructor` `constructor` does not exist on FeatBody"],
+    ["text,constructor", "fieldMask path `constructor` `constructor` does not exist on Entity"],
+  ])("[DATA-012] a PATCH whose fieldMask names the inherited property %s is a per-file mask error, not a crash", (mask, message) => {
+    const root = tempRoot(withOverrides({ [`${OVR}/feat.example.yaml`]: override("feat.example", "OVERRIDE_OP_PATCH", { entity: patchEntity("feat.example"), mask }) }));
+    let errors: { path: string; message: string }[] = [];
+    expect(() => (errors = validateRoot(root))).not.toThrow();
+    expect(errors).toEqual([{ path: join(root, OVR, "feat.example.yaml"), message }]);
   });
 });
 
@@ -215,12 +215,9 @@ describe("targets in failed releases [DATA-012]", () => {
     const bad = override("feat.x", "OVERRIDE_OP_PATCH", { entity: patchEntity("feat.x"), mask: "nope" });
     const order = orderReleases(loadRoot(tempRoot(withOverrides({ [`${OVR}/feat.x.yaml`]: bad }))).sources).order;
     const plain = foldReleases(order).errors.map((e) => e.message);
-    expect(plain).toHaveLength(2);
-    expect(plain.some((m) => m.includes("not defined"))).toBe(true);
-    expect(plain.some((m) => m.includes("`nope`"))).toBe(true);
+    expect(plain).toEqual(["override target `feat.x` is not defined as of release `demo@2026-06-01`", "fieldMask path `nope` `nope` does not exist on Entity"]);
     const tainted = foldReleases(order, new Set(["feat.x"])).errors.map((e) => e.message);
-    expect(tainted).toHaveLength(1);
-    expect(tainted[0]).toContain("`nope`");
+    expect(tainted).toEqual(["fieldMask path `nope` `nope` does not exist on Entity"]);
   });
 });
 
@@ -251,7 +248,7 @@ describe("PATCH provenance [DATA-019]", () => {
 
   it("a mismatched provenance fails only when provenance is in the mask", () => {
     expect(prov("feat.level")).toEqual([]);
-    expect(prov("feat.level,provenance")).toContain("provenance.sourceId `other` does not match source `demo`");
+    expect(prov("feat.level,provenance")).toEqual(["provenance.sourceId `other` does not match source `demo`"]);
   });
 
   it("checks only the provenance fields the mask copies", () => {

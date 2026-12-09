@@ -28,7 +28,7 @@ describe("reference closure [DATA-011]", () => {
     const m = messages(validTree({
       "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace("name: general", "name: tech\n    value: x"),
     }));
-    expect(m).toContain("references unknown id `trait.tech`");
+    expect(m).toEqual(["references unknown id `trait.tech`"]);
     expect(m.some((x) => x.includes("`trait.x`"))).toBe(false);
   });
 
@@ -36,7 +36,7 @@ describe("reference closure [DATA-011]", () => {
     const m = messages(validTree({
       "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example") + "effects:\n  - activation: ACTIVATION_PASSIVE\n    grantLanguage:\n      fixed: [language.elven]\n      choiceCount: { constant: 1 }\n",
     }));
-    expect(m).toContain("references unknown id `language.elven`");
+    expect(m).toEqual(["references unknown id `language.elven`"]);
   });
 
   it("a TERM_KIND_HAS_ENTITY value and a SELECTOR_TARGET_SKILL key are checked", () => {
@@ -44,8 +44,7 @@ describe("reference closure [DATA-011]", () => {
       "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example") +
         "effects:\n  - activation: ACTIVATION_PASSIVE\n    when:\n      term: { kind: TERM_KIND_HAS_ENTITY, value: feat.nope }\n    modifier:\n      selector: { target: SELECTOR_TARGET_SKILL, key: skill.nope }\n      bonusType: BONUS_TYPE_CIRCUMSTANCE\n      value: { constant: 1 }\n      label: Example\n",
     }));
-    expect(m).toContain("references unknown id `feat.nope`");
-    expect(m).toContain("references unknown id `skill.nope`");
+    expect(m).toEqual(["references unknown id `feat.nope`", "references unknown id `skill.nope`"]);
   });
 
   it("an unknown id-like key is an error on that file", () => {
@@ -82,9 +81,9 @@ describe("reference closure [DATA-011]", () => {
   });
 
   it("a reference to a later release fails at the referencing release", () => {
-    const errs = closure(TWO("2026-01-01", "2026-02-01"));
-    expect(errs.map((e) => e.message)).toEqual(["references unknown id `trait.general`"]);
-    expect(errs[0]!.path).toContain("later");
+    const root = tempRoot(TWO("2026-01-01", "2026-02-01"));
+    const errs = validateRoot(root).filter((e) => e.message.includes("unknown id"));
+    expect(errs).toEqual([{ path: join(root, "later/2026-01-01/entities/feat/feat.example.yaml"), message: "references unknown id `trait.general`" }]);
   });
 
   it("a REMOVE that strands an earlier reference fails on the final state, naming the referencing file", () => {
@@ -161,7 +160,7 @@ describe("reference closure [DATA-011]", () => {
       "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
       "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_REPLACE\nreason: errata\nentity:\n${indent(entity)}\n`,
     }));
-    expect(m).toContain("references unknown id `trait.tech`");
+    expect(m).toEqual(["references unknown id `trait.tech`"]);
   });
 
   const patchTree = (mask: string, partial: string): Record<string, string> => validTree({
@@ -177,7 +176,7 @@ describe("reference closure [DATA-011]", () => {
 
   it("a PATCH partial's masked field with a dangling reference still fails", () => {
     const m = messages(patchTree("traits", partial));
-    expect(m).toContain("references unknown id `trait.nonexistent`");
+    expect(m).toEqual(["references unknown id `trait.nonexistent`"]);
   });
 
   it("tolerates references to ids in a release skipped for a failed file", () => {
@@ -216,43 +215,46 @@ describe("reference closure [DATA-011]", () => {
     expect(m.some((x) => x.includes("trait.cyc") && x.includes("references"))).toBe(false);
   });
   describe("a broken or missing release.yaml or source.yaml is the only error", () => {
-    const only = (files: Record<string, string | undefined>, file: string): void => {
+    const only = (files: Record<string, string | undefined>, file: string, message: string): void => {
       const tree = Object.fromEntries(Object.entries(files).filter((e): e is [string, string] => e[1] !== undefined));
       const root = tempRoot(tree);
       const errors = validateRoot(root);
-      expect(errors.map((e) => [e.path, e.message.split(":")[0]])).toHaveLength(1);
-      expect(errors[0]!.path).toBe(join(root, file));
+      expect(errors).toEqual([{ path: join(root, file), message }]);
     };
 
-    for (const [name, contents] of [["broken", "releaseDate: [\n"], ["missing", undefined]] as const) {
-      it(`${name} release.yaml: a later release superseding it and using its ids raises nothing more`, () => {
-        only(
-          {
-            ...validTree(),
-            "demo/2026-01-01/release.yaml": contents,
-            "demo/2026-06-01/release.yaml": RELEASE_OF("demo", "2026-06-01", [["demo", "2026-01-01"]]),
-            "demo/2026-06-01/entities/feat/feat.new.yaml": ENTITY("feat.new", { date: "2026-06-01" }),
-            "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_REPLACE\nreason: errata\nentity:\n${indent(ENTITY("feat.example", { date: "2026-06-01" }))}\n`,
-          },
-          "demo/2026-01-01/release.yaml",
-        );
-      });
-    }
+    it.each([
+      ["broken", "releaseDate: [\n", "YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:"],
+      ["missing", undefined, "missing release.yaml"],
+    ] as const)("%s release.yaml: a later release superseding it and using its ids raises nothing more", (_name, contents, message) => {
+      only(
+        {
+          ...validTree(),
+          "demo/2026-01-01/release.yaml": contents,
+          "demo/2026-06-01/release.yaml": RELEASE_OF("demo", "2026-06-01", [["demo", "2026-01-01"]]),
+          "demo/2026-06-01/entities/feat/feat.new.yaml": ENTITY("feat.new", { date: "2026-06-01" }),
+          "demo/2026-06-01/overrides/feat.example.yaml": `targetId: feat.example\nop: OVERRIDE_OP_REPLACE\nreason: errata\nentity:\n${indent(ENTITY("feat.example", { date: "2026-06-01" }))}\n`,
+        },
+        "demo/2026-01-01/release.yaml",
+        message,
+      );
+    });
 
-    for (const [name, contents] of [["broken", "title: [\n"], ["missing", undefined]] as const) {
-      it(`${name} source.yaml: another source using its traits raises nothing more`, () => {
-        only(
-          {
-            ...validTree(),
-            "demo/source.yaml": contents,
-            "two/source.yaml": SOURCE_OF("two"),
-            "two/2026-01-01/release.yaml": RELEASE_OF("two", "2026-01-01"),
-            "two/2026-01-01/entities/feat/feat.other.yaml": ENTITY("feat.other").replace("sourceId: demo", "sourceId: two"),
-          },
-          "demo/source.yaml",
-        );
-      });
-    }
+    it.each([
+      ["broken", "title: [\n", "YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:"],
+      ["missing", undefined, "missing source.yaml"],
+    ] as const)("%s source.yaml: another source using its traits raises nothing more", (_name, contents, message) => {
+      only(
+        {
+          ...validTree(),
+          "demo/source.yaml": contents,
+          "two/source.yaml": SOURCE_OF("two"),
+          "two/2026-01-01/release.yaml": RELEASE_OF("two", "2026-01-01"),
+          "two/2026-01-01/entities/feat/feat.other.yaml": ENTITY("feat.other").replace("sourceId: demo", "sourceId: two"),
+        },
+        "demo/source.yaml",
+        message,
+      );
+    });
   });
 });
 
@@ -283,37 +285,40 @@ const local = (...effects: unknown[]): string[] => entityLocalErrors({ id: "feat
 
 describe("entityLocalErrors ids and choices [DATA-013]", () => {
   it("duplicate effect ids fail", () => {
-    expect(local(eff({ id: "a" }), eff({ id: "a" })).join()).toContain("duplicate effect id `a`");
+    expect(local(eff({ id: "a" }), eff({ id: "a" }))).toEqual(["duplicate effect id `a`"]);
     expect(local(eff({ id: "a" }), eff({ id: "b" }))).toEqual([]);
   });
   it("duplicate choiceSet ids fail", () => {
-    expect(local(choice("c"), choice("c")).join()).toContain("duplicate ChoiceSet id `c`");
+    expect(local(choice("c"), choice("c"))).toEqual(["duplicate ChoiceSet id `c`"]);
     expect(local(choice("c"), choice("d"))).toEqual([]);
   });
   it("GrantSpellcasting.choiceIds must name a ChoiceSet in the entity", () => {
     const grant = eff({ grantSpellcasting: { id: "s", choiceIds: ["c"] } });
-    expect(local(grant).join()).toContain("choiceIds entry `c`");
+    expect(local(grant)).toEqual(["GrantSpellcasting choiceIds entry `c` names no ChoiceSet in this entity"]);
     expect(local(grant, choice("c"))).toEqual([]);
   });
   it("Term.choiceId must name a ChoiceSet in the entity", () => {
     const t = term({ kind: "TERM_KIND_CHOICE_EQUALS", choiceId: "c", value: "feat.a" });
-    expect(local(t).join()).toContain("choiceId `c`");
+    expect(local(t)).toEqual(["Term choiceId `c` names no ChoiceSet in this entity"]);
     expect(local(t, choice("c"))).toEqual([]);
   });
   it("CHOICE_EQUALS value must be an entity id", () => {
     const t = term({ kind: "TERM_KIND_CHOICE_EQUALS", choiceId: "c", value: "lore=x" });
-    expect(local(t, choice("c")).join()).toContain("`lore=x`");
+    expect(local(t, choice("c"))).toEqual(["TERM_KIND_CHOICE_EQUALS value `lore=x` is not an entity id"]);
   });
   it("REF_KIND_CHOICE choiceId must resolve", () => {
     const r = eff({ modifier: { value: { ref: { kind: "REF_KIND_CHOICE", choiceId: "c" } } } });
-    expect(local(r).join()).toContain("choiceId `c`");
+    expect(local(r)).toEqual(["REF_KIND_CHOICE choiceId `c` names no ChoiceSet in this entity"]);
     expect(local(r, choice("c"))).toEqual([]);
   });
   it("effects without an activation still get the effect rules (activation itself is the schema layers')", () => {
     const noAct = (extra: Record<string, unknown>): Record<string, unknown> => ({ note: { markdown: "x" }, ...extra });
     const errs = local(noAct({ id: "x", label: "L", toggleId: "t" }), noAct({ id: "x" }));
-    expect(errs.join()).not.toContain("requires `activation`");
-    expect(errs.join()).toContain("duplicate effect id `x`");
+    expect(errs).toEqual([
+      "`toggleId` is set but activation is unset, not ACTIVATION_TOGGLED",
+      "`label` is set but activation is unset, not ACTIVATION_TOGGLED",
+      "duplicate effect id `x`",
+    ]);
   });
   it("a ChoiceSet on an effect without activation still counts", () => {
     const errs = local({ choiceSet: { id: "rep", explicit: { ids: ["feat.a"] } } }, eff({ grantSpellcasting: { id: "s", choiceIds: ["rep"] } }));
@@ -322,18 +327,18 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
   it("ChoiceFilter.matchesChoice must name a ChoiceSet in an earlier effect", () => {
     const filtered = (id: string): Record<string, unknown> =>
       eff({ choiceSet: { id: "f", explicit: { ids: ["feat.a"] }, filter: { matchesChoice: id } } });
-    expect(local(filtered("f")).join()).toContain("matchesChoice `f` names no earlier ChoiceSet");
-    expect(local(filtered("c"), choice("c")).join()).toContain("matchesChoice `c` names no earlier ChoiceSet");
+    expect(local(filtered("f"))).toEqual(["ChoiceFilter matchesChoice `f` names no earlier ChoiceSet in this entity"]);
+    expect(local(filtered("c"), choice("c"))).toEqual(["ChoiceFilter matchesChoice `c` names no earlier ChoiceSet in this entity"]);
     expect(local(choice("c"), filtered("c"))).toEqual([]);
   });
   it("GrantEntity.choiceId must name a ChoiceSet in the entity", () => {
     const g = eff({ grantEntity: { choiceId: "nope" } });
-    expect(local(g).join()).toContain("GrantEntity choiceId `nope` names no ChoiceSet");
+    expect(local(g)).toEqual(["GrantEntity choiceId `nope` names no ChoiceSet in this entity"]);
     expect(local(eff({ grantEntity: { choiceId: "c" } }), choice("c"))).toEqual([]);
   });
   it("ChoiceFilter.matchesChoice must name a ChoiceSet in the entity (earlier effect)", () => {
     const f = (m: string): Record<string, unknown> => eff({ choiceSet: { id: "d", filter: { matchesChoice: m } } });
-    expect(local(f("nope")).join()).toContain("ChoiceFilter matchesChoice `nope` names no earlier ChoiceSet");
+    expect(local(f("nope"))).toEqual(["ChoiceFilter matchesChoice `nope` names no earlier ChoiceSet in this entity"]);
     expect(local(choice("c"), f("c"))).toEqual([]);
   });
   it("partial mode skips rules that need the whole entity", () => {
@@ -345,43 +350,43 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
 
 describe("entityLocalErrors conventions [DATA-015]", () => {
   it("toggle fields follow the activation", () => {
-    expect(local(eff({ activation: "ACTIVATION_TOGGLED", label: "L" })).join()).toContain("requires `toggleId`");
-    expect(local(eff({ toggleId: "t" })).join()).toContain("`toggleId` is set but activation");
-    expect(local(eff({ label: "L" })).join()).toContain("`label` is set but activation");
+    expect(local(eff({ activation: "ACTIVATION_TOGGLED", label: "L" }))).toEqual(["effect with activation ACTIVATION_TOGGLED requires `toggleId`"]);
+    expect(local(eff({ toggleId: "t" }))).toEqual(["`toggleId` is set but activation is ACTIVATION_PASSIVE, not ACTIVATION_TOGGLED"]);
+    expect(local(eff({ label: "L" }))).toEqual(["`label` is set but activation is ACTIVATION_PASSIVE, not ACTIVATION_TOGGLED"]);
     expect(local(eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t", label: "L" }))).toEqual([]);
   });
   it("an effect without activation is not toggled", () => {
     const errs = local({ id: "x", label: "L", toggleId: "t", note: { markdown: "x" } });
-    expect(errs.join()).toContain("`toggleId` is set but activation is unset");
-    expect(errs.join()).toContain("`label` is set but activation is unset");
+    expect(errs).toEqual(["`toggleId` is set but activation is unset, not ACTIVATION_TOGGLED", "`label` is set but activation is unset, not ACTIVATION_TOGGLED"]);
   });
   it("TOGGLE_ACTIVE must name a toggle in the entity", () => {
     const t = term({ kind: "TERM_KIND_TOGGLE_ACTIVE", value: "t" });
     const tog = eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t", label: "L" });
-    expect(local(t).join()).toContain("toggle `t`");
+    expect(local(t)).toEqual(["TERM_KIND_TOGGLE_ACTIVE names toggle `t`, which no effect in this entity declares"]);
     expect(local(t, tog)).toEqual([]);
   });
   it.each([
-    ["SELECTOR_TARGET_SAVE", "fort", "fortitude"],
-    ["SELECTOR_TARGET_SKILL", "athletics", "skill.athletics"],
-    ["SELECTOR_TARGET_SPEED", "land", "movement.land"],
-    ["SELECTOR_TARGET_WEAPON_PROFICIENCY", "SIMPLE", "WEAPON_CATEGORY_SIMPLE"],
-    ["SELECTOR_TARGET_ARMOR_PROFICIENCY", "LIGHT", "ARMOR_CATEGORY_LIGHT"],
-    ["SELECTOR_TARGET_STRIKE_ATTACK", "sword", "item.sword"],
-    ["SELECTOR_TARGET_ATTRIBUTE_CHECK", "STR", "ATTRIBUTE_STRENGTH"],
-  ])("%s key %s fails and %s passes", (target, bad, good) => {
-    expect(local(sel(target, bad)).join()).toContain(`\`${bad}\``);
+    ["SELECTOR_TARGET_SAVE", "fort", "fortitude", "selector SELECTOR_TARGET_SAVE has key `fort`; expected `fortitude`, `reflex` or `will`"],
+    ["SELECTOR_TARGET_SKILL", "athletics", "skill.athletics", "selector SELECTOR_TARGET_SKILL has key `athletics`; expected a `skill.<x>` entity id"],
+    ["SELECTOR_TARGET_SPEED", "land", "movement.land", "selector SELECTOR_TARGET_SPEED has key `land`; expected a `movement.<x>` entity id"],
+    ["SELECTOR_TARGET_WEAPON_PROFICIENCY", "SIMPLE", "WEAPON_CATEGORY_SIMPLE", "selector SELECTOR_TARGET_WEAPON_PROFICIENCY has key `SIMPLE`; expected a `WeaponCategory` enum name"],
+    ["SELECTOR_TARGET_ARMOR_PROFICIENCY", "LIGHT", "ARMOR_CATEGORY_LIGHT", "selector SELECTOR_TARGET_ARMOR_PROFICIENCY has key `LIGHT`; expected an `ArmorCategory` enum name"],
+    ["SELECTOR_TARGET_STRIKE_ATTACK", "sword", "item.sword", "selector SELECTOR_TARGET_STRIKE_ATTACK has key `sword`; expected a `item.<x>` entity id"],
+    ["SELECTOR_TARGET_ATTRIBUTE_CHECK", "STR", "ATTRIBUTE_STRENGTH", "selector SELECTOR_TARGET_ATTRIBUTE_CHECK has key `STR`; expected an `Attribute` enum name"],
+  ])("%s key %s fails and %s passes", (target, bad, good, message) => {
+    expect(local(sel(target, bad))).toEqual([message]);
     expect(local(sel(target, good))).toEqual([]);
   });
   it.each(["SELECTOR_TARGET_SAVE", "SELECTOR_TARGET_SKILL", "SELECTOR_TARGET_WEAPON_PROFICIENCY", "SELECTOR_TARGET_ARMOR_PROFICIENCY"])(
     "%s requires a key",
     (target) => {
-      expect(local(sel(target)).join()).toContain("requires one");
-      expect(local(sel(target, ""))).not.toEqual([]);
+      const message = `selector ${target} has key \`\`; expected a key (this target requires one)`;
+      expect(local(sel(target))).toEqual([message]);
+      expect(local(sel(target, ""))).toEqual([message]);
     },
   );
   it("a key on a no-key target fails; an empty key passes", () => {
-    expect(local(sel("SELECTOR_TARGET_AC", "x")).join()).toContain("takes no key");
+    expect(local(sel("SELECTOR_TARGET_AC", "x"))).toEqual(["selector SELECTOR_TARGET_AC has key `x`; expected no key (this target takes no key)"]);
     expect(local(sel("SELECTOR_TARGET_AC"))).toEqual([]);
     expect(local(sel("SELECTOR_TARGET_SPEED"))).toEqual([]);
   });
@@ -394,15 +399,15 @@ describe("entityLocalErrors conventions [DATA-015]", () => {
   });
   it("PROFICIENCY_AT_LEAST needs selector and rank", () => {
     const sk = { target: "SELECTOR_TARGET_SKILL", key: "skill.a" };
-    expect(local(term({ kind: "TERM_KIND_PROFICIENCY_AT_LEAST", rank: "PROFICIENCY_RANK_TRAINED" })).join()).toContain("selector");
-    expect(local(term({ kind: "TERM_KIND_PROFICIENCY_AT_LEAST", selector: sk })).join()).toContain("rank");
+    expect(local(term({ kind: "TERM_KIND_PROFICIENCY_AT_LEAST", rank: "PROFICIENCY_RANK_TRAINED" }))).toEqual(["TERM_KIND_PROFICIENCY_AT_LEAST requires `selector`"]);
+    expect(local(term({ kind: "TERM_KIND_PROFICIENCY_AT_LEAST", selector: sk }))).toEqual(["TERM_KIND_PROFICIENCY_AT_LEAST requires `rank`"]);
     expect(local(term({ kind: "TERM_KIND_PROFICIENCY_AT_LEAST", selector: sk, rank: "PROFICIENCY_RANK_TRAINED" }))).toEqual([]);
   });
   it("REF_KIND_CONDITION_VALUE needs entityId", () => {
     const ref = (r: Record<string, unknown>): unknown => eff({ modifier: { value: { ref: r } } });
-    expect(local(ref({ kind: "REF_KIND_CONDITION_VALUE" })).join()).toContain("entityId");
+    expect(local(ref({ kind: "REF_KIND_CONDITION_VALUE" }))).toEqual(["REF_KIND_CONDITION_VALUE requires `entityId`"]);
     expect(local(ref({ kind: "REF_KIND_CONDITION_VALUE", entityId: "condition.x" }))).toEqual([]);
-    expect(local(ref({ kind: "REF_KIND_CONDITION_VALUE", entityId: "feat.x" })).join()).toContain("`condition.<x>`");
+    expect(local(ref({ kind: "REF_KIND_CONDITION_VALUE", entityId: "feat.x" }))).toEqual(["REF_KIND_CONDITION_VALUE entityId `feat.x` is not a `condition.<x>` entity id"]);
   });
 });
 
@@ -492,7 +497,7 @@ describe("PATCH results and partials", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": featWithPrereq, ...patchFile("feat.prerequisites.term", "") }));
     const errors = validateRoot(root);
     expect(errors.map((e) => e.path)).toEqual([file(root)]);
-    expect(errors[0]!.message).toMatch(/^patched entity: .*prerequisites/);
+    expect(errors.map((e) => e.message)).toEqual(["patched entity: feat.prerequisites.test: exactly one field is required in oneof [required]"]);
   });
 
   it("[DATA-009] a PATCH that double-sets a oneof is schema-checked on the patched result", () => {
@@ -500,7 +505,7 @@ describe("PATCH results and partials", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": featWithPrereq, ...patchFile("feat.prerequisites.not", not) }));
     const errors = validateRoot(root);
     expect(errors.map((e) => e.path)).toEqual([file(root)]);
-    expect(errors[0]!.message).toMatch(/^patched entity: /);
+    expect(errors.map((e) => e.message)).toEqual(["patched entity: cannot decode oneof sf2e.v1.Predicate.test from JSON: oneof set multiple times by term and not"]);
   });
 
   it("[DATA-009] a schema problem already present before the PATCH is not blamed on it", () => {
@@ -535,7 +540,7 @@ describe("PATCH results and partials", () => {
     const not = "  feat: { prerequisites: { not: { term: { kind: TERM_KIND_HAS_ENTITY, value: trait.general } } } }\n";
     const NAME = "patched entity is missing required field `name`";
     const KIND = "patched entity is missing required field `feat.actionCost.kind`";
-    const ONEOF = /^2026-06-01: patched entity: .*prerequisites/;
+    const ONEOF = "2026-06-01: patched entity: feat.prerequisites.test: exactly one field is required in oneof [required]";
 
     it("[DATA-009] the base and the repairs are valid", () => {
       expect(run(patch("2026-06-01", "feat.actionCost", repair), replace("2026-09-01"))).toEqual([]);
@@ -555,7 +560,7 @@ describe("PATCH results and partials", () => {
 
     it("[DATA-009] a PATCH empties a oneof, a second clears a deep field, then a third repairs it", () => {
       const errors = run(patch("2026-06-01", "feat.prerequisites.term"), patch("2026-09-01", "feat.actionCost.kind"), patch("2026-12-01", "feat.actionCost", repair));
-      expect(errors).toEqual([expect.stringMatching(ONEOF)]);
+      expect(errors).toEqual([ONEOF]);
     });
 
     it("[DATA-009] a PATCH that clears a deep field and double-sets a oneof, then a partial repair", () => {
@@ -565,8 +570,7 @@ describe("PATCH results and partials", () => {
 
     it("[DATA-009] a PATCH that clears the name and double-sets a oneof, then a partial repair", () => {
       const errors = run(patch("2026-06-01", "name,feat.prerequisites.not", not), patch("2026-09-01", "feat.prerequisites.not"));
-      expect(errors).toHaveLength(1);
-      expect(errors[0]).toMatch(/^2026-06-01: patched entity: /);
+      expect(errors).toEqual(["2026-06-01: patched entity: cannot decode oneof sf2e.v1.Predicate.test from JSON: oneof set multiple times by term and not"]);
     });
 
     it("[DATA-002] a REPLACE makes the entity valid again, so a later bad PATCH is reported", () => {
@@ -598,7 +602,7 @@ describe("PATCH results and partials", () => {
     const root = tempRoot(validTree(patchFile("name", `  name: Renamed\n${dup}`)));
     expect(validateRoot(root)).toEqual([]);
     const masked = tempRoot(validTree(patchFile("effects", dup)));
-    expect(validateRoot(masked).map((e) => e.message)).toContain("duplicate effect id `a`");
+    expect(validateRoot(masked).map((e) => e.message)).toEqual(["duplicate effect id `a`"]);
   });
 
   it("[DATA-014] a spell selector key error is reported on the file that holds the key, not on a later PATCH", () => {
@@ -643,7 +647,7 @@ describe("spellcastingErrors [DATA-014]", () => {
     expect(spellcastingErrors(res({ "feat.b": [dc("s")] }), new Set(), new Set(["s"]))).toEqual([]);
   });
   it("a same-entity duplicate grant id fails per file", () => {
-    expect(local(grant("s"), grant("s")).join()).toContain("more than once");
+    expect(local(grant("s"), grant("s"))).toEqual(["GrantSpellcasting id `s` is granted more than once in this entity"]);
   });
   it("end to end: a key naming a grant in a skipped release is tolerated", () => {
     const root = tempRoot(validTree({

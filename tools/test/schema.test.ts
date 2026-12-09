@@ -22,26 +22,26 @@ describe("schema layers", () => {
     expect(schemaVersion()).toBe(EXPECTED);
   });
 
-  it("[DATA-017] readSchemaVersion refuses a package.json that is not JSON or has no version string", () => {
-    const dir = mkdtempSync(join(tmpdir(), "schema-pkg-"));
-    const parseError = (() => {
-      try {
-        JSON.parse("{ nope");
-      } catch (e) {
-        return (e as Error).message;
-      }
-    })();
-    const cases: [string, string][] = [
-      ["{ nope", `the schema package.json is not valid JSON: ${escapeForLog(parseError)}`],
-      ["null", "the schema package.json has no version string"],
-      ['{"version":1}', "the schema package.json has no version string"],
-    ];
-    for (const [i, [text, message]] of cases.entries()) {
-      const file = join(dir, `${i}.json`);
-      writeFileSync(file, text);
-      expect(() => readSchemaVersion(file), text).toThrow(new Error(message));
+  const parseError = (() => {
+    try {
+      JSON.parse("{ nope");
+    } catch (e) {
+      return (e as Error).message;
     }
-    const ok = join(dir, "ok.json");
+    return "";
+  })();
+  it.each([
+    ["{ nope", `the schema package.json is not valid JSON: ${escapeForLog(parseError)}`],
+    ["null", "the schema package.json has no version string"],
+    ['{"version":1}', "the schema package.json has no version string"],
+  ])("[DATA-017] readSchemaVersion refuses a package.json %s", (text, message) => {
+    const file = join(mkdtempSync(join(tmpdir(), "schema-pkg-")), "package.json");
+    writeFileSync(file, text);
+    expect(() => readSchemaVersion(file)).toThrow(new Error(message));
+  });
+
+  it("[DATA-017] readSchemaVersion reads the version string", () => {
+    const ok = join(mkdtempSync(join(tmpdir(), "schema-pkg-")), "ok.json");
     writeFileSync(ok, '{"version":"9.8.7"}');
     expect(readSchemaVersion(ok)).toBe("9.8.7");
   });
@@ -78,21 +78,19 @@ describe("schema layers", () => {
     empty("Entity", { id: "feat.a", provenance: { releaseDate: "" } }, "provenance.releaseDate", "patched entity");
     empty("Entity", { id: "subclass.a", subclass: { classId: "" } }, "subclass.classId");
     empty("Entity", { id: "feat.a", text: [{ origin: "TEXT_ORIGIN_ORIGINAL", markdown: "" }] }, "text[0].markdown");
-    expect(checkMessage("Entity", { id: "Bad Id" }).join()).toContain("pattern");
+    expect(checkMessage("Entity", { id: "Bad Id" })).toEqual(["/id must match pattern \"^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$\""]);
   });
 
   it("[DATA-007] strict schema rejects an unprefixed enum", () => {
     const problems = checkMessage("Source", { ...validSource, kind: "RULEBOOK" });
-    expect(problems.length).toBeGreaterThan(0);
-    expect(problems.join("\n")).toContain("kind");
-    expect(problems.join("\n")).toContain("SOURCE_KIND_RULEBOOK");
+    expect(problems).toEqual(["/kind must be equal to one of the allowed values: [\"SOURCE_KIND_RULEBOOK\",\"SOURCE_KIND_ERRATA\",\"SOURCE_KIND_FAQ\",\"SOURCE_KIND_GUIDE\",\"SOURCE_KIND_SCENARIO\",\"SOURCE_KIND_ADVENTURE\"]"]);
   });
 
   it("[DATA-007] strict schema rejects the Phase-0 type and level fields", () => {
     const base = { id: "feat.toughness", name: "Toughness", feat: {} };
     expect(checkMessage("Entity", base)).toEqual([]);
-    expect(checkMessage("Entity", { ...base, type: "feat" }).join("\n")).toContain("type");
-    expect(checkMessage("Entity", { ...base, level: 1 }).join("\n")).toContain("level");
+    expect(checkMessage("Entity", { ...base, type: "feat" })).toEqual(["/type must NOT have additional properties"]);
+    expect(checkMessage("Entity", { ...base, level: 1 })).toEqual(["/level must NOT have additional properties"]);
   });
 
   it("[DATA-008] fromJson rejects a double-set body", () => {

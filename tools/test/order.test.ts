@@ -52,16 +52,15 @@ describe("orderReleases [DATA-010]", () => {
     });
     expect(keys).toEqual(["c@2026-03-01"]);
     expect(errors).toHaveLength(1);
-    expect(errors[0]!.message).toContain("a@2026-01-01");
-    expect(errors[0]!.message).toContain("b@2026-01-01");
+    expect(errors[0]!.message).toBe("supersedes cycle among releases: a@2026-01-01, b@2026-01-01");
   });
 
   it("reports an unknown ReleaseRef on release.yaml and still orders the release", () => {
     const { keys, errors } = order(sourceTree("a", R, [["2026-01-01", [["ghost", "2020-01-01"]]]]));
     expect(keys).toEqual(["a@2026-01-01"]);
     expect(errors).toHaveLength(1);
-    expect(errors[0]!.path).toMatch(/a\/2026-01-01\/release\.yaml$/);
-    expect(errors[0]!.message).toContain("ghost@2020-01-01");
+    expect(errors[0]!.path).toMatch(/\/sources\/a\/2026-01-01\/release\.yaml$/);
+    expect(errors[0]!.message).toBe("supersedes unknown release `ghost@2020-01-01`");
   });
 });
 
