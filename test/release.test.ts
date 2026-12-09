@@ -70,9 +70,10 @@ const changelog = "# Changelog\n\n## 0.3.0\n\nAdded things.\n\n## 0.2.0\n\nOlder
 describe("versions", () => {
   it("[RELEASE-001] parseVersion accepts exact X.Y.Z without leading zeros", () => {
     expect(parseVersion("0.10.3")).toEqual([0, 10, 3]);
-    for (const bad of ["01.0.0", "0.3", "v0.3.0", "0.3.0-rc.1", "0.3.0 ", "1.2.3.4", ""]) {
-      expect(parseVersion(bad), bad).toBeUndefined();
-    }
+  });
+
+  it.each(["01.0.0", "0.3", "v0.3.0", "0.3.0-rc.1", "0.3.0 ", "1.2.3.4", ""])("[RELEASE-001] parseVersion rejects %j", (bad) => {
+    expect(parseVersion(bad)).toBeUndefined();
   });
 
   it("[RELEASE-001] parseVersion and tagVersion accept only strings", () => {
@@ -83,7 +84,10 @@ describe("versions", () => {
 
   it("[RELEASE-001] tagVersion reads only a whole vX.Y.Z", () => {
     expect(tagVersion("v1.0.0")).toBe("1.0.0");
-    for (const bad of ["v1.0.0\n::error::x", "x\nv1.0.0", "vnext", "1.0.0", "v1.0", "v01.0.0"]) expect(tagVersion(bad), bad).toBeUndefined();
+  });
+
+  it.each(["v1.0.0\n::error::x", "x\nv1.0.0", "vnext", "1.0.0", "v1.0", "v01.0.0"])("[RELEASE-001] tagVersion rejects %j", (bad) => {
+    expect(tagVersion(bad)).toBeUndefined();
   });
 
   it("[RELEASE-001] compareVersions compares numerically and throws on a malformed version", () => {
@@ -133,7 +137,7 @@ describe("check command", () => {
     commitVersion(r, "0.3.0");
     const bad = cli(r.dir, "check");
     expect(bad.status).toBe(1);
-    expect(bad.stderr).toContain("0.3.0");
+    expect(bad.stderr).toBe('release: CHANGELOG.md has no section for version "0.3.0"\n');
     writeFileSync(join(r.dir, "CHANGELOG.md"), "## 0.3.0\n\nNotes.\n");
     expect(cli(r.dir, "check").status).toBe(0);
   });
@@ -156,9 +160,11 @@ describe("releaseTags", () => {
   });
 
   it("[RELEASE-002] throws when git fails", () => {
+    // A .git file naming a missing directory fails git whatever repository holds the temp directory.
     const dir = tempDir("release-nogit-");
-    const env = testEnv({ GIT_CEILING_DIRECTORIES: dirname(dir) });
-    expect(() => releaseTags(dir, env)).toThrow();
+    writeFileSync(join(dir, ".git"), `gitdir: ${join(dir, "missing")}\n`);
+    // Our prefix is exact; git's exit code and its quoted report are git's own.
+    expect(() => releaseTags(dir, testEnv())).toThrow(/^git tag failed \(exit [1-9]\d*\): "[^\n]*"$/);
   });
 });
 
@@ -211,7 +217,9 @@ describe("planPush", () => {
   });
 
   it("[RELEASE-002] warns about a missing tag only above every release tag, compared numerically", () => {
-    expect(planPush({ ...base, version: "0.10.0", before: "0.10.0", tags: ["v0.9.0"] }).warning).toMatch(/v0\.10\.0/);
+    expect(planPush({ ...base, version: "0.10.0", before: "0.10.0", tags: ["v0.9.0"] }).warning).toBe(
+      "v0.10.0 has no tag, and this push doesn't change the version. If no run is publishing it, a manual semver run of publish.yml releases it",
+    );
     expect(planPush({ ...base, version: "0.9.0", before: "0.9.0", tags: ["v0.10.0"] }).warning).toBeUndefined();
   });
 
@@ -346,7 +354,7 @@ describe("plan command", () => {
     const out = cli(r.dir, "plan", "--event", "push", "--before", r.before);
     expect(out.status, out.stderr).toBe(0);
     expect(out.stdout).toBe("release=false\nrebuild=false\ntag=\n");
-    expect(out.stderr).toMatch(/^::warning::[^\n]*v0\.3\.0[^\n]*manual semver run of publish\.yml[^\n]*\n$/);
+    expect(out.stderr).toBe("::warning::v0.3.0 has no tag, and this push doesn't change the version. If no run is publishing it, a manual semver run of publish.yml releases it\n");
     expect(existsSync(join(r.dir, "notes.md"))).toBe(false);
   });
 
@@ -382,7 +390,7 @@ describe("plan command", () => {
     const out = cli(r.dir, "plan", "--event", "push", "--before", bumped);
     expect(out.status, out.stderr).toBe(0);
     expect(out.stdout).toBe("release=false\nrebuild=false\ntag=\n");
-    expect(out.stderr).toMatch(/^::warning::[^\n]*v0\.2\.0 is already released at [0-9a-f]{40}[^\n]*\n$/);
+    expect(out.stderr).toBe(`::warning::v0.2.0 is already released at ${r.git("rev-parse", "v0.2.0^{commit}")}, so this push releases nothing\n`);
     expect(existsSync(join(r.dir, "notes.md"))).toBe(false);
   });
 
@@ -403,18 +411,20 @@ describe("plan command", () => {
     commitVersion(r, "0.1.0", "down");
     const out = cli(r.dir, "plan", "--event", "push", "--before", r.before);
     expect(out.status).toBe(1);
-    expect(out.stderr).toContain("0.1.0");
+    expect(out.stderr).toBe('release: version "0.1.0" is below the latest tag "v0.2.0"\n');
   });
 
-  it("[RELEASE-002] does not warn at 0.0.0, with a tag, or when releasing", () => {
-    for (const [before, version, tag] of [["0.0.0", "0.0.0", "v0.1.0"], ["0.2.0", "0.2.0", "v0.2.0"], ["0.2.0", "0.3.0", "v0.2.0"]] as const) {
-      const r = pushRepo(before);
-      r.git("tag", tag);
-      commitVersion(r, version, "next");
-      const out = cli(r.dir, "plan", "--event", "push", "--before", r.before);
-      expect(out.status, out.stderr).toBe(0);
-      expect(out.stderr).toBe("");
-    }
+  it.each([
+    ["at 0.0.0", "0.0.0", "0.0.0", "v0.1.0"],
+    ["with a tag", "0.2.0", "0.2.0", "v0.2.0"],
+    ["when releasing", "0.2.0", "0.3.0", "v0.2.0"],
+  ])("[RELEASE-002] does not warn %s", (_name, before, version, tag) => {
+    const r = pushRepo(before);
+    r.git("tag", tag);
+    commitVersion(r, version, "next");
+    const out = cli(r.dir, "plan", "--event", "push", "--before", r.before);
+    expect(out.status, out.stderr).toBe(0);
+    expect(out.stderr).toBe("");
   });
 
   it("[RELEASE-002] an invalid version fails without a warning", () => {
@@ -433,9 +443,11 @@ describe("plan command", () => {
     const out = cli(r.dir, "plan", "--event", "push", "--before", blob);
     expect(out.status).toBe(1);
     expect(out.stdout).toBe("");
-    expect(out.stderr).toContain(blob);
-    expect(out.stderr).toContain("git merge-base failed");
-    expect(out.stderr).not.toContain("force-pushed");
+    // git's own text follows our prefix; pin the prefix exactly and the closing quote and newline.
+    const prefix = `release: git merge-base failed for before "${blob}": "`;
+    expect(out.stderr.startsWith(prefix)).toBe(true);
+    expect(out.stderr.endsWith('"\n')).toBe(true);
+    expect(out.stderr.slice(prefix.length)).toContain(blob);
   });
 
   describe("from a fresh clone", () => {
@@ -460,9 +472,7 @@ describe("plan command", () => {
       const out = plan(dir, before);
       expect(out.status, out.stdout).toBe(1);
       expect(out.stdout).toBe("");
-      expect(out.stderr).toContain(before);
-      expect(out.stderr).toContain("force-pushed");
-      expect(out.stderr).toContain("manual semver run of publish.yml");
+      expect(out.stderr).toBe(`release: before "${before}" is not an ancestor of HEAD, so main was force-pushed. A manual semver run of publish.yml releases the version if it has no tag\n`);
       expect(existsSync(join(dir, "notes.md"))).toBe(false);
     };
 
@@ -552,7 +562,7 @@ describe("plan command", () => {
     const out = cli(r.dir, "plan", "--event", "push", "--before", before);
     expect(out.status).toBe(1);
     expect(out.stdout).toBe("");
-    expect(out.stderr).toContain("40");
+    expect(out.stderr).toBe(`release: --before must be 40 lowercase hex characters, got "${before}"\n`);
   });
 
   it.each([
@@ -572,7 +582,7 @@ describe("plan command", () => {
     const out = cli(r.dir, "plan", "--event", "manual");
     expect(out.status).toBe(1);
     expect(out.stdout).toBe("");
-    expect(out.stderr).toContain("unreleased");
+    expect(out.stderr).toBe("release: version 0.0.0 is unreleased\n");
   });
 
   it("[RELEASE-002] fails for a version below a reachable tag", () => {
@@ -581,7 +591,7 @@ describe("plan command", () => {
     commitVersion(r, "0.1.0");
     const out = cli(r.dir, "plan", "--event", "push", "--before", r.before);
     expect(out.status).toBe(1);
-    expect(out.stderr).toContain("0.1.0");
+    expect(out.stderr).toBe('release: version "0.1.0" is below the latest tag "v0.2.0"\n');
   });
 
   it("[RELEASE-002] re-runs a release when a higher tag exists off the history", () => {
@@ -634,7 +644,7 @@ describe("plan command", () => {
     r.git("tag", "v0.2.0");
     const out = cli(r.dir, "plan", "--event", "manual");
     expect(out.status).toBe(1);
-    expect(out.stderr).toContain("v0.2.0");
+    expect(out.stderr).toBe('release: "v0.2.0" does not contain scripts/release.mjs\n');
   });
 
   it("[RELEASE-002] a manual run releases an untagged version", () => {

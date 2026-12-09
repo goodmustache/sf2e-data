@@ -189,19 +189,18 @@ describe("resolveUpstream, semver", () => {
     const state = { repos: { [SCHEMA]: {} }, fail: [{ match: "git/ref", status: 500, message: "Server Error" }] };
     const r = resolve(state, { channel: "semver", repo: SCHEMA, tag: "v0.2.0" });
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain("Server Error (HTTP 500)");
+    expect(r.stderr).toBe('gh api "repos/goodmustache/sf2e-schema/git/ref/tags/v0.2.0" failed (exit 1): "gh: Server Error (HTTP 500)"');
   });
 
-  it("[RELEASE-006] rejects a repository or tag that isn't valid before any gh call", () => {
-    for (const input of [
-      { channel: "semver" as const, repo: "../x", tag: "v0.2.0" },
-      { channel: "semver" as const, repo: SCHEMA, tag: "main" },
-      { channel: "semver" as const, repo: SCHEMA },
-    ]) {
-      const r = resolve({ repos: {} }, input);
-      expect(r.status).toBe(1);
-      expect(r.paths).toEqual([]);
-    }
+  it.each([
+    ["a repository that is not owner/name", { channel: "semver" as const, repo: "../x", tag: "v0.2.0" }, 'the schema repository must be owner/name, got "../x"'],
+    ["a tag that is not vX.Y.Z", { channel: "semver" as const, repo: SCHEMA, tag: "main" }, 'the schema tag must be vX.Y.Z, got "main"'],
+    ["no tag", { channel: "semver" as const, repo: SCHEMA }, 'the schema tag must be vX.Y.Z, got "undefined"'],
+  ])("[RELEASE-006] rejects %s before any gh call", (_name, input, message) => {
+    const r = resolve({ repos: {} }, input);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe(message);
+    expect(r.paths).toEqual([]);
   });
 });
 
@@ -279,7 +278,7 @@ describe("resolveUpstream, delta", () => {
   });
 
   it.each([
-    ["the tag is missing", { releases: [deltaRelease(schemaBuild(D, 4, versionJson(), 10))] }],
+    ["the tag is missing", { releases: [deltaRelease(schemaBuild(D, 4, versionJson(), 10))] }, `${FORK} has no delta tag`],
     ["the release is missing", { refs: { "tags/delta": { type: "commit", sha: D } } }],
     ["the only build is still uploading", deltaRepo(schemaBuild(D, 4, versionJson(), 10, "starter"))],
     ["one asset is still uploading", deltaRepo(schemaBuild(D, 4, versionJson(), 10).map((a, i) => (i === 2 ? { ...a, state: "starter" } : a)))],
@@ -294,10 +293,10 @@ describe("resolveUpstream, delta", () => {
         releases: [deltaRelease([...schemaBuild(Q, 3, versionJson({ commit: Q }), 10), ...schemaBuild(D, 4, versionJson(), 20, "starter")])],
       },
     ],
-  ])("[RELEASE-006] fails naming the repository when %s", (_name, repo) => {
+  ] as [string, object, string?][])("[RELEASE-006] fails naming the repository when %s", (_name, repo, message) => {
     const r = delta(repo);
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain(FORK);
+    expect(r.stderr).toBe(message ?? `${FORK}'s delta commit ${D} has no complete build with a delta version.json for that commit`);
   });
 });
 
@@ -306,12 +305,13 @@ describe("packageJsonWithOverride", () => {
   const OVERRIDE = { "@goodmustache/sf2e-schema": SPEC };
   const REFUSED = "package.json already has overrides, so the schema override can't be added";
 
-  it("[RELEASE-006] packageJsonWithOverride adds the override and refuses an existing one", () => {
+  it("[RELEASE-006] packageJsonWithOverride adds the override", () => {
     const text = packageJsonWithOverride('{"name":"x"}', SPEC);
     expect(text).toBe(`${JSON.stringify({ name: "x", overrides: OVERRIDE }, null, 2)}\n`);
-    for (const existing of ['{"overrides":{"foo":"1.0.0"}}', '{"name":"x","overrides":{}}', '{"overrides":null}']) {
-      expect(() => packageJsonWithOverride(existing, SPEC)).toThrow(new Error(REFUSED));
-    }
+  });
+
+  it.each(['{"overrides":{"foo":"1.0.0"}}', '{"name":"x","overrides":{}}', '{"overrides":null}'])("[RELEASE-006] packageJsonWithOverride refuses an existing override: %s", (existing) => {
+    expect(() => packageJsonWithOverride(existing, SPEC)).toThrow(new Error(REFUSED));
   });
 
   it("[RELEASE-006] packageJsonWithOverride keeps the other keys", () => {
@@ -836,19 +836,17 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.packageJson).toBe(packageJson);
   });
 
-  it("[RELEASE-006] the patch refusal comes before the Actions check on an override", () => {
+  it.each([
+    ["the delta channel", () => ({ gh: { repos: { [SCHEMA]: deltaRepo() } }, installed: "0.3.0", channel: "delta" as const, env: {} as Record<string, string> })],
+    ["a version override", () => ({ gh: pinTag(), installed: "0.2.0", env: { SF2E_SCHEMA_VERSION: "v0.1.0" } })],
+  ])("[RELEASE-006] the patch refusal comes before the Actions check on %s", (_name, scenario) => {
     const pkg = JSON.parse(repoPackageJson) as object;
     const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "@goodmustache/sf2e-schema": "patches/x.patch" } }, null, 2)}\n`;
-    for (const s of [
-      { gh: { repos: { [SCHEMA]: deltaRepo() } }, installed: "0.3.0", channel: "delta" as const, env: {} as Record<string, string> },
-      { gh: pinTag(), installed: "0.2.0", env: { SF2E_SCHEMA_VERSION: "v0.1.0" } },
-    ]) {
-      const r = install({ ...s, packageJson });
-      expect(r.status).toBe(1);
-      expect(r.stderr).toBe("upstream: package.json patches @goodmustache/sf2e-schema, which would change the installed files\n");
-      expect(r.gh).toEqual([]);
-      expect(r.bun).toEqual([]);
-    }
+    const r = install({ ...scenario(), packageJson });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe("upstream: package.json patches @goodmustache/sf2e-schema, which would change the installed files\n");
+    expect(r.gh).toEqual([]);
+    expect(r.bun).toEqual([]);
   });
 
   it("[RELEASE-006] the repository the pin names is recorded as written, without case folding", () => {
