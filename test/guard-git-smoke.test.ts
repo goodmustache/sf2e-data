@@ -1,6 +1,6 @@
 // Tests for docs/specs/data-pipeline.md: the hooks are the guard-git subtree, wired into this repository (DATA-022).
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { testEnv } from "./helpers/env.ts";
@@ -61,9 +61,14 @@ describe("the host runs guard-git from the subtree", () => {
     expect(PRE_TOOL_USE).toContain('"${CLAUDE_PROJECT_DIR}/guard-git/guard-git.mjs"');
     expect(PRE_TOOL_USE).not.toContain(".claude/hooks/guard-git.mjs");
     expect(read("scripts/setup-claude.sh")).toContain("config core.hooksPath guard-git/githooks");
-    expect(read("scripts/repo-guard.mjs")).toContain('from "../guard-git/forbidden.mjs"');
+    expect(read("scripts/repo-guard.mjs")).toContain('await import("../guard-git/forbidden.mjs")');
     expect(read("scripts/cli.mjs")).toContain('from "../guard-git/log.mjs"');
     expect(read("scripts/cli.d.mts")).toContain('from "../guard-git/log.d.mts"');
+  });
+
+  it("[DATA-022] settings ask before editing guard-git/", () => {
+    const { permissions } = JSON.parse(read(".claude/settings.json")) as { permissions: { ask: string[] } };
+    expect(permissions.ask).toEqual(["Bash(git push *)", "Edit(LEGAL.md)", "Edit(LICENSE)", "Edit(NOTICE)", "Edit(guard-git/**)"]);
   });
 
   it("[DATA-022] a commit that stages a PDF is refused, and so are the commands that would get around the hooks", () => {
@@ -93,5 +98,51 @@ describe("the host runs guard-git from the subtree", () => {
     const commit = git(dir, "commit", "-m", "pdf");
     expect(commit.status).not.toBe(0);
     expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
+  });
+});
+
+describe("repo-guard without a usable guard-git/", () => {
+  /** A repository holding `scripts/` and the guard-git/ files named in `files` (name -> text; `null` copies the real file). */
+  function bare(files: Record<string, string | null> = {}): string {
+    const dir = tempDir("guard-git-missing-");
+    cpSync(join(root, "scripts"), join(dir, "scripts"), { recursive: true });
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(join(dir, "guard-git"), { recursive: true });
+      if (text === null) cpSync(join(root, "guard-git", name), join(dir, "guard-git", name));
+      else writeFileSync(join(dir, "guard-git", name), text);
+    }
+    expect(git(dir, "init", "-q").status).toBe(0);
+    return dir;
+  }
+  const guard = (dir: string) => spawnSync(process.execPath, ["--no-env-file", join(dir, "scripts/repo-guard.mjs"), "--staged"], { cwd: dir, env: testEnv(), encoding: "utf8", timeout: 20_000 });
+
+  it("[DATA-022] reports a missing guard-git/ in one line", () => {
+    const r = guard(bare());
+    expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
+    expect(r.stderr).toMatch(/^repo-guard: guard-git\/ is missing or incomplete: [\x20-\x7e]+\n$/);
+  });
+
+  it("[DATA-022] reports a guard-git/forbidden.mjs that throws in one line, with no ##[ in it", () => {
+    const r = guard(bare({ "forbidden.mjs": 'throw new Error("boom\\u0000\\nsecond ##[warning]x");\n' }));
+    expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
+    expect(r.stderr).toBe("repo-guard: guard-git/ is missing or incomplete: boom??second ??[warning]x\n");
+    expect(r.stderr).not.toContain("##[");
+  });
+
+  it("[DATA-022] reports a guard-git/forbidden.mjs without a forbidden export in one line", () => {
+    const r = guard(bare({ "forbidden.mjs": "export const other = 1;\n", "log.mjs": null }));
+    expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
+    expect(r.stderr).toBe("repo-guard: guard-git/ is missing or incomplete: guard-git/forbidden.mjs has no forbidden export\n");
+  });
+
+  it("[DATA-022] reports a missing guard-git/log.mjs in one line", () => {
+    const r = guard(bare({ "forbidden.mjs": null }));
+    expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
+    expect(r.stderr).toMatch(/^repo-guard: guard-git\/ is missing or incomplete: [\x20-\x7e]+\n$/);
+  });
+
+  it("[DATA-022] runs as before when guard-git/ is complete", () => {
+    const r = guard(bare({ "forbidden.mjs": null, "log.mjs": null }));
+    expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
   });
 });

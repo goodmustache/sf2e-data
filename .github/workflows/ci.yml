@@ -75,7 +75,7 @@ jobs:
               && [[ $probe == "repo-guard: --commits needs a commit" ]]; then
               guard=$copy/scripts/repo-guard.mjs
             else
-              echo "::notice::the base commit's repo-guard has no --commits, so this commit's runs"
+              echo "::notice::the base commit has no guard-git/forbidden.mjs, guard-git/log.mjs or scripts/cli.mjs, or its repo-guard has no --commits, so this commit's own repo-guard checks each commit"
             fi
           fi
           # A push that creates the branch has an all-zero before: check every commit on it.

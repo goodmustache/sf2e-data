@@ -8,8 +8,13 @@
 // lists adds one (DATA-006, DATA-022).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { errorForLog, escapeForLog } from "./cli.mjs";
-import { forbidden } from "../guard-git/forbidden.mjs";
+
+// guard-git's forbidden-path rule and cli.mjs's log helpers, loaded in the try at the end when this runs as a script, so a missing
+// or broken guard-git/ fails with one line, which is escaped by `printable` since escapeForLog can't be loaded.
+let forbidden, errorForLog, escapeForLog;
+
+/** `text` with each byte that is not printable ASCII, and each `#`, written as `?`. */
+const printable = (text) => Array.from(Buffer.from(String(text)), (b) => (b >= 0x20 && b < 0x7f && b !== 0x23 ? String.fromCharCode(b) : "?")).join("");
 
 /**
  * The paths `git <args>` lists, NUL-separated. Paths come from `-z`, so a path git would quote (non-ASCII, control
@@ -118,6 +123,14 @@ function main(args) {
 }
 
 if (import.meta.main) {
+  try {
+    ({ forbidden } = await import("../guard-git/forbidden.mjs"));
+    ({ errorForLog, escapeForLog } = await import("./cli.mjs"));
+    if (typeof forbidden !== "function") throw new Error("guard-git/forbidden.mjs has no forbidden export");
+  } catch (e) {
+    console.error(`repo-guard: guard-git/ is missing or incomplete: ${printable(e instanceof Error ? e.message : e)}`);
+    process.exit(1);
+  }
   try {
     main(process.argv.slice(2));
   } catch (e) {

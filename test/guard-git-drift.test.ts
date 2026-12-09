@@ -6,131 +6,197 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { testEnv } from "./helpers/env.ts";
 import { removeTempDirs, root, tempDir } from "./helpers/workflow.ts";
-
-const script = join(root, "scripts", "guard-git-drift.mjs");
-const IDENTITY = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
+import { DEFAULT_REMOTE } from "../scripts/guard-git-drift.mjs";
 
 vi.setConfig({ testTimeout: 30_000 });
 afterAll(removeTempDirs);
 
-const git = (dir: string, ...args: string[]) => {
-  const r = spawnSync("git", args, { cwd: dir, encoding: "utf8", env: testEnv(IDENTITY) });
-  expect(r.stderr).not.toMatch(/^(fatal|error):/m);
-  expect(r.status).toBe(0);
-  return r.stdout.trim();
+const script = join(root, "scripts", "guard-git-drift.mjs");
+const IDENTITY = {
+  GIT_AUTHOR_NAME: "t",
+  GIT_AUTHOR_EMAIL: "t@example.com",
+  GIT_COMMITTER_NAME: "t",
+  GIT_COMMITTER_EMAIL: "t@example.com",
 };
 
-/** Commits `files` in `dir`. */
-function commit(dir: string, files: Record<string, string>, message = "c") {
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(join(dir, name, ".."), { recursive: true });
-    writeFileSync(join(dir, name), text);
-  }
-  git(dir, "add", "-A");
-  git(dir, "commit", "-q", "--no-gpg-sign", "-m", message);
+function git(dir: string, ...args: string[]): string {
+  const r = spawnSync("git", ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], {
+    cwd: dir,
+    encoding: "utf8",
+    env: testEnv(IDENTITY),
+  });
+  expect(r.status, r.stderr).toBe(0);
+  return r.stdout.trim();
 }
 
-/** An upstream repository with a commit tagged v0.1.0, as a file:// URL. */
+/** Commits `text` as `file` in `dir` and returns the commit. */
+function commit(dir: string, file: string, text: string): string {
+  mkdirSync(join(dir, file, ".."), { recursive: true });
+  writeFileSync(join(dir, file), text);
+  git(dir, "add", "-f", file);
+  git(dir, "commit", "-q", "-m", `edit ${file}`);
+  return git(dir, "rev-parse", "HEAD");
+}
+
+/** Commits a change to the upstream `dir` and tags it `tag`; returns the commit. */
+function release(dir: string, tag: string): string {
+  const sha = commit(dir, "guard.mjs", `${tag}\n`);
+  git(dir, "tag", tag);
+  return sha;
+}
+
+/** A guard-git upstream with v0.1.0 at its first commit, as a `file://` URL. */
 function upstream() {
-  const dir = tempDir("drift-upstream-");
+  const dir = tempDir("guard-git-upstream-");
   git(dir, "init", "-q", "-b", "main");
-  commit(dir, { "forbidden.mjs": "export const forbidden = () => false;\n", "docs/spec.md": "spec\n" });
-  git(dir, "tag", "v0.1.0");
-  return { dir, url: `file://${dir}` };
+  const v1 = release(dir, "v0.1.0");
+  return { dir, url: `file://${dir}`, v1 };
 }
 
-/** Commits a change to the upstream and tags it `tag`. */
-function release(up: { dir: string }, tag: string) {
-  commit(up.dir, { "forbidden.mjs": "export const forbidden = () => true;\n" }, tag);
-  git(up.dir, "tag", tag);
-}
-
-/** A host repository that added the upstream's `ref` as guard-git/ with `git subtree add --squash`. */
-function host(url: string, ref = "v0.1.0") {
-  const dir = tempDir("drift-host-");
+/** A host with a file of its own and `guard-git/` added from `ref` of the upstream. */
+function host(url: string, ref: string) {
+  const dir = tempDir("guard-git-host-");
   git(dir, "init", "-q", "-b", "main");
-  commit(dir, { "README.md": "host\n" });
+  commit(dir, "README.md", "host\n");
   git(dir, "subtree", "add", "--prefix", "guard-git", "--squash", url, ref);
   return dir;
 }
 
-const run = (cwd: string, args: string[]) => spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd, encoding: "utf8", env: testEnv() });
+function drift(dir: string, remote: string) {
+  return spawnSync(process.execPath, ["--no-env-file", script, "--remote", remote], {
+    cwd: dir,
+    encoding: "utf8",
+    env: testEnv(),
+    timeout: 20_000,
+  });
+}
 
-describe("the guard-git drift check [DATA-024]", () => {
-  it("[DATA-024] passes on a guard-git/ that is the tree of a tagged commit", () => {
+function pull(dir: string, url: string, ref: string) {
+  git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", url, ref);
+}
+
+/** The exact stderr for the tree of guard-git/ not being the tree of upstream commit `split`. */
+function mismatch(split: string): string {
+  return `guard-git-drift: guard-git/ differs from the tree of ${split}\n`;
+}
+
+describe("guard-git drift check [DATA-024]", () => {
+  it("[DATA-024] passes when guard-git/ is the tree of a tagged upstream commit", () => {
     const up = upstream();
-    const r = run(host(up.url), ["--remote", up.url]);
-    expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+    const dir = host(up.url, "v0.1.0");
+    expect(drift(dir, up.url)).toMatchObject({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
   });
 
   it("[DATA-024] uses the newest subtree squash", () => {
     const up = upstream();
-    const dir = host(up.url);
-    release(up, "v0.2.0");
-    git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.2.0");
-    const r = run(dir, ["--remote", up.url]);
-    expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+    const dir = host(up.url, "v0.1.0");
+    release(up.dir, "v0.2.0");
+    pull(dir, up.url, "v0.2.0");
+    expect(drift(dir, up.url)).toMatchObject({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+  });
+
+  it("[DATA-024] uses the newest squash, not the oldest or the highest tag, after a pull back", () => {
+    const up = upstream();
+    const dir = host(up.url, "v0.1.0");
+    release(up.dir, "v0.2.0");
+    release(up.dir, "v0.3.0");
+    pull(dir, up.url, "v0.3.0");
+    pull(dir, up.url, "v0.2.0");
+    expect(git(dir, "rev-parse", "HEAD:guard-git")).toBe(git(up.dir, "rev-parse", "v0.2.0^{tree}"));
+    expect(drift(dir, up.url)).toMatchObject({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
   });
 
   it("[DATA-024] fails when guard-git/ is the older tag's tree after a newer squash", () => {
     const up = upstream();
-    const dir = host(up.url);
-    release(up, "v0.2.0");
-    git(dir, "subtree", "pull", "--prefix", "guard-git", "--squash", up.url, "v0.2.0");
-    commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => false;\n" }, "revert the pull");
-    const r = run(dir, ["--remote", up.url]);
+    const dir = host(up.url, "v0.1.0");
+    release(up.dir, "v0.2.0");
+    pull(dir, up.url, "v0.2.0");
+    commit(dir, "guard-git/guard.mjs", "v0.1.0\n");
+    expect(git(dir, "rev-parse", "HEAD:guard-git")).toBe(git(up.dir, "rev-parse", "v0.1.0^{tree}"));
+    const r = drift(dir, up.url);
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/^guard-git-drift: guard-git\/ differs from the tree of [0-9a-f]{40}\n$/);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(mismatch(git(up.dir, "rev-parse", "v0.2.0")));
   });
 
-  it("[DATA-024] fails when a file under guard-git/ is edited", () => {
+  it("[DATA-024] fails when a file under guard-git/ was edited", () => {
     const up = upstream();
-    const dir = host(up.url);
-    commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => true;\n" });
-    const r = run(dir, ["--remote", up.url]);
+    const dir = host(up.url, "v0.1.0");
+    commit(dir, "guard-git/guard.mjs", "edited\n");
+    const r = drift(dir, up.url);
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/^guard-git-drift: guard-git\/ differs from the tree of [0-9a-f]{40}\n$/);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(mismatch(up.v1));
   });
 
-  it("[DATA-024] fails when guard-git/ was squashed from an untagged upstream commit", () => {
+  it("[DATA-024] fails when a file was added under guard-git/", () => {
     const up = upstream();
-    commit(up.dir, { "forbidden.mjs": "export const forbidden = () => true;\n" });
-    const r = run(host(up.url, "main"), ["--remote", up.url]);
+    const dir = host(up.url, "v0.1.0");
+    commit(dir, "guard-git/extra.mjs", "extra\n");
+    const r = drift(dir, up.url);
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/^guard-git-drift: [0-9a-f]{40} is not reachable from a v\* tag at /);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(mismatch(up.v1));
   });
 
-  it("[DATA-024] fails when no commit has a git-subtree-dir trailer", () => {
+  it("[DATA-024] fails when the squashed upstream commit is not reachable from a v* tag", () => {
     const up = upstream();
-    const dir = tempDir("drift-host-");
+    git(up.dir, "checkout", "-q", "-b", "dev");
+    const untagged = commit(up.dir, "guard.mjs", "untagged\n");
+    const dir = host(up.url, "dev");
+    const r = drift(dir, up.url);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(
+      `guard-git-drift: ${untagged} is not reachable from a v* tag at ${JSON.stringify(up.url)}\n`,
+    );
+  });
+
+  it("[DATA-024] fails when no commit has a git-subtree-dir: guard-git trailer", () => {
+    const up = upstream();
+    const dir = tempDir("guard-git-host-");
     git(dir, "init", "-q", "-b", "main");
-    commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => false;\n" });
-    const r = run(dir, ["--remote", up.url]);
+    commit(dir, "guard-git/guard.mjs", "one\n");
+    const r = drift(dir, up.url);
     expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
     expect(r.stderr).toBe("guard-git-drift: no commit has a git-subtree-dir: guard-git trailer\n");
   });
 
-  it("[DATA-024] fails when the newest git-subtree-dir commit has no git-subtree-split trailer", () => {
+  it("[DATA-024] fails when the subtree commit has no git-subtree-split trailer", () => {
     const up = upstream();
-    const dir = tempDir("drift-host-");
+    const dir = tempDir("guard-git-host-");
     git(dir, "init", "-q", "-b", "main");
-    commit(dir, { "guard-git/forbidden.mjs": "export const forbidden = () => false;\n" }, "Squashed\n\ngit-subtree-dir: guard-git");
-    const r = run(dir, ["--remote", up.url]);
+    commit(dir, "guard-git/guard.mjs", "one\n");
+    git(dir, "commit", "-q", "--allow-empty", "-m", "Squashed\n\ngit-subtree-dir: guard-git\n");
+    const r = drift(dir, up.url);
     expect(r.status).toBe(1);
-    expect(r.stderr).toBe("guard-git-drift: the newest git-subtree-dir: guard-git commit has no git-subtree-split trailer\n");
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe(
+      "guard-git-drift: the newest git-subtree-dir: guard-git commit has no git-subtree-split trailer\n",
+    );
   });
 
   it("[DATA-024] fails when the remote can't be reached", () => {
     const up = upstream();
-    const dir = host(up.url);
-    const r = run(dir, ["--remote", `file://${join(dir, "missing")}`]);
+    const dir = host(up.url, "v0.1.0");
+    const r = drift(dir, `file://${join(dir, "no-such-repository")}`);
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/^guard-git-drift: git fetch "file:[^\n]*failed: /);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toMatch(/^guard-git-drift: git fetch "file:[^\n]*" failed: [^\n]*\n$/);
   });
 
   it("[DATA-024] refuses a remote that could be an option, and an unknown argument", () => {
-    const dir = host(upstream().url);
-    expect(run(dir, ["--remote", "-x"]).status).toBe(1);
-    expect(run(dir, ["extra"]).status).toBe(1);
+    const up = upstream();
+    const dir = host(up.url, "v0.1.0");
+    for (const args of [["--remote", "-x"], ["extra"]]) {
+      const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd: dir, encoding: "utf8", env: testEnv(), timeout: 20_000 });
+      expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
+      expect(r.stderr).toMatch(/^guard-git-drift: [^\n]*\n$/);
+    }
+  });
+
+  it("[DATA-024] defaults to the goodmustache/guard-git remote", () => {
+    expect(DEFAULT_REMOTE).toBe("https://github.com/goodmustache/guard-git");
   });
 });
