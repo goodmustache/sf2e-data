@@ -184,17 +184,22 @@ describe("guard-git drift check [DATA-024]", () => {
     const r = drift(dir, `file://${join(dir, "no-such-repository")}`);
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^guard-git-drift: git fetch "file:[^\n]*" failed: [^\n]*\n$/);
+    // Our prefix is exact; the quoted remainder is git's own text.
+    const remote = join(dir, "no-such-repository");
+    const prefix = `guard-git-drift: git fetch "file://${remote}" failed: "`;
+    expect(r.stderr.startsWith(prefix)).toBe(true);
+    expect(r.stderr.endsWith('"\n')).toBe(true);
+    expect(r.stderr.split("\n")).toHaveLength(2);
   });
 
-  it("[DATA-024] refuses a remote that could be an option, and an unknown argument", () => {
+  it.each([
+    ["a remote that could be an option", ["--remote", "-x"], 'guard-git-drift: the remote "-x" starts with a dash\n'],
+    ["an unknown argument", ["extra"], 'guard-git-drift: unexpected argument "extra"\n'],
+  ])("[DATA-024] refuses %s", (_name, args, stderr) => {
     const up = upstream();
     const dir = host(up.url, "v0.1.0");
-    for (const args of [["--remote", "-x"], ["extra"]]) {
-      const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd: dir, encoding: "utf8", env: testEnv(), timeout: 20_000 });
-      expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
-      expect(r.stderr).toMatch(/^guard-git-drift: [^\n]*\n$/);
-    }
+    const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd: dir, encoding: "utf8", env: testEnv(), timeout: 20_000 });
+    expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({ status: 1, stdout: "", stderr });
   });
 
   it("[DATA-024] defaults to the goodmustache/guard-git remote", () => {

@@ -221,7 +221,7 @@ describe("needsDelta [RELEASE-004]", () => {
   });
 
   it("rejects an unknown event", () => {
-    expect(() => needsDelta({ ...base, event: "pull_request" })).toThrow();
+    expect(() => needsDelta({ ...base, event: "pull_request" })).toThrow(new Error('unknown event "pull_request"'));
   });
 });
 
@@ -295,18 +295,14 @@ ${answer}
   it("[RELEASE-006] --head is escaped in the error", () => {
     const r = run(`fail("must not be called");`, ["--event", "push", "--head", "a\nb\x1b[31m"]);
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain(String.raw`got "a\nb\u001b[31m"`);
-    expect(r.stderr).not.toContain("\x1b");
-    expect(r.stderr.trimEnd().split("\n")).toHaveLength(1);
+    expect(r.stderr).toBe(String.raw`delta: --head must be 40 hex characters, got "a\nb\u001b[31m"` + "\n");
   });
 
-  it("push and workflow_dispatch build without calling gh", () => {
-    for (const event of ["push", "workflow_dispatch"]) {
-      const r = run(`fail("must not be called");`, ["--event", event, "--head", A]);
-      expect(r.status).toBe(0);
-      expect(r.stdout).toBe("build=true\n");
-      expect(r.calls).toBe("");
-    }
+  it.each(["push", "workflow_dispatch"])("%s builds without calling gh", (event) => {
+    const r = run(`fail("must not be called");`, ["--event", event, "--head", A]);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("build=true\n");
+    expect(r.calls).toBe("");
   });
 
   it("a 404 for the ref builds", () => {
@@ -489,7 +485,7 @@ else fail("unexpected " + s);`;
     const r = run(current(currentInfo), schedule, { upstreamAnswer: `fail("gh: Server Error (HTTP 500)");` });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toContain("HTTP 500");
+    expect(r.stderr).toBe('delta: gh api "repos/goodmustache/sf2e-schema/git/ref/tags/delta" failed (exit 1): "gh: Server Error (HTTP 500)"\n');
   });
 
   it("unreadable version info builds", () => {
@@ -508,7 +504,7 @@ else fail("unexpected " + s);`;
     const r = run(`fail("gh: Server Error (HTTP 500)");`, ["--event", "schedule", "--head", A]);
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toContain("HTTP 500");
+    expect(r.stderr).toBe('delta: gh api "repos/o/r/git/ref/tags/delta" failed (exit 1): "gh: Server Error (HTTP 500)"\n');
   });
 
   it("an authentication failure exits 1", () => {

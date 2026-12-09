@@ -67,14 +67,12 @@ describe("buildArchive", () => {
     expect(entries.some((e) => /(^|\/)\._/.test(e) || e.endsWith("index.html") || e.endsWith("version.json"))).toBe(false);
   });
 
-  it("[RELEASE-008] a missing legal file fails, naming the root escaped, and writes nothing", () => {
-    for (const missing of LEGAL) {
-      const { site, root } = fixture(ODD);
-      rmSync(join(root, missing));
-      const out = join(tempDir("archive-out-"), "x.tar.gz");
-      expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(new Error(`missing ${missing} in ${escapeForLog(root)}`));
-      expect(existsSync(out)).toBe(false);
-    }
+  it.each(LEGAL)("[RELEASE-008] a missing %s fails, naming the root escaped, and writes nothing", (missing) => {
+    const { site, root } = fixture(ODD);
+    rmSync(join(root, missing));
+    const out = join(tempDir("archive-out-"), "x.tar.gz");
+    expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(new Error(`missing ${missing} in ${escapeForLog(root)}`));
+    expect(existsSync(out)).toBe(false);
   });
 
   it("[RELEASE-008] a symlink among the legal files or the site fails, naming it escaped, and writes nothing", () => {
@@ -101,14 +99,20 @@ describe("buildArchive", () => {
     expect(readdirSync(base)).toEqual([]);
   });
 
-  it("[RELEASE-008] a site without v1/, an existing out or a bad prefix fails, naming it escaped, and keeps what exists", () => {
+  it.each(["", ".", "..", "a/b", "-x", "a b", "../x", `x${ODD}`])("[RELEASE-008] a bad prefix %j fails, naming it escaped, and writes nothing", (prefix) => {
     const { site, root } = fixture(ODD);
     const base = join(tempDir("archive-out-"), `out${ODD}`);
     mkdirSync(base);
     const out = join(base, "x.tar.gz");
-    for (const prefix of ["", ".", "..", "a/b", "-x", "a b", "../x", `x${ODD}`]) {
-      expect(() => buildArchive({ site, prefix, root, out })).toThrow(new Error(`prefix must be a plain file name, got ${escapeForLog(prefix)}`));
-    }
+    expect(() => buildArchive({ site, prefix, root, out })).toThrow(new Error(`prefix must be a plain file name, got ${escapeForLog(prefix)}`));
+    expect(readdirSync(base)).toEqual([]);
+  });
+
+  it("[RELEASE-008] a site without v1/ or an existing out fails, naming it escaped, and keeps what exists", () => {
+    const { site, root } = fixture(ODD);
+    const base = join(tempDir("archive-out-"), `out${ODD}`);
+    mkdirSync(base);
+    const out = join(base, "x.tar.gz");
     expect(() => buildArchive({ site: join(site, "nope"), prefix: PREFIX, root, out })).toThrow(
       new Error(`site has no v1 directory: ${escapeForLog(join(site, "nope", "v1"))}`),
     );
