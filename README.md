@@ -74,7 +74,7 @@ A fork publishes both channels under its own name with no code change. Once:
 
 1. Enable Actions and the schedule on the fork. GitHub disables schedules in new forks, and again after 60 days without activity.
 2. Set Pages to "GitHub Actions" (Settings, Pages, Source).
-3. Leave immutable releases off, because publishing adds assets to the delta release, prunes old ones and moves its tag. Rebuilding a semver release also adds an asset to a published release. Immutable releases don't allow any of this.
+3. Leave immutable releases off, because publishing adds assets to the delta release, prunes old ones (an asset uploaded in the last 30 minutes is never pruned) and moves its tag. Rebuilding a semver release also adds an asset to a published release. Immutable releases don't allow any of this.
 4. Update the contact in [LEGAL.md](LEGAL.md). This is legal text, and the one intended edit.
 
 A fork builds with the schema pinned in `package.json` (semver) and the schema's `delta` (delta). Builds run the full checks against the configured schema, so an incompatible schema fails publishing. To use another schema, set these repository variables (Settings, Secrets and variables, Actions, Variables). An empty variable counts as unset.
