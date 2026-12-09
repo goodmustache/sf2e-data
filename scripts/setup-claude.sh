@@ -18,31 +18,47 @@ fi
 if ! command -v typescript-language-server >/dev/null 2>&1; then
   echo "Installing typescript-language-server (global Bun package)…"
   bun add -g typescript-language-server typescript@6
-  # The package's own launcher starts with `#!/usr/bin/env node`; this one runs the server on Bun.
-  # The server runs in whatever project Claude Code opens, so Bun gets no config from it: no .env,
-  # no bunfig.toml (a preload), no tsconfig.json or jsconfig.json (whose paths can replace the entry),
-  # and none of the variables that make Bun run other code.
-  bin=$(bun pm bin -g)
-  if [ -L "$bin/typescript-language-server" ]; then
-    entry=$(realpath "$bin/typescript-language-server")
-    # The entry goes into the wrapper as one single-quoted word, so nothing in it is expanded; a
-    # newline can't be written that way on one line, so it is refused (every non-printable byte shown as `?`).
-    case $entry in
-      *$'\n'*)
-        echo "Refusing to wrap an entry path that contains a newline: $(printf %s "$entry" | LC_ALL=C tr -c '[:print:]' '?')" >&2
-        exit 1
-        ;;
-    esac
-    quoted=${entry//\'/\'\\\'\'}
-    rm -f "$bin/typescript-language-server"
-    printf '#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null '"'"'%s'"'"' "$@"\n' "$quoted" > "$bin/typescript-language-server"
-    chmod 755 "$bin/typescript-language-server"
-  fi
-  case ":$PATH:" in
-    *":$bin:"*) ;;
-    *) echo "Warning: $bin is not on your PATH, so Claude Code can't find typescript-language-server there. Add it to PATH (for example in your shell profile) and restart Claude Code." >&2 ;;
-  esac
 fi
+
+# The package's own launcher starts with `#!/usr/bin/env node`; this wrapper runs the server on Bun.
+# The server runs in whatever project Claude Code opens, so Bun gets no config from it: no .env,
+# no bunfig.toml (a preload), no tsconfig.json or jsconfig.json (whose paths can replace the entry),
+# and none of the variables that make Bun run other code.
+# It runs whether or not the server was already on PATH: the link Bun made is replaced, and an
+# outdated wrapper of ours (recognised by its `exec env -u BUN_OPTIONS` line) is regenerated from the
+# global node_modules entry. Any other file there is foreign and is left alone.
+bin=$(bun pm bin -g)
+wrapper="$bin/typescript-language-server"
+entry=
+if [ -L "$wrapper" ]; then
+  entry=$(realpath "$wrapper")
+elif [ -f "$wrapper" ] && grep -q '^exec env -u BUN_OPTIONS' "$wrapper"; then
+  global=${BUN_INSTALL_GLOBAL_DIR:-${BUN_INSTALL:-$HOME/.bun}/install/global}
+  entry=$(realpath "$global/node_modules/typescript-language-server/lib/cli.mjs" 2>/dev/null || true)
+  [ -n "$entry" ] || echo "setup-claude: kept $wrapper: its global entry was not found" >&2
+fi
+if [ -n "$entry" ]; then
+  case $entry in
+    *$'\n'*)
+      echo "Refusing to wrap an entry path that contains a newline: $(printf %s "$entry" | LC_ALL=C tr -c '[:print:]' '?')" >&2
+      exit 1
+      ;;
+  esac
+  # One literal argument for /bin/sh: single quotes, each ' written as '\''.
+  quoted=$(printf '%s' "$entry" | sed "s/'/'\\\\''/g")
+  next="$wrapper.new.$$"
+  printf '#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null '"'%s'"' "$@"\n' "$quoted" > "$next"
+  chmod 755 "$next"
+  if [ -L "$wrapper" ] || ! cmp -s "$next" "$wrapper"; then
+    mv -f "$next" "$wrapper"
+  else
+    rm -f "$next"
+  fi
+fi
+case ":$PATH:" in
+  *":$bin:"*) ;;
+  *) echo "Warning: $bin is not on your PATH, so Claude Code can't find typescript-language-server there. Add it to PATH (for example in your shell profile) and restart Claude Code." >&2 ;;
+esac
 
 # A plugin installed for the user, from any marketplace, is already available
 # here, and installing it again from another marketplace fails. If the list

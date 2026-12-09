@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // scripts/setup-claude.sh: core.hooksPath and the Claude Code plugins (DATA-022).
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { inspectPreload } from "./helpers/bun-stub.ts";
@@ -9,6 +9,18 @@ import { testEnv } from "./helpers/env.ts";
 import { removeTempDirs, root as REPO, tempDir } from "./helpers/workflow.ts";
 
 afterAll(removeTempDirs);
+
+/** A bash 5 or later, where one is installed: the `bash` on PATH or Homebrew's. macOS's /bin/bash is 3.2. */
+const BASH5 = ["bash", "/opt/homebrew/bin/bash", "/usr/local/bin/bash"].find((b) => {
+  const out = spawnSync(b, ["-c", "echo $BASH_VERSINFO"], { encoding: "utf8", env: testEnv() });
+  return out.status === 0 && Number(out.stdout.trim()) >= 5;
+});
+const SHELLS: [string, string | undefined][] = [["/bin/bash", "/bin/bash"], ["bash 5", BASH5]];
+
+/** One test per shell, `%s` in the title naming it; the bash 5 leg shows as skipped where no bash 5 is installed. */
+function eachShell(title: string, fn: (shell: string) => void) {
+  for (const [name, shell] of SHELLS) it.skipIf(shell === undefined)(title.replace("%s", name), () => fn(shell!));
+}
 
 /**
  * A stub `claude` that prints `list.json` for `plugin list --json` and exits with `list-rc`,
@@ -51,7 +63,7 @@ exec "${process.execPath}" --no-env-file "$@"
 }
 
 /** Runs a copy of setup-claude.sh in a new git repository; `installed` is what `claude plugin list --json` prints (a string as is). */
-function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true, globalBin?: string, globalName = "global", shell = "bash") {
+function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true, globalBin?: string, globalName = "global", shell = "bash", wrapper?: string, withEntry = true) {
   const repo = tempDir("setup-claude-");
   mkdirSync(join(repo, "scripts"));
   copyFileSync(join(REPO, "scripts/setup-claude.sh"), join(repo, "scripts/setup-claude.sh"));
@@ -64,6 +76,20 @@ function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true,
     chmodSync(join(bin, "typescript-language-server"), 0o755);
   }
   const globalDir = join(tempDir("setup-claude-global-"), globalName);
+  if (wrapper !== undefined) {
+    const cli = join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs");
+    if (withEntry) {
+      mkdirSync(join(globalDir, "node_modules/typescript-language-server/lib"), { recursive: true });
+      writeFileSync(cli, "stub cli\n");
+    }
+    const server = join(bin, "typescript-language-server");
+    if (wrapper === "@LINK@") {
+      rmSync(server);
+      symlinkSync(cli, server);
+    } else {
+      writeFileSync(server, wrapper.replaceAll("@GLOBAL@", globalDir).replaceAll("@ENTRY@", withEntry ? realpathSync(cli) : cli));
+    }
+  }
   linkTool(bin, "git");
   linkTool(bin, "bash");
   bunStub(bin, globalDir, globalBin);
@@ -73,14 +99,17 @@ function setup(installed: unknown, installRc = 0, listRc = 0, withServer = true,
   writeFileSync(join(bin, "list-rc"), String(listRc));
   writeFileSync(join(bin, "install-rc"), String(installRc));
   writeFileSync(join(bin, "installs.log"), "");
-  const res = spawnSync(shell, [join(repo, "scripts/setup-claude.sh")], {
-    cwd: repo,
-    encoding: "utf8",
-    env: testEnv({ PATH: `${bin}:/usr/bin:/bin` }),
-  });
+  /** Runs the script again in the same repository, with the same stubs and environment. */
+  const run = () =>
+    spawnSync(shell, [join(repo, "scripts/setup-claude.sh")], {
+      cwd: repo,
+      encoding: "utf8",
+      env: testEnv({ PATH: `${bin}:/usr/bin:/bin`, BUN_INSTALL_GLOBAL_DIR: globalDir }),
+    });
+  const res = run();
   const installs = readFileSync(join(bin, "installs.log"), "utf8").split("\n").filter(Boolean);
   const hooksPath = spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo, encoding: "utf8", env: testEnv() }).stdout;
-  return { res, installs, hooksPath, bin, globalDir };
+  return { res, installs, hooksPath, bin, globalDir, run };
 }
 
 describe("setup-claude.sh", () => {
@@ -93,6 +122,67 @@ describe("setup-claude.sh", () => {
     const { res } = setup([], 0, 0, false, globalBin);
     expect(res.status, res.stderr).toBe(0);
     expect(readFileSync(wrapper, "utf8")).toBe(text);
+  });
+
+  const OURS = `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT bun '@GLOBAL@/node_modules/typescript-language-server/lib/cli.mjs' "$@"\n`;
+
+  it("[DATA-022] rewrites an outdated wrapper of its own even when typescript-language-server is on PATH", () => {
+    const { res, bin, globalDir } = setup([], 0, 0, true, undefined, "global", "bash", OURS);
+    expect(res.status, res.stderr).toBe(0);
+    const cli = realpathSync(join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs"));
+    const wrapper = join(bin, "typescript-language-server");
+    expect(readFileSync(wrapper, "utf8")).toBe(
+      `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null ${sq(cli)} "$@"\n`,
+    );
+    expect(lstatSync(wrapper).mode & 0o777).toBe(0o755);
+    expect(existsSync(join(bin, "bun.log"))).toBe(false);
+  });
+
+  it("[DATA-022] keeps a wrapper of its own whose global entry is not found, and warns on stderr naming it", () => {
+    const { res, bin, globalDir } = setup([], 0, 0, true, undefined, "global", "bash", OURS, false);
+    const wrapper = join(bin, "typescript-language-server");
+    expect(res.status, res.stderr).toBe(0);
+    expect(readFileSync(wrapper, "utf8")).toBe(OURS.replaceAll("@GLOBAL@", globalDir));
+    expect(res.stderr).toBe(`setup-claude: kept ${wrapper}: its global entry was not found\n`);
+  });
+
+  it("[DATA-022] leaves a wrapper that is already current untouched", () => {
+    const current = `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null '@ENTRY@' "$@"\n`;
+    const { res, bin, run } = setup([], 0, 0, true, undefined, undefined, "bash", current);
+    expect(res.status, res.stderr).toBe(0);
+    const wrapper = join(bin, "typescript-language-server");
+    const ino = statSync(wrapper).ino;
+    const text = readFileSync(wrapper, "utf8");
+    const again = run();
+    expect(again.status, again.stderr).toBe(0);
+    expect(again.stderr).toBe("");
+    expect(statSync(wrapper).ino).toBe(ino);
+    expect(readFileSync(wrapper, "utf8")).toBe(text);
+  });
+
+  it("[DATA-022] replaces the link to the server on PATH with a wrapper that runs it on Bun", () => {
+    const { res, bin, globalDir } = setup([], 0, 0, true, undefined, "global", "bash", "@LINK@");
+    expect(res.status, res.stderr).toBe(0);
+    const wrapper = join(bin, "typescript-language-server");
+    expect(lstatSync(wrapper).isSymbolicLink()).toBe(false);
+    const cli = realpathSync(join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs"));
+    expect(readFileSync(wrapper, "utf8")).toBe(
+      `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null ${sq(cli)} "$@"\n`,
+    );
+    expect(existsSync(join(bin, "bun.log"))).toBe(false);
+  });
+
+  it("[DATA-022] leaves a file that is neither a link nor its wrapper alone when typescript-language-server is on PATH", () => {
+    const { res, bin } = setup([], 0, 0, true);
+    expect(res.status, res.stderr).toBe(0);
+    expect(readFileSync(join(bin, "typescript-language-server"), "utf8")).toBe("#!/bin/sh\n");
+    expect(existsSync(join(bin, "bun.log"))).toBe(false);
+  });
+
+  it("[DATA-022] writes the sed expression of the spec to quote the entry", () => {
+    const script = readFileSync(join(REPO, "scripts/setup-claude.sh"), "utf8");
+    expect(script).toContain(String.raw`sed "s/'/'\\\\''/g"`);
+    expect(script).not.toContain("${entry//");
   });
 
   it("[DATA-022] installs typescript-language-server with Bun and runs it on Bun", () => {
@@ -111,27 +201,28 @@ describe("setup-claude.sh", () => {
     );
   });
 
-  it.each(["bash", "/bin/bash"].flatMap((shell) => [
-    ["a space, a $ and a variable name", "a b$HOME`x\"y", shell],
-    ["a single quote", "it's", shell],
-    ["a command substitution", "$(touch pwned)", shell],
-  ]))("[DATA-022] the typescript-language-server wrapper keeps an entry path with %s literal under %s", (_case, name, shell) => {
-    const { res, bin, globalDir } = setup([], 0, 0, false, undefined, name, shell);
-    expect(res.status, res.stderr).toBe(0);
-    const cli = join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs");
-    writeFileSync(cli, 'console.log("server");\n');
-    const wrapper = join(bin, "typescript-language-server");
-    expect(readFileSync(wrapper, "utf8")).toContain(` bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null ${sq(realpathSync(cli))} "$@"\n`);
-    const bunBin = tempDir("setup-claude-realbun-");
-    symlinkSync(process.execPath, join(bunBin, "bun"));
-    const project = tempDir("setup-claude-project-");
-    const run = spawnSync(wrapper, ["--stdio"], { cwd: project, encoding: "utf8", env: testEnv({ PATH: `${bunBin}:/usr/bin:/bin` }) });
-    expect(run.status, run.stderr).toBe(0);
-    expect(run.stdout).toBe("server\n");
-    expect(existsSync(join(project, "pwned"))).toBe(false);
-  });
+  for (const [what, name] of [
+    ["a space, a $ and a variable name", "a b$HOME`x\"y"],
+    ["a single quote", "it's"],
+    ["a command substitution", "$(touch pwned)"],
+  ])
+    eachShell(`[DATA-022] the typescript-language-server wrapper keeps an entry path with ${what} literal under %s`, (shell) => {
+      const { res, bin, globalDir } = setup([], 0, 0, false, undefined, name, shell);
+      expect(res.status, res.stderr).toBe(0);
+      const cli = join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs");
+      writeFileSync(cli, 'console.log("server");\n');
+      const wrapper = join(bin, "typescript-language-server");
+      expect(readFileSync(wrapper, "utf8")).toContain(` bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null ${sq(realpathSync(cli))} "$@"\n`);
+      const bunBin = tempDir("setup-claude-realbun-");
+      symlinkSync(process.execPath, join(bunBin, "bun"));
+      const project = tempDir("setup-claude-project-");
+      const run = spawnSync(wrapper, ["--stdio"], { cwd: project, encoding: "utf8", env: testEnv({ PATH: `${bunBin}:/usr/bin:/bin` }) });
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.stdout).toBe("server\n");
+      expect(existsSync(join(project, "pwned"))).toBe(false);
+    });
 
-  it.each(["bash", "/bin/bash"])("[DATA-022] refuses an entry path that contains a newline under %s, leaving the link in place", (shell) => {
+  eachShell("[DATA-022] refuses an entry path that contains a newline under %s, leaving the link in place", (shell) => {
     const { res, bin } = setup([], 0, 0, false, undefined, "a\nb\x1b[31m\rc", shell);
     expect(res.status).not.toBe(0);
     expect(res.stderr).toContain("/a?b?[31m?c/node_modules/");

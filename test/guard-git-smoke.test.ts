@@ -29,7 +29,7 @@ function git(cwd: string, ...args: string[]) {
   return spawnSync("git", args, { cwd, env: testEnv(), encoding: "utf8" });
 }
 
-/** A repository holding FILES as the working tree has them, committed without hooks, then set up by scripts/setup-claude.sh (its `claude` and language server are stubs). */
+/** A repository holding FILES as the working tree has them, committed without hooks, then set up by scripts/setup-claude.sh (its `claude`, `bun` and language server are stubs). */
 function hostRepo(): string {
   const dir = tempDir("guard-git-smoke-");
   for (const f of FILES) {
@@ -47,6 +47,8 @@ function hostRepo(): string {
     writeFileSync(join(stubs, name), "#!/bin/sh\nexit 0\n");
     chmodSync(join(stubs, name), 0o755);
   }
+  writeFileSync(join(stubs, "bun"), '#!/bin/sh\ndirname "$0"\n');
+  chmodSync(join(stubs, "bun"), 0o755);
   const setup = spawnSync("bash", [join(dir, "scripts/setup-claude.sh")], { cwd: dir, env: testEnv({ PATH: `${stubs}${delimiter}${process.env["PATH"]}` }), encoding: "utf8" });
   expect(setup.status, setup.stderr).toBe(0);
   return dir;
