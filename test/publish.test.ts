@@ -41,10 +41,9 @@ const joined = (calls: string[][]) => calls.map((c) => c.join(" "));
 const current = (state: State, sha: string) => latestBuild(uploadedNames(state.releases.find((r) => r.tag_name === "delta" && !r.draft)!.assets), sha)?.id;
 
 /** A run refused a value from tool output: it failed with a fixed error, and the value reached no call or log line. */
-const refused = (r: { ok: boolean; output: string; calls: string[][]; writes: string[][] }) => {
+const refused = (r: { ok: boolean; output: string; calls: string[][]; writes: string[][] }, message: string) => {
   expect(r.ok).toBe(false);
-  expect(r.output).toMatch(/^::error::/m);
-  expect(r.output).not.toContain("pwn");
+  expect(r.output).toBe(`::error::${message}\n`);
   expect(r.calls.map((c) => c.join(" ")).filter((c) => c.includes("pwn") || c.includes("../"))).toEqual([]);
   expect(r.writes).toEqual([]);
 };
@@ -295,16 +294,17 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     jqRelayed(r.output);
   });
 
-  it.each<[string, unknown]>([
-    ["a path", { id: "1/../2" }],
-    ["a line break", { id: "::error::pwn\n7" }],
-    ["text instead of a release", "::error::pwn\n7"],
-  ])("[RELEASE-009] a delta release id from the prune's read that is %s is refused before it is used", async (_name, answer) => {
+  const NO_ID = /^::error::the delta release has no id\n$/;
+  it.each<[string, unknown, RegExp]>([
+    ["a path", { id: "1/../2" }, NO_ID],
+    ["a line break", { id: "::error::pwn\n7" }, NO_ID],
+    // Our prefix is exact; the quoted remainder is jq's own report, whose wording varies by jq version.
+    ["text instead of a release", "::error::pwn\n7", /^::error::jq failed: "jq: error[^\n]*"\n$/],
+  ])("[RELEASE-009] a delta release id from the prune's read that is %s is refused before it is used", async (_name, answer, expected) => {
     const r = await run(published({ answers: { "GET releases/tags/delta": answer } }));
     expect(r.ok).toBe(true);
     expect(r.tolerated).toEqual(["Prune old assets"]);
-    expect(r.output).toMatch(/^::error::/m);
-    expect(r.output).not.toMatch(/^::error::pwn/m);
+    expect(r.output).toMatch(expected);
     expect(joined(r.calls).filter((c) => c.includes("../") || c.includes("pwn"))).toEqual([]);
   });
 
@@ -459,26 +459,25 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
       ["a peeled commit", { refs: { "tags/delta": { type: "tag", sha: TAG_OBJECT } }, tags: { [TAG_OBJECT]: commit(bad) } }],
       ["a peeled tag", { refs: { "tags/delta": { type: "tag", sha: TAG_OBJECT } }, tags: { [TAG_OBJECT]: { type: "tag", sha: bad } } }],
     ])("[RELEASE-009] %s is refused before any call uses it", async (_m, state) => {
-      refused(await run({ compare: onMain, ...state }));
+      refused(await run({ compare: onMain, ...state }), "the delta tag's object has no sha");
     });
   });
 
   describe.each(BAD_IDS)("a release or asset id that is %s [RELEASE-009]", (_n, bad) => {
     it("[RELEASE-009] the delta release id is refused", async () => {
       const r = await run(published({ releases: [release(asId(bad), "delta", build(PREV, "5-1"), { prerelease: true })] }));
-      refused(r);
+      refused(r, "the delta release has no id");
       expect(r.failed).toBe("Find the current build");
     });
     it("[RELEASE-009] a draft id is refused before anything is deleted", async () => {
       const r = await run(published({ releases: [...published().releases!, release(asId(bad), "delta", [], { draft: true })] }));
-      refused(r);
+      refused(r, "a draft release has no id");
     });
     it("[RELEASE-009] an asset id is refused in the prune, which deletes nothing", async () => {
       const old = { id: asId(bad), name: build(OLD, "4-1")[0]!, updated_at: UPLOADED };
       const r = await run(published({ releases: [release(1, "delta", [...build(PREV, "5-1")], { prerelease: true, assets: [old, ...build(PREV, "5-1").map((n) => asset(n))] })] }));
       expect(r.tolerated).toEqual(["Prune old assets"]);
-      expect(r.output).toMatch(/^::error::/m);
-      expect(r.output).not.toContain("pwn");
+      expect(r.output).toBe("::error::an asset has no id\n");
       expect(joined(r.writes).filter((w) => w.includes("DELETE") && w.includes("assets"))).toEqual([]);
     });
   });
@@ -611,9 +610,7 @@ describe.concurrent.each(shells)("publish-semver under %s [RELEASE-003]", (shell
   ])("[RELEASE-002] a %s tag at another commit fails and writes nothing", async (_name, state) => {
     const r = await run({ ...state, releases: [release(1, TAG, ASSETS), release(2, TAG, [], { draft: true })] });
     expect(r.ok).toBe(false);
-    expect(r.output).toContain(TAG);
-    expect(r.output).toContain(OTHER);
-    expect(r.output).toContain(SHA);
+    expect(r.output).toBe(`::error::${TAG} is at ${OTHER}, but the build is from ${SHA}\n`);
     expect(r.writes).toEqual([]);
   });
 
@@ -708,8 +705,7 @@ describe.concurrent.each(shells)("publish-semver under %s [RELEASE-003]", (shell
   ])("[RELEASE-002] a build of a commit %s fails before any write", async (_name, state) => {
     const r = await run({ ...state, releases: [release(2, TAG, [], { draft: true })] });
     expect(r.ok).toBe(false);
-    expect(r.output).toMatch(/^::error::.*not on main/m);
-    expect(r.output).toContain(SHA);
+    expect(r.output).toBe(`::error::${SHA} is not on main, so ${TAG} isn't released\n`);
     expect(r.writes).toEqual([]);
   });
 
@@ -851,14 +847,14 @@ describe.concurrent.each(shells)("publish-semver under %s [RELEASE-003]", (shell
   it.each(["", "\n \n"])("[RELEASE-003] empty notes %j fail before any write", async (notes) => {
     const r = await run({ releases: [release(2, TAG, [], { draft: true })] }, { notes });
     expect(r.ok).toBe(false);
-    expect(r.output).toMatch(/CHANGELOG\.md.*## 0\.3\.0/);
+    expect(r.output).toBe('::error::CHANGELOG.md on main has no "## 0.3.0" section, so v0.3.0 has no release notes\n');
     expect(r.writes).toEqual([]);
   });
 
   it("[RELEASE-002] a build of another version fails before any call", async () => {
     const r = await run({}, { info: info({ version: "0.2.0" }) });
     expect(r.ok).toBe(false);
-    expect(r.output).toMatch(/0\.2\.0.*v0\.3\.0/);
+    expect(r.output).toBe("::error::the build is version 0.2.0, but the tag is v0.3.0\n");
     expect(r.calls).toEqual([]);
   });
 
@@ -868,12 +864,12 @@ describe.concurrent.each(shells)("publish-semver under %s [RELEASE-003]", (shell
     expect(r.calls).toEqual([]);
   });
   it.each([
-    ["a commit with a line break", { commit: BAD }],
-    ["a commit that isn't a sha", { commit: "../x" }],
-    ...BAD_VERSIONS.map(([n, version]): [string, Record<string, unknown>] => [`a version with ${n}`, { version }]),
-  ])("[RELEASE-009] version.json with %s fails with a fixed error before any call", async (_n, over) => {
+    ["a commit with a line break", { commit: BAD }, "version.json has no commit"],
+    ["a commit that isn't a sha", { commit: "../x" }, "version.json has no commit"],
+    ...BAD_VERSIONS.map(([n, version]): [string, Record<string, unknown>, string] => [`a version with ${n}`, { version }, "version.json has no version"]),
+  ])("[RELEASE-009] version.json with %s fails with a fixed error before any call", async (_n, over, message) => {
     const r = await run({}, { info: info(over) });
-    refused(r);
+    refused(r, message);
     expect(r.calls).toEqual([]);
   });
   it.each(BAD_VERSIONS)("[RELEASE-009] release.mjs refuses a version with %s, as the workflow does", (_n, version) => {
@@ -883,19 +879,19 @@ describe.concurrent.each(shells)("publish-semver under %s [RELEASE-003]", (shell
     expect(parseVersion("0.3.0")).toBeDefined();
   });
 
-  it.each(BAD_SHAS)("[RELEASE-009] a tag object with %s is refused before any call uses it", async (_n, bad) => {
-    for (const state of [
-      { refs: { [`tags/${TAG}`]: commit(bad) } },
-      { refs: { [`tags/${TAG}`]: { type: "tag", sha: bad } } },
-      { refs: { [`tags/${TAG}`]: { type: "tag", sha: TAG_OBJECT } }, tags: { [TAG_OBJECT]: commit(bad) } },
-      { refs: { [`tags/${TAG}`]: { type: "tag", sha: TAG_OBJECT } }, tags: { [TAG_OBJECT]: { type: "tag", sha: bad } } },
-    ]) {
-      refused(await run(state));
-    }
+  describe.each(BAD_SHAS)("a tag object with %s [RELEASE-009]", (_n, bad) => {
+    it.each([
+      ["a ref commit", () => ({ refs: { [`tags/${TAG}`]: commit(bad) } })],
+      ["a ref tag", () => ({ refs: { [`tags/${TAG}`]: { type: "tag", sha: bad } } })],
+      ["a peeled commit", () => ({ refs: { [`tags/${TAG}`]: { type: "tag", sha: TAG_OBJECT } }, tags: { [TAG_OBJECT]: commit(bad) } })],
+      ["a peeled tag", () => ({ refs: { [`tags/${TAG}`]: { type: "tag", sha: TAG_OBJECT } }, tags: { [TAG_OBJECT]: { type: "tag", sha: bad } } })],
+    ])("[RELEASE-009] %s is refused before any call uses it", async (_m, state) => {
+      refused(await run(state()), `${TAG}'s object has no sha`);
+    });
   });
 
   it.each(BAD_IDS)("[RELEASE-009] a draft id that is %s is refused before anything is deleted", async (_n, bad) => {
     const r = await run({ releases: [release(asId(bad), TAG, [], { draft: true })] });
-    refused(r);
+    refused(r, "a draft release has no id");
   });
 });
