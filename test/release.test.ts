@@ -90,7 +90,7 @@ describe("versions", () => {
     expect(compareVersions("0.10.0", "0.9.1")).toBeGreaterThan(0);
     expect(compareVersions("0.2.0", "0.2.0")).toBe(0);
     expect(compareVersions("1.0.0", "2.0.0")).toBeLessThan(0);
-    expect(() => compareVersions("0.3", "0.3.0")).toThrow(/0\.3/);
+    expect(() => compareVersions("0.3", "0.3.0")).toThrow(new Error("malformed version \"0.3\""));
   });
 });
 
@@ -196,13 +196,13 @@ describe("planPush", () => {
   it("[RELEASE-002] checks the tag before the highest merged tag and the changelog", () => {
     const off = { head: "b".repeat(40), tagged: "a".repeat(40) };
     expect(planPush({ ...base, ...off, version: "0.1.0", tags: ["v0.1.0", "v0.2.0"], changelog: "" }).release).toBe(false);
-    expect(() => planPush({ ...base, version: "0.1.0", tags: ["v0.2.0"], head: "b".repeat(40) })).toThrow(/0\.1\.0/);
+    expect(() => planPush({ ...base, version: "0.1.0", tags: ["v0.2.0"], head: "b".repeat(40) })).toThrow(new Error("version \"0.1.0\" is below the latest tag \"v0.2.0\""));
   });
 
   it("[RELEASE-002] releases again when the version's tag is at the pushed commit", () => {
     const at = { head: "a".repeat(40), tagged: "a".repeat(40) };
     expect(planPush({ ...base, ...at, version: "0.3.0", tags: ["v0.3.0", "v0.2.0"] })).toEqual({ release: true, rebuild: false, tag: "v0.3.0" });
-    expect(() => planPush({ ...base, ...at, version: "0.3.0", tags: ["v0.3.0"], changelog: "" })).toThrow(/0\.3\.0/);
+    expect(() => planPush({ ...base, ...at, version: "0.3.0", tags: ["v0.3.0"], changelog: "" })).toThrow(new Error("CHANGELOG.md has no section for version \"0.3.0\""));
   });
 
   it("[RELEASE-002] does not warn about a missing tag below a release tag", () => {
@@ -216,7 +216,7 @@ describe("planPush", () => {
   });
 
   it("[RELEASE-002] throws when the version is below a merged tag", () => {
-    expect(() => planPush({ ...base, version: "0.1.0", before: "0.2.0", merged: ["v0.2.0"] })).toThrow(/0\.1\.0/);
+    expect(() => planPush({ ...base, version: "0.1.0", before: "0.2.0", merged: ["v0.2.0"] })).toThrow(new Error("version \"0.1.0\" is below the latest tag \"v0.2.0\""));
   });
 
   it("[RELEASE-002] ignores tags that are not reachable from the pushed commit", () => {
@@ -230,15 +230,15 @@ describe("planPush", () => {
   });
 
   it("[RELEASE-001] requires a changelog section for a release", () => {
-    expect(() => planPush({ ...base, version: "0.3.0", changelog: "## 0.2.0\n\nOlder.\n" })).toThrow(/0\.3\.0/);
+    expect(() => planPush({ ...base, version: "0.3.0", changelog: "## 0.2.0\n\nOlder.\n" })).toThrow(new Error("CHANGELOG.md has no section for version \"0.3.0\""));
   });
 
   it("[RELEASE-001] requires a changelog section when releasing again at an existing tag", () => {
-    expect(() => planPush({ ...base, version: "0.2.0", before: "0.1.0", changelog: "" })).toThrow(/0\.2\.0/);
+    expect(() => planPush({ ...base, version: "0.2.0", before: "0.1.0", changelog: "" })).toThrow(new Error("CHANGELOG.md has no section for version \"0.2.0\""));
   });
 
   it("[RELEASE-001] throws on a malformed version", () => {
-    expect(() => planPush({ ...base, version: "0.3", changelog })).toThrow(/0\.3/);
+    expect(() => planPush({ ...base, version: "0.3", changelog })).toThrow(new Error("version \"0.3\" is not X.Y.Z without leading zeros"));
   });
 });
 
@@ -254,16 +254,16 @@ describe("planManual", () => {
   });
 
   it("[RELEASE-001] throws for an untagged version without a section", () => {
-    expect(() => planManual({ version: "0.3.0", tags: ["v0.2.0"], changelog: "## 0.2.0\n\nOlder.\n", hasScript })).toThrow(/0\.3\.0/);
+    expect(() => planManual({ version: "0.3.0", tags: ["v0.2.0"], changelog: "## 0.2.0\n\nOlder.\n", hasScript })).toThrow(new Error("CHANGELOG.md has no section for version \"0.3.0\""));
   });
 
   it("[RELEASE-002] throws for 0.0.0 as unreleased, with or without tags", () => {
-    expect(() => planManual({ version: "0.0.0", tags: [], changelog: "## 0.0.0\n\nx\n", hasScript })).toThrow(/0\.0\.0.*unreleased/);
-    expect(() => planManual({ version: "0.0.0", tags: ["v0.2.0"], changelog, hasScript })).toThrow(/0\.0\.0.*unreleased/);
+    expect(() => planManual({ version: "0.0.0", tags: [], changelog: "## 0.0.0\n\nx\n", hasScript })).toThrow(new Error("version 0.0.0 is unreleased"));
+    expect(() => planManual({ version: "0.0.0", tags: ["v0.2.0"], changelog, hasScript })).toThrow(new Error("version 0.0.0 is unreleased"));
   });
 
   it("[RELEASE-002] throws for an untagged version below the highest tag", () => {
-    expect(() => planManual({ version: "0.1.0", tags: ["v0.2.0"], changelog: "## 0.1.0\n\nOlder.\n", hasScript })).toThrow(/0\.1\.0/);
+    expect(() => planManual({ version: "0.1.0", tags: ["v0.2.0"], changelog: "## 0.1.0\n\nOlder.\n", hasScript })).toThrow(new Error("version \"0.1.0\" is below the latest tag \"v0.2.0\""));
   });
 
   it("[RELEASE-002] rebuilds the highest tag when the version is tagged", () => {
@@ -275,7 +275,7 @@ describe("planManual", () => {
   });
 
   it("[RELEASE-002] throws when the tag to rebuild lacks scripts/release.mjs", () => {
-    expect(() => planManual({ version: "0.2.0", tags: ["v0.2.0"], changelog, hasScript: () => false })).toThrow(/v0\.2\.0/);
+    expect(() => planManual({ version: "0.2.0", tags: ["v0.2.0"], changelog, hasScript: () => false })).toThrow(new Error("\"v0.2.0\" does not contain scripts/release.mjs"));
   });
 
   it("[RELEASE-009] prints a tag without the script escaped", () => {

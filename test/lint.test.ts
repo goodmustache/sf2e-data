@@ -231,7 +231,7 @@ describe("Oxlint", () => {
 
   it("[DATA-023] the config turns on correctness, the TypeScript plugin and the type-aware rules", () => {
     expect(config.categories["correctness"]).toBe("error");
-    expect(config.plugins).toContain("typescript");
+    expect(config.plugins).toEqual(["typescript"]);
     for (const name of TYPE_AWARE) expect(config.rules[`typescript/${name}`], name).toBe("error");
     expect(levelOf(config.rules["no-unused-vars"])).toBe("error");
     expect(config.rules["typescript/no-explicit-any"]).toBe("error");

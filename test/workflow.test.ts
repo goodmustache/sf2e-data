@@ -817,7 +817,7 @@ describe("pinned actions and replaced workflows", () => {
     const dir = join(root, ".github/workflows");
     const others = readdirSync(dir).filter((f) => f !== "publish.yml");
     expect(others.filter((f) => !/\.ya?ml$/.test(f))).toEqual([]);
-    expect(others).toContain("ci.yml");
+    expect(others).toEqual(["ci.yml"]);
     for (const f of others) expect(grants(loadWorkflow(f) as Parameters<typeof grants>[0]), f).toEqual([]);
   });
 });

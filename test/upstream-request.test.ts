@@ -170,7 +170,7 @@ describe("parseJsonText", () => {
 
   it("[RELEASE-006] allows trailing commas only when asked, outside strings", () => {
     expect(parseJsonText('{"a":[1,2,],"b":"x,}",}', "x", { trailingCommas: true })).toEqual({ a: [1, 2], b: "x,}" });
-    expect(() => parseJsonText('{"a":1,}', "x")).toThrow(/^x is not valid JSON: /);
+    expect(() => parseJsonText('{"a":1,}', "x")).toThrow(new Error("x is not valid JSON: \"JSON Parse error: Property name must be a string literal\""));
   });
 
   it.each([

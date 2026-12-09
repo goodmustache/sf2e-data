@@ -110,7 +110,7 @@ describe("chooseSites [RELEASE-005]", () => {
 
   it("ignores a rebuilt site's malformed or delta-style names", () => {
     const names = ["site-05-1.tar.gz", "site-5.tar.gz", `site-${A}-5-1.tar.gz`, "site-5-1.tar.gz.sig", "site-5-1.json"];
-    expect(() => chooseSites({ releases: [rel("v1.0.0", names)] })).toThrow(/no site/);
+    expect(() => chooseSites({ releases: [rel("v1.0.0", names)] })).toThrow(new Error("no site to publish: no semver release with a site and no delta site"));
     expect(chooseSites({ releases: [rel("v1.0.0", ["site.tar.gz", ...names])] }).root.asset).toBe("site.tar.gz");
   });
 
@@ -118,9 +118,9 @@ describe("chooseSites [RELEASE-005]", () => {
     const pending = (name: string) => ({ name, state: "starter" });
     const r = rel("v1.0.0", ["site.tar.gz", pending("site-9-1.tar.gz")]);
     expect(chooseSites({ releases: [r] }).root.asset).toBe("site.tar.gz");
-    expect(() => chooseSites({ releases: [rel("v1.0.0", [pending("site.tar.gz")])] })).toThrow(/no site/);
+    expect(() => chooseSites({ releases: [rel("v1.0.0", [pending("site.tar.gz")])] })).toThrow(new Error("no site to publish: no semver release with a site and no delta site"));
     const unfinished = { ...delta(A), assets: delta(A).assets.map((a) => ({ ...a, state: "starter" })) };
-    expect(() => chooseSites({ releases: [unfinished], deltaCommit: A })).toThrow(/no site/);
+    expect(() => chooseSites({ releases: [unfinished], deltaCommit: A })).toThrow(new Error("no site to publish: no semver release with a site and no delta site"));
   });
 
   it("delta's site is the current build's, by run then attempt", () => {
@@ -144,7 +144,7 @@ describe("chooseSites [RELEASE-005]", () => {
 
   it("ignores old-style delta names", () => {
     const d = rel("delta", [`site-${A}.tar.gz`, `version-${A}.json`, `sf2e-data-${A}.tar.gz`], { prerelease: true });
-    expect(() => chooseSites({ releases: [d], deltaCommit: A })).toThrow(/no site/);
+    expect(() => chooseSites({ releases: [d], deltaCommit: A })).toThrow(new Error("no site to publish: no semver release with a site and no delta site"));
   });
 
   it("falls back past a newer release without site.tar.gz", () => {
@@ -197,7 +197,7 @@ describe("chooseSites [RELEASE-005]", () => {
   });
 
   it("throws when neither site exists", () => {
-    expect(() => chooseSites({ releases: [], deltaCommit: A })).toThrow(/no site/);
+    expect(() => chooseSites({ releases: [], deltaCommit: A })).toThrow(new Error("no site to publish: no semver release with a site and no delta site"));
   });
 });
 

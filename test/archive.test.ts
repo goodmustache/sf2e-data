@@ -128,7 +128,7 @@ describe("build-archive CLI", () => {
     const r = run(["--site", site, "--prefix", PREFIX, "--out", out], root);
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
-    expect(list(out)).toContain(`${PREFIX}/NOTICE`);
+    expect(list(out)).toEqual(["sf2e-data-v1.2.3/", "sf2e-data-v1.2.3/ATTRIBUTION.md", "sf2e-data-v1.2.3/LEGAL.md", "sf2e-data-v1.2.3/LICENSE", "sf2e-data-v1.2.3/NOTICE", "sf2e-data-v1.2.3/v1/", "sf2e-data-v1.2.3/v1/demo/", "sf2e-data-v1.2.3/v1/demo/2026-01-01.json", "sf2e-data-v1.2.3/v1/index.json"]);
   });
 
   it("[RELEASE-008] exits 1 on a missing option or file and writes nothing", () => {
