@@ -14,7 +14,7 @@ afterAll(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
-it("[RELEASE-006] Bun's install with upstream.mjs's flags reads neither a planted bunfig.toml nor a planted .env", () => {
+it("[RELEASE-012] Bun's install with upstream.mjs's flags reads neither a planted bunfig.toml nor a planted .env", () => {
   const temp = mkdtempSync(join(tmpdir(), "bun-install-"));
   dirs.push(temp);
   const project = join(temp, "project");

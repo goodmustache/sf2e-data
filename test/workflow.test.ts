@@ -502,7 +502,7 @@ describe("builds", () => {
     );
   });
 
-  it.each(["delta", "semver"])("[RELEASE-006] build-%s stops before bun install when the schema can't be resolved", async (channel) => {
+  it.each(["delta", "semver"])("[RELEASE-011] build-%s stops before bun install when the schema can't be resolved", async (channel) => {
     const { work, runSha } = dataRepo();
     const needs = buildNeeds(channel);
     const r = await runJob({ job: `build-${channel}`, shell: shells[0]!, work, sha: runSha, needs, state: { repos: { "fork/schema": schemaRepo() } } });
@@ -863,7 +863,7 @@ describe("CI [RELEASE-001]", () => {
     expect(checkout[0]!.with).toEqual({ "fetch-depth": 0, "persist-credentials": false });
   });
 
-  it("[RELEASE-006] installs the default semver schema, then runs every check", () => {
+  it("[RELEASE-012] installs the default semver schema, then runs every check", () => {
     expect(job.steps.flatMap((s) => (s.run ? [s.run.trim()] : []))).toEqual([
       NO_NODE.trim(),
       expect.stringContaining('"$guard" --commits'),
@@ -1264,7 +1264,7 @@ describe("fork independence [RELEASE-006]", () => {
   /** A script without its comments. */
   const code = (file: string) => replaceUntilStable(read(`scripts/${file}`), /\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-  it("[RELEASE-006] every script is checked", () => {
+  it("[RELEASE-011] every script is checked", () => {
     expect(scripts).toEqual(
       expect.arrayContaining(["build-archive.mjs", "build-site.mjs", "cli.mjs", "delta.mjs", "pages.mjs", "release.mjs", "upstream-request.mjs", "upstream.mjs"]),
     );
@@ -1291,14 +1291,14 @@ describe("fork independence [RELEASE-006]", () => {
   };
   const named = (text: string) => text.match(new RegExp(VARIABLE_NAMES, "g")) ?? [];
 
-  it("[RELEASE-006] the names check finds every occurrence", () => {
+  it("[RELEASE-011] the names check finds every occurrence", () => {
     expect(named("SF2E_SCHEMA_REPO; x.SF2E_SCHEMA_VERSION SF2E_SCHEMA_REPO")).toEqual(["SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "SF2E_SCHEMA_REPO"]);
   });
 
   /** The repository variables `upstream.mjs` names, in `main` only, where it builds the environment it passes on. */
   const UPSTREAM_VARIABLES = ["SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION"];
 
-  it.each(scripts)("[RELEASE-006] scripts/%s names the repository variables only where it may", (file) => {
+  it.each(scripts)("[RELEASE-011] scripts/%s names the repository variables only where it may", (file) => {
     const all = named(code(file));
     if (file === "upstream-request.mjs") expect(all.length).toBeGreaterThan(0);
     else if (file === "upstream.mjs") {
@@ -1308,18 +1308,18 @@ describe("fork independence [RELEASE-006]", () => {
     } else expect(all).toEqual([]);
   });
 
-  it("[RELEASE-006] only the CLIs of delta.mjs and upstream.mjs pass the environment to the schema request", () => {
+  it("[RELEASE-011] only the CLIs of delta.mjs and upstream.mjs pass the environment to the schema request", () => {
     const callers = scripts.filter((f) => f !== "upstream-request.mjs" && /\bschemaRequest\b/.test(code(f)));
     expect(callers.sort()).toEqual(["delta.mjs", "upstream.mjs"]);
     // delta.mjs passes the whole environment on; upstream.mjs passes the repository variables from process.env by name.
     expect(scripts.filter((f) => /\benv: process\.env\b/.test(code(f))).sort()).toEqual(["delta.mjs"]);
   });
 
-  it.each(UPSTREAM_VARIABLES)("[RELEASE-006] upstream.mjs passes %s from process.env by name", (name) => {
+  it.each(UPSTREAM_VARIABLES)("[RELEASE-011] upstream.mjs passes %s from process.env by name", (name) => {
     expect(mainOf("upstream.mjs")).toContain(`${name}: process.env.${name},`);
   });
 
-  it.each(scripts)("[RELEASE-006] scripts/%s reads GITHUB_ACTIONS and GITHUB_ENV only if it installs the schema", (file) => {
+  it.each(scripts)("[RELEASE-014] scripts/%s reads GITHUB_ACTIONS and GITHUB_ENV only if it installs the schema", (file) => {
     expect(/GITHUB_ACTIONS|GITHUB_ENV/.test(code(file))).toBe(file === "upstream.mjs");
   });
 
@@ -1352,16 +1352,16 @@ describe("fork independence [RELEASE-006]", () => {
     "const p = process;",
     "const { env } = process;",
     'process["env"].SF2E_OTHER',
-  ])("[RELEASE-006] the environment check finds the read %j", (source) => {
+  ])("[RELEASE-014] the environment check finds the read %j", (source) => {
     expect(otherReads(source)).not.toEqual([]);
   });
 
-  it("[RELEASE-006] the environment check ignores allowed reads, literals and comments", () => {
+  it("[RELEASE-014] the environment check ignores allowed reads, literals and comments", () => {
     expect(otherReads("f(process.cwd(), process.env, process.env.GH_REPO); g(process.env);\nprocess.exit(1)")).toEqual([]);
     expect(otherReads("const s = \"process.env.SF2E_OTHER\"; // process.env.SF2E_OTHER\n/* process[\"env\"] */ const t = `process.env.SF2E_OTHER`;")).toEqual([]);
   });
 
-  it.each(scripts)("[RELEASE-006] scripts/%s reads only the variables it may", (file) => {
+  it.each(scripts)("[RELEASE-014] scripts/%s reads only the variables it may", (file) => {
     expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : file === "repo-guard.mjs" ? [...ALLOWED_ENV, ...HOOK_GIT_ENV] : file === "network-env.mjs" ? [...ALLOWED_ENV, ...NETWORK_ENV] : ALLOWED_ENV)).toEqual([]);
   });
 
@@ -1680,7 +1680,7 @@ describe("fork independence [RELEASE-006]", () => {
     ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run?.(process.env);'],
     ['const run = (env) => spawnSync("gh", [], { env });\nrun?.(process.env);'],
     ['spawnSync?.("gh", []);'],
-  ])("[RELEASE-006] the child environment check finds %j", (source) => {
+  ])("[RELEASE-014] the child environment check finds %j", (source) => {
     expect(childEnvProblems(source)).not.toEqual([]);
   });
 
@@ -1710,11 +1710,11 @@ describe("fork independence [RELEASE-006]", () => {
     ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run?.({ PATH: "x" });'],
     ['import { spawnSync as run } from "node:child_process";\nrun("gh", [], { env: { PATH: "x" } });'],
     ['import { exec as run } from "node:child_process";\nRE.exec(text); o.run(); run("gh", { env: { PATH: "x" } });'],
-  ])("[RELEASE-006] the child environment check accepts %j", (source) => {
+  ])("[RELEASE-014] the child environment check accepts %j", (source) => {
     expect(childEnvProblems(source)).toEqual([]);
   });
 
-  it.each(scripts)("[RELEASE-006] scripts/%s gives every child process an environment built from names", (file) => {
+  it.each(scripts)("[RELEASE-014] scripts/%s gives every child process an environment built from names", (file) => {
     expect(childEnvProblems(read(`scripts/${file}`))).toEqual([]);
   });
 

@@ -23,7 +23,7 @@ describe("buildArchive environment", () => {
   it.each([
     ["set", "/usr/bin", { PATH: "/usr/bin", COPYFILE_DISABLE: "1" }],
     ["unset", undefined, { COPYFILE_DISABLE: "1" }],
-  ])("[RELEASE-006] passes tar PATH only when it is set (%s)", (_name, path, expected) => {
+  ])("[RELEASE-014] passes tar PATH only when it is set (%s)", (_name, path, expected) => {
     const base = mkdtempSync(join(tmpdir(), "archive-env-"));
     dirs.push(base);
     const site = join(base, "site");

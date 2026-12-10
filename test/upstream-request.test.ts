@@ -22,7 +22,7 @@ describe("schemaRequest", () => {
   it.each([
     ["unset", {}],
     ["empty", { SF2E_SCHEMA_REPO: "", SF2E_SCHEMA_VERSION: "" }],
-  ])("[RELEASE-006] %s variables give the pin", (_name, env) => {
+  ])("[RELEASE-011] %s variables give the pin", (_name, env) => {
     const request = schemaRequest({ channel: "semver", env, pin });
     expect(request.repo).toBe(pin.repo);
     expect(request.overridden).toBe(false);
@@ -32,14 +32,14 @@ describe("schemaRequest", () => {
   it.each([
     ["unset", {}],
     ["empty", { SF2E_SCHEMA_REPO: "", SF2E_SCHEMA_VERSION: "" }],
-  ])("[RELEASE-006] %s variables give the delta channel the pin's repository and no tag", (_name, env) => {
+  ])("[RELEASE-011] %s variables give the delta channel the pin's repository and no tag", (_name, env) => {
     const request = schemaRequest({ channel: "delta", env, pin });
     expect(request.repo).toBe(pin.repo);
     expect(request.overridden).toBe(false);
     expect(request.tag).toBeUndefined();
   });
 
-  it("[RELEASE-006] a fork's repository and a version override the pin", () => {
+  it("[RELEASE-011] a fork's repository and a version override the pin", () => {
     const request = schemaRequest({
       channel: "semver",
       env: { SF2E_SCHEMA_REPO: "acme/sf2e-schema", SF2E_SCHEMA_VERSION: "v0.1.0" },
@@ -48,17 +48,17 @@ describe("schemaRequest", () => {
     expect(request).toEqual({ repo: "acme/sf2e-schema", tag: "v0.1.0", overridden: true });
   });
 
-  it("[RELEASE-006] a version alone overrides the pin", () => {
+  it("[RELEASE-011] a version alone overrides the pin", () => {
     const request = schemaRequest({ channel: "semver", env: { SF2E_SCHEMA_VERSION: "v0.1.0" }, pin });
     expect(request).toEqual({ repo: pin.repo, tag: "v0.1.0", overridden: true });
   });
 
-  it("[RELEASE-006] a repository alone overrides the pin and keeps its tag", () => {
+  it("[RELEASE-011] a repository alone overrides the pin and keeps its tag", () => {
     const request = schemaRequest({ channel: "semver", env: { SF2E_SCHEMA_REPO: "acme/sf2e-schema" }, pin });
     expect(request).toEqual({ repo: "acme/sf2e-schema", tag: pin.tag, overridden: true });
   });
 
-  it("[RELEASE-006] delta ignores SF2E_SCHEMA_VERSION and has no tag", () => {
+  it("[RELEASE-011] delta ignores SF2E_SCHEMA_VERSION and has no tag", () => {
     const request = schemaRequest({
       channel: "delta",
       env: { SF2E_SCHEMA_VERSION: "v0.1.0", SF2E_SCHEMA_REPO: "acme/sf2e-schema" },
@@ -71,7 +71,7 @@ describe("schemaRequest", () => {
     });
   });
 
-  it("[RELEASE-006] the repository compares case-insensitively with the pin", () => {
+  it("[RELEASE-011] the repository compares case-insensitively with the pin", () => {
     const request = schemaRequest({
       channel: "semver",
       env: { SF2E_SCHEMA_REPO: "GOODMUSTACHE/sf2e-schema", SF2E_SCHEMA_VERSION: pin.tag },
@@ -93,7 +93,7 @@ describe("schemaRequest", () => {
     ["SF2E_SCHEMA_VERSION", "v01.0.0"],
     ["SF2E_SCHEMA_VERSION", "v0.1.0-rc.1"],
     ["SF2E_SCHEMA_VERSION", "v0.1.0\n::error::"],
-  ])("[RELEASE-006] rejects %s=%j, escaped and on one line", (name, value) => {
+  ])("[RELEASE-011] rejects %s=%j, escaped and on one line", (name, value) => {
     let message = "";
     try {
       schemaRequest({ channel: "semver", env: { [name]: value }, pin });
@@ -105,14 +105,14 @@ describe("schemaRequest", () => {
     expect(message).not.toMatch(/[\r\n]/);
   });
 
-  it("[RELEASE-006] delta rejects a bad repository but not a bad version", () => {
+  it("[RELEASE-011] delta rejects a bad repository but not a bad version", () => {
     expect(() => schemaRequest({ channel: "delta", env: { SF2E_SCHEMA_REPO: "../x" }, pin })).toThrow(new Error("SF2E_SCHEMA_REPO must be owner/name, got \"../x\""));
     expect(() => schemaRequest({ channel: "delta", env: { SF2E_SCHEMA_VERSION: "bogus" }, pin })).not.toThrow();
   });
 });
 
 describe("validRepo", () => {
-  it("[RELEASE-006] accepts owner/name and rejects dot segments", () => {
+  it("[RELEASE-011] accepts owner/name and rejects dot segments", () => {
     expect(validRepo("goodmustache/sf2e-schema")).toBe(true);
     expect(validRepo("a_b.c/d-e.f")).toBe(true);
     expect(validRepo("acme/..")).toBe(false);
@@ -122,12 +122,12 @@ describe("validRepo", () => {
 });
 
 describe("parsePin", () => {
-  it("[RELEASE-006] reads github:<owner>/<name>#vX.Y.Z", () => {
+  it("[RELEASE-011] reads github:<owner>/<name>#vX.Y.Z", () => {
     expect(parsePin("github:goodmustache/sf2e-schema#v0.2.0")).toEqual(pin);
   });
 
   it.each(["github:a/b", "github:a/b#main", "^0.2.0", "github:a/b#v0.2", "github:../b#v0.2.0"])(
-    "[RELEASE-006] rejects %s",
+    "[RELEASE-011] rejects %s",
     (spec) => {
       expect(() => parsePin(spec)).toThrow(new Error(`the @goodmustache/sf2e-schema pin must be github:<owner>/<name>#vX.Y.Z, got ${escapeForLog(spec)}`));
     },
@@ -174,11 +174,11 @@ describe("parseJsonText", () => {
     ['{"a":{"k":1},"b":{"k":2}}'],
     ['"just a string"'],
     [' \n{ "s" : "a,}]\\"" } \t'],
-  ])("[RELEASE-006] reads %j as JSON.parse does", (text) => {
+  ])("[RELEASE-011] reads %j as JSON.parse does", (text) => {
     expect(parseJsonText(text, "x")).toEqual(JSON.parse(text));
   });
 
-  it("[RELEASE-006] allows trailing commas only when asked, outside strings", () => {
+  it("[RELEASE-011] allows trailing commas only when asked, outside strings", () => {
     expect(parseJsonText('{"a":[1,2,],"b":"x,}",}', "x", { trailingCommas: true })).toEqual({ a: [1, 2], b: "x,}" });
     // The text after the prefix is the JSON parser's own.
     expect(() => parseJsonText('{"a":1,}', "x")).toThrow(wording('x is not valid JSON: "', '"', { line: false }));
@@ -190,11 +190,11 @@ describe("parseJsonText", () => {
     ["inside an array", '[{"a":1,"b":2,"a":3}]', "a"],
     ["written with an escape", '{"a":1,"\\u0061":2}', "a"],
     ["after a trailing comma", '{"a":[1,],"a":2,}', "a"],
-  ])("[RELEASE-006] rejects a key repeated %s", (_name, text, key) => {
+  ])("[RELEASE-011] rejects a key repeated %s", (_name, text, key) => {
     expect(() => parseJsonText(text, "bun.lock", { trailingCommas: true })).toThrow(new Error(`bun.lock is not valid JSON: duplicate key ${escapeForLog(key)}`));
   });
 
-  it("[RELEASE-006] quotes a syntax error", () => {
+  it("[RELEASE-011] quotes a syntax error", () => {
     let parseError = "";
     try {
       JSON.parse("{");
@@ -206,7 +206,7 @@ describe("parseJsonText", () => {
 });
 
 describe("readPin of a package.json with a repeated key", () => {
-  it("[RELEASE-006] refuses a duplicate dependencies", () => {
+  it("[RELEASE-011] refuses a duplicate dependencies", () => {
     const dir = mkdtempSync(join(tmpdir(), "sf2e-data-pin-"));
     writeFileSync(
       join(dir, "package.json"),

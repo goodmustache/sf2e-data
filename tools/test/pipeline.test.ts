@@ -231,7 +231,7 @@ describe("repository hygiene", () => {
     expect(commits(dir, sha["b"]!)).toMatchObject({ status: 1, stdout: inCommit(sha["b"], "b.pdf"), stderr: "" });
   });
 
-  it("[RELEASE-006] gives each git call exactly PATH, HOME, the GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE it was given, and GIT_NO_REPLACE_OBJECTS", () => {
+  it("[RELEASE-014] gives each git call exactly PATH, HOME, the GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE it was given, and GIT_NO_REPLACE_OBJECTS", () => {
     // Kills passing git the whole environment: SECRET and the test's git configuration variables must not reach it.
     const dir = staging({ "notes.txt": "x" }, "notes.txt");
     const w = gitWrapper(wrapperDirs);

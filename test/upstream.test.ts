@@ -114,7 +114,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
 });
 
 describe("resolveUpstream, semver", () => {
-  it("[RELEASE-006] resolves a lightweight tag", () => {
+  it("[RELEASE-011] resolves a lightweight tag", () => {
     const r = resolve({ repos: { [SCHEMA]: { refs: { "tags/v0.2.0": { type: "commit", sha: P } } } } }, {
       channel: "semver",
       repo: SCHEMA,
@@ -124,14 +124,14 @@ describe("resolveUpstream, semver", () => {
     expect(r.paths).toEqual([`repos/${SCHEMA}/git/ref/tags/v0.2.0`]);
   });
 
-  it("[RELEASE-006] peels an annotated tag", () => {
+  it("[RELEASE-011] peels an annotated tag", () => {
     const repo = { refs: { "tags/v0.2.0": { type: "tag", sha: T } }, tags: { [T]: { type: "commit", sha: P } } };
     const r = resolve({ repos: { [SCHEMA]: repo } }, { channel: "semver", repo: SCHEMA, tag: "v0.2.0" });
     expect(r.result?.upstream.commit).toBe(P);
     expect(r.result?.object).toBe(T);
   });
 
-  it("[RELEASE-006] a missing tag fails naming the repository", () => {
+  it("[RELEASE-011] a missing tag fails naming the repository", () => {
     const r = resolve({ repos: { "fork/schema": {} } }, { channel: "semver", repo: "fork/schema", tag: "v0.2.0" });
     expect(r.status).toBe(1);
     expect(r.stderr).toBe("fork/schema has no tag v0.2.0");
@@ -185,7 +185,7 @@ describe("resolveUpstream, semver", () => {
     expect(r.paths).toEqual([`repos/${SCHEMA}/git/ref/tags/v0.2.0`]);
   });
 
-  it("[RELEASE-006] a 500 fails with gh's text", () => {
+  it("[RELEASE-011] a 500 fails with gh's text", () => {
     const state = { repos: { [SCHEMA]: {} }, fail: [{ match: "git/ref", status: 500, message: "Server Error" }] };
     const r = resolve(state, { channel: "semver", repo: SCHEMA, tag: "v0.2.0" });
     expect(r.status).toBe(1);
@@ -196,7 +196,7 @@ describe("resolveUpstream, semver", () => {
     ["a repository that is not owner/name", { channel: "semver" as const, repo: "../x", tag: "v0.2.0" }, 'the schema repository must be owner/name, got "../x"'],
     ["a tag that is not vX.Y.Z", { channel: "semver" as const, repo: SCHEMA, tag: "main" }, 'the schema tag must be vX.Y.Z, got "main"'],
     ["no tag", { channel: "semver" as const, repo: SCHEMA }, 'the schema tag must be vX.Y.Z, got "undefined"'],
-  ])("[RELEASE-006] rejects %s before any gh call", (_name, input, message) => {
+  ])("[RELEASE-011] rejects %s before any gh call", (_name, input, message) => {
     const r = resolve({ repos: {} }, input);
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(message);
@@ -250,12 +250,12 @@ describe("resolveUpstream, delta", () => {
   const FORK = "fork/schema";
   const delta = (repo: object) => resolve({ repos: { [FORK]: repo } }, { channel: "delta", repo: FORK });
 
-  it("[RELEASE-006] resolves the delta tag's build and its version", () => {
+  it("[RELEASE-011] resolves the delta tag's build and its version", () => {
     const r = delta(deltaRepo());
     expect(r.result).toEqual({ upstream: { repo: FORK, ref: "delta", commit: D }, object: D, version: "0.3.0" });
   });
 
-  it("[RELEASE-006] reads the tag before the release and its assets", () => {
+  it("[RELEASE-011] reads the tag before the release and its assets", () => {
     const r = delta(deltaRepo());
     const tag = r.paths.indexOf(`repos/${FORK}/git/ref/tags/delta`);
     const release = r.paths.indexOf(`repos/${FORK}/releases/tags/delta`);
@@ -272,7 +272,7 @@ describe("resolveUpstream, delta", () => {
     expect(r.paths).toEqual([`repos/${FORK}/git/ref/tags/delta`]);
   });
 
-  it("[RELEASE-006] uses the current build of the tag's commit", () => {
+  it("[RELEASE-011] uses the current build of the tag's commit", () => {
     const assets = [...schemaBuild(D, 4, versionJson({ version: "0.2.9" }), 10), ...schemaBuild(D, 5, versionJson(), 20)];
     expect(delta(deltaRepo(assets)).result?.version).toBe("0.3.0");
   });
@@ -293,7 +293,7 @@ describe("resolveUpstream, delta", () => {
         releases: [deltaRelease([...schemaBuild(Q, 3, versionJson({ commit: Q }), 10), ...schemaBuild(D, 4, versionJson(), 20, "starter")])],
       },
     ],
-  ] as [string, object, string?][])("[RELEASE-006] fails naming the repository when %s", (_name, repo, message) => {
+  ] as [string, object, string?][])("[RELEASE-011] fails naming the repository when %s", (_name, repo, message) => {
     const r = delta(repo);
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(message ?? `${FORK}'s delta commit ${D} has no complete build with a delta version.json for that commit`);
@@ -305,29 +305,29 @@ describe("packageJsonWithOverride", () => {
   const OVERRIDE = { "@goodmustache/sf2e-schema": SPEC };
   const REFUSED = "package.json already has overrides, so the schema override can't be added";
 
-  it("[RELEASE-006] packageJsonWithOverride adds the override", () => {
+  it("[RELEASE-012] packageJsonWithOverride adds the override", () => {
     const text = packageJsonWithOverride('{"name":"x"}', SPEC);
     expect(text).toBe(`${JSON.stringify({ name: "x", overrides: OVERRIDE }, null, 2)}\n`);
   });
 
-  it.each(['{"overrides":{"foo":"1.0.0"}}', '{"name":"x","overrides":{}}', '{"overrides":null}'])("[RELEASE-006] packageJsonWithOverride refuses an existing override: %s", (existing) => {
+  it.each(['{"overrides":{"foo":"1.0.0"}}', '{"name":"x","overrides":{}}', '{"overrides":null}'])("[RELEASE-012] packageJsonWithOverride refuses an existing override: %s", (existing) => {
     expect(() => packageJsonWithOverride(existing, SPEC)).toThrow(new Error(REFUSED));
   });
 
-  it("[RELEASE-006] packageJsonWithOverride keeps the other keys", () => {
+  it("[RELEASE-012] packageJsonWithOverride keeps the other keys", () => {
     const pkg = { name: "x", scripts: { a: "b" }, dependencies: { y: "1" }, trustedDependencies: ["z"] };
     const text = packageJsonWithOverride(JSON.stringify(pkg), SPEC);
     expect(text).toBe(`${JSON.stringify({ ...pkg, overrides: OVERRIDE }, null, 2)}\n`);
     expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "scripts", "dependencies", "trustedDependencies", "overrides"]);
   });
 
-  it("[RELEASE-006] packageJsonWithOverride refuses a package.json with a repeated key", () => {
+  it("[RELEASE-011] packageJsonWithOverride refuses a package.json with a repeated key", () => {
     expect(() => packageJsonWithOverride('{"dependencies":{"a":"1"},"dependencies":{"b":"2"}}', SPEC)).toThrow(
       new Error('package.json is not valid JSON: duplicate key "dependencies"'),
     );
   });
 
-  it("[RELEASE-006] packageJsonWithOverride rejects a spec that isn't github:<owner>/<name>#<ref>", () => {
+  it("[RELEASE-012] packageJsonWithOverride rejects a spec that isn't github:<owner>/<name>#<ref>", () => {
     expect(() => packageJsonWithOverride('{"name":"x"}', "github:o/r#a b")).toThrow(
       new Error(`the override must be github:<owner>/<name>#<ref>, got ${escapeForLog("github:o/r#a b")}`),
     );
@@ -343,18 +343,18 @@ describe("assertLocked", () => {
   const O = { repo: "o/r", object: PIN_OBJECT };
   const resolves = (res: string, tail: string) => `bun.lock resolves @goodmustache/sf2e-schema from ${escapeForLog(res)}, ${tail}`;
 
-  it("[RELEASE-006] a patchedDependencies that names another package passes", () => {
+  it("[RELEASE-012] a patchedDependencies that names another package passes", () => {
     const other = `${VALID.slice(0, -2)},"patchedDependencies":{"left-pad@1.0.0":"patches/x.patch"}}`;
     expect(() => assertLocked(other, O)).not.toThrow();
   });
 
-  it("[RELEASE-006] the valid lock is the one with trailing commas", () => {
+  it("[RELEASE-012] the valid lock is the one with trailing commas", () => {
     expect(VALID).toBe(
       `{"lockfileVersion":1,"workspaces":{"":{"dependencies":{"@goodmustache/sf2e-schema":"github:o/r#v0.2.0"}}},"packages":{"@goodmustache/sf2e-schema":["@goodmustache/sf2e-schema@github:o/r#3833801",{},"o-r-3833801","sha512-x"],},}`,
     );
   });
 
-  it("[RELEASE-006] passes for a short name that is a prefix of the object, in any case", () => {
+  it("[RELEASE-012] passes for a short name that is a prefix of the object, in any case", () => {
     expect(() => assertLocked(VALID, O)).not.toThrow();
     expect(() => assertLocked(VALID, { repo: "O/R", object: PIN_OBJECT.toUpperCase() })).not.toThrow();
     const upper = lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:O/R#3833801CA9", "o-r-3833801CA9")}}`);
@@ -363,13 +363,13 @@ describe("assertLocked", () => {
     expect(() => assertLocked(lowered, O)).toThrow(`as ${escapeForLog("o-r-3833801ca9")}, not o-r-3833801CA9`);
   });
 
-  it("[RELEASE-006] the committed bun.lock locks a prefix of the pin's tag object", () => {
+  it("[RELEASE-012] the committed bun.lock locks a prefix of the pin's tag object", () => {
     expect(LOCKED).toMatch(/^[0-9a-f]{7}$/);
     expect(PIN_OBJECT.startsWith(LOCKED)).toBe(true);
     expect(() => assertLocked(realLock, { repo: SCHEMA, object: PIN_OBJECT })).not.toThrow();
   });
 
-  it("[RELEASE-006] rejects a lock whose first packages block, the one Bun installs from, hides behind a genuine second", () => {
+  it("[RELEASE-012] rejects a lock whose first packages block, the one Bun installs from, hides behind a genuine second", () => {
     const evil = `{"@goodmustache/sf2e-schema":${ENTRY("github:evil/x#deadbee")}}`;
     const genuine = `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801")}}`;
     const poc = `{"lockfileVersion":1,"workspaces":${ROOT_WS},"packages":${evil},"packages":${genuine},}`;
@@ -377,7 +377,7 @@ describe("assertLocked", () => {
     expect(() => assertLocked(poc, O)).toThrow(new Error('bun.lock is not valid JSON: duplicate key "packages"'));
   });
 
-  it("[RELEASE-006] parseBunLock keeps commas and brackets inside strings", () => {
+  it("[RELEASE-012] parseBunLock keeps commas and brackets inside strings", () => {
     expect(parseBunLock('{"a,}":["x,]",],"b\\",}":1,}')).toEqual({ "a,}": ["x,]"], 'b",}': 1 });
     const withKey = lock(ROOT_WS, `{"a,}":["x"],"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801")},}`);
     expect(() => assertLocked(withKey, O)).not.toThrow();
@@ -425,7 +425,7 @@ describe("assertLocked", () => {
     ["an integrity that is not base64 (8)", lock(ROOT_WS, `{"@goodmustache/sf2e-schema":${ENTRY("github:o/r#3833801", "o-r-3833801", ',"sha512-!!"')}}`), O, "bun.lock has no sha512 integrity for @goodmustache/sf2e-schema"],
     ["patchedDependencies naming the schema (after 8)", `${VALID.slice(0, -2)},"patchedDependencies":{"@goodmustache/sf2e-schema@github:o/r#3833801":"patches/x.patch"}}`, O, `bun.lock patches @goodmustache/sf2e-schema (${escapeForLog("@goodmustache/sf2e-schema@github:o/r#3833801")})`],
     ["a requested object the short name doesn't start (6)", VALID, { repo: "o/r", object: Q }, resolves("github:o/r#3833801", `not o/r@${Q}`)],
-  ])("[RELEASE-006] fails for %s", (_name, text, expected, message) => {
+  ])("[RELEASE-012] fails for %s", (_name, text, expected, message) => {
     expect(() => assertLocked(text, expected)).toThrow(new Error(message));
   });
 });
@@ -585,7 +585,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     expect(r.inspectMarker).toBe("ran\n");
   }
 
-  it("[RELEASE-006] semver at the pin installs frozen from an empty external config without BUN_OPTIONS, BUN_INSPECT variables or tokens", () => {
+  it("[RELEASE-012] semver at the pin installs frozen from an empty external config without BUN_OPTIONS, BUN_INSPECT variables or tokens", () => {
     const r = install({ gh: pinTag(), installed: "0.2.0" });
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
@@ -596,7 +596,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     expect(r.packageJson).toBe(repoPackageJson);
   });
 
-  it("[RELEASE-006] with a bunfig.toml, .env and tsconfig.json planted in the root, bun still gets only the external config", () => {
+  it("[RELEASE-012] with a bunfig.toml, .env and tsconfig.json planted in the root, bun still gets only the external config", () => {
     const r = install({ gh: pinTag(), installed: "0.2.0", plant: true });
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
@@ -635,7 +635,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     },
   );
 
-  it("[RELEASE-006] also gives bun and gh each the proxy and CA variables its tool reads, and gh its host variables, when set", () => {
+  it("[RELEASE-014] also gives bun and gh each the proxy and CA variables its tool reads, and gh its host variables, when set", () => {
     const r = install({ gh: pinTag(), installed: "0.2.0", env: NETWORK_TEST_ENV });
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
@@ -644,7 +644,7 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
     expect(r.ghEnvs).toEqual(r.ghEnvs.map(() => ["GH_TOKEN", "HOME", "PATH", ...networkNames("gh")].sort()));
   });
 
-  it("[RELEASE-006] install called directly also gives gh and bun the network variables each reads of its env", () => {
+  it("[RELEASE-014] install called directly also gives gh and bun the network variables each reads of its env", () => {
     const stub = stubs({ gh: pinTag(), installed: "0.2.0" });
     const root = tempDir("root-");
     const out = join(tempDir("temp-"), "upstreams.json");
@@ -700,7 +700,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.status).toBe(1);
   });
 
-  it("[RELEASE-006] a lock with the wrong object fails after install", () => {
+  it("[RELEASE-012] a lock with the wrong object fails after install", () => {
     const r = install({ gh: pinTag(Q), installed: "0.2.0" });
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(`upstream: bun.lock resolves @goodmustache/sf2e-schema from ${escapeForLog(`github:${SCHEMA}#${LOCKED}`)}, not ${SCHEMA}@${Q}\n`);
@@ -709,7 +709,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.githubEnv).toBe("EARLIER=1\n");
   });
 
-  it("[RELEASE-006] fails when the installed version isn't the tag's", () => {
+  it("[RELEASE-012] fails when the installed version isn't the tag's", () => {
     const r = install({ gh: pinTag(), installed: "0.2.1" });
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(`upstream: installed @goodmustache/sf2e-schema is "0.2.1", expected 0.2.0\n`);
@@ -731,7 +731,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.out).toBeUndefined();
   });
 
-  it.each(["null", '{"version":["0.2.0"]}'])("[RELEASE-006] fails when the installed package.json is %s", (manifest) => {
+  it.each(["null", '{"version":["0.2.0"]}'])("[RELEASE-012] fails when the installed package.json is %s", (manifest) => {
     const r = install({ gh: pinTag(), installed: "0.2.0", manifest });
     expect(r.stderr).toBe(`upstream: installed @goodmustache/sf2e-schema package.json has no version string\n`);
     expect(r.status).toBe(1);
@@ -743,7 +743,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     ["a semver repository", "semver", { SF2E_SCHEMA_REPO: "fork/sf2e-schema" }, "fork/sf2e-schema@v0.2.0"],
     ["delta", "delta", {}, `${SCHEMA}@delta`],
     ["GITHUB_ACTIONS other than true", "delta", { GITHUB_ACTIONS: "1" }, `${SCHEMA}@delta`],
-  ])("[RELEASE-006] refuses an override outside Actions (%s) before writing anything", (_name, channel, env, request) => {
+  ])("[RELEASE-012] refuses an override outside Actions (%s) before writing anything", (_name, channel, env, request) => {
     const r = install({ gh: { repos: {} }, installed: "0.2.0", channel, env });
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(`upstream: installing ${request} overrides the @goodmustache/sf2e-schema pin, which is only done in GitHub Actions\n`);
@@ -754,7 +754,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.githubEnv).toBe("EARLIER=1\n");
   });
 
-  it("[RELEASE-006] a semver override in Actions installs the requested tag's commit", () => {
+  it("[RELEASE-012] a semver override in Actions installs the requested tag's commit", () => {
     const FORK = "Fork/SF2E-schema";
     const gh = { repos: { "fork/sf2e-schema": { refs: { "tags/v0.1.0": { type: "tag", sha: T } }, tags: { [T]: { type: "commit", sha: Q } } } } };
     const env = { ...ACTIONS, SF2E_SCHEMA_REPO: FORK, SF2E_SCHEMA_VERSION: "v0.1.0" };
@@ -768,7 +768,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.githubEnv).toBe("EARLIER=1\nEXPECTED_SCHEMA_VERSION=0.1.0\n");
   });
 
-  it("[RELEASE-006] an override that bun doesn't lock fails", () => {
+  it("[RELEASE-012] an override that bun doesn't lock fails", () => {
     const gh = { repos: { [SCHEMA]: { refs: { "tags/v0.1.0": { type: "commit", sha: Q } } } } };
     const r = install({ gh, installed: "0.1.0", env: { ...ACTIONS, SF2E_SCHEMA_VERSION: "v0.1.0" } });
     expect(r.status).toBe(1);
@@ -776,7 +776,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.out).toBeUndefined();
   });
 
-  it("[RELEASE-006] delta writes the override and installs unfrozen", () => {
+  it("[RELEASE-012] delta writes the override and installs unfrozen", () => {
     const gh = { repos: { [SCHEMA]: deltaRepo() } };
     const lock = lockFor(SCHEMA, D.slice(0, 7));
     const ok = install({ gh, installed: "0.3.0", lock, channel: "delta", env: { ...ACTIONS, SF2E_SCHEMA_VERSION: "v9.9.9" } });
@@ -794,7 +794,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(wrong.githubEnv).toBe("EARLIER=1\n");
   });
 
-  it("[RELEASE-006] refuses a package.json that already has overrides, before any gh call", () => {
+  it("[RELEASE-012] refuses a package.json that already has overrides, before any gh call", () => {
     const packageJson = `${JSON.stringify({ ...(JSON.parse(repoPackageJson) as object), overrides: { foo: "1.0.0" } }, null, 2)}\n`;
     const r = install({ gh: { repos: { [SCHEMA]: deltaRepo() } }, installed: "0.3.0", channel: "delta", env: ACTIONS, packageJson });
     expect(r.status).toBe(1);
@@ -806,7 +806,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.githubEnv).toBe("EARLIER=1\n");
   });
 
-  it("[RELEASE-006] refuses a package.json with a repeated dependencies, before any gh call", () => {
+  it("[RELEASE-011] refuses a package.json with a repeated dependencies, before any gh call", () => {
     const pkg = JSON.parse(repoPackageJson) as { dependencies: object };
     const packageJson = `{"dependencies":{"@goodmustache/sf2e-schema":"github:evil/x#v0.2.0"},${JSON.stringify(pkg).slice(1)}`;
     const r = install({ gh: pinTag(), installed: "0.2.0", packageJson });
@@ -817,7 +817,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.out).toBeUndefined();
   });
 
-  it("[RELEASE-006] a tree with both overrides and a .npmrc is refused for its overrides first", () => {
+  it("[RELEASE-012] a tree with both overrides and a .npmrc is refused for its overrides first", () => {
     const packageJson = `${JSON.stringify({ ...(JSON.parse(repoPackageJson) as object), overrides: { foo: "1.0.0" } }, null, 2)}\n`;
     const r = install({ gh: { repos: {} }, installed: "0.3.0", channel: "delta", env: ACTIONS, packageJson, npmrc: "registry=http://127.0.0.1:1/\n" });
     expect(r.status).toBe(1);
@@ -832,7 +832,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
   it.each([
     ["a semver override", "semver", { SF2E_SCHEMA_VERSION: "v0.1.0" }],
     ["delta", "delta", {}],
-  ])("[RELEASE-006] %s refuses a tree with a .npmrc before any gh call, rewrite or bun", (_name, channel, extra) => {
+  ])("[RELEASE-012] %s refuses a tree with a .npmrc before any gh call, rewrite or bun", (_name, channel, extra) => {
     const r = withNpmrc({ gh: { repos: {} }, installed: "0.2.0", channel, env: { ...ACTIONS, ...extra } });
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(npmrcMessage());
@@ -843,7 +843,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.githubEnv).toBe("EARLIER=1\n");
   });
 
-  it("[RELEASE-006] a pin install is frozen and still runs with a .npmrc present", () => {
+  it("[RELEASE-012] a pin install is frozen and still runs with a .npmrc present", () => {
     const r = withNpmrc({ gh: pinTag(), installed: "0.2.0" });
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
@@ -853,7 +853,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
   it.each([
     ["a pin install", "semver", {}],
     ["an override install", "delta", ACTIONS],
-  ])("[RELEASE-006] %s refuses a package.json that patches the schema before any gh call", (_name, channel, env) => {
+  ])("[RELEASE-012] %s refuses a package.json that patches the schema before any gh call", (_name, channel, env) => {
     const pkg = JSON.parse(repoPackageJson) as object;
     const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "@goodmustache/sf2e-schema@0.2.0": "patches/x.patch" } }, null, 2)}\n`;
     const r = install({ gh: pinTag(), installed: "0.2.0", channel, env, packageJson });
@@ -867,7 +867,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
   it.each([
     ["the delta channel", () => ({ gh: { repos: { [SCHEMA]: deltaRepo() } }, installed: "0.3.0", channel: "delta" as const, env: {} as Record<string, string> })],
     ["a version override", () => ({ gh: pinTag(), installed: "0.2.0", env: { SF2E_SCHEMA_VERSION: "v0.1.0" } })],
-  ])("[RELEASE-006] the patch refusal comes before the Actions check on %s", (_name, scenario) => {
+  ])("[RELEASE-012] the patch refusal comes before the Actions check on %s", (_name, scenario) => {
     const pkg = JSON.parse(repoPackageJson) as object;
     const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "@goodmustache/sf2e-schema": "patches/x.patch" } }, null, 2)}\n`;
     const r = install({ ...scenario(), packageJson });
@@ -877,7 +877,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.bun).toEqual([]);
   });
 
-  it("[RELEASE-006] the repository the pin names is recorded as written, without case folding", () => {
+  it("[RELEASE-012] the repository the pin names is recorded as written, without case folding", () => {
     const written = "GoodMustache/SF2E-Schema";
     const pkg = JSON.parse(repoPackageJson) as { dependencies: Record<string, string> };
     pkg.dependencies["@goodmustache/sf2e-schema"] = `github:${written}#v0.2.0`;
@@ -888,7 +888,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.out).toEqual({ "sf2e-schema": { repo: written, ref: "v0.2.0", commit: P } });
   });
 
-  it("[RELEASE-006] a package.json that patches another package installs", () => {
+  it("[RELEASE-012] a package.json that patches another package installs", () => {
     const pkg = JSON.parse(repoPackageJson) as object;
     const packageJson = `${JSON.stringify({ ...pkg, patchedDependencies: { "left-pad@1.0.0": "patches/x.patch" } }, null, 2)}\n`;
     const r = install({ gh: pinTag(), installed: "0.2.0", packageJson });
@@ -896,7 +896,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     expect(r.status).toBe(0);
   });
 
-  it("[RELEASE-006] rejects a variable that isn't valid before any gh call, escaped", () => {
+  it("[RELEASE-011] rejects a variable that isn't valid before any gh call, escaped", () => {
     const r = install({ gh: { repos: {} }, installed: "0.2.0", env: { ...ACTIONS, SF2E_SCHEMA_REPO: "o/r\n::error::x" } });
     expect(r.status).toBe(1);
     expect(r.gh).toEqual([]);
@@ -907,7 +907,7 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
     ["a missing --out", ["install", "--channel", "semver"]],
     ["an unknown channel", ["install", "--channel", "beta", "--out", "x"]],
     ["an unknown command", ["resolve", "--channel", "semver", "--out", "x"]],
-  ])("[RELEASE-006] exits 1 on %s", (_name, args) => {
+  ])("[RELEASE-012] exits 1 on %s", (_name, args) => {
     const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd: tempDir("cwd-"), encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");

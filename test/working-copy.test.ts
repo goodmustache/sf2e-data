@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scan, violations } from "./helpers/working-copy-scan.ts";
 
-describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEASE-006]", () => {
-  it("[RELEASE-006] no test reads the working tree's package.json or bun.lock", () => {
+describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEASE-013]", () => {
+  it("[RELEASE-013] no test reads the working tree's package.json or bun.lock", () => {
     expect(scan(["test", "tools/test"], [".ts"])).toEqual([]);
   });
 
@@ -71,7 +71,7 @@ describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEA
     ["an array-rest constant that shadows a constant", 'import { root } from "./helpers/workflow.ts";\nconst dir = "pkg";\nfunction f(o) {\n  const [a, ...dir] = o;\n  return readFileSync(join(root, dir, "package.json"));\n}'],
     ["a name in an array rest's pattern that shadows a constant", 'import { root } from "./helpers/workflow.ts";\nconst dir = "pkg";\nfunction f(o) {\n  const [a, ...[dir]] = o;\n  return readFileSync(join(root, dir, "package.json"));\n}'],
     ["an arrow parameter in an object literal under a class key that shadows a constant", 'import { root } from "./helpers/workflow.ts";\nconst dir = "pkg";\nconst o = { class: 1, b: { f: (dir) => readFileSync(join(root, dir, "package.json")) } };'],
-  ])("[RELEASE-006] flags %s", (_name, source) => {
+  ])("[RELEASE-013] flags %s", (_name, source) => {
     expect(violations(source)).toHaveLength(1);
   });
 
@@ -101,18 +101,18 @@ describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEA
     ["a directory bound to literal segments, whose name a parameter in a readonly class property's function type shares", 'import { root } from "./helpers/workflow.ts";\nconst dir = join("packages", "ruleset");\nclass A {\n  readonly read: (dir: string) => string = () => readFileSync(join(root, dir, "package.json"));\n}'],
     ["a directory bound to literal segments, whose name a parameter in a private static class property's function type shares", 'import { root } from "./helpers/workflow.ts";\nconst dir = join("packages", "ruleset");\nclass A extends B<{ a: 1 }> {\n  private static read: (dir: string) => string = () => readFileSync(join(root, dir, "package.json"));\n}'],
     ["a directory bound to literal segments, whose name a parameter in an interface's or a type literal's function type shares", 'import { root } from "./helpers/workflow.ts";\nconst dir = join("packages", "ruleset");\ninterface I extends J<{ a: 1 }> {\n  read: (dir: string) => string;\n}\ntype T<U = { a: 1 }> = { read: (dir: string) => string };\nreadFileSync(join(root, dir, "package.json"));'],
-  ])("[RELEASE-006] accepts %s", (_name, source) => {
+  ])("[RELEASE-013] accepts %s", (_name, source) => {
     expect(violations(source)).toEqual([]);
   });
 
-  it("[RELEASE-006] climbs as many levels as the file is deep", () => {
+  it("[RELEASE-013] climbs as many levels as the file is deep", () => {
     const source = 'readFileSync(join(import.meta.dirname, "..", "..", "package.json"));\nreadPin(join(import.meta.dirname, ".."));';
     expect(violations(source, "tools/test/a.ts")).toHaveLength(1);
     expect(violations(source, "test/a.ts")).toHaveLength(1);
     expect(violations(source, "test/helpers/a.ts")).toHaveLength(1);
   });
 
-  it("[RELEASE-006] scans every file under the directories", () => {
+  it("[RELEASE-013] scans every file under the directories", () => {
     const dir = mkdtempSync(join(tmpdir(), "working-copy-"));
     try {
       mkdirSync(join(dir, "t", "sub"), { recursive: true });
