@@ -64,7 +64,7 @@ describe("entry points [GUARD-009]", () => {
   const entryPoints = scannedEntryPoints();
 
   it("[GUARD-009] the entry points are every executable script", () => {
-    expect(entryPoints).toEqual(["guard-git.mjs"]);
+    expect(entryPoints).toEqual(["guard-git.mjs", "spec-check.mjs", "stop-spec-check.mjs"]);
   });
 
   it("[GUARD-009] each catches any error from its main work and prints it through errorForLog", () => {
@@ -86,7 +86,7 @@ describe("entry points [GUARD-009]", () => {
 });
 
 describe("entry points that can't load ./log.mjs or ./forbidden.mjs [GUARD-009]", () => {
-  const ENTRY_POINTS = ["guard-git.mjs"];
+  const ENTRY_POINTS = ["guard-git.mjs", "spec-check.mjs", "stop-spec-check.mjs"];
   /** The modules guard-git.mjs loads from its own directory. */
   const MODULES = ["log.mjs", "forbidden.mjs"];
   /** The name of the copy's directory: it ends up in a missing module's message. */
@@ -126,8 +126,12 @@ describe("entry points that can't load ./log.mjs or ./forbidden.mjs [GUARD-009]"
 
   const GIT = JSON.stringify({ tool_input: { command: "git commit -n -m x" } });
 
-  /** Each entry point, the input it reads, the status it fails with and the prefix of its error line. */
-  const LOADS: [string, string, number, string][] = [["guard-git.mjs", GIT, 2, "Blocked by guard-git/guard-git.mjs: guard-git failed, so this git command is blocked: "]];
+  /** Each entry point, the input it reads, the status it fails with, the prefix of its error line and the modules it loads. */
+  const LOADS: [string, string, number, string, string[]][] = [
+    ["guard-git.mjs", GIT, 2, "Blocked by guard-git/guard-git.mjs: guard-git failed, so this git command is blocked: ", ["log.mjs", "forbidden.mjs"]],
+    ["spec-check.mjs", "{}", 1, "spec-check: ", ["log.mjs"]],
+    ["stop-spec-check.mjs", "{}", 1, "stop-spec-check: ", ["log.mjs"]],
+  ];
 
   it("[GUARD-009] the copied and load-tested entry points are exactly the executable scripts", () => {
     const scanned = scannedEntryPoints();
@@ -136,7 +140,7 @@ describe("entry points that can't load ./log.mjs or ./forbidden.mjs [GUARD-009]"
   });
 
   describe.each(MODULES.flatMap((m) => (["missing", "broken"] as const).map((s) => [m, s] as const)))("with %s %s", (module, state) => {
-    it.each(LOADS)("[GUARD-009] %s prints the error as one escaped line and fails", (f, input, status, prefix) => {
+    it.each(LOADS.filter(([, , , , loaded]) => loaded.includes(module)))("[GUARD-009] %s prints the error as one escaped line and fails", (f, input, status, prefix) => {
       const dir = copy(module, state);
       const r = run(dir, f, input);
       const out = r.stdout + r.stderr;

@@ -259,6 +259,7 @@ export const readChecked = (file: string): boolean => !isTest(file) || FIXTURE_F
 /** The variables code outside tests may read, by file; the first area that matches a file applies (GUARD-010). */
 export const ALLOWED_ENV: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
   [/^guard-git\.mjs$/, ["CLAUDE_PROJECT_DIR", "HOME", "PATH"]],
+  [/^stop-spec-check\.mjs$/, ["CLAUDE_PROJECT_DIR", "DO_NOT_TRACK", "HOME", "PATH"]],
   [/^test\/fixtures\/host\/repo-guard\.mjs$/, ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "HOME", "PATH"]],
 ];
 
