@@ -30,7 +30,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# Release output (scripts/build-site.mjs, scripts/pages.mjs, scripts/build-archive.mjs, scripts/release.mjs), at the repo root
+# Release output at the repo root: _site/ (scripts/build-site.mjs, scripts/pages.mjs), _out/ (publish.yml), notes.md (scripts/release.mjs)
 /_site/
 /_out/
 /notes.md

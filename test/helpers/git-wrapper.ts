@@ -9,6 +9,8 @@ export interface GitCall {
   argv: string[];
   /** The env names git got, sorted, without the one macOS adds to every process. */
   env: string[];
+  /** The values git got for the env names that start with `GIT_`. */
+  values: Record<string, string>;
 }
 
 const realGit = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8", env: testEnv() }).stdout.trim();
@@ -27,7 +29,8 @@ const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const argv = process.argv.slice(2);
 const env = Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort();
-fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ argv, env }) + "\\n");
+const values = Object.fromEntries(env.filter((k) => k.startsWith("GIT_")).map((k) => [k, process.env[k]]));
+fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ argv, env, values }) + "\\n");
 const r = spawnSync(${JSON.stringify(realGit)}, argv, { stdio: "inherit" });
 process.exit(r.status === null ? 1 : r.status);
 `,

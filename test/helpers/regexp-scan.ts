@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { escapeRegExp } from "../../scripts/cli.mjs";
 import { callArgs, lex, type Lexed } from "./source.ts";
+import { initializerStart } from "./scope.ts";
 import { root } from "./workflow.ts";
 
 /** The one file that defines `escapeRegExp`. */
@@ -50,10 +51,10 @@ const SAFE_INITIALIZER = /^(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/(?:[^/\\
 
 /** Every declaration of `name` in the text, or none if it isn't declared (imported, a parameter): its keyword and the first line of its initializer. */
 function declarations(lexed: Lexed, name: string): Array<{ keyword: string; initializer: string }> {
-  return [...lexed.masked.matchAll(new RegExp(`\\b(const|let|var)\\s+${escapeRegExp(name)}\\b\\s*(?::[^=;]+)?=(?!=)\\s*`, "g"))].map((m) => ({
-    keyword: m[1]!,
-    initializer: lexed.stripped.slice(m.index + m[0].length).split("\n", 1)[0]!,
-  }));
+  return [...lexed.masked.matchAll(new RegExp(`\\b(const|let|var)\\s+${escapeRegExp(name)}\\b`, "g"))].flatMap((m) => {
+    const start = initializerStart(lexed.masked, m.index + m[0].length);
+    return start === undefined ? [] : [{ keyword: m[1]!, initializer: lexed.stripped.slice(start).split("\n", 1)[0]! }];
+  });
 }
 
 const initializers = (lexed: Lexed, name: string): string[] => declarations(lexed, name).map((d) => d.initializer);

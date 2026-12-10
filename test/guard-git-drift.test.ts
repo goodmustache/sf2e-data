@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { testEnv } from "./helpers/env.ts";
+import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
 import { gitWrapper } from "./helpers/git-wrapper.ts";
 import { removeTempDirs, root, tempDir } from "./helpers/workflow.ts";
 import { DEFAULT_REMOTE } from "../scripts/guard-git-drift.mjs";
@@ -208,7 +208,7 @@ describe("guard-git drift check [DATA-024]", () => {
 });
 
 describe("the environment of guard-git-drift.mjs's git [RELEASE-006]", () => {
-  it("[RELEASE-006] gives each git call exactly PATH, GIT_NO_REPLACE_OBJECTS and GIT_TERMINAL_PROMPT, not HOME", () => {
+  it("[RELEASE-006] gives each git call exactly PATH, GIT_NO_REPLACE_OBJECTS=1 and GIT_TERMINAL_PROMPT=0, not HOME", () => {
     const up = upstream();
     const dir = host(up.url, "v0.1.0");
     const wrapperDirs: string[] = [];
@@ -224,6 +224,28 @@ describe("the environment of guard-git-drift.mjs's git [RELEASE-006]", () => {
       const calls = w.calls();
       expect(calls.length).toBeGreaterThan(0);
       expect(calls.map((c) => c.env)).toEqual(calls.map(() => ["GIT_NO_REPLACE_OBJECTS", "GIT_TERMINAL_PROMPT", "PATH"]));
+      expect(calls.map((c) => c.values)).toEqual(calls.map(() => ({ GIT_NO_REPLACE_OBJECTS: "1", GIT_TERMINAL_PROMPT: "0" })));
+    } finally {
+      for (const d of wrapperDirs) rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  it("[RELEASE-006] also gives each git call the proxy variables and git's CA variables when set, and no other network name", () => {
+    const up = upstream();
+    const dir = host(up.url, "v0.1.0");
+    const wrapperDirs: string[] = [];
+    try {
+      const w = gitWrapper(wrapperDirs);
+      const r = spawnSync(process.execPath, ["--no-env-file", script, "--remote", up.url], {
+        cwd: dir,
+        encoding: "utf8",
+        env: testEnv({ PATH: w.path, ...NETWORK_TEST_ENV }),
+        timeout: 20_000,
+      });
+      expect(r).toMatchObject({ status: 0, stdout: "guard-git-drift: ok\n", stderr: "" });
+      const calls = w.calls();
+      expect(calls.length).toBeGreaterThan(0);
+      expect(calls.map((c) => c.env)).toEqual(calls.map(() => ["GIT_NO_REPLACE_OBJECTS", "GIT_TERMINAL_PROMPT", "PATH", ...networkNames("git")].sort()));
     } finally {
       for (const d of wrapperDirs) rmSync(d, { recursive: true, force: true });
     }

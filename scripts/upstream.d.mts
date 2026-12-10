@@ -12,7 +12,7 @@ export interface Upstream {
  * tag's commit, which is also `object`, whose current complete build must have a version file naming that commit
  * and channel `delta`; the version is that file's. Throws naming the repository when it can't resolve.
  */
-export function resolveUpstream(i: { channel: "delta" | "semver"; repo: string; tag?: string; env?: NodeJS.ProcessEnv }): {
+export function resolveUpstream(i: { channel: "delta" | "semver"; repo: string; tag?: string; env: NodeJS.ProcessEnv }): {
   upstream: Upstream;
   object: string;
   version: string;

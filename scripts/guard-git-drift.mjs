@@ -12,15 +12,16 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { errorForLog, escapeForLog, parseOptions } from "./cli.mjs";
+import { gitEnv, processNetworkEnv } from "./network-env.mjs";
 
 export const DEFAULT_REMOTE = "https://github.com/goodmustache/guard-git";
 const SHA = /^[0-9a-f]{40}$/;
 const SUBTREE_DIR = "git-subtree-dir: guard-git";
 const SPLIT = /^git-subtree-split: ([0-9a-f]{40})$/m;
 
-/** Runs git with an environment built from scratch: replace refs are ignored, no credential prompt is shown, and neither the caller's git variables nor the user's git configuration apply. */
+/** Runs git with an environment built from scratch: replace refs are ignored, no credential prompt is shown, the proxy variables, `ALL_PROXY`, `all_proxy` and git's CA variables pass through when set (the fetch reaches the network), and neither the caller's git variables nor the user's git configuration apply. */
 function git(args, cwd) {
-  const env = { PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: "1", GIT_TERMINAL_PROMPT: "0" };
+  const env = { PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: "1", GIT_TERMINAL_PROMPT: "0", ...gitEnv(processNetworkEnv()) };
   const r = spawnSync("git", args, { cwd, env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
   if (r.error) throw new Error(`git ${args[0]} failed: ${escapeForLog(r.error.message)}`);
   return r;

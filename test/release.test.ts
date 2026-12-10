@@ -758,6 +758,6 @@ describe("the environment of release.mjs's git [RELEASE-006]", () => {
     r.git("tag", "v0.2.0");
     const w = gitWrapper(dirs);
     expect(call(r.dir, { PATH: w.path, HOME: tempDir("release-home-"), SECRET: "s" })).toEqual(["v0.2.0"]);
-    expect(w.calls()).toEqual([{ argv: ["tag", "--list", "v*"], env: ["HOME", "PATH"] }]);
+    expect(w.calls()).toEqual([{ argv: ["tag", "--list", "v*"], env: ["HOME", "PATH"], values: {} }]);
   });
 });

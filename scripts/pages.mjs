@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { checkRepository, errorForLog, escapeForLog, parseJson, parseOptions } from "./cli.mjs";
 import { api, compareAssetNames, deltaCommit, latestBuild, parseAssetName, uploadedNames } from "./delta.mjs";
+import { ghEnv, processNetworkEnv } from "./network-env.mjs";
 import { compareVersions, tagVersion } from "./release.mjs";
 
 const SEMVER_SITE = "site.tar.gz";
@@ -63,9 +64,9 @@ function run(cmd, args, env) {
   return r.stdout;
 }
 
-/** Runs `gh` with only `PATH`, `HOME`, `GH_REPO` and `GH_TOKEN` from `env` (RELEASE-006). */
+/** Runs `gh` with only `PATH`, `HOME`, `GH_REPO`, `GH_TOKEN` and, when set, the proxy, CA and host variables `gh` reads from `env` (RELEASE-006). */
 function gh(args, env) {
-  return run("gh", args, { PATH: env.PATH, HOME: env.HOME, GH_REPO: env.GH_REPO, GH_TOKEN: env.GH_TOKEN });
+  return run("gh", args, { PATH: env.PATH, HOME: env.HOME, GH_REPO: env.GH_REPO, GH_TOKEN: env.GH_TOKEN, ...ghEnv(env) });
 }
 
 /** Runs `tar` with only `PATH` and `HOME` from `env` (RELEASE-006). */
@@ -128,7 +129,7 @@ function assemble({ repo, out, env }) {
 if (import.meta.main) {
   try {
     const out = parseOptions(process.argv.slice(2), { required: ["--out"] })["--out"];
-    const env = { PATH: process.env.PATH, HOME: process.env.HOME, GH_REPO: process.env.GH_REPO, GH_TOKEN: process.env.GH_TOKEN };
+    const env = { PATH: process.env.PATH, HOME: process.env.HOME, GH_REPO: process.env.GH_REPO, GH_TOKEN: process.env.GH_TOKEN, ...processNetworkEnv() };
     const repo = env.GH_REPO;
     if (!repo) throw new Error("GH_REPO is not set");
     checkRepository(repo);

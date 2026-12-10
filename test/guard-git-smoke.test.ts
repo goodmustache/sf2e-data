@@ -1,9 +1,10 @@
 // Tests for docs/specs/data-pipeline.md: the hooks are the guard-git subtree, wired into this repository (DATA-022).
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, cpSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { testEnv } from "./helpers/env.ts";
+import { wording } from "./helpers/wording.ts";
 import { removeTempDirs, root, tempDir } from "./helpers/workflow.ts";
 
 afterAll(removeTempDirs);
@@ -160,7 +161,9 @@ describe("repo-guard without a usable guard-git/", () => {
     const dir = bare();
     const r = guard(dir);
     expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
-    expect(r.stderr).toBe(`repo-guard: guard-git/ is missing or incomplete: Cannot find module '../guard-git/forbidden.mjs' imported from ${realpathSync(dir)}/scripts/repo-guard.mjs\n`);
+    // The rest of the line is Bun's report of the module it can't find.
+    expect(r.stderr).toMatch(wording("repo-guard: guard-git/ is missing or incomplete: "));
+    expect(r.stderr).toContain("guard-git/forbidden.mjs");
   });
 
   it("[DATA-022] reports a guard-git/forbidden.mjs that throws in one line, with no ##[ in it", () => {
@@ -180,7 +183,9 @@ describe("repo-guard without a usable guard-git/", () => {
     const dir = bare({ "forbidden.mjs": null });
     const r = guard(dir);
     expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
-    expect(r.stderr).toBe(`repo-guard: guard-git/ is missing or incomplete: Cannot find module '../guard-git/log.mjs' imported from ${realpathSync(dir)}/scripts/cli.mjs\n`);
+    // The rest of the line is Bun's report of the module it can't find.
+    expect(r.stderr).toMatch(wording("repo-guard: guard-git/ is missing or incomplete: "));
+    expect(r.stderr).toContain("guard-git/log.mjs");
   });
 
   it("[DATA-022] runs as before when guard-git/ is complete", () => {

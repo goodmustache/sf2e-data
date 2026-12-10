@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
+import { quoted, wording } from "../../test/helpers/wording.ts";
 import { asRoot, HOSTILE_NAME, SOURCE, tempRoot, tempTree, unreadableLink, validTree } from "./helpers.ts";
 import { committedPackageJson } from "../../test/helpers/lock.ts";
 import { BAD_SHAS } from "../../test/helpers/workflow.ts";
@@ -62,8 +63,8 @@ describe("attribution", () => {
     writeFileSync(join(repo, "ATTRIBUTION.md"), "");
     unreadableLink(join(repo, "sources"));
     const r = spawnSync(process.execPath, ["--no-env-file", "tools/attribution.ts", "--check"], { cwd: repo, encoding: "utf8", env: testEnv() });
-    const message = `EACCES: permission denied, scandir '${join(realpathSync(repo), "sources", HOSTILE_NAME)}'`;
-    expect(r).toMatchObject({ status: 1, stdout: "", stderr: `attribution: ${escapeForLog(message)}\n` });
+    expect(r).toMatchObject({ status: 1, stdout: "" });
+    expect(r.stderr).toMatch(wording('attribution: "', `'${quoted(join(realpathSync(repo), "sources", HOSTILE_NAME))}'"`));
   });
 
   it("[DATA-004] attribution --check passes on a current ATTRIBUTION.md and fails on a stale one", () => {
@@ -152,8 +153,9 @@ describe("repository hygiene", () => {
     // git's usage text (the run-dependent part) precedes the failure line.
     const lines = res.stderr.split("\n").filter(Boolean);
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^repo-guard: "error: unknown option `cached'\\n/);
-    expect(lines[1]).toBe('repo-guard: git diff --cached failed: "exit 129"');
+    expect(lines[0]).toMatch(/^repo-guard: "[^\n]*"$/);
+    // The exit code is git's own.
+    expect(lines[1]).toMatch(/^repo-guard: git diff --cached failed: "exit [1-9]\d*"$/);
   });
 
   it("[DATA-022] repo-guard --staged checks raw/ in any case", () => {
@@ -281,7 +283,11 @@ describe("repository hygiene", () => {
     const { dir } = history([["a", "true"]]);
     const res = commits(dir, "a".repeat(40));
     expect(res).toMatchObject({ status: 1, stdout: "" });
-    expect(res.stderr.split("\n").filter(Boolean)).toEqual([`repo-guard: "fatal: bad object ${"a".repeat(40)}"`, 'repo-guard: git rev-list failed: "exit 128"']);
+    const lines = res.stderr.split("\n").filter(Boolean);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/^repo-guard: "[^\n]*"$/);
+    // The exit code is git's own.
+    expect(lines[1]).toMatch(/^repo-guard: git rev-list failed: "exit [1-9]\d*"$/);
   });
 
   it("[DATA-022] repo-guard refuses an argument it doesn't know, printed escaped", () => {

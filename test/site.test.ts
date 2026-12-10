@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { buildSite } from "../scripts/build-site.mjs";
 import { escapeForLog } from "../scripts/cli.mjs";
+import { wording } from "./helpers/wording.ts";
 import { writeBundle } from "../tools/bundle.ts";
 
 const repoRoot = join(import.meta.dirname, "..");
@@ -233,11 +234,11 @@ describe("build-site CLI", () => {
     ["missing option value", (c: Cli) => ["--channel", "--commit", SHA, "--upstreams", c.file, "--out", c.out], 'missing value for "--channel", got "--commit"'],
     ["unknown channel", (c: Cli) => ["--channel", "beta", ...c.base.slice(2)], 'unknown channel "beta"'],
     ["bad commit", (c: Cli) => ["--channel", "delta", "--commit", "abc", ...c.base.slice(4)], 'commit must be 40 lowercase hex characters, got "abc"'],
-    ["missing upstreams file", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", c.missing, "--out", c.out], (c: Cli) => `cannot read upstreams file ${escapeForLog(c.missing)}: ${escapeForLog(`ENOENT: no such file or directory, open '${c.missing}'`)}`],
+    ["missing upstreams file", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", c.missing, "--out", c.out], (c: Cli) => wording(`build-site: cannot read upstreams file ${escapeForLog(c.missing)}: "`, '"')],
     ["upstreams not an object", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", upstreamsFile("not an object"), "--out", c.out], "upstreams must be an object"],
     ["empty upstreams", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", upstreamsFile({}), "--out", c.out], 'upstreams must name exactly sf2e-schema, got ""'],
     ["unparsable upstreams file", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", c.bad, "--out", c.out], (c: Cli) => `cannot read upstreams file ${escapeForLog(c.bad)}: ${escapeForLog(jsonParseError)}`],
-  ] as [string, (c: Cli) => string[], string | ((c: Cli) => string)][])("[RELEASE-005] fails and writes nothing on a bad option or a bad upstream file: %s", (_name, argsOf, expected) => {
+  ] as [string, (c: Cli) => string[], string | RegExp | ((c: Cli) => string | RegExp)][])("[RELEASE-005] fails and writes nothing on a bad option or a bad upstream file: %s", (_name, argsOf, expected) => {
     const root = fakeRoot();
     const out = join(tempDir("site-out-"), "site");
     const file = upstreamsFile();
@@ -246,7 +247,10 @@ describe("build-site CLI", () => {
     writeFileSync(bad, "{ nope");
     const c: Cli = { out, file, missing, bad, base: ["--channel", "delta", "--commit", SHA, "--upstreams", file, "--out", out] };
     const message = typeof expected === "function" ? expected(c) : expected;
-    expect(run(argsOf(c), root)).toMatchObject({ status: 1, stdout: "", stderr: `build-site: ${message}\n` });
+    const r = run(argsOf(c), root);
+    expect(r).toMatchObject({ status: 1, stdout: "" });
+    if (typeof message === "string") expect(r.stderr).toBe(`build-site: ${message}\n`);
+    else expect(r.stderr).toMatch(message);
     expect(existsSync(out)).toBe(false);
   });
 

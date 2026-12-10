@@ -7,7 +7,7 @@ import { delimiter, join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
-import { testEnv } from "./helpers/env.ts";
+import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
 import { assertLocked, packageJsonWithOverride, parseBunLock } from "../scripts/upstream.mjs";
 import { committedLock, committedPackageJson, lockedSchemaObject } from "./helpers/lock.ts";
 import { BUN_RUNTIME_VARIABLES, plantBunConfig, writeBunStub } from "./helpers/bun-stub.ts";
@@ -634,6 +634,34 @@ if (state.lock !== undefined) fs.writeFileSync("bun.lock", state.lock);
       expect(r.ghEnvs).toEqual(r.ghEnvs.map(() => ["GH_TOKEN", "HOME", "PATH"]));
     },
   );
+
+  it("[RELEASE-006] also gives bun and gh each the proxy and CA variables its tool reads, and gh its host variables, when set", () => {
+    const r = install({ gh: pinTag(), installed: "0.2.0", env: NETWORK_TEST_ENV });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expectCleanInstall(r, true, ["HOME", "PATH", ...networkNames("bun")].sort());
+    expect(r.ghEnvs.length).toBeGreaterThan(0);
+    expect(r.ghEnvs).toEqual(r.ghEnvs.map(() => ["GH_TOKEN", "HOME", "PATH", ...networkNames("gh")].sort()));
+  });
+
+  it("[RELEASE-006] install called directly also gives gh and bun the network variables each reads of its env", () => {
+    const stub = stubs({ gh: pinTag(), installed: "0.2.0" });
+    const root = tempDir("root-");
+    const out = join(tempDir("temp-"), "upstreams.json");
+    writeFileSync(join(root, "package.json"), repoPackageJson);
+    writeFileSync(join(root, "bun.lock"), realLock);
+    const env = testEnv({ PATH: `${stub}${delimiter}/usr/bin${delimiter}/bin`, HOME, GH_TOKEN: "t", DO_NOT_TRACK: undefined, ...NETWORK_TEST_ENV });
+    const code = `import { install } from ${JSON.stringify(pathToFileURL(script).href)};
+const [env, root, out] = JSON.parse(process.argv[1]);
+try { process.stdout.write(JSON.stringify(install({ channel: "semver", env, root, out }))); }
+catch (e) { process.stderr.write(e.message); process.exit(1); }`;
+    const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify([env, root, out])], { encoding: "utf8", env: testEnv() });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+    expect(ghEnvs(stub)).toEqual(ghEnvs(stub).map(() => ["GH_TOKEN", "HOME", "PATH", ...networkNames("gh")].sort()));
+    expect(ghEnvs(stub).length).toBeGreaterThan(0);
+    expect(bunCalls(stub).map((c) => c.env)).toEqual([["HOME", "PATH", ...networkNames("bun")].sort()]);
+  });
 
   it("[RELEASE-010] install runs gh and bun with the env it is given, not this process's", () => {
     const given = stubs({ gh: pinTag(), installed: "0.2.0" });

@@ -6,7 +6,7 @@
 //
 // Reads the request from SF2E_SCHEMA_REPO and SF2E_SCHEMA_VERSION (semver only) and the
 // package.json pin, resolves it through `gh api` (GH_TOKEN), runs `bun install` in the current
-// directory with an empty external config and only PATH, HOME, BUN_INSTALL and DO_NOT_TRACK, and
+// directory with an empty external config and only PATH, HOME, BUN_INSTALL, DO_NOT_TRACK and Bun's proxy and CA variables, and
 // checks bun.lock and the installed version. Prints `sf2e-schema: <repo>@<ref> (<commit>)` on stdout, writes `{ "sf2e-schema": <upstream> }` to --out
 // and appends `EXPECTED_SCHEMA_VERSION=X.Y.Z` to GITHUB_ENV when it is set.
 import { spawnSync } from "node:child_process";
@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { errorForLog, escapeForLog, parseOptions } from "./cli.mjs";
 import { buildVersionText, deltaCommit, parseVersionInfo, tagObject } from "./delta.mjs";
+import { bunEnv, ghEnv, processNetworkEnv } from "./network-env.mjs";
 import { parseJsonText, readPin, schemaRequest, validRepo } from "./upstream-request.mjs";
 
 const SCHEMA = "@goodmustache/sf2e-schema";
@@ -172,7 +173,7 @@ function withEmptyBunConfig(run) {
 
 /**
  * Runs bun in `cwd` with only PATH, HOME, BUN_INSTALL (where Bun keeps the cache the CI cache restores) and
- * DO_NOT_TRACK (Bun's crash reports off), the last two when set, from `env`, so no token and no BUN_OPTIONS or
+ * DO_NOT_TRACK (Bun's crash reports off), the last two when set, and the proxy and CA variables Bun reads when set, from `env`, so no token and no BUN_OPTIONS or
  * BUN_INSPECT variable reaches it; its output goes to stderr.
  */
 function bun(args, env, cwd) {
@@ -181,6 +182,7 @@ function bun(args, env, cwd) {
     HOME: env.HOME,
     ...(env.BUN_INSTALL === undefined ? {} : { BUN_INSTALL: env.BUN_INSTALL }),
     ...(env.DO_NOT_TRACK === undefined ? {} : { DO_NOT_TRACK: env.DO_NOT_TRACK }),
+    ...bunEnv(env),
   };
   const r = spawnSync("bun", args, { cwd, env: child, stdio: ["ignore", 2, 2] });
   if (r.error) throw new Error(`bun failed: ${escapeForLog(r.error.message)}`);
@@ -192,7 +194,7 @@ function bun(args, env, cwd) {
  * and refuses one that patches the schema, before any `gh` call or Bun run. A semver request equal to the pin installs
  * the frozen lockfile; any other request is an override in `package.json`, refused outside GitHub Actions or when
  * `package.json` already has `overrides` or the root has a `.npmrc`. Then checks bun.lock and the installed version, writes the
- * upstream to `out` and the expected version to GITHUB_ENV. `gh` runs with only PATH, HOME and GH_TOKEN from `env`.
+ * upstream to `out` and the expected version to GITHUB_ENV. `gh` runs with only PATH, HOME, GH_TOKEN and, when set, the proxy, CA and host variables gh reads from `env`.
  */
 export function install({ channel, env, root, out }) {
   if (channel !== "delta" && channel !== "semver") throw new Error(`--channel must be delta or semver, got ${escapeForLog(String(channel))}`);
@@ -208,7 +210,7 @@ export function install({ channel, env, root, out }) {
     packageWithoutOverrides(packageText);
     if (pathExists(join(root, ".npmrc"))) throw new Error(NPMRC_REFUSED);
   }
-  const gh = { PATH: env.PATH, HOME: env.HOME, GH_TOKEN: env.GH_TOKEN };
+  const gh = { PATH: env.PATH, HOME: env.HOME, GH_TOKEN: env.GH_TOKEN, ...ghEnv(env) };
   const { upstream, object, version } = resolveUpstream({ channel, repo: request.repo, tag: request.tag, env: gh });
   if (override) writeFileSync(packagePath, packageJsonWithOverride(packageText, `github:${upstream.repo}#${upstream.commit}`));
   withEmptyBunConfig((file) => bun(bunInstallArgs(override, file), env, root));
@@ -237,6 +239,7 @@ function main(args) {
       SF2E_SCHEMA_VERSION: process.env.SF2E_SCHEMA_VERSION,
       GITHUB_ACTIONS: process.env.GITHUB_ACTIONS === "true" ? "true" : undefined,
       GITHUB_ENV: process.env.GITHUB_ENV,
+      ...processNetworkEnv(),
     },
     root: ".",
     out: opts["--out"],

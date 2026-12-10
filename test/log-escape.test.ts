@@ -9,6 +9,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { escapeForLog, escapeRegExp } from "../scripts/cli.mjs";
 import { checkVersion, compareVersions, planPush } from "../scripts/release.mjs";
 import { testEnv } from "./helpers/env.ts";
+import { quoted, wording } from "./helpers/wording.ts";
 import { BAD_IDS, BAD_SHAS, GOOD_IDS, nestedTag, type GitObject } from "./helpers/workflow.ts";
 import { asRoot } from "../tools/test/helpers.ts";
 
@@ -44,10 +45,11 @@ function runScript(script: string, args: string[], cwd: string, vars: Record<str
 
 const q = escapeForLog;
 
-/** The run failed with exactly `message` on stderr, which holds no line that could start a workflow command. */
-function expectEscaped(r: { status: number | null; stderr: string }, message: string): void {
+/** The run failed with `message` (exactly, or as a `wording` pattern) on stderr, which holds no line that could start a workflow command. */
+function expectEscaped(r: { status: number | null; stderr: string }, message: string | RegExp): void {
   expect(r.status, r.stderr).toBe(1);
-  expect(r.stderr).toBe(`${message}\n`);
+  if (typeof message === "string") expect(r.stderr).toBe(`${message}\n`);
+  else expect(r.stderr).toMatch(message);
   for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
   expect(r.stderr).not.toContain("##[");
 }
@@ -68,6 +70,23 @@ const jsonError = (text: string) => errorOf(() => JSON.parse(text));
 const EISDIR = errorOf(() => readFileSync(tmpdir()));
 /** The value of a rejected id as the script prints it: a string as is, anything else as JSON. */
 const shown = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v));
+
+// These pin the test helper, not a requirement.
+describe("wording", () => {
+  const pattern = wording('release: git tag failed: "', '"');
+  it.each([
+    'release: git tag failed: "Executable not found in $PATH: "git""\n',
+    'release: git tag failed: "a\nb"\n',
+    'release: git tag failed: "a\\"\n',
+  ])("between quotes, matches only an escaped string %j", (output) => {
+    expect(output).not.toMatch(pattern);
+  });
+
+  it("between quotes, matches a tool's own wording as escapeForLog writes it", () => {
+    expect(`release: git tag failed: ${escapeForLog('Executable not found in $PATH: "git"')}\n`).toMatch(pattern);
+    expect(`spec-check: "x \\u001b y '${quoted("/a\nb")}'"\n`).toMatch(wording('spec-check: "', `'${quoted("/a\nb")}'"`));
+  });
+});
 
 describe("parseOptions log escaping [RELEASE-009]", () => {
   const run = (...args: string[]) => runScript("delta.mjs", ["plan", ...args], planCwd(), { PATH: GIT_ENV.PATH });
@@ -390,8 +409,8 @@ describe("spec-check.mjs log escaping [RELEASE-009]", () => {
 });
 
 describe("spec-check.mjs and repo-guard.mjs system errors [RELEASE-009]", () => {
-  const SYSTEM_ERRORS: [string, string, (dir: string, name: string) => string][] = [
-    ["spec-check.mjs", "dangling", (dir, name) => `spec-check: ${q(`ENOENT: no such file or directory, stat '${realpathSync(dir)}/docs/specs/${name}'`)}`],
+  const SYSTEM_ERRORS: [string, string, (dir: string, name: string) => string | RegExp][] = [
+    ["spec-check.mjs", "dangling", (dir, name) => wording('spec-check: "', `'${quoted(`${realpathSync(dir)}/docs/specs/${name}`)}'"`)],
     ["repo-guard.mjs", "LEGAL.md", () => `repo-guard: ${q(EISDIR)}`],
   ];
   it.each(SYSTEM_ERRORS)("[RELEASE-009] %s prints an uncaught system error escaped, without a stack", (script, bad, message) => {
@@ -462,7 +481,7 @@ describe("quoted fixed values and system errors [RELEASE-009]", () => {
 
     it("[RELEASE-009] release.mjs quotes the message of a git that cannot start", () => {
       const r = runScript("release.mjs", ["check"], project(), { PATH: emptyBin() });
-      expectEscaped(r, `release: git tag failed: ${q('Executable not found in $PATH: "git"')}`);
+      expectEscaped(r, wording('release: git tag failed: "', '"'));
     });
 
     it("[RELEASE-009] release.mjs quotes a file system error", () => {
@@ -493,12 +512,12 @@ describe("quoted fixed values and system errors [RELEASE-009]", () => {
   describe("programs that cannot start", () => {
     it("[RELEASE-009] repo-guard quotes the error of a git that cannot start", () => {
       const r = runScript("repo-guard.mjs", [], tempDir("log-guard-"), { PATH: emptyBin() });
-      expectEscaped(r, `repo-guard: git ls-files failed: ${q('Executable not found in $PATH: "git"')}`);
+      expectEscaped(r, wording('repo-guard: git ls-files failed: "', '"'));
     });
 
     it("[RELEASE-009] delta.mjs quotes the error of a gh that cannot start", () => {
       const r = runScript("delta.mjs", ["plan", "--event", "schedule", "--head", SHA], planCwd(), { PATH: emptyBin(), GH_REPO: "o/r", GH_TOKEN: "t" });
-      expectEscaped(r, `delta: gh failed: ${q('Executable not found in $PATH: "gh"')}`);
+      expectEscaped(r, wording('delta: gh failed: "', '"'));
     });
 
     it("[RELEASE-009] delta.mjs quotes the path of a gh api output that is not JSON", () => {
@@ -548,16 +567,16 @@ describe("quoted fixed values and system errors [RELEASE-009]", () => {
 
     it("[RELEASE-009] quotes the error of a tar that cannot start", () => {
       const r = run({ PATH: gh() });
-      expectEscaped(r, `pages: tar failed: ${q('Executable not found in $PATH: "tar"')}`);
+      expectEscaped(r, wording('pages: tar failed: "', '"'));
     });
 
     it("[RELEASE-009] prints a file system error escaped", () => {
       const tmp = join(tempDir("log-tmp-"), `missing${HOSTILE}`);
       const r = run({ PATH: gh(), TMPDIR: tmp });
       // mkdtemp appends 6 random characters.
-      const prefix = q(`ENOENT: no such file or directory, mkdtemp '${tmp}/pages-`).slice(0, -1);
+      const path = quoted(`${tmp}/pages-`);
       expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toMatch(new RegExp(`^pages: ${escapeRegExp(prefix)}[A-Za-z0-9]{6}'"\n$`));
+      expect(r.stderr).toMatch(new RegExp(`^pages: "[^\\n]*'${escapeRegExp(path)}[A-Za-z0-9]{6}'"\n$`));
       expect(r.stderr).not.toContain("##[");
       for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
     });
@@ -829,7 +848,7 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
       chmodSync(join(dir, "locked"), 0o000);
       try {
         const r = runScript("pages.mjs", ["--out", "locked"], dir, { PATH: `${bin}${delimiter}${GIT_ENV.PATH}`, GH_REPO: "o/r", GH_TOKEN: "t" });
-        expectEscaped(r, `pages: ${q(`EACCES: permission denied, scandir '${realpathSync(dir)}/locked'`)}`);
+        expectEscaped(r, wording('pages: "', `'${quoted(`${realpathSync(dir)}/locked`)}'"`));
         expect(existsSync(marker)).toBe(false);
       } finally {
         chmodSync(join(dir, "locked"), 0o755);

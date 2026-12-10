@@ -60,7 +60,7 @@ export function buildArchive({ site, prefix, root = ".", out }) {
     const temp = `${outFile}.tmp-${process.pid}`;
     closeSync(openSync(temp, "wx"));
     const tar = spawnSync("tar", ["-C", stage, "-czf", temp, prefix], {
-      env: { PATH: process.env.PATH ?? "", COPYFILE_DISABLE: "1" },
+      env: { PATH: process.env.PATH, COPYFILE_DISABLE: "1" },
       encoding: "utf8",
     });
     if (tar.status !== 0) {

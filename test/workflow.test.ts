@@ -9,8 +9,9 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { BAD_SHAS, HASH_FILES, evaluate, interpolate, loadWorkflow, removeTempDirs, root, runJob, shells, tempDir, type Job, type Need, type State, type Step, type Workflow, type BunCall } from "./helpers/workflow.js";
 import { inspectPreload, PLANTED_OPTIONS, plantBunConfig, TSCONFIGS } from "./helpers/bun-stub.ts";
 import { committedLock, committedPackageJson, installedSchemaVersion, lockedSchemaObject } from "./helpers/lock.ts";
-import { lex } from "./helpers/source.ts";
+import { callArgs, lex, splitTop } from "./helpers/source.ts";
 import { byCode } from "./helpers/sort.ts";
+import { closing, expressionEnd, resolve } from "./helpers/scope.ts";
 import { parse } from "yaml";
 
 const workflow = loadWorkflow("publish.yml");
@@ -797,6 +798,23 @@ describe("pinned actions and replaced workflows", () => {
     expect(interpolate(CACHE_WITH.key, { runner: { os: "macOS" } })).toBe(`bun-macOS-${HASH_FILES}`);
   });
 
+  // These pin the harness, not a requirement.
+  it.each([
+    ["secrets.TOKEN", {}, 'the harness has no "secrets" context'],
+    ["env.X", { github: {} }, 'the harness has no "env" context'],
+    ["github.run_id", { github: { sha: "s" } }, '"github.run_id" isn\'t set in the harness'],
+    ["runner.arch", { runner: { os: "Linux" } }, '"runner.arch" isn\'t set in the harness'],
+  ])("the harness rejects %s, which it doesn't model", (expr, context, message) => {
+    // Kills evaluating an unknown context or property to "", which hides a typo or a value the job needs.
+    expect(() => evaluate(expr, context)).toThrow(new Error(message));
+  });
+
+  it("the harness reads an unset variable, input or event field as empty, as Actions does", () => {
+    expect(evaluate("vars.SF2E_DATA_URL", { vars: {} })).toBe("");
+    expect(evaluate("github.event.pull_request.base.sha", { github: { event: { before: "b" } } })).toBe("");
+    expect(evaluate("inputs.channel != 'semver'", { inputs: {} })).toBe(true);
+  });
+
   // A workflow can publish only through a token that may write. A scope left out of a `permissions` map is
   // `none`; a job without `permissions`, under a workflow without them, gets the repository's default token, which may
   // write, so that is a grant too.
@@ -943,7 +961,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
   /** Runs the step in `dir` as GitHub would for `event`, with its env interpolated from the event. */
   function runStep(dir: string, e: Event, extraEnv: Record<string, string> = {}) {
     const context = {
-      github: { event_name: e.event_name, sha: e.sha, event: { before: e.before, pull_request: { base: { sha: e.base }, head: { sha: e.head } } } },
+      github: { event_name: e.event_name, sha: e.sha ?? "", event: { before: e.before, pull_request: { base: { sha: e.base }, head: { sha: e.head } } } },
     };
     const env = Object.fromEntries(Object.entries(step.env ?? {}).map(([k, v]) => [k, interpolate(v, context)]));
     return spawnSync(shells[0]!, ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run!], {
@@ -1309,6 +1327,8 @@ describe("fork independence [RELEASE-006]", () => {
   const ALLOWED_ENV = ["GITHUB_REPOSITORY", "GH_REPO", "GITHUB_ACTIONS", "GITHUB_ENV", "SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "PATH", "HOME", "GH_TOKEN"];
   /** What `upstream.mjs` reads besides: the variables its install child processes get. */
   const INSTALL_ENV = ["HOME", "GH_TOKEN", "BUN_INSTALL", "DO_NOT_TRACK"];
+  /** What `network-env.mjs` reads besides: the proxy, CA and host variables each network child's tool reads. */
+  const NETWORK_ENV = ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "ALL_PROXY", "all_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR", "GIT_SSL_CAINFO", "GIT_SSL_CAPATH", "GH_HOST", "GH_ENTERPRISE_TOKEN", "NODE_EXTRA_CA_CERTS"];
   /** What `repo-guard.mjs` reads besides: the variables git sets for a hook to name the repository and the index. */
   const HOOK_GIT_ENV = ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"];
   const otherReads = (source: string, allowed = ALLOWED_ENV) => {
@@ -1342,7 +1362,167 @@ describe("fork independence [RELEASE-006]", () => {
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads only the variables it may", (file) => {
-    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : file === "repo-guard.mjs" ? [...ALLOWED_ENV, ...HOOK_GIT_ENV] : ALLOWED_ENV)).toEqual([]);
+    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : file === "repo-guard.mjs" ? [...ALLOWED_ENV, ...HOOK_GIT_ENV] : file === "network-env.mjs" ? [...ALLOWED_ENV, ...NETWORK_ENV] : ALLOWED_ENV)).toEqual([]);
+  });
+
+  /**
+   * Why a child-process call in a script doesn't get an environment built from names: an `env` that is missing, is the
+   * whole of `process.env` (however the script reaches `process`: the global, an import or a `require`), copies it with
+   * `...` or `Object.assign`, or is or copies a name whose declaration or an assignment in scope binds it to that or, as
+   * a parameter, whose function a call passes that.
+   */
+  const childEnvProblems = (source: string): string[] => {
+    const lexed = lex(source);
+    const { masked, stripped } = lexed;
+    // The script's names for the process object, from an import or a require, and for its env.
+    const REQUIRE = /\brequire\s*\(\s*["'](?:node:)?process["']\s*\)/g;
+    const processNames: string[] = [];
+    const envNames = new Set<string>();
+    for (const m of stripped.matchAll(/\bimport\s+([^;]*?)\s*from\s*["'](?:node:)?process["']/g)) {
+      const clause = m[1]!;
+      for (const d of clause.replace(/\{[^}]*\}/, "").matchAll(/(?:\*\s*as\s+)?([A-Za-z_$][\w$]*)/g)) processNames.push(d[1]!);
+      for (const s of /\{([^}]*)\}/.exec(clause)?.[1]?.split(",") ?? []) {
+        const env = /^\s*env\s*(?:\bas\s+([A-Za-z_$][\w$]*))?\s*$/.exec(s);
+        if (env !== null) envNames.add(env[1] ?? "env");
+      }
+    }
+    /** `text` with each of the script's names for the process object written `process`. */
+    const asProcess = (text: string): string => processNames.reduce((t, n) => t.replace(new RegExp(`(?<![\\w$.])${escapeRegExp(n)}(?![\\w$])`, "g"), "process"), text.replace(REQUIRE, "process"));
+    for (const m of asProcess(stripped).matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*process\b(?!\s*(?:\?\.|\.|\[))/g)) processNames.push(m[1]!);
+    for (const m of asProcess(stripped).matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}\s*=\s*process\b(?!\s*(?:\?\.|\.|\[))/g)) {
+      for (const s of m[1]!.split(",")) {
+        const env = /^\s*env\s*(?::\s*([A-Za-z_$][\w$]*))?\s*$/.exec(s);
+        if (env !== null) envNames.add(env[1] ?? "env");
+      }
+    }
+    const WHOLE = /(?:\.\.\.\s*)?\bprocess\s*(?:\?\.|\.)\s*env\b(?!\s*(?:\?\.|\.)\s*[A-Za-z_$])(?!\s*\[)|\bprocess\s*\[[^\]]*\](?!\s*(?:\?\.|\.|\[))|\.\.\.\s*process\b(?!\s*(?:\?\.|\.))/;
+    /** The name of the function whose parameters start at `start`, and the index of `name` among them. */
+    const parameterOf = (start: number, name: string): { fn: string; index: number } | undefined => {
+      let index = 0;
+      if (masked[start] === "(") {
+        const list = masked.slice(start + 1, closing(masked, start) - 1);
+        index = splitTop(list).findIndex(([a, b]) => new RegExp(`^\\s*(?:\\.\\.\\.)?${escapeRegExp(name)}\\s*(?:[?:=]|$)`).test(list.slice(a, b)));
+      }
+      const before = masked.slice(0, start);
+      const fn = (/\bfunction\s*\*?\s*([A-Za-z_$][\w$]*)\s*$/.exec(before) ?? /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?$/.exec(before))?.[1];
+      return fn === undefined || index === -1 ? undefined : { fn, index };
+    };
+    /** The values an env copies whole: each `...x` of an object literal, and each argument of `Object.assign`. */
+    const copied = (value: string): string[] => {
+      const text = value.trim();
+      const lexedValue = lex(text);
+      const m = lexedValue.masked;
+      if (m.startsWith("{") && closing(m, 0) === m.length) {
+        return splitTop(m.slice(1, -1)).map(([a, b]) => text.slice(a + 1, b + 1).trim()).filter((p) => p.startsWith("...")).map((p) => p.slice(3));
+      }
+      const assign = /^Object\s*\.\s*assign\s*\(/.exec(m);
+      return assign !== null && closing(m, assign[0].length - 1) === m.length ? callArgs(lexedValue, assign[0].length - 1).map((a) => a.text) : [];
+    };
+    /** The whole environment, however `value` (the text of an env) reaches it, with `seen` the bindings already followed. */
+    const reaches = (value: string, at: number, seen: string[] = []): boolean => {
+      if (WHOLE.test(asProcess(value))) return true;
+      if (copied(value).some((part) => reaches(part, at, seen))) return true;
+      const name = /^[A-Za-z_$][\w$]*$/.exec(value.trim())?.[0];
+      if (name === undefined) return false;
+      const binding = resolve(lexed, name, at);
+      // An import inside braces has no binding of its own here, so a name with none is the import.
+      if (binding === undefined || binding.kind === "import") return envNames.has(name);
+      const key = `${name}@${binding.scope[0]}`;
+      if (seen.includes(key)) return false;
+      seen = [...seen, key];
+      if (binding.init === undefined) {
+        if (binding.kind !== "parameter" && envNames.has(name)) return true;
+      } else if (reaches(binding.init, binding.scope[0], seen)) return true;
+      // A later assignment binds the name too.
+      const [from, to] = binding.scope;
+      for (const m of masked.slice(from, to).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*=(?![=>])`, "g"))) {
+        const start = from + m.index + m[0].length;
+        if (reaches(stripped.slice(start, expressionEnd(masked, start)), start, seen)) return true;
+      }
+      if (binding.kind !== "parameter") return false;
+      // A parameter takes the environment of every call that names its function.
+      const parameter = parameterOf(binding.scope[0], name);
+      if (parameter === undefined) return false;
+      for (const call of masked.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(parameter.fn)}\\s*\\(`, "g"))) {
+        if (/\bfunction\s+$/.test(masked.slice(0, call.index))) continue;
+        const arg = callArgs(lexed, call.index + call[0].length - 1)[parameter.index];
+        if (arg !== undefined && reaches(arg.text, call.index, seen)) return true;
+      }
+      return false;
+    };
+    const out: string[] = [];
+    for (const m of masked.matchAll(/(?<![\w$])(spawnSync|execFileSync|execFile|spawn|execSync|exec|fork)\s*\(/g)) {
+      const before = masked.slice(0, m.index);
+      if (/\bfunction\s+$/.test(before) || (/(?:\?\.|\.)\s*$/.test(before) && (m[1] === "exec" || m[1] === "fork"))) continue;
+      const args = callArgs(lexed, m.index + m[0].length - 1);
+      const options = [...args].reverse().find((a) => a.masked.startsWith("{") && a.masked.endsWith("}"));
+      const inner = options?.masked.slice(1, -1) ?? "";
+      const text = options?.text.slice(1, inner.length + 1) ?? "";
+      const env = options === undefined ? undefined : splitTop(inner).map(([a, b]) => ({ masked: inner.slice(a, b).trim(), text: text.slice(a, b).trim() })).find((p) => /^(?:env\b|["']env["'])/.test(p.masked));
+      if (env === undefined) out.push(`${m[1]}(…) without an env option`);
+      else {
+        const value = /^(?:env|["']env["'])\s*:\s*([\s\S]*)$/.exec(env.text)?.[1] ?? "env";
+        if (value.trim() === "undefined" || reaches(value, m.index)) out.push(`${m[1]}(…) with env \`${value.trim()}\`, which is the whole environment or inherits it`);
+      }
+    }
+    return out;
+  };
+
+  it.each([
+    ['spawnSync("gh", args, { env: process.env });'],
+    ['spawnSync("gh", args, { ...process.env });'],
+    ['spawnSync("gh", args, { env: { ...process.env, X: "1" } });'],
+    ['spawnSync("gh", args, { env: { PATH: "x", ...process.env } });'],
+    ['spawnSync("gh", args, { env: process["env"] });'],
+    ['spawnSync("gh", args, { env: undefined });'],
+    ['spawnSync("gh", args, { cwd });'],
+    ['spawnSync("gh", args);'],
+    ['execFileSync("git", args);'],
+    ['const env = process.env;\nspawnSync("git", args, { env });'],
+    ['const child = { ...process.env };\nspawnSync("git", args, { env: child });'],
+    ['function run(cmd, args, env) { return spawnSync(cmd, args, { env }); }\nrun("gh", args, process.env);'],
+    ['function run(cmd, args, env) { return spawnSync(cmd, args, { env: env }); }\nrun("gh", args, { ...process.env });'],
+    ['function run(cmd, args, env) { return spawnSync(cmd, args, { env }); }\nconst e = process.env;\nrun("gh", args, e);'],
+    ['const env: { PATH: string; HOME: string } = process.env;\nspawnSync("git", args, { env });'],
+    ['const run = (cmd, args, env) => spawnSync(cmd, args, { env });\nrun("gh", args, process.env);'],
+    ['const run = async (cmd: string, env: NodeJS.ProcessEnv) => spawnSync(cmd, [], { env });\nrun("gh", process.env);'],
+    ['const run = env => spawnSync("gh", [], { env });\nrun(process.env);'],
+    ['import { env } from "node:process";\nspawnSync("gh", args, { env });'],
+    ['import { argv, env as e } from "process";\nspawnSync("gh", args, { env: e });'],
+    ['import * as p from "node:process";\nspawnSync("gh", args, { env: p.env });'],
+    ['spawnSync("gh", args, { env: require("process").env });'],
+    ['const { env } = require("node:process");\nspawnSync("gh", args, { env });'],
+    ['const p = process;\nspawnSync("gh", args, { env: p.env });'],
+    ['const e = process.env;\nspawnSync("gh", args, { env: { ...e } });'],
+    ['const e = process.env;\nspawnSync("gh", args, { env: Object.assign({}, e) });'],
+    ['let e = { PATH: "x" };\ne = process.env;\nspawnSync("gh", args, { env: e });'],
+    ['let e = { PATH: "x" };\ne = process.env;\nspawnSync("gh", args, { env: { ...e } });'],
+    ['function api(args, env) { return spawnSync("gh", args, { env: { ...env } }); }\napi(args, process.env);'],
+    ['function api(args, env) { return spawnSync("gh", args, { env: { PATH: env.PATH, ...env } }); }\napi(args, process.env);'],
+    ['function gh(args, env) { return run("gh", args, { ...env }); }\nfunction run(cmd, args, env) { return spawnSync(cmd, args, { env }); }\ngh(args, process.env);'],
+  ])("[RELEASE-006] the child environment check finds %j", (source) => {
+    expect(childEnvProblems(source)).not.toEqual([]);
+  });
+
+  it.each([
+    ['spawnSync("gh", args, { env: { PATH: process.env.PATH, HOME: process.env.HOME } });'],
+    ['spawnSync("gh", args, { cwd, env: { PATH: env.PATH }, encoding: "utf8" });'],
+    ['const child = { PATH: env.PATH, ...(env.X === undefined ? {} : { X: env.X }) };\nspawnSync("bun", args, { env: child });'],
+    ['function run(cmd, args, env) { return spawnSync(cmd, args, { env }); }\nrun("gh", args, { PATH: process.env.PATH });'],
+    ['spawnSync("tar", args, { env: { PATH: process.env.PATH ?? "" } });'],
+    ['const env: { PATH: string } = { PATH: process.env.PATH ?? "" };\nspawnSync("git", args, { env });'],
+    ['const env = process.env;\nfunction run(env) { return spawnSync("gh", [], { env }); }\nrun({ PATH: env.PATH });'],
+    ['import { env } from "./other.mjs";\nspawnSync("gh", args, { env });'],
+    ['const s = "spawnSync(x)"; // spawnSync("gh", args)\nRE.exec(text); f(process.env);'],
+    ['const p = process;\nspawnSync("gh", args, { env: { PATH: o.p.env } });'],
+    ['function api(args, env) { return spawnSync("gh", args, { env: { PATH: env.PATH, ...ghEnv(env) } }); }\napi(args, process.env);'],
+    ['let e = process.env.PATH;\ne = "x";\nspawnSync("gh", args, { env: { PATH: e } });'],
+  ])("[RELEASE-006] the child environment check accepts %j", (source) => {
+    expect(childEnvProblems(source)).toEqual([]);
+  });
+
+  it.each(scripts)("[RELEASE-006] scripts/%s gives every child process an environment built from names", (file) => {
+    expect(childEnvProblems(read(`scripts/${file}`))).toEqual([]);
   });
 
   it.each(WORKFLOWS)("[RELEASE-006] %s takes its repository from the running repository", (file) => {
@@ -1369,5 +1549,16 @@ describe("gitignore release output", () => {
 
   it.each(["a/_site/x", "a/_out/x", "a/notes.md"])("[RELEASE-004] does not ignore the nested %s", (path) => {
     expect(check(path)).toMatchObject({ status: 1, stdout: "", stderr: "" });
+  });
+});
+
+describe("prune grace [RELEASE-004]", () => {
+  it("[RELEASE-004] never prunes an asset younger than twice the deploy job's timeout", () => {
+    // Kills changing the deploy job's timeout or the prune's cutoff without the other, which lets a build
+    // that a running deploy listed be pruned under it.
+    const publish = loadWorkflow("publish.yml");
+    const prune = publish.jobs["publish-delta"]!.steps.find((s) => s.name === "Prune old assets")!;
+    const cutoffs = [...prune.run!.matchAll(/\$now - (\d+)\)/g)].map((m) => Number(m[1]));
+    expect(cutoffs).toEqual([2 * publish.jobs["deploy"]!["timeout-minutes"]! * 60]);
   });
 });

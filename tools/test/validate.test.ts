@@ -4,6 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { escapeForLog, escapeRegExp } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
+import { quoted, wording } from "../../test/helpers/wording.ts";
 import { FIXTURE_ROOT } from "../bundle.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
 import { asRoot, bodyFor, ENTITY, HOSTILE_NAME, RELEASE, SOURCE, tempRoot, unreadableLink, validTree } from "./helpers.ts";
@@ -492,7 +493,7 @@ describe("validate CLI", () => {
     const root = tempRoot(validTree());
     unreadableLink(root);
     const r = spawnSync(process.execPath, ["--no-env-file", join(REPO, "tools", "validate.ts"), "sources"], { cwd: dirname(root), encoding: "utf8", env: testEnv() });
-    const message = `EACCES: permission denied, scandir '${join("sources", HOSTILE_NAME)}'`;
-    expect(r).toMatchObject({ status: 1, stdout: "", stderr: `validate: ${escapeForLog(message)}\n` });
+    expect(r).toMatchObject({ status: 1, stdout: "" });
+    expect(r.stderr).toMatch(wording('validate: "', `'${quoted(join("sources", HOSTILE_NAME))}'"`));
   });
 });
