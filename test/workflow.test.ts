@@ -797,6 +797,23 @@ describe("pinned actions and replaced workflows", () => {
     expect(interpolate(CACHE_WITH.key, { runner: { os: "macOS" } })).toBe(`bun-macOS-${HASH_FILES}`);
   });
 
+  // These pin the harness, not a requirement.
+  it.each([
+    ["secrets.TOKEN", {}, 'the harness has no "secrets" context'],
+    ["env.X", { github: {} }, 'the harness has no "env" context'],
+    ["github.run_id", { github: { sha: "s" } }, '"github.run_id" isn\'t set in the harness'],
+    ["runner.arch", { runner: { os: "Linux" } }, '"runner.arch" isn\'t set in the harness'],
+  ])("the harness rejects %s, which it doesn't model", (expr, context, message) => {
+    // Kills evaluating an unknown context or property to "", which hides a typo or a value the job needs.
+    expect(() => evaluate(expr, context)).toThrow(new Error(message));
+  });
+
+  it("the harness reads an unset variable, input or event field as empty, as Actions does", () => {
+    expect(evaluate("vars.SF2E_DATA_URL", { vars: {} })).toBe("");
+    expect(evaluate("github.event.pull_request.base.sha", { github: { event: { before: "b" } } })).toBe("");
+    expect(evaluate("inputs.channel != 'semver'", { inputs: {} })).toBe(true);
+  });
+
   // A workflow can publish only through a token that may write. A scope left out of a `permissions` map is
   // `none`; a job without `permissions`, under a workflow without them, gets the repository's default token, which may
   // write, so that is a grant too.
@@ -943,7 +960,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
   /** Runs the step in `dir` as GitHub would for `event`, with its env interpolated from the event. */
   function runStep(dir: string, e: Event, extraEnv: Record<string, string> = {}) {
     const context = {
-      github: { event_name: e.event_name, sha: e.sha, event: { before: e.before, pull_request: { base: { sha: e.base }, head: { sha: e.head } } } },
+      github: { event_name: e.event_name, sha: e.sha ?? "", event: { before: e.before, pull_request: { base: { sha: e.base }, head: { sha: e.head } } } },
     };
     const env = Object.fromEntries(Object.entries(step.env ?? {}).map(([k, v]) => [k, interpolate(v, context)]));
     return spawnSync(shells[0]!, ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run!], {
