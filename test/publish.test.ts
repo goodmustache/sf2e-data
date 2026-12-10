@@ -6,6 +6,7 @@ import { latestBuild, parseAssetName, uploadedNames } from "../scripts/delta.mjs
 import { chooseSites } from "../scripts/pages.mjs";
 import { compareVersions, parseVersion, tagVersion } from "../scripts/release.mjs";
 import { byCode } from "./helpers/sort.ts";
+import { wording } from "./helpers/wording.ts";
 import { BAD, BAD_IDS, BAD_SHAS, BAD_VERSIONS, GOOD_IDS, nestedTag, removeTempDirs, requireJq, runJob, shells, type GitObject, type State, type StubRelease } from "./helpers/workflow.js";
 
 const OLD = "0".repeat(39) + "1";
@@ -59,7 +60,9 @@ const relayed = (output: string, message: string, status = 500) => {
 };
 /** A jq error over hostile input reached the log as one escaped line. */
 const jqRelayed = (output: string) => {
-  expect(output).toMatch(/^::error::jq failed: "jq: error[^\n]*"$/m);
+  const line = output.split("\n").find((l) => l.startsWith("::error::jq failed: "));
+  expect(`${line}\n`).toMatch(wording('::error::jq failed: "', '"'));
+  expect(line).toContain('::error::jq failed: "jq: error');
   expect(output).not.toContain("##[");
 };
 /** An asset name that isn't a string, which jq's error message would copy into the log. */
@@ -299,12 +302,13 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     ["a path", { id: "1/../2" }, NO_ID],
     ["a line break", { id: "::error::pwn\n7" }, NO_ID],
     // Our prefix is exact; the quoted remainder is jq's own report, whose wording varies by jq version.
-    ["text instead of a release", "::error::pwn\n7", /^::error::jq failed: "jq: error[^\n]*"\n$/],
+    ["text instead of a release", "::error::pwn\n7", wording('::error::jq failed: "', '"')],
   ])("[RELEASE-009] a delta release id from the prune's read that is %s is refused before it is used", async (_name, answer, expected) => {
     const r = await run(published({ answers: { "GET releases/tags/delta": answer } }));
     expect(r.ok).toBe(true);
     expect(r.tolerated).toEqual(["Prune old assets"]);
     expect(r.output).toMatch(expected);
+    if (expected !== NO_ID) expect(r.output).toContain('::error::jq failed: "jq: error');
     expect(joined(r.calls).filter((c) => c.includes("../") || c.includes("pwn"))).toEqual([]);
   });
 

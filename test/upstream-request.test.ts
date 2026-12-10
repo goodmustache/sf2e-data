@@ -14,6 +14,7 @@ import {
   schemaRequest,
   validRepo,
 } from "../scripts/upstream-request.mjs";
+import { wording } from "./helpers/wording.ts";
 
 const pin = { repo: "goodmustache/sf2e-schema", tag: "v0.2.0" };
 
@@ -180,7 +181,7 @@ describe("parseJsonText", () => {
   it("[RELEASE-006] allows trailing commas only when asked, outside strings", () => {
     expect(parseJsonText('{"a":[1,2,],"b":"x,}",}', "x", { trailingCommas: true })).toEqual({ a: [1, 2], b: "x,}" });
     // The text after the prefix is the JSON parser's own.
-    expect(() => parseJsonText('{"a":1,}', "x")).toThrow(/^x is not valid JSON: "[^\n]*"$/);
+    expect(() => parseJsonText('{"a":1,}', "x")).toThrow(wording('x is not valid JSON: "', '"', { line: false }));
   });
 
   it.each([

@@ -86,6 +86,13 @@ describe("wording", () => {
     expect(`release: git tag failed: ${escapeForLog('Executable not found in $PATH: "git"')}\n`).toMatch(pattern);
     expect(`spec-check: "x \\u001b y '${quoted("/a\nb")}'"\n`).toMatch(wording('spec-check: "', `'${quoted("/a\nb")}'"`));
   });
+
+  it("without a line end, matches a whole message and not a message plus more", () => {
+    const thrown = wording('x failed (exit 1): "', '"', { line: false });
+    expect(`x failed (exit 1): ${escapeForLog('say "hi"')}`).toMatch(thrown);
+    expect('x failed (exit 1): "say "hi""').not.toMatch(thrown);
+    expect('x failed (exit 1): "a"\n').not.toMatch(thrown);
+  });
 });
 
 describe("parseOptions log escaping [RELEASE-009]", () => {
@@ -576,7 +583,7 @@ describe("quoted fixed values and system errors [RELEASE-009]", () => {
       // mkdtemp appends 6 random characters.
       const path = quoted(`${tmp}/pages-`);
       expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toMatch(new RegExp(`^pages: "[^\\n]*'${escapeRegExp(path)}[A-Za-z0-9]{6}'"\n$`));
+      expect(r.stderr).toMatch(new RegExp(`^pages: "(?:[^"\\\\\\n]|\\\\.)*'${escapeRegExp(path)}[A-Za-z0-9]{6}'"\n$`));
       expect(r.stderr).not.toContain("##[");
       for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
     });

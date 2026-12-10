@@ -20,6 +20,7 @@ import {
   releaseTags,
   latestTag,
 } from "../scripts/release.mjs";
+import { wording } from "./helpers/wording.ts";
 
 const script = join(import.meta.dirname, "..", "scripts", "release.mjs");
 const dirs: string[] = [];
@@ -163,8 +164,9 @@ describe("releaseTags", () => {
     // A .git file naming a missing directory fails git whatever repository holds the temp directory.
     const dir = tempDir("release-nogit-");
     writeFileSync(join(dir, ".git"), `gitdir: ${join(dir, "missing")}\n`);
-    // Our prefix is exact; git's exit code and its quoted report are git's own.
-    expect(() => releaseTags(dir, testEnv())).toThrow(/^git tag failed \(exit [1-9]\d*\): "[^\n]*"$/);
+    // Our prefix and git's exit status for a fatal error (128) are exact; the quoted report is git's own.
+    expect(() => releaseTags(dir, testEnv())).toThrow(wording('git tag failed (exit 128): "', '"', { line: false }));
+    expect(() => releaseTags(dir, testEnv())).toThrow(/: "fatal: /);
   });
 });
 

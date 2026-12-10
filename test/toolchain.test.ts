@@ -9,6 +9,7 @@ import { inspectPreload, PLANTED_OPTIONS, plantBunConfig, TSCONFIGS } from "./he
 import { testEnv } from "./helpers/env.ts";
 import { committedLock, committedPackageJson } from "./helpers/lock.ts";
 import { removeTempDirs, tempDir } from "./helpers/workflow.ts";
+import { wording } from "./helpers/wording.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
@@ -222,7 +223,8 @@ describe("hooks on Bun without tree config", () => {
       input: "{}",
       encoding: "utf8",
     });
-    expect(result.stderr).toMatch(/^stop-spec-check: "[^\n]*ENOBUFS[^\n]*"\n$/);
+    expect(result.stderr).toMatch(wording('stop-spec-check: "', '"'));
+    expect(result.stderr).toContain("ENOBUFS");
     expect(result.stderr).not.toContain("TypeError");
     expect(result.stdout).toBe("");
     expect(result.status).toBe(1);
