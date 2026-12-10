@@ -313,7 +313,7 @@ describe("guard-git hook: git commit", () => {
     ["GIT_DIR=/tmp/x git Subtree merge --prefix=p HEAD", ENVIRONMENT],
     ["HOME=/x git-SUBTREE add --prefix=p HEAD", ENVIRONMENT],
     ["git COMMIT --no-verify -m x", NO_VERIFY],
-  ])("[GUARD-004] [GUARD-008] blocks %j", (command, message) => {
+  ])("[GUARD-004] [GUARD-007] [GUARD-025] blocks %j", (command, message) => {
     expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(message));
   });
 
@@ -447,14 +447,14 @@ describe("guard-git hook: git commit", () => {
     ["200 -c options", "git" + " -c a=b".repeat(200) + " add notes.txt"],
     ["40 -c options and no value", "git" + " -c".repeat(40) + " zzz"],
     ["40 -c options before a forced add", "git" + " -c".repeat(40) + " zzz; git add -f a.pdf"],
-  ])("[GUARD-008] checks %s in under 1 s of CPU time", async (_name, command) => {
+  ])("[GUARD-025] checks %s in under 1 s of CPU time", async (_name, command) => {
     // Kills a backtracking scan (a regex with nested repeats over the options took over 60 s for 40).
     const { check } = await load();
     check("git status", import.meta.dirname);
     expect(cpuTime(() => check(command, import.meta.dirname))).toBeLessThan(1000);
   });
 
-  it("[GUARD-008] checks cd commands in CPU time linear in their number", async () => {
+  it("[GUARD-025] checks cd commands in CPU time linear in their number", async () => {
     // Kills a scan of the whole input on every cd: 8 times the cds then take about 40 times the CPU time, against
     // about 8 for a linear scan. A ratio doesn't depend on the machine's speed; each size's best of three runs,
     // interleaved, discards a run slowed by garbage collection.
@@ -473,7 +473,7 @@ describe("guard-git hook: git commit", () => {
   });
 });
 
-describe("[GUARD-008] guard-git hook: shell syntax before a command, and words it can't read", () => {
+describe("[GUARD-024] [GUARD-025] guard-git hook: shell syntax before a command, and words it can't read", () => {
   it.each<[string, string]>([
     // Each row kills skipping the reserved word, grouping token or prefix it starts with.
     ["{ git commit -n -m x; }", NO_VERIFY],
@@ -545,7 +545,7 @@ describe("[GUARD-008] guard-git hook: shell syntax before a command, and words i
   });
 });
 
-describe("[GUARD-008] guard-git hook: redirections with an fd, comments and words around substitutions", () => {
+describe("[GUARD-022] guard-git hook: redirections with an fd, comments and words around substitutions", () => {
   const project = hooked();
 
   it.each<[string, string]>([
@@ -685,7 +685,7 @@ describe("[GUARD-008] guard-git hook: redirections with an fd, comments and word
   });
 });
 
-describe("[GUARD-005] [GUARD-008] guard-git hook: heredocs, arithmetic, globs with parentheses and += assignments", () => {
+describe("[GUARD-018] [GUARD-022] [GUARD-025] guard-git hook: heredocs, arithmetic, globs with parentheses and += assignments", () => {
   const project = hooked();
 
   it.each<[string, string]>([
@@ -777,7 +777,7 @@ describe("[GUARD-005] [GUARD-008] guard-git hook: heredocs, arithmetic, globs wi
   });
 });
 
-describe("[GUARD-008] guard-git hook: a command that starts after `]]`, a reserved word or `repeat N` with no `;`", () => {
+describe("[GUARD-024] guard-git hook: a command that starts after `]]`, a reserved word or `repeat N` with no `;`", () => {
   const project = hooked();
 
   it.each<[string, string]>([
@@ -824,7 +824,7 @@ describe("[GUARD-008] guard-git hook: a command that starts after `]]`, a reserv
   });
 });
 
-describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wrappers, pathspecs and changes earlier in the same input", () => {
+describe("[GUARD-004] [GUARD-019] [GUARD-024] guard-git hook: command words, wrappers, pathspecs and changes earlier in the same input", () => {
   const project = hooked();
 
   it.each<[string, string]>([
@@ -1094,7 +1094,7 @@ describe("[GUARD-004] [GUARD-005] [GUARD-008] guard-git hook: command words, wra
   });
 });
 
-describe("[GUARD-005] guard-git hook: variables set, unset or cleared on or before a git command that makes commits or moves a branch", () => {
+describe("[GUARD-018] [GUARD-026] guard-git hook: variables set, unset or cleared on or before a git command that makes commits or moves a branch", () => {
   const project = hooked();
 
   it.each<[string, string]>([
@@ -1374,12 +1374,12 @@ describe("[GUARD-005] guard-git hook: variables set, unset or cleared on or befo
 describe("guard-git hook: git commands that make commits or move a branch", () => {
   const MOVES = ["am", "branch", "checkout", "cherry-pick", "commit", "fast-import", "merge", "pull", "rebase", "reset", "revert", "stash", "subtree", "switch", "update-ref"];
 
-  it.each(MOVES)("[GUARD-005] blocks git %s while core.hooksPath is unset", (subcommand) => {
+  it.each(MOVES)("[GUARD-005] [GUARD-017] blocks git %s while core.hooksPath is unset", (subcommand) => {
     // Kills dropping a subcommand from the set that needs the hooks.
     expect(spawnHook(`git ${subcommand} x`, { project: repo() })).toMatchObject(blocked(UNSET));
   });
 
-  it.each(["git status", "git log", "git show HEAD", "git diff", "git fetch", "git tag t", "git -c a=b status"])("[GUARD-005] allows %j while core.hooksPath is unset", (command) => {
+  it.each(["git status", "git log", "git show HEAD", "git diff", "git fetch", "git tag t", "git -c a=b status"])("[GUARD-017] allows %j while core.hooksPath is unset", (command) => {
     // Kills applying the hooks check to every git command.
     expect(spawnHook(command, { project: repo() })).toMatchObject(allowed);
   });
@@ -1401,12 +1401,12 @@ describe("guard-git hook: git commands that make commits or move a branch", () =
     ["GIT_DIR=x TZ=UTC git merge y", ENVIRONMENT], // kills keeping only the last assignment
     ["env GIT_DIR=x git merge y", ENVIRONMENT], // kills skipping assignments after a wrapper
     ["env -u TZ GIT_EXEC_PATH=/tmp git stash", ENVIRONMENT], // the same, after a wrapper's option
-  ])("[GUARD-005] blocks %j", (command, message) => {
+  ])("[GUARD-018] blocks %j", (command, message) => {
     expect(spawnHook(command, { project: hooked() })).toMatchObject(blocked(message));
   });
 
   it.each(["TZ=UTC git commit -m x", "GIT_X=1 git status", "PATH=/x git log", "git -c a=b status"])(
-    "[GUARD-005] allows %j",
+    "[GUARD-018] allows %j",
     (command) => {
       // Kills blocking any assignment, or an assignment on a command that doesn't move a branch.
       expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
@@ -1596,7 +1596,7 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
     ["-c a=b", "git -c a=b ", () => {}, CONFIG],
     ["BUN_OPTIONS=x", "BUN_OPTIONS=x git ", () => {}, ENVIRONMENT],
     ["an edited guard-git/guard-git.mjs", "git ", (dir) => writeFileSync(join(dir, "guard-git", "guard-git.mjs"), "x\n"), differ("guard-git/guard-git.mjs")],
-  ])("[GUARD-005] git subtree pull is blocked as git merge is, with %s", (_name, prefix, change, message) => {
+  ])("[GUARD-017] git subtree pull is blocked as git merge is, with %s", (_name, prefix, change, message) => {
     // Kills leaving subtree out of the commands that make commits or move a branch.
     const dir = host();
     change(dir);
@@ -1611,7 +1611,7 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
     expect(spawnHook(SUBTREE, { project: dir })).toMatchObject(allowed);
   });
 
-  it("[GUARD-005] a cd to a path with guard-git-seed in it doesn't name the hooks", () => {
+  it("[GUARD-020] a cd to a path with guard-git-seed in it doesn't name the hooks", () => {
     // Kills matching guard-git as a substring: a name that only starts with guard-git doesn't name the subtree.
     const dir = join(realpathSync(tempDir("guard-git-")), "guard-git-seed");
     renameSync(host(), dir);
@@ -1636,7 +1636,7 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
     "cp x lo?.mjs; git commit -m x",
     "cp x guard-gi?.mjs; git commit -m x",
     "cp x reference-*; git commit -m x",
-  ])("[GUARD-005] blocks %j, which names the subtree or a file the hooks load", (command) => {
+  ])("[GUARD-020] blocks %j, which names the subtree or a file the hooks load", (command) => {
     // Kills a match that needs the name at the start of a word, or misses a file guard-git.mjs or the githooks load.
     const dir = host();
     expect(spawnHook(command, { project: dir })).toMatchObject(blocked(SAME_INPUT));
@@ -1649,12 +1649,12 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
     "install -t.git/hooks x && git commit -m x",
     "cp x -tgit/config; git commit -m x",
     "cp x -t$HOME/.config/git/config; git commit -m x",
-  ])("[GUARD-005] blocks %j, which names .git or git/config in an option's attached value", (command) => {
+  ])("[GUARD-020] blocks %j, which names .git or git/config in an option's attached value", (command) => {
     // Kills a match that needs .git or git/config at the start of a word or after a `/` or `=`.
     expect(spawnHook(command, { project: host() })).toMatchObject(blocked(SAME_INPUT));
   });
 
-  it("[GUARD-005] a cd to a path with .git-seed in it doesn't name .git", () => {
+  it("[GUARD-020] a cd to a path with .git-seed in it doesn't name .git", () => {
     // Kills matching .git as a prefix of a longer name.
     const dir = join(realpathSync(tempDir("guard-git-")), "x.git-seed");
     renameSync(host(), dir);
@@ -1662,7 +1662,7 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
   });
 });
 
-describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a git command runs in", () => {
+describe("[GUARD-006] [GUARD-007] [GUARD-028] guard-git hook: the repository and worktrees a git command runs in", () => {
   const NO_HOOKS = `HEAD does not have guard-git/githooks/pre-commit and guard-git/githooks/reference-transaction as executable files, so ${HOOKS} would not run.`;
   const WHERE = `a git command that makes commits or moves a branch is not allowed where the hook can't tell which directory it runs in (after \`cd -\`, a \`pushd\` or \`popd\` the hook can't follow, a \`cd\` or \`git -C\` to a directory that doesn't exist yet or comes from a variable, a substitution or CDPATH, or a \`cd\` after it or in an input with a loop or a function): ${HOOKS} are checked in that directory's repository. Run the \`cd\` on its own first.`;
   const NEW_REPO = `a git command that makes commits or moves a branch is not allowed after \`git init\`, \`git clone\`, \`git submodule\` or \`git worktree\` in the same input: ${HOOKS} are checked in the repositories that exist before the input runs. Run that command on its own first.`;
@@ -2168,7 +2168,7 @@ describe("[GUARD-006] [GUARD-007] guard-git hook: the repository and worktrees a
 });
 
 
-describe("[GUARD-005] [GUARD-007] guard-git hook: commands run from inside a protected path", () => {
+describe("[GUARD-007] [GUARD-027] guard-git hook: commands run from inside a protected path", () => {
   const main = hooked();
   const wt = join(tempDir("guard-git-wt-"), "wt");
   git(main, "worktree", "add", "-q", "--detach", wt);
@@ -2240,7 +2240,7 @@ describe("[GUARD-005] [GUARD-007] guard-git hook: commands run from inside a pro
   });
 });
 
-describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git hook: words made only of substitutions, heredoc input, names with variables, and zsh subscripts", () => {
+describe("[GUARD-004] [GUARD-007] [GUARD-009] [GUARD-023] [GUARD-027] [GUARD-028] guard-git hook: words made only of substitutions, heredoc input, names with variables, and zsh subscripts", () => {
   const ARGS =
     "`git commit` is not allowed with an unquoted substitution, or a word that came out of one with nothing in it, among its arguments, and a quoted variable or substitution that is not the value of an option: the hook can't tell whether the words it makes include `--no-verify` or `-n`. Quote the substitution as an option's value (`-m \"$(…)\"`).";
   const project = hooked();
@@ -2465,7 +2465,7 @@ describe("[GUARD-004] [GUARD-005] [GUARD-007] [GUARD-008] [GUARD-009] guard-git 
   });
 });
 
-describe("[GUARD-005] guard-git hook: globs that can't name a protected file", () => {
+describe("[GUARD-020] guard-git hook: globs that can't name a protected file", () => {
   const project = hooked();
 
   it.each([
@@ -2505,7 +2505,7 @@ describe("[GUARD-005] guard-git hook: globs that can't name a protected file", (
   });
 });
 
-describe("[GUARD-008] guard-git hook: brace expansion of literal text and zsh list items", () => {
+describe("[GUARD-022] guard-git hook: brace expansion of literal text and zsh list items", () => {
   const project = hooked();
 
   it.each([
@@ -2556,7 +2556,7 @@ describe("[GUARD-008] guard-git hook: brace expansion of literal text and zsh li
   });
 });
 
-describe("[GUARD-005] guard-git hook: git config reads, safe keys, editors and pagers", () => {
+describe("[GUARD-018] [GUARD-019] guard-git hook: git config reads, safe keys, editors and pagers", () => {
   const project = hooked();
 
   it.each([
@@ -2646,7 +2646,7 @@ describe("[GUARD-005] guard-git hook: git config reads, safe keys, editors and p
   });
 });
 
-describe("[GUARD-005] guard-git hook: readers, harmless git commands, hook scripts that run, and sourced files", () => {
+describe("[GUARD-021] guard-git hook: readers, harmless git commands, hook scripts that run, and sourced files", () => {
   const project = hooked();
 
   it.each([
@@ -2695,7 +2695,7 @@ describe("[GUARD-005] guard-git hook: readers, harmless git commands, hook scrip
   });
 });
 
-describe("[GUARD-005] [GUARD-006] guard-git hook: aliases of git commands", () => {
+describe("[GUARD-017] [GUARD-006] guard-git hook: aliases of git commands", () => {
   const alias = (name: string, value: string) => {
     const project = repo();
     git(project, "config", `alias.${name}`, value);
@@ -2741,7 +2741,7 @@ describe("[GUARD-005] [GUARD-006] guard-git hook: aliases of git commands", () =
   });
 });
 
-describe("[GUARD-005] guard-git hook: git config options after the first name", () => {
+describe("[GUARD-019] guard-git hook: git config options after the first name", () => {
   const project = hooked();
 
   it.each(["--global", "--show-origin", "--local", "--bool", "-z", "--name-only", "--path", "--type=path", "--system", "--null"])("blocks core.hooksPath followed by %s", (option) => {
@@ -2774,7 +2774,7 @@ describe("[GUARD-005] guard-git hook: git config options after the first name", 
   });
 });
 
-describe("[GUARD-005] guard-git hook: a glob in a loop's list", () => {
+describe("[GUARD-020] guard-git hook: a glob in a loop's list", () => {
   const project = hooked();
 
   it.each([
@@ -2830,7 +2830,7 @@ describe("[GUARD-005] guard-git hook: a glob in a loop's list", () => {
   });
 });
 
-describe("[GUARD-008] guard-git hook: brace expansions with a glob and long ranges", () => {
+describe("[GUARD-022] [GUARD-025] guard-git hook: brace expansions with a glob and long ranges", () => {
   const project = hooked();
 
   it.each([
@@ -2854,7 +2854,7 @@ describe("[GUARD-008] guard-git hook: brace expansions with a glob and long rang
   });
 });
 
-describe("[GUARD-005] guard-git hook: appending an ignore rule", () => {
+describe("[GUARD-027] guard-git hook: appending an ignore rule", () => {
   const project = hooked();
 
   it.each([
@@ -2973,7 +2973,7 @@ describe("[GUARD-005] guard-git hook: appending an ignore rule", () => {
   });
 });
 
-describe("[GUARD-005] guard-git hook: the words of an alias", () => {
+describe("[GUARD-017] guard-git hook: the words of an alias", () => {
   const aliased = (name: string, value: string) => {
     const project = hooked();
     git(project, "config", `alias.${name}`, value);
@@ -3050,7 +3050,7 @@ describe("[GUARD-005] guard-git hook: the words of an alias", () => {
   });
 });
 
-describe("[GUARD-005] guard-git hook: a commit message that looks like an option", () => {
+describe("[GUARD-018] guard-git hook: a commit message that looks like an option", () => {
   it.each(["git commit -m -n", "git commit -am -n", "git commit --message -n", "git commit -m -n --amend"])("allows %s", (command) => {
     // Kills reading the value of -m or --message as an option of its own.
     expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
@@ -3061,7 +3061,7 @@ describe("[GUARD-005] guard-git hook: a commit message that looks like an option
   });
 });
 
-describe("[GUARD-005] guard-git hook: a script named by an interpreter's string", () => {
+describe("[GUARD-021] guard-git hook: a script named by an interpreter's string", () => {
   it.each([
     "sh -c 'chmod -x guard-git/githooks/pre-commit'; git commit -m x",
     'bash -c "rm guard-git/githooks/pre-commit"; git commit -m x',
@@ -3086,7 +3086,7 @@ describe("[GUARD-005] guard-git hook: a script named by an interpreter's string"
   });
 });
 
-describe("[GUARD-005] guard-git hook: read-only git subcommands", () => {
+describe("[GUARD-021] guard-git hook: read-only git subcommands", () => {
   it.each([
     "git ls-files guard-git && git commit -m x",
     "git ls-tree HEAD guard-git && git commit -m x",
@@ -3119,7 +3119,7 @@ describe("[GUARD-007] guard-git hook: the top of the work tree as a cd target", 
   });
 });
 
-describe("[GUARD-005] guard-git hook: -c with a safe config key", () => {
+describe("[GUARD-018] guard-git hook: -c with a safe config key", () => {
   it.each([
     "git -c commit.gpgsign=false commit -m x",
     "git -c tag.gpgsign=false tag -a v1 -m x",
