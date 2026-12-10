@@ -108,8 +108,8 @@ describe("the host runs guard-git from the subtree", () => {
   });
 });
 
-describe("the environment of repo-guard.mjs's git [RELEASE-006]", () => {
-  it("[RELEASE-006] [DATA-022] reads the index the commit is made from, named by GIT_INDEX_FILE", () => {
+describe("the environment of repo-guard.mjs's git [RELEASE-014]", () => {
+  it("[RELEASE-014] [DATA-022] reads the index the commit is made from, named by GIT_INDEX_FILE", () => {
     const dir = hostRepo();
     const env = testEnv({ GIT_INDEX_FILE: join(tempDir("guard-git-index-"), "index") });
     const inIndex = (...args: string[]) => spawnSync("git", args, { cwd: dir, env, encoding: "utf8" });
@@ -122,7 +122,7 @@ describe("the environment of repo-guard.mjs's git [RELEASE-006]", () => {
     expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
   });
 
-  it("[RELEASE-006] [DATA-022] finds the repository through GIT_DIR and GIT_WORK_TREE", () => {
+  it("[RELEASE-014] [DATA-022] finds the repository through GIT_DIR and GIT_WORK_TREE", () => {
     const dir = hostRepo();
     const gitDir = join(tempDir("guard-git-gitdir-"), "repo.git");
     cpSync(join(dir, ".git"), gitDir, { recursive: true });

@@ -6,12 +6,12 @@ import { describe, expect, it } from "vitest";
 import { root } from "./helpers/workflow.js";
 import { shellScriptEnvReads } from "./helpers/shell-env.ts";
 
-describe("environment reads of shell scripts [RELEASE-006]", () => {
+describe("environment reads of shell scripts [RELEASE-014]", () => {
   const shellScripts = readdirSync(join(root, "scripts")).filter((f) =>
     f.endsWith(".sh"),
   );
 
-  it("[RELEASE-006] every shell script is checked", () => {
+  it("[RELEASE-014] every shell script is checked", () => {
     expect(shellScripts).toContain("setup-claude.sh");
   });
 
@@ -146,12 +146,12 @@ describe("environment reads of shell scripts [RELEASE-006]", () => {
       "if read A; then ! read B; fi; x && export C=1; echo $A $B $C; echo for D; echo $D",
       ["D"],
     ],
-  ])("[RELEASE-006] the shell scan reads %j", (source, expected) => {
+  ])("[RELEASE-014] the shell scan reads %j", (source, expected) => {
     expect(shellScriptEnvReads(source)).toEqual(expected);
   });
 
   it.each(shellScripts)(
-    "[RELEASE-006] scripts/%s reads only the variables it may",
+    "[RELEASE-014] scripts/%s reads only the variables it may",
     (file) => {
       const allowed =
         file === "setup-claude.sh"

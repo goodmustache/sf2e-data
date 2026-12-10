@@ -290,7 +290,7 @@ process.exit(require("node:child_process").spawnSync(${JSON.stringify(s.tar)}, p
     expect(realpathSync(r.cwd)).toBe(realpathSync(r.dir));
   });
 
-  it("[RELEASE-006] gh gets only GH_REPO, GH_TOKEN, HOME and PATH, and tar only HOME and PATH", () => {
+  it("[RELEASE-014] gh gets only GH_REPO, GH_TOKEN, HOME and PATH, and tar only HOME and PATH", () => {
     const realTar = spawnSync("sh", ["-c", "command -v tar"], { encoding: "utf8", env: testEnv() }).stdout.trim();
     const out = join(tmp("out-"), "site");
     const r = run(
@@ -311,7 +311,7 @@ process.exit(require("node:child_process").spawnSync(${JSON.stringify(s.tar)}, p
     expect(new Set(r.envs)).toEqual(new Set(["gh GH_REPO GH_TOKEN HOME PATH", "tar HOME PATH"]));
   });
 
-  it("[RELEASE-006] gh also gets the proxy, CA and host variables gh reads when set, and tar none of them", () => {
+  it("[RELEASE-014] gh also gets the proxy, CA and host variables gh reads when set, and tar none of them", () => {
     const realTar = spawnSync("sh", ["-c", "command -v tar"], { encoding: "utf8", env: testEnv() }).stdout.trim();
     const out = join(tmp("out-"), "site");
     const r = run(

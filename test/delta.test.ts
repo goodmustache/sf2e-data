@@ -292,7 +292,7 @@ ${answer}
 
   const REF = (type: string, sha: string) => `out(JSON.stringify({ object: { type: "${type}", sha: "${sha}" } }));`;
 
-  it("[RELEASE-006] --head is escaped in the error", () => {
+  it("[RELEASE-011] --head is escaped in the error", () => {
     const r = run(`fail("must not be called");`, ["--event", "push", "--head", "a\nb\x1b[31m"]);
     expect(r.status).toBe(1);
     expect(r.stderr).toBe(String.raw`delta: --head must be 40 hex characters, got "a\nb\u001b[31m"` + "\n");
@@ -341,7 +341,7 @@ else if (s.includes("releases/assets/")) {
 else fail("unexpected " + s);`;
   const schedule = ["--event", "schedule", "--head", A];
 
-  it("[RELEASE-006] gh gets only GH_REPO, GH_TOKEN, HOME and PATH", () => {
+  it("[RELEASE-014] gh gets only GH_REPO, GH_TOKEN, HOME and PATH", () => {
     const r = run(release([[]]), schedule, { env: { HOME: tmpdir(), SECRET: "s" } });
     expect([r.status, r.stderr]).toEqual([0, ""]);
     expect(r.callsFor(SCHEMA).length).toBeGreaterThan(0);
@@ -349,7 +349,7 @@ else fail("unexpected " + s);`;
     expect(new Set(r.envs)).toEqual(new Set(["GH_REPO GH_TOKEN HOME PATH"]));
   });
 
-  it("[RELEASE-006] gh also gets the proxy, CA and host variables gh reads when set, and nothing else", () => {
+  it("[RELEASE-014] gh also gets the proxy, CA and host variables gh reads when set, and nothing else", () => {
     const r = run(release([[]]), schedule, { env: { HOME: tmpdir(), ...NETWORK_TEST_ENV } });
     expect([r.status, r.stderr]).toEqual([0, ""]);
     expect(r.envs.length).toBeGreaterThan(0);
@@ -545,7 +545,7 @@ else fail("unexpected " + s);`;
   });
 });
 
-describe("tagObject [RELEASE-006]", () => {
+describe("tagObject [RELEASE-011]", () => {
   const T = "f".repeat(40);
   const annotated: GhState = { repos: { "o/r": { refs: { "tags/v1.0.0": { type: "tag", sha: T } }, tags: { [T]: { type: "commit", sha: C } } } } };
   const lightweight: GhState = { repos: { "o/r": { refs: { "tags/v1.0.0": { type: "commit", sha: C } } } } };
@@ -566,15 +566,15 @@ process.stdout.write(JSON.stringify(delta[${JSON.stringify(name)}]("o/r", "v1.0.
     return JSON.parse(r.stdout) as unknown;
   }
 
-  it("[RELEASE-006] tagObject returns an annotated tag's object and its commit", () => {
+  it("[RELEASE-011] tagObject returns an annotated tag's object and its commit", () => {
     expect(call("tagObject", annotated)).toEqual({ object: T, commit: C });
   });
 
-  it("[RELEASE-006] tagObject returns a lightweight tag's commit twice", () => {
+  it("[RELEASE-011] tagObject returns a lightweight tag's commit twice", () => {
     expect(call("tagObject", lightweight)).toEqual({ object: C, commit: C });
   });
 
-  it("[RELEASE-006] tagObject gives gh the proxy, CA and host variables gh reads of the env it is passed", () => {
+  it("[RELEASE-014] tagObject gives gh the proxy, CA and host variables gh reads of the env it is passed", () => {
     const stub = mkdtempSync(join(tmpdir(), "gh-"));
     dirs.push(stub);
     writeGhStub(stub, lightweight);
@@ -586,7 +586,7 @@ tagObject("o/r", "v1.0.0", JSON.parse(process.argv[1]));`;
     expect(ghEnvs(stub)).toEqual([["GH_TOKEN", "PATH", ...networkNames("gh")].sort()]);
   });
 
-  it("[RELEASE-006] tagCommit returns the commit an annotated or lightweight tag names", () => {
+  it("[RELEASE-011] tagCommit returns the commit an annotated or lightweight tag names", () => {
     expect(call("tagCommit", annotated)).toBe(C);
     expect(call("tagCommit", lightweight)).toBe(C);
   });

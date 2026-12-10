@@ -207,8 +207,8 @@ describe("guard-git drift check [DATA-024]", () => {
   });
 });
 
-describe("the environment of guard-git-drift.mjs's git [RELEASE-006]", () => {
-  it("[RELEASE-006] gives each git call exactly PATH, GIT_NO_REPLACE_OBJECTS=1 and GIT_TERMINAL_PROMPT=0, not HOME", () => {
+describe("the environment of guard-git-drift.mjs's git [RELEASE-014]", () => {
+  it("[RELEASE-014] gives each git call exactly PATH, GIT_NO_REPLACE_OBJECTS=1 and GIT_TERMINAL_PROMPT=0, not HOME", () => {
     const up = upstream();
     const dir = host(up.url, "v0.1.0");
     const wrapperDirs: string[] = [];
@@ -230,7 +230,7 @@ describe("the environment of guard-git-drift.mjs's git [RELEASE-006]", () => {
     }
   });
 
-  it("[RELEASE-006] also gives each git call the proxy variables and git's CA variables when set, and no other network name", () => {
+  it("[RELEASE-014] also gives each git call the proxy variables and git's CA variables when set, and no other network name", () => {
     const up = upstream();
     const dir = host(up.url, "v0.1.0");
     const wrapperDirs: string[] = [];

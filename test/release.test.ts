@@ -686,7 +686,7 @@ describe("changelogSection", () => {
   });
 });
 
-describe("the environment of release.mjs's git [RELEASE-006]", () => {
+describe("the environment of release.mjs's git [RELEASE-014]", () => {
   function envRepo(): { dir: string; git: (...args: string[]) => string; commit: (version: string) => string } {
     const r = tempRepo();
     const commit = (version: string) => {
@@ -714,7 +714,7 @@ describe("the environment of release.mjs's git [RELEASE-006]", () => {
     });
   }
 
-  it("[RELEASE-006] plan --event push gives each git call exactly PATH and HOME", () => {
+  it("[RELEASE-014] plan --event push gives each git call exactly PATH and HOME", () => {
     const r = envRepo();
     const before = r.commit("0.1.0");
     r.commit("0.2.0");
@@ -733,7 +733,7 @@ describe("the environment of release.mjs's git [RELEASE-006]", () => {
     expect(inOrder(calls.map((c) => c.argv), expected)).toEqual(expected);
   });
 
-  it("[RELEASE-006] plan --event manual and check give each git call exactly PATH and HOME", () => {
+  it("[RELEASE-014] plan --event manual and check give each git call exactly PATH and HOME", () => {
     const r = envRepo();
     mkdirSync(join(r.dir, "scripts"));
     writeFileSync(join(r.dir, "scripts", "release.mjs"), "");
@@ -754,7 +754,7 @@ describe("the environment of release.mjs's git [RELEASE-006]", () => {
   it.each([
     ["releaseTags", (dir: string, e: Record<string, string | undefined>) => releaseTags(dir, e)],
     ["latestTag", (dir: string, e: Record<string, string | undefined>) => [latestTag(dir, e)]],
-  ])("[RELEASE-006] %s gives git exactly PATH and HOME of the env it is passed", (_name, call) => {
+  ])("[RELEASE-014] %s gives git exactly PATH and HOME of the env it is passed", (_name, call) => {
     const r = envRepo();
     r.commit("0.2.0");
     r.git("tag", "v0.2.0");
