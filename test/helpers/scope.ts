@@ -25,6 +25,123 @@ export function closing(masked: string, open: number): number {
   return masked.length;
 }
 
+/** Words before a type that leave a type still to come: `keyof T`, `new () => T`, `asserts x is T`. */
+const TYPE_PREFIX = new Set([
+  "keyof",
+  "typeof",
+  "infer",
+  "readonly",
+  "unique",
+  "new",
+  "abstract",
+  "asserts",
+  "import",
+]);
+/** Words between two types: `x is T`, `A extends B ? C : D`. */
+const TYPE_INFIX = new Set(["is", "extends"]);
+
+/** The index after the `>` closing the type arguments or parameters opened by the `<` at `open`. */
+function angleEnd(masked: string, open: number, close: (open: number) => number): number {
+  let depth = 0;
+  for (let i = open; i < masked.length; i++) {
+    const c = masked[i]!;
+    if ("([{".includes(c)) i = close(i) - 1;
+    else if (c === "=" && masked[i + 1] === ">") i++;
+    else if (c === "<") depth++;
+    else if (c === ">" && --depth === 0) return i + 1;
+    else if (";)]}".includes(c)) return i;
+  }
+  return masked.length;
+}
+
+/**
+ * The end of the type annotation starting at `start` (just after its `:`): the type, through brackets, type arguments
+ * and function types at any depth, up to what follows it, such as a body's `=>` or `{`, `=`, `,` or `;`. A
+ * parenthesis followed by `=>` is a function type only if `fits` accepts where the type would then end: in a return
+ * type, `(string | null) => body` is a parenthesised type and an arrow function's body.
+ */
+export function typeEnd(
+  masked: string,
+  start: number,
+  close: (open: number) => number = (open) => closing(masked, open),
+  fits: (end: number) => boolean = () => true,
+): number {
+  let i = start;
+  let end = start;
+  // Whether a type is still to come: at the start, and after an operator or a prefix word.
+  let operand = true;
+  for (;;) {
+    while (i < masked.length && /\s/.test(masked[i]!)) i++;
+    const c = masked[i];
+    if (c === undefined) return end;
+    if (c === "(") {
+      if (!operand) return end;
+      i = close(i);
+      const arrow = /^\s*=>/.exec(masked.slice(i, i + WINDOW));
+      // A function type's return type takes the rest of the type.
+      const returned = arrow === null ? -1 : typeEnd(masked, i + arrow[0].length, close, fits);
+      if (returned !== -1 && fits(returned)) return returned;
+      [operand, end] = [false, i];
+    } else if (c === "{" || c === "[") {
+      if (c === "{" && !operand) return end;
+      [i, operand] = [close(i), false];
+      end = i;
+    } else if (c === "<") {
+      i = angleEnd(masked, i, close);
+      if (!operand) end = i;
+    } else if (c === '"' || c === "'" || c === "`") {
+      if (!operand) return end;
+      const q = masked.indexOf(c, i + 1);
+      [i, operand] = [q === -1 ? masked.length : q + 1, false];
+      end = i;
+    } else if (/[\w$]/.test(c)) {
+      const word = /^[\w$]+/.exec(masked.slice(i, i + WINDOW))![0];
+      if (!operand) {
+        if (!TYPE_INFIX.has(word)) return end;
+        operand = true;
+      } else if (!TYPE_PREFIX.has(word)) operand = false;
+      i += word.length;
+      if (!operand) end = i;
+    } else if ("|&".includes(c) || (c === "-" && operand) || ("?:.".includes(c) && !operand)) {
+      [i, operand] = [i + 1, true];
+    } else return end;
+  }
+}
+
+/** The first position at or after `from` that is not white space. */
+function skipSpace(masked: string, from: number): number {
+  return from + (/^\s*/.exec(masked.slice(from, from + WINDOW))?.[0].length ?? 0);
+}
+
+/**
+ * After a parameter list closing just before `close`: the range of its optional return type (empty when it has none),
+ * and where its function's body starts: just after its `=>`, or at its `{`. Undefined when no body follows.
+ */
+export function functionHead(
+  masked: string,
+  close: number,
+  closeAt: (open: number) => number = (open) => closing(masked, open),
+): { type: [number, number]; body: number } | undefined {
+  const colon = skipSpace(masked, close);
+  const fits = (end: number): boolean => /^\s*(?:=>|\{)/.test(masked.slice(end, end + WINDOW));
+  const end = masked[colon] === ":" ? typeEnd(masked, colon + 1, closeAt, fits) : colon;
+  const i = skipSpace(masked, end);
+  const body = masked.startsWith("=>", i) ? i + 2 : masked[i] === "{" ? i : undefined;
+  return body === undefined ? undefined : { type: [colon, end], body };
+}
+
+/** Where the initializer of a name declared just before `from` starts: past an optional type and the `=`. Undefined when it has none. */
+export function initializerStart(
+  masked: string,
+  from: number,
+  closeAt: (open: number) => number = (open) => closing(masked, open),
+): number | undefined {
+  let eq = skipSpace(masked, from);
+  if (masked[eq] === ":") eq = skipSpace(masked, typeEnd(masked, eq + 1, closeAt));
+  if (masked[eq] !== "=" || masked[eq + 1] === "=" || masked[eq + 1] === ">") return undefined;
+  return skipSpace(masked, eq + 1);
+}
+
 /** The end of the expression starting at `start`: the first `;`, `,` or line break outside brackets. */
 export function expressionEnd(masked: string, start: number): number {
   let depth = 0;
@@ -43,11 +160,9 @@ export function expressionEnd(masked: string, start: number): number {
 const WINDOW = 256;
 const CONTROL = /(?<![\w$.])(?:if|for|while|switch|with)\s*$/;
 const DECLARATION = /^\s*(?:export\s+)?(const|let|var)\b/;
-/** After a parameter list, an optional return type (object-literal types one level deep), then the body: `=>` or `{`. */
-const PARAMETERS_END =
-  /^\s*(?::\s*(?:[^=;{}()\s]|\{[^{}]*\})(?:[^=;{}()]|\{[^{}]*\})*)?(=>|(?=\{))/;
-/** Before a `{`, the parameter list's `)` and an optional return type. */
-const PARAMETERS_CLOSE = /\)\s*(?::\s*(?:[^=;{}()\s]|\{[^{}]*\})(?:[^=;{}()]|\{[^{}]*\})*)?$/;
+/** The words before a parameter's name that make it a constructor's parameter property. */
+const PARAMETER_PROPERTY =
+  /^\s*(?:(?:public|private|protected|readonly|override)\s+)*(?:\.\.\.)?\s*$/;
 
 /** The bracket structure of a source, computed once: each bracket's partner, and each position's innermost open bracket and statement start. */
 class Structure {
@@ -55,13 +170,16 @@ class Structure {
   readonly stripped: string;
   /** For an open bracket, the index after its partner. */
   private readonly close: Int32Array;
-  /** For a close bracket, its partner. */
-  private readonly open: Int32Array;
   /** For each position, the innermost open bracket before it and still open, or -1. */
   private readonly inner: Int32Array;
   /** For each position, the start of its statement: just after the `;` or open bracket before it at its own depth. */
   private readonly statement: Int32Array;
-  private readonly parameters = new Map<number, [number, number] | undefined>();
+  /** The scope of each parameter list, by its `(`; computed once, on first use. */
+  private parameters: Map<number, [number, number]> | undefined;
+  /** For each function body's `{`, its parameter list's `(`. */
+  private readonly bodies = new Map<number, number>();
+  /** Positions inside a type annotation, whose parentheses are no parameter list: a return type, or a declaration's type. */
+  private types: Uint8Array | undefined;
   readonly declarations = new Map<string, Binding[]>();
 
   constructor({ masked, stripped }: Lexed) {
@@ -69,7 +187,6 @@ class Structure {
     this.stripped = stripped;
     const n = masked.length;
     this.close = new Int32Array(n).fill(n);
-    this.open = new Int32Array(n).fill(-1);
     this.inner = new Int32Array(n + 1);
     this.statement = new Int32Array(n + 1);
     const stack: number[] = [];
@@ -84,10 +201,7 @@ class Structure {
         starts.push(i + 1);
       } else if (")]}".includes(c)) {
         const o = stack.pop();
-        if (o !== undefined) {
-          this.close[o] = i + 1;
-          this.open[i] = o;
-        }
+        if (o !== undefined) this.close[o] = i + 1;
         if (starts.length > 1) starts.pop();
       } else if (c === ";") starts[starts.length - 1] = i + 1;
     }
@@ -105,6 +219,18 @@ class Structure {
     return this.close[open]!;
   }
 
+  private readonly closeAt = (open: number): number => this.closing(open);
+
+  /** The end of the type annotation starting at `start`. */
+  typeEnd(start: number): number {
+    return typeEnd(this.masked, start, this.closeAt);
+  }
+
+  /** Where the initializer of a name declared just before `from` starts, if it has one. */
+  initializerStart(from: number): number | undefined {
+    return initializerStart(this.masked, from, this.closeAt);
+  }
+
   statementStart(at: number): number {
     return this.statement[at]!;
   }
@@ -118,8 +244,62 @@ class Structure {
 
   /** The end of the body of the function whose head ends at `from` (just after its parameters or `=>`). */
   bodyEnd(from: number): number {
-    const start = from + (/^\s*/.exec(this.after(from))?.[0].length ?? 0);
+    const start = skipSpace(this.masked, from);
     return this.masked[start] === "{" ? this.closing(start) : expressionEnd(this.masked, start);
+  }
+
+  /**
+   * Finds every parameter list, left to right so that a return type is marked before the parentheses inside it are
+   * looked at, and marks the declared types of `const`, `let` and `var` names.
+   */
+  private scan(): void {
+    if (this.parameters !== undefined) return;
+    const { masked } = this;
+    this.parameters = new Map();
+    this.types = new Uint8Array(masked.length);
+    for (const m of masked.matchAll(/(?<![\w$.])(?:const|let|var)\s+[\w$]+\s*:/g)) {
+      const start = m.index + m[0].length;
+      this.types.fill(1, start, this.typeEnd(start));
+    }
+    for (let open = masked.indexOf("("); open !== -1; open = masked.indexOf("(", open + 1)) {
+      if (this.types[open] === 1 || CONTROL.test(this.before(open))) continue;
+      const head = functionHead(masked, this.closing(open), this.closeAt);
+      if (head === undefined || this.elseColon(open, head)) continue;
+      this.types.fill(1, ...head.type);
+      this.parameters.set(open, [open, this.bodyEnd(head.body)]);
+      const brace = skipSpace(masked, head.body);
+      if (masked[brace] === "{") this.bodies.set(brace, open);
+    }
+  }
+
+  /**
+   * Whether the `:` that `head` reads as the return-type colon after the parenthesis at `open` is a conditional's else
+   * instead: the parenthesis is in the true branch of a conditional, and with the `:` taken as a return type, the
+   * expression after the body has too few `:` left to close the conditionals open before the parenthesis.
+   */
+  private elseColon(open: number, head: { type: [number, number]; body: number }): boolean {
+    if (head.type[0] === head.type[1]) return false;
+    const pending = this.conditionals(this.statementStart(open), open, false).open;
+    return pending > 0 && this.conditionals(head.body, this.masked.length, true).closed < pending;
+  }
+
+  /**
+   * Walks the expression from `from` to `to` at its own depth, skipping brackets: how many conditionals' `?` are left
+   * without their `:`, and how many `:` close conditionals that opened before `from`. A `,` starts a new expression; when
+   * `stop` is set, it, a `;` or a closing bracket ends the walk.
+   */
+  private conditionals(from: number, to: number, stop: boolean): { open: number; closed: number } {
+    const { masked } = this;
+    let [open, closed] = [0, 0];
+    for (let i = from; i < to; i++) {
+      const c = masked[i]!;
+      if ("([{".includes(c)) i = this.closing(i) - 1;
+      else if (")]};".includes(c) || (c === "," && stop)) break;
+      else if (c === ",") open = 0;
+      else if (c === "?" && masked[i - 1] !== "?" && !/[?.:(=]/.test(masked[i + 1] ?? "")) open++;
+      else if (c === ":") [open, closed] = open > 0 ? [open - 1, closed] : [open, closed + 1];
+    }
+    return { open, closed };
   }
 
   /**
@@ -127,29 +307,35 @@ class Structure {
    * function, a method or a `catch` clause): from the parenthesis to the end of the body. Undefined otherwise.
    */
   parameterScope(open: number): [number, number] | undefined {
-    if (this.parameters.has(open)) return this.parameters.get(open);
-    let scope: [number, number] | undefined;
-    if (!CONTROL.test(this.before(open))) {
-      const close = this.closing(open);
-      const head = PARAMETERS_END.exec(this.after(close));
-      if (head !== null) scope = [open, this.bodyEnd(close + head[0].length)];
-    }
-    this.parameters.set(open, scope);
-    return scope;
+    this.scan();
+    return this.parameters!.get(open);
   }
 
   /** Whether the `{` at `open` is a function's body. */
   isFunctionBody(open: number): boolean {
-    const before = this.before(open);
-    if (/=>\s*$/.test(before)) return true;
-    const head = PARAMETERS_CLOSE.exec(before);
-    if (head === null) return false;
-    const paren = this.open[open - before.length + head.index]!;
-    return (
-      paren !== -1 &&
-      !/(?<![\w$.])catch\s*$/.test(this.before(paren)) &&
-      this.parameterScope(paren) !== undefined
-    );
+    this.scan();
+    const paren = this.bodies.get(open);
+    if (paren !== undefined) return !/(?<![\w$.])catch\s*$/.test(this.before(paren));
+    return !this.types![open] && /=>\s*$/.test(this.before(open));
+  }
+
+  /**
+   * The parameter of the list at `paren` whose text holds `at`: where it starts, and whether `at` is in its own text
+   * (before its type and default value). Its type is skipped whole, so a comma inside it does not end it.
+   */
+  parameterOwning(paren: number, at: number): { start: number; own: boolean } {
+    const { masked } = this;
+    let start = paren + 1;
+    let own = true;
+    for (let i = start; i < at;) {
+      const c = masked[i]!;
+      if ("([{".includes(c)) i = this.closing(i);
+      else if (c === ",") [i, start, own] = [i + 1, i + 1, true];
+      else if (c === ":" && own) [i, own] = [this.typeEnd(i + 1), false];
+      else if (c === "=" && masked[i + 1] !== ">") [i, own] = [i + 1, false];
+      else i++;
+    }
+    return { start, own };
   }
 
   /** The scope of a block-scoped declaration whose innermost open bracket is `inner`: its block, its `for` statement, or the file. */
@@ -223,10 +409,11 @@ function parameterAt(
   const paren = around[index]!;
   const scope = s.parameterScope(paren);
   if (scope === undefined) return undefined;
-  // The parameter's own text before the name, or before its outermost pattern: empty but for a rest's `...`.
+  // The parameter's own text before the name, or before its outermost pattern: empty but for a rest's `...`, or a
+  // parameter property's modifiers.
   const outer = index === 0 ? at : around[index - 1]!;
-  const own = s.masked.slice(s.statementStart(outer), outer).split(",").at(-1) ?? "";
-  if (!/^\s*(?:\.\.\.)?\s*$/.test(own)) return undefined;
+  const { start, own } = s.parameterOwning(paren, outer);
+  if (!own || !PARAMETER_PROPERTY.test(s.masked.slice(start, outer))) return undefined;
   if (index === 0) return scope;
   // Inside a pattern: binding positions only, not a key (`{ key: name }` binds name) or a default value.
   if (/^\s*:/.test(s.after(at + name.length))) return undefined;
@@ -256,9 +443,8 @@ export function declarationsOf(lexed: Lexed, name: string): Binding[] {
         const fn = outside.find((o) => masked[o] === "{" && s.isFunctionBody(o));
         scope = fn === undefined ? [0, masked.length] : [fn, s.closing(fn)];
       }
-      const assigned = /^\s*(?::[^=;\n]+)?=(?![=>])\s*/.exec(after);
-      if (/(?<![\w$.])(?:const|let|var)\s+$/.test(before) && assigned !== null) {
-        const start = at + name.length + assigned[0].length;
+      const start = s.initializerStart(at + name.length);
+      if (/(?<![\w$.])(?:const|let|var)\s+$/.test(before) && start !== undefined) {
         out.push({ kind, scope, init: stripped.slice(start, expressionEnd(masked, start)).trim() });
       } else out.push({ kind, scope });
     } else if (
