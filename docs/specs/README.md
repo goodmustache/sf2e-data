@@ -26,7 +26,7 @@ owner: <github handle or team>
 ```
 
 - Each **requirement ID** is `<AREA>-<NNN>`, where AREA is uppercase (sub-areas are allowed, e.g. `CHAR-BUILD-012`). IDs are never reused or renumbered. If you remove a requirement, keep a strikethrough line with `(removed YYYY-MM-DD: reason)` and leave the bold-bracket ID markup off it.
-- `status: implemented` means every requirement in the file has at least one test. `scripts/spec-check.mjs` enforces this in CI.
+- `status: implemented` means every requirement in the file has at least one test. `guard-git/spec-check.mjs` (`bun run spec:check`) enforces this in CI.
 - **Tests** cite requirements by putting the ID in brackets in the test name, e.g. `it("[RULESET-002] later release wins", …)`.
 
 ## Workflow
@@ -34,7 +34,7 @@ owner: <github handle or team>
 1. Brainstorm with Superpowers. The resulting design doc lists the requirement IDs it adds, changes or removes.
 2. Update the living spec **first**, before writing code.
 3. Write tests that cite the IDs, then implement (TDD).
-4. Finish by running `bun scripts/spec-check.mjs` and the `spec-gap-audit` skill.
+4. Finish by running `bun run spec:check` and the `spec-gap-audit` skill.
 
 ### Bug fixes
 Classify the bug before you fix it:

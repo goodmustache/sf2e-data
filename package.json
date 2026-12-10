@@ -17,7 +17,7 @@
     "lint": "oxlint --type-aware",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun --bun vitest run",
-    "spec:check": "bun scripts/spec-check.mjs",
+    "spec:check": "bun guard-git/spec-check.mjs --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md",
     "guard": "bun scripts/repo-guard.mjs",
     "release:check": "bun scripts/release.mjs check"
   },

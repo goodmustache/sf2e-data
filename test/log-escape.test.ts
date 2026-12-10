@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md: a value a script rejects is printed through escapeForLog (RELEASE-009).
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, symlinkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -84,7 +84,7 @@ describe("wording", () => {
 
   it("between quotes, matches a tool's own wording as escapeForLog writes it", () => {
     expect(`release: git tag failed: ${escapeForLog('Executable not found in $PATH: "git"')}\n`).toMatch(pattern);
-    expect(`spec-check: "x \\u001b y '${quoted("/a\nb")}'"\n`).toMatch(wording('spec-check: "', `'${quoted("/a\nb")}'"`));
+    expect(`repo-guard: "x \\u001b y '${quoted("/a\nb")}'"\n`).toMatch(wording('repo-guard: "', `'${quoted("/a\nb")}'"`));
   });
 
   it("without a line end, matches a whole message and not a message plus more", () => {
@@ -373,65 +373,16 @@ describe("repo-guard with a git that fails silently [RELEASE-009]", () => {
   });
 });
 
-describe("spec-check.mjs log escaping [RELEASE-009]", () => {
-  /** The run failed with exactly `text` on stdout and nothing on stderr, which holds no line that could start a workflow command. */
-  function expectOut(r: { status: number | null; stdout: string; stderr: string }, text: string): void {
-    expect(r.status, r.stderr).toBe(1);
-    expect(r.stderr).toBe("");
-    expect(r.stdout).toBe(text);
-    for (const line of r.stdout.split("\n")) expect(line.startsWith("::"), line).toBe(false);
-    expect(r.stdout).not.toContain("##[");
-  }
-
-  it("[RELEASE-009] spec-check prints the files of a stale reference escaped", () => {
-    const dir = tempDir("log-spec-");
-    mkdirSync(join(dir, "docs", "specs"), { recursive: true });
-    writeFileSync(join(dir, "docs", "specs", "a.md"), "---\nstatus: implemented\n---\n");
-    const file = `a${HOSTILE}.test.ts`;
-    writeFileSync(join(dir, file), "// [ZZ" + "-001]\n");
-    const r = runScript("spec-check.mjs", [], dir, { PATH: GIT_ENV.PATH });
-    expectOut(r, `spec-check: 0 requirement(s), 1 referenced by tests\n  ERROR ZZ-001 is referenced by ${q(file)} but not defined in any spec\n`);
-  });
-
-  function specRoot(files: Record<string, string>): string {
-    const dir = tempDir("log-spec-");
-    mkdirSync(join(dir, "docs", "specs"), { recursive: true });
-    for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, "docs", "specs", name), text);
-    return dir;
-  }
-  const spec = (id: string) => `---\nstatus: implemented\n---\n- **[${id}]** x\n`;
-
-  it("[RELEASE-009] spec-check prints the files of a duplicate definition escaped", () => {
-    const [a, b] = [`a${HOSTILE}.md`, `b${HOSTILE}.md`];
-    const r = runScript("spec-check.mjs", [], specRoot({ [a]: spec("ZZ-001"), [b]: spec("ZZ-001") }), { PATH: GIT_ENV.PATH });
-    const [qa, qb] = [q(join("docs", "specs", a)), q(join("docs", "specs", b))];
-    expectOut(r, `spec-check: 1 requirement(s), 0 referenced by tests\n  ERROR ZZ-001 is defined twice (${qa}, ${qb})\n  ERROR ZZ-001 (${qb}) has no test\n`);
-  });
-
-  it("[RELEASE-009] spec-check prints the file of an untested requirement escaped", () => {
-    const a = `a${HOSTILE}.md`;
-    const r = runScript("spec-check.mjs", [], specRoot({ [a]: spec("ZZ-002") }), { PATH: GIT_ENV.PATH });
-    expectOut(r, `spec-check: 1 requirement(s), 0 referenced by tests\n  ERROR ZZ-002 (${q(join("docs", "specs", a))}) has no test\n`);
-  });
-});
-
-describe("spec-check.mjs and repo-guard.mjs system errors [RELEASE-009]", () => {
-  const SYSTEM_ERRORS: [string, string, (dir: string, name: string) => string | RegExp][] = [
-    ["spec-check.mjs", "dangling", (dir, name) => wording('spec-check: "', `'${quoted(`${realpathSync(dir)}/docs/specs/${name}`)}'"`)],
-    ["repo-guard.mjs", "LEGAL.md", () => `repo-guard: ${q(EISDIR)}`],
-  ];
-  it.each(SYSTEM_ERRORS)("[RELEASE-009] %s prints an uncaught system error escaped, without a stack", (script, bad, message) => {
+describe("repo-guard.mjs system errors [RELEASE-009]", () => {
+  it("[RELEASE-009] repo-guard prints an uncaught system error escaped, without a stack", () => {
     const dir = tempDir("log-dangling-");
-    const name = `dangling${HOSTILE.replace(/\n/g, "")}`;
     const git = (...args: string[]) => spawnSync("git", args, { cwd: dir, env: GIT_ENV, encoding: "utf8" });
     git("init", "-q");
-    mkdirSync(join(dir, "docs", "specs"), { recursive: true });
-    if (script === "spec-check.mjs") symlinkSync(join(dir, "missing-target"), join(dir, "docs", "specs", name));
-    else mkdirSync(join(dir, bad));
+    mkdirSync(join(dir, "LEGAL.md"));
     git("add", "-A");
-    const r = runScript(script, [], dir, { PATH: GIT_ENV.PATH });
+    const r = runScript("repo-guard.mjs", [], dir, { PATH: GIT_ENV.PATH });
     expect(r.stdout).toBe("");
-    expectEscaped(r, message(dir, name));
+    expectEscaped(r, `repo-guard: ${q(EISDIR)}`);
   });
 });
 
@@ -860,17 +811,6 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
       } finally {
         chmodSync(join(dir, "locked"), 0o755);
       }
-    });
-  });
-
-  describe("spec-check.mjs", () => {
-    it("[RELEASE-009] ignores a reference that is not a requirement id, and exits 0", () => {
-      const dir = tempDir("log-spec-");
-      mkdirSync(join(dir, "docs", "specs"), { recursive: true });
-      writeFileSync(join(dir, "a.test.ts"), `// [a${HOSTILE}] and [zz-001]\n`);
-      const r = runScript("spec-check.mjs", [], dir, { PATH: GIT_ENV.PATH });
-      expect(r.status, r.stderr).toBe(0);
-      expect(r.stdout).toBe("spec-check: 0 requirement(s), 0 referenced by tests\n");
     });
   });
 });

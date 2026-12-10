@@ -25,8 +25,8 @@
       "Bash(buf generate *)",
       "Bash(buf generate)",
       "Bash(buf breaking *)",
-      "Bash(bun scripts/spec-check.mjs)",
-      "Bash(bun scripts/spec-check.mjs *)",
+      "Bash(bun guard-git/spec-check.mjs)",
+      "Bash(bun guard-git/spec-check.mjs *)",
       "Bash(bun scripts/repo-guard.mjs)",
       "Bash(git * push *)",
       "Bash(git diff *)",
@@ -76,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=\"$f\" --tsconfig-override=\"$f\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-spec-check.mjs\"; s=$?; rm -f \"$f\"; exit $s"
+            "command": "f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=\"$f\" --tsconfig-override=\"$f\" \"${CLAUDE_PROJECT_DIR}/guard-git/stop-spec-check.mjs\" --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md; s=$?; rm -f \"$f\"; exit $s"
           }
         ]
       }
