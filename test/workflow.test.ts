@@ -1371,3 +1371,14 @@ describe("gitignore release output", () => {
     expect(check(path)).toMatchObject({ status: 1, stdout: "", stderr: "" });
   });
 });
+
+describe("prune grace [RELEASE-004]", () => {
+  it("[RELEASE-004] never prunes an asset younger than twice the deploy job's timeout", () => {
+    // Kills changing the deploy job's timeout or the prune's cutoff without the other, which lets a build
+    // that a running deploy listed be pruned under it.
+    const publish = loadWorkflow("publish.yml");
+    const prune = publish.jobs["publish-delta"]!.steps.find((s) => s.name === "Prune old assets")!;
+    const cutoffs = [...prune.run!.matchAll(/\$now - (\d+)\)/g)].map((m) => Number(m[1]));
+    expect(cutoffs).toEqual([2 * publish.jobs["deploy"]!["timeout-minutes"]! * 60]);
+  });
+});
