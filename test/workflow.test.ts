@@ -1327,6 +1327,8 @@ describe("fork independence [RELEASE-006]", () => {
   const ALLOWED_ENV = ["GITHUB_REPOSITORY", "GH_REPO", "GITHUB_ACTIONS", "GITHUB_ENV", "SF2E_SCHEMA_REPO", "SF2E_SCHEMA_VERSION", "PATH", "HOME", "GH_TOKEN"];
   /** What `upstream.mjs` reads besides: the variables its install child processes get. */
   const INSTALL_ENV = ["HOME", "GH_TOKEN", "BUN_INSTALL", "DO_NOT_TRACK"];
+  /** What `network-env.mjs` reads besides: the proxy, CA and host variables each network child's tool reads. */
+  const NETWORK_ENV = ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "ALL_PROXY", "all_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR", "GIT_SSL_CAINFO", "GIT_SSL_CAPATH", "GH_HOST", "GH_ENTERPRISE_TOKEN", "NODE_EXTRA_CA_CERTS"];
   /** What `repo-guard.mjs` reads besides: the variables git sets for a hook to name the repository and the index. */
   const HOOK_GIT_ENV = ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"];
   const otherReads = (source: string, allowed = ALLOWED_ENV) => {
@@ -1360,7 +1362,7 @@ describe("fork independence [RELEASE-006]", () => {
   });
 
   it.each(scripts)("[RELEASE-006] scripts/%s reads only the variables it may", (file) => {
-    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : file === "repo-guard.mjs" ? [...ALLOWED_ENV, ...HOOK_GIT_ENV] : ALLOWED_ENV)).toEqual([]);
+    expect(otherReads(read(`scripts/${file}`), file === "upstream.mjs" ? [...ALLOWED_ENV, ...INSTALL_ENV] : file === "repo-guard.mjs" ? [...ALLOWED_ENV, ...HOOK_GIT_ENV] : file === "network-env.mjs" ? [...ALLOWED_ENV, ...NETWORK_ENV] : ALLOWED_ENV)).toEqual([]);
   });
 
   /**

@@ -8,8 +8,8 @@ import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { latestBuild, needsDelta, parseAssetName, parseVersionInfo, uploadedNames } from "../scripts/delta.mjs";
-import { testEnv } from "./helpers/env.ts";
-import { writeGhStub, type GhState } from "./helpers/gh.ts";
+import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
+import { ghEnvs, writeGhStub, type GhState } from "./helpers/gh.ts";
 import { committedPackageJson } from "./helpers/lock.ts";
 
 const repoRoot = join(import.meta.dirname, "..");
@@ -348,6 +348,13 @@ else fail("unexpected " + s);`;
     expect(r.callsFor("o/r").length).toBeGreaterThan(0);
     expect(new Set(r.envs)).toEqual(new Set(["GH_REPO GH_TOKEN HOME PATH"]));
   });
+
+  it("[RELEASE-006] gh also gets the proxy, CA and host variables gh reads when set, and nothing else", () => {
+    const r = run(release([[]]), schedule, { env: { HOME: tmpdir(), ...NETWORK_TEST_ENV } });
+    expect([r.status, r.stderr]).toEqual([0, ""]);
+    expect(r.envs.length).toBeGreaterThan(0);
+    expect(new Set(r.envs)).toEqual(new Set([["GH_REPO", "GH_TOKEN", "HOME", "PATH", ...networkNames("gh")].sort().join(" ")]));
+  });
   /** Version info of a build of A made with the schema's `delta` at U. */
   const currentInfo = JSON.stringify(info({ upstreams: { "sf2e-schema": { repo: SCHEMA, ref: "delta", commit: U } } }));
 
@@ -565,6 +572,18 @@ process.stdout.write(JSON.stringify(delta[${JSON.stringify(name)}]("o/r", "v1.0.
 
   it("[RELEASE-006] tagObject returns a lightweight tag's commit twice", () => {
     expect(call("tagObject", lightweight)).toEqual({ object: C, commit: C });
+  });
+
+  it("[RELEASE-006] tagObject gives gh the proxy, CA and host variables gh reads of the env it is passed", () => {
+    const stub = mkdtempSync(join(tmpdir(), "gh-"));
+    dirs.push(stub);
+    writeGhStub(stub, lightweight);
+    const code = `import { tagObject } from ${JSON.stringify(pathToFileURL(script).href)};
+tagObject("o/r", "v1.0.0", JSON.parse(process.argv[1]));`;
+    const env = { PATH: `${stub}${delimiter}${process.env["PATH"]}`, GH_TOKEN: "t", ...NETWORK_TEST_ENV };
+    const r = spawnSync(process.execPath, ["--no-env-file", "-e", code, JSON.stringify(env)], { encoding: "utf8", env: testEnv() });
+    expect([r.status, r.stderr]).toEqual([0, ""]);
+    expect(ghEnvs(stub)).toEqual([["GH_TOKEN", "PATH", ...networkNames("gh")].sort()]);
   });
 
   it("[RELEASE-006] tagCommit returns the commit an annotated or lightweight tag names", () => {

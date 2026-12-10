@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { chooseSites, type Release } from "../scripts/pages.mjs";
-import { testEnv } from "./helpers/env.ts";
+import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
 
 const script = join(import.meta.dirname, "..", "scripts", "pages.mjs");
 const A = "a".repeat(40);
@@ -308,6 +308,26 @@ process.exit(require("node:child_process").spawnSync(${JSON.stringify(s.tar)}, p
     expect(read(join(out, "delta", "index.html"))).toBe("delta");
     expect(r.envs.filter((e) => e.startsWith("tar ")).length).toBeGreaterThan(0);
     expect(new Set(r.envs)).toEqual(new Set(["gh GH_REPO GH_TOKEN HOME PATH", "tar HOME PATH"]));
+  });
+
+  it("[RELEASE-006] gh also gets the proxy, CA and host variables gh reads when set, and tar none of them", () => {
+    const realTar = spawnSync("sh", ["-c", "command -v tar"], { encoding: "utf8", env: testEnv() }).stdout.trim();
+    const out = join(tmp("out-"), "site");
+    const r = run(
+      {
+        pages: [[semver("1.0.0"), delta(A)]],
+        assets: {
+          "site.tar.gz": archive("site.tar.gz", { "index.html": "root" }),
+          [DSITE]: archive("d.tar.gz", { "index.html": "delta" }),
+        },
+        tar: realTar,
+      },
+      ["--out", out],
+      { HOME: tmpdir(), ...NETWORK_TEST_ENV },
+    );
+    expect([r.status, r.stderr]).toEqual([0, ""]);
+    expect(r.envs.filter((e) => e.startsWith("tar ")).length).toBeGreaterThan(0);
+    expect(new Set(r.envs)).toEqual(new Set([`gh ${["GH_REPO", "GH_TOKEN", "HOME", "PATH", ...networkNames("gh")].sort().join(" ")}`, "tar HOME PATH"]));
   });
 
   it("unpacks both sites, flattening slurped pages", () => {
