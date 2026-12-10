@@ -11,7 +11,7 @@ import { inspectPreload, PLANTED_OPTIONS, plantBunConfig, TSCONFIGS } from "./he
 import { committedLock, committedPackageJson, installedSchemaVersion, lockedSchemaObject } from "./helpers/lock.ts";
 import { callArgs, lex, splitTop } from "./helpers/source.ts";
 import { byCode } from "./helpers/sort.ts";
-import { closing, expressionEnd, resolve } from "./helpers/scope.ts";
+import { closing, expressionEnd, functionHead, resolve, type Binding } from "./helpers/scope.ts";
 import { parse } from "yaml";
 
 const workflow = loadWorkflow("publish.yml");
@@ -1369,7 +1369,9 @@ describe("fork independence [RELEASE-006]", () => {
    * Why a child-process call in a script doesn't get an environment built from names: an `env` that is missing, is the
    * whole of `process.env` (however the script reaches `process`: the global, an import or a `require`), copies it with
    * `...` or `Object.assign`, or is or copies a name whose declaration or an assignment in scope binds it to that or, as
-   * a parameter, whose function a call passes that.
+   * a parameter, whose function or method a call passes that. A call to a function or method of the script stands for
+   * what its returns give, and `o.env` for the `env` property of the object literals `o` holds. The child-process
+   * functions are found under the names an import or a `require` gives them too.
    */
   const childEnvProblems = (source: string): string[] => {
     const lexed = lex(source);
@@ -1395,17 +1397,91 @@ describe("fork independence [RELEASE-006]", () => {
         if (env !== null) envNames.add(env[1] ?? "env");
       }
     }
+    // The child-process functions, and the other names an import or a destructuring require gives them, by name.
+    const CHILD = ["spawnSync", "execFileSync", "execFile", "spawn", "execSync", "exec", "fork"];
+    const MODULE = "[\"'](?:node:)?child_process[\"']";
+    const aliases = new Map<string, string>();
+    const alias = (list: string, pair: RegExp) => {
+      for (const s of list.split(",")) {
+        const a = pair.exec(s);
+        if (a !== null && CHILD.includes(a[1]!)) aliases.set(a[2]!, a[1]!);
+      }
+    };
+    for (const m of stripped.matchAll(new RegExp(`\\bimport\\s+[^;]*?\\{([^}]*)\\}[^;]*?from\\s*${MODULE}`, "g"))) alias(m[1]!, /^\s*([\w$]+)\s+as\s+([A-Za-z_$][\w$]*)\s*$/);
+    for (const m of stripped.matchAll(new RegExp(`\\b(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=\\s*require\\s*\\(\\s*${MODULE}\\s*\\)`, "g"))) alias(m[1]!, /^\s*([\w$]+)\s*:\s*([A-Za-z_$][\w$]*)\s*$/);
     const WHOLE = /(?:\.\.\.\s*)?\bprocess\s*(?:\?\.|\.)\s*env\b(?!\s*(?:\?\.|\.)\s*[A-Za-z_$])(?!\s*\[)|\bprocess\s*\[[^\]]*\](?!\s*(?:\?\.|\.|\[))|\.\.\.\s*process\b(?!\s*(?:\?\.|\.))/;
-    /** The name of the function whose parameters start at `start`, and the index of `name` among them. */
-    const parameterOf = (start: number, name: string): { fn: string; index: number } | undefined => {
+    /**
+     * Each function of the script: where its parameters start (a `(`, or an arrow's single parameter) and where its body
+     * starts (just after its `=>`, or at its `{`), and, when it has a name, the calls that reach it. A function declared
+     * or bound to a declared name is called by its bare name; a method, or a function an object's property holds, as a
+     * member (`o.name(`, `this.name(`); a function assigned to a name, which may be a class field, either way.
+     */
+    interface Fn { params: number; body: number; name?: string; call?: RegExp }
+    const NOT_METHOD = new Set(["if", "for", "while", "switch", "with", "catch", "function", "return", "await", "yield", "typeof", "void", "delete", "new", "async", "in", "of", "case", "throw", "else", "do"]);
+    // The end of a call's name: its `(`, which may follow an optional-call `?.`.
+    const OPEN = "\\s*(?:\\?\\.\\s*)?\\(";
+    const AFTER_NAME = "(?:async\\s*)?(?:function\\b\\s*\\*?\\s*)?$";
+    const named = (start: number, list: boolean): Pick<Fn, "name" | "call"> => {
+      const before = masked.slice(Math.max(0, start - 256), start);
+      const calls = (name: string, bare: boolean, member: boolean) => {
+        if (bare && member) return { name, call: new RegExp(`(?<![\\w$])${escapeRegExp(name)}${OPEN}`, "g") };
+        if (bare) return { name, call: new RegExp(`(?<![\\w$.])${escapeRegExp(name)}${OPEN}`, "g") };
+        return { name, call: new RegExp(`(?:\\?\\.|\\.)\\s*#?${escapeRegExp(name)}${OPEN}`, "g") };
+      };
+      const declared = /\bfunction\s*\*?\s*([A-Za-z_$][\w$]*)\s*$/.exec(before) ?? new RegExp(`(?<![\\w$.])(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*${AFTER_NAME}`).exec(before);
+      if (declared !== null) return calls(declared[1]!, true, false);
+      const property = new RegExp(`(?<![\\w$.?])([A-Za-z_$][\\w$]*)\\s*:\\s*${AFTER_NAME}`).exec(before);
+      if (property !== null) return calls(property[1]!, false, true);
+      const assigned = new RegExp(`(?<![\\w$])([A-Za-z_$][\\w$]*)\\s*=\\s*${AFTER_NAME}`).exec(before);
+      if (assigned !== null) return calls(assigned[1]!, true, true);
+      // A method: its name right after the start of a member, and its modifiers.
+      const method = list ? /(?:^|[{};,\n])\s*(?:(?:static|async|get|set|public|private|protected|override)\s+)*(?:\*\s*)?#?([A-Za-z_$][\w$]*)\s*$/.exec(before) : null;
+      return method !== null && !NOT_METHOD.has(method[1]!) ? calls(method[1]!, false, true) : {};
+    };
+    const fns: Fn[] = [];
+    for (let open = masked.indexOf("("); open !== -1; open = masked.indexOf("(", open + 1)) {
+      if (/(?<![\w$.])(?:if|for|while|switch|with|catch)\s*$/.test(masked.slice(Math.max(0, open - 256), open))) continue;
+      const head = functionHead(masked, closing(masked, open));
+      if (head !== undefined) fns.push({ params: open, body: head.body, ...named(open, true) });
+    }
+    for (const m of masked.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*\s*=>/g)) fns.push({ params: m.index, body: m.index + m[0].length, ...named(m.index, false) });
+    /** Where the text of a function's body starts. */
+    const bodyStart = (fn: Fn): number => {
+      const i = masked.slice(fn.body).search(/\S/);
+      return i === -1 ? masked.length : fn.body + i;
+    };
+    /** The block of a function's body, or undefined for an arrow's expression body. */
+    const block = (fn: Fn): [number, number] | undefined => {
+      const start = bodyStart(fn);
+      return masked[start] === "{" ? [start, closing(masked, start)] : undefined;
+    };
+    /** What a function gives back: an arrow's expression body, or each `return`'s expression outside the functions nested in it. */
+    const returnsOf = (fn: Fn): { text: string; at: number }[] => {
+      const range = block(fn);
+      if (range === undefined) {
+        const start = bodyStart(fn);
+        return [{ text: stripped.slice(start, expressionEnd(masked, start)), at: start }];
+      }
+      const [from, to] = range;
+      const nested = fns.filter((g) => g !== fn && from < g.params && g.params < to).map(block).filter((b) => b !== undefined);
+      const out: { text: string; at: number }[] = [];
+      for (const r of masked.slice(from, to).matchAll(/(?<![\w$.])return\b/g)) {
+        const at = from + r.index + r[0].length;
+        if (nested.some(([a, b]) => a < at && at < b)) continue;
+        const text = stripped.slice(at, expressionEnd(masked, at)).trim();
+        if (text !== "") out.push({ text, at });
+      }
+      return out;
+    };
+    /** The function whose parameters start at `start`, the calls that reach it, and the index of `name` among them. */
+    const parameterOf = (start: number, name: string): { call: RegExp; index: number } | undefined => {
+      const call = fns.find((f) => f.params === start)?.call;
       let index = 0;
       if (masked[start] === "(") {
         const list = masked.slice(start + 1, closing(masked, start) - 1);
         index = splitTop(list).findIndex(([a, b]) => new RegExp(`^\\s*(?:\\.\\.\\.)?${escapeRegExp(name)}\\s*(?:[?:=]|$)`).test(list.slice(a, b)));
       }
-      const before = masked.slice(0, start);
-      const fn = (/\bfunction\s*\*?\s*([A-Za-z_$][\w$]*)\s*$/.exec(before) ?? /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?$/.exec(before))?.[1];
-      return fn === undefined || index === -1 ? undefined : { fn, index };
+      return call === undefined || index === -1 ? undefined : { call, index };
     };
     /** The values an env copies whole: each `...x` of an object literal, and each argument of `Object.assign`. */
     const copied = (value: string): string[] => {
@@ -1418,11 +1494,86 @@ describe("fork independence [RELEASE-006]", () => {
       const assign = /^Object\s*\.\s*assign\s*\(/.exec(m);
       return assign !== null && closing(m, assign[0].length - 1) === m.length ? callArgs(lexedValue, assign[0].length - 1).map((a) => a.text) : [];
     };
+    /** The values a binding takes: its initializer, and each later assignment to its name in its scope. */
+    const valuesOf = (name: string, binding: Binding): { text: string; at: number }[] => {
+      const out = binding.init === undefined ? [] : [{ text: binding.init, at: binding.scope[0] }];
+      const [from, to] = binding.scope;
+      for (const m of masked.slice(from, to).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*=(?![=>])`, "g"))) {
+        const start = from + m.index + m[0].length;
+        out.push({ text: stripped.slice(start, expressionEnd(masked, start)), at: start });
+      }
+      return out;
+    };
+    /** Whether the `env` property of what the name `name` holds is the whole environment: an assignment to it, or the `env` of an object literal the name is bound to. */
+    const envProperty = (name: string, at: number, seen: string[]): boolean => {
+      const binding = resolve(lexed, name, at);
+      if (binding === undefined || binding.kind === "import") return false;
+      const key = `${name}.env@${binding.scope[0]}`;
+      if (seen.includes(key)) return false;
+      seen = [...seen, key];
+      const [from, to] = binding.scope;
+      // The key of a computed member is a string literal, which only the stripped text keeps.
+      for (const m of stripped.slice(from, to).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*(?:(?:\\?\\.|\\.)\\s*env\\b|\\[\\s*(["'])env\\1\\s*\\])\\s*=(?![=>])`, "g"))) {
+        const start = from + m.index + m[0].length;
+        if (masked.startsWith(name, from + m.index) && reaches(stripped.slice(start, expressionEnd(masked, start)), start, seen)) return true;
+      }
+      return valuesOf(name, binding).some(({ text, at: where }) => {
+        const value = text.trim();
+        if (/^[A-Za-z_$][\w$]*$/.test(value)) return reaches(`${value}.env`, where, seen);
+        const m = lex(value).masked;
+        if (!m.startsWith("{") || closing(m, 0) !== m.length) return false;
+        return splitTop(m.slice(1, -1)).some(([a, b]) => {
+          const p = value.slice(a + 1, b + 1).trim();
+          const pair = /^(?:env|(["'])env\1)\s*:\s*([\s\S]*)$/.exec(p);
+          if (pair !== null) return reaches(pair[2]!, where, seen);
+          if (p === "env") return reaches("env", where, seen);
+          const spread = /^\.\.\.\s*([A-Za-z_$][\w$]*)$/.exec(p);
+          return spread !== null && reaches(`${spread[1]}.env`, where, seen);
+        });
+      });
+    };
+    /**
+     * Whether `value` is a call to a function or method of the script that gives back the whole environment. A call to
+     * an imported function, or to one the script doesn't define, is not looked into.
+     */
+    const returnsWhole = (value: string, at: number, seen: string[]): boolean => {
+      const m = lex(value).masked;
+      for (const c of m.matchAll(/(?<![\w$])#?([A-Za-z_$][\w$]*)\s*(?:\?\.\s*)?\(/g)) {
+        if (closing(m, c.index + c[0].length - 1) !== m.length) continue;
+        const prefix = m.slice(0, c.index).trim();
+        if (prefix !== "" && !/(?:\?\.|\.)$/.test(prefix)) return false;
+        const name = c[1]!;
+        if (prefix === "" && resolve(lexed, name, at)?.kind === "import") return false;
+        // The call style a definition's regex accepts, tried on the call as it is written.
+        const written = `${prefix === "" ? "" : "."}${name}(`;
+        return fns.some((fn) => {
+          if (fn.name !== name || fn.call === undefined) return false;
+          fn.call.lastIndex = 0;
+          if (!fn.call.test(written)) return false;
+          const key = `${name}()@${fn.params}`;
+          if (seen.includes(key)) return false;
+          const next = [...seen, key];
+          return returnsOf(fn).some((r) => reaches(r.text, r.at, next));
+        });
+      }
+      return false;
+    };
     /** The whole environment, however `value` (the text of an env) reaches it, with `seen` the bindings already followed. */
     const reaches = (value: string, at: number, seen: string[] = []): boolean => {
-      if (WHOLE.test(asProcess(value))) return true;
-      if (copied(value).some((part) => reaches(part, at, seen))) return true;
-      const name = /^[A-Za-z_$][\w$]*$/.exec(value.trim())?.[0];
+      let text = value.trim();
+      // Parentheses and an `await` leave the value as it is.
+      for (;;) {
+        const awaited = /^await\b\s*/.exec(text);
+        if (awaited !== null) text = text.slice(awaited[0].length).trim();
+        else if (text.startsWith("(") && closing(lex(text).masked, 0) === text.length) text = text.slice(1, -1).trim();
+        else break;
+      }
+      if (WHOLE.test(asProcess(text))) return true;
+      if (copied(text).some((part) => reaches(part, at, seen))) return true;
+      const property = /^([A-Za-z_$][\w$]*)\s*(?:(?:\?\.|\.)\s*env|(?:\?\.)?\s*\[\s*(["'])env\2\s*\])$/.exec(text);
+      if (property !== null) return envProperty(property[1]!, at, seen);
+      if (returnsWhole(text, at, seen)) return true;
+      const name = /^[A-Za-z_$][\w$]*$/.exec(text)?.[0];
       if (name === undefined) return false;
       const binding = resolve(lexed, name, at);
       // An import inside braces has no binding of its own here, so a name with none is the import.
@@ -1430,20 +1581,14 @@ describe("fork independence [RELEASE-006]", () => {
       const key = `${name}@${binding.scope[0]}`;
       if (seen.includes(key)) return false;
       seen = [...seen, key];
-      if (binding.init === undefined) {
-        if (binding.kind !== "parameter" && envNames.has(name)) return true;
-      } else if (reaches(binding.init, binding.scope[0], seen)) return true;
-      // A later assignment binds the name too.
-      const [from, to] = binding.scope;
-      for (const m of masked.slice(from, to).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*=(?![=>])`, "g"))) {
-        const start = from + m.index + m[0].length;
-        if (reaches(stripped.slice(start, expressionEnd(masked, start)), start, seen)) return true;
-      }
+      if (binding.init === undefined && binding.kind !== "parameter" && envNames.has(name)) return true;
+      if (valuesOf(name, binding).some((v) => reaches(v.text, v.at, seen))) return true;
       if (binding.kind !== "parameter") return false;
-      // A parameter takes the environment of every call that names its function.
+      // A parameter takes the environment of every call that reaches its function.
       const parameter = parameterOf(binding.scope[0], name);
       if (parameter === undefined) return false;
-      for (const call of masked.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(parameter.fn)}\\s*\\(`, "g"))) {
+      parameter.call.lastIndex = 0;
+      for (let call = parameter.call.exec(masked); call !== null; call = parameter.call.exec(masked)) {
         if (/\bfunction\s+$/.test(masked.slice(0, call.index))) continue;
         const arg = callArgs(lexed, call.index + call[0].length - 1)[parameter.index];
         if (arg !== undefined && reaches(arg.text, call.index, seen)) return true;
@@ -1451,18 +1596,24 @@ describe("fork independence [RELEASE-006]", () => {
       return false;
     };
     const out: string[] = [];
-    for (const m of masked.matchAll(/(?<![\w$])(spawnSync|execFileSync|execFile|spawn|execSync|exec|fork)\s*\(/g)) {
+    for (const m of masked.matchAll(/(?<![\w$])([A-Za-z_$][\w$]*)\s*(?:\?\.\s*)?\(/g)) {
+      if (!CHILD.includes(m[1]!) && !aliases.has(m[1]!)) continue;
       const before = masked.slice(0, m.index);
-      if (/\bfunction\s+$/.test(before) || (/(?:\?\.|\.)\s*$/.test(before) && (m[1] === "exec" || m[1] === "fork"))) continue;
+      const original = aliases.get(m[1]!);
+      // A member call is the child-process function under its own name (`cp.spawnSync(`), except for `exec` and `fork`,
+      // which other objects have too (`RE.exec(`); an alias is a binding of the script's own, which no member call reaches.
+      const member = /(?:\?\.|\.)\s*$/.test(before);
+      if (/\bfunction\s+$/.test(before) || (member && (original !== undefined || m[1] === "exec" || m[1] === "fork"))) continue;
+      const called = original === undefined ? m[1]! : `${m[1]!} (${original})`;
       const args = callArgs(lexed, m.index + m[0].length - 1);
       const options = [...args].reverse().find((a) => a.masked.startsWith("{") && a.masked.endsWith("}"));
       const inner = options?.masked.slice(1, -1) ?? "";
       const text = options?.text.slice(1, inner.length + 1) ?? "";
       const env = options === undefined ? undefined : splitTop(inner).map(([a, b]) => ({ masked: inner.slice(a, b).trim(), text: text.slice(a, b).trim() })).find((p) => /^(?:env\b|["']env["'])/.test(p.masked));
-      if (env === undefined) out.push(`${m[1]}(…) without an env option`);
+      if (env === undefined) out.push(`${called}(…) without an env option`);
       else {
         const value = /^(?:env|["']env["'])\s*:\s*([\s\S]*)$/.exec(env.text)?.[1] ?? "env";
-        if (value.trim() === "undefined" || reaches(value, m.index)) out.push(`${m[1]}(…) with env \`${value.trim()}\`, which is the whole environment or inherits it`);
+        if (value.trim() === "undefined" || reaches(value, m.index)) out.push(`${called}(…) with env \`${value.trim()}\`, which is the whole environment or inherits it`);
       }
     }
     return out;
@@ -1500,6 +1651,35 @@ describe("fork independence [RELEASE-006]", () => {
     ['function api(args, env) { return spawnSync("gh", args, { env: { ...env } }); }\napi(args, process.env);'],
     ['function api(args, env) { return spawnSync("gh", args, { env: { PATH: env.PATH, ...env } }); }\napi(args, process.env);'],
     ['function gh(args, env) { return run("gh", args, { ...env }); }\nfunction run(cmd, args, env) { return spawnSync(cmd, args, { env }); }\ngh(args, process.env);'],
+    ['import { spawnSync as run } from "node:child_process";\nrun("gh", [], { env: process.env });'],
+    ['import { argv } from "node:process";\nimport { execFileSync as x, spawn } from "child_process";\nx("gh", []);'],
+    ['const { spawnSync: run } = require("node:child_process");\nrun("gh", [], { env: process.env });'],
+    ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run(process.env);'],
+    ['class A {\n  run(env) { return spawnSync("gh", [], { env }); }\n  go() { return this.run(process.env); }\n}'],
+    ['class A {\n  static async run(cmd, env) { return spawnSync(cmd, [], { env }); }\n}\nA.run("gh", process.env);'],
+    ['const o = { run: (env) => spawnSync("gh", [], { env }) };\no.run(process.env);'],
+    ['const o = { run: env => spawnSync("gh", [], { env }) };\no?.run(process.env);'],
+    ['const o = { run: function (env) { return spawnSync("gh", [], { env }); } };\no.run(process.env);'],
+    ['class A {\n  run = (env) => spawnSync("gh", [], { env });\n  go() { this.run(process.env); }\n}'],
+    ['const run = function (env) { return spawnSync("gh", [], { env }); };\nrun(process.env);'],
+    ['function e() { return process.env; }\nspawnSync("gh", [], { env: e() });'],
+    ['const e = () => ({ ...process.env });\nspawnSync("gh", [], { env: e() });'],
+    ['async function e() { if (x) return { PATH: "x" }; return { ...process.env }; }\nspawnSync("gh", [], { env: await e() });'],
+    ['function e() { const x = process.env; return x; }\nspawnSync("gh", [], { env: e() });'],
+    ['function e(x) { return { ...x }; }\nconst p = process.env;\nspawnSync("gh", [], { env: e(p) });'],
+    ['const o = { e() { return process.env; } };\nspawnSync("gh", [], { env: o.e() });'],
+    ['const o = { env: process.env };\nspawnSync("gh", [], { env: o.env });'],
+    ['const env = process.env;\nconst o = { env };\nspawnSync("gh", [], { env: o.env });'],
+    ['const o = { "env": process.env };\nspawnSync("gh", [], { env: o["env"] });'],
+    ['let o = {};\no = { env: { ...process.env } };\nspawnSync("gh", [], { env: o.env });'],
+    ['const o = {};\no.env = process.env;\nspawnSync("gh", [], { env: o.env });'],
+    ['class A {\n  #run(env) { return spawnSync("gh", [], { env }); }\n  go() { return this.#run(process.env); }\n}'],
+    ['class A {\n  #e() { return process.env; }\n  go() { return spawnSync("gh", [], { env: this.#e() }); }\n}'],
+    ['function e() { return process.env; }\nspawnSync("gh", [], { env: e?.() });'],
+    ['const o = { e() { return process.env; } };\nspawnSync("gh", [], { env: o.e?.() });'],
+    ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run?.(process.env);'],
+    ['const run = (env) => spawnSync("gh", [], { env });\nrun?.(process.env);'],
+    ['spawnSync?.("gh", []);'],
   ])("[RELEASE-006] the child environment check finds %j", (source) => {
     expect(childEnvProblems(source)).not.toEqual([]);
   });
@@ -1517,6 +1697,19 @@ describe("fork independence [RELEASE-006]", () => {
     ['const p = process;\nspawnSync("gh", args, { env: { PATH: o.p.env } });'],
     ['function api(args, env) { return spawnSync("gh", args, { env: { PATH: env.PATH, ...ghEnv(env) } }); }\napi(args, process.env);'],
     ['let e = process.env.PATH;\ne = "x";\nspawnSync("gh", args, { env: { PATH: e } });'],
+    ['function e() { return { PATH: process.env.PATH }; }\nspawnSync("gh", [], { env: e() });'],
+    ['function e() { const f = () => { return process.env; }; return { PATH: "x" }; }\nspawnSync("gh", [], { env: e() });'],
+    ['import { networkEnv } from "./network-env.mjs";\nspawnSync("gh", [], { env: networkEnv() });'],
+    ['spawnSync("gh", [], { env: gitEnv(process.env.PATH) });'],
+    ['const o = { env: { PATH: "x" } };\nspawnSync("gh", [], { env: o.env });'],
+    ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run({ PATH: "x" });'],
+    ['class A {\n  run(env) { return spawnSync("gh", [], { env }); }\n  go() { return this.run({ PATH: process.env.PATH }); }\n}'],
+    ['class A {\n  #run(env) { return spawnSync("gh", [], { env }); }\n  go() { return this.#run({ PATH: "x" }); }\n}'],
+    ['class A {\n  #e() { return { PATH: "x" }; }\n  go() { return spawnSync("gh", [], { env: this.#e() }); }\n}'],
+    ['function e() { return { PATH: "x" }; }\nspawnSync("gh", [], { env: e?.() });'],
+    ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run?.({ PATH: "x" });'],
+    ['import { spawnSync as run } from "node:child_process";\nrun("gh", [], { env: { PATH: "x" } });'],
+    ['import { exec as run } from "node:child_process";\nRE.exec(text); o.run(); run("gh", { env: { PATH: "x" } });'],
   ])("[RELEASE-006] the child environment check accepts %j", (source) => {
     expect(childEnvProblems(source)).toEqual([]);
   });
