@@ -9,6 +9,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { chooseSites, type Release } from "../scripts/pages.mjs";
 import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
+import { wording } from "./helpers/wording.ts";
 
 const script = join(import.meta.dirname, "..", "scripts", "pages.mjs");
 const A = "a".repeat(40);
@@ -671,7 +672,9 @@ else { process.stderr.write("unexpected " + s + "\\n"); process.exit(1); }
     rmSync(stub, { recursive: true, force: true });
     expect(r.status, r.stderr).toBe(1);
     // Our prefix is exact; tar's exit code and its quoted report vary by implementation (bsdtar, GNU tar).
-    expect(r.stderr).toMatch(/^pages: tar "-xzf [^\n]*\/site\.tar\.gz" failed \(exit [1-9]\d*\): "[^\n]*"\n$/);
+    const ours = /^pages: tar "-xzf [^\n]*\/site\.tar\.gz" failed \(exit [1-9]\d*\): /;
+    expect(r.stderr).toMatch(ours);
+    expect(r.stderr.slice(ours.exec(r.stderr)![0].length)).toMatch(wording('"', '"'));
     expect(r.stderr).not.toContain("##[");
     for (const line of r.stderr.split("\n")) expect(line.startsWith("::"), line).toBe(false);
     expect(r.stderr.trimEnd().split("\n")).toHaveLength(1);

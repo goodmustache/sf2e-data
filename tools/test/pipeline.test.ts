@@ -153,7 +153,7 @@ describe("repository hygiene", () => {
     // git's usage text (the run-dependent part) precedes the failure line.
     const lines = res.stderr.split("\n").filter(Boolean);
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^repo-guard: "[^\n]*"$/);
+    expect(lines[0]).toMatch(wording('repo-guard: "', '"', { line: false }));
     // The exit code is git's own.
     expect(lines[1]).toMatch(/^repo-guard: git diff --cached failed: "exit [1-9]\d*"$/);
   });
@@ -285,7 +285,7 @@ describe("repository hygiene", () => {
     expect(res).toMatchObject({ status: 1, stdout: "" });
     const lines = res.stderr.split("\n").filter(Boolean);
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^repo-guard: "[^\n]*"$/);
+    expect(lines[0]).toMatch(wording('repo-guard: "', '"', { line: false }));
     // The exit code is git's own.
     expect(lines[1]).toMatch(/^repo-guard: git rev-list failed: "exit [1-9]\d*"$/);
   });

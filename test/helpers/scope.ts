@@ -160,6 +160,11 @@ export function expressionEnd(masked: string, start: number): number {
 const WINDOW = 256;
 const CONTROL = /(?<![\w$.])(?:if|for|while|switch|with)\s*$/;
 const DECLARATION = /^\s*(?:export\s+)?(const|let|var)\b/;
+/** A rest element's `...` just before a name or a pattern, which it binds as a declaration or a parameter would. */
+const REST = /\.\.\.\s*$/;
+/** The modifiers that may come before a class member's name, at the start of the member. */
+const MEMBER_PREFIX =
+  /(?:^|[;{}\n])\s*(?:(?:public|private|protected|static|readonly|declare|abstract|override|accessor)\s+)*#?$/;
 /** The words before a parameter's name that make it a constructor's parameter property. */
 const PARAMETER_PROPERTY =
   /^\s*(?:(?:public|private|protected|readonly|override)\s+)*(?:\.\.\.)?\s*$/;
@@ -178,7 +183,10 @@ class Structure {
   private parameters: Map<number, [number, number]> | undefined;
   /** For each function body's `{`, its parameter list's `(`. */
   private readonly bodies = new Map<number, number>();
-  /** Positions inside a type annotation, whose parentheses are no parameter list: a return type, or a declaration's type. */
+  /**
+   * Positions inside a type, whose parentheses are no parameter list: a return type, a declaration's or a class
+   * property's type, an interface's body, or a type alias's type.
+   */
   private types: Uint8Array | undefined;
   readonly declarations = new Map<string, Binding[]>();
 
@@ -250,7 +258,8 @@ class Structure {
 
   /**
    * Finds every parameter list, left to right so that a return type is marked before the parentheses inside it are
-   * looked at, and marks the declared types of `const`, `let` and `var` names.
+   * looked at, after marking the other types: the declared types of `const`, `let` and `var` names and of class
+   * properties, interface bodies, and type aliases' types.
    */
   private scan(): void {
     if (this.parameters !== undefined) return;
@@ -261,6 +270,19 @@ class Structure {
       const start = m.index + m[0].length;
       this.types.fill(1, start, this.typeEnd(start));
     }
+    // The keyword is followed by a name, a heritage clause or the body; `class` as an object's key is not.
+    for (const m of masked.matchAll(/(?<![\w$.])(class|interface)\b(?=\s*[\w${])/g)) {
+      const body = this.bodyOf(m.index + m[0].length);
+      if (body === undefined) continue;
+      if (m[1] === "interface") this.types.fill(1, body, this.closing(body));
+      else this.markProperties(body);
+    }
+    for (const m of masked.matchAll(/(?<![\w$.])type\s+[\w$]+\s*/g)) {
+      let eq = m.index + m[0].length;
+      if (masked[eq] === "<") eq = skipSpace(masked, angleEnd(masked, eq, this.closeAt));
+      if (masked[eq] !== "=" || masked[eq + 1] === "=" || masked[eq + 1] === ">") continue;
+      this.types.fill(1, eq + 1, this.typeEnd(eq + 1));
+    }
     for (let open = masked.indexOf("("); open !== -1; open = masked.indexOf("(", open + 1)) {
       if (this.types[open] === 1 || CONTROL.test(this.before(open))) continue;
       const head = functionHead(masked, this.closing(open), this.closeAt);
@@ -269,6 +291,37 @@ class Structure {
       this.parameters.set(open, [open, this.bodyEnd(head.body)]);
       const brace = skipSpace(masked, head.body);
       if (masked[brace] === "{") this.bodies.set(brace, open);
+    }
+  }
+
+  /**
+   * The `{` opening the body of the class or interface whose head starts at `from`, just after its keyword: the first
+   * `{` outside the head's brackets and type arguments. Undefined when the head ends first, as an object key does.
+   */
+  private bodyOf(from: number): number | undefined {
+    const { masked } = this;
+    for (let i = from; i < masked.length; ) {
+      const c = masked.charAt(i);
+      if (c === "{") return i;
+      if (";:=)]}".includes(c)) return undefined;
+      i = "([".includes(c) ? this.closing(i) : c === "<" ? angleEnd(masked, i, this.closeAt) : i + 1;
+    }
+    return undefined;
+  }
+
+  /**
+   * Marks the type of each property declared directly in the class body at `open`: a name after nothing but modifiers
+   * since the member's start, then an optional `?` or `!`, and a `:`. A method's parameters, and an initializer's
+   * expressions, are not directly in the body.
+   */
+  private markProperties(open: number): void {
+    const { masked } = this;
+    const end = this.closing(open);
+    for (const m of masked.slice(open, end).matchAll(/(?<![\w$#])[\w$]+\s*[?!]?\s*:/g)) {
+      const at = open + m.index;
+      if (this.inner[at] !== open || !MEMBER_PREFIX.test(masked.slice(open, at))) continue;
+      const start = at + m[0].length;
+      this.types?.fill(1, start, this.typeEnd(start));
     }
   }
 
@@ -371,7 +424,7 @@ function declaringKeyword(
   at: number,
   name: string,
 ): { keyword: Keyword; declarator: number } | undefined {
-  const before = s.before(at);
+  const before = s.before(at).replace(REST, "");
   const direct = /(?<![\w$.])(const|let|var)\s+$/.exec(before);
   if (direct !== null) return { keyword: direct[1] as Keyword, declarator: at };
   if (/^\s*:/.test(s.after(at + name.length)) || !/[[{,:]\s*$/.test(before)) return undefined;
@@ -381,7 +434,7 @@ function declaringKeyword(
   }
   // Walk out through the patterns holding the name, each at a binding position of the one around it.
   for (let o = s.statementStart(at) - 1; o >= 0 && "{[".includes(s.masked[o]!);) {
-    const lead = s.before(o);
+    const lead = s.before(o).replace(REST, "");
     const keyword = /(?<![\w$.])(const|let|var)\s*$/.exec(lead);
     if (keyword !== null) return { keyword: keyword[1] as Keyword, declarator: o };
     if (/,\s*$/.test(lead)) {
@@ -427,7 +480,9 @@ export function declarationsOf(lexed: Lexed, name: string): Binding[] {
   if (cached !== undefined) return cached;
   const { masked, stripped } = s;
   const out: Binding[] = [];
-  for (const m of masked.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}(?![\\w$])`, "g"))) {
+  // A name after a member access's `.` is a property, but one after a rest's `...` may be a binding.
+  const names = new RegExp(`(?<![\\w$])(?<!(?<!\\.\\.)\\.)${escapeRegExp(name)}(?![\\w$])`, "g");
+  for (const m of masked.matchAll(names)) {
     const at = m.index;
     const before = s.before(at);
     const after = s.after(at + name.length);
