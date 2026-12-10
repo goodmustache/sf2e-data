@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, cpSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { asRoot, HOSTILE_NAME, SOURCE, tempRoot, tempTree, unreadableLink, validTree } from "./helpers.ts";
 import { committedPackageJson } from "../../test/helpers/lock.ts";
 import { BAD_SHAS } from "../../test/helpers/workflow.ts";
+import { gitWrapper } from "../../test/helpers/git-wrapper.ts";
 
 const REPO = join(import.meta.dirname, "..", "..");
+const wrapperDirs: string[] = [];
+afterAll(() => {
+  for (const d of wrapperDirs) rmSync(d, { recursive: true, force: true });
+});
+
 const IDENTITY = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
 
 describe("attribution", () => {
@@ -87,12 +93,10 @@ describe("repository hygiene", () => {
     expect(res).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
   });
 
-  it("[DATA-006] repo-guard fails when a PDF or raw/ file is tracked", () => {
-    for (const bad of ["book.pdf", "raw/extract.txt"]) {
-      const dir = guarded({ [bad]: "x" });
-      const res = spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs")], { cwd: dir, encoding: "utf8", env: testEnv() });
-      expect(res).toMatchObject({ status: 1, stdout: `ERROR forbidden file is tracked: ${JSON.stringify(bad)}\n`, stderr: "" });
-    }
+  it.each(["book.pdf", "raw/extract.txt"])("[DATA-006] repo-guard fails when %s is tracked", (bad) => {
+    const dir = guarded({ [bad]: "x" });
+    const res = spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs")], { cwd: dir, encoding: "utf8", env: testEnv() });
+    expect(res).toMatchObject({ status: 1, stdout: `ERROR forbidden file is tracked: ${JSON.stringify(bad)}\n`, stderr: "" });
   });
 
   /** A git repository (no legal notices) with `files` written and `staged` staged, ignoring PDFs and raw/ as this repository does. */
@@ -144,10 +148,12 @@ describe("repository hygiene", () => {
   it("[DATA-022] repo-guard --staged fails when git fails, with git's output escaped", () => {
     // Kills treating a failed git diff as nothing staged.
     const res = staged(tempTree({ "a.txt": "x" }));
-    expect(res.status).toBe(1);
-    expect(res.stdout).toBe("");
-    expect(res.stderr).toMatch(/^repo-guard: git diff --cached failed: "exit \d+"$/m);
-    for (const line of res.stderr.split("\n").filter(Boolean)) expect(line).toMatch(/^repo-guard: "|^repo-guard: git diff --cached failed: "/);
+    expect(res).toMatchObject({ status: 1, stdout: "" });
+    // git's usage text (the run-dependent part) precedes the failure line.
+    const lines = res.stderr.split("\n").filter(Boolean);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/^repo-guard: "error: unknown option `cached'\\n/);
+    expect(lines[1]).toBe('repo-guard: git diff --cached failed: "exit 129"');
   });
 
   it("[DATA-022] repo-guard --staged checks raw/ in any case", () => {
@@ -223,6 +229,29 @@ describe("repository hygiene", () => {
     expect(commits(dir, sha["b"]!)).toMatchObject({ status: 1, stdout: inCommit(sha["b"], "b.pdf"), stderr: "" });
   });
 
+  it("[RELEASE-006] gives each git call exactly PATH, HOME, the GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE it was given, and GIT_NO_REPLACE_OBJECTS", () => {
+    // Kills passing git the whole environment: SECRET and the test's git configuration variables must not reach it.
+    const dir = staging({ "notes.txt": "x" }, "notes.txt");
+    const w = gitWrapper(wrapperDirs);
+    const guard = (cwd: string, args: string[], extra: Record<string, string> = {}) =>
+      spawnSync(process.execPath, ["--no-env-file", join(REPO, "scripts/repo-guard.mjs"), ...args], {
+        cwd,
+        encoding: "utf8",
+        env: testEnv({ PATH: w.path, HOME: tempTree({}), SECRET: "s", ...extra }),
+      });
+    const hook = { GIT_DIR: join(dir, ".git"), GIT_INDEX_FILE: join(dir, ".git/index"), GIT_WORK_TREE: dir };
+    expect(guard(tempTree({}), ["--staged"], hook)).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
+    const withHook = w.calls();
+    expect(withHook.length).toBeGreaterThan(0);
+    expect(withHook.map((c) => c.env)).toEqual(withHook.map(() => ["GIT_DIR", "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_WORK_TREE", "HOME", "PATH"]));
+    expect(guard(dir, ["--staged"])).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
+    const { dir: repo, sha } = history([["b", "echo x > notes.txt && git add notes.txt"]]);
+    expect(guard(repo, ["--commits", sha["b"]!])).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
+    const plain = w.calls().slice(withHook.length);
+    expect(plain.map((c) => c.argv[0])).toEqual(expect.arrayContaining(["diff", "rev-list"]));
+    expect(plain.map((c) => c.env)).toEqual(plain.map(() => ["GIT_NO_REPLACE_OBJECTS", "HOME", "PATH"]));
+  });
+
   it.each<[string, string[]]>([
     ["no commit", []],
     ["only options", ["--not", "--branches"]],
@@ -251,9 +280,8 @@ describe("repository hygiene", () => {
     // Kills treating a failed rev-list as no commits.
     const { dir } = history([["a", "true"]]);
     const res = commits(dir, "a".repeat(40));
-    expect(res.status).toBe(1);
-    expect(res.stdout).toBe("");
-    expect(res.stderr).toMatch(/^repo-guard: git rev-list failed: "exit \d+"$/m);
+    expect(res).toMatchObject({ status: 1, stdout: "" });
+    expect(res.stderr.split("\n").filter(Boolean)).toEqual([`repo-guard: "fatal: bad object ${"a".repeat(40)}"`, 'repo-guard: git rev-list failed: "exit 128"']);
   });
 
   it("[DATA-022] repo-guard refuses an argument it doesn't know, printed escaped", () => {

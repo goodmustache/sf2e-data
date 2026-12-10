@@ -1,6 +1,6 @@
 // Tests for docs/specs/data-pipeline.md: the hooks are the guard-git subtree, wired into this repository (DATA-022).
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { testEnv } from "./helpers/env.ts";
@@ -29,7 +29,7 @@ function git(cwd: string, ...args: string[]) {
   return spawnSync("git", args, { cwd, env: testEnv(), encoding: "utf8" });
 }
 
-/** A repository holding FILES as the working tree has them, committed without hooks, then set up by scripts/setup-claude.sh (its `claude` and language server are stubs). */
+/** A repository holding FILES as the working tree has them, committed without hooks, then set up by scripts/setup-claude.sh (its `claude`, `bun` and language server are stubs). */
 function hostRepo(): string {
   const dir = tempDir("guard-git-smoke-");
   for (const f of FILES) {
@@ -47,6 +47,8 @@ function hostRepo(): string {
     writeFileSync(join(stubs, name), "#!/bin/sh\nexit 0\n");
     chmodSync(join(stubs, name), 0o755);
   }
+  writeFileSync(join(stubs, "bun"), '#!/bin/sh\ndirname "$0"\n');
+  chmodSync(join(stubs, "bun"), 0o755);
   const setup = spawnSync("bash", [join(dir, "scripts/setup-claude.sh")], { cwd: dir, env: testEnv({ PATH: `${stubs}${delimiter}${process.env["PATH"]}` }), encoding: "utf8" });
   expect(setup.status, setup.stderr).toBe(0);
   return dir;
@@ -78,15 +80,19 @@ describe("the host runs guard-git from the subtree", () => {
     expect(git(dir, "add", "-f", "x.pdf").status).toBe(0);
     const commit = git(dir, "commit", "-m", "pdf");
     expect(commit.status).not.toBe(0);
-    expect(commit.stderr + commit.stdout).toContain("forbidden file is staged");
+    expect(commit.stderr).toBe('ERROR forbidden file is staged: "x.pdf"\n');
+    expect(commit.stdout).toBe("");
     expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
 
-    for (const command of ["git add x.pdf", "git commit -n -m x"]) {
-      const result = claudeHook(dir, command);
-      expect(result.status, command).toBe(2);
-      expect(result.stderr, command).toContain("guard-git/guard-git.mjs");
-    }
     expect(claudeHook(dir, "git status").status).toBe(0);
+  });
+
+  it.each([
+    ["git add x.pdf", 'Blocked by guard-git/guard-git.mjs: source PDFs / raw extraction output must never be committed: "x.pdf"\n'],
+    ["git commit -n -m x", "Blocked by guard-git/guard-git.mjs: `git commit --no-verify` and `-n` are not allowed: they skip the pre-commit hook that refuses PDFs and raw/ output.\n"],
+  ])("[DATA-022] the Claude hook blocks `%s`", (command, stderr) => {
+    const result = claudeHook(hostRepo(), command);
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 2, stderr });
   });
 
   it("[DATA-022] a package.json script named scripts/repo-guard.mjs does not stand in for the deleted guard", () => {
@@ -98,6 +104,40 @@ describe("the host runs guard-git from the subtree", () => {
     const commit = git(dir, "commit", "-m", "pdf");
     expect(commit.status).not.toBe(0);
     expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
+  });
+});
+
+describe("the environment of repo-guard.mjs's git [RELEASE-006]", () => {
+  it("[RELEASE-006] [DATA-022] reads the index the commit is made from, named by GIT_INDEX_FILE", () => {
+    const dir = hostRepo();
+    const env = testEnv({ GIT_INDEX_FILE: join(tempDir("guard-git-index-"), "index") });
+    const inIndex = (...args: string[]) => spawnSync("git", args, { cwd: dir, env, encoding: "utf8" });
+    expect(inIndex("read-tree", "HEAD").status).toBe(0);
+    writeFileSync(join(dir, "x.pdf"), "%PDF\n");
+    expect(inIndex("add", "-f", "x.pdf").status).toBe(0);
+    expect(git(dir, "diff", "--cached", "--name-only").stdout).toBe("");
+    const commit = inIndex("commit", "-m", "pdf");
+    expect({ status: commit.status, stderr: commit.stderr }).toEqual({ status: 1, stderr: 'ERROR forbidden file is staged: "x.pdf"\n' });
+    expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
+  });
+
+  it("[RELEASE-006] [DATA-022] finds the repository through GIT_DIR and GIT_WORK_TREE", () => {
+    const dir = hostRepo();
+    const gitDir = join(tempDir("guard-git-gitdir-"), "repo.git");
+    cpSync(join(dir, ".git"), gitDir, { recursive: true });
+    rmSync(join(dir, ".git"), { recursive: true });
+    const env = testEnv({ GIT_DIR: gitDir, GIT_WORK_TREE: dir });
+    const apart = (...args: string[]) => spawnSync("git", args, { cwd: dir, env, encoding: "utf8" });
+    writeFileSync(join(dir, "x.pdf"), "%PDF\n");
+    expect(apart("add", "-f", "x.pdf").status).toBe(0);
+    const refused = apart("commit", "-m", "pdf");
+    expect({ status: refused.status, stderr: refused.stderr }).toEqual({ status: 1, stderr: 'ERROR forbidden file is staged: "x.pdf"\n' });
+    expect(apart("rm", "-q", "--cached", "x.pdf").status).toBe(0);
+    writeFileSync(join(dir, "notes.txt"), "x\n");
+    expect(apart("add", "notes.txt").status).toBe(0);
+    const clean = apart("commit", "-q", "-m", "notes");
+    expect({ status: clean.status, stderr: clean.stderr }).toEqual({ status: 0, stderr: "repo-guard: ok\n" });
+    expect(apart("rev-list", "--count", "HEAD").stdout).toBe("2\n");
   });
 });
 
@@ -117,9 +157,10 @@ describe("repo-guard without a usable guard-git/", () => {
   const guard = (dir: string) => spawnSync(process.execPath, ["--no-env-file", join(dir, "scripts/repo-guard.mjs"), "--staged"], { cwd: dir, env: testEnv(), encoding: "utf8", timeout: 20_000 });
 
   it("[DATA-022] reports a missing guard-git/ in one line", () => {
-    const r = guard(bare());
+    const dir = bare();
+    const r = guard(dir);
     expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
-    expect(r.stderr).toMatch(/^repo-guard: guard-git\/ is missing or incomplete: [\x20-\x7e]+\n$/);
+    expect(r.stderr).toBe(`repo-guard: guard-git/ is missing or incomplete: Cannot find module '../guard-git/forbidden.mjs' imported from ${realpathSync(dir)}/scripts/repo-guard.mjs\n`);
   });
 
   it("[DATA-022] reports a guard-git/forbidden.mjs that throws in one line, with no ##[ in it", () => {
@@ -136,9 +177,10 @@ describe("repo-guard without a usable guard-git/", () => {
   });
 
   it("[DATA-022] reports a missing guard-git/log.mjs in one line", () => {
-    const r = guard(bare({ "forbidden.mjs": null }));
+    const dir = bare({ "forbidden.mjs": null });
+    const r = guard(dir);
     expect({ status: r.status, stdout: r.stdout }).toEqual({ status: 1, stdout: "" });
-    expect(r.stderr).toMatch(/^repo-guard: guard-git\/ is missing or incomplete: [\x20-\x7e]+\n$/);
+    expect(r.stderr).toBe(`repo-guard: guard-git/ is missing or incomplete: Cannot find module '../guard-git/log.mjs' imported from ${realpathSync(dir)}/scripts/cli.mjs\n`);
   });
 
   it("[DATA-022] runs as before when guard-git/ is complete", () => {

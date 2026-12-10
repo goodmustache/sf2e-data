@@ -71,19 +71,20 @@ describe("Reserved-term check", () => {
     delete files["../reserved-terms.yaml"];
     const root = tempRoot(files);
     const errors = errorsOf(root);
-    expect(errors).toHaveLength(1);
-    expect(errors[0]!.path).toBe(join(root, "..", "reserved-terms.yaml"));
-    expect(errors[0]!.message).toContain("missing reserved-terms.yaml");
+    expect(errors).toEqual([{ path: join(root, "..", "reserved-terms.yaml"), message: `missing reserved-terms.yaml next to ${root}` }]);
   });
 
-  it("[DATA-016] a malformed list is an error on that file", () => {
-    for (const bad of ["{}\n", "- { term: '', allowAsName: false }\n", "- { term: Zed }\n", "- { term: Zed, allowAsName: 'no' }\n", "- just text\n", "[unclosed\n"]) {
-      const dir = tempTree({ "reserved-terms.yaml": bad });
-      const { terms, issues } = loadReservedTerms(join(dir, "sources"));
-      expect(terms).toEqual([]);
-      expect(issues.length).toBeGreaterThan(0);
-      expect(issues.every((i) => i.path === join(dir, "reserved-terms.yaml"))).toBe(true);
-    }
+  const ITEM_SHAPE = "item 0 must be `{ term: <non-empty string>, allowAsName: <boolean> }`";
+  it.each([
+    ["{}\n", "reserved-terms.yaml must be a list of `{ term, allowAsName }`"],
+    ["- { term: '', allowAsName: false }\n", ITEM_SHAPE],
+    ["- { term: Zed }\n", ITEM_SHAPE],
+    ["- { term: Zed, allowAsName: 'no' }\n", ITEM_SHAPE],
+    ["- just text\n", ITEM_SHAPE],
+    ["[unclosed\n", "invalid YAML: Flow sequence must end with a ] at line 2, column 1:"],
+  ])("[DATA-016] a malformed list is an error on that file: %j", (bad, message) => {
+    const dir = tempTree({ "reserved-terms.yaml": bad });
+    expect(loadReservedTerms(join(dir, "sources"))).toEqual({ terms: [], issues: [{ path: join(dir, "reserved-terms.yaml"), message }] });
   });
 
   it("[DATA-016] a document that fails the schema layers is not scanned", () => {
@@ -151,28 +152,25 @@ describe("Reserved-term check", () => {
     expect(hit("A lamp from &lt;em&gt;Zorbix&lt;/em&gt; Prime.")).toBe(1);
   });
 
-  it("[DATA-016] a term containing an emphasis or code marker is a malformed list", () => {
-    for (const bad of ["Foo_Bar", "Foo*Bar", "Foo~Bar", "Foo`Bar"]) {
-      const dir = tempTree({ "reserved-terms.yaml": TERMS([bad, false]) });
-      const { terms, issues } = loadReservedTerms(join(dir, "sources"));
-      expect(terms).toEqual([]);
-      expect(issues.length).toBe(1);
-      expect(issues[0]!.path).toBe(join(dir, "reserved-terms.yaml"));
-      expect(issues[0]!.message).toContain(JSON.stringify(bad));
-      expect(issues[0]!.message).not.toContain("could never match");
-      expect(issues[0]!.message).toContain("not allowed in terms");
-    }
+  it.each(["Foo_Bar", "Foo*Bar", "Foo~Bar", "Foo`Bar"])("[DATA-016] a term containing an emphasis or code marker is a malformed list: %s", (bad) => {
+    const dir = tempTree({ "reserved-terms.yaml": TERMS([bad, false]) });
+    expect(loadReservedTerms(join(dir, "sources"))).toEqual({
+      terms: [],
+      issues: [
+        {
+          path: join(dir, "reserved-terms.yaml"),
+          message: `item 0: term ${JSON.stringify(bad)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped`,
+        },
+      ],
+    });
   });
 
-  it("[DATA-016] a term with leading or trailing whitespace is a malformed list", () => {
-    for (const bad of [" Zed", "Zed ", "Zed\n"]) {
-      const dir = tempTree({ "reserved-terms.yaml": TERMS([bad, false]) });
-      const { terms, issues } = loadReservedTerms(join(dir, "sources"));
-      expect(terms).toEqual([]);
-      expect(issues.length).toBe(1);
-      expect(issues[0]!.path).toBe(join(dir, "reserved-terms.yaml"));
-      expect(issues[0]!.message).toContain(JSON.stringify(bad));
-    }
+  it.each([" Zed", "Zed ", "Zed\n"])("[DATA-016] a term with leading or trailing whitespace is a malformed list: %j", (bad) => {
+    const dir = tempTree({ "reserved-terms.yaml": TERMS([bad, false]) });
+    expect(loadReservedTerms(join(dir, "sources"))).toEqual({
+      terms: [],
+      issues: [{ path: join(dir, "reserved-terms.yaml"), message: `item 0: term ${JSON.stringify(bad)} has leading or trailing whitespace` }],
+    });
   });
 
   const hitTerms = (markdown: string, terms: [string, boolean][]): string[] =>
@@ -219,11 +217,16 @@ describe("Reserved-term check", () => {
     expect(hitTerms("Eox lore.", terms)).toEqual(["Eox"]);
   });
 
-  it("[DATA-016] markup around an allowed name does not turn it into a hit", () => {
-    const terms: [string, boolean][] = [["Qorvel", false], ["Qorvel Reach", true]];
-    for (const md of ["See **Qorvel** Reach.", "See Qorvel&nbsp;Reach.", "See <b>Qorvel</b> Reach.", "See [Qorvel](x) Reach.", "See Qorvel Reach.", "See **Qorvel Reach**."]) {
-      expect(hitTerms(md, terms), md).toEqual([]);
-    }
+  const QORVEL_TERMS: [string, boolean][] = [["Qorvel", false], ["Qorvel Reach", true]];
+  it.each(["See **Qorvel** Reach.", "See Qorvel&nbsp;Reach.", "See <b>Qorvel</b> Reach.", "See [Qorvel](x) Reach.", "See Qorvel Reach.", "See **Qorvel Reach**."])(
+    "[DATA-016] markup around an allowed name does not turn it into a hit: %s",
+    (md) => {
+      expect(hitTerms(md, QORVEL_TERMS)).toEqual([]);
+    },
+  );
+
+  it("[DATA-016] a bare occurrence of a reserved term still hits beside an allowed name", () => {
+    const terms = QORVEL_TERMS;
     // Still hits: a bare occurrence elsewhere in the same text, and an occurrence no allowed name covers in any variant.
     expect(hitTerms("See **Qorvel** Reach, then Qorvel alone.", terms)).toEqual(["Qorvel"]);
     expect(hitTerms("A snake_Qorvel lamp.", terms)).toEqual(["Qorvel"]);
@@ -231,11 +234,10 @@ describe("Reserved-term check", () => {
 
   it("[DATA-016] the same term listed with conflicting allowAsName values is a list error", () => {
     const dir = tempTree({ "reserved-terms.yaml": TERMS(["Eox", false], ["Eox", true]) });
-    const { terms, issues } = loadReservedTerms(join(dir, "sources"));
-    expect(terms).toEqual([]);
-    expect(issues).toHaveLength(1);
-    expect(issues[0]!.message).toContain("\"Eox\"");
-    expect(issues[0]!.message).toContain("allowAsName");
+    expect(loadReservedTerms(join(dir, "sources"))).toEqual({
+      terms: [],
+      issues: [{ path: join(dir, "reserved-terms.yaml"), message: 'item 1: term "Eox" is listed again with a different allowAsName' }],
+    });
     const same = tempTree({ "reserved-terms.yaml": TERMS(["Eox", false], ["Eox", false]) });
     expect(loadReservedTerms(join(same, "sources")).issues).toEqual([]);
   });
@@ -259,7 +261,7 @@ describe("Reserved-term check", () => {
         }),
       ).map((e) => e.message);
     expect(run("fieldMask: name\n")).toEqual(["`OVERRIDE_OP_REMOVE` override must not carry `fieldMask`"]);
-    expect(run("")).toContain("Reserved term `Zed` in Override.reason");
+    expect(run("")).toEqual(["Reserved term `Zed` in Override.reason"]);
   });
 
   it("reservedHits walks lists and nested messages", () => {
@@ -275,11 +277,9 @@ describe("scanned-field coverage", () => {
       .map((f) => `${m.name}.${f.name}`),
   );
 
-  it("[DATA-016] every string field is in exactly one of the two lists", () => {
-    for (const f of stringFields) {
-      const n = Number(SCANNED_FIELDS.includes(f)) + Number(SKIPPED_STRING_FIELDS.includes(f));
-      expect(n, f).toBe(1);
-    }
+  it.each(stringFields)("[DATA-016] string field %s is in exactly one of the two lists", (f) => {
+    const n = Number(SCANNED_FIELDS.includes(f)) + Number(SKIPPED_STRING_FIELDS.includes(f));
+    expect(n).toBe(1);
   });
 
   it("[DATA-016] both lists name only real fields", () => {

@@ -25,10 +25,18 @@ function gitPaths(args, label) {
 }
 
 /**
- * The environment of every git call: this process's (a hook's GIT_DIR and GIT_INDEX_FILE included) with replace refs
- * off, so `git replace` can't make a commit read as another one.
+ * The environment of every git call: `PATH`, `HOME` and the variables git sets for a hook to name the repository and the
+ * index it is committing from (a commit made from a temporary index, `commit -a` or `commit <paths>`, is checked as git
+ * will make it), with replace refs off, so `git replace` can't make a commit read as another one.
  */
-const GIT_ENV = { ...process.env, GIT_NO_REPLACE_OBJECTS: "1" };
+const GIT_ENV = {
+  ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }),
+  ...(process.env.HOME === undefined ? {} : { HOME: process.env.HOME }),
+  ...(process.env.GIT_DIR === undefined ? {} : { GIT_DIR: process.env.GIT_DIR }),
+  ...(process.env.GIT_INDEX_FILE === undefined ? {} : { GIT_INDEX_FILE: process.env.GIT_INDEX_FILE }),
+  ...(process.env.GIT_WORK_TREE === undefined ? {} : { GIT_WORK_TREE: process.env.GIT_WORK_TREE }),
+  GIT_NO_REPLACE_OBJECTS: "1",
+};
 
 /** What `git <args>` prints. Exits on a git failure, printing git's stderr escaped. */
 function gitOutput(args, label) {

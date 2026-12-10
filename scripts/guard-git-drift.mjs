@@ -18,7 +18,7 @@ const SHA = /^[0-9a-f]{40}$/;
 const SUBTREE_DIR = "git-subtree-dir: guard-git";
 const SPLIT = /^git-subtree-split: ([0-9a-f]{40})$/m;
 
-/** Runs git with an environment built from scratch: replace refs are ignored, and the caller's git variables don't apply. */
+/** Runs git with an environment built from scratch: replace refs are ignored, no credential prompt is shown, and neither the caller's git variables nor the user's git configuration apply. */
 function git(args, cwd) {
   const env = { PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: "1", GIT_TERMINAL_PROMPT: "0" };
   const r = spawnSync("git", args, { cwd, env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });

@@ -20,14 +20,14 @@ describe("parseOptions [RELEASE-002]", () => {
   });
 
   it.each([
-    ["a missing required flag", ["--event", "push"], /--head/],
-    ["a flag without a value at the end", ["--event", "push", "--head"], /--head/],
-    ["a flag followed by another flag", ["--event", "--head", "h"], /--event/],
-    ["an unknown flag", ["--event", "e", "--head", "h", "--bogus", "x"], /--bogus/],
-    ["a positional argument", ["--event", "e", "--head", "h", "extra"], /extra/],
-    ["a repeated flag", ["--event", "e", "--event", "f", "--head", "h"], /--event/],
+    ["a missing required flag", ["--event", "push"], "missing --head"],
+    ["a flag without a value at the end", ["--event", "push", "--head"], 'missing value for "--head"'],
+    ["a flag followed by another flag", ["--event", "--head", "h"], 'missing value for "--event", got "--head"'],
+    ["an unknown flag", ["--event", "e", "--head", "h", "--bogus", "x"], 'unknown option "--bogus"'],
+    ["a positional argument", ["--event", "e", "--head", "h", "extra"], 'unexpected argument "extra"'],
+    ["a repeated flag", ["--event", "e", "--event", "f", "--head", "h"], '"--event" given twice'],
   ])("rejects %s", (_n, args, message) => {
-    expect(() => parseOptions(args, spec)).toThrow(message);
+    expect(() => parseOptions(args, spec)).toThrow(new Error(message));
   });
 });
 
@@ -46,18 +46,19 @@ describe("replaceUntilStable [RELEASE-009]", () => {
 });
 
 describe("escapeRegExp [RELEASE-009]", () => {
-  it("[RELEASE-009] escapes every syntax character, the backslash included", () => {
-    for (const c of "\\.*+?^${}()|[]") expect(escapeRegExp(c), c).toBe(`\\${c}`);
+  it.each("\\.*+?^${}()|[]".split(""))("[RELEASE-009] escapes the syntax character %s", (c) => {
+    expect(escapeRegExp(c)).toBe(`\\${c}`);
+  });
+
+  it("[RELEASE-009] escapes the backslash within text and leaves other text alone", () => {
     expect(escapeRegExp("a\\.b")).toBe("a\\\\\\.b");
     expect(escapeRegExp("plain-text 1")).toBe("plain-text 1");
   });
 
-  it("[RELEASE-009] a regex built from escaped text matches exactly that text", () => {
-    for (const text of ["\\.*+?^${}()|[]/-", "a\\.b", "\\", "(a|b)+"]) {
-      const exact = new RegExp(`^${escapeRegExp(text)}$`);
-      expect(exact.test(text), text).toBe(true);
-      expect(exact.test(`${text}x`), text).toBe(false);
-    }
+  it.each(["\\.*+?^${}()|[]/-", "a\\.b", "\\", "(a|b)+"])("[RELEASE-009] a regex built from escaped text matches exactly that text: %j", (text) => {
+    const exact = new RegExp(`^${escapeRegExp(text)}$`);
+    expect(exact.test(text)).toBe(true);
+    expect(exact.test(`${text}x`)).toBe(false);
   });
 });
 
@@ -175,7 +176,7 @@ describe("parseJson [RELEASE-009]", () => {
       message = (e as Error).message;
     }
     expect(message).not.toBe("");
-    expect(() => parseJson(text, "t")).toThrow(`t is not valid JSON: ${escapeForLog(message)}`);
+    expect(() => parseJson(text, "t")).toThrow(new Error(`t is not valid JSON: ${escapeForLog(message)}`));
     try {
       parseJson(text, "t");
     } catch (e) {
@@ -193,6 +194,6 @@ describe("checkRepository [RELEASE-009]", () => {
   });
 
   it.each(["../..", "./x", "x/..", "./.", "../x", "x/."])("[RELEASE-009] rejects %s, quoted", (repo) => {
-    expect(() => checkRepository(repo)).toThrow(`repository must be owner/name, got ${escapeForLog(repo)}`);
+    expect(() => checkRepository(repo)).toThrow(new Error(`repository must be owner/name, got ${escapeForLog(repo)}`));
   });
 });

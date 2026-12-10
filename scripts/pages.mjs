@@ -55,21 +55,32 @@ export function chooseSites({ releases, deltaCommit: commit }) {
   return delta ? { root, delta } : { root };
 }
 
-function run(cmd, args) {
-  const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+/** Runs `cmd` with `env`. */
+function run(cmd, args, env) {
+  const r = spawnSync(cmd, args, { env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (r.error) throw new Error(`${cmd} failed: ${escapeForLog(r.error.message)}`);
   if (r.status !== 0) throw new Error(`${cmd} ${escapeForLog(args.slice(0, 2).join(" "))} failed (exit ${r.status}): ${escapeForLog(r.stderr.trim())}`);
   return r.stdout;
 }
 
-function listReleases(repo) {
-  const out = api([`repos/${repo}/releases?per_page=100`, "--paginate", "--slurp"], process.env);
+/** Runs `gh` with only `PATH`, `HOME`, `GH_REPO` and `GH_TOKEN` from `env` (RELEASE-006). */
+function gh(args, env) {
+  return run("gh", args, { PATH: env.PATH, HOME: env.HOME, GH_REPO: env.GH_REPO, GH_TOKEN: env.GH_TOKEN });
+}
+
+/** Runs `tar` with only `PATH` and `HOME` from `env` (RELEASE-006). */
+function tar(args, env) {
+  return run("tar", args, { PATH: env.PATH, HOME: env.HOME });
+}
+
+function listReleases(repo, env) {
+  const out = api([`repos/${repo}/releases?per_page=100`, "--paginate", "--slurp"], env);
   if (out === undefined) throw new Error(`repository ${escapeForLog(repo)} not found`);
   return parseJson(out, "the releases listing").flat();
 }
 
-function download(site, dir) {
-  run("gh", ["release", "download", site.tag, "--pattern", site.asset, "--dir", dir, "--clobber"]);
+function download(site, dir, env) {
+  gh(["release", "download", site.tag, "--pattern", site.asset, "--dir", dir, "--clobber"], env);
   return join(dir, site.asset);
 }
 
@@ -79,35 +90,35 @@ function topLevel(member) {
   return parts.slice(parts.lastIndexOf("..") + 1).find((p) => p !== "" && p !== ".");
 }
 
-function hasTopLevelDelta(archive) {
-  return run("tar", ["-tzf", archive])
+function hasTopLevelDelta(archive, env) {
+  return tar(["-tzf", archive], env)
     .split("\n")
     .some((l) => topLevel(l) === "delta");
 }
 
-function unpack(archive, dir) {
+function unpack(archive, dir, env) {
   mkdirSync(dir, { recursive: true });
-  run("tar", ["-xzf", archive, "-C", dir]);
+  tar(["-xzf", archive, "-C", dir], env);
 }
 
-/** Downloads the chosen sites and unpacks them into `out` and `out/delta`. Returns the choice. */
-function assemble({ repo, out }) {
+/** Downloads the chosen sites and unpacks them into `out` and `out/delta`. Returns the choice. `gh` and `tar` run with names from `env`. */
+function assemble({ repo, out, env }) {
   const outDir = resolve(out);
   if (existsSync(outDir) && (!statSync(outDir).isDirectory() || readdirSync(outDir).length > 0)) {
     throw new Error(`out ${escapeForLog(outDir)} must be absent or an empty directory`);
   }
   // The tag before the releases: assets are added before the tag moves, and pruning keeps the build before.
-  const commit = deltaCommit(repo, process.env);
-  const chosen = chooseSites({ releases: listReleases(repo), deltaCommit: commit });
+  const commit = deltaCommit(repo, env);
+  const chosen = chooseSites({ releases: listReleases(repo, env), deltaCommit: commit });
   const tmp = mkdtempSync(join(tmpdir(), "pages-"));
   try {
-    const rootArchive = download(chosen.root, tmp);
-    const deltaArchive = chosen.delta && (chosen.delta.asset === chosen.root.asset ? rootArchive : download(chosen.delta, tmp));
-    if (deltaArchive && hasTopLevelDelta(rootArchive)) {
+    const rootArchive = download(chosen.root, tmp, env);
+    const deltaArchive = chosen.delta && (chosen.delta.asset === chosen.root.asset ? rootArchive : download(chosen.delta, tmp, env));
+    if (deltaArchive && hasTopLevelDelta(rootArchive, env)) {
       throw new Error(`${escapeForLog(chosen.root.asset)} has a top-level "delta" entry, which would collide with the delta site`);
     }
-    unpack(rootArchive, outDir);
-    if (deltaArchive) unpack(deltaArchive, join(outDir, "delta"));
+    unpack(rootArchive, outDir, env);
+    if (deltaArchive) unpack(deltaArchive, join(outDir, "delta"), env);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -117,10 +128,11 @@ function assemble({ repo, out }) {
 if (import.meta.main) {
   try {
     const out = parseOptions(process.argv.slice(2), { required: ["--out"] })["--out"];
-    const repo = process.env.GH_REPO;
+    const env = { PATH: process.env.PATH, HOME: process.env.HOME, GH_REPO: process.env.GH_REPO, GH_TOKEN: process.env.GH_TOKEN };
+    const repo = env.GH_REPO;
     if (!repo) throw new Error("GH_REPO is not set");
     checkRepository(repo);
-    const { root, delta } = assemble({ repo, out });
+    const { root, delta } = assemble({ repo, out, env });
     process.stdout.write(`root=${root.tag}/${root.asset}\n${delta ? `delta=${delta.tag}/${delta.asset}\n` : ""}`);
   } catch (e) {
     console.error(`pages: ${errorForLog(e)}`);

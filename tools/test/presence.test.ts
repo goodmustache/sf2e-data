@@ -59,7 +59,7 @@ describe("presence table", () => {
     delete json[keyFor(desc, name)];
     const errors = presenceErrors(msg, json, { label: "x" });
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(new RegExp(`^x is missing required field \`${escapeRegExp(name)}\``));
+    expect(errors[0]).toMatch(new RegExp(`^x is missing required field \`${escapeRegExp(name)}\`( \\(one member of the oneof must be set\\))?$`));
   });
 
   it("[DATA-002] an empty string or an empty list counts as unset", () => {

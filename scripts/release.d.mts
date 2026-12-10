@@ -13,10 +13,10 @@ export function parseVersion(text: string): [number, number, number] | undefined
 export function tagVersion(tag: string): string | undefined;
 /** Numeric comparison. Throws on a malformed version. */
 export function compareVersions(a: string, b: string): number;
-/** Release tags (`vX.Y.Z`), highest first. With `merged`, only those reachable from HEAD. Throws if git fails. */
-export function releaseTags(cwd?: string, env?: NodeJS.ProcessEnv, opts?: { merged?: boolean }): string[];
+/** Release tags (`vX.Y.Z`), highest first. With `merged`, only those reachable from HEAD. Runs git with only `PATH` and `HOME` of `env`. Throws if git fails. */
+export function releaseTags(cwd: string | undefined, env: NodeJS.ProcessEnv, opts?: { merged?: boolean }): string[];
 /** Highest release tag, or undefined when there is none. Throws if git fails. */
-export function latestTag(cwd?: string, env?: NodeJS.ProcessEnv): string | undefined;
+export function latestTag(cwd: string | undefined, env: NodeJS.ProcessEnv): string | undefined;
 /** Trimmed text under the `## version` heading, or undefined when absent or empty. */
 export function changelogSection(changelog: string, version: string): string | undefined;
 /** The problem with `version` against the latest tag and the changelog, or undefined when it passes. */

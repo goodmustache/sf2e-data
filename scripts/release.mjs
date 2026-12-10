@@ -17,8 +17,9 @@ const RELEASE_TAG = /^v(.+)$/;
 const ZERO = "0.0.0";
 const SHA = /^[0-9a-f]{40}$/;
 
+/** Runs git with only `PATH` and `HOME` from `env` (RELEASE-006). */
 function git(args, cwd, env) {
-  const r = spawnSync("git", args, { cwd, env, encoding: "utf8" });
+  const r = spawnSync("git", args, { cwd, env: { PATH: env.PATH, HOME: env.HOME }, encoding: "utf8" });
   if (r.error) throw new Error(`git ${args[0]} failed: ${escapeForLog(r.error.message)}`);
   return r;
 }
@@ -52,7 +53,7 @@ function sortTags(tags) {
 }
 
 /** Release tags (`vX.Y.Z`), highest first. With `merged`, only those reachable from HEAD. Throws if git fails. */
-export function releaseTags(cwd = process.cwd(), env = process.env, opts = {}) {
+export function releaseTags(cwd, env, opts = {}) {
   const args = ["tag", "--list", "v*", ...(opts.merged ? ["--merged", "HEAD"] : [])];
   const r = git(args, cwd, env);
   if (r.status !== 0) throw new Error(`git tag failed (exit ${r.status}): ${escapeForLog(r.stderr.trim())}`);
@@ -60,7 +61,7 @@ export function releaseTags(cwd = process.cwd(), env = process.env, opts = {}) {
 }
 
 /** Highest release tag, or undefined when there is none. Throws if git fails. */
-export function latestTag(cwd = process.cwd(), env = process.env) {
+export function latestTag(cwd, env) {
   return releaseTags(cwd, env)[0];
 }
 
@@ -148,15 +149,15 @@ function forcePushed(before) {
   return `before ${escapeForLog(before)} is not an ancestor of HEAD, so main was force-pushed. A manual semver run of publish.yml releases the version if it has no tag`;
 }
 
-function versionBefore(before) {
+function versionBefore(before, env) {
   if (!SHA.test(before)) throw new Error(`--before must be 40 lowercase hex characters, got ${escapeForLog(before)}`);
   if (/^0+$/.test(before)) return ZERO;
   // A discarded head is gone, or still held by a ref such as the delta tag.
-  if (git(["cat-file", "-e", before]).status === 1) throw new Error(forcePushed(before));
-  const ancestor = git(["merge-base", "--is-ancestor", before, "HEAD"]);
+  if (git(["cat-file", "-e", before], undefined, env).status === 1) throw new Error(forcePushed(before));
+  const ancestor = git(["merge-base", "--is-ancestor", before, "HEAD"], undefined, env);
   if (ancestor.status === 1) throw new Error(forcePushed(before));
   if (ancestor.status !== 0) throw new Error(`git merge-base failed for before ${escapeForLog(before)}: ${escapeForLog(ancestor.stderr.trim())}`);
-  const r = git(["show", `${before}:package.json`]);
+  const r = git(["show", `${before}:package.json`], undefined, env);
   if (r.status !== 0) return ZERO;
   try {
     const v = JSON.parse(r.stdout).version;
@@ -174,47 +175,48 @@ function commitSha(stdout) {
 }
 
 /** The commit `vVERSION` names, annotated tags peeled, or undefined without that tag. */
-function taggedCommit(version) {
-  const r = git(["rev-parse", "--verify", "--quiet", `refs/tags/v${version}^{commit}`]);
+function taggedCommit(version, env) {
+  const r = git(["rev-parse", "--verify", "--quiet", `refs/tags/v${version}^{commit}`], undefined, env);
   if (r.status === 0) return commitSha(r.stdout);
   if (r.status === 1) return undefined;
   throw new Error(`git rev-parse failed for ${escapeForLog(`v${version}`)}: ${escapeForLog(r.stderr.trim())}`);
 }
 
-function headCommit() {
-  const r = git(["rev-parse", "HEAD"]);
+function headCommit(env) {
+  const r = git(["rev-parse", "HEAD"], undefined, env);
   if (r.status !== 0) throw new Error(`git rev-parse HEAD failed: ${escapeForLog(r.stderr.trim())}`);
   return commitSha(r.stdout);
 }
 
 function main(args) {
   const [command, ...rest] = args;
+  const env = { PATH: process.env.PATH, HOME: process.env.HOME };
   if (command === "check") {
-    const problem = checkVersion({ version: packageVersion(), latest: latestTag(), changelog: readChangelog() });
+    const problem = checkVersion({ version: packageVersion(), latest: latestTag(process.cwd(), env), changelog: readChangelog() });
     if (problem) throw new Error(problem);
     return;
   }
   if (command !== "plan") throw new Error("usage: release.mjs check | plan --event push --before <sha> | plan --event manual");
   const version = packageVersion();
   const changelog = readChangelog();
-  const tags = releaseTags();
+  const tags = releaseTags(process.cwd(), env);
   const opts = parseOptions(rest, { required: ["--event"], optional: ["--before"] });
   const event = opts["--event"];
   let plan;
   if (event === "push") {
     if (!opts["--before"]) throw new Error("missing --before");
-    const before = versionBefore(opts["--before"]);
+    const before = versionBefore(opts["--before"], env);
     const changed = parseVersion(version) && version !== ZERO && version !== before;
     plan = planPush({
       version,
       before,
       tags,
-      merged: releaseTags(process.cwd(), process.env, { merged: true }),
+      merged: releaseTags(process.cwd(), env, { merged: true }),
       changelog,
-      ...(changed ? { head: headCommit(), tagged: taggedCommit(version) } : {}),
+      ...(changed ? { head: headCommit(env), tagged: taggedCommit(version, env) } : {}),
     });
   } else if (event === "manual") {
-    const hasScript = (tag) => git(["cat-file", "-e", `${tag}:scripts/release.mjs`]).status === 0;
+    const hasScript = (tag) => git(["cat-file", "-e", `${tag}:scripts/release.mjs`], undefined, env).status === 0;
     plan = planManual({ version, tags, changelog, hasScript });
   } else {
     throw new Error(`unknown event ${escapeForLog(event)}`);

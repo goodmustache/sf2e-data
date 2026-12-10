@@ -104,15 +104,21 @@ describe("buildSite", () => {
     expect(tree(out)).toEqual(expectedSite(root, { channel: "delta", version: "1.2.3", commit: SHA, upstreams: deltaUpstreams }));
   });
 
-  it("[RELEASE-005] refuses a non-empty out and leaves it untouched", () => {
+  it.each([
+    ["the repository root", (root: string) => root],
+    ["dist/", (root: string) => join(root, "dist")],
+    ["sources/", (root: string) => join(root, "sources")],
+  ])("[RELEASE-005] refuses a non-empty out (%s) and leaves it untouched", (_name, pick) => {
     const root = fakeRoot();
     const before = snapshot(root);
-    for (const out of [root, join(root, "dist"), join(root, "sources")]) {
-      expect(() => buildSite({ channel: "delta", commit: SHA, upstreams: deltaUpstreams, root, out })).toThrow(notEmpty(out));
-    }
+    const out = pick(root);
+    expect(() => buildSite({ channel: "delta", commit: SHA, upstreams: deltaUpstreams, root, out })).toThrow(notEmpty(out));
     expect(snapshot(root)).toEqual(before);
     expect(readFileSync(join(root, "dist", "old.txt"), "utf8")).toBe("old");
+  });
 
+  it("[RELEASE-005] refuses a stale out directory and leaves it untouched", () => {
+    const root = fakeRoot();
     const stale = tempDir("site-out-");
     writeFileSync(join(stale, "old.txt"), "x");
     expect(() => buildSite({ channel: "delta", commit: SHA, upstreams: deltaUpstreams, root, out: stale })).toThrow(notEmpty(stale));
@@ -147,53 +153,53 @@ describe("buildSite", () => {
     expect(tree(out)).toEqual(expectedSite(root, { channel: "delta", version: "1.2.3", commit: SHA, upstreams: deltaUpstreams }));
   });
 
-  it("[RELEASE-005] writes nothing on an invalid channel, commit, upstreams or repository", () => {
+  const rows: [string, (ok: Parameters<typeof buildSite>[0]) => void][] = [
+    ['unknown channel "beta"', (ok) => buildSite({ ...ok, channel: "beta" as "delta" })],
+    ['commit must be 40 lowercase hex characters, got "abc"', (ok) => buildSite({ ...ok, commit: "abc" })],
+    [`commit must be 40 lowercase hex characters, got "${SHA.toUpperCase()}"`, (ok) => buildSite({ ...ok, commit: SHA.toUpperCase() })],
+    ['upstreams must name exactly sf2e-schema, got ""', (ok) => buildSite({ ...ok, upstreams: {} })],
+    ["upstreams sf2e-schema.commit must be 40 lowercase hex characters", (ok) => buildSite({ ...ok, upstreams: { "sf2e-schema": { ...upstreams["sf2e-schema"], commit: "abc" } } })],
+    ['upstreams sf2e-schema.repo must be owner/name, got "a/b/c"', (ok) => buildSite({ ...ok, upstreams: { "sf2e-schema": { ...upstreams["sf2e-schema"], repo: "a/b/c" } } })],
+    ['upstreams sf2e-schema.ref must be vX.Y.Z on semver, got "delta"', (ok) => buildSite({ ...ok, upstreams: { "sf2e-schema": { ...upstreams["sf2e-schema"], ref: "delta" } } })],
+    ['upstreams sf2e-schema.ref must be delta on delta, got "v0.2.0"', (ok) => buildSite({ ...ok, channel: "delta", upstreams })],
+    ['upstreams must name exactly sf2e-schema, got "other"', (ok) => buildSite({ ...ok, upstreams: { other: upstreams["sf2e-schema"] } })],
+    // Kills dropping `names.length !== 1`: sf2e-schema comes first, so only the count rejects the second name.
+    ['upstreams must name exactly sf2e-schema, got "sf2e-schema,other"', (ok) => buildSite({ ...ok, upstreams: { ...upstreams, other: upstreams["sf2e-schema"] } })],
+    [`repository must be owner/name, got ${escapeForLog('a/b"><script>')}`, (ok) => buildSite({ ...ok, repository: 'a/b"><script>' })],
+    ['repository must be owner/name, got "owner/."', (ok) => buildSite({ ...ok, repository: "owner/." })],
+  ];
+
+  it.each(rows)("[RELEASE-005] writes nothing on an invalid input: %s", (message, call) => {
     const root = fakeRoot();
     const out = join(tempDir("site-out-"), "site");
     const ok = { channel: "semver" as const, commit: SHA, upstreams, root, out };
-    const bad: [string, () => void][] = [
-      ['unknown channel "beta"', () => buildSite({ ...ok, channel: "beta" as "delta" })],
-      ['commit must be 40 lowercase hex characters, got "abc"', () => buildSite({ ...ok, commit: "abc" })],
-      [`commit must be 40 lowercase hex characters, got "${SHA.toUpperCase()}"`, () => buildSite({ ...ok, commit: SHA.toUpperCase() })],
-      ['upstreams must name exactly sf2e-schema, got ""', () => buildSite({ ...ok, upstreams: {} })],
-      ["upstreams sf2e-schema.commit must be 40 lowercase hex characters", () => buildSite({ ...ok, upstreams: { "sf2e-schema": { ...upstreams["sf2e-schema"], commit: "abc" } } })],
-      ['upstreams sf2e-schema.repo must be owner/name, got "a/b/c"', () => buildSite({ ...ok, upstreams: { "sf2e-schema": { ...upstreams["sf2e-schema"], repo: "a/b/c" } } })],
-      ['upstreams sf2e-schema.ref must be vX.Y.Z on semver, got "delta"', () => buildSite({ ...ok, upstreams: { "sf2e-schema": { ...upstreams["sf2e-schema"], ref: "delta" } } })],
-      ['upstreams sf2e-schema.ref must be delta on delta, got "v0.2.0"', () => buildSite({ ...ok, channel: "delta", upstreams })],
-      ['upstreams must name exactly sf2e-schema, got "other"', () => buildSite({ ...ok, upstreams: { other: upstreams["sf2e-schema"] } })],
-      // Kills dropping `names.length !== 1`: sf2e-schema comes first, so only the count rejects the second name.
-      ['upstreams must name exactly sf2e-schema, got "sf2e-schema,other"', () => buildSite({ ...ok, upstreams: { ...upstreams, other: upstreams["sf2e-schema"] } })],
-      [`repository must be owner/name, got ${escapeForLog('a/b"><script>')}`, () => buildSite({ ...ok, repository: 'a/b"><script>' })],
-      ['repository must be owner/name, got "owner/."', () => buildSite({ ...ok, repository: "owner/." })],
-    ];
-    for (const [message, call] of bad) expect(call, message).toThrow(new Error(message));
+    expect(() => call(ok), message).toThrow(new Error(message));
     expect(existsSync(out)).toBe(false);
   });
 
-  it("[RELEASE-005] writes nothing when package.json has no X.Y.Z version", () => {
-    const parseError = (() => {
-      try {
-        JSON.parse("{ nope");
-      } catch (e) {
-        return (e as Error).message;
-      }
-    })();
-    const cases: [string, string][] = [
-      ["{ nope", `package.json is not valid JSON: ${escapeForLog(parseError)}`],
-      ["null", "package.json version must be X.Y.Z, got \"undefined\""],
-      ['{"version":["1.2.3"]}', "package.json version must be X.Y.Z, got \"1.2.3\""],
-      ['{"version":"1.2.3\\n::error::x"}', `package.json version must be X.Y.Z, got ${escapeForLog("1.2.3\n::error::x")}`],
-      ['{"version":"01.2.3"}', 'package.json version must be X.Y.Z, got "01.2.3"'],
-    ];
-    for (const [text, message] of cases) {
-      const root = fakeRoot();
-      writeFileSync(join(root, "package.json"), text);
-      const out = join(tempDir("site-out-"), "site");
-      expect(() => buildSite({ channel: "delta", commit: SHA, upstreams: deltaUpstreams, root, out }), text).toThrow(new Error(message));
-      expect(existsSync(out)).toBe(false);
-    }
+  it.each([
+    ["{ nope", `package.json is not valid JSON: ${escapeForLog(jsonParseError)}`],
+    ["null", 'package.json version must be X.Y.Z, got "undefined"'],
+    ['{"version":["1.2.3"]}', 'package.json version must be X.Y.Z, got "1.2.3"'],
+    ['{"version":"1.2.3\\n::error::x"}', `package.json version must be X.Y.Z, got ${escapeForLog("1.2.3\n::error::x")}`],
+    ['{"version":"01.2.3"}', 'package.json version must be X.Y.Z, got "01.2.3"'],
+  ])("[RELEASE-005] writes nothing when package.json has no X.Y.Z version: %s", (text, message) => {
+    const root = fakeRoot();
+    writeFileSync(join(root, "package.json"), text);
+    const out = join(tempDir("site-out-"), "site");
+    expect(() => buildSite({ channel: "delta", commit: SHA, upstreams: deltaUpstreams, root, out })).toThrow(new Error(message));
+    expect(existsSync(out)).toBe(false);
   });
 });
+
+const jsonParseError = (() => {
+  try {
+    JSON.parse("{ nope");
+  } catch (e) {
+    return (e as Error).message;
+  }
+})();
+type Cli = { out: string; file: string; missing: string; bad: string; base: string[] };
 
 describe("build-site CLI", () => {
   function run(args: string[], cwd: string, extra: Record<string, string> = {}) {
@@ -221,46 +227,34 @@ describe("build-site CLI", () => {
     expect(tree(out)).toEqual(expectedSite(root, { channel: "delta", version: "1.2.3", commit: SHA, upstreams: deltaUpstreams }));
   });
 
-  // Nine runs of the CLI: the default 5 s is too short when the suite runs in parallel.
-  it("[RELEASE-005] fails and writes nothing on a bad option or a bad upstream file", () => {
+  it.each([
+    ["missing --out", (c: Cli) => c.base.slice(0, -2), "missing --out"],
+    ["unknown option", (c: Cli) => [...c.base, "--bogus", "x"], 'unknown option "--bogus"'],
+    ["missing option value", (c: Cli) => ["--channel", "--commit", SHA, "--upstreams", c.file, "--out", c.out], 'missing value for "--channel", got "--commit"'],
+    ["unknown channel", (c: Cli) => ["--channel", "beta", ...c.base.slice(2)], 'unknown channel "beta"'],
+    ["bad commit", (c: Cli) => ["--channel", "delta", "--commit", "abc", ...c.base.slice(4)], 'commit must be 40 lowercase hex characters, got "abc"'],
+    ["missing upstreams file", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", c.missing, "--out", c.out], (c: Cli) => `cannot read upstreams file ${escapeForLog(c.missing)}: ${escapeForLog(`ENOENT: no such file or directory, open '${c.missing}'`)}`],
+    ["upstreams not an object", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", upstreamsFile("not an object"), "--out", c.out], "upstreams must be an object"],
+    ["empty upstreams", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", upstreamsFile({}), "--out", c.out], 'upstreams must name exactly sf2e-schema, got ""'],
+    ["unparsable upstreams file", (c: Cli) => [...c.base.slice(0, 4), "--upstreams", c.bad, "--out", c.out], (c: Cli) => `cannot read upstreams file ${escapeForLog(c.bad)}: ${escapeForLog(jsonParseError)}`],
+  ] as [string, (c: Cli) => string[], string | ((c: Cli) => string)][])("[RELEASE-005] fails and writes nothing on a bad option or a bad upstream file: %s", (_name, argsOf, expected) => {
     const root = fakeRoot();
     const out = join(tempDir("site-out-"), "site");
     const file = upstreamsFile();
-    const base = ["--channel", "delta", "--commit", SHA, "--upstreams", file, "--out", out];
     const missing = join(tempDir("site-up-"), "missing.json");
     const bad = join(tempDir("site-up-"), "upstreams.json");
     writeFileSync(bad, "{ nope");
-    const parseError = (() => {
-      try {
-        JSON.parse("{ nope");
-      } catch (e) {
-        return (e as Error).message;
-      }
-    })();
-    const cases: [string[], string][] = [
-      [base.slice(0, -2), "missing --out"],
-      [[...base, "--bogus", "x"], 'unknown option "--bogus"'],
-      [["--channel", "--commit", SHA, "--upstreams", file, "--out", out], 'missing value for "--channel", got "--commit"'],
-      [["--channel", "beta", ...base.slice(2)], 'unknown channel "beta"'],
-      [["--channel", "delta", "--commit", "abc", ...base.slice(4)], 'commit must be 40 lowercase hex characters, got "abc"'],
-      [[...base.slice(0, 4), "--upstreams", missing, "--out", out], `cannot read upstreams file ${escapeForLog(missing)}: ${escapeForLog(`ENOENT: no such file or directory, open '${missing}'`)}`],
-      [[...base.slice(0, 4), "--upstreams", upstreamsFile("not an object"), "--out", out], "upstreams must be an object"],
-      [[...base.slice(0, 4), "--upstreams", upstreamsFile({}), "--out", out], 'upstreams must name exactly sf2e-schema, got ""'],
-      [[...base.slice(0, 4), "--upstreams", bad, "--out", out], `cannot read upstreams file ${escapeForLog(bad)}: ${escapeForLog(parseError)}`],
-    ];
-    for (const [args, message] of cases) {
-      expect(run(args, root), args.join(" ")).toMatchObject({ status: 1, stdout: "", stderr: `build-site: ${message}\n` });
-    }
+    const c: Cli = { out, file, missing, bad, base: ["--channel", "delta", "--commit", SHA, "--upstreams", file, "--out", out] };
+    const message = typeof expected === "function" ? expected(c) : expected;
+    expect(run(argsOf(c), root)).toMatchObject({ status: 1, stdout: "", stderr: `build-site: ${message}\n` });
     expect(existsSync(out)).toBe(false);
-  }, 30_000);
+  });
 
-  it("[RELEASE-005] refuses the repository root and dist/ as out", () => {
+  it.each([".", "dist"])("[RELEASE-005] refuses %s as out", (out) => {
     const root = fakeRoot();
     const before = snapshot(root);
-    for (const out of [".", "dist"]) {
-      const r = run(["--channel", "delta", "--commit", SHA, "--upstreams", upstreamsFile(), "--out", out], root);
-      expect(r).toMatchObject({ status: 1, stdout: "", stderr: `build-site: ${notEmpty(join(realpathSync(root), out).replace(/\/\.$/, "")).message}\n` });
-    }
+    const r = run(["--channel", "delta", "--commit", SHA, "--upstreams", upstreamsFile(), "--out", out], root);
+    expect(r).toMatchObject({ status: 1, stdout: "", stderr: `build-site: ${notEmpty(join(realpathSync(root), out).replace(/\/\.$/, "")).message}\n` });
     expect(snapshot(root)).toEqual(before);
   });
 });

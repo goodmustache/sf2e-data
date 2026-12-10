@@ -56,6 +56,6 @@ describe("the guard-git subtree is excluded [DATA-022]", () => {
   });
 
   it("[DATA-022] the test run excludes guard-git/", () => {
-    expect(config.test?.exclude).toContain("guard-git/**");
+    expect(config.test?.exclude).toEqual(["**/node_modules/**", "**/.git/**", "guard-git/**"]);
   });
 });

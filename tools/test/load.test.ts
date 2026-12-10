@@ -83,37 +83,37 @@ supersedes:
     );
     expect(loadRoot(root).issues).toEqual([]);
   });
-  it("[DATA-001] a broken or missing release.yaml keeps the release's files loaded under a placeholder", () => {
-    for (const [name, files] of [
-      ["broken", { "demo/2026-01-01/release.yaml": "releaseDate: [\n" }],
-      ["missing", { "demo/2026-01-01/release.yaml": undefined }],
-    ] as const) {
-      const tree: Record<string, string> = validTree();
-      if (files["demo/2026-01-01/release.yaml"] === undefined) delete tree["demo/2026-01-01/release.yaml"];
-      else tree["demo/2026-01-01/release.yaml"] = files["demo/2026-01-01/release.yaml"];
-      const root = tempRoot(tree);
-      const { sources, issues } = loadRoot(root);
-      expect(issues.map((i) => i.path), name).toEqual([join(root, "demo/2026-01-01/release.yaml")]);
-      const release = sources[0]!.releases[0]!;
-      expect(release.placeholder, name).toBe(true);
-      expect(release.data, name).toEqual({});
-      expect(release.path, name).toBe(join(root, "demo/2026-01-01/release.yaml"));
-      expect(release.folder, name).toBe("2026-01-01");
-      expect(release.entities.map((e) => e.data.id), name).toEqual(["feat.example", "trait.general"]);
-    }
+  it.each([
+    ["broken", "releaseDate: [\n", "YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:"],
+    ["missing", undefined, "missing release.yaml"],
+  ] as const)("[DATA-001] a %s release.yaml keeps the release's files loaded under a placeholder", (_name, content, message) => {
+    const tree: Record<string, string> = validTree();
+    if (content === undefined) delete tree["demo/2026-01-01/release.yaml"];
+    else tree["demo/2026-01-01/release.yaml"] = content;
+    const root = tempRoot(tree);
+    const { sources, issues } = loadRoot(root);
+    expect(issues).toEqual([{ path: join(root, "demo/2026-01-01/release.yaml"), message }]);
+    const release = sources[0]!.releases[0]!;
+    expect(release.placeholder).toBe(true);
+    expect(release.data).toEqual({});
+    expect(release.path).toBe(join(root, "demo/2026-01-01/release.yaml"));
+    expect(release.folder).toBe("2026-01-01");
+    expect(release.entities.map((e) => e.data.id)).toEqual(["feat.example", "trait.general"]);
   });
 
-  it("[DATA-001] a broken or missing source.yaml keeps the source's releases loaded under a placeholder", () => {
-    for (const name of ["broken", "missing"]) {
-      const tree: Record<string, string> = validTree();
-      if (name === "missing") delete tree["demo/source.yaml"];
-      else tree["demo/source.yaml"] = "title: [\n";
-      const root = tempRoot(tree);
-      const { sources, issues } = loadRoot(root);
-      expect(issues.map((i) => i.path), name).toEqual([join(root, "demo/source.yaml")]);
-      expect(sources.map((s) => [s.folder, s.placeholder, s.data]), name).toEqual([["demo", true, {}]]);
-      expect(sources[0]!.releases.map((r) => [r.folder, r.placeholder ?? false, r.entities.length]), name).toEqual([["2026-01-01", false, 2]]);
-    }
+
+  it.each([
+    ["broken", "title: [\n", "YAML parse error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:"],
+    ["missing", undefined, "missing source.yaml"],
+  ] as const)("[DATA-001] a %s source.yaml keeps the source's releases loaded under a placeholder", (_name, content, message) => {
+    const tree: Record<string, string> = validTree();
+    if (content === undefined) delete tree["demo/source.yaml"];
+    else tree["demo/source.yaml"] = content;
+    const root = tempRoot(tree);
+    const { sources, issues } = loadRoot(root);
+    expect(issues).toEqual([{ path: join(root, "demo/source.yaml"), message }]);
+    expect(sources.map((s) => [s.folder, s.placeholder, s.data])).toEqual([["demo", true, {}]]);
+    expect(sources[0]!.releases.map((r) => [r.folder, r.placeholder ?? false, r.entities.length])).toEqual([["2026-01-01", false, 2]]);
   });
 
   it("[DATA-001] stray files and folders are reported, dotfiles are ignored", () => {
@@ -143,14 +143,14 @@ supersedes:
         "demo/2026-01-01/overrides/notes.md",
       ].map(at).sort(),
     );
-    expect(issues.find((i) => i.path === at("demo/2026-01-01/override"))!.message).toMatch(/^unexpected entry in a release folder/);
+    expect(issues.find((i) => i.path === at("demo/2026-01-01/override"))!.message).toBe("unexpected entry in a release folder (expected `release.yaml`, `entities/` and `overrides/`)");
   });
 
   it("[DATA-001] a stray file fails validation and skips its release from the cross-file checks", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.x.yml": "id: feat.x\n" }));
     const { issues } = loadRoot(root);
     expect(issues).toHaveLength(1);
-    expect(issues[0]!.message).toMatch(/^unexpected entry/);
+    expect(issues[0]!.message).toBe("unexpected entry in `feat/` (expected only `<id>.yaml` files)");
   });
 
   it("[DATA-001] a stray file at the data root is reported; README.md and dotfiles are allowed", () => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for the fake binaries of test/helpers/bun-stub.ts (RELEASE-010).
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, expect, it } from "vitest";
@@ -53,4 +53,10 @@ it("[RELEASE-010] a stub written by writeBunStub ignores a planted bunfig.toml, 
   expect(JSON.parse(r.stdout)).toEqual({ planted: null, opts: PLANTED_OPTIONS, bun: null, inspect: inspectPreload, inspectBun: null });
   expect(existsSync(join(planted, "planted"))).toBe(false);
   expect(existsSync(inspectMarker)).toBe(false);
+});
+
+it("[RELEASE-010] writeBunStub writes a #!/bin/dash shim", () => {
+  const stub = tempDir("stub-");
+  writeBunStub(stub, "probe", "");
+  expect(readFileSync(join(stub, "probe"), "utf8").split("\n")[0]).toBe("#!/bin/dash");
 });

@@ -147,7 +147,7 @@
         "prefer-spread": "error"
       }
     },
-    // scripts/cli.mjs can't be edited (CLAUDE.md); it rethrows without { cause }.
+    // scripts/cli.mjs is guarded (editing it needs the maintainer's approval); it rethrows without { cause }.
     {
       "files": ["scripts/cli.mjs"],
       "rules": {

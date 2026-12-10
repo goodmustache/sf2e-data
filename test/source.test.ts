@@ -35,20 +35,26 @@ describe("source tokenizer [RELEASE-010]", () => {
     expect(lex("a / b; c(\"d\"); e / f;").masked).toContain("e / f;");
   });
 
-  it("[RELEASE-010] a slash after the parenthesis of if, while, for or with, or after default, opens a regex", () => {
-    for (const source of ['if (ok) /"/.test(s); y();', 'while (ok) /"/.test(s); y();', 'for (const a of b) /"/.test(s); y();', 'with (o) /"/.test(s); y();', 'export default /"/; y();']) {
-      expect(lex(source).masked, source).toContain("y();");
-    }
-    for (const source of ['const q = (a) / 2; const s = "a"; y();', 'const q = f(x) / 2 / 3; y();']) {
-      expect(lex(source).masked, source).toContain("y();");
-      expect(lex(source).masked, source).toContain(" / 2");
-    }
+  it.each(['if (ok) /"/.test(s); y();', 'while (ok) /"/.test(s); y();', 'for (const a of b) /"/.test(s); y();', 'with (o) /"/.test(s); y();', 'export default /"/; y();'])(
+    "[RELEASE-010] a slash after the parenthesis of if, while, for or with, or after default, opens a regex: %j",
+    (source) => {
+      expect(lex(source).masked).toContain("y();");
+    },
+  );
+
+  it.each(['const q = (a) / 2; const s = "a"; y();', 'const q = f(x) / 2 / 3; y();'])("[RELEASE-010] a slash after a parenthesis that closes a call or an expression is a division: %j", (source) => {
+    expect(lex(source).masked).toContain("y();");
+    expect(lex(source).masked).toContain(" / 2");
   });
 
-  it("[RELEASE-010] a slash after a postfix non-null assertion is a division, after a prefix `!` a regex", () => {
-    for (const source of ["const n = a.length! / 2; y(); const k = 1 / 2;", "const n = (a)! / 2; y(); const k = 1 / 2;", "const n = a[0]! / 2; y(); const k = 1 / 2;"]) {
-      expect(lex(source).masked, source).toContain("y();");
-    }
+  it.each(["const n = a.length! / 2; y(); const k = 1 / 2;", "const n = (a)! / 2; y(); const k = 1 / 2;", "const n = a[0]! / 2; y(); const k = 1 / 2;"])(
+    "[RELEASE-010] a slash after a postfix non-null assertion is a division: %j",
+    (source) => {
+      expect(lex(source).masked).toContain("y();");
+    },
+  );
+
+  it("[RELEASE-010] a slash after a prefix `!` opens a regex", () => {
     expect(lex('if (!/"/.test(s)) y();').masked).toContain("y();");
     expect(lex('const b = !/"/.test(s); y();').masked).toContain("y();");
     expect(lex('function f() { return !/"/.test(s); } y();').masked).toContain("y();");

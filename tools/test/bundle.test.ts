@@ -22,6 +22,12 @@ const DEFAULT_REPOSITORY = "goodmustache/sf2e-data";
 
 type Manifest = { schemaVersion: string; sources: { id: string; releases: { path: string; sha256: string }[] }[] };
 
+/** The error `bundle()` throws for one invalid file; the path part depends on where the temp tree lives. */
+const validationFailed = (file: string, message: string) => new Error(`validation failed:\n  ${escapeForLog(rel(file))}: ${escapeForLog(message)}`);
+const clearError = (outDir: string, contained: string) => new Error(`outDir ${escapeForLog(outDir)} is or contains ${escapeForLog(contained)} and would be cleared`);
+const MISMATCH = "releaseDate `2026-02-02` does not match its folder name `2026-01-01`";
+const REPOSITORY_ERROR = (repository: string) => new Error(`repository must be owner/name, got ${escapeForLog(repository)}`);
+
 const build = () => {
   const out = tempTree({});
   const result = bundle({ roots: [FIXTURE_ROOT], outDir: out });
@@ -51,17 +57,17 @@ describe("bundling", () => {
     }
     const first = JSON.parse(readFileSync(join(out, "v1", releases[0]!.path), "utf8"));
     expect(first.entities.map((e: { id: string }) => e.id)).toEqual(["feat.practice-swing", "item.pocket-lantern", "trait.general", "trait.tech"]);
-    expect(readFileSync(join(out, "index.html"), "utf8")).toContain("Community Use Policy");
+    expect(readFileSync(join(out, "index.html"), "utf8")).toBe(LANDING);
   });
 
   it("[DATA-005] refuses to bundle invalid data", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
-    expect(() => bundle({ roots: [root], outDir: tempTree({}) })).toThrow(/validation failed/);
+    expect(() => bundle({ roots: [root], outDir: tempTree({}) })).toThrow(validationFailed(join(root, "demo/2026-01-01/release.yaml"), MISMATCH));
   });
 
   it("[DATA-005] refuses a source with no id instead of writing `id: \"undefined\"` to the manifest", () => {
     const root = tempRoot(validTree({ "demo/source.yaml": SOURCE.replace(/^id:.*\n/m, "") }));
-    expect(() => bundle({ roots: [root], outDir: tempTree({}) })).toThrow(/source is missing required field `id`/);
+    expect(() => bundle({ roots: [root], outDir: tempTree({}) })).toThrow(validationFailed(join(root, "demo/source.yaml"), "source is missing required field `id`"));
   });
 
   it("[DATA-004] bundle() gives fixture mode only to FIXTURE_ROOT, never to a path that merely contains `fixtures`", () => {
@@ -69,7 +75,7 @@ describe("bundling", () => {
     const files = validTree({ "demo/source.yaml": original });
     const root = tempRoot(Object.fromEntries(Object.entries(files).map(([k, v]) => [k.startsWith("../") ? `../fixtures/${k.slice(3)}` : `../fixtures/sources/${k}`, v])));
     const fixtureLike = join(root, "..", "fixtures", "sources");
-    expect(() => bundle({ roots: [fixtureLike], outDir: tempTree({}) })).toThrow(/trademarkNotice/);
+    expect(() => bundle({ roots: [fixtureLike], outDir: tempTree({}) })).toThrow(validationFailed(join(fixtureLike, "demo/source.yaml"), "source is missing required field `trademarkNotice`"));
     expect(() => bundle({ roots: [FIXTURE_ROOT], outDir: tempTree({}) })).not.toThrow();
   });
 
@@ -128,20 +134,18 @@ describe("landing page and output directory", () => {
     expect(html.replaceAll("acme/fork", DEFAULT_REPOSITORY)).toBe(LANDING);
   });
 
-  it("[DATA-005] a malformed repository throws before anything is written", () => {
-    for (const repository of ["acme", "a/b/c", "../x", "owner/.", 'a/b"><script>', "a b/c", "a/b\n"]) {
-      const out = tempTree({});
-      expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: out, repository })).toThrow(/repository/);
-      expect(readdirSync(out)).toEqual([]);
-    }
+  it.each(["acme", "a/b/c", "../x", "owner/.", 'a/b"><script>', "a b/c", "a/b\n"])("[DATA-005] a malformed repository %j throws before anything is written", (repository) => {
+    const out = tempTree({});
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: out, repository })).toThrow(REPOSITORY_ERROR(repository));
+    expect(readdirSync(out)).toEqual([]);
   });
 
   it("[DATA-005] writeBundle needs an absent or empty outDir and deletes nothing", () => {
     const out = tempTree({ "keep.txt": "keep" });
-    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: out })).toThrow(/empty/);
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: out })).toThrow(new Error(`outDir ${escapeForLog(out)} must be absent or an empty directory`));
     expect(readdirSync(out)).toEqual(["keep.txt"]);
     const file = join(out, "keep.txt");
-    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: file })).toThrow(/empty/);
+    expect(() => writeBundle({ roots: [FIXTURE_ROOT], outDir: file })).toThrow(new Error(`outDir ${escapeForLog(file)} must be absent or an empty directory`));
     expect(readFileSync(file, "utf8")).toBe("keep");
     const fresh = join(tempTree({}), "new", "dir");
     writeBundle({ roots: [FIXTURE_ROOT], outDir: fresh });
@@ -151,7 +155,7 @@ describe("landing page and output directory", () => {
   it("[DATA-005] writeBundle validates before writing", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
     const out = tempTree({});
-    expect(() => writeBundle({ roots: [root], outDir: out })).toThrow(/validation failed/);
+    expect(() => writeBundle({ roots: [root], outDir: out })).toThrow(validationFailed(join(root, "demo/2026-01-01/release.yaml"), MISMATCH));
     expect(readdirSync(out)).toEqual([]);
   });
 
@@ -164,13 +168,13 @@ describe("landing page and output directory", () => {
 
     const bad = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
     const kept = tempTree({ "stale.txt": "x" });
-    expect(() => bundle({ roots: [bad], outDir: kept })).toThrow(/validation failed/);
+    expect(() => bundle({ roots: [bad], outDir: kept })).toThrow(validationFailed(join(bad, "demo/2026-01-01/release.yaml"), MISMATCH));
     expect(readdirSync(kept)).toEqual(["stale.txt"]);
   });
 
   it("[DATA-005] bundle() rejects a malformed repository without clearing outDir", () => {
     const kept = tempTree({ "stale.txt": "x" });
-    expect(() => bundle({ roots: [FIXTURE_ROOT], outDir: kept, repository: "nope" })).toThrow(/repository/);
+    expect(() => bundle({ roots: [FIXTURE_ROOT], outDir: kept, repository: "nope" })).toThrow(REPOSITORY_ERROR("nope"));
     expect(readdirSync(kept)).toEqual(["stale.txt"]);
   });
 
@@ -188,24 +192,21 @@ describe("landing page and output directory", () => {
     expect(existsSync(join(repo, "sources", "demo", "source.yaml"))).toBe(true);
   };
 
-  it("[DATA-005] bundle() refuses an outDir that is or contains a root, and deletes nothing", () => {
+  it.each(["repo", "root", "proj"] as const)("[DATA-005] bundle() refuses an outDir that is or contains a root (%s), and deletes nothing", (which) => {
     const { proj, repo, root } = sandbox();
-    for (const outDir of [repo, root, proj]) {
-      expect(() => bundle({ roots: [root], outDir })).toThrow(/would be cleared/);
-      intact(repo);
-    }
+    const outDir = { repo, root, proj }[which];
+    expect(() => bundle({ roots: [root], outDir })).toThrow(clearError(outDir, root));
+    intact(repo);
   });
 
-  it("[DATA-005] bundle() refuses an outDir that is or contains the working directory, and deletes nothing", () => {
+  it.each([".", "..", "cwd", "proj", "sources"] as const)("[DATA-005] bundle() refuses an outDir that is or contains the working directory (%s), and deletes nothing", (which) => {
     const { proj, repo, root } = sandbox();
     const cwd = process.cwd();
     process.chdir(repo);
     try {
-      for (const outDir of [".", "..", process.cwd(), proj]) {
-        expect(() => bundle({ roots: [FIXTURE_ROOT], outDir })).toThrow(/would be cleared/);
-        intact(repo);
-      }
-      expect(() => bundle({ roots: [root], outDir: "sources" })).toThrow(/would be cleared/);
+      const outDir = { ".": ".", "..": "..", cwd: process.cwd(), proj, sources: "sources" }[which];
+      const contained = which === "sources" ? root : process.cwd();
+      expect(() => bundle({ roots: [which === "sources" ? root : FIXTURE_ROOT], outDir })).toThrow(clearError(outDir, contained));
       intact(repo);
     } finally {
       process.chdir(cwd);
@@ -221,7 +222,7 @@ describe("landing page and output directory", () => {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, v);
     }
-    expect(() => bundle({ roots: [odd], outDir: join(base, "out") })).toThrow(/would be cleared/);
+    expect(() => bundle({ roots: [odd], outDir: join(base, "out") })).toThrow(clearError(join(base, "out"), odd));
     expect(readFileSync(join(base, "out", "keep.txt"), "utf8")).toBe("keep");
     expect(existsSync(join(odd, "demo", "source.yaml"))).toBe(true);
     bundle({ roots: [FIXTURE_ROOT], outDir: join(base, "other") });
@@ -232,7 +233,7 @@ describe("landing page and output directory", () => {
     const { repo, root } = sandbox();
     const alias = join(tempTree({}), "alias");
     symlinkSync(repo, alias);
-    expect(() => bundle({ roots: [root], outDir: alias })).toThrow(/would be cleared/);
+    expect(() => bundle({ roots: [root], outDir: alias })).toThrow(clearError(alias, root));
     intact(repo);
   });
 
@@ -272,7 +273,7 @@ describe("landing page and output directory", () => {
     } catch (e) {
       message = (e as Error).message;
     }
-    expect(message).toContain("out\n::error::x");
+    expect(message).toBe(`ENOTDIR: not a directory, rm '${out}'`);
     const r = spawnSync(process.execPath, ["--no-env-file", "tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");

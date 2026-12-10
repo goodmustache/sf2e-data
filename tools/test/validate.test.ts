@@ -22,7 +22,7 @@ describe("schema layers per file", () => {
     const errors = errorsOf(root);
     expect(errors.length).toBeGreaterThan(0);
     expect(errors.every((e) => e.path === join(root, "demo/source.yaml"))).toBe(true);
-    expect(errors.map((e) => e.message).join("\n")).toContain("SOURCE_KIND_RULEBOOK");
+    expect(errors.map((e) => e.message)).toEqual(["/kind must be equal to one of the allowed values: [\"SOURCE_KIND_RULEBOOK\",\"SOURCE_KIND_ERRATA\",\"SOURCE_KIND_FAQ\",\"SOURCE_KIND_GUIDE\",\"SOURCE_KIND_SCENARIO\",\"SOURCE_KIND_ADVENTURE\"]"]);
   });
 
   it("[DATA-008] a double-set body is one error, and a valid sibling raises none", () => {
@@ -39,7 +39,7 @@ describe("schema layers per file", () => {
     const errors = errorsOf(root);
     expect(errors).toHaveLength(1);
     expect(errors[0]!.path).toBe(entityAt("feat.nobody", root));
-    expect(errors[0]!.message).toContain("body");
+    expect(errors[0]!.message).toBe("entities[1]: every entity in a release bundle must set a body [release_bundle.entity_body]");
   });
 
   it("[DATA-009] a REPLACE override without a body fails protovalidate", () => {
@@ -75,7 +75,7 @@ describe("validation", () => {
     const root = tempRoot(
       validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace("name: Example\n", "") }),
     );
-    expect(messages(root)).toContain("entity is missing required field `name`");
+    expect(messages(root)).toEqual(["entity is missing required field `name`"]);
   });
 
   it("[DATA-002] fails on empty text and on missing provenance", () => {
@@ -86,12 +86,12 @@ describe("validation", () => {
     const noProv = tempRoot(
       validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace(/provenance:[\s\S]*$/, "") }),
     );
-    expect(messages(noProv)).toContain("entity is missing required field `provenance`");
+    expect(messages(noProv)).toEqual(["entity is missing required field `provenance`"]);
   });
 
   it("[DATA-002] fails when an entity id does not match its file name", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.other-name.yaml": ENTITY("feat.example2") }));
-    expect(messages(root)).toContain("entity id `feat.example2` does not match its file name `feat.other-name.yaml`");
+    expect(messages(root)).toEqual(["entity id `feat.example2` does not match its file name `feat.other-name.yaml`"]);
   });
 
   it("[DATA-002] fails on duplicate ids within a release", () => {
@@ -101,7 +101,7 @@ describe("validation", () => {
 
   it("[DATA-002] fails when the release folder does not match releaseDate", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/release.yaml": RELEASE("2026-02-02") }));
-    expect(messages(root)).toContain("releaseDate `2026-02-02` does not match its folder name `2026-01-01`");
+    expect(messages(root)).toEqual(["releaseDate `2026-02-02` does not match its folder name `2026-01-01`"]);
   });
 
   it("[DATA-002] fails on two overrides of the same target in one release", () => {
@@ -129,7 +129,7 @@ describe("validation", () => {
       }),
     );
     const errs = errorsOf(root).filter((e) => e.message.includes(missing));
-    expect(errs.map((e) => e.path)).toContain(join(root, "demo/2026-06-01/overrides/feat.example.yaml"));
+    expect(errs.map((e) => e.path)).toEqual([join(root, "demo/2026-06-01/overrides/feat.example.yaml")]);
   });
 
   it("[DATA-002] a required field stripped by one PATCH is reported on that PATCH only, not on a later PATCH", () => {
@@ -146,24 +146,17 @@ describe("validation", () => {
     ]);
   });
 
-  it("[DATA-003] fails when a text block has no origin or an unprefixed origin", () => {
-    const missing = tempRoot(
-      validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace("  - origin: TEXT_ORIGIN_ORIGINAL\n    markdown", "  - markdown") }),
-    );
-    const unprefixed = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { origin: "VERBATIM_ORC" }) }));
-    for (const root of [missing, unprefixed]) {
-      const errors = errorsOf(root);
-      expect(errors.length).toBeGreaterThan(0);
-      expect(errors.every((e) => e.path === entityAt("feat.example", root))).toBe(true);
-      expect(errors.map((e) => e.message).join("\n")).toMatch(/origin|TEXT_ORIGIN/);
-    }
+  it.each([
+    ["no origin", ENTITY("feat.example").replace("  - origin: TEXT_ORIGIN_ORIGINAL\n    markdown", "  - markdown"), "entity is missing required field `text[0].origin`"],
+    ["an unprefixed origin", ENTITY("feat.example", { origin: "VERBATIM_ORC" }), '/text/0/origin must be equal to one of the allowed values: ["TEXT_ORIGIN_VERBATIM_ORC","TEXT_ORIGIN_PARAPHRASE","TEXT_ORIGIN_ORIGINAL"]'],
+  ])("[DATA-003] fails when a text block has %s", (_name, entity, message) => {
+    const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": entity }));
+    expect(errorsOf(root)).toEqual([{ path: entityAt("feat.example", root), message }]);
   });
 
-  it("[DATA-003] accepts every TEXT_ORIGIN value", () => {
-    for (const origin of ["TEXT_ORIGIN_VERBATIM_ORC", "TEXT_ORIGIN_PARAPHRASE", "TEXT_ORIGIN_ORIGINAL"]) {
-      const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { origin }) }));
-      expect(messages(root)).toEqual([]);
-    }
+  it.each(["TEXT_ORIGIN_VERBATIM_ORC", "TEXT_ORIGIN_PARAPHRASE", "TEXT_ORIGIN_ORIGINAL"])("[DATA-003] accepts the TEXT_ORIGIN value %s", (origin) => {
+    const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { origin }) }));
+    expect(messages(root)).toEqual([]);
   });
 
   it("[DATA-003] checks origin inside override entities too", () => {
@@ -174,9 +167,12 @@ describe("validation", () => {
       }),
     );
     const errors = errorsOf(root);
-    expect(errors.length).toBeGreaterThan(0);
-    expect(errors.every((e) => e.path === join(root, "demo/2026-06-01/overrides/feat.example.yaml"))).toBe(true);
-    expect(errors.map((e) => e.message).join("\n")).toMatch(/origin|TEXT_ORIGIN/);
+    expect(errors).toEqual([
+      {
+        path: join(root, "demo/2026-06-01/overrides/feat.example.yaml"),
+        message: '/entity/text/0/origin must be equal to one of the allowed values: ["TEXT_ORIGIN_VERBATIM_ORC","TEXT_ORIGIN_PARAPHRASE","TEXT_ORIGIN_ORIGINAL"]',
+      },
+    ]);
   });
 });
 
@@ -318,8 +314,7 @@ describe("required fields", () => {
       }),
     );
     expect(errorsOf(root)).toHaveLength(2);
-    expect(messages(root)).toContain("release field `releaseDate` must not be empty");
-    expect(messages(root)).toContain("entity field `id` must not be empty");
+    expect(messages(root)).toEqual(["entity field `id` must not be empty", "release field `releaseDate` must not be empty"]);
   });
 
   it.each(["name", "provenance", "provenance.page"])("[DATA-007] an empty `provenance.sourceId` in a PATCH partial is one error (mask `%s`)", (mask) => {
@@ -352,7 +347,7 @@ describe("required fields", () => {
 describe("attribution", () => {
   it.each(["attribution", "trademarkNotice"])("[DATA-004] fails validation when a non-fixture source lacks %s", (field) => {
     const root = tempRoot(validTree({ "demo/source.yaml": SOURCE.replace(new RegExp(`^${escapeRegExp(field)}:.*\\n`, "m"), "") }));
-    expect(messages(root)).toContain(`source is missing required field \`${field}\``);
+    expect(messages(root)).toEqual([`source is missing required field \`${field}\``]);
   });
 
   it("[DATA-004] fixture mode comes only from the explicit flag, never from the path", () => {
@@ -360,7 +355,7 @@ describe("attribution", () => {
     const files = validTree({ "demo/source.yaml": original });
     const root = tempRoot(Object.fromEntries(Object.entries(files).map(([k, v]) => [k.startsWith("../") ? `../fixtures/${k.slice(3)}` : `../fixtures/sources/${k}`, v])));
     const fixtureLike = join(root, "..", "fixtures", "sources");
-    expect(validateRoot(fixtureLike).map((e) => e.message)).toContain("source is missing required field `trademarkNotice`");
+    expect(validateRoot(fixtureLike).map((e) => e.message)).toEqual(["source is missing required field `trademarkNotice`"]);
     expect(validateRoot(fixtureLike, { fixtures: true })).toEqual([]);
   });
 
@@ -368,9 +363,9 @@ describe("attribution", () => {
     const original = SOURCE.replace("LICENSE_ORC", "LICENSE_ORIGINAL").replace(/^trademarkNotice:.*\n/m, "");
     const root = tempRoot(validTree({ "demo/source.yaml": original }));
     expect(messages(root, true)).toEqual([]);
-    expect(messages(root, false)).toContain("source is missing required field `trademarkNotice`");
+    expect(messages(root, false)).toEqual(["source is missing required field `trademarkNotice`"]);
     const orc = tempRoot(validTree({ "demo/source.yaml": SOURCE.replace(/^trademarkNotice:.*\n/m, "") }));
-    expect(messages(orc, true)).toContain("source is missing required field `trademarkNotice`");
+    expect(messages(orc, true)).toEqual(["source is missing required field `trademarkNotice`"]);
   });
 });
 
@@ -380,14 +375,15 @@ describe("ids, folders and provenance", () => {
     expect(messages(root).some((m) => m.includes("body member is `item`"))).toBe(true);
   });
 
-  it("[DATA-001] class-feature.x passes in entities/class-feature/ but not under camelCase or snake_case folders", () => {
+  it("[DATA-001] class-feature.x passes in entities/class-feature/", () => {
     const file = ENTITY("class-feature.x");
     const ok = tempRoot(validTree({ "demo/2026-01-01/entities/class-feature/class-feature.x.yaml": file }));
     expect(messages(ok)).toEqual([]);
-    for (const folder of ["classFeature", "class_feature"]) {
-      const root = tempRoot(validTree({ [`demo/2026-01-01/entities/${folder}/class-feature.x.yaml`]: file }));
-      expect(messages(root).some((m) => m.includes(`entities/${folder}/`) && m.includes("`class-feature`"))).toBe(true);
-    }
+  });
+
+  it.each(["classFeature", "class_feature"])("[DATA-001] class-feature.x under the %s folder fails", (folder) => {
+    const root = tempRoot(validTree({ [`demo/2026-01-01/entities/${folder}/class-feature.x.yaml`]: ENTITY("class-feature.x") }));
+    expect(messages(root)).toEqual([`entity folder \`entities/${folder}/\` does not match its id prefix \`class-feature\``]);
   });
 
   it("[DATA-019] a misnamed source folder is one error, not one per file", () => {
@@ -424,9 +420,9 @@ describe("ids, folders and provenance", () => {
     const wrongSource = tempRoot(
       validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example").replace("sourceId: demo", "sourceId: other") }),
     );
-    expect(messages(wrongSource)).toContain("provenance.sourceId `other` does not match source `demo`");
+    expect(messages(wrongSource)).toEqual(["provenance.sourceId `other` does not match source `demo`"]);
     const wrongDate = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { date: "2026-03-03" }) }));
-    expect(messages(wrongDate)).toContain("provenance.releaseDate `2026-03-03` does not match release `2026-01-01`");
+    expect(messages(wrongDate)).toEqual(["provenance.releaseDate `2026-03-03` does not match release `2026-01-01`"]);
   });
 
   it("[DATA-019] a REPLACE override entity is checked too", () => {
@@ -436,27 +432,30 @@ describe("ids, folders and provenance", () => {
         "demo/2026-06-01/overrides/feat.example.yaml": override("feat.example", "OVERRIDE_OP_REPLACE", ENTITY("feat.example", { date: "2026-01-01" })),
       }),
     );
-    expect(messages(root)).toContain("provenance.releaseDate `2026-01-01` does not match release `2026-06-01`");
+    expect(messages(root)).toEqual(["provenance.releaseDate `2026-01-01` does not match release `2026-06-01`"]);
   });
 
-  it("[DATA-019] provenance must carry sourceId and releaseDate", () => {
-    const strip = (text: string, prov: string): string => text.replace(/^provenance:\n(?:  .*\n)*/m, `provenance: ${prov}\n`);
-    for (const prov of ["{ page: 2 }", "{}"]) {
-      const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": strip(ENTITY("feat.example"), prov) }));
-      const errors = errorsOf(root);
-      expect(errors.map((e) => e.message), prov).toEqual([
-        "entity is missing required field `provenance.sourceId`",
-        "entity is missing required field `provenance.releaseDate`",
-      ]);
-      expect(errors.every((e) => e.path === entityAt("feat.example", root)), prov).toBe(true);
-    }
+  const strip = (text: string, prov: string): string => text.replace(/^provenance:\n(?:  .*\n)*/m, `provenance: ${prov}\n`);
+
+  it.each(["{ page: 2 }", "{}"])("[DATA-019] provenance %s must carry sourceId and releaseDate", (prov) => {
+    const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": strip(ENTITY("feat.example"), prov) }));
+    expect(errorsOf(root)).toEqual([
+      { path: entityAt("feat.example", root), message: "entity is missing required field `provenance.sourceId`" },
+      { path: entityAt("feat.example", root), message: "entity is missing required field `provenance.releaseDate`" },
+    ]);
+  });
+
+  it("[DATA-019] a replacing override's provenance must carry sourceId and releaseDate", () => {
     const replace = tempRoot(
       validTree({
         "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
         "demo/2026-06-01/overrides/feat.example.yaml": override("feat.example", "OVERRIDE_OP_REPLACE", strip(ENTITY("feat.example"), "{ page: 2 }")),
       }),
     );
-    expect(messages(replace)).toContainEqual(expect.stringContaining("[override.replace_entity_provenance_source_id]"));
+    expect(messages(replace)).toEqual([
+      "a REPLACE override's entity must set provenance.sourceId [override.replace_entity_provenance_source_id]",
+      "a REPLACE override's entity must set provenance.releaseDate [override.replace_entity_provenance_release_date]",
+    ]);
   });
 
   it("[DATA-001] loads the committed fixture source cleanly", () => {

@@ -231,7 +231,7 @@ describe("Oxlint", () => {
 
   it("[DATA-023] the config turns on correctness, the TypeScript plugin and the type-aware rules", () => {
     expect(config.categories["correctness"]).toBe("error");
-    expect(config.plugins).toContain("typescript");
+    expect(config.plugins).toEqual(["typescript"]);
     for (const name of TYPE_AWARE) expect(config.rules[`typescript/${name}`], name).toBe("error");
     expect(levelOf(config.rules["no-unused-vars"])).toBe("error");
     expect(config.rules["typescript/no-explicit-any"]).toBe("error");
@@ -256,7 +256,7 @@ describe("Oxlint", () => {
     }
   });
 
-  it("[DATA-023] a rule is turned off only for a file that can't be edited or the workflow harness's evaluator, with a reason", () => {
+  it("[DATA-023] a rule is turned off only for a guarded file or the workflow harness's evaluator, with a reason", () => {
     const generated = config.overrides.find((o) => o.files.includes("**/*.ts"));
     expect(generated).toBeDefined();
     expect(offRules(generated!.rules).sort()).toEqual([...TS_CHECKED].sort());
@@ -297,7 +297,7 @@ describe("Oxlint", () => {
     ).toEqual(["a", "b", "e", "f", "g", "h", "i"]);
   });
 
-  it("[DATA-023] no-unused-vars flags names that start with an underscore", () => {
+  it.each(["_x", "_b", "_e", "_y", "_first"])("[DATA-023] no-unused-vars flags the underscore name %s", (name) => {
     const dir = oxlintDir();
     writeFileSync(
       join(dir, "unused.ts"),
@@ -319,7 +319,7 @@ describe("Oxlint", () => {
     );
     const res = oxlint(dir, ["unused.ts"]);
     expect(res.status, res.stdout + res.stderr).toBe(1);
-    for (const name of ["_x", "_b", "_e", "_y", "_first"]) expect(res.stdout, name).toContain("'" + name + "' is declared here");
+    expect(res.stdout).toContain("'" + name + "' is declared here");
   });
 
   it("[DATA-023] no-unused-vars flags a value that is only used as a type", () => {
@@ -330,31 +330,35 @@ describe("Oxlint", () => {
     expect(res.stdout).toContain("'x' is declared here");
   });
 
-  it("[DATA-023] no-irregular-whitespace flags a no-break space in a template, a regex and JSX text", () => {
+  it.each([
+    ["template.ts", "a template", (nbsp: string) => "export const t = \x60a" + nbsp + "b\x60;\n"],
+    ["regex.ts", "a regex", (nbsp: string) => "export const r = /a" + nbsp + "b/;\n"],
+    ["jsx.tsx", "JSX text", (nbsp: string) => "export const j = <p>a" + nbsp + "b</p>;\n"],
+  ])("[DATA-023] no-irregular-whitespace flags a no-break space in %2$s (%1$s)", (file, _where, source) => {
     const dir = oxlintDir();
-    const nbsp = "\u00a0";
-    writeFileSync(join(dir, "template.ts"), "export const t = \x60a" + nbsp + "b\x60;\n");
-    writeFileSync(join(dir, "regex.ts"), "export const r = /a" + nbsp + "b/;\n");
-    writeFileSync(join(dir, "jsx.tsx"), "export const j = <p>a" + nbsp + "b</p>;\n");
-    for (const file of ["template.ts", "regex.ts", "jsx.tsx"]) {
-      const res = oxlint(dir, [file]);
-      expect(res.status, file + res.stdout + res.stderr).toBe(1);
-      expect(res.stdout, file).toContain("no-irregular-whitespace");
-    }
+    writeFileSync(join(dir, file), source("\u00a0"));
+    const res = oxlint(dir, [file]);
+    expect(res.status, res.stdout + res.stderr).toBe(1);
+    expect(res.stdout).toContain("no-irregular-whitespace");
   });
+
+  const TS_ONLY_SOURCE =
+    '/// <reference path="./other.ts" />\n' +
+    "export function f() {\n  // @ts-ignore\n  const self = this;\n  return self;\n}\n";
 
   it("[DATA-023] Oxlint doesn't run the TypeScript-only comment, alias and reference rules on JavaScript", () => {
     const dir = oxlintDir();
-    const source =
-      '/// <reference path="./other.ts" />\n' +
-      "export function f() {\n  // @ts-ignore\n  const self = this;\n  return self;\n}\n";
-    writeFileSync(join(dir, "plain.mjs"), source);
-    writeFileSync(join(dir, "typed.ts"), source);
+    writeFileSync(join(dir, "plain.mjs"), TS_ONLY_SOURCE);
     const js = oxlint(dir, ["plain.mjs"]);
     expect(js.status, js.stdout + js.stderr).toBe(0);
+  });
+
+  it.each(["ban-ts-comment", "no-this-alias", "triple-slash-reference"])("[DATA-023] Oxlint runs the TypeScript rule %s on TypeScript", (rule) => {
+    const dir = oxlintDir();
+    writeFileSync(join(dir, "typed.ts"), TS_ONLY_SOURCE);
     const ts = oxlint(dir, ["typed.ts"]);
     expect(ts.status, ts.stdout + ts.stderr).toBe(1);
-    for (const rule of ["ban-ts-comment", "no-this-alias", "triple-slash-reference"]) expect(ts.stdout, rule).toContain(rule);
+    expect(ts.stdout).toContain(rule);
   });
 
   it("[DATA-023] type-aware Oxlint reports a floating promise", () => {
