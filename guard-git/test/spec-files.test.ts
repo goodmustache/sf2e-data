@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// The spec-gap-audit skill and the spec-auditor agent (GUARD-016).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { root } from "./helpers/repo.ts";
+
+/** The front matter of a Markdown file as `key: value` pairs, and the text after it. */
+function split(file: string): { meta: Record<string, string>; body: string } {
+  const lines = readFileSync(join(root, file), "utf8").split("\n");
+  expect(lines[0], file).toBe("---");
+  const end = lines.indexOf("---", 1);
+  expect(end, file).toBeGreaterThan(0);
+  const meta: Record<string, string> = {};
+  for (const l of lines.slice(1, end)) {
+    const colon = l.indexOf(":");
+    meta[l.slice(0, colon)] = l.slice(colon + 1).trim();
+  }
+  return { meta, body: lines.slice(end + 1).join("\n") };
+}
+
+const SKILL = "skills/spec-gap-audit/SKILL.md";
+const AGENT = "agents/spec-auditor.md";
+
+describe("the skill [GUARD-016]", () => {
+  const { meta, body } = split(SKILL);
+
+  it("[GUARD-016] has the name, the description and the allowed tools", () => {
+    expect(Object.keys(meta).sort()).toEqual(["allowed-tools", "description", "name"]);
+    expect(meta["name"]).toBe("spec-gap-audit");
+    expect(meta["allowed-tools"]).toBe("Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(git show *) Bash(git ls-files *) Bash(bun run spec:check) Bash(bun run spec:check *)");
+    for (const part of ["Audit the current branch for gaps", "docs/specs", "the code and tests", "before finishing any feature or bug fix", "before opening a PR", "whether specs and code agree"]) {
+      expect(meta["description"], part).toContain(part);
+    }
+  });
+
+  it("[GUARD-016] runs the check as `bun run spec:check` and the git diffs against origin/main", () => {
+    expect(body).toContain("`bun run spec:check`");
+    expect(body).toContain("git diff --stat origin/main...HEAD");
+    expect(body).toContain("git diff origin/main...HEAD");
+    expect(body).toContain("`git status`");
+  });
+
+  it("[GUARD-016] names the gap types, the report columns and both verdicts", () => {
+    for (const t of ["Unspecced behavior", "Spec drift", "Untested requirement", "Cited, not checked", "Mis-tagged citation", "Orphan spec change", "Stale ID", "Broken reference", "Design doc mismatch"]) expect(body, t).toContain(`**${t}:**`);
+    expect(body).toContain("Gap type | File/ID | Evidence | Suggested fix");
+    expect(body).toContain("**IN SYNC**");
+    expect(body).toContain("**GAPS FOUND (n)**");
+    expect(body).toContain("Don't edit files during the audit");
+    expect(body).toContain("Return the report as text unless the caller names an output path.");
+  });
+
+  it("[GUARD-016] compares the citing tests' assertions with each requirement's facts, with the split-parent rule", () => {
+    expect(body).toContain("compare their assertions with the requirement's distinct facts");
+    expect(body).toContain("an index parent (a table or one-line summary) keeps at least one citing test, and its children's facts are cited by the child ID, not the parent");
+  });
+
+  it("[GUARD-016] checks that each cross-repo reference's target states the cited fact, and names the spec file the host names", () => {
+    expect(body).toContain("read the target requirement and confirm it states the cited fact; follow an index parent to its children");
+    expect(body).toContain("`docs/specs/*.md`, or the spec file the host names (guard-git: `docs/spec.md`)");
+  });
+});
+
+describe("the agent [GUARD-016]", () => {
+  const { meta, body } = split(AGENT);
+
+  it("[GUARD-016] has the name, a read-only description, the tools, the model and the preloaded skill", () => {
+    expect(Object.keys(meta).sort()).toEqual(["description", "model", "name", "skills", "tools"]);
+    expect(meta["name"]).toBe("spec-auditor");
+    expect(meta["tools"]).toBe("Read, Grep, Glob, Bash");
+    expect(meta["model"]).toBe("sonnet");
+    expect(meta["skills"]).toBe("spec-gap-audit");
+    expect(meta["description"]).toMatch(/^Read-only auditor .*docs\/specs.*Use proactively after implementing a feature or bug fix and before opening a PR\.$/);
+  });
+
+  it("[GUARD-016] follows the skill by name, reads docs/specs/README.md, never edits, and limits Bash", () => {
+    expect(body).toContain("Follow the `spec-gap-audit` skill");
+    expect(body).not.toContain("SKILL.md");
+    expect(body).toContain("Read `docs/specs/README.md` first");
+    expect(body).toContain("You never edit files.");
+    expect(body).toContain("`git diff`, `git log`, `git status`, `git show`, `git ls-files` and `bun run spec:check`");
+    expect(body).toContain("or the spec file the host names (guard-git: `docs/spec.md`)");
+    expect(body).toContain("Return the report as text unless the caller names an output path.");
+    expect(body).toContain("the file and line");
+    expect(body).toContain("proposed spec wording, in the bullet format");
+    expect(body).toContain("**IN SYNC** or **GAPS FOUND (n)**");
+  });
+});
+
+describe("both files [GUARD-016]", () => {
+  it.each([SKILL, AGENT])("[GUARD-016] %s names no .claude/ path and no scripts/spec-check.mjs", (file) => {
+    const text = readFileSync(join(root, file), "utf8");
+    expect(text).not.toContain(".claude/");
+    expect(text).not.toContain("spec-check.mjs");
+    expect(text).toContain("bun run spec:check");
+  });
+});

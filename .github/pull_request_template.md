@@ -12,7 +12,7 @@
 
 - [ ] Living spec(s) in `docs/specs/` updated **before** code
 - [ ] Tests cite the requirement IDs (`[AREA-NNN]`)
-- [ ] `bun scripts/spec-check.mjs` passes
+- [ ] `bun run spec:check` passes
 - [ ] `spec-gap-audit` run: IN SYNC
 - [ ] Legal notices intact (`bun scripts/repo-guard.mjs` passes; `legal-check` run if game data, UI text, or dependencies changed)
 - [ ] No source PDFs or raw extraction output committed
