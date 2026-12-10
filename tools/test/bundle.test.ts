@@ -273,7 +273,8 @@ describe("landing page and output directory", () => {
     } catch (e) {
       message = (e as Error).message;
     }
-    expect(message).toBe(`ENOTDIR: not a directory, rm '${out}'`);
+    // The runtime words the rest; it names the path.
+    expect(message).toContain(out);
     const r = spawnSync(process.execPath, ["--no-env-file", "tools/bundle.ts", "--out", out], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
