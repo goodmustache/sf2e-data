@@ -69,9 +69,9 @@ describe("the host runs guard-git from the subtree", () => {
     expect(read("scripts/cli.d.mts")).toContain('from "../guard-git/log.d.mts"');
   });
 
-  it("[DATA-022] settings ask before editing guard-git/", () => {
+  it("[DATA-022] settings ask before editing guard-git/, directly or through its links", () => {
     const { permissions } = JSON.parse(read(".claude/settings.json")) as { permissions: { ask: string[] } };
-    expect(permissions.ask).toEqual(["Bash(git push *)", "Edit(LEGAL.md)", "Edit(LICENSE)", "Edit(NOTICE)", "Edit(guard-git/**)"]);
+    expect(permissions.ask).toEqual(["Bash(git push *)", "Edit(LEGAL.md)", "Edit(LICENSE)", "Edit(NOTICE)", "Edit(guard-git/**)", "Edit(.claude/skills/spec-gap-audit/**)", "Edit(.claude/agents/spec-auditor.md)", "Edit(scripts/cli.mjs)", "Edit(scripts/repo-guard.mjs)"]);
   });
 
   it("[DATA-022] a commit that stages a PDF is refused, and so are the commands that would get around the hooks", () => {

@@ -25,10 +25,10 @@ owner: <github handle or team>
 - **[EXAMPLE-002]** When two releases define the same entity id, the later release wins.
 ```
 
-- Each **requirement ID** is `<AREA>-<NNN>`, where AREA is uppercase (sub-areas are allowed, e.g. `CHAR-BUILD-012`). IDs are never reused or renumbered. If you remove a requirement, keep a strikethrough line with `(removed YYYY-MM-DD: reason)` and leave the bold-bracket ID markup off it.
+- A **requirement ID** is `<AREA>-<NNN>`; GUARD-011 (in `guard-git/docs/spec.md`) states its format and the definition, citation and uniqueness rules, and GUARD-012 states `spec-check`'s options and output, GUARD-013 its reference rules and GUARD-014 the requirement size budget. IDs are never reused or renumbered. If you remove a requirement, keep a strikethrough line with `(removed YYYY-MM-DD: reason)` and leave the bold-bracket ID markup off it.
 - `docs/superpowers/**` are dated cycle records, not current behaviour; `docs/specs` wins on conflict.
 - A requirement over 800 words is split as in [telescope's README](https://github.com/goodmustache/telescope/blob/main/docs/specs/README.md); spec-check warns above the budget (GUARD-014).
-- Text another repo owns is referenced by its ID, as a link (GUARD-013), not restated. In "Per [T ID](url); here: ..." the delta replaces T where they differ, and a bare ID inside another repo's file is that repo's.
+- Text another repo owns is referenced by its ID, as a link (GUARD-013), not restated. In "Per [T ID](url); here: ..." the delta replaces T where they differ, and a bare ID inside another repo's file is that repo's. guard-git's IDs are cited bare, because spec-check verifies them against the vendored `guard-git/docs/spec.md`.
 - `status: implemented` means every requirement in the file has at least one test. `guard-git/spec-check.mjs` (`bun run spec:check`) enforces this in CI (GUARD-011).
 - **Tests** cite requirements by putting the ID in brackets in the test name, e.g. `it("[EXAMPLE-002] later release wins", …)`.
 

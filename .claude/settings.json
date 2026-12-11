@@ -44,7 +44,11 @@
       "Edit(LEGAL.md)",
       "Edit(LICENSE)",
       "Edit(NOTICE)",
-      "Edit(guard-git/**)"
+      "Edit(guard-git/**)",
+      "Edit(.claude/skills/spec-gap-audit/**)",
+      "Edit(.claude/agents/spec-auditor.md)",
+      "Edit(scripts/cli.mjs)",
+      "Edit(scripts/repo-guard.mjs)"
     ],
     "deny": [
       "Bash(git push --force *)",

@@ -1654,6 +1654,13 @@ describe("guard-git hook: a host's guard-git/ and git subtree", () => {
     expect(spawnHook(command, { project: host() })).toMatchObject(blocked(SAME_INPUT));
   });
 
+  it.each(["cp x foo.git/hooks; git commit -m x", "cp x foo.git/; git commit -m x", "cp x foo.git; git commit -m x", "cp x changelog.mjs; git commit -m x"])(
+    "[GUARD-020] blocks %j, which names something merely ending like .git or log.mjs",
+    (command) => {
+      expect(spawnHook(command, { project: host() })).toMatchObject(blocked(SAME_INPUT));
+    },
+  );
+
   it("[GUARD-020] a cd to a path with .git-seed in it doesn't name .git", () => {
     // Kills matching .git as a prefix of a longer name.
     const dir = join(realpathSync(tempDir("guard-git-")), "x.git-seed");
@@ -1934,6 +1941,22 @@ describe("[GUARD-006] [GUARD-007] [GUARD-028] guard-git hook: the repository and
     (command) => {
       const { main } = setup(null);
       expect(run(command, main)).toMatchObject(allowed);
+    },
+  );
+
+  it.each(['git -C "$*" show reset', 'git -C "$#" show reset', 'git -C "$?" show reset', 'git -C "$-" show reset', 'git -C "$$" show reset', 'git -C "$!" show reset'])(
+    "[GUARD-023] allows %j: a quoted special parameter is one word",
+    (command) => {
+      const { main } = setup(null);
+      expect(run(command, main)).toMatchObject(allowed);
+    },
+  );
+
+  it.each(["git -C $* show reset", "git -C $# show reset", "git -C $? show reset", "git -C $- show reset", "git -C $$ show reset", "git -C $! show reset", 'git -C "$*[@]" show reset', 'git -C "$@" show reset'])(
+    "[GUARD-023] blocks %j: unquoted, or with a subscript or `$@`, a special parameter can be nothing or several words",
+    (command) => {
+      const { main } = setup(null);
+      expect(run(command, main)).toMatchObject(blocked(SHIFTS));
     },
   );
 
@@ -3127,6 +3150,31 @@ describe("[GUARD-018] guard-git hook: -c with a safe config key", () => {
     "git -c push.default=current commit -m x",
   ])("allows %s", (command) => {
     expect(spawnHook(command, { project: hooked() })).toMatchObject(allowed);
+  });
+
+  it.each([
+    ["user.name", "a"],
+    ["user.signingkey", "k"],
+    ["core.editor", "vim"],
+    ["core.autocrlf", "false"],
+    ["core.filemode", "false"],
+    ["core.ignorecase", "true"],
+    ["core.quotepath", "false"],
+    ["init.defaultBranch", "main"],
+    ["pull.rebase", "true"],
+    ["pull.ff", "only"],
+    ["push.default", "current"],
+    ["push.autoSetupRemote", "true"],
+    ["color.ui", "never"],
+    ["commit.gpgsign", "false"],
+    ["tag.gpgsign", "false"],
+  ])("allows every safe key: -c %s and a write of it", (key, value) => {
+    expect(spawnHook(`git -c ${key}=${value} commit -m x`, { project: hooked() }), `-c ${key}`).toMatchObject(allowed);
+    expect(spawnHook(`git config ${key} ${value}; git commit -m x`, { project: hooked() }), `config ${key}`).toMatchObject(allowed);
+  });
+
+  it.each(["core.fsmonitor", "init.templateDir", "pull.rebasex", "color.uix", "core.autocrlfx", "users.name"])("blocks -c %s, which is not a safe key", (key) => {
+    expect(spawnHook(`git -c ${key}=x commit -m x`, { project: hooked() })).toMatchObject(blocked(CONFIG));
   });
 
   it.each([
