@@ -906,10 +906,12 @@ catch (e) { process.stderr.write(e.message); process.exit(1); }`;
   it.each([
     ["a missing --out", ["install", "--channel", "semver"]],
     ["an unknown channel", ["install", "--channel", "beta", "--out", "x"]],
+    ["a channel with a control byte", ["install", "--channel", "a\nb", "--out", "x"]],
     ["an unknown command", ["resolve", "--channel", "semver", "--out", "x"]],
   ])("[RELEASE-012] exits 1 on %s", (_name, args) => {
     const r = spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd: tempDir("cwd-"), encoding: "utf8", env: testEnv() });
     expect(r.status).toBe(1);
     expect(r.stdout).toBe("");
+    expect(r.stderr).toMatch(/^upstream: [^\n]*\n$/);
   });
 });

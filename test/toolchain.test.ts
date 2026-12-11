@@ -2,7 +2,7 @@
 // Tests for docs/specs/release.md: Bun is the runtime and package manager (RELEASE-007, RELEASE-010); and for
 // docs/specs/data-pipeline.md: the git and Claude Code hooks run on Bun without tree config (DATA-022).
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { inspectPreload, PLANTED_OPTIONS, plantBunConfig, TSCONFIGS } from "./helpers/bun-stub.ts";
@@ -147,7 +147,11 @@ describe("hooks on Bun without tree config", () => {
   });
 
   it("[DATA-022] the spec tooling is guard-git's, linked in and not copied", () => {
-    for (const gone of ["scripts/spec-check.mjs", ".claude/hooks/stop-spec-check.mjs"]) expect(existsSync(join(root, gone)), gone).toBe(false);
+    const listed = spawnSync("git", ["ls-files"], { cwd: root, env: testEnv(), encoding: "utf8" });
+    expect(listed.status).toBe(0);
+    const tracked = listed.stdout.split("\n");
+    const tooling = tracked.filter((f) => /(^|\/)(spec-check|stop-spec-check)\.mjs$/.test(f) && !f.startsWith("guard-git/"));
+    expect(tooling).toEqual([]);
     const links = { ".claude/skills/spec-gap-audit": "../../guard-git/skills/spec-gap-audit", ".claude/agents/spec-auditor.md": "../../guard-git/agents/spec-auditor.md" };
     for (const [link, target] of Object.entries(links)) {
       expect(lstatSync(join(root, link)).isSymbolicLink(), link).toBe(true);
@@ -178,5 +182,47 @@ describe("hooks on Bun without tree config", () => {
       "Bash(bun scripts/repo-guard.mjs)",
     ]);
     for (const e of allow) expect(e).not.toMatch(/\b(pnpm|node|bunx)\b/);
+  });
+});
+
+/** A temp project with a copy of `guard-git/` (without node_modules), the empty `--refs` files of `spec:check`, and one requirement that a test cites unless `cited` is false. */
+function specProject(cited: boolean): string {
+  const dir = tempDir("toolchain-spec-");
+  cpSync(join(root, "guard-git"), join(dir, "guard-git"), { recursive: true, filter: (src) => !src.split("/").includes("node_modules") });
+  mkdirSync(join(dir, "docs/specs"), { recursive: true });
+  mkdirSync(join(dir, "test"));
+  for (const f of ["CLAUDE.md", "docs/versioning.md", "README.md", "ATTRIBUTION.md"]) writeFileSync(join(dir, f), "");
+  writeFileSync(join(dir, "docs/specs/x.md"), `---\nstatus: implemented\nowner: o\n---\n# X\n\nx.\n\n## Requirements\n\n- **[${"X"}-001]** It works.\n`);
+  writeFileSync(join(dir, "test/x.test.ts"), `it("${cited ? `[${"X"}-001] ` : ""}works", () => {});\n`);
+  return dir;
+}
+
+describe("spec tooling in a host project", () => {
+  const run = (command: string, dir: string, input = "") =>
+    spawnSync("sh", ["-c", command], { cwd: dir, env: testEnv({ HOME: process.env["HOME"], CLAUDE_PROJECT_DIR: dir }), input, encoding: "utf8" });
+
+  it("[DATA-022] the Stop command reports a failing spec check as one systemMessage and exits 0", () => {
+    const result = run(stop, specProject(false), "{}");
+    expect(result.status).toBe(0);
+    const out = JSON.parse(result.stdout) as Record<string, unknown>;
+    expect(out["systemMessage"]).toEqual(expect.stringContaining(`${"X"}-001`));
+    expect(result.stdout.trim().split("\n")).toHaveLength(1);
+  });
+
+  it("[DATA-022] the Stop command is silent and exits 0 when the spec check passes", () => {
+    const result = run(stop, specProject(true), "{}");
+    expect({ status: result.status, stdout: result.stdout }).toEqual({ status: 0, stdout: "" });
+  });
+
+  it("[DATA-022] spec:check skips guard-git/ by default: a test there citing an unknown ID is ignored", () => {
+    const dir = specProject(true);
+    const command = pkg.scripts["spec:check"]!;
+    expect(run(command, dir).status).toBe(0);
+    mkdirSync(join(dir, "guard-git/planted"));
+    writeFileSync(join(dir, "guard-git/planted/p.test.ts"), `it("[${"ZZZ"}-999] planted", () => {});\n`);
+    const unskipped = run(`${command} --skip none`, dir);
+    expect(unskipped.status).not.toBe(0);
+    expect(unskipped.stdout).toContain(`${"ZZZ"}-999`);
+    expect(run(command, dir).status).toBe(0);
   });
 });
