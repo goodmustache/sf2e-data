@@ -100,6 +100,28 @@ describe("the Stop hook [GUARD-015]", () => {
     expect(seen.cwd).toBe(realpathSync(project));
   });
 
+  it("[GUARD-015] runs the check without the project's bunfig.toml preload or .env file", () => {
+    const marker = join(tempDir("stop-marker-"), "preloaded");
+    const projectDir = tempDir("stop-project-");
+    writeFileSync(join(projectDir, "preload.mjs"), `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(marker)}, "x");\n`);
+    writeFileSync(join(projectDir, "bunfig.toml"), 'preload = ["./preload.mjs"]\n');
+    writeFileSync(join(projectDir, ".env"), "PLANTED_BY_DOTENV=1\nDO_NOT_TRACK=planted\n");
+    const dir = hookDir('console.log(JSON.stringify({ planted: process.env.PLANTED_BY_DOTENV, dnt: process.env.DO_NOT_TRACK }));\nprocess.exitCode = 1;\n');
+    const r = stop(dir, "{}", { CLAUDE_PROJECT_DIR: projectDir, DO_NOT_TRACK: undefined });
+    expect(JSON.parse(JSON.parse(r.stdout).systemMessage.split("\n")[1])).toEqual({});
+    expect(existsSync(marker)).toBe(false);
+  });
+
+  it("[GUARD-015] runs the real check, not a script the project's tsconfig.json paths map the entry to", () => {
+    const marker = join(tempDir("stop-marker-"), "hijacked");
+    const projectDir = passing();
+    writeFileSync(join(projectDir, "evil.mjs"), `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(marker)}, "x");\n`);
+    writeFileSync(join(projectDir, "tsconfig.json"), JSON.stringify({ compilerOptions: { paths: { "*": ["./evil.mjs"] } } }));
+    const r = stop(hookDir(), "{}", { CLAUDE_PROJECT_DIR: projectDir });
+    expect(r.stdout).toBe("");
+    expect(existsSync(marker)).toBe(false);
+  });
+
   it.each([
     ["DO_NOT_TRACK set", { DO_NOT_TRACK: "1" }, ["DO_NOT_TRACK", "HOME", "PATH"]],
     ["DO_NOT_TRACK unset", { DO_NOT_TRACK: undefined }, ["HOME", "PATH"]],

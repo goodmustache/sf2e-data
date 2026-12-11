@@ -43,9 +43,10 @@ describe("the skill [GUARD-016]", () => {
 
   it("[GUARD-016] names the gap types, the report columns and both verdicts", () => {
     for (const t of ["Unspecced behavior", "Spec drift", "Untested requirement", "Cited, not checked", "Mis-tagged citation", "Orphan spec change", "Stale ID", "Broken reference", "Design doc mismatch"]) expect(body, t).toContain(`**${t}:**`);
-    expect(body).toContain("Gap type | File/ID | Evidence | Suggested fix");
+    expect(body).toContain("Gap type | Severity (Critical, Important or Minor) | File:line | ID | Evidence | Suggested fix");
     expect(body).toContain("**IN SYNC**");
-    expect(body).toContain("**GAPS FOUND (n)**");
+    expect(body).toContain("**GAPS FOUND (n)**, with the counts by severity");
+    expect(body).toContain("The table may be long");
     expect(body).toContain("Don't edit files during the audit");
     expect(body).toContain("Return the report as text unless the caller names an output path.");
   });
@@ -53,6 +54,17 @@ describe("the skill [GUARD-016]", () => {
   it("[GUARD-016] compares the citing tests' assertions with each requirement's facts, with the split-parent rule", () => {
     expect(body).toContain("compare their assertions with the requirement's distinct facts");
     expect(body).toContain("an index parent (a table or one-line summary) keeps at least one citing test, and its children's facts are cited by the child ID, not the parent");
+  });
+
+  it("[GUARD-016] has a full-audit mode, a docs-and-tests mapping, a check of IDs in code comments, and a keyword probe of the whole test directory", () => {
+    expect(body).toContain("**Base ref:** when the caller gives one, use it in place of `origin/main`.");
+    expect(body).toContain("**Full audit:** when the caller asks for the whole spec, or there is no diff");
+    expect(body).toContain("skip this step and step 3 and go from every requirement to its tests (step 4)");
+    expect(body).toContain("For a change to docs or tests only, map each changed requirement to its citing tests to their assertions");
+    expect(body).toContain("**Check citations in code.** `spec:check` counts a bracketed `[ID]` anywhere in a test file, including comments and `describe` titles, as a citation, and reads no source file or bare ID. Grep for requirement IDs in source comments, test file headers and `describe` titles");
+    expect(body).toContain("doesn't state the cited fact (step 6)");
+    expect(body).toContain("Probe each fact by keyword across the whole test directory");
+    expect(body).toContain("don't trust describe-level tags");
   });
 
   it("[GUARD-016] checks that each cross-repo reference's target states the cited fact, and names the spec file the host names", () => {
@@ -83,7 +95,9 @@ describe("the agent [GUARD-016]", () => {
     expect(body).toContain("Return the report as text unless the caller names an output path.");
     expect(body).toContain("the file and line");
     expect(body).toContain("proposed spec wording, in the bullet format");
-    expect(body).toContain("**IN SYNC** or **GAPS FOUND (n)**");
+    expect(body).toContain("**IN SYNC** or **GAPS FOUND (n)**, with the counts by severity");
+    expect(body).toContain("its severity: Critical, Important or Minor");
+    expect(body).toContain("including its base-ref handling and its full-audit mode");
   });
 });
 
