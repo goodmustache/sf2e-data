@@ -39,6 +39,10 @@ owner: <github handle or team>
 3. Write tests that cite the IDs, then implement (TDD).
 4. Finish by running `bun run spec:check` and the `spec-gap-audit` skill.
 
+### Rulings
+
+[telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the project's single record of rulings against the official rules. Where the books are silent, ambiguous or conflicting, or where we deviate on purpose, the ruling goes there. When this repo's work makes or depends on a ruling, add or update its entry there, in a telescope PR. Data authored under a ruling links the ruling's heading, never the bare ID.
+
 ### Bug fixes
 Classify the bug before you fix it:
 - **Spec missing.** Add the requirement it reveals.

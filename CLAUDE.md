@@ -71,6 +71,8 @@ Brainstorm, update the living spec first, plan, TDD, then verify, as in [docs/sp
 
 Code implementing a rule, modifier, adjustment or errata cites its book source in a comment or doc-string, one line per source: `Rules: <book title> › <chapter or appendix> › <section> › <entry>` (e.g. `Rules: Starfinder Player Core › Conditions Appendix › Off-Guard`). Headings are body headings exactly as printed, parentheses included; boxed sidebars count as headings; chapter numbers, names that appear only in the table of contents and side tabs are omitted; never page or line; no glosses beside the line. Rule-shaped code with no book source says `Modelling choice: <why>`. Errata and Society rulings cite their document and section instead of a book.
 
+**Rulings log.** [telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the project's single record of rulings against the official rules. Where the books are silent, ambiguous or conflicting, or where we deviate on purpose, the ruling goes there. When this repo's work makes or depends on a ruling, add or update its entry there, in a telescope PR. Data authored under a ruling (e.g. the "1 + Int (if it's positive)" language counts) links the ruling's heading, such as `https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-nnn`, never the bare `RULING-NNN` ID.
+
 ## Hard rules
 
 - **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The books live outside the repos, in the `Starfinder PDFs/` folder beside the repo checkouts. The hooks and CI gate are GUARD-001, GUARD-004, [DATA-006](docs/specs/data-pipeline.md) and [DATA-022](docs/specs/data-pipeline.md).
