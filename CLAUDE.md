@@ -17,7 +17,7 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 | `docs/specs/` | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy |
 | `raw/` | Local extraction output. Gitignored and never committed |
 
-Record shapes follow sf2e-schema v0.2.0; see `sources/README.md`.
+Record shapes follow sf2e-schema v0.3.0; see `sources/README.md`.
 
 ## Licensing
 
