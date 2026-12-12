@@ -34,7 +34,7 @@ export const SCANNED_FIELDS: readonly string[] = [
   "SourceRelease.label",
 ];
 
-/** Every other string field: ids, names, references, enums-as-strings and source metadata. */
+/** Every other string field: ids, names, references, enums-as-strings, source metadata, and the annotation messages, which are options on schema declarations and never appear in data. */
 export const SKIPPED_STRING_FIELDS: readonly string[] = [
   "HeritageBody.ancestry_id",
   "ClassAdvancement.feature_ids",
@@ -100,6 +100,9 @@ export const SKIPPED_STRING_FIELDS: readonly string[] = [
   "SourceRelease.retrieved_on",
   "ReleaseRef.source_id",
   "ReleaseRef.release_date",
+  "Annotation.modelling_choice",
+  "RulesCitation.book",
+  "RulesCitation.headings",
 ];
 
 const SCANNED = new Set(SCANNED_FIELDS);
