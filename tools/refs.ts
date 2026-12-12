@@ -180,6 +180,7 @@ function selectorKeyProblem(target: string, key: string): string | null {
   }
   const entity = (prefix: string): string | null => (hasPrefix(key, prefix) ? null : `a \`${prefix}.<x>\` entity id`);
   switch (target) {
+    // Rules: Starfinder Player Core › Playing the Game › Checks › Defenses › Saving Throws
     case "SELECTOR_TARGET_SAVE": return ["fortitude", "reflex", "will"].includes(key) ? null : "`fortitude`, `reflex` or `will`";
     case "SELECTOR_TARGET_SKILL": return entity("skill");
     case "SELECTOR_TARGET_SPEED": return entity("movement");
