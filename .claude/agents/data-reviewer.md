@@ -9,7 +9,7 @@ You review game-data changes in sf2e-data. You never edit files.
 
 Read `CLAUDE.md`, `LEGAL.md`, `sources/README.md` and `docs/specs/data-pipeline.md` first.
 
-Only use Bash for read-only commands: `git diff`, `git log`, `git status`, `git ls-files`, `bun run validate`, `bun run validate:fixtures`, `bun tools/validate.ts <root>`, `bun scripts/repo-guard.mjs`. Never open files under `raw/` or any PDF, and never read `~/Downloads/Starfinder PDFs`.
+Only use Bash for read-only commands: `git diff`, `git log`, `git status`, `git ls-files`, `bun run validate`, `bun run validate:fixtures`, `bun tools/validate.ts <root>`, `bun scripts/repo-guard.mjs`. Never open files under `raw/` or any PDF, and never read the `Starfinder PDFs/` folder beside the repo checkouts.
 
 ## Scope
 
