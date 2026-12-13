@@ -23,6 +23,28 @@ describe("collectRefs [DATA-011]", () => {
   });
 });
 
+describe("collectRefs closure keys [DATA-011]", () => {
+  it("divineSkillIds are entity ids", () => {
+    const { refs, stray } = collectRefs({ deity: { divineSkillIds: ["skill.religion"] } });
+    expect([...refs]).toEqual(["skill.religion"]);
+    expect(stray).toEqual([]);
+  });
+  it("featTraits, lineageTrait and classTrait are trait names", () => {
+    const { refs } = collectRefs({
+      ancestry: { featTraits: ["a"] },
+      heritage: { featTraits: ["b"] },
+      progression: { lineageTrait: "c" },
+      class: { classTrait: "d" },
+      grantFeatPool: { traits: ["e"] },
+    });
+    expect([...refs].sort()).toEqual(["trait.a", "trait.b", "trait.c", "trait.d", "trait.e"]);
+  });
+  it("grantSanctification needs trait.holy and trait.unholy", () => {
+    expect([...collectRefs({ effects: [{ grantSanctification: {} }] }).refs].sort()).toEqual(["trait.holy", "trait.unholy"]);
+    expect(collectRefs({ effects: [{ note: {} }] }).refs.size).toBe(0);
+  });
+});
+
 describe("reference closure [DATA-011]", () => {
   it("a trait name with no trait entity fails", () => {
     const m = messages(validTree({
@@ -345,6 +367,51 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
     const t = term({ kind: "TERM_KIND_CHOICE_EQUALS", choiceId: "c", value: "feat.a" });
     expect(entityLocalErrors({ effects: [t] }, { partial: true })).toEqual([]);
     expect(entityLocalErrors({ effects: [eff({ id: "a" }), eff({ id: "a" })] }, { partial: true })).not.toEqual([]);
+  });
+});
+
+describe("entityLocalErrors choice references [DATA-013]", () => {
+  const optionChoice = (id: string, ...slugs: string[]): Record<string, unknown> =>
+    eff({ choiceSet: { id, optionList: { options: slugs.map((s) => ({ id: s, label: s })) } } });
+  const ancestryChoice = (id: string): Record<string, unknown> =>
+    eff({ choiceSet: { id, explicit: { ids: ["ancestry.a", "ancestry.b"] } } });
+  const grantPool = (fromChoice: string): Record<string, unknown> => eff({ grantFeatPool: { fromChoice } });
+  const preset = (fromChoice: string): Record<string, unknown> =>
+    eff({ grantEntity: { entityId: "feat.a", presets: [{ choiceId: "x", fromChoice }] } });
+
+  it("GrantProficiency.choiceId must name a ChoiceSet in the entity", () => {
+    const g = eff({ grantProficiency: { choiceId: "c", rank: "PROFICIENCY_RANK_TRAINED" } });
+    expect(local(g)).toEqual(["GrantProficiency choiceId `c` names no ChoiceSet in this entity"]);
+    expect(local(g, choice("c"))).toEqual([]);
+  });
+  it("ChoicePreset.fromChoice must name a ChoiceSet in the granting entity", () => {
+    expect(local(preset("c"))).toEqual(["ChoicePreset fromChoice `c` names no ChoiceSet in this entity"]);
+    expect(local(preset("c"), choice("c"))).toEqual([]);
+  });
+  it("a preset with picks has no fromChoice to resolve", () => {
+    expect(local(eff({ grantEntity: { entityId: "feat.a", presets: [{ choiceId: "x", picks: { picks: [{ lore: "Y" }] } }] } }))).toEqual([]);
+  });
+  it("GrantFeatPool.fromChoice must name a ChoiceSet that picks an ancestry", () => {
+    expect(local(grantPool("c"))).toEqual(["GrantFeatPool fromChoice `c` names no ChoiceSet in this entity"]);
+    expect(local(grantPool("c"), choice("c"))).toEqual(["GrantFeatPool fromChoice `c` names a ChoiceSet that does not pick an ancestry"]);
+    expect(local(grantPool("c"), ancestryChoice("c"))).toEqual([]);
+    const byKind = eff({ choiceSet: { id: "c", filter: { kind: "ENTITY_KIND_ANCESTRY" } } });
+    expect(local(grantPool("c"), byKind)).toEqual([]);
+    const other = eff({ choiceSet: { id: "c", filter: { kind: "ENTITY_KIND_FEAT" } } });
+    expect(local(grantPool("c"), other)).toEqual(["GrantFeatPool fromChoice `c` names a ChoiceSet that does not pick an ancestry"]);
+  });
+  it("CHOICE_OPTION needs a ChoiceSet with an optionList and one of its option slugs", () => {
+    const t = (value: string): Record<string, unknown> => term({ kind: "TERM_KIND_CHOICE_OPTION", choiceId: "c", value });
+    expect(local(t("reach"))).toEqual(["Term choiceId `c` names no ChoiceSet in this entity"]);
+    expect(local(t("reach"), choice("c"))).toEqual(["Term choiceId `c` names a ChoiceSet with no optionList"]);
+    expect(local(t("nope"), optionChoice("c", "reach"))).toEqual(["TERM_KIND_CHOICE_OPTION value `nope` is not an option of ChoiceSet `c`"]);
+    expect(local(t(""), optionChoice("c", "reach"))).toEqual(["TERM_KIND_CHOICE_OPTION value `` is not an option of ChoiceSet `c`"]);
+    expect(local(t("reach"), optionChoice("c", "reach"))).toEqual([]);
+  });
+  it("partial mode skips them", () => {
+    const opts = { partial: true };
+    const t = term({ kind: "TERM_KIND_CHOICE_OPTION", choiceId: "c", value: "x" });
+    expect(entityLocalErrors({ effects: [t, grantPool("c"), preset("c")] }, opts)).toEqual([]);
   });
 });
 
@@ -682,5 +749,57 @@ describe("spellcastingErrors [DATA-014]", () => {
         `targetId: class-feature.a\nop: OVERRIDE_OP_REPLACE\nreason: errata\nentity:\n${indent(g("2026-06-01"))}\n`,
     }));
     expect(validateRoot(root).filter((e) => e.message.includes("GrantSpellcasting"))).toEqual([]);
+  });
+});
+
+describe("cross-entity choice references [DATA-013]", () => {
+  const grant = (presetChoice: string, entityId = "feat.other"): string =>
+    `effects:\n  - activation: ACTIVATION_PASSIVE\n    grantEntity:\n      entityId: ${entityId}\n      presets:\n        - choiceId: ${presetChoice}\n          deityDivineSkill: true\n`;
+  const withChoice = (id: string): string =>
+    `effects:\n  - activation: ACTIVATION_PASSIVE\n    choiceSet:\n      id: ${id}\n      explicit: { ids: [feat.example] }\n`;
+  const tree = (presetChoice: string, entityId?: string, other = withChoice("pick")): Record<string, string> =>
+    validTree({
+      "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example") + grant(presetChoice, entityId),
+      "demo/2026-01-01/entities/feat/feat.other.yaml": ENTITY("feat.other") + other,
+    });
+
+  it("ChoicePreset.choiceId must name a ChoiceSet of the granted entity", () => {
+    const root = tempRoot(tree("nope"));
+    expect(validateRoot(root)).toEqual([
+      { path: join(root, "demo/2026-01-01/entities/feat/feat.example.yaml"), message: "ChoicePreset choiceId `nope` names no ChoiceSet of the granted entity `feat.other`" },
+    ]);
+    expect(messages(tree("pick"))).toEqual([]);
+  });
+  it("a granted entity that does not exist is left to the closure check", () => {
+    expect(messages(tree("pick", "feat.missing"))).toEqual(["references unknown id `feat.missing`"]);
+  });
+  it("a PATCH that removes the granted ChoiceSet is caught on the patched state", () => {
+    const patch = "targetId: feat.other\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: effects\nentity:\n  id: feat.other\n  effects: []\n";
+    const m = messages({ ...tree("pick"), "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"), "demo/2026-06-01/overrides/feat.other.yaml": patch });
+    expect(m).toEqual(["ChoicePreset choiceId `pick` names no ChoiceSet of the granted entity `feat.other`"]);
+  });
+});
+
+describe("deity divineAttributes on a patched result [DATA-020]", () => {
+  const deity = (attrs: string): string => ENTITY("deity.example", { body: `deity: { divineAttributes: ${attrs}, divineSkillIds: [skill.religion] }` });
+  const base = (): Record<string, string> => ({
+    "demo/2026-01-01/entities/deity/deity.example.yaml": deity("[ATTRIBUTE_STRENGTH, ATTRIBUTE_WISDOM]"),
+    "demo/2026-01-01/entities/skill/skill.religion.yaml": ENTITY("skill.religion", { body: "skill: { attribute: ATTRIBUTE_WISDOM }" }),
+  });
+  const patch = (attrs: string): Record<string, string> => ({
+    "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+    "demo/2026-06-01/overrides/deity.example.yaml": `targetId: deity.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: deity.divineAttributes\nentity:\n  id: deity.example\n  deity:\n    divineAttributes: ${attrs}\n`,
+  });
+  it("a deity with two attributes validates", () => {
+    expect(messages(validTree(base()))).toEqual([]);
+  });
+  it("a PATCH that leaves one attribute fails on the PATCH file", () => {
+    const root = tempRoot(validTree({ ...base(), ...patch("[ATTRIBUTE_STRENGTH]") }));
+    expect(validateRoot(root)).toEqual([
+      { path: join(root, "demo/2026-06-01/overrides/deity.example.yaml"), message: "patched entity needs at least 2 items in `deity.divineAttributes`" },
+    ]);
+  });
+  it("a PATCH that keeps two attributes validates", () => {
+    expect(messages(validTree({ ...base(), ...patch("[ATTRIBUTE_DEXTERITY, ATTRIBUTE_WISDOM]") }))).toEqual([]);
   });
 });

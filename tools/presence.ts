@@ -43,12 +43,15 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Resource: ["max", "recharge"],
   GrantSpellcasting: ["kind"],
   GrantFeatSlot: ["category"],
+  ChoicePreset: ["choiceId"],
+  ChoiceOption: ["id", "label"],
   AncestryBody: ["size"],
-  ClassBody: ["keyAttributes"],
+  ClassBody: ["keyAttributes", "classTrait"],
   SubclassBody: ["classId", "subclassKind"],
   SubclassSlot: ["subclassKind"],
   FeatBody: ["category"],
   SkillBody: ["attribute"],
+  DeityBody: ["divineAttributes", "divineSkillIds"],
   FeatSlot: ["category"],
   MaxRankAtLevel: ["rank"],
   ActionCost: ["kind"],
@@ -67,6 +70,15 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Manifest: ["schemaVersion"],
   ManifestSource: ["id", "title", "kind", "license"],
   ManifestRelease: ["releaseDate", "path", "sha256"],
+};
+
+/**
+ * Minimum list sizes of whole-entity entries (each is also in `REQUIRED_FIELDS`):
+ * the schema's `size(...) >= N` container rules, which never see a patched result.
+ * An empty list is reported as missing, a shorter one as too small.
+ */
+export const MIN_ITEMS: Readonly<Record<string, number>> = {
+  "DeityBody.divineAttributes": 2,
 };
 
 export interface PresenceOptions {
@@ -128,6 +140,12 @@ export function presenceErrors(name: MessageName | (string & {}), json: unknown,
       const field = r.desc.fields.find((f) => f.jsonName === jsonName);
       if (field) {
         if (!present(r, field)) errors.push(missingField(label, join(path, jsonName)));
+        else {
+          const min = MIN_ITEMS[`${msg}.${jsonName}`];
+          if (min !== undefined && (r.get(field) as { size: number }).size < min) {
+            errors.push(`${label} needs at least ${min} items in \`${join(path, jsonName)}\``);
+          }
+        }
         continue;
       }
       const oneof: DescOneof | undefined = r.desc.oneofs.find((o) => o.name === jsonName);

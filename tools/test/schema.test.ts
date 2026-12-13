@@ -121,8 +121,10 @@ describe("schema layers", () => {
     expect(enumDesc("SourceKind").typeName).toBe("sf2e.v1.SourceKind");
   });
 
-  it("BODY_MEMBERS has 20 members including class-feature", () => {
-    expect(BODY_MEMBERS).toHaveLength(20);
+  it("BODY_MEMBERS has 22 members including class-feature, deity and philosophy", () => {
+    expect(BODY_MEMBERS).toHaveLength(22);
+    expect(BODY_MEMBERS.find((m) => m.proto === "deity")).toEqual({ json: "deity", proto: "deity", prefix: "deity" });
+    expect(BODY_MEMBERS.find((m) => m.proto === "philosophy")).toEqual({ json: "philosophy", proto: "philosophy", prefix: "philosophy" });
     const cf = BODY_MEMBERS.find((m) => m.proto === "class_feature");
     expect(cf).toEqual({ json: "classFeature", proto: "class_feature", prefix: "class-feature" });
   });
