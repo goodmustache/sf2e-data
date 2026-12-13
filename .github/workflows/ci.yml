@@ -129,3 +129,53 @@ jobs:
 
       - name: Bundle
         run: bun run bundle
+
+  delta-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: No node
+        run: |
+          stub=${RUNNER_TEMP:?}/no-node
+          mkdir -p "$stub"
+          printf '#!/bin/sh\necho "node is not used here" >&2\nexit 1\n' > "$stub/node"
+          chmod +x "$stub/node"
+          echo "$stub" >> "$GITHUB_PATH"
+
+      - name: Repo guard
+        run: bun run guard
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install the schema
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SF2E_SCHEMA_REPO: ${{ vars.SF2E_SCHEMA_REPO }}
+          SF2E_SCHEMA_VERSION: ${{ vars.SF2E_SCHEMA_VERSION }}
+        run: bun scripts/upstream.mjs install --channel delta --out "$RUNNER_TEMP/upstreams.json"
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun run test
+
+      - name: Validate the sources
+        run: bun run validate
+
+      - name: Validate the fixtures
+        run: bun run validate:fixtures
+
+      - name: Attribution is up to date
+        run: bun run attribution:check
