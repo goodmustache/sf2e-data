@@ -57,6 +57,10 @@ The host provides:
 
 - **[GUARD-002]** A path is forbidden if it ends in `.pdf` or has a directory named `raw`, both in any case. `forbidden(path)` returns true for such a path and false for any other (`raw`, `raw.json`, `rawx/y`, `x.pdfs`). `forbidden.mjs` imports nothing.
 
+### GUARD-029: the repository's own ignore rules
+
+- **[GUARD-029]** This repository's `.gitignore` ignores every path GUARD-002 forbids (`x.pdf` and `raw/x`, in any case) and none of the paths GUARD-002 lists as allowed (`raw`, `raw.json`, `rawx/y`, `x.pdfs`), so `git add` skips them. This is a convenience; the hooks remain the guard.
+
 ### GUARD-003: the log helpers
 
 - **[GUARD-003]** `escapeForLog` and `errorForLog` quote a value for one log line, so it can't start a workflow command or break the line. `log.mjs` imports nothing.

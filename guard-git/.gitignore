@@ -1,1 +1,5 @@
 node_modules/
+
+# Source books and raw extraction output must NEVER be committed
+*.[pP][dD][fF]
+[rR][aA][wW]/
