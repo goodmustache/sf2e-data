@@ -210,8 +210,8 @@ describe("repository hygiene", () => {
     expect(commits(dir, sha["merge"]!, "--not", sha["side"]!, sha["main"]!)).toMatchObject({ status: 1, stdout: inCommit(sha["merge"], "m.pdf"), stderr: "" });
   });
 
-  it("[DATA-022] repo-guard --commits leaves out commits on a branch or a tag", () => {
-    // Kills dropping the revisions after the first: --not --branches --tags is what the reference-transaction hook passes.
+  it("[DATA-006] repo-guard --commits leaves out commits on a branch or a tag", () => {
+    // Kills dropping the revisions after the first: the reference-transaction hook passes --not --branches.
     const { dir, sha } = history([
       ["a", "echo x > a.pdf && git add -f a.pdf"],
       ["b", "echo x > b.txt && git add b.txt"],
@@ -221,7 +221,7 @@ describe("repository hygiene", () => {
     expect(commits(dir, sha["b"]!, "--not", "--branches")).toMatchObject({ status: 0, stdout: "repo-guard: ok\n", stderr: "" });
   });
 
-  it("[DATA-022] repo-guard --commits ignores replace refs", () => {
+  it("[DATA-006] repo-guard --commits ignores replace refs", () => {
     // `git replace b a` would make rev-list and diff-tree read a in b's place; kills honouring refs/replace.
     const { dir, sha } = history([
       ["a", "echo x > a.txt && git add a.txt"],
