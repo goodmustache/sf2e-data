@@ -92,4 +92,6 @@ Only the schema install steps and the delta plan read them, and a fork's own var
 2. Work specs-first: update the living spec in `docs/specs/` before the code, and cite requirement IDs in tests (see [docs/specs/README.md](docs/specs/README.md)).
 3. Run the `data-reviewer` agent on new or changed data, and the `legal-check` skill before merging anything that touches game data, notices or dependencies.
 
+[telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the project's single record of rulings against the official rules. Where the books are silent, ambiguous or conflicting, or where we deviate on purpose, the ruling goes there. When this repo's work makes or depends on a ruling, add or update its entry there, in a telescope PR.
+
 [CLAUDE.md](CLAUDE.md) has the full project rules.
