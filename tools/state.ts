@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Resolved state (DATA-012): folds ordered releases into entity id -> latest
 // version. Within a release, entities apply first, then overrides in targetId
-// order (sf2e-schema docs/model.md "Overrides", "Release order").
+// order (sf2e-schema docs/model.md "Overrides", "Release order"). Sources are
+// additive: a same-id define from another source collides unless it revises the
+// owner (DATA-026), and an override applies only within its scope (DATA-027).
 import { basename, dirname, relative, sep } from "node:path";
 import type { DescField, DescMessage } from "@bufbuild/protobuf";
 import { sortedOverrides } from "./assemble.ts";
 import type { Json, LoadedRelease } from "./load.ts";
 import type { OrderedRelease } from "./order.ts";
+import { type RelationGraph, relationGraph } from "./relations.ts";
 import { BODY_MEMBERS, bodyMemberOf, messageDesc } from "./schema.ts";
 import type { ValidationError } from "./validate.ts";
 
@@ -142,10 +145,16 @@ export interface AppliedPatch {
  * reported (the failed file already was) and not applied. `tainted` is returned
  * so later checks can tolerate references to those ids too. `patches` lists
  * every applied PATCH in fold order, with the entity before and after it.
+ * `relations` defaults to the relations of the sources in `order`.
+ *
+ * An entity's owner is the source of its latest define, and a removed entity keeps
+ * it. A define by another source that doesn't revise the owner (DATA-026), and an
+ * override outside its scope (DATA-027), are reported and not applied.
  */
 export function foldReleases(
   order: OrderedRelease[],
   tainted: ReadonlySet<string> = new Set(),
+  relations: RelationGraph = relationGraph([...new Set(order.map((o) => o.source))]),
 ): {
   snapshots: Map<string, ReadonlyMap<string, Resolved>>;
   final: ReadonlyMap<string, Resolved>;
@@ -157,10 +166,24 @@ export function foldReleases(
   const patches: AppliedPatch[] = [];
   const snapshots = new Map<string, ReadonlyMap<string, Resolved>>();
   let state = new Map<string, Resolved>();
-  for (const { release, key } of order) {
+  const owners = new Map<string, { source: string; key: string }>();
+  for (const { source, release, key } of order) {
     state = new Map(state);
+    const sourceId = source.folder;
     for (const e of release.entities) {
-      if (typeof e.data.id === "string") state.set(e.data.id, { json: e.data, path: e.path, contributors: [{ path: e.path, json: e.data }] });
+      if (typeof e.data.id !== "string") continue;
+      const owner = owners.get(e.data.id);
+      // Modelling choice: sources are additive, so only the owner's own later release or a source that revises the
+      // owner replaces an entity; release order alone never decides between unrelated sources (RULING-026).
+      if (owner && owner.source !== sourceId && !relations.revisesAll(sourceId).has(owner.source)) {
+        errors.push({
+          path: e.path,
+          message: `\`${e.data.id}\` is already defined by \`${owner.source}\` (release \`${owner.key}\`), which \`${sourceId}\` doesn't revise; this definition is ignored`,
+        });
+        continue;
+      }
+      owners.set(e.data.id, { source: sourceId, key });
+      state.set(e.data.id, { json: e.data, path: e.path, contributors: [{ path: e.path, json: e.data }] });
     }
     for (const o of sortedOverrides(release)) {
       const { targetId, op, entity, fieldMask } = o.data;
@@ -173,6 +196,17 @@ export function foldReleases(
         }
         // The target-independent fieldMask checks still apply.
         if (isPatch) for (const message of fieldMaskErrors(fieldMask, undefined)) errors.push({ path: o.path, message });
+        continue;
+      }
+      // Modelling choice: an override corrects only its own source, the source it amends, or a source it revises, so
+      // an errata and a FAQ of one book both apply, and an errata of a revised book can't overwrite the remaster
+      // (RULING-026). Overrides don't change the owner.
+      const owner = owners.get(targetId)?.source;
+      if (owner !== undefined && owner !== sourceId && relations.amends(sourceId) !== owner && !relations.revisesAll(sourceId).has(owner)) {
+        errors.push({
+          path: o.path,
+          message: `override of \`${targetId}\` is out of scope: \`${targetId}\` belongs to \`${owner}\`, which \`${sourceId}\` neither is, amends nor revises; it is not applied`,
+        });
         continue;
       }
       if (op === "OVERRIDE_OP_REMOVE") {

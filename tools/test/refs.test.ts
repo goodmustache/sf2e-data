@@ -90,7 +90,7 @@ describe("reference closure [DATA-011]", () => {
 
   const TWO = (refDate: string, defDate: string): Record<string, string> => ({
     ...sourceTree("base", "SOURCE_KIND_RULEBOOK", [[defDate]]),
-    ...sourceTree("later", "SOURCE_KIND_RULEBOOK", [[refDate]]),
+    ...sourceTree("later", "SOURCE_KIND_RULEBOOK", [[refDate]], { requires: ["base"] }),
     [`base/${defDate}/entities/trait/trait.general.yaml`]: ENTITY("trait.general", { date: defDate }).replace("sourceId: demo", "sourceId: base"),
     [`later/${refDate}/entities/feat/feat.example.yaml`]: ENTITY("feat.example", { date: refDate }).replace("sourceId: demo", "sourceId: later"),
     "../reserved-terms.yaml": "[]\n",
@@ -98,11 +98,11 @@ describe("reference closure [DATA-011]", () => {
   const closure = (files: Record<string, string>): { path: string; message: string }[] =>
     validateRoot(tempRoot(files)).filter((e) => e.message.includes("unknown id"));
 
-  it("a reference to an earlier release of another source passes", () => {
+  it("a reference to an earlier release of a required source passes", () => {
     expect(closure(TWO("2026-02-01", "2026-01-01"))).toEqual([]);
   });
 
-  it("a reference to a later release fails at the referencing release", () => {
+  it("a reference to a later release of a required source fails at the referencing release", () => {
     const root = tempRoot(TWO("2026-01-01", "2026-02-01"));
     const errs = validateRoot(root).filter((e) => e.message.includes("unknown id"));
     expect(errs).toEqual([{ path: join(root, "later/2026-01-01/entities/feat/feat.example.yaml"), message: "references unknown id `trait.general`" }]);
@@ -801,5 +801,103 @@ describe("deity divineAttributes on a patched result [DATA-020]", () => {
   });
   it("a PATCH that keeps two attributes validates", () => {
     expect(messages(validTree({ ...base(), ...patch("[ATTRIBUTE_DEXTERITY, ATTRIBUTE_WISDOM]") }))).toEqual([]);
+  });
+});
+
+describe("reference closure within the selection a release's source implies [DATA-011]", () => {
+  const R = "SOURCE_KIND_RULEBOOK";
+  const entityIn = (source: string, id: string, date: string): string => ENTITY(id, { date }).replace("sourceId: demo", `sourceId: ${source}`);
+  /** `b` defines feat.example (trait `general`); the trait is defined by `holder` at 2026-01-01. */
+  const tree = (holder: string, extra: Record<string, string>): Record<string, string> => ({
+    ...extra,
+    [`${holder}/2026-01-01/entities/trait/trait.general.yaml`]: entityIn(holder, "trait.general", "2026-01-01"),
+    "../reserved-terms.yaml": "[]\n",
+  });
+  const errorsOf = (files: Record<string, string>): { path: string; message: string }[] => {
+    const root = tempRoot(files);
+    return validateRoot(root).map((e) => ({ path: e.path.slice(root.length + 1), message: e.message }));
+  };
+  const book = (relations: Parameters<typeof sourceTree>[3] = {}, kind = R, id = "b"): Record<string, string> => ({
+    ...sourceTree(id, kind, [["2026-06-01"]], relations),
+    [`${id}/2026-06-01/entities/feat/feat.example.yaml`]: entityIn(id, "feat.example", "2026-06-01"),
+  });
+
+  it("a reference to an entity defined only in an unrelated book fails", () => {
+    expect(errorsOf(tree("c", { ...book(), ...sourceTree("c", R, [["2026-01-01"]]) }))).toEqual([
+      { path: "b/2026-06-01/entities/feat/feat.example.yaml", message: "references `trait.general`, which only releases outside those `b` builds on as of its release define" },
+    ]);
+  });
+
+  it("a reference to an entity of a required book passes, directly or transitively", () => {
+    expect(errorsOf(tree("c", { ...book({ requires: ["c"] }), ...sourceTree("c", R, [["2026-01-01"]]) }))).toEqual([]);
+    expect(errorsOf(tree("d", { ...book({ requires: ["c"] }), ...sourceTree("c", R, [["2026-01-01"]], { requires: ["d"] }), ...sourceTree("d", R, [["2026-01-01"]]) }))).toEqual([]);
+  });
+
+  it("a reference to an entity of the core source passes without declaring it", () => {
+    expect(errorsOf(tree("core", { ...book(), ...sourceTree("core", R, [["2026-01-01"]], { core: true }) }))).toEqual([]);
+  });
+
+  it("an errata's reference resolved by its amended source passes, and by what that source requires", () => {
+    const errata = (amends: string): Record<string, string> => book({ amends }, "SOURCE_KIND_ERRATA", "e");
+    expect(errorsOf(tree("c", { ...errata("c"), ...sourceTree("c", R, [["2026-01-01"]]) }))).toEqual([]);
+    expect(errorsOf(tree("c", { ...errata("a"), ...sourceTree("a", R, [["2026-01-01"]], { requires: ["c"] }), ...sourceTree("c", R, [["2026-01-01"]]) }))).toEqual([]);
+  });
+
+  it("a release of a required source dated after the release doesn't resolve its references, even when it is ordered first", () => {
+    // `c@2026-01-01` supersedes the errata `x@2026-06-01`, which follows `d@2026-06-01`, so `d@2026-06-01` is ordered first.
+    const files = tree("d", {
+      ...sourceTree("c", R, [["2026-01-01", [["x", "2026-06-01"]]]], { requires: ["d"] }),
+      "c/2026-01-01/entities/feat/feat.example.yaml": entityIn("c", "feat.example", "2026-01-01"),
+      ...sourceTree("x", "SOURCE_KIND_ERRATA", [["2026-06-01"]], { amends: "c", requires: ["d"] }),
+      ...sourceTree("d", R, [["2026-06-01"]]),
+    });
+    delete files["d/2026-01-01/entities/trait/trait.general.yaml"];
+    files["d/2026-06-01/entities/trait/trait.general.yaml"] = entityIn("d", "trait.general", "2026-06-01");
+    expect(errorsOf(files)).toEqual([
+      { path: "c/2026-01-01/entities/feat/feat.example.yaml", message: "references `trait.general`, which only releases outside those `c` builds on as of its release define" },
+    ]);
+  });
+
+  it("references resolve in each source's whole implied selection after all its releases apply", () => {
+    // `base` removes the trait that `later` uses; `remaster`, which `later` doesn't build on, defines it again.
+    const files = {
+      ...sourceTree("core", R, [["2026-01-01"]], { core: true }),
+      ...sourceTree("base", R, [["2026-01-01"], ["2026-03-01"]]),
+      "base/2026-01-01/entities/trait/trait.general.yaml": entityIn("base", "trait.general", "2026-01-01"),
+      "base/2026-03-01/overrides/trait.general.yaml": "targetId: trait.general\nop: OVERRIDE_OP_REMOVE\nreason: dropped\n",
+      ...sourceTree("remaster", R, [["2026-04-01"]], { revises: ["base"] }),
+      "remaster/2026-04-01/entities/trait/trait.general.yaml": entityIn("remaster", "trait.general", "2026-04-01"),
+      ...sourceTree("later", R, [["2026-02-01"], ["2026-05-01"]], { requires: ["base"] }),
+      "later/2026-02-01/entities/feat/feat.example.yaml": entityIn("later", "feat.example", "2026-02-01"),
+      "../reserved-terms.yaml": "[]\n",
+    };
+    expect(errorsOf(files)).toEqual([
+      { path: "later/2026-02-01/entities/feat/feat.example.yaml", message: "references `trait.general`, which no longer exists in the releases `later` builds on after they all apply" },
+    ]);
+  });
+
+  it("a REPLACE or PATCH target resolves in the overriding release's implied selection; a REMOVE's needn't", () => {
+    const replace = `targetId: trait.general\nop: OVERRIDE_OP_REPLACE\nreason: remastered\nentity:\n${indent(entityIn("remaster", "trait.general", "2026-04-01"))}\n`;
+    const files = (op: string): Record<string, string> => ({
+      ...sourceTree("core", R, [["2026-01-01"]], { core: true }),
+      ...sourceTree("base", R, [["2026-01-01"]]),
+      "base/2026-01-01/entities/trait/trait.general.yaml": entityIn("base", "trait.general", "2026-01-01"),
+      ...sourceTree("remaster", R, [["2026-04-01"]], { revises: ["base"] }),
+      "remaster/2026-04-01/overrides/trait.general.yaml": op,
+      "../reserved-terms.yaml": "[]\n",
+    });
+    expect(errorsOf(files(replace))).toEqual([
+      { path: "remaster/2026-04-01/overrides/trait.general.yaml", message: "override target `trait.general` is not defined in the releases `remaster` builds on as of release `remaster@2026-04-01`" },
+    ]);
+    expect(errorsOf(files('targetId: trait.general\nop: OVERRIDE_OP_PATCH\nreason: remastered\nfieldMask: "name"\nentity:\n  id: trait.general\n  name: Glow\n'))).toEqual([
+      { path: "remaster/2026-04-01/overrides/trait.general.yaml", message: "override target `trait.general` is not defined in the releases `remaster` builds on as of release `remaster@2026-04-01`" },
+    ]);
+    expect(errorsOf(files("targetId: trait.general\nop: OVERRIDE_OP_REMOVE\nreason: remastered\n"))).toEqual([]);
+  });
+
+  it("a remaster doesn't build on the source it revises for references", () => {
+    expect(errorsOf(tree("c", { ...book({ revises: ["c"] }), ...sourceTree("c", R, [["2026-01-01"]]) })).map((e) => e.message)).toEqual([
+      "references `trait.general`, which only releases outside those `b` builds on as of its release define",
+    ]);
   });
 });

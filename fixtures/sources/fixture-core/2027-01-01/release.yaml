@@ -1,0 +1,9 @@
+sourceId: fixture-core
+releaseDate: "2027-01-01"
+label: Second printing
+retrievedOn: "2027-01-01"
+supersedes:
+  - sourceId: fixture-core
+    releaseDate: "2026-06-01"
+  - sourceId: fixture-errata
+    releaseDate: "2026-09-01"

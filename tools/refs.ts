@@ -98,19 +98,32 @@ export interface ClosureOptions {
    * by the final-state check.
    */
   reported?: Set<string>;
+  /**
+   * Set when `available` is the state of the selection a release's source implies
+   * (DATA-011): `defined` is the state of every source as of that release, and a
+   * missing id in it is reported as defined only outside the sources `sourceId`
+   * builds on.
+   */
+  outside?: { defined: ReadonlyMap<string, unknown>; sourceId: string };
+  /**
+   * Set, with `everDefined`, when `available` is the whole implied selection of
+   * this source (DATA-011): a removed id is reported as gone from that selection.
+   */
+  selection?: string;
 }
 
 /**
  * Reference errors for `entities` against `available`. A missing id (or an id-like key) is reported on
  * the latest contributor whose own JSON contains it (`Resolved.contributors`),
  * falling back to the entity's `path`; with `everDefined`, an id in it is reported
- * as removed and any other as unknown. Identical (path, message) pairs appear once,
+ * as removed and any other as unknown; with `outside`, an id it defines is reported as outside the
+ * release's sources. Identical (path, message) pairs appear once,
  * and (path, id) pairs in `reported` are skipped.
  */
 export function closureErrors(
   entities: Iterable<Pick<Resolved, "json" | "path"> & Partial<Pick<Resolved, "contributors">>>,
   available: ReadonlyMap<string, unknown>,
-  { tainted = new Set(), everDefined, reported = new Set() }: ClosureOptions = {},
+  { tainted = new Set(), everDefined, reported = new Set(), outside, selection }: ClosureOptions = {},
 ): ValidationError[] {
   const seen = new Set<string>();
   const errors: ValidationError[] = [];
@@ -138,8 +151,12 @@ export function closureErrors(
       report(
         where,
         everDefined?.has(id)
-          ? `references \`${id}\`, which no longer exists after all releases apply`
-          : `references unknown id \`${id}\``,
+          ? selection !== undefined
+            ? `references \`${id}\`, which no longer exists in the releases \`${selection}\` builds on after they all apply`
+            : `references \`${id}\`, which no longer exists after all releases apply`
+          : outside?.defined.has(id)
+            ? `references \`${id}\`, which only releases outside those \`${outside.sourceId}\` builds on as of its release define`
+            : `references unknown id \`${id}\``,
       );
     }
   }

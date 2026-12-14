@@ -3,6 +3,7 @@
 id: fixture-core
 title: Fixture Core
 kind: SOURCE_KIND_RULEBOOK
+core: true
 productCode: FIXTURE-CORE
 publisher: goodmustache
 license: LICENSE_ORIGINAL

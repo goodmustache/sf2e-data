@@ -1,0 +1,22 @@
+targetId: item.pocket-lantern
+op: OVERRIDE_OP_REPLACE
+reason: Errata shortens the lantern's charge to 6 hours.
+entity:
+  id: item.pocket-lantern
+  name: Pocket Lantern
+  item:
+    level: 0
+    bulk:
+      kind: BULK_KIND_LIGHT
+  traits:
+    - name: tech
+  text:
+    - origin: TEXT_ORIGIN_ORIGINAL
+      markdown: >-
+        A palm-sized lamp that clips to clothing. It sheds bright light in a
+        10-foot radius for 6 hours before it needs recharging.
+      page: 2
+  provenance:
+    sourceId: fixture-errata
+    releaseDate: "2026-09-01"
+    page: 2

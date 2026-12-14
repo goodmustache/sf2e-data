@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRoot } from "../load.ts";
 import { orderReleases } from "../order.ts";
 import { validateLoaded } from "../validate.ts";
-import { sourceTree, tempRoot } from "./helpers.ts";
+import { type Relations, sourceTree, tempRoot } from "./helpers.ts";
 
 const R = "SOURCE_KIND_RULEBOOK";
 const E = "SOURCE_KIND_ERRATA";
@@ -91,7 +92,7 @@ describe("failed releases in the graph [DATA-010]", () => {
 
   it("a healthy release superseding a failed one gets no unknown-release error", () => {
     const root = tempRoot({
-      ...sourceTree("a", R, [["2026-01-01"]]),
+      ...sourceTree("a", E, [["2026-01-01"]], { amends: "b" }),
       ...sourceTree("b", R, [["2026-02-01", [["a", "2026-01-01"]]]]),
       "a/2026-01-01/entities/trait/trait.bad.yaml": "id: trait.bad\n",
       "../reserved-terms.yaml": "[]\n",
@@ -149,5 +150,75 @@ describe("failed releases in the graph [DATA-010]", () => {
     sources[0]!.data.id = "zzz";
     sources[0]!.releases[0]!.data.releaseDate = "1999-01-01";
     expect(orderReleases(sources).order.map((o) => o.key)).toEqual(["a@2026-01-01"]);
+  });
+});
+
+describe("relation edges in release order [DATA-010]", () => {
+  it("an errata applies after its book's earlier printing, and a printing that supersedes the errata after it", () => {
+    const { keys, errors } = order({
+      ...sourceTree("a", R, [["2024-01-01"], ["2027-01-01", [["e", "2025-01-01"]]]]),
+      ...sourceTree("e", E, [["2025-01-01"]], { amends: "a" }),
+    });
+    expect(errors).toEqual([]);
+    expect(keys).toEqual(["a@2024-01-01", "e@2025-01-01", "a@2027-01-01"]);
+  });
+
+  it.each([
+    ["requires", { requires: ["z"] }, R],
+    ["revises", { revises: ["z"] }, R],
+    ["amends", { amends: "z" }, E],
+  ] as [string, Relations, string][])("a release applies after the same-date release of a source it %s", (_field, relations, kind) => {
+    const { keys } = order({ ...sourceTree("a", kind, [["2026-01-01"]], relations), ...sourceTree("z", F, [["2026-01-01"]], { amends: "y" }), ...sourceTree("y", R, [["2020-01-01"]]) });
+    expect(keys).toEqual(["y@2020-01-01", "z@2026-01-01", "a@2026-01-01"]);
+  });
+
+  it("the implied requirement on the core source counts, and relations count transitively", () => {
+    const { keys } = order({
+      ...sourceTree("a", R, [["2026-01-01"]], { requires: ["m"] }),
+      ...sourceTree("m", R, [["2026-02-01"]], { requires: ["z"] }),
+      ...sourceTree("z", R, [["2026-01-01"]]),
+      ...sourceTree("zz-core", R, [["2026-01-01"]], { core: true }),
+    });
+    expect(keys).toEqual(["zz-core@2026-01-01", "z@2026-01-01", "a@2026-01-01", "m@2026-02-01"]);
+  });
+
+  it("a relation edge points only to releases dated on or before the dependent release", () => {
+    const { keys } = order({ ...sourceTree("a", R, [["2026-01-01"]], { requires: ["z"] }), ...sourceTree("z", R, [["2026-01-01"], ["2026-06-01"]]) });
+    expect(keys).toEqual(["z@2026-01-01", "a@2026-01-01", "z@2026-06-01"]);
+  });
+
+  it("a same-date relation edge that conflicts with `supersedes` is dropped: `supersedes` wins", () => {
+    const { keys, errors } = order({
+      ...sourceTree("a", R, [["2024-01-01"], ["2025-01-01", [["e", "2025-01-01"]]]]),
+      ...sourceTree("e", E, [["2025-01-01"]], { amends: "a" }),
+    });
+    expect(errors).toEqual([]);
+    expect(keys).toEqual(["a@2024-01-01", "e@2025-01-01", "a@2025-01-01"]);
+  });
+
+  it("a cycle within the relation edges alone drops them from ordering and is one release-order error", () => {
+    const { keys, errors } = order({
+      ...sourceTree("b", R, [["2026-01-01"]], { requires: ["a"] }),
+      ...sourceTree("a", R, [["2026-01-01"]], { requires: ["b"] }),
+      ...sourceTree("c", R, [["2026-01-01"]], { requires: ["a"] }),
+      ...sourceTree("aa", R, [["2026-01-01"]], { requires: ["c"] }),
+    });
+    expect(errors.map((e) => e.message)).toEqual(["release order cycle among releases: a@2026-01-01, b@2026-01-01"]);
+    expect(keys).toEqual(["a@2026-01-01", "b@2026-01-01", "c@2026-01-01", "aa@2026-01-01"]);
+  });
+
+  it("a relation edge is dropped only when its target supersedes the release; a cycle left through supersedes is an error", () => {
+    const d = "2026-01-01";
+    const root = tempRoot({
+      ...sourceTree("core", R, [[d]], { core: true }),
+      ...sourceTree("b", R, [[d, [["e", d]]]]),
+      ...sourceTree("e", E, [[d]], { amends: "b", requires: ["r"] }),
+      ...sourceTree("r", F, [[d]], { amends: "core", requires: ["b"] }),
+      "../reserved-terms.yaml": "[]\n",
+    });
+    const { order: ordered, errors } = orderReleases(loadRoot(root).sources);
+    expect(errors).toEqual([{ path: join(root, "b/2026-01-01/release.yaml"), message: "release order cycle among releases: b@2026-01-01, e@2026-01-01, r@2026-01-01" }]);
+    expect(ordered.map((o) => o.key)).toEqual(["core@2026-01-01", "e@2026-01-01", "b@2026-01-01", "r@2026-01-01"]);
+    expect(validateLoaded(loadRoot(root)).map((e) => e.message)).toEqual(["release order cycle among releases: b@2026-01-01, e@2026-01-01, r@2026-01-01"]);
   });
 });

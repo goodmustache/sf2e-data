@@ -25,7 +25,7 @@ tools/                                                       # TypeScript toolin
 docs/specs/                                                  # living specs
 ```
 
-See [sources/README.md](sources/README.md) for the record fields. They follow sf2e-schema v0.7.0.
+See [sources/README.md](sources/README.md) for the record fields. They follow sf2e-schema v0.8.0.
 
 ## Using the data
 
@@ -35,7 +35,7 @@ The data is published to GitHub Pages. Start from the manifest:
 https://goodmustache.github.io/sf2e-data/v1/index.json
 ```
 
-It lists every source, and each release of that source with its release date, bundle path and sha256. Each bundle (`v1/<sourceId>/<releaseDate>.json`) contains the source, the release, its entities and its overrides. Pin the releases you use by release date, apply them in ascending date order, and let later releases override earlier ones. Verify each bundle against the manifest's sha256.
+It lists every source, and each release of that source with its release date, bundle path and sha256. Each bundle (`v1/<sourceId>/<releaseDate>.json`) contains the source, the release, its entities and its overrides. Pin the releases you use, apply them in the release order sf2e-schema's `docs/model.md` gives ("Release order"), and combine sources by the relations each source declares. Verify each bundle against the manifest's sha256.
 
 ### Channels
 

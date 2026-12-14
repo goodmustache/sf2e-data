@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019).
+// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027).
 //
 // Usage: bun tools/validate.ts <root> [--fixtures]
 //
@@ -29,7 +29,8 @@ import {
   rel,
 } from "./load.ts";
 import { loadReservedTerms, reservedHits, type ReservedTerm } from "./reserved.ts";
-import { orderReleases, releaseKey } from "./order.ts";
+import { type OrderedRelease, orderReleases, releaseKey } from "./order.ts";
+import { relationErrors, relationGraph } from "./relations.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
 import { closureErrors, entityLocalErrors, grantedSpellcastingIds, presetChoiceErrors, spellcastingErrors } from "./refs.ts";
@@ -261,8 +262,10 @@ function checkBundle(source: LoadedSource, release: LoadedRelease, report: Repor
   }
 }
 
-/** Cross-file checks (release order, fold, closure, Reserved terms). */
+/** Cross-file checks (source relations, release order, fold, closure). */
 export function crossFileChecks(result: LoadResult, errors: ValidationError[], failedPaths: ReadonlySet<string>): void {
+  // DATA-025: relation problems across sources, for the sources whose source.yaml passed.
+  errors.push(...relationErrors(result.sources, failedPaths));
   // Releases with a failed file stay in the graph but are not ordered: their JSON may not be schema-valid.
   const skip = new Set<string>();
   const skipped: LoadedRelease[] = [];
@@ -284,10 +287,30 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
       if (!ordered.has(key) && !skip.has(key)) skipped.push(release);
     }
   }
-  const { snapshots, final, errors: foldErrors, tainted, patches } = foldReleases(order, taintedIds(skipped, failedPaths));
+  const relations = relationGraph(result.sources);
+  const { snapshots, final, errors: foldErrors, tainted, patches } = foldReleases(order, taintedIds(skipped, failedPaths), relations);
   errors.push(...foldErrors);
 
-  // DATA-011: references resolve in the state at their release, and in the final state.
+  // DATA-011: references resolve in the state of the selection their release's source implies, as of that release,
+  // in the final state, and in each source's whole implied selection after all its releases apply. Modelling choice:
+  // a published reference never depends on a book its source doesn't declare, so it resolves wherever the source is
+  // selected: the selection holds the core source, the sources required and amended (to a fixed point), and the
+  // releases of each dated on or before the release (RULING-026). The same holds for a REPLACE or PATCH target, since
+  // selecting a remaster doesn't select the source it revises. Collisions and scope problems were reported by the
+  // full fold above, so the selection folds' other errors are dropped.
+  type Fold = ReturnType<typeof foldReleases>;
+  const selectionFolds = new Map<string, Fold>();
+  const foldOf = (subset: OrderedRelease[]): Fold => {
+    const id = subset.map((o) => o.key).join("\0");
+    if (!selectionFolds.has(id)) selectionFolds.set(id, foldReleases(subset, tainted, relations));
+    return selectionFolds.get(id)!;
+  };
+  const selectionFold = (index: number): Fold => {
+    const { source, release } = order[index]!;
+    const implied = relations.implied(source.folder);
+    return foldOf(order.slice(0, index + 1).filter((o) => implied.has(o.source.folder) && o.release.folder <= release.folder));
+  };
+  const fullFoldErrors = new Set(foldErrors.map((e) => e.path));
   const seen = new Set(errors.map((e) => `${e.path}\0${e.message}`));
   const everDefined = new Set<string>();
   const reported = new Set<string>(); // (path, id) pairs reported at their release
@@ -299,7 +322,7 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
       errors.push(e);
     }
   };
-  for (const { release, key } of order) {
+  for (const [index, { source, release, key }] of order.entries()) {
     const snapshot = snapshots.get(key)!;
     const own: Pick<Resolved, "json" | "path">[] = release.entities.map((e) => ({ json: e.data, path: e.path }));
     for (const id of snapshot.keys()) everDefined.add(id);
@@ -311,9 +334,25 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
         own.push({ json: applyPatch({}, entity, fieldMask), path: o.path });
       }
     }
-    add(closureErrors(own, snapshot, { tainted, reported }));
+    const selection = selectionFold(index);
+    add(closureErrors(own, selection.final, { tainted, reported, outside: { defined: snapshot, sourceId: source.folder } }));
+    // A REPLACE or PATCH whose target the selection lacks; a target missing from the full fold is DATA-012's.
+    const targetsMissing = new Set(selection.errors.filter((e) => e.message.startsWith("override target `")).map((e) => e.path));
+    for (const o of sortedOverrides(release)) {
+      const { op, targetId } = o.data;
+      if ((op !== "OVERRIDE_OP_REPLACE" && op !== "OVERRIDE_OP_PATCH") || !targetsMissing.has(o.path) || fullFoldErrors.has(o.path)) continue;
+      add([{ path: o.path, message: `override target \`${String(targetId)}\` is not defined in the releases \`${source.folder}\` builds on as of release \`${key}\`` }]);
+    }
   }
   add(closureErrors(final.values(), final, { tainted, everDefined, reported }));
+  // Each source's whole implied selection, as choosing that source alone resolves it, so a later REMOVE in a source
+  // it builds on can't strand a reference that only an unrelated source's define keeps resolving.
+  const sourceIds = [...new Set(order.map((o) => o.source.folder))].sort();
+  for (const id of sourceIds) {
+    const implied = relations.implied(id);
+    const { final: whole } = foldOf(order.filter((o) => implied.has(o.source.folder)));
+    add(closureErrors(whole.values(), whole, { tainted, everDefined, reported, selection: id }));
+  }
 
   // DATA-002/009/013/015: a PATCH partial passed only the self-contained rules per file; run the schema layers,
   // the presence table and the whole-entity rules on each patched result. A schema layer

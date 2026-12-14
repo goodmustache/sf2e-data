@@ -1,0 +1,13 @@
+# Fixture source: ORIGINAL invented content for tests and previews only.
+# Nothing in fixtures/ is Paizo content.
+id: fixture-remaster
+title: Fixture Book Remastered
+kind: SOURCE_KIND_RULEBOOK
+revises:
+  - fixture-book
+productCode: FIXTURE-REMASTER
+publisher: goodmustache
+license: LICENSE_ORIGINAL
+attribution: Fixture data © 2026 Anand Gaitonde
+authors:
+  - Anand Gaitonde

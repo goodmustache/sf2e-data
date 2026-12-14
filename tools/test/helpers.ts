@@ -120,9 +120,20 @@ export function validTree(extra: Record<string, string> = {}): Record<string, st
   };
 }
 
-/** A valid source.yaml with the given id and kind. */
-export const SOURCE_OF = (id: string, kind = "SOURCE_KIND_RULEBOOK"): string =>
-  SOURCE.replace("id: demo", `id: ${id}`).replace("SOURCE_KIND_RULEBOOK", kind);
+/** A source's relation fields (MODEL-049), written as YAML lines by `relationLines`. */
+export interface Relations {
+  core?: boolean;
+  requires?: string[];
+  amends?: string;
+  revises?: string[];
+}
+
+const relationLines = ({ core, requires, amends, revises }: Relations = {}): string =>
+  `${core ? "core: true\n" : ""}${requires?.length ? `requires: [${requires.join(", ")}]\n` : ""}${amends ? `amends: ${amends}\n` : ""}${revises?.length ? `revises: [${revises.join(", ")}]\n` : ""}`;
+
+/** A valid source.yaml with the given id, kind and relations. */
+export const SOURCE_OF = (id: string, kind = "SOURCE_KIND_RULEBOOK", relations: Relations = {}): string =>
+  SOURCE.replace("id: demo", `id: ${id}`).replace("SOURCE_KIND_RULEBOOK", kind) + relationLines(relations);
 
 /** A release.yaml for `sourceId` at `date`, superseding `[sourceId, date]` pairs. */
 export const RELEASE_OF = (sourceId: string, date: string, supersedes: [string, string][] = []): string =>
@@ -136,8 +147,9 @@ export function sourceTree(
   id: string,
   kind: string,
   releases: [string, [string, string][]?][],
+  relations: Relations = {},
 ): Record<string, string> {
-  const files: Record<string, string> = { [`${id}/source.yaml`]: SOURCE_OF(id, kind) };
+  const files: Record<string, string> = { [`${id}/source.yaml`]: SOURCE_OF(id, kind, relations) };
   for (const [date, sup] of releases) files[`${id}/${date}/release.yaml`] = RELEASE_OF(id, date, sup ?? []);
   return files;
 }
