@@ -19,13 +19,17 @@
     "test": "bun --bun vitest run",
     "spec:check": "bun guard-git/spec-check.mjs --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md",
     "guard": "bun scripts/repo-guard.mjs",
-    "release:check": "bun scripts/release.mjs check"
+    "release:check": "bun scripts/release.mjs check",
+    "extract": "bun tools/extract/extract.ts",
+    "corpus": "bun tools/extract/cli.ts",
+    "extract:verify": "bun tools/extract/verify.ts"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",
     "@bufbuild/protovalidate": "^1.3.0",
     "@goodmustache/sf2e-schema": "github:goodmustache/sf2e-schema#v0.8.0",
     "ajv": "^8.20.0",
+    "pdfjs-dist": "6.5.438",
     "yaml": "2.9.1"
   },
   "devDependencies": {

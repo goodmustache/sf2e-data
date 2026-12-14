@@ -1,0 +1,150 @@
+# Names in this file belong to Paizo Inc. and are used as descriptive references under the Paizo Community Use Policy. They are not covered by the Apache-2.0 grant of tools/LICENSE.
+
+# Folders under --pdfs that are never listed, hashed or read.
+skipDirs: [Supplement]
+
+# Registered PDFs, keyed by sha256. A PDF missing here still builds, with an id and title taken from its file name.
+books:
+  3b63716ef53214ca0b19f8b5db3a696050ba442bfdfe88781b3a43b716bc4501:
+    id: player-core
+    title: Starfinder Player Core
+    kind: core
+    profile: tagged
+  e12c6cfd1a2d1e05785287baabbfca3d69cae3abe0df76a0d21f10eb67923425:
+    id: gm-core
+    title: Starfinder GM Core
+    kind: core
+    profile: tagged
+    reserved:
+      - [The Pact Worlds]
+  4e7f5ec1123b91e4476257ef6e96d8440e49e7f8b99de6bd00d53059a0437485:
+    id: alien-core
+    title: Starfinder Alien Core
+    kind: core
+    profile: tagged
+  c7263f17a9af69baf44ca12df73319c5a329cda0e5476a1861cb47caf49db5ba:
+    id: galaxy-guide
+    title: Starfinder Galaxy Guide
+    kind: core
+    profile: tagged
+    reserved:
+      - [Absalom Station]
+      - [The Idari]
+      - [The Second City]
+      - [Starlance]
+      - [Welcome to the Galaxy]
+      - [Adventures, Dystopian Adventures]
+      - [Adventures, High-Tech Adventures]
+      - [Adventures, Fantasy Adventures]
+      - [Adventures, War-Torn Adventures]
+      - [Adventures, Weird Adventures]
+    mapPages: [178, 179]
+  38b00995a515c054b84ca8c4d16f66595de5635c45e0a212216e50cc345c6efc:
+    id: galactic-ancestries
+    title: Starfinder Galactic Ancestries
+    kind: core
+    profile: tagged
+  89e298156c294ffd3f3279bc5b6aaceb250a8a2f842e6e4106b41ffdff3337e0:
+    id: tech-core
+    title: Starfinder Tech Core
+    kind: core
+    profile: tagged
+    mapPages: [169, 171]
+    sheetPages: [261, 262]
+  808837b03181ba94b401a4b7a16b7e91aec3d48b197002c1bf2005ae9025f998:
+    id: absalom-station
+    title: "Starfinder Absalom Station: Center of the Galaxy"
+    kind: supplement
+    profile: absalom
+  195fe4ccf5896410b067936f00c159a250aafb0639265bc9b91aa87e43a6c050:
+    id: player-core-errata
+    title: Starfinder Player Core Errata
+    kind: errata
+    profile: web
+    errataFor: [player-core]
+  1201431f327fb46dc6cd0ce688f67ef64ecaf75c8469aea20e06307d7592b984:
+    id: player-core-faq
+    title: Starfinder 2nd Edition Player Core FAQ
+    kind: faq
+    profile: web
+    settings:
+      styledHeadingFonts: [HelveticaNeue-Bold]
+    errataFor: [player-core, gm-core, alien-core, galaxy-guide, galactic-ancestries, tech-core]
+  6b3e3ee732c2c45b73508b67e506e174c243238135a70c4ff463d3f8274e8857:
+    id: galaxy-guide-errata
+    title: Starfinder Galaxy Guide Errata
+    kind: errata
+    profile: web
+    errataFor: [galaxy-guide]
+  84c2da5fa9e7f7ce31599a306ca131af231a1e6969091ccf00b352d13a6750a1:
+    id: winter-2025-errata
+    title: Starfinder Winter Errata Updates 2025
+    kind: blog
+    profile: web
+    errataFor: [player-core, gm-core, alien-core, galaxy-guide, galactic-ancestries, tech-core]
+  3c7e96b409d83a196635a7cd5e8df79d4b8b5c4794fd021d22ab788427889799:
+    id: sfs-1-01
+    title: "Starfinder Society Scenario #1-01: Invasion's Edge"
+    kind: scenario
+    profile: scenario
+  2839684731aa9aea401731c9dc042677d46450c1d76c97553b09588646151173:
+    id: sfs-1-04
+    title: "Starfinder Society Scenario #1-04: The Great Absalom Relay"
+    kind: scenario
+    profile: scenario
+  01bb6e98088d7f308714a5856ebe164e9fc69a3aa9edd3156f0226ca90da71ba:
+    id: sfs-1-05
+    title: "Starfinder Society Scenario #1-05: Sloughscar Summit"
+    kind: scenario
+    profile: scenario
+  17226467c1f7509edffb95742760f1ada0f9520242c12775bfae18ea83b2f16a:
+    id: sfs-1-06
+    title: "Starfinder Society Scenario #1-06: Magic in the Mist"
+    kind: scenario
+    profile: scenario
+  4d265ea4dcac124929f56a7d9177d6d741040f5239edff637eecdfabb1fa3301:
+    id: sfs-1-07
+    title: "Starfinder Society Scenario #1-07: Seize and Destroy"
+    kind: scenario
+    profile: scenario
+  84dde6024201e9cbd704fcd47895c581848802fc9fdde0a2ef222b639976737b:
+    id: sfs-1-08
+    title: "Starfinder Society Scenario #1-08: Compliance Protocol"
+    kind: scenario
+    profile: scenario
+
+# Per-profile settings. Geometry bands are fractions of page width (sideTabX) or height (the others) measured
+# from the bottom-left origin. The tagged bands are set for the 603x783 core page. The bands of the other
+# profiles are placeholders until a measurement run replaces them with the values their pages need.
+profiles:
+  tagged:
+    bands: { sideTabX: 0.89, headerY: 0.95785, chapterTabY: 0.94508, footerY: 0.05109 }
+    glyphMap: {}
+    glyphFont: Pathfinder-Icons
+    footerFont: Audiowide-Regular
+    styledHeadingFonts: [GoodOT-CondBold]
+  absalom:
+    bands: { sideTabX: 0.8925, headerY: 0.9468, chapterTabY: 0.9468, footerY: 0.05109 }
+    glyphMap: { "U+0230": one-action, "U+E002": two-actions, "U+E001": three-actions, "U+E003": free-action, "U+E004": reaction, "U+E000": fi }
+  scenario:
+    bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
+    glyphMap: {}
+    glyphFont: Pathfinder-Icons
+  web:
+    bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
+    glyphMap: {}
+  sheet:
+    bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
+    glyphMap: {}
+  map:
+    bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
+    glyphMap: {}
+
+# The TYPE of an entry heading such as "NAME FEAT 5".
+entryTypes: [FEAT, SPELL, CANTRIP, FOCUS, CREATURE, ITEM, UPGRADE, AUGMENTATION, HAZARD, CURSE, DISEASE, VEHICLE, STARSHIP, COMPUTER, SCENE, RESEARCH, SETTLEMENT, RITUAL, CRYSTAL, LEVEL]
+
+# Tokens whose printed capitalisation heading case keeps.
+keepCaps: [SRO, "ZO!", VESK-8, AbadarCorp, AI, HUD, FAQ, UPB]
+
+# Heading names that open a reserved section.
+reservedHeadings: [Physical Description, Society, Beliefs]
