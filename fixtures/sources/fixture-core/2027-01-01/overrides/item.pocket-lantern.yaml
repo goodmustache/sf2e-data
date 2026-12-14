@@ -1,0 +1,22 @@
+targetId: item.pocket-lantern
+op: OVERRIDE_OP_REPLACE
+reason: The second printing incorporates the errata to the lantern's charge.
+entity:
+  id: item.pocket-lantern
+  name: Pocket Lantern
+  item:
+    level: 0
+    bulk:
+      kind: BULK_KIND_LIGHT
+  traits:
+    - name: tech
+  text:
+    - origin: TEXT_ORIGIN_ORIGINAL
+      markdown: >-
+        A palm-sized lamp that clips to clothing. It sheds bright light in a
+        10-foot radius for 6 hours before it needs recharging.
+      page: 2
+  provenance:
+    sourceId: fixture-core
+    releaseDate: "2027-01-01"
+    page: 2

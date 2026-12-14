@@ -1,0 +1,11 @@
+# Fixture source: ORIGINAL invented content for tests and previews only.
+# Nothing in fixtures/ is Paizo content.
+id: fixture-book
+title: Fixture Book
+kind: SOURCE_KIND_RULEBOOK
+productCode: FIXTURE-BOOK
+publisher: goodmustache
+license: LICENSE_ORIGINAL
+attribution: Fixture data © 2026 Anand Gaitonde
+authors:
+  - Anand Gaitonde

@@ -35,7 +35,9 @@ function fakeRoot(): string {
   const root = tempDir("site-root-");
   writeFileSync(join(root, "package.json"), JSON.stringify({ name: "x", version: "1.2.3" }));
   cpSync(join(repoRoot, "fixtures", "sources"), join(root, "sources"), { recursive: true });
-  appendFileSync(join(root, "sources", "fixture-core", "source.yaml"), "trademarkNotice: Fixture Core is an invented name.\n");
+  for (const source of readdirSync(join(root, "sources"))) {
+    appendFileSync(join(root, "sources", source, "source.yaml"), "trademarkNotice: The fixture titles are invented names.\n");
+  }
   cpSync(join(repoRoot, "fixtures"), join(root, "fixtures"), { recursive: true });
   cpSync(join(repoRoot, "fixtures", "reserved-terms.yaml"), join(root, "reserved-terms.yaml"));
   mkdirSync(join(root, "dist"));
@@ -79,6 +81,7 @@ describe("buildSite", () => {
     expect(Object.keys(tree(out)).filter((p) => p.startsWith("v1/fixture-core/")).sort()).toEqual([
       "v1/fixture-core/2026-01-01.json",
       "v1/fixture-core/2026-06-01.json",
+      "v1/fixture-core/2027-01-01.json",
     ]);
     expect(tree(out)).toEqual(expectedSite(root, { channel: "semver", version: "1.2.3", commit: SHA, upstreams }));
   });

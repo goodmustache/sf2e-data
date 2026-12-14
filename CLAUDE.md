@@ -1,6 +1,6 @@
 # sf2e-data
 
-Versioned, machine-readable Starfinder Second Edition game data. It is authored as YAML in the proto3 JSON mapping (lowerCamelCase keys) of the sf2e-schema model, and grouped by source and release date. Every release is kept. Consumers pick releases, and later releases override earlier ones. Bundles are published to GitHub Pages at `https://goodmustache.github.io/sf2e-data/v1/` and fetched by Telescope at runtime.
+Versioned, machine-readable Starfinder Second Edition game data. It is authored as YAML in the proto3 JSON mapping (lowerCamelCase keys) of the sf2e-schema model, and grouped by source and release date. Every release is kept. Consumers pick sources; releases apply in release order, and sources combine only through the relations each `source.yaml` declares (`core`, `requires`, `amends`, `revises`). Bundles are published to GitHub Pages at `https://goodmustache.github.io/sf2e-data/v1/` and fetched by Telescope at runtime.
 
 ## Layout
 
@@ -17,7 +17,7 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 | `docs/specs/` | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy |
 | `raw/` | Local extraction output. Gitignored and never committed |
 
-Record shapes follow sf2e-schema v0.7.0; see `sources/README.md`.
+Record shapes follow sf2e-schema v0.8.0; see `sources/README.md`.
 
 ## Licensing
 

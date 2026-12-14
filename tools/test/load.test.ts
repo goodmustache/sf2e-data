@@ -30,8 +30,8 @@ describe("loader", () => {
   it("[DATA-001] loads the committed fixture source cleanly", () => {
     const { sources, issues } = loadRoot(FIXTURE_ROOT);
     expect(issues).toEqual([]);
-    expect(sources.map((s) => s.folder)).toEqual(["fixture-core"]);
-    expect(sources[0]!.releases.map((r) => r.folder)).toEqual(["2026-01-01", "2026-06-01"]);
+    expect(sources.map((s) => s.folder)).toEqual(["fixture-book", "fixture-core", "fixture-errata", "fixture-remaster"]);
+    expect(sources.map((s) => s.releases.map((r) => r.folder))).toEqual([["2026-03-01"], ["2026-01-01", "2026-06-01", "2027-01-01"], ["2026-09-01"], ["2028-01-01"]]);
   });
 
   it("[DATA-018] an unquoted releaseDate in release.yaml is an issue", () => {

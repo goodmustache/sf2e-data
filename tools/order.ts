@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Release order (DATA-010): topological by `supersedes`, ties broken by
-// releaseDate, then source-kind rank, then source id (sf2e-schema docs/model.md). Releases are
-// keyed and compared by folder names, which per-file validation requires to equal the data.
+// Release order (DATA-010): topological by `supersedes` and by the relation edges
+// (a release applies after the releases, dated on or before it, of each source it
+// requires, amends or revises, directly or transitively, the core source included),
+// ties broken by releaseDate, then source-kind rank, then source id (sf2e-schema
+// docs/model.md "Release order"). Releases are keyed and compared by folder names,
+// which per-file validation requires to equal the data.
 import type { LoadedRelease, LoadedSource } from "./load.ts";
+import { components, relationGraph } from "./relations.ts";
 import type { ValidationError } from "./validate.ts";
 
 export interface OrderedRelease {
@@ -73,6 +77,64 @@ export function orderReleases(
       }
       before.get(key)!.add(refKey);
       after.set(refKey, [...(after.get(refKey) ?? []), key]);
+    }
+  }
+
+  // Modelling choice: a source applies after what it builds on, so an errata follows its book's earlier printing
+  // and a printing that supersedes the errata follows the errata. `supersedes` is explicit and wins: a relation
+  // edge is dropped when its target supersedes the release, directly or transitively, through `supersedes` alone.
+  // A cycle left after that runs through a relation edge; it is a relation problem, and its relation edges are
+  // dropped, so ordering never fails on relations (RULING-026).
+  const graph = relationGraph(sources);
+  const releasesOf = new Map<string, string[]>();
+  for (const [key, node] of nodes) releasesOf.set(node.id, [...(releasesOf.get(node.id) ?? []), key]);
+  const superseded = new Map<string, Set<string>>();
+  const supersededBy = (from: string): Set<string> => {
+    let reached = superseded.get(from);
+    if (reached) return reached;
+    reached = new Set<string>();
+    const stack = [...before.get(from)!];
+    while (stack.length) {
+      const k = stack.pop()!;
+      if (reached.has(k)) continue;
+      reached.add(k);
+      stack.push(...before.get(k)!);
+    }
+    superseded.set(from, reached);
+    return reached;
+  };
+  const relationBefore = new Map<string, Set<string>>();
+  for (const [key, node] of nodes) {
+    const targets = [...graph.orderDeps(node.id)].flatMap((id) => releasesOf.get(id) ?? []);
+    relationBefore.set(key, new Set(targets.filter((t) => nodes.get(t)!.date <= node.date && !supersededBy(t).has(key))));
+  }
+  const combined = new Map([...nodes.keys()].map((k) => [k, [...before.get(k)!, ...relationBefore.get(k)!]]));
+  const byOrder = (x: string, y: string): number => {
+    const n = nodes.get(x)!;
+    const m = nodes.get(y)!;
+    return cmp(n.date, m.date) || n.rank - m.rank || cmp(n.id, m.id);
+  };
+  for (const group of components([...nodes.keys()], combined)) {
+    if (group.length < 2) continue;
+    const members = new Set(group);
+    let relation = false;
+    for (const k of group) {
+      for (const t of relationBefore.get(k)!) {
+        if (!members.has(t)) continue;
+        relationBefore.get(k)!.delete(t);
+        relation = true;
+      }
+    }
+    // A group with no relation edge is a `supersedes` cycle, reported below.
+    if (!relation) continue;
+    const labels = group.sort(byOrder);
+    errors.push({ path: nodes.get(labels[0]!)!.release.path, message: `release order cycle among releases: ${labels.join(", ")}` });
+  }
+  for (const [key, targets] of relationBefore) {
+    for (const t of targets) {
+      if (before.get(key)!.has(t)) continue;
+      before.get(key)!.add(t);
+      after.set(t, [...(after.get(t) ?? []), key]);
     }
   }
 

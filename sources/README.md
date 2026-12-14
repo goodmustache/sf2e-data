@@ -20,11 +20,11 @@ sources/
 - Entity ids are canonical `<id-prefix>.<slug>` (e.g. `feat.quick-reload`). The id prefix is the entity's body member name with `_` changed to `-` (`class_feature` becomes `class-feature`). The file name is the id, and the folder is the id prefix (`entities/class-feature/class-feature.<slug>.yaml`).
 - Dates (`releaseDate`, `retrievedOn`, `provenance.releaseDate`, `supersedes[].releaseDate`) are quoted strings, e.g. `"2026-01-01"`.
 - Enum values use their full schema names, e.g. `SOURCE_KIND_RULEBOOK`, `LICENSE_ORC`, `TEXT_ORIGIN_VERBATIM_ORC`, `OVERRIDE_OP_REPLACE`.
-- Consumers choose which releases to use. Later releases override earlier ones.
+- Consumers choose which sources to use. Sources are additive: a source changes another only through the relations its `source.yaml` declares (`amends` for errata and FAQs, `revises` for remasters), and needs another only through `requires` or the core source (`core: true`). See sf2e-schema `docs/model.md` "Release order".
 
 ## Records
 
-The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.7.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
+The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.8.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
 
 ## Reserved terms
 

@@ -1,0 +1,17 @@
+id: feat.steady-aim
+name: Steady Aim
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: >-
+      You brace before you shoot. If you didn't move this turn, your next
+      ranged Strike this turn gains a +1 circumstance bonus to the attack roll.
+    page: 4
+provenance:
+  sourceId: fixture-book
+  releaseDate: "2026-03-01"
+  page: 4

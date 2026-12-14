@@ -49,13 +49,20 @@ describe("bundling", () => {
   it("[DATA-005] manifest lists every release with its path and sha256", () => {
     const { out } = build();
     const manifest = JSON.parse(readFileSync(join(out, "v1/index.json"), "utf8")) as Manifest;
-    expect(manifest.sources.map((s) => s.id)).toEqual(["fixture-core"]);
-    const releases = manifest.sources[0]!.releases;
-    expect(releases.map((r) => r.path)).toEqual(["fixture-core/2026-01-01.json", "fixture-core/2026-06-01.json"]);
+    expect(manifest.sources.map((s) => s.id)).toEqual(["fixture-book", "fixture-core", "fixture-errata", "fixture-remaster"]);
+    const releases = manifest.sources.flatMap((s) => s.releases);
+    expect(releases.map((r) => r.path)).toEqual([
+      "fixture-book/2026-03-01.json",
+      "fixture-core/2026-01-01.json",
+      "fixture-core/2026-06-01.json",
+      "fixture-core/2027-01-01.json",
+      "fixture-errata/2026-09-01.json",
+      "fixture-remaster/2028-01-01.json",
+    ]);
     for (const r of releases) {
       expect(r.sha256).toBe(createHash("sha256").update(readFileSync(join(out, "v1", r.path))).digest("hex"));
     }
-    const first = JSON.parse(readFileSync(join(out, "v1", releases[0]!.path), "utf8"));
+    const first = JSON.parse(readFileSync(join(out, "v1", releases[1]!.path), "utf8"));
     expect(first.entities.map((e: { id: string }) => e.id)).toEqual(["feat.practice-swing", "item.pocket-lantern", "trait.general", "trait.tech"]);
     expect(readFileSync(join(out, "index.html"), "utf8")).toBe(LANDING);
   });
