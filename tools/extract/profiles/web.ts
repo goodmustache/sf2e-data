@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { dropGeometry } from "../geometry.ts";
-import { joinPage } from "../join.ts";
+import { joinPage, kidsInOrder } from "../join.ts";
 import type { Bbox, BookEntry, ProfileSettings, RawDoc, RawPage, StructNode, Unit } from "../types.ts";
 
 function mcidsOf(node: StructNode, into: number[]): number[] {
-  into.push(...node.mcids);
-  for (const c of node.children) mcidsOf(c, into);
+  for (const k of kidsInOrder(node)) {
+    if ("mcid" in k) into.push(k.mcid);
+    else mcidsOf(k.child, into);
+  }
   return into;
 }
 
@@ -18,8 +20,11 @@ function labelMcids(node: StructNode, into: Set<number>): Set<number> {
 /** Errata lists: every `LI` with a `Lbl` becomes one leaf `LI` holding the MCIDs of everything but the label. */
 function flattenItems(node: StructNode): StructNode {
   if (node.role === "LI" && node.children.some((c) => c.role === "Lbl")) {
-    const mcids = [...node.mcids];
-    for (const c of node.children) if (c.role !== "Lbl") mcidsOf(c, mcids);
+    const mcids: number[] = [];
+    for (const k of kidsInOrder(node)) {
+      if ("mcid" in k) mcids.push(k.mcid);
+      else if (k.child.role !== "Lbl") mcidsOf(k.child, mcids);
+    }
     return { role: "LI", mcids, children: [] };
   }
   return { ...node, children: node.children.map(flattenItems) };

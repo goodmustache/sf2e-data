@@ -9,7 +9,11 @@ export type Class = "orc" | "reserved" | "mixed" | "unknown";
 
 export interface TextItem { str: string; x: number; y: number; w: number; h: number; font: string; size: number;
   hasEOL: boolean; mcid?: number; artifact?: boolean }
-export interface StructNode { role: string; mcids: number[]; children: StructNode[] } // one tree per page
+/**
+ * One tree per page. `mcidAt[i]` is how many of `children` precede `mcids[i]` in the node's /K
+ * order; when present it has the same length as `mcids`; absent means every own MCID comes before every child. Use `kidsInOrder` to read both lists in /K order.
+ */
+export interface StructNode { role: string; mcids: number[]; children: StructNode[]; mcidAt?: number[] }
 export interface OutlineNode { title: string; pdfPage?: number; children: OutlineNode[] }
 export interface RawPage { pdfPage: number; width: number; height: number; items: TextItem[]; struct?: StructNode }
 export interface RawDoc { file: string; sha256: string; pdfPages: number; pageLabels?: (string | null)[];

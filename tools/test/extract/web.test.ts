@@ -23,6 +23,20 @@ describe("web profile", () => {
     ]);
   });
 
+  it("[EXTRACT-018] an errata item keeps its /K order around inline children", () => {
+    const struct: StructNode = {
+      role: "Root", mcids: [], children: [{
+        role: "LI", mcids: [], children: [
+          { role: "Lbl", mcids: [0], children: [] },
+          { role: "P", mcids: [1, 3], children: [{ role: "Link", mcids: [2], children: [] }], mcidAt: [0, 1] },
+        ],
+      }],
+    };
+    const items: TextItem[] = [0, 1, 2, 3].map((m) => ({ str: ["1.", "see ", "page 4", " now"][m] as string, x: 10 + m * 20, y: 700, w: 15, h: 10, font: "Body", size: 10, hasEOL: false, mcid: m }));
+    const doc: RawDoc = { file: "x", sha256: "0", pdfPages: 1, outline: [], pages: [{ pdfPage: 1, width: 600, height: 800, items, struct }] };
+    expect(webUnits(doc, book("errata"), base).map((u) => [u.role, u.text])).toEqual([["ErrataItem", "see page 4 now"]]);
+  });
+
   it("[EXTRACT-018] FAQ question + answers are one item", async () => {
     const doc = await readPdf(writeFixture(webErrata()));
     const settings: ProfileSettings = { ...base, styledHeadingFonts: ["Helvetica-Bold"] };

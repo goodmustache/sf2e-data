@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { inlineMcids, joinItems, walkChildren } from "./join.ts";
+import { inlineMcids, joinItems, kidsInOrder, walkChildren } from "./join.ts";
 import type { Bbox, ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
 
 function allMcids(node: StructNode, into: number[]): void {
-  into.push(...node.mcids);
-  for (const c of node.children) allMcids(c, into);
+  for (const k of kidsInOrder(node)) {
+    if ("mcid" in k) into.push(k.mcid);
+    else allMcids(k.child, into);
+  }
 }
 
 function union(items: TextItem[]): Bbox {
@@ -99,10 +101,10 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
     let seenRow = false;
     const orphans = (node: StructNode): void => {
       if (node.role === "TR") seenRow = true;
-      (seenRow ? after : before).push(...node.mcids);
-      for (const c of node.children) {
-        if (c.role === "Table" || (node.role === "TR" && (c.role === "TH" || c.role === "TD"))) continue;
-        orphans(c);
+      for (const k of kidsInOrder(node)) {
+        if ("mcid" in k) (seenRow ? after : before).push(k.mcid);
+        else if (k.child.role === "Table" || (node.role === "TR" && (k.child.role === "TH" || k.child.role === "TD"))) continue;
+        else orphans(k.child);
       }
     };
     orphans(table);

@@ -96,11 +96,27 @@ describe("mergeDropCaps", () => {
   });
 });
 
-function node(role: string, mcids: number[], children: StructNode[] = []): StructNode {
-  return { role, mcids, children };
+function node(role: string, mcids: number[], children: StructNode[] = [], mcidAt?: number[]): StructNode {
+  return mcidAt ? { role, mcids, children, mcidAt } : { role, mcids, children };
 }
 
 describe("joinPage", () => {
+  it("[EXTRACT-009] a leaf's own MCIDs and inline children join in /K order", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("P", [0, 2], [node("Link", [1])], [0, 1])]),
+    };
+    const kept = [it_("see ", { mcid: 0 }), it_("page 4", { mcid: 1 }), it_(" now", { mcid: 2 })];
+    expect(joinPage(page, kept, settings).map((u) => u.text)).toEqual(["see page 4 now"]);
+  });
+  it("[EXTRACT-009] a non-leaf node's own MCIDs and inline children join in /K order around a block child", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("Sect", [0, 3], [node("Link", [1]), node("H1", [2])], [0, 2])]),
+    };
+    const kept = [it_("a ", { mcid: 0 }), it_("b ", { mcid: 1 }), it_("Head", { mcid: 2 }), it_("c", { mcid: 3 })];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["Sect", "a b"], ["H1", "Head"], ["Sect", "c"]]);
+  });
   it("[EXTRACT-018] a NonStruct wrapper under a P is part of the P's text, not a unit of its own role", () => {
     const page: RawPage = {
       pdfPage: 1, width: 600, height: 800, items: [],

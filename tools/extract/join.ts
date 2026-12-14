@@ -93,6 +93,17 @@ export function isStructChild(child: StructNode): boolean {
   return child.role === "NonStruct" && child.children.some(isStructChild);
 }
 
+/** A node's own MCIDs and child elements in /K order. */
+export function kidsInOrder(node: StructNode): ({ mcid: number } | { child: StructNode })[] {
+  const out: ({ mcid: number } | { child: StructNode })[] = [];
+  let m = 0;
+  for (let c = 0; c <= node.children.length; c++) {
+    while (m < node.mcids.length && (node.mcidAt?.[m] ?? 0) <= c) out.push({ mcid: node.mcids[m++] as number });
+    if (c < node.children.length) out.push({ child: node.children[c] as StructNode });
+  }
+  return out;
+}
+
 /** The children a struct walk descends into for structure (see `isStructChild`). */
 export function walkChildren(node: StructNode): StructNode[] {
   return node.children.filter(isStructChild);
@@ -103,16 +114,18 @@ export function walkChildren(node: StructNode): StructNode[] {
  * is inline content: its cells' MCIDs are included (and it gets no placeholder).
  */
 export function inlineMcids(node: StructNode, into: number[], inInline = false): void {
-  into.push(...node.mcids);
-  for (const c of node.children) {
-    if (!isStructChild(c)) inlineMcids(c, into, true);
-    else if (inInline && c.role === "Table") allMcidList(c, into);
+  for (const k of kidsInOrder(node)) {
+    if ("mcid" in k) into.push(k.mcid);
+    else if (!isStructChild(k.child)) inlineMcids(k.child, into, true);
+    else if (inInline && k.child.role === "Table") allMcidList(k.child, into);
   }
 }
 
 function allMcidList(node: StructNode, into: number[]): void {
-  into.push(...node.mcids);
-  for (const c of node.children) allMcidList(c, into);
+  for (const k of kidsInOrder(node)) {
+    if ("mcid" in k) into.push(k.mcid);
+    else allMcidList(k.child, into);
+  }
 }
 
 const isBlank = (i: TextItem): boolean => i.str.trim() === "";
@@ -198,23 +211,27 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
       for (const c of walkChildren(node)) walk(c, childPath, sect);
       return;
     }
-    if (node.mcids.length > 0) {
-      const unit = make(node.role, path, itemsOfMcids(node.mcids, byMcid), sect);
+    // Own MCIDs and consecutive inline children, in /K order, form one run; a structural child ends it.
+    // A run holding own MCIDs keeps the node's role, an all-inline run is a "P".
+    let run: number[] = [];
+    let ownRun = false;
+    const flush = (): void => {
+      if (run.length === 0) return;
+      const unit = ownRun ? make(node.role, path, itemsOfMcids(run, byMcid), sect) : make("P", childPath, itemsOfMcids(run, byMcid), sect);
       if (unit.text !== "") units.push(unit);
+      run = [];
+      ownRun = false;
+    };
+    for (const k of kidsInOrder(node)) {
+      if ("mcid" in k) {
+        run.push(k.mcid);
+        ownRun = true;
+      } else if (isStructChild(k.child)) {
+        flush();
+        walk(k.child, childPath, sect);
+      } else inlineMcids(k.child, run, true);
     }
-    const kids = node.children;
-    for (let i = 0; i < kids.length; i++) {
-      const c = kids[i] as StructNode;
-      if (isStructChild(c)) {
-        walk(c, childPath, sect);
-        continue;
-      }
-      const mcids: number[] = [];
-      for (; i < kids.length && !isStructChild(kids[i] as StructNode); i++) inlineMcids(kids[i] as StructNode, mcids, true);
-      i--;
-      const unit = make("P", childPath, itemsOfMcids(mcids, byMcid), sect);
-      if (unit.text !== "") units.push(unit);
-    }
+    flush();
   };
   if (page.struct) walk(page.struct, []);
 
