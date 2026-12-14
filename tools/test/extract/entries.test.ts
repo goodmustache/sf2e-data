@@ -180,6 +180,93 @@ describe("assignEntries", () => {
     expect(r.units[2]?.entryPath).toEqual(["B", "Koruvi", "Koruvi Endling"]);
     expect(r.units[3]?.entryPath).toEqual(["B", "Koruvi", "Koruvi Endling"]);
   });
+  it("[EXTRACT-011] a merge that renames a level gives the heading and the units below it the merged path, and no other unit", () => {
+    const r = assignEntries([
+      h("H2", "ALPHA", ["B", "Alpha"], 2),
+      u("P", BODY, ["B", "Alpha"]),
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      u("P", BODY, ["B", "Koruvi"]),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+      h("H2", "AFTER", ["B", "After"], 2),
+      u("P", BODY, ["B", "After"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Alpha"], ["B", "Alpha"],
+      ["B", "Koruvi Endling"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"],
+      ["B", "After"], ["B", "After"],
+    ]);
+  });
+  it("[EXTRACT-011] a merge that differs from the level only in case keeps the printed level's casing", () => {
+    const r = assignEntries([
+      h("H2", "Glow Lens", ["Gear", "Glow Lens"], 2),
+      u("P", BODY, ["Gear", "Glow Lens"]),
+      styledEntry("GLOW LENS ITEM 4", ["Gear", "Glow Lens"]),
+      u("P", BODY, ["Gear", "Glow Lens"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([["Gear", "Glow Lens"], ["Gear", "Glow Lens"], ["Gear", "Glow Lens"], ["Gear", "Glow Lens"]]);
+    const k = assignEntries([h("H2", "GlowLens", ["Gear", "GlowLens"], 2), styledEntry("GLOWLENS ITEM 4", ["Gear", "GlowLens"])], config, bookEntry);
+    expect(k.units[1]?.entryPath).toEqual(["Gear", "GlowLens"]);
+  });
+  it("[EXTRACT-011] a renamed level also renames the sub-headings and later entries under it, until the level closes", () => {
+    const r = assignEntries([
+      h("H2", "ZORP (BIG FORM)", ["B", "Zorp (Big Form)"], 2),
+      styledEntry("ZORP CREATURE 9", ["B", "Zorp (Big Form)"]),
+      u("P", BODY, ["B", "Zorp (Big Form)"]),
+      h("H3", "ZORP SIDEBAR", ["B", "Zorp (Big Form)", "Zorp Sidebar"], 3),
+      u("P", BODY, ["B", "Zorp (Big Form)", "Zorp Sidebar"]),
+      h("H2", "NEXT", ["B", "Next"], 2),
+      u("P", BODY, ["B", "Next"]),
+      h("H2", "ZORP (BIG FORM)", ["B", "Zorp (Big Form)"], 2),
+      u("P", BODY, ["B", "Zorp (Big Form)"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Zorp"], ["B", "Zorp"], ["B", "Zorp"],
+      ["B", "Zorp", "Zorp Sidebar"], ["B", "Zorp", "Zorp Sidebar"],
+      ["B", "Next"], ["B", "Next"],
+      ["B", "Zorp (Big Form)"], ["B", "Zorp (Big Form)"],
+    ]);
+  });
+  it("[EXTRACT-011] a sidebar under the level before the entry is renamed too, and a stray caption does not end the rename", () => {
+    const r = assignEntries([
+      h("H2", "ZORP (BIG FORM)", ["B", "Zorp (Big Form)"], 2),
+      u("P", BODY, ["B", "Zorp (Big Form)", "Box"], { sidebar: "Box" }),
+      styledEntry("ZORP CREATURE 9", ["B", "Zorp (Big Form)"]),
+      u("Caption", "A lamp", ["B"]),
+      h("H3", "ZORP SIDEBAR", ["B", "Zorp (Big Form)", "Zorp Sidebar"], 3),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Zorp"], ["B", "Zorp", "Box"], ["B", "Zorp"], ["B", "Zorp"], ["B", "Zorp", "Zorp Sidebar"],
+    ]);
+  });
+  it("[EXTRACT-011] a second entry under a renamed level closes the first entry's level, not the old one", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+      styledEntry("ELDER KORUVI CREATURE 5", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Koruvi Endling"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"],
+      ["B", "Elder Koruvi"], ["B", "Elder Koruvi"],
+    ]);
+  });
+  it("[EXTRACT-011] a repeated level heading before the entry is renamed with the first", () => {
+    const r = assignEntries([
+      h("H2", "ZORP (BIG FORM)", ["B", "Zorp (Big Form)"], 2),
+      u("P", BODY, ["B", "Zorp (Big Form)"]),
+      h("H2", "ZORP (BIG FORM)", ["B", "Zorp (Big Form)"], 2),
+      styledEntry("ZORP CREATURE 9", ["B", "Zorp (Big Form)"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([["B", "Zorp"], ["B", "Zorp"], ["B", "Zorp"], ["B", "Zorp"]]);
+  });
+  it("[EXTRACT-011] a prefix merge keeps the printed level's casing for the shared part", () => {
+    const longer = assignEntries([h("H2", "AAC Vigil (Mk 2)", ["B", "AAC Vigil (Mk 2)"], 2), styledEntry("AAC VIGIL STARSHIP 3", ["B", "AAC Vigil (Mk 2)"])], config, bookEntry);
+    expect(longer.units.map((x) => x.entryPath)).toEqual([["B", "AAC Vigil"], ["B", "AAC Vigil"]]);
+    const shorter = assignEntries([h("H2", "AAC Vigil", ["B", "AAC Vigil"], 2), styledEntry("AAC VIGIL ELITE STARSHIP 3", ["B", "AAC Vigil"])], config, bookEntry);
+    expect(shorter.units.map((x) => x.entryPath)).toEqual([["B", "AAC Vigil Elite"], ["B", "AAC Vigil Elite"]]);
+  });
   it("[EXTRACT-011] a typed entry closes the previous entry instead of nesting under it", () => {
     const r = assignEntries([
       h("H2", "KORUVI", ["B", "Koruvi"], 2),

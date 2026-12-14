@@ -71,6 +71,21 @@ function closer(parent: string, last: string, name: string): boolean {
 
 interface Current { head: EntryHead; path: string[] }
 
+/** A level renamed by an entry merge: units whose printed path starts with `from` take `to` instead. */
+interface Rename { from: string[]; to: string[] }
+
+const startsWith = (path: string[], prefix: string[]): boolean => prefix.every((l, i) => path[i] === l);
+
+/** The merged level's name: the printed level's casing for the part both names share, the entry's name for the rest. */
+function mergedLevel(printed: string | undefined, name: string): string {
+  if (printed === undefined) return name;
+  const p = printed.toLowerCase();
+  const n = name.toLowerCase();
+  if (n.startsWith(p)) return printed + name.slice(printed.length);
+  if (p.startsWith(n)) return printed.slice(0, name.length);
+  return name;
+}
+
 /**
  * Turns heading-styled units that parse as entry headings into entries and attaches the following units
  * to them [EXTRACT-011]. `entry` selects the book's styled-heading fonts.
@@ -91,7 +106,14 @@ export function assignEntries(units: Placed[], config: BooksConfig, entry: BookE
   let lastHead: Placed | undefined;
   const entryPaths = new Set<string>();
 
-  for (const u of units) {
+  let renames: Rename[] = [];
+
+  for (const printed of units) {
+    // A level renamed by an entry merge is renamed for every unit under it until the level closes.
+    // A caption sits under whatever path is current, so it never ends a rename.
+    if (printed.role !== "Caption") renames = renames.filter((r) => startsWith(printed.headings, r.from));
+    const rename = renames.reduce<Rename | undefined>((best, r) => (best === undefined || r.from.length > best.from.length ? r : best), undefined);
+    const u: Placed = rename === undefined ? printed : { ...printed, headings: [...rename.to, ...printed.headings.slice(rename.from.length)] };
     // A map page closes any open entry: a map label is never part of an entry's body or an entry heading.
     if (u.role === "MapLabel") {
       current = undefined;
@@ -122,7 +144,16 @@ export function assignEntries(units: Placed[], config: BooksConfig, entry: BookE
         const own = STAT_BLOCK_TYPES.has(head.type) ? base.findLastIndex((l) => norm(l) === norm(head.name)) : -1;
         const same = own >= 0 && !base.slice(own + 1).some((l) => prefixRelated(norm(l), norm(head.name))) ? own : -1;
         const equal = last !== undefined && norm(last) === norm(head.name);
-        const path = same >= 0 ? [...base.slice(0, same), name] : merge || equal ? [...base.slice(0, -1), name] : [...base, name];
+        const renamed = same >= 0 ? base.slice(0, same + 1) : merge || equal ? base : undefined;
+        const path = renamed === undefined ? [...base, name] : [...renamed.slice(0, -1), mergedLevel(renamed.at(-1), name)];
+        // The level's own heading and the units under it up to this entry take the merged path, so one entry cites one path.
+        if (renamed !== undefined && !startsWith(path, renamed)) {
+          for (let i = out.length - 1; i >= 0 && startsWith(out[i]?.entryPath ?? [], renamed); i--) {
+            const x = out[i];
+            if (x !== undefined) out[i] = { ...x, entryPath: [...path, ...x.entryPath.slice(renamed.length)] };
+          }
+          renames.push({ from: printed.headings.slice(0, renamed.length), to: path });
+        }
         current = { head, path };
         entryPaths.add(JSON.stringify(path));
         out.push({ ...u, entry: head, entryPath: path });
