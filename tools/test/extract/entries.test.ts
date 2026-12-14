@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, describe, expect, it } from "vitest";
+import { assignEntries, classFeature, parseEntryHeading, unknownTypeHeading } from "../../extract/entries.ts";
+import { dropGeometry } from "../../extract/geometry.ts";
+import { joinPage, mergeDropCaps } from "../../extract/join.ts";
+import { buildPaths } from "../../extract/paths.ts";
+import { readPdf } from "../../extract/pdf/reader.ts";
+import type { BookEntry, BooksConfig, OutlineNode, Placed, ProfileSettings, Unit } from "../../extract/types.ts";
+import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
+
+afterEach(cleanupFixtures);
+
+const TYPES = ["FEAT", "ITEM", "SPELL", "CANTRIP", "CREATURE", "HAZARD", "STARSHIP"];
+const settings: ProfileSettings = {
+  bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
+  styledHeadingFonts: ["FixtureHeading"],
+  glyphMap: {
+    "U+E100": "one-action",
+    "U+E101": "two-actions",
+    "U+E102": "three-actions",
+    "U+E103": "reaction",
+    "U+E104": "free-action",
+  },
+};
+const config = {
+  books: [],
+  profiles: { tagged: settings, absalom: settings, scenario: settings, web: settings, sheet: settings, map: settings },
+  entryTypes: TYPES,
+  keepCaps: [],
+  reservedHeadings: [],
+} as BooksConfig;
+const bookEntry = { sha256: "0".repeat(64), id: "t", title: "T", kind: "core", profile: "tagged" } as BookEntry;
+
+describe("parseEntryHeading", () => {
+  it("[EXTRACT-011] parses name, glyphs, type and level", () => {
+    expect(parseEntryHeading("QUICK TINKER [one-action] FEAT 2", TYPES)).toEqual({
+      name: "QUICK TINKER", type: "FEAT", level: "2", actions: ["one-action"],
+    });
+  });
+  it("[EXTRACT-011] name runs into type", () => {
+    expect(parseEntryHeading("GLOWMOTHMACHINECREATURE 9", TYPES)).toMatchObject({ name: "GLOWMOTHMACHINE", type: "CREATURE", level: "9" });
+  });
+  it("[EXTRACT-011] negative and plus levels", () => {
+    expect(parseEntryHeading("DUST MOTE CREATURE –1", TYPES)?.level).toBe("-1");
+    expect(parseEntryHeading("DUST MOTE CREATURE −1", TYPES)?.level).toBe("-1");
+    expect(parseEntryHeading("LAMP FEAT 4+", TYPES)?.level).toBe("4+");
+  });
+  it("[EXTRACT-011] TO glyph range", () => {
+    expect(parseEntryHeading("RELIGHT [one-action] TO [three-actions] SPELL 1", TYPES)).toEqual({
+      name: "RELIGHT", type: "SPELL", level: "1", actions: ["one-action", "three-actions"],
+    });
+  });
+  it("[EXTRACT-011] OR between two glyphs is stripped like TO, and only there", () => {
+    expect(parseEntryHeading("RELIGHT [two-actions] OR [one-action] FEAT 1", TYPES)).toEqual({
+      name: "RELIGHT", type: "FEAT", level: "1", actions: ["two-actions", "one-action"],
+    });
+    expect(parseEntryHeading("LEAP OR FEAT 2", TYPES)).toMatchObject({ name: "LEAP OR", type: "FEAT" });
+  });
+  it("[EXTRACT-011] TO or OR needs no space around it between two glyphs", () => {
+    expect(parseEntryHeading("RELIGHT [one-action]TO[three-actions] SPELL 1", TYPES)).toMatchObject({ name: "RELIGHT", actions: ["one-action", "three-actions"] });
+    expect(parseEntryHeading("RELIGHT [two-actions]OR[one-action] FEAT 1", TYPES)).toMatchObject({ name: "RELIGHT", actions: ["two-actions", "one-action"] });
+  });
+  it("[EXTRACT-011] stray bracket flagged", () => {
+    expect(parseEntryHeading("PAUSE [ [free-action] FEAT 1", TYPES)).toEqual({
+      name: "PAUSE", type: "FEAT", level: "1", actions: ["free-action"], needsReview: ["stray-bracket"],
+    });
+  });
+  it("[EXTRACT-011] an event or obstacle heading is no entry form of its own", () => {
+    expect(parseEntryHeading("EVENT 2: LAMP RIOT DC 15 DIFFICULTY 3", TYPES)).toBeUndefined();
+    expect(parseEntryHeading("SLIPPERY STAIRS OBSTACLE 4", TYPES)).toBeUndefined();
+  });
+  it("[EXTRACT-011] TO is stripped only after a glyph", () => {
+    expect(parseEntryHeading("LEAP TO FEAT 2", TYPES)).toMatchObject({ name: "LEAP TO", type: "FEAT" });
+  });
+  it("[EXTRACT-011] TYPE needs a word boundary unless the name is at least 3 letters", () => {
+    expect(parseEntryHeading("DEFEAT 2", TYPES)).toBeUndefined();
+    expect(parseEntryHeading("GLOWMOTHMACHINECREATURE 9", TYPES)).toMatchObject({ name: "GLOWMOTHMACHINE" });
+    expect(parseEntryHeading("LAMP FEAT 2", TYPES)).toMatchObject({ name: "LAMP", type: "FEAT" });
+  });
+  it("[EXTRACT-011] level band and class-feature suffix are not entries", () => {
+    expect(parseEntryHeading("5TH LEVEL", TYPES)).toBeUndefined();
+    expect(parseEntryHeading("BRIGHT TONGUE 19TH", TYPES)).toBeUndefined();
+    expect(parseEntryHeading("LANTERN GADGET 3", TYPES)).toBeUndefined();
+  });
+  it("[EXTRACT-011] unknown TYPE word detected, known and bands excluded", () => {
+    expect(unknownTypeHeading("LANTERN GADGET 3", TYPES)).toBe("GADGET");
+    expect(unknownTypeHeading("LANTERN FEAT 3", TYPES)).toBeUndefined();
+    expect(unknownTypeHeading("SPELL LEVEL 3", TYPES)).toBeUndefined();
+    expect(unknownTypeHeading("Lantern Gadget 3", TYPES)).toBeUndefined();
+  });
+});
+
+const BODY = "This lamp glows when it is dark outside.";
+const u = (role: string, text: string, headings: string[], extra: Partial<Placed> = {}): Placed => ({
+  pdfPage: 1, role, structPath: ["Document"], text, font: "FixtureBody", size: 10, bbox: [0, 0, 1, 1], headings, ...extra,
+});
+const h = (role: string, text: string, headings: string[], level: number): Placed =>
+  u(role, text, headings, { font: "FixtureHeading", size: 16, heading: { level, source: "struct" } });
+const styledEntry = (text: string, headings: string[]): Placed => u("P", text, headings, { font: "FixtureHeading", size: 12 });
+
+describe("classFeature", () => {
+  it("[EXTRACT-011] a class-feature level suffix is stripped, printed bare or in parentheses", () => {
+    expect(classFeature("Bright Tongue 19th")).toEqual({ name: "Bright Tongue", level: "19" });
+    expect(classFeature("Bright Tongue (19th)")).toEqual({ name: "Bright Tongue", level: "19" });
+  });
+});
+
+describe("assignEntries", () => {
+  it("[EXTRACT-011] styled entry heading gets entryPath and owns following units", () => {
+    const r = assignEntries([h("H1", "HAZARDS", ["Hazards"], 1), styledEntry("GLOWMOTH SWARM [two-actions] CREATURE 3", ["Hazards"]), u("P", BODY, ["Hazards"]), h("H2", "NEXT", ["Hazards", "Next"], 2), u("P", BODY, ["Hazards", "Next"])], config, bookEntry);
+    expect(r.units[1]?.entry).toEqual({ name: "GLOWMOTH SWARM", type: "CREATURE", level: "3", actions: ["two-actions"] });
+    expect(r.units[1]?.entryPath).toEqual(["Hazards", "Glowmoth Swarm"]);
+    expect(r.units[2]?.entry?.name).toBe("GLOWMOTH SWARM");
+    expect(r.units[2]?.entryPath).toEqual(["Hazards", "Glowmoth Swarm"]);
+    expect(r.units[3]?.entry).toBeUndefined();
+    expect(r.units[4]?.entryPath).toEqual(["Hazards", "Next"]);
+  });
+  it("[EXTRACT-019] [EXTRACT-020] a map page closes the open entry: its labels and the text after it are outside the entry", () => {
+    const r = assignEntries([
+      styledEntry("A FEAT 1", ["S"]), u("P", BODY, ["S"]),
+      u("MapLabel", "Lamp Hall", ["S"], { pdfPage: 2 }), u("MapLabel", "WICK FEAT 2", ["S"], { pdfPage: 2, font: "FixtureHeading", size: 12 }),
+      u("P", BODY, ["S"], { pdfPage: 3 }),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entry?.name)).toEqual(["A", "A", undefined, undefined, undefined]);
+    expect(r.units.slice(2).map((x) => x.entryPath)).toEqual([["S"], ["S"], ["S"]]);
+  });
+  it("[EXTRACT-011] a next entry ends the previous one", () => {
+    const r = assignEntries([styledEntry("A FEAT 1", ["S"]), u("P", BODY, ["S"]), styledEntry("B FEAT 2", ["S"]), u("P", BODY, ["S"])], config, bookEntry);
+    expect(r.units.map((x) => x.entry?.name)).toEqual(["A", "A", "B", "B"]);
+  });
+  it("[EXTRACT-011] inline bold runs, captions and non-styled paragraphs are never entries", () => {
+    const r = assignEntries([
+      u("P", "TINKER FEAT 2", ["S"]),
+      u("Caption", "LAMP FEAT 2", ["S"], { font: "FixtureHeading", size: 16 }),
+      u("P", "LAMP FEAT 2", ["S"], { cells: [["LAMP FEAT 2"]] }),
+    ], config, bookEntry);
+    expect(r.units.every((x) => x.entry === undefined)).toBe(true);
+    expect(r.units.map((x) => x.entryPath)).toEqual([["S"], ["S"], ["S"]]);
+  });
+  it("[EXTRACT-011] unknown TYPE reported and starts a section, not an entry body", () => {
+    const r = assignEntries([styledEntry("LAMP FEAT 1", ["S"]), u("P", BODY, ["S"]), h("H2", "LANTERN GADGET 3", ["S", "Lantern Gadget 3"], 2), u("P", BODY, ["S", "Lantern Gadget 3"])], config, bookEntry);
+    expect(r.unknownTypes).toEqual(["GADGET"]);
+    expect(r.units[3]?.entry).toBeUndefined();
+  });
+  it("[EXTRACT-011] class-feature suffix stays a section heading with level set", () => {
+    const us: Unit[] = [
+      { pdfPage: 1, role: "H1", structPath: ["Document"], text: "BRIGHT TONGUE 19TH", font: "FixtureHeading", size: 16, bbox: [0, 0, 1, 1] },
+      { pdfPage: 1, role: "H2", structPath: ["Document"], text: "5TH LEVEL", font: "FixtureHeading", size: 16, bbox: [0, 0, 1, 1] },
+    ];
+    const r = assignEntries(buildPaths(us, [], config, bookEntry), config, bookEntry);
+    expect(r.units.every((x) => x.entry === undefined)).toBe(true);
+    expect(r.units[0]?.headings).toEqual(["Bright Tongue"]);
+    expect(r.units[0]?.level).toBe("19");
+    expect(r.units[1]?.level).toBeUndefined();
+  });
+  it("[EXTRACT-011] creature dedupes with H2 prefix both ways", () => {
+    const a = assignEntries([h("H2", "GLOWMOTH (LAMP MOTH)", ["Bestiary", "Glowmoth (Lamp Moth)"], 2), styledEntry("GLOWMOTH CREATURE 1", ["Bestiary", "Glowmoth (Lamp Moth)"]), u("P", BODY, ["Bestiary", "Glowmoth (Lamp Moth)"])], config, bookEntry);
+    expect(a.units[1]?.entryPath).toEqual(["Bestiary", "Glowmoth"]);
+    expect(a.units[2]?.entryPath).toEqual(["Bestiary", "Glowmoth"]);
+    const b = assignEntries([h("H2", "KITEFIN", ["Bestiary", "Kitefin"], 2), styledEntry("KITEFIN ELDER CREATURE 5", ["Bestiary", "Kitefin"])], config, bookEntry);
+    expect(b.units[1]?.entryPath).toEqual(["Bestiary", "Kitefin Elder"]);
+  });
+  it("[EXTRACT-011] sibling stat blocks under one H2 all dedupe", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+      styledEntry("KORUVI ELDER CREATURE 5", ["B", "Koruvi"]),
+    ], config, bookEntry);
+    expect(r.units[1]?.entryPath).toEqual(["B", "Koruvi Endling"]);
+    expect(r.units[3]?.entryPath).toEqual(["B", "Koruvi Elder"]);
+  });
+  it("[EXTRACT-011] an entry equal to the heading above merges under a prefix-related family heading", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      h("H3", "KORUVI ENDLING", ["B", "Koruvi", "Koruvi Endling"], 3),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi", "Koruvi Endling"]),
+      u("P", BODY, ["B", "Koruvi", "Koruvi Endling"]),
+    ], config, bookEntry);
+    expect(r.units[2]?.entryPath).toEqual(["B", "Koruvi", "Koruvi Endling"]);
+    expect(r.units[3]?.entryPath).toEqual(["B", "Koruvi", "Koruvi Endling"]);
+  });
+  it("[EXTRACT-011] a typed entry closes the previous entry instead of nesting under it", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      h("H3", "KORUVI ENDLING", ["B", "Koruvi", "Koruvi Endling"], 3),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi", "Koruvi Endling"]),
+      u("P", BODY, ["B", "Koruvi", "Koruvi Endling"]),
+      styledEntry("ELDER KORUVI CREATURE 5", ["B", "Koruvi", "Koruvi Endling"]),
+      u("P", BODY, ["B", "Koruvi", "Koruvi Endling"]),
+    ], config, bookEntry);
+    expect(r.units[4]?.entryPath).toEqual(["B", "Koruvi", "Elder Koruvi"]);
+    expect(r.units[5]?.entryPath).toEqual(["B", "Koruvi", "Elder Koruvi"]);
+  });
+  it("[EXTRACT-011] a stat block merges with the level of its own name further up the path", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI ENDLING", ["B", "Koruvi Endling"], 2),
+      h("H3", "OTHER KORUVI", ["B", "Koruvi Endling", "Other Koruvi"], 3),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi Endling", "Other Koruvi"]),
+    ], config, bookEntry);
+    expect(r.units[2]?.entryPath).toEqual(["B", "Koruvi Endling"]);
+  });
+  it("[EXTRACT-011] an entry of any type named like the level directly above it takes that level", () => {
+    const r = assignEntries([
+      h("H2", "GLOW LENS", ["Gear", "Glow Lens"], 2),
+      styledEntry("GLOW LENS ITEM 4", ["Gear", "Glow Lens"]),
+      u("P", BODY, ["Gear", "Glow Lens"]),
+    ], config, bookEntry);
+    expect(r.units[1]?.entry?.type).toBe("ITEM");
+    expect(r.units[1]?.entryPath).toEqual(["Gear", "Glow Lens"]);
+    expect(r.units[2]?.entryPath).toEqual(["Gear", "Glow Lens"]);
+  });
+  it("[EXTRACT-011] a family heading at path depth 3 still dedupes", () => {
+    const r = assignEntries([h("H2", "KORUVI", ["Bestiary", "Creatures", "Koruvi"], 3), styledEntry("KORUVI ENDLING CREATURE 3", ["Bestiary", "Creatures", "Koruvi"])], config, bookEntry);
+    expect(r.units[1]?.entryPath).toEqual(["Bestiary", "Creatures", "Koruvi Endling"]);
+  });
+  it("[EXTRACT-011] a styled-P subheading under the family heading blocks dedupe", () => {
+    const third = u("P", "GLOWMOTH FORM", ["A", "Glowmoth", "Glowmoth Form"], { font: "FixtureHeading", size: 16, heading: { level: 3, source: "styled" } });
+    const r = assignEntries([third, styledEntry("GLOWMOTH CREATURE 1", ["A", "Glowmoth", "Glowmoth Form"])], config, bookEntry);
+    expect(r.units[1]?.entryPath).toEqual(["A", "Glowmoth", "Glowmoth Form", "Glowmoth"]);
+  });
+  it("[EXTRACT-011] an unknown-TYPE styled P without heading ends the entry", () => {
+    const r = assignEntries([styledEntry("LAMP FEAT 1", ["S"]), styledEntry("LANTERN GADGET 3", ["S"]), u("P", BODY, ["S"])], config, bookEntry);
+    expect(r.unknownTypes).toEqual(["GADGET"]);
+    expect(r.units[2]?.entry).toBeUndefined();
+  });
+  it("[EXTRACT-011] feats never dedupe", () => {
+    const r = assignEntries([h("H1", "KNIGHT OF THE LAMP", ["Knight of the Lamp"], 1), styledEntry("KNIGHT OF THE LAMP DEDICATION FEAT 2", ["Knight of the Lamp"])], config, bookEntry);
+    expect(r.units[1]?.entryPath).toEqual(["Knight of the Lamp", "Knight of the Lamp Dedication"]);
+  });
+  it("[EXTRACT-011] intervening H3 blocks dedupe", () => {
+    const r = assignEntries([h("H2", "GLOWMOTH", ["B", "Glowmoth"], 2), h("H3", "GLOWMOTH FORM", ["B", "Glowmoth", "Glowmoth Form"], 3), styledEntry("GLOWMOTH CREATURE 1", ["B", "Glowmoth", "Glowmoth Form"])], config, bookEntry);
+    expect(r.units[2]?.entryPath).toEqual(["B", "Glowmoth", "Glowmoth Form", "Glowmoth"]);
+  });
+  it("[EXTRACT-011] fixture integration: glowmoth swarm entry path", async () => {
+    const doc = await readPdf(writeFixture(taggedBook()));
+    const units: Unit[] = doc.pages.flatMap((page) => {
+      const { kept } = dropGeometry(page, settings, { map: false });
+      return mergeDropCaps(joinPage(page, kept, settings));
+    });
+    const fixtureFonts = [...new Set(units.filter((x) => x.size >= 12).map((x) => x.font))];
+    const cfg = { ...config, profiles: { ...config.profiles, tagged: { ...settings, styledHeadingFonts: fixtureFonts } } } as BooksConfig;
+    const outline: OutlineNode[] = doc.outline;
+    const placed = buildPaths(units, outline, cfg, bookEntry);
+    const r = assignEntries(placed, cfg, bookEntry);
+    const swarm = r.units.find((x) => x.entry?.name === "GLOWMOTH SWARM");
+    expect(swarm?.entryPath).toEqual(["Hazard Appendix", "List of Hazards", "Glowmoth Swarm"]);
+    expect(swarm?.entry).toMatchObject({ type: "CREATURE", level: "3", actions: ["two-actions"] });
+    const tinker = r.units.find((x) => x.entry?.name === "QUICK TINKER");
+    expect(tinker?.entry).toMatchObject({ type: "FEAT", level: "2", actions: ["one-action"] });
+    expect(r.units.find((x) => x.text === "A cloud of drifting lights clings to lanterns.")?.entry?.name).toBe("GLOWMOTH SWARM");
+  });
+});

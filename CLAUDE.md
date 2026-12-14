@@ -15,6 +15,7 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 | `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Bun |
 | `scripts/`, `test/` | Scripts and their tests (Apache-2.0); `.github/workflows/publish.yml` runs the release scripts |
 | `docs/specs/` | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy |
+| `raw/corpus/` | Generated rules corpus (`<book>/blocks.jsonl`, `toc.md`, per-section pages), built by `bun run extract`. Gitignored and never committed |
 | `raw/` | Local extraction output. Gitignored and never committed |
 
 Record shapes follow sf2e-schema v0.8.0; see `sources/README.md`.
@@ -30,7 +31,7 @@ Record shapes follow sf2e-schema v0.8.0; see `sources/README.md`.
 Specified in [DATA-001](docs/specs/data-pipeline.md) (one file per entity, id `<id-prefix>.<slug>`, e.g. `feat.quick-reload`), [DATA-003](docs/specs/data-pipeline.md) (`origin` on every text block), [DATA-004](docs/specs/data-pipeline.md) (verbatim `attribution` and `trademarkNotice` per source; run `bun run attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`) and [DATA-016](docs/specs/data-pipeline.md) (Reserved terms in `reserved-terms.yaml`; add terms there when Reserved Material is identified).
 
 - **Verbatim text is mechanics only.** Lore, flavor, story, dialogue and setting description are Reserved Material: leave them out or paraphrase them. Proper nouns appear only as names and descriptive references. Boons keep their official names and ids.
-- **Extraction output goes to `raw/`** (gitignored). Compare it against AoN (next rule) before reviewing it, and keep the comparison report in `raw/` too. Review both before anything moves into `sources/`. Extraction tooling arrives in roadmap S7a; the comparison is S7b's `aon-check`.
+- **Extraction output goes to `raw/`** (gitignored). Compare it against AoN (next rule) before reviewing it, and keep the comparison report in `raw/` too. Review both before anything moves into `sources/`. S7b and S7c read the book text from `raw/corpus/<book>/blocks.jsonl`; the comparison is S7b's `aon-check`.
 - **Use as much official text as possible, confirmed against Archives of Nethys** (AoN, https://2e.aonsrd.com). The book is the source of truth. For every mechanics text block:
   - Extract the book text, then compare it with the matching AoN page after normalizing whitespace, PDF hyphenation and line or page breaks, curly quotes, dashes and action glyphs. AoN rewrites the book's page cross-references ("see page 23") as links or chapter and step names; treat those as equivalent.
   - **Match:** store it verbatim as `TEXT_ORIGIN_VERBATIM_ORC`, using AoN's clean rendering (it avoids PDF extraction artifacts), with the book page in `page`. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
@@ -51,6 +52,9 @@ bun run lint                  # type-aware Oxlint, .oxlintrc.json
 bun run bundle                # dist/v1/ from sources/ (add --include-fixtures for a preview)
 bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
 bun run spec:check            # spec traceability
+bun run extract [--pdfs <dir>] [--out <dir>] [--force]   # build raw/corpus/ from the PDFs
+bun run corpus find|grep|show|page|cite|errata|check-citations   # read the corpus; cite prints the Rules: line
+bun run extract:verify        # check the built corpus
 bun run guard                 # no PDFs/raw tracked, legal notices present
 bun run release:check         # package.json version vs. tags and CHANGELOG.md (CI runs it)
 ```
@@ -69,13 +73,13 @@ Two channels, both published by `.github/workflows/publish.yml`: delta on every 
 
 Brainstorm, update the living spec first, plan, TDD, then verify, as in [docs/specs/README.md](docs/specs/README.md) with the Superpowers skills. Design docs go in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/`; a plan's last task is "update living specs and run spec-gap-audit". Tests cite requirement IDs as `[AREA-NNN]`. Verify with `bun run spec:check`, the `spec-gap-audit` skill (or the `spec-auditor` agent), `bun scripts/repo-guard.mjs` and CodeQL (no open alert in the PR's diff); run `legal-check` when game data, UI text, branding, network calls or dependencies change. Classify each bug as *spec missing*, *spec wrong* or *code violates spec* before fixing it. A schema change starts as an sf2e-schema spec and gets a semver tag; each consumer treats a pin bump as its own spec.
 
-Code implementing a rule, modifier, adjustment or errata cites its book source in a comment or doc-string, one line per source: `Rules: <book title> › <chapter or appendix> › <section> › <entry>` (e.g. `Rules: Starfinder Player Core › Conditions Appendix › Off-Guard`). Headings are body headings exactly as printed, parentheses included; boxed sidebars count as headings; chapter numbers, names that appear only in the table of contents and side tabs are omitted; never page or line; no glosses beside the line. Rule-shaped code with no book source says `Modelling choice: <why>`. Errata and Society rulings cite their document and section instead of a book.
+Code implementing a rule, modifier, adjustment or errata cites its book source in a comment or doc-string, one line per source: `Rules: <book title> › <level> › … › <entry>` (e.g. `Rules: Starfinder Player Core › Conditions Appendix › List of Conditions › Off-Guard`; `bun run corpus cite <id>` prints the line). Every printed level, in title case; a heading printed again below a same-named level is its own level; no level comes from the PDF bookmarks or table of contents alone (Chronicle Sheet is the one named exception); parentheses kept; boxed sidebars count as levels; chapter numbers and side tabs are omitted; never page or line; no glosses beside the line. The book title comes from `tools/extract/books.yaml`. Check each new proper-noun level against `reserved-terms.yaml` (DATA-016). Rule-shaped code with no book source says `Modelling choice: <why>`. Errata and Society rulings cite their document and section instead of a book.
 
 **Rulings log.** [telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the project's single record of rulings against the official rules. Where the books are silent, ambiguous or conflicting, or where we deviate on purpose, the ruling goes there. When this repo's work makes or depends on a ruling, add or update its entry there, in a telescope PR. Data authored under a ruling (e.g. the "1 + Int (if it's positive)" language counts) links the ruling's heading, such as `https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-nnn`, never the bare `RULING-NNN` ID.
 
 ## Hard rules
 
-- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The books live outside the repos, in the `Starfinder PDFs/` folder beside the repo checkouts. The hooks and CI gate are GUARD-001, GUARD-004, [DATA-006](docs/specs/data-pipeline.md) and [DATA-022](docs/specs/data-pipeline.md).
+- **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The books live outside the repos, in the `Starfinder PDFs/` folder beside the repo checkouts. Read rules from the corpus (`raw/corpus/`); the PDFs are the fallback for tables, icons and `needsReview` blocks. `bun run extract` skips the PDF folder's `Supplement/` subfolder (books.yaml `skipDirs`); never read those PDFs. Society scenario PDFs contribute only their Chronicle Sheet pages (pages with a Chronicle Code); never extract or read the other scenario pages. Never paste corpus text into repos, issues or PRs; a block's `class` is a heuristic, not legal clearance. The hooks and CI gate are GUARD-001, GUARD-004, [DATA-006](docs/specs/data-pipeline.md) and [DATA-022](docs/specs/data-pipeline.md).
 - **Never edit `guard-git/`** (a subtree shared with the other repos), and never run `bun install` in it.
 - **Legal.** Keep the Paizo Community Use Policy notice, the ORC notice and attribution in `LEGAL.md` verbatim. Mechanics text may be reproduced verbatim under ORC, with attribution; Reserved Material (proper nouns beyond names, lore, flavor, story, dialogue, art, trade dress) can't be copied. No Paizo art, logos or trade dress.
 - **Free, with no tracking.** No analytics, telemetry, ads, accounts, gates, third-party fonts or CDNs. Add no network origins beyond `'self'` and `goodmustache.github.io`.

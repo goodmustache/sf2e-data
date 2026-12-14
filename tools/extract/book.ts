@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { assemble } from "./assemble.ts";
+import { classify } from "./classify.ts";
+import { assignEntries } from "./entries.ts";
+import { dropGeometry } from "./geometry.ts";
+import { joinPage, mergeDropCaps } from "./join.ts";
+import { applyOverrides } from "./overrides.ts";
+import { pageMap as buildPageMap } from "./pages.ts";
+import { readPdf } from "./pdf/reader.ts";
+import { buildPaths } from "./paths.ts";
+import { absalomOutline, absalomUnits } from "./profiles/absalom.ts";
+import { chroniclePages, chronicleUnits, ocrPages } from "./profiles/scenario.ts";
+import { iconRunFlag, imagePages, sheetUnits } from "./profiles/sheet.ts";
+import { webUnits } from "./profiles/web.ts";
+import { mergeTables, pageTables, spliceTables } from "./tables.ts";
+import type { BuildContext, ExtractBook, Placed, RawDoc, Unit } from "./types.ts";
+
+/** PNG files written under the book's image folder, as `img/<name>` paths sorted by page number. */
+function listImages(imgDir: string): string[] {
+  try {
+    const page = (f: string): number => Number(/\d+/.exec(f)?.[0] ?? 0);
+    return readdirSync(imgDir).filter((f) => f.endsWith(".png")).sort((a, b) => page(a) - page(b) || a.localeCompare(b)).map((f) => join("img", f));
+  } catch {
+    return [];
+  }
+}
+
+const byPage = (units: Unit[]): Unit[] => units.map((u, i) => ({ u, i })).sort((a, b) => a.u.pdfPage - b.u.pdfPage || a.i - b.i).map((x) => x.u);
+
+/** Rules 1-6 over every page of a tagged or scenario book, minus the pages that come from images or OCR. */
+function taggedUnits(doc: RawDoc, ctx: BuildContext, skip: Set<number>, footers: (string | undefined)[], imageSet: Set<number>): Unit[] {
+  const flow: Unit[] = [];
+  for (const page of doc.pages) {
+    const { kept, footer } = dropGeometry(page, ctx.settings, { map: imageSet.has(page.pdfPage) });
+    footers[page.pdfPage - 1] = footer;
+    if (skip.has(page.pdfPage)) continue;
+    flow.push(...spliceTables(joinPage(page, kept, ctx.settings), pageTables(page, kept, ctx.settings)));
+  }
+  return mergeTables(mergeDropCaps(flow));
+}
+
+/** One book from its PDF to classified, corrected blocks [EXTRACT-010]. */
+const normHeading = (h: string): string => h.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** Whether `prefix` (a reserved heading path) is a case- and whitespace-insensitive prefix of a block's heading path. */
+export function headingPrefixMatches(prefix: readonly string[], headings: readonly string[]): boolean {
+  const want = prefix.map(normHeading);
+  const path = headings.map(normHeading);
+  return want.length <= path.length && want.every((w, i) => w === path[i]);
+}
+
+/** Whether `level` is one heading level of the path, compared as `reservedHeadings` are classified (EXTRACT-020). */
+export function headingLevelMatches(level: string, headings: readonly string[]): boolean {
+  const want = normHeading(level);
+  return headings.some((h) => normHeading(h) === want);
+}
+
+export const extractBook: ExtractBook = async (ctx) => {
+  const { entry, config, settings } = ctx;
+  const read = await readPdf(ctx.pdfPath);
+  const warnings: string[] = [];
+  let doc = read;
+  if (entry.profile === "scenario") {
+    const kept = chroniclePages(read);
+    if (kept.size === 0) warnings.push(`no Chronicle Sheet page (no "Chronicle Code" text) in ${entry.title}`);
+    doc = { ...read, pages: read.pages.filter((p) => kept.has(p.pdfPage)) };
+  }
+  const imgDir = join(ctx.bookDir, "img");
+  const imageCtx = { pdfPath: ctx.pdfPath, imgDir, tessdata: ctx.tessdata, run: ctx.run, settings };
+  const footers: (string | undefined)[] = [];
+  let units: Unit[];
+
+  if (entry.profile === "tagged" || entry.profile === "scenario") {
+    const imageSet = new Set(imagePages(doc, entry).map((p) => p.pdfPage));
+    const ocrList = new Set(entry.ocrPages ?? []);
+    units = taggedUnits(doc, ctx, new Set([...imageSet, ...ocrList]), footers, imageSet);
+    const extra: Unit[] = [];
+    if (imageSet.size > 0) extra.push(...(await sheetUnits(doc, entry, imageCtx)).units);
+    if (ocrList.size > 0) extra.push(...(await ocrPages(doc, entry, imageCtx)).filter((u) => !imageSet.has(u.pdfPage)));
+    units = byPage([...units, ...extra]);
+  } else {
+    for (const page of doc.pages) footers[page.pdfPage - 1] = dropGeometry(page, settings, { map: true }).footer;
+    if (entry.profile === "absalom") units = absalomUnits(doc, settings, config.entryTypes);
+    else if (entry.profile === "web") units = webUnits(doc, entry, settings);
+    else units = (await sheetUnits(doc, entry, imageCtx)).units;
+  }
+
+  const pageMap = buildPageMap(doc, entry, footers);
+  let placed: Placed[];
+  if (entry.profile === "scenario") {
+    placed = chronicleUnits(units, doc);
+  } else if (entry.profile === "sheet" || entry.profile === "map") {
+    placed = units.map((u) => ({ ...u, headings: [pageMap.printed[u.pdfPage - 1] ?? `Page ${u.pdfPage}`] }));
+  } else {
+    const outline = entry.profile === "absalom" && doc.outline.length === 0 ? absalomOutline(doc, units, settings, pageMap.printed) : doc.outline;
+    placed = buildPaths(units, outline, config, entry);
+  }
+  const assigned = assignEntries(placed, config, entry);
+  const flagged = iconRunFlag(assigned.units);
+  const entryUnits = assigned.units.map((u, i) => {
+    const review = flagged[i]?.needsReview;
+    return review === undefined ? u : { ...u, needsReview: review };
+  });
+
+  const classified = assemble(entryUnits, entry, pageMap).map((b) => ({
+    ...b,
+    ...classify(b, { entry, config, inEntry: b.entryType !== undefined && b.level !== undefined && config.entryTypes.includes(b.entryType) }),
+  }));
+  const { blocks, stale } = applyOverrides(classified, ctx.overrides);
+
+  if (pageMap.mismatches.length > 0) warnings.push(`printed page differs from the footer on PDF pages ${pageMap.mismatches.join(", ")}`);
+  const heads = blocks.map((b) => b.headings);
+  for (const p of entry.reserved ?? []) {
+    if (!heads.some((h) => headingPrefixMatches(p, h))) warnings.push(`reserved path "${p.join(" / ")}" matches no block`);
+  }
+  return {
+    blocks,
+    pageMap,
+    images: listImages(imgDir),
+    report: { unknownTypes: assigned.unknownTypes, needsReview: blocks.filter((b) => (b.needsReview?.length ?? 0) > 0).length, staleOverrides: stale, warnings },
+  };
+};

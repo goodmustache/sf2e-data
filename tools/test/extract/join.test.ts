@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, describe, expect, it } from "vitest";
+import { glyphTokens } from "../../extract/glyphs.ts";
+import { joinItems, joinPage, mergeDropCaps } from "../../extract/join.ts";
+import { readPdf } from "../../extract/pdf/reader.ts";
+import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "../../extract/types.ts";
+import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
+
+afterEach(cleanupFixtures);
+
+const settings: ProfileSettings = {
+  bands: { sideTabX: 0.9, headerY: 0.9, chapterTabY: 0.9, footerY: 0.05 },
+  glyphMap: {
+    "U+E100": "one-action",
+    "U+E101": "two-actions",
+    "U+E102": "three-actions",
+    "U+E103": "reaction",
+    "U+E104": "free-action",
+    "U+E000": "fi",
+  },
+};
+
+function it_(str: string, o: Partial<TextItem> = {}): TextItem {
+  return { str, x: 0, y: 100, w: 10, h: 10, font: "Body", size: 10, hasEOL: false, ...o };
+}
+function unit(text: string, role = "P"): Unit {
+  return { pdfPage: 1, role, structPath: [], text, font: "Body", size: 10, bbox: [0, 0, 1, 1] };
+}
+
+describe("joinItems", () => {
+  it("[EXTRACT-009] mid-word splits join without a space", () => {
+    expect(joinItems([it_("tink"), it_("ered")], settings)).toBe("tinkered");
+  });
+  it("[EXTRACT-009] hasEOL adds a space", () => {
+    expect(joinItems([it_("lamp", { hasEOL: true }), it_("glows")], settings)).toBe("lamp glows");
+  });
+  it("[EXTRACT-009] no space after a line-end hyphen and no dehyphenation", () => {
+    expect(joinItems([it_("well-", { hasEOL: true }), it_("lit")], settings)).toBe("well-lit");
+    expect(joinItems([it_("a–", { hasEOL: true }), it_("b")], settings)).toBe("a–b");
+  });
+  it("[EXTRACT-009] control chars are stripped and only ligatures get NFKC", () => {
+    expect(joinItems([it_("ﬁre\u0007")], settings)).toBe("fire");
+    expect(joinItems([it_("①")], settings)).toBe("①");
+  });
+  it("[EXTRACT-009] glyph codepoints become tokens", () => {
+    expect(joinItems([it_("STEPFEAT 2")], settings)).toBe("STEP [two-actions] FEAT 2");
+    expect(joinItems([it_("STEP "), it_(""), it_(" FEAT 2")], settings)).toBe("STEP [two-actions] FEAT 2");
+    expect(joinItems([it_("re")], settings)).toBe("fire");
+  });
+  it("[EXTRACT-009] glyphTokens lists tokens in order", () => {
+    expect(glyphTokens("A [one-action] b [reaction] [bogus] [three-actions]")).toEqual([
+      "one-action",
+      "reaction",
+      "three-actions",
+    ]);
+  });
+});
+
+describe("joinItems icon font residue", () => {
+  const gs: ProfileSettings = { ...settings, glyphFont: "Icons" };
+  const icon = (str: string, w = 9): TextItem => it_(str, { font: "Icons", hasEOL: false, w });
+  const residue = "[one-action".split("").flatMap((c) => [icon(c, 0), icon(" ", 0.1)]);
+  it("[EXTRACT-009] zero-width glyph-font items and the spaces between them are dropped, not joined into a token", () => {
+    const items = [it_("NAME", { hasEOL: false }), it_(" ", { hasEOL: false }), ...residue, icon("[two-actions]"), icon(" ", 0.6), it_("SPELL 1", { hasEOL: false })];
+    expect(joinItems(items, gs)).toBe("NAME [two-actions] SPELL 1");
+    expect(glyphTokens(joinItems(items, gs))).toEqual(["two-actions"]);
+  });
+  it("[EXTRACT-009] a glyph-font item keeps its whole tokens and loses a trailing partial one", () => {
+    expect(joinItems([it_("Aid ", { hasEOL: false }), icon("[reaction][free-actio", 3.1), it_("(basic)", { hasEOL: false })], gs)).toBe("Aid [reaction](basic)");
+  });
+  it("[EXTRACT-009] a whole-token icon, and text with no glyph font set, are left alone", () => {
+    const items = [it_("Strike", { hasEOL: false }), it_(" ", { hasEOL: false }), icon("[one-action]"), icon(" ", 0.6), it_("Melee", { hasEOL: false })];
+    expect(joinItems(items, gs)).toBe("Strike [one-action] Melee");
+    expect(joinItems([...residue, it_("x")], settings)).toBe("[ o n e - a c t i o n x");
+  });
+});
+
+describe("joinItems space before a glyph token", () => {
+  it("[EXTRACT-009] a glyph token directly after a letter or digit gets a space before it", () => {
+    expect(joinItems([it_("SURGE", { hasEOL: false }), it_("[reaction]", { hasEOL: false })], settings)).toBe("SURGE [reaction]");
+    expect(joinItems([it_("Strike ", { hasEOL: false }), it_("[one-action]", { hasEOL: false })], settings)).toBe("Strike [one-action]");
+    expect(joinItems([it_("[one-action]", { hasEOL: false }), it_("[two-actions]", { hasEOL: false })], settings)).toBe("[one-action][two-actions]");
+  });
+  it("[EXTRACT-009] a glyph token set in capitals is the canonical lowercase token", () => {
+    expect(joinItems([it_("SURGE[REACTION] ", { hasEOL: false }), it_("[Free-Action]", { hasEOL: false })], settings)).toBe("SURGE [reaction] [free-action]");
+  });
+});
+
+describe("mergeDropCaps", () => {
+  it("[EXTRACT-009] drop cap merges", () => {
+    const out = mergeDropCaps([unit("T"), unit("he lamp glows")]);
+    expect(out.map((u) => u.text)).toEqual(["The lamp glows"]);
+  });
+  it("[EXTRACT-009] a lone capital before a capital-start P does not merge", () => {
+    expect(mergeDropCaps([unit("A"), unit("Lamp")]).map((u) => u.text)).toEqual(["A", "Lamp"]);
+  });
+});
+
+function node(role: string, mcids: number[], children: StructNode[] = []): StructNode {
+  return { role, mcids, children };
+}
+
+describe("joinPage", () => {
+  it("[EXTRACT-018] a NonStruct wrapper under a P is part of the P's text, not a unit of its own role", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("P", [], [node("NonStruct", [0])]), node("P", [], [node("NonStruct", [1]), node("Link", [], [node("NonStruct", [2])])])]),
+    };
+    const kept = [it_("Question", { mcid: 0 }), it_("Answer ", { mcid: 1 }), it_("here", { mcid: 2 })];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["P", "Question"], ["P", "Answer here"]]);
+  });
+  it("[EXTRACT-018] a NonStruct wrapper around block children stays a container", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("NonStruct", [0], [node("H1", [1]), node("P", [], [node("NonStruct", [2])])])]),
+    };
+    const kept = [it_("", { mcid: 0 }), it_("Title", { mcid: 1 }), it_("Body", { mcid: 2 })];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["H1", "Title"], ["P", "Body"]]);
+  });
+  it("[EXTRACT-010] units carry the ordinal of their enclosing Sect, per page", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("P", [0]), node("Sect", [], [node("P", [1]), node("Table", [])]), node("Sect", [], [node("P", [2], [node("Span", [3])])])]),
+    };
+    const kept = [it_("a", { mcid: 0 }), it_("b", { mcid: 1 }), it_("c", { mcid: 2 }), it_("d", { mcid: 3 })];
+    expect(joinPage(page, kept, settings).map((u) => [u.text, u.sect])).toEqual([["a", undefined], ["b", 1], ["", 1], ["cd", 2]]);
+  });
+  it("[EXTRACT-009] inline Span children join without padding", () => {
+    const page: RawPage = {
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node("Root", [], [node("P", [0], [node("Span", [1])])]),
+    };
+    const kept = [it_("Trait ", { mcid: 0 }), it_("TOOL", { mcid: 1, x: 40 })];
+    const units = joinPage(page, kept, settings);
+    expect(units.map((u) => [u.role, u.text])).toEqual([["P", "Trait TOOL"]]);
+    expect(units[0]?.structPath).toEqual(["Root"]);
+    expect(units[0]?.bbox).toEqual([0, 100, 50, 110]);
+  });
+  it("[EXTRACT-009] a word-boundary MCID split keeps the leading space item", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("P", [0, 1])]),
+    };
+    const kept = [
+      it_("of", { mcid: 0, x: 0, w: 10 }),
+      it_(" ", { mcid: 1, x: 12, w: 2 }),
+      it_("Hit", { mcid: 1, x: 14, w: 10 }),
+    ];
+    expect(joinPage(page, kept, settings)[0]?.text).toBe("of Hit");
+  });
+  it("[EXTRACT-009] a word-boundary split without a space item but with a gap joins with no space only when the gap is small", () => {
+    const mk = (gap: number) => {
+      const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [], struct: node("Root", [], [node("P", [0, 1])]) };
+      const kept = [
+        it_("a", { mcid: 0, x: 0, w: 10 }),
+        it_(" ", { mcid: 1, x: 10, w: 0 }),
+        it_("b", { mcid: 1, x: 10 + gap, w: 10 }),
+      ];
+      return joinPage(page, kept, settings)[0]?.text;
+    };
+    expect(mk(0)).toBe("ab");
+    expect(mk(2)).toBe("a b");
+  });
+  it("[EXTRACT-009] a leading space item after a hasEOL or a trailing space is dropped", () => {
+    const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [], struct: node("Root", [], [node("P", [0, 1])]) };
+    const kept = [
+      it_("end", { mcid: 0, hasEOL: true }),
+      it_(" ", { mcid: 1, y: 88 }),
+      it_("next", { mcid: 1, y: 88 }),
+    ];
+    expect(joinPage(page, kept, settings)[0]?.text).toBe("end next");
+  });
+  it("[EXTRACT-008] no-MCID items become units by position", () => {
+    const page: RawPage = { pdfPage: 2, width: 600, height: 800, items: [] };
+    const kept = [
+      it_("right", { x: 400, y: 700 }),
+      it_("left low", { x: 50, y: 500 }),
+      it_("left top B", { x: 120, y: 700.5 }),
+      it_("left top A", { x: 50, y: 700 }),
+    ];
+    const units = joinPage(page, kept, settings);
+    expect(units.map((u) => u.text)).toEqual(["left top A left top B", "left low", "right"]);
+    expect(units.every((u) => u.noMcid === true)).toBe(true);
+  });
+  it("[EXTRACT-008] Table subtrees are placeholders in order", () => {
+    const page: RawPage = {
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node("Root", [], [node("P", [0]), node("Table", [], [node("TR", [], [node("TD", [1])])]), node("P", [2])]),
+    };
+    const kept = [it_("a", { mcid: 0 }), it_("cell", { mcid: 1 }), it_("b", { mcid: 2 })];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([
+      ["P", "a"],
+      ["Table", ""],
+      ["P", "b"],
+    ]);
+  });
+
+  it("[EXTRACT-009] fixture page 3 joins MCID runs and drop caps", async () => {
+    const doc = await readPdf(writeFixture(taggedBook()));
+    const page = doc.pages.find((p) => p.pdfPage === 3) as RawPage;
+    const kept = page.items.filter((i) => i.artifact !== true);
+    const units = mergeDropCaps(joinPage(page, kept, settings));
+    const texts = units.map((u) => u.text);
+    expect(texts).toContain("QUICK TINKER [one-action] FEAT 2");
+    expect(texts.some((t) => t.includes("tinkered"))).toBe(true);
+    const trait = units.findIndex((u) => u.role === "P" && u.text === "TOOL");
+    expect(trait).toBeGreaterThanOrEqual(0);
+    expect(units[trait + 1]).toMatchObject({ role: "Table", text: "" });
+    expect(texts.some((t) => t.includes("well-made"))).toBe(true);
+    expect(texts.some((t) => t.includes("lamp glows"))).toBe(true);
+    expect(texts.some((t) => t.startsWith("The lamp"))).toBe(true);
+    expect(texts.some((t) => t.includes("tink ered"))).toBe(false);
+    expect(units.some((u) => u.role === "Table" && u.text === "")).toBe(true);
+    expect(units.some((u) => u.noMcid === true)).toBe(false);
+    const col1 = texts.findIndex((t) => t.includes("lamp glows"));
+    const col2 = texts.findIndex((t) => t.includes("(see page 3)"));
+    expect(col1).toBeGreaterThanOrEqual(0);
+    expect(col2).toBeGreaterThan(col1);
+  });
+});

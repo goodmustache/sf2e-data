@@ -20,6 +20,7 @@ This product is licensed under the ORC License located at the Library of Congres
 - Starfinder Galaxy Guide © 2025 Paizo Inc., Authors: Kate Baker, Rigby Bendele, Joseph Blomquist, Jessica Catalan, John Compton, Anthony Dollinger, Alexi Greer, Sen H.H.S., Thurston Hillman, Jenny Jarzabski, Mike Kimmel, Dustin Knight, Dennis Muldoon, Quinn Murphy, Emily Parks, Letterio Mammoliti, and Kendra Leigh Speedling
 - Starfinder Galactic Ancestries © 2026 Paizo Inc. Authors: Kate Baker, Rigby Bendele, Brent Bowser, Michael Bramnik, Jessica Catalan, John Compton, John Curtin, Anthony Dollinger, Ivis K. Flanagan, John Godek III, Thurston Hillman, Jenny Jarzabski, Mike Kimmel, Dustin Knight, Derry Luttrell, Jessica Redekop, Tony Saunders, Abbey Schnell, Sam W Tennyson, and Linda Zayas-Palmer
 - Starfinder Tech Core © 2026 Paizo Inc. Authors: James Abendroth, Alexander Augunas, Kate Baker, James Beck, Vishesh Bhartiya, Harry Bigle, Joseph Blomquist, Tineke Bolleman, Jessica Catalan, Brite Cheney, John Curtin, Alison Cybe, Kim Frandsen, Sasha Laranoa Harving, Dustin Knight, Derry Luttrell, Mahpiya, Randal Meyer, Solomon St. John, Tony Saunders, Abbey Schnell, Sam W Tennyson, Aras Yazgan
+- Starfinder Absalom Station © 2026 Paizo Inc. Authors: James Beck, Rigby Bendele, Conner Berkheiser, Joseph Blomquist, Anthony Dollinger, Brooke Erickson, Sen H.H.S., Sasha Laranoa Harving, Jenny Jarzabski, Jason Keeley, Derry Luttrell, Marceline Miller, Quinn Murphy, Dave Nelson, Erin Roberts, Kendra Leigh Speedling, Christopher Wasko, Alex White, Shan Wolf, Isis Wozniakowska, and Aras Yazgan
 - Starfinder Society Scenario #1-01: Invasion's Edge © 2025, Paizo Inc., Author: Michael Bramnik
 
 Additional sources are attributed as they are added; see the data's generated attribution list (`ATTRIBUTION.md` in [sf2e-data](https://github.com/goodmustache/sf2e-data)) and the app's Legal page.
@@ -34,7 +35,7 @@ If you use our Licensed Material in your own published work, please credit us in
 
 Paizo, the Paizo golem, Pathfinder, Starfinder, and other trademarks owned by Paizo are property of Paizo Inc. All rights reserved.
 
-Starfinder Player Core © 2025, Paizo Inc. · Starfinder GM Core © 2025, Paizo Inc. · Starfinder Alien Core © 2025, Paizo Inc. · Starfinder Galaxy Guide © 2025, Paizo Inc. · Starfinder Galactic Ancestries © 2026, Paizo Inc. · Starfinder Tech Core © 2026, Paizo Inc. · Starfinder Society Scenario #1-01: Invasion's Edge © 2025, Paizo Inc.
+Starfinder Player Core © 2025, Paizo Inc. · Starfinder GM Core © 2025, Paizo Inc. · Starfinder Alien Core © 2025, Paizo Inc. · Starfinder Galaxy Guide © 2025, Paizo Inc. · Starfinder Galactic Ancestries © 2026, Paizo Inc. · Starfinder Tech Core © 2026, Paizo Inc. · Starfinder Absalom Station: Center of the Galaxy © 2026, Paizo Inc. · Starfinder Society Scenario #1-01: Invasion's Edge © 2025, Paizo Inc.
 
 ## Project Policies
 

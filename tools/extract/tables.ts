@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: Apache-2.0
+import { inlineMcids, joinItems, walkChildren } from "./join.ts";
+import type { Bbox, ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
+
+function allMcids(node: StructNode, into: number[]): void {
+  into.push(...node.mcids);
+  for (const c of node.children) allMcids(c, into);
+}
+
+function union(items: TextItem[]): Bbox {
+  if (items.length === 0) return [0, 0, 0, 0];
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const i of items) {
+    x0 = Math.min(x0, i.x);
+    y0 = Math.min(y0, i.y);
+    x1 = Math.max(x1, i.x + i.w);
+    y1 = Math.max(y1, i.y + i.h);
+  }
+  return [x0, y0, x1, y1];
+}
+
+const TRAIT_CELL = /^[\p{Lu}\p{N}'’-]+(?: [\p{Lu}\p{N}'’-]+){0,2}$/u;
+
+const TRAIT_TOKEN = /^[\p{Lu}\p{N}'’-]+$/u;
+
+/** Text of a paragraph's inline siblings that reads as trait cells: every token is uppercase. */
+function isTraitText(text: string): boolean {
+  return text !== "" && text.trim().split(/ +/).every((t) => TRAIT_TOKEN.test(t) && /\p{Lu}/u.test(t));
+}
+
+function isTraitRow(cells: string[]): boolean {
+  return cells.length > 0 && cells.every((c) => TRAIT_CELL.test(c) && /\p{Lu}/u.test(c));
+}
+
+const sameRow = (a: string[] | undefined, b: string[] | undefined): boolean =>
+  a !== undefined && b !== undefined && a.length === b.length && a.every((c, i) => c === b[i]);
+
+interface Row {
+  cells: string[];
+  allTh: boolean;
+}
+
+/**
+ * One Unit per `Table` struct node of `page`, in the order `joinPage` emits its placeholders
+ * [EXTRACT-014]. Rows come from `TR` with `TH`/`TD` children; cell text is `joinItems` over the
+ * kept items of the cell's MCIDs. A row is kept only if at least one of its MCIDs has a kept item
+ * on this page (split tables list the other page's rows as empty ghosts). A row of one cell in a
+ * table that has wider rows is a banner (`bannerRows`); leading all-`TH` rows are `headerRows`, and
+ * a later run of rows equal to them (the header reprinted at a column break) is dropped.
+ * A one-row table whose every cell is 1-3 uppercase words, or that is nested in a `P`, becomes
+ * `{ role: "TraitLine", text }` with the cells joined by a space; a nested table also absorbs the
+ * text of its `P`'s inline siblings (Span, Em, ...) as trailing cells. A table with no kept row
+ * yields a Table unit with empty `cells`. Text in the table outside TR > TH/TD (Caption, MCIDs of
+ * Table/THead/TBody/TR or of non-cell TR children) becomes `Caption` units joined with `joinItems`,
+ * before the table unit when it precedes the first TR and after it otherwise; their `structPath`
+ * is the table's path plus `"Table"` and `"before"` or `"after"`.
+ */
+export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSettings): Unit[] {
+  const byMcid = new Map<number, TextItem[]>();
+  for (const item of kept) {
+    if (item.mcid === undefined) continue;
+    const list = byMcid.get(item.mcid) ?? [];
+    list.push(item);
+    byMcid.set(item.mcid, list);
+  }
+  const itemsOf = (mcids: number[]): TextItem[] => mcids.flatMap((m) => byMcid.get(m) ?? []);
+  const out: Unit[] = [];
+  const absorbed = new Set<StructNode>();
+
+  const build = (table: StructNode, path: string[], para: StructNode | undefined): Unit[] => {
+    const rows: Row[] = [];
+    const used: TextItem[] = [];
+    const collectRows = (node: StructNode): void => {
+      for (const c of node.children) {
+        if (c.role === "TR") {
+          const m: number[] = [];
+          allMcids(c, m);
+          if (itemsOf(m).length === 0) continue;
+          const cellNodes = c.children.filter((x) => x.role === "TH" || x.role === "TD");
+          const cells = cellNodes.map((cn) => {
+            const cm: number[] = [];
+            allMcids(cn, cm);
+            const items = itemsOf(cm);
+            used.push(...items);
+            return joinItems(items, settings);
+          });
+          rows.push({ cells, allTh: cellNodes.length > 0 && cellNodes.every((x) => x.role === "TH") });
+        } else if (c.role !== "Table") collectRows(c);
+      }
+    };
+    collectRows(table);
+
+    // Text in the table outside TR > TH/TD (Caption, MCIDs of Table/THead/TBody/TR or of non-cell TR children).
+    const before: number[] = [];
+    const after: number[] = [];
+    let seenRow = false;
+    const orphans = (node: StructNode): void => {
+      if (node.role === "TR") seenRow = true;
+      (seenRow ? after : before).push(...node.mcids);
+      for (const c of node.children) {
+        if (c.role === "Table" || (node.role === "TR" && (c.role === "TH" || c.role === "TD"))) continue;
+        orphans(c);
+      }
+    };
+    orphans(table);
+    const caption = (mcids: number[], where: "before" | "after"): Unit[] => {
+      const items = itemsOf(mcids);
+      const text = joinItems(items, settings);
+      if (text === "") return [];
+      const f = items.find((i) => i.str.trim() !== "") ?? items[0];
+      return [
+        { pdfPage: page.pdfPage, role: "Caption", structPath: [...path, "Table", where], text, font: f?.font ?? "", size: f?.size ?? 0, bbox: union(items) },
+      ];
+    };
+    const wrap = (u: Unit): Unit[] => [...caption(before, "before"), u, ...caption(after, "after")];
+
+    const first = used.find((i) => i.str.trim() !== "") ?? used[0];
+    const base = {
+      pdfPage: page.pdfPage,
+      structPath: path,
+      font: first?.font ?? "",
+      size: first?.size ?? 0,
+    };
+    const oneRow = rows.length === 1 ? (rows[0] as Row).cells : undefined;
+    const nested = para !== undefined;
+    if (oneRow && (nested || isTraitRow(oneRow))) {
+      const cells = [...oneRow];
+      const extra: TextItem[] = [];
+      if (para && !absorbed.has(para)) {
+        absorbed.add(para);
+        const m: number[] = [];
+        inlineMcids(para, m);
+        extra.push(...itemsOf(m));
+        const t = joinItems(extra, settings);
+        if (isTraitText(t)) cells.push(t);
+        else extra.length = 0;
+      }
+      const traits = cells.map((c) => c.trim()).filter((c) => c !== "");
+      return wrap({ ...base, role: "TraitLine", text: traits.join(" "), cells: [traits], bbox: union([...used, ...extra]) });
+    }
+
+    const width = Math.max(0, ...rows.map((r) => r.cells.length));
+    const isBanner = (r: Row): boolean => r.cells.length === 1 && width > 1;
+    let headerRows = 0;
+    while (headerRows < rows.length && rows[headerRows]?.allTh === true && !isBanner(rows[headerRows] as Row)) headerRows++;
+    const header = rows.slice(0, headerRows).map((r) => r.cells);
+    const kept = rows.slice(0, headerRows);
+    for (let i = headerRows; i < rows.length; i++) {
+      if (headerRows > 0 && header.every((h, k) => sameRow(h, rows[i + k]?.cells))) i += headerRows - 1;
+      else kept.push(rows[i] as Row);
+    }
+    const bannerRows = kept.flatMap((r, i) => (isBanner(r) ? [i] : []));
+    return wrap({
+      ...base,
+      role: "Table",
+      text: "",
+      cells: kept.map((r) => r.cells),
+      headerRows,
+      bannerRows,
+      bbox: union(used),
+    });
+  };
+
+  const walk = (node: StructNode, path: string[], para: StructNode | undefined): void => {
+    if (node.role === "Table") {
+      out.push(...build(node, path, para));
+      return;
+    }
+    const childPath = [...path, node.role];
+    const nextPara = node.role === "P" ? node : node.role === "Sect" ? undefined : para;
+    for (const c of walkChildren(node)) walk(c, childPath, nextPara);
+  };
+  if (page.struct) walk(page.struct, [], undefined);
+  return out;
+}
+
+const isTable = (u: Unit): boolean => u.role === "Table" && u.cells !== undefined;
+
+/** A table's own caption from `pageTables`: its structPath ends in "Table" then "before" or "after". */
+function isTableCaption(u: Unit): boolean {
+  const n = u.structPath.length;
+  const where = u.structPath[n - 1];
+  return u.role === "Caption" && u.structPath[n - 2] === "Table" && (where === "before" || where === "after");
+}
+
+function columns(u: Unit): number {
+  return Math.max(0, ...(u.cells ?? []).map((r, i) => (u.bannerRows?.includes(i) ? 0 : r.length)));
+}
+
+/**
+ * Merges a Table with the next Table in `units` (`noMcid` units and table captions between them are skipped and keep their place; any other unit, a figure Caption included, blocks the merge) when the second sits on the next page
+ * after the first's last page, both have the same column count (banner rows excluded), and the
+ * second either has no header row or repeats the first's header rows exactly [EXTRACT-014]. The
+ * repeated header is dropped, whether its cells are TH or plain rows equal to the first's header;
+ * `pageEnd` is set and `bbox` becomes the union.
+ */
+export function mergeTables(units: Unit[]): Unit[] {
+  const out: Unit[] = [];
+  for (const u of units) {
+    let at = out.length - 1;
+    while (at >= 0 && ((out[at] as Unit).noMcid || isTableCaption(out[at] as Unit))) at--;
+    const prev = out[at];
+    if (prev && isTable(prev) && isTable(u) && u.pdfPage === (prev.pageEnd ?? prev.pdfPage) + 1 && canMerge(prev, u)) {
+      const skip = repeatedHeader(prev, u);
+      const offset = (prev.cells ?? []).length - skip;
+      out[at] = {
+        ...prev,
+        pageEnd: u.pageEnd ?? u.pdfPage,
+        cells: [...(prev.cells ?? []), ...(u.cells ?? []).slice(skip)],
+        bannerRows: [
+          ...(prev.bannerRows ?? []),
+          ...(u.bannerRows ?? []).filter((i) => i >= skip).map((i) => i + offset),
+        ],
+        bbox: [
+          Math.min(prev.bbox[0], u.bbox[0]),
+          Math.min(prev.bbox[1], u.bbox[1]),
+          Math.max(prev.bbox[2], u.bbox[2]),
+          Math.max(prev.bbox[3], u.bbox[3]),
+        ],
+      };
+    } else out.push(u);
+  }
+  return out;
+}
+
+/** Leading rows of continuation `b` that repeat `a`'s header: its own header rows, or as many plain rows as equal `a`'s header. */
+function repeatedHeader(a: Unit, b: Unit): number {
+  const hb = b.headerRows ?? 0;
+  if (hb > 0) return hb;
+  const ha = a.headerRows ?? 0;
+  if (ha === 0) return 0;
+  for (let i = 0; i < ha; i++) if (!sameRow(a.cells?.[i], b.cells?.[i])) return 0;
+  return ha;
+}
+
+function canMerge(a: Unit, b: Unit): boolean {
+  const ca = columns(a);
+  if (ca === 0 || ca !== columns(b)) return false;
+  const hb = b.headerRows ?? 0;
+  if (hb === 0) return true;
+  if (hb !== (a.headerRows ?? 0)) return false;
+  for (let i = 0; i < hb; i++) if (!sameRow(a.cells?.[i], b.cells?.[i])) return false;
+  return true;
+}
+
+/**
+ * Replaces each `Table` placeholder of `joined` (from `joinPage`) with the next unit of `tables`
+ * from the same page, in order [EXTRACT-014]; a placeholder with no table left is dropped, as is a
+ * table with no rows (its captions stay, before and after the table's place). A `TraitLine` that came from a Table nested in a `P` also removes the `P`'s
+ * own unit directly before the placeholder when that unit's text is the trait line's trailing
+ * text (the inline sibling the table absorbed).
+ */
+export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
+  const queue = [...tables];
+  const out: Unit[] = [];
+  const side = (u: Unit | undefined, where: string): boolean =>
+    u !== undefined && u.role === "Caption" && u.structPath[u.structPath.length - 1] === where;
+  for (const u of joined) {
+    if (u.role !== "Table" || u.cells !== undefined) {
+      out.push(u);
+      continue;
+    }
+    const idx = queue.findIndex((t) => t.role !== "Caption" && t.pdfPage === u.pdfPage);
+    if (idx < 0) continue;
+    let start = idx;
+    while (start > 0 && side(queue[start - 1], "before")) start--;
+    let end = idx;
+    while (side(queue[end + 1], "after")) end++;
+    const group = queue.splice(start, end - start + 1);
+    const t = group[idx - start] as Unit;
+    const before = group.slice(0, idx - start);
+    const after = group.slice(idx - start + 1);
+    if (t.role === "TraitLine" && u.structPath[u.structPath.length - 1] === "P") {
+      const prev = out[out.length - 1];
+      if (
+        prev &&
+        prev.role === "P" &&
+        prev.pdfPage === u.pdfPage &&
+        prev.text !== "" &&
+        prev.structPath.join("/") === u.structPath.slice(0, -1).join("/") &&
+        t.text.endsWith(` ${prev.text}`)
+      ) out.pop();
+    }
+    out.push(...before);
+    if (!(t.role === "Table" && (t.cells ?? []).length === 0)) out.push(t);
+    out.push(...after);
+  }
+  return out;
+}
