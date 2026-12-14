@@ -118,6 +118,13 @@ expectations:
     pdfPage: 93
     pageEnd: 94
     kind: table
+  - name: page-filling-box
+    book: player-core
+    find: Damage Types
+    headings: [Playing the Game, Damage Types]
+    page: "401"
+    pdfPage: 402
+    kind: sidebar
   - name: sidebar
     book: player-core
     find: Persistent Damage Rules
@@ -127,14 +134,14 @@ expectations:
   - name: sidebar-subheading-body-dying
     book: player-core
     find: Unconscious
-    headings: [Playing the Game, "Hit Points, Healing, and Dying", Instant Death, Massive Damage, Conditions Related to Dying, Unconscious]
+    headings: [Playing the Game, "Hit Points, Healing, and Dying", Instant Death, Conditions Related to Dying, Unconscious]
     page: "404"
     pdfPage: 405
     kind: sidebar
   - name: sidebar-subheading-body-persistent-damage
     book: player-core
     find: Assisted Recovery
-    headings: [Conditions Appendix, List of Conditions, Paralyzed, Persistent Damage Rules, Assisted Recovery]
+    headings: [Conditions Appendix, List of Conditions, Persistent Damage Rules, Assisted Recovery]
     page: "438"
     pdfPage: 439
     kind: sidebar

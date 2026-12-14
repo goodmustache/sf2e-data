@@ -5,7 +5,7 @@ import { classFeature, parseEntryHeading, STAT_BLOCK_TYPES } from "./entries.ts"
 import { glyphTokens } from "./glyphs.ts";
 import { clean, DERIVED_ROLES, headingText, isStyledHeading, withoutGlyphs, LONE_TEXT, MAX_HEADING, sizeMode, structLevel, STYLED_RATIO } from "./headings.ts";
 import { normalizeOutline, skipPages, type Outlined } from "./outline.ts";
-import type { BookEntry, BooksConfig, OutlineNode, Placed, Unit } from "./types.ts";
+import type { Bbox, BookEntry, BooksConfig, OutlineNode, Placed, Unit } from "./types.ts";
 
 interface Flat { node: Outlined; depth: number; key: string; used: boolean; parent?: Flat }
 /** A path level; `chapter` levels (a chapter, or an appendix with its own title page) are closed only by the next chapter. */
@@ -25,6 +25,8 @@ interface Sidebar {
   bare?: boolean;
   /** The path the box sits under, when its outline node places it under a level other than the one open where it is read. */
   base?: string[];
+  /** The box fills its page: its Sects end only at the page break. */
+  page?: boolean;
 }
 
 /** How far a Sect's edge may lie outside the box's extent and still be inside the box (points). */
@@ -153,6 +155,104 @@ function joinWrappedTitles(units: Unit[], styledFonts: ReadonlySet<string>, book
     out.push(u);
   }
   return out;
+}
+
+/** What the sidebar rules read from a unit's place in tag order: they keep reading it after a box has moved to its printed place. */
+interface TagOrder {
+  /** The unit opens a run of Sect units: the previous unit was outside any Sect, or in another numbered Sect. */
+  runStart: boolean;
+  /** A unit outside any Sect came before it on its page. */
+  afterMain: boolean;
+  /** Its numbered Sect is not the first one on its page. */
+  laterSect: boolean;
+}
+
+/** The units in printed order, each unit's tag-order facts, the units of every box, and the first and last unit of each box that moved. */
+interface Printed { units: Unit[]; tag: Map<Unit, TagOrder>; box: Set<Unit>; starts: Set<Unit>; moved: Set<Unit> }
+
+/**
+ * Puts boxes where they are printed (EXTRACT-010). A box is a run of consecutive units of one page in one numbered Sect other
+ * than the page's main Sect (the one with the most text); units outside any Sect or in the main Sect are the main flow.
+ * Tagged PDFs often tag a box after the main text printed below or beside it, so the box moves earlier, never later: to
+ * just before the first earlier main-flow unit of its page whose top lies below the box's top and that overlaps the box
+ * horizontally or lies to its right. The sidebar rules still read tag order, recorded before any move.
+ */
+function printedOrder(units: Unit[]): Printed {
+  const tag = new Map<Unit, TagOrder>();
+  let page = -1;
+  let seenMain = false;
+  let prevInSect = false;
+  let prevSect: number | undefined;
+  let firstSect: number | undefined;
+  for (const u of units) {
+    if (u.pdfPage !== page) {
+      page = u.pdfPage;
+      seenMain = false;
+      firstSect = undefined;
+    }
+    const inSect = u.structPath.includes("Sect");
+    tag.set(u, {
+      runStart: inSect && (!prevInSect || (u.sect !== undefined && u.sect !== prevSect)),
+      afterMain: seenMain,
+      laterSect: u.sect !== undefined && firstSect !== undefined && u.sect !== firstSect,
+    });
+    if (!inSect) seenMain = true;
+    prevInSect = inSect;
+    prevSect = u.sect;
+    firstSect ??= u.sect;
+  }
+
+  const mainSect = new Map<number, number>();
+  const chars = new Map<number, Map<number, number>>();
+  for (const u of units) {
+    if (u.sect === undefined) continue;
+    const per = chars.get(u.pdfPage) ?? new Map<number, number>();
+    per.set(u.sect, (per.get(u.sect) ?? 0) + u.text.length);
+    chars.set(u.pdfPage, per);
+  }
+  for (const [p, per] of chars) {
+    const top = [...per].sort((a, b) => b[1] - a[1])[0];
+    if (top) mainSect.set(p, top[0]);
+  }
+  const inBox = (u: Unit): boolean => u.sect !== undefined && u.sect !== mainSect.get(u.pdfPage);
+  const overlaps = (u: Bbox, left: number, right: number): boolean => Math.min(u[2], right) > Math.max(u[0], left);
+
+  const out: Unit[] = [];
+  const box = new Set<Unit>();
+  const starts = new Set<Unit>();
+  const moved = new Set<Unit>();
+  for (let i = 0; i < units.length; ) {
+    const u = units[i] as Unit;
+    if (!inBox(u)) {
+      out.push(u);
+      i++;
+      continue;
+    }
+    // One box per Sect; a table or trait line read inside it carries no Sect ordinal of its own and is part of it.
+    let end = i + 1;
+    while (end < units.length) {
+      const x = units[end] as Unit;
+      if (x.pdfPage !== u.pdfPage || !(x.sect === u.sect || (x.sect === undefined && x.structPath.includes("Sect")))) break;
+      end++;
+    }
+    const run = units.slice(i, end);
+    i = end;
+    for (const r of run) box.add(r);
+    // The box's extent comes from its own Sect's units: a table's box can span the pages it was merged from.
+    const own = run.filter((r) => r.sect !== undefined);
+    const left = Math.min(...own.map((r) => r.bbox[0]));
+    const right = Math.max(...own.map((r) => r.bbox[2]));
+    const top = Math.max(...own.map((r) => r.bbox[3]));
+    const at = out.findIndex((m) => m.pdfPage === u.pdfPage && !box.has(m) && m.bbox[3] < top && (overlaps(m.bbox, left, right) || m.bbox[0] >= right));
+    if (at < 0) {
+      out.push(...run);
+      continue;
+    }
+    out.splice(at, 0, ...run);
+    starts.add(run[0] as Unit);
+    moved.add(run.at(-1) as Unit);
+  }
+  return { units: out, tag, box, starts, moved };
 }
 
 /**
@@ -290,16 +390,12 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const out: Placed[] = [];
   let stack: Level[] = [];
   let chapter: Flat | undefined;
-  let prevInSect = false;
-  let prevSect: number | undefined;
   let page = -1;
   let body = bookMode;
   let lone: Unit | undefined;
-  let seenMain = false;
   let sidebar: Sidebar | undefined;
   let margins = new Set<number>();
-  /** The page's first numbered Sect, and the font and size of the page's units printed with an outline sidebar's name. */
-  let firstSect: number | undefined;
+  /** The font and size of the page's units printed with an outline sidebar's name. */
   let boxFaces = new Set<string>();
   /** How many of the page's units each numbered Sect holds. */
   let sectUnits = new Map<number, number>();
@@ -313,6 +409,21 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   /** The path printed down to each outline node that opened a level. */
   const opened = new Map<Flat, string[]>();
   const boxPath = (): string[] => sidebar?.base ?? path();
+  /** Whether an outline node lies under another. */
+  const under = (f: Flat, of: Flat): boolean => f.parent !== undefined && (f.parent === of || under(f.parent, of));
+  /**
+   * An outline sidebar node sits beside the level at its own depth: when the level open at that depth (a level placed at an
+   * outline node) was printed on the box's own page, the box sits under the levels shallower than its node. A level opened on
+   * an earlier page holds the box in its text, and a level placed at one of the box node's outline ancestors (the first level
+   * carrying that node; a printed heading placed under it by position carries it too) always holds it, whatever depth the
+   * printed nesting gave that level.
+   */
+  const besideOpen = (node: Flat, u: Unit): string[] | undefined => {
+    const holds = (l: Level): boolean => l.chapter === true || (l.node !== undefined && under(node, l.node) && stack.find((m) => m.node === l.node) === l);
+    const open = stack.find((l) => !holds(l) && l.node !== undefined && l.depth >= node.depth);
+    if (open?.unit?.pdfPage !== u.pdfPage) return undefined;
+    return stack.filter((l) => holds(l) || l.depth < node.depth).map((l) => l.title);
+  };
   const record = (): void => stack.forEach((l, i) => { if (l.node) opened.set(l.node, stack.slice(0, i + 1).map((m) => m.title)); });
 
   const match = (u: Unit, text: string): Flat | undefined => {
@@ -384,7 +495,19 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     return new Set([...sects].filter(([, s]) => s !== main && beside(s) && s.widest <= MARGIN_WIDTH * main.widest).map(([n]) => n));
   };
 
-  for (const [i, u] of kept.entries()) {
+  const order = printedOrder(kept);
+  /** The main flow's levels where a moved box began. */
+  let resume: Level[] | undefined;
+  const index = new Map(kept.map((u, i) => [u, i]));
+  /** Each page's first unit in tag order. */
+  const firstOnPage = new Map<number, Unit>();
+  for (const u of kept) if (!firstOnPage.has(u.pdfPage)) firstOnPage.set(u.pdfPage, u);
+  /** The page printed after each page that has units. */
+  const nextPage = new Map<number, number>();
+  const pagesInOrder = [...firstOnPage.keys()];
+  pagesInOrder.forEach((p, k) => { const q = pagesInOrder[k + 1]; if (q !== undefined) nextPage.set(p, q); });
+  for (const [n, u] of order.units.entries()) {
+    const i = index.get(u) ?? n;
     if (u.pdfPage !== page) {
       page = u.pdfPage;
       const pageUnits = byPage.get(page) ?? [];
@@ -393,10 +516,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       const first = cands[0];
       const alone = pageUnits.every((p) => p === first || isCandidate(p, body) || p.text.length <= LONE_TEXT);
       lone = cands.length === 1 && first !== undefined && structLevel(first.role) === 0 && alone ? first : undefined;
-      seenMain = false;
       sidebar = undefined;
       margins = marginSects(pageUnits);
-      firstSect = undefined;
       sectUnits = new Map();
       for (const p of pageUnits) if (p.sect !== undefined) sectUnits.set(p.sect, (sectUnits.get(p.sect) ?? 0) + 1);
       const sidebarNodes = flat.filter((f) => f.node.mark === "sidebar" && f.node.pdfPage === page);
@@ -414,17 +535,18 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
         stack = [{ depth: ch.depth, title: titleCase(clean(sheetTitle.text), ch.node.title, keepCaps), node: ch, unit: sheetTitle, chapter: true }];
       }
     }
+    // A box moved to its printed place ends where its run ends, and the main flow it was moved before resumes at the levels it had.
+    if (order.starts.has(u) && resume === undefined) resume = [...stack];
+    if (n > 0 && order.moved.has(order.units[n - 1] as Unit) && !order.box.has(u)) {
+      sidebar = undefined;
+      if (resume !== undefined) stack = resume;
+      resume = undefined;
+    }
     // A margin section's levels end at the next unit of another numbered Sect and at the page break.
     const leftMargin = stack.findIndex((l) => l.margin !== undefined && (l.margin.page !== u.pdfPage || (u.sect !== undefined && l.margin.sect !== u.sect)));
     if (leftMargin >= 0) stack = stack.slice(0, leftMargin);
     const inSect = u.structPath.includes("Sect");
-    const afterMain = seenMain;
-    if (!inSect) seenMain = true;
-    const runStart = inSect && (!prevInSect || (u.sect !== undefined && u.sect !== prevSect));
-    prevInSect = inSect;
-    prevSect = u.sect;
-    const laterSect = u.sect !== undefined && firstSect !== undefined && u.sect !== firstSect;
-    firstSect ??= u.sect;
+    const { afterMain, runStart, laterSect } = order.tag.get(u) as TagOrder;
     const candidate = isCandidate(u, body);
     // A boxed sidebar goes on into the next Sect when that Sect opens with a styled subheading inside the box's width.
     const subhead = structLevel(u.role) === 0 && (candidate || isBoxSubheading(u, body)) && /\p{L}{2}/u.test(clean(u.text));
@@ -439,8 +561,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     // In the box's own Sect (a page's whole column can be one Sect), a heading beyond the box's units, or one that cannot be a box subheading, ends the box.
     const headLike = (structLevel(u.role) > 0 || candidate || isBoxSubheading(u, body)) && /\p{L}{2}/u.test(clean(u.text));
     const mainHeading = headLike && ((!within && sidebar?.bare !== true) || structLevel(u.role) > 0 || overTitle);
-    if (sidebar?.sect && !sidebar.untitled && u.sect !== undefined && u.sect === sidebar.sectNo && mainHeading) sidebar = undefined;
-    if (sidebar?.sect && (!inSect || (u.sect !== undefined && sidebar.sectNo !== undefined && u.sect !== sidebar.sectNo))) {
+    if (sidebar?.sect && !sidebar.page && !sidebar.untitled && u.sect !== undefined && u.sect === sidebar.sectNo && mainHeading) sidebar = undefined;
+    if (sidebar?.sect && !sidebar.page && (!inSect || (u.sect !== undefined && sidebar.sectNo !== undefined && u.sect !== sidebar.sectNo))) {
       if (inSect && continues && sidebar) sidebar = { ...sidebar, ...(u.sect === undefined ? {} : { sectNo: u.sect }) };
       else sidebar = undefined;
     }
@@ -489,8 +611,21 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
         const title = titleCase(text, node?.node.title, keepCaps);
         // A box found by its face whose outline node sits under a level printed earlier is placed under that level.
         const home = node || fontTitle || afterMain ? undefined : flat.find((f) => f.node.mark !== "sidebar" && f.node.pdfPage === u.pdfPage && sameName(f.key, key(text)));
-        const base = home?.parent === undefined ? undefined : opened.get(home.parent);
-        sidebar = { title, size: u.size, sect: inSect, bare: true, left: u.bbox[0], right: u.bbox[2], bottom: u.bbox[1], top: u.bbox[3], ...(u.sect === undefined ? {} : { sectNo: u.sect }), ...(base === undefined ? {} : { base }) };
+        // A box that opens its page (its first unit in tag order), titled across the page's columns (over the middle of the page's
+        // text), and whose outline node holds every outline node starting there, fills the page: its Sects run to the page break.
+        const pageUnits = byPage.get(u.pdfPage) ?? [];
+        const middle = (Math.min(...pageUnits.map((p) => p.bbox[0])) + Math.max(...pageUnits.map((p) => p.bbox[2]))) / 2;
+        const fills = node !== undefined && firstOnPage.get(u.pdfPage) === u && u.bbox[0] < middle && u.bbox[2] > middle &&
+          flat.every((f) => f.node.pdfPage !== u.pdfPage || f === node || under(f, node));
+        // It sits beside its outline parent only when that section has ended: the next page opens with a heading of an outline
+        // node at the parent's depth or shallower. A section whose text runs on over the page holds the box.
+        const next = nextPage.get(u.pdfPage);
+        const first = next === undefined ? undefined : firstOnPage.get(next);
+        const ended = first !== undefined && node?.parent !== undefined &&
+          flat.some((f) => f.node.pdfPage === first.pdfPage && f.node.mark !== "sidebar" && f.depth <= (node.parent as Flat).depth && sameName(f.key, key(clean(first.text))));
+        const beside = fills && ended && node.parent !== undefined ? opened.get(node.parent)?.slice(0, -1) : undefined;
+        const base = home?.parent === undefined ? (beside ?? (node === undefined ? undefined : besideOpen(node, u))) : opened.get(home.parent);
+        sidebar = { title, size: u.size, sect: inSect, bare: true, left: u.bbox[0], right: u.bbox[2], bottom: u.bbox[1], top: u.bbox[3], ...(u.sect === undefined ? {} : { sectNo: u.sect }), ...(base === undefined ? {} : { base }), ...(fills ? { page: true } : {}) };
         out.push({ ...u, headings: [...boxPath(), title], sidebar: title, heading: { level: boxPath().length + 1, source: node ? "outline" : "sidebar" } });
         continue;
       }
