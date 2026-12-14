@@ -1,0 +1,289 @@
+# Names in this file belong to Paizo Inc. and are used as descriptive references under the Paizo Community Use Policy. They are not covered by the Apache-2.0 grant of tools/LICENSE.
+
+expectations:
+  - name: off-guard
+    book: player-core
+    find: Off-Guard
+    headings: [Conditions Appendix, List of Conditions, Off-Guard]
+    page: "438"
+    pdfPage: 439
+    kind: heading
+    textSha: "53350629"
+  - name: vesk-feat-with-errata
+    book: player-core
+    find: Battle Saint
+    headings: [Ancestries & Backgrounds, Vesk, Vesk Ancestry Feats, Battle Saint]
+    page: "77"
+    pdfPage: 78
+    kind: heading
+    textSha: a09751ac
+    erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-9
+  - name: silver-tongue-errata
+    book: player-core
+    find: Silver Tongue
+    page: "108"
+    pdfPage: 109
+    kind: heading
+    erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-14
+  - name: deity-errata
+    book: player-core
+    find: Damoritosh
+    headings: [Introduction, Religion, Deities, Damoritosh]
+    page: "35"
+    pdfPage: 36
+    kind: heading
+    textSha: ef86500a
+    erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-1
+  - name: ritual
+    book: player-core
+    find: Atone
+    headings: [Spells, Rituals, Rituals, Atone]
+    page: "382"
+    pdfPage: 383
+    kind: heading
+    textSha: cac31004
+  - name: crystal
+    book: player-core
+    find: Striking
+    headings: [Equipment, Weapon Upgrades, Weapon Upgrades, Solarian Crystals, Core Solarian Crystals, Striking]
+    page: "276"
+    pdfPage: 277
+    kind: heading
+    textSha: "9290d236"
+  - name: spell-with-icon
+    book: player-core
+    find: Analyze Target
+    headings: [Spells, Spells, Analyze Target]
+    page: "314"
+    pdfPage: 315
+    kind: heading
+    actions: [two-actions]
+    textSha: fb8eab99
+    erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-60
+  - name: feat-split
+    book: player-core
+    id: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/double-draw@p72#rules-1
+    headings: [Ancestries & Backgrounds, Skittermander, Skittermander Ancestry Feats, Double Draw]
+    page: "72"
+    pdfPage: 73
+    pageEnd: 74
+    kind: rules
+    textSha: 173cc54d
+  - name: alien-core-creature
+    book: alien-core
+    find: Aeon Guard Trooper
+    headings: [Aeon Guard, Aeon Guard Trooper]
+    page: "8"
+    pdfPage: 9
+    kind: heading
+    textSha: 9b51403a
+  - name: alien-core-level-after-name
+    book: alien-core
+    find: Paradox 17
+    page: "141"
+    pdfPage: 142
+    kind: heading
+    textSha: cc6b3bbd
+  - name: versatile-heritage
+    book: galactic-ancestries
+    find: Gap-Touched (Heritage)
+    headings: [Versatile Heritages, Gap-Touched, Gap-Touched (Heritage)]
+    page: "213"
+    pdfPage: 214
+    kind: heading
+    textSha: 95a6ab08
+  - name: starship
+    book: tech-core
+    find: Sovereign Harrier
+    headings: ["GM’s Arsenal", Azlanti Star Empire, Common Actions and Features, Sovereign Harrier]
+    page: "210"
+    pdfPage: 211
+    kind: heading
+    textSha: 4406a8ab
+  - name: item-with-variants
+    book: player-core
+    find: Akashic Lens
+    headings: [Equipment, Magic Items, Specific Magic Items, Akashic Lens]
+    page: "283"
+    pdfPage: 284
+    kind: heading
+    variants: 3
+    textSha: 308c718e
+    erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-58
+  - name: split-gm-table
+    book: gm-core
+    find: Environmental Features
+    headings: [Building Games, Environment, Environmental Damage, Environmental Features]
+    page: "92"
+    pdfPage: 93
+    pageEnd: 94
+    kind: table
+  - name: sidebar
+    book: player-core
+    find: Persistent Damage Rules
+    page: "438"
+    pdfPage: 439
+    kind: sidebar
+  - name: sidebar-subheading-body-dying
+    book: player-core
+    find: Unconscious
+    headings: [Playing the Game, "Hit Points, Healing, and Dying", Instant Death, Massive Damage, Conditions Related to Dying, Unconscious]
+    page: "404"
+    pdfPage: 405
+    kind: sidebar
+  - name: sidebar-subheading-body-persistent-damage
+    book: player-core
+    find: Assisted Recovery
+    headings: [Conditions Appendix, List of Conditions, Paralyzed, Persistent Damage Rules, Assisted Recovery]
+    page: "438"
+    pdfPage: 439
+    kind: sidebar
+  - name: box-then-main-flow-step-heading
+    book: player-core
+    id: player-core/introduction/character-creation/step-2-start-building-attribute-modifiers#heading-1
+    headings: [Introduction, Character Creation, "Step 2: Start Building Attribute Modifiers"]
+    page: "18"
+    pdfPage: 19
+    kind: heading
+  - name: box-in-same-sect-then-main-flow-step-heading
+    book: player-core
+    id: player-core/introduction/character-creation/step-5-choose-a-class#heading-1
+    headings: [Introduction, Character Creation, "Step 5: Choose a Class"]
+    page: "20"
+    pdfPage: 21
+    kind: heading
+  - name: box-in-same-sect-then-main-flow-heading
+    book: tech-core
+    id: tech-core/tactical-starship-combat/battle-stations/drone-console#heading-1
+    headings: [Tactical Starship Combat, Battle Stations, Drone Console]
+    page: "178"
+    pdfPage: 179
+    kind: heading
+  - name: full-width-box-subheading-body
+    book: player-core
+    find: Attribute Boosts
+    headings: [Introduction, Character Creation, "Step 7: Record Class Details", Attribute Modifier Overview, Attribute Boosts]
+    page: "23"
+    pdfPage: 24
+    kind: sidebar
+  - name: box-title-printed-again-on-page
+    book: player-core
+    find: Character Sheet
+    headings: [Introduction, Character Creation, "Step 8: Buy Equipment", Character Sheet]
+    page: "23"
+    pdfPage: 24
+    kind: sidebar
+  - name: galaxy-guide-settlement
+    book: galaxy-guide
+    find: The Second City
+    page: "90"
+    pdfPage: 91
+    kind: heading
+    textSha: 2de7b889
+  - name: absalom-three-action-ability
+    book: absalom-station
+    id: absalom-station/alien-archive/terminite-queen@p106#stat-block-3
+    headings: [Alien Archive, Terminite Queen]
+    page: "107"
+    pdfPage: 108
+    kind: stat-block
+    textSha: 3fcc70c3
+  - name: absalom-heading-words
+    book: absalom-station
+    find: Assistant Regional Manager
+    page: "121"
+    pdfPage: 122
+    kind: heading
+    textSha: c2bea53e
+  - name: chronicle-sheet-1-01
+    book: sfs-1-01
+    id: sfs-1-01/chronicle-sheet@p15#form-1
+    headings: [Chronicle Sheet]
+    page: "15"
+    pdfPage: 15
+    kind: form
+  - name: chronicle-sheet-1-04
+    book: sfs-1-04
+    id: sfs-1-04/chronicle-sheet@p13#form-1
+    headings: [Chronicle Sheet]
+    page: "13"
+    pdfPage: 13
+    kind: form
+  - name: chronicle-sheet-1-05
+    book: sfs-1-05
+    id: sfs-1-05/chronicle-sheet@p15#form-1
+    headings: [Chronicle Sheet]
+    page: "15"
+    pdfPage: 15
+    kind: form
+  - name: chronicle-sheet-1-06
+    book: sfs-1-06
+    id: sfs-1-06/chronicle-sheet@p14#form-1
+    headings: [Chronicle Sheet]
+    page: "14"
+    pdfPage: 14
+    kind: form
+  - name: chronicle-sheet-1-07
+    book: sfs-1-07
+    id: sfs-1-07/chronicle-sheet@p14#form-1
+    headings: [Chronicle Sheet]
+    page: "14"
+    pdfPage: 14
+    kind: form
+  - name: chronicle-sheet-1-08
+    book: sfs-1-08
+    id: sfs-1-08/chronicle-sheet@p12#form-1
+    headings: [Chronicle Sheet]
+    page: "12"
+    pdfPage: 12
+    kind: form
+  - name: absalom-chapter-title-one-level
+    book: absalom-station
+    id: absalom-station/welcome-to-absalom-station/getting-around#heading-1
+    headings: [Welcome to Absalom Station!, Getting Around]
+    page: "6"
+    pdfPage: 7
+    kind: heading
+    textSha: 4c08f54c
+  - name: absalom-ancestries-chapter
+    book: absalom-station
+    id: absalom-station/ancestries/gnarefuroid-rare@p144#heading-1
+    headings: [Ancestries, Gnarefuroid (Rare)]
+    page: "144"
+    pdfPage: 145
+    kind: heading
+    textSha: a525856d
+  - name: galaxy-guide-adventures-chapter
+    book: galaxy-guide
+    id: galaxy-guide/adventures/dystopian-adventures#heading-1
+    headings: [Adventures, Dystopian Adventures]
+    page: "12"
+    pdfPage: 13
+    kind: heading
+    textSha: f7bfa070
+  - name: tech-core-starship-sheet-level
+    book: tech-core
+    id: tech-core/starship-sheet@p260#map-label-1
+    headings: [Starship Sheet]
+    page: "260"
+    pdfPage: 261
+    kind: map-label
+    textSha: 0ad56fac
+    image: true
+  - name: tech-core-map-page
+    book: tech-core
+    id: tech-core/tactical-starship-combat/what-you-ll-need/starship-map#map-label-1
+    headings: [Tactical Starship Combat, What You’ll Need, Starship Map]
+    page: "168"
+    pdfPage: 169
+    kind: map-label
+    textSha: c9b3b579
+    image: true
+  - name: galaxy-guide-map-page-outside-entry
+    book: galaxy-guide
+    id: galaxy-guide/front-matter@p177#map-label-1
+    page: "177"
+    pdfPage: 178
+    kind: map-label
+    textSha: 460eb085
+    image: true
