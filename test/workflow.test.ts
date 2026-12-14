@@ -176,6 +176,7 @@ describe("publish order [RELEASE-004]", () => {
     ["publish.yml", "build-delta"],
     ["publish.yml", "build-semver"],
     ["ci.yml", "check"],
+    ["ci.yml", "delta-schema"],
   ])("[RELEASE-007] no check or build step of %s %s can be skipped", (file, name) => {
     const job = loadWorkflow(file).jobs[name]!;
     const conditional = job.steps.filter((s) => s.run !== undefined && "if" in s).map((s) => s.name ?? s.run);
@@ -849,12 +850,36 @@ describe("CI [RELEASE-001]", () => {
   const job = ci.jobs["check"]!;
 
   it("[RELEASE-007] the required check job runs on pushes to main and on pull requests", () => {
-    expect(Object.keys(ci.jobs)).toEqual(["check"]);
+    expect(Object.keys(ci.jobs)).toEqual(["check", "delta-schema"]);
     expect(ci.on).toEqual({ push: { branches: ["main"] }, pull_request: null });
     expect(ci.permissions).toEqual({ contents: "read" });
     expect(job["timeout-minutes"]).toBe(15);
     expect(job["continue-on-error"]).toBeUndefined();
     expect(job.if).toBeUndefined();
+  });
+
+  it("[RELEASE-015] delta-schema installs the delta schema and runs the checks, with no build or upload", () => {
+    const delta = ci.jobs["delta-schema"]!;
+    expect(ci.on).toEqual({ push: { branches: ["main"] }, pull_request: null });
+    expect(ci.permissions).toEqual({ contents: "read" });
+    expect(read(".github/workflows/ci.yml").match(/^ {4}runs-on: ubuntu-latest$/gm)).toHaveLength(2);
+    expect(delta["timeout-minutes"]).toBe(15);
+    expect(delta).not.toHaveProperty("continue-on-error");
+    expect(delta).not.toHaveProperty("if");
+    expect(delta).not.toHaveProperty("needs");
+    expect(delta).not.toHaveProperty("permissions");
+    expect(uses(delta, "actions/checkout").map((s) => s.with)).toEqual([{ "persist-credentials": false }]);
+    expect(delta.steps.flatMap((s) => (s.run ? [s.run.trim()] : []))).toEqual([
+      NO_NODE.trim(),
+      REPO_GUARD,
+      upstreamRun("delta"),
+      "bun run typecheck",
+      "bun run test",
+      "bun run validate",
+      "bun run validate:fixtures",
+      "bun run attribution:check",
+    ]);
+    expect(uses(delta, "actions/upload-artifact")).toEqual([]);
   });
 
   it("[RELEASE-001] checks out the full history without keeping credentials", () => {
@@ -1152,6 +1177,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
 describe("upstream steps [RELEASE-006]", () => {
   const UPSTREAM_JOBS: [string, string, string][] = [
     ["ci.yml", "check", "semver"],
+    ["ci.yml", "delta-schema", "delta"],
     ["publish.yml", "build-delta", "delta"],
     ["publish.yml", "build-semver", "semver"],
   ];
@@ -1167,9 +1193,9 @@ describe("upstream steps [RELEASE-006]", () => {
       "actions/checkout@v7",
       SETUP_BUN,
       "No node",
-      ...(file === "ci.yml" ? ["Every commit adds no forbidden file"] : []),
+      ...(file === "ci.yml" && name === "check" ? ["Every commit adds no forbidden file"] : []),
       "Repo guard",
-      ...(file === "ci.yml" ? ["guard-git drift"] : []),
+      ...(file === "ci.yml" && name === "check" ? ["guard-git drift"] : []),
       "actions/cache@v6",
     ]);
     expect(step.name).toBe("Install the schema");
@@ -1242,9 +1268,10 @@ describe("fork independence [RELEASE-006]", () => {
       { at: "publish.yml build-delta: Install the schema", env: { SF2E_SCHEMA_REPO: UPSTREAM_ENV.SF2E_SCHEMA_REPO, SF2E_SCHEMA_VERSION: UPSTREAM_ENV.SF2E_SCHEMA_VERSION }, outside: false },
       { at: "publish.yml build-semver: Install the schema", env: { SF2E_SCHEMA_REPO: UPSTREAM_ENV.SF2E_SCHEMA_REPO, SF2E_SCHEMA_VERSION: UPSTREAM_ENV.SF2E_SCHEMA_VERSION }, outside: false },
       { at: "ci.yml check: Install the schema", env: { SF2E_SCHEMA_REPO: UPSTREAM_ENV.SF2E_SCHEMA_REPO, SF2E_SCHEMA_VERSION: UPSTREAM_ENV.SF2E_SCHEMA_VERSION }, outside: false },
+      { at: "ci.yml delta-schema: Install the schema", env: { SF2E_SCHEMA_REPO: UPSTREAM_ENV.SF2E_SCHEMA_REPO, SF2E_SCHEMA_VERSION: UPSTREAM_ENV.SF2E_SCHEMA_VERSION }, outside: false },
     ]);
     expect(read(".github/workflows/publish.yml").match(/\bvars\b/g)).toHaveLength(5);
-    expect(read(".github/workflows/ci.yml").match(/\bvars\b/g)).toHaveLength(2);
+    expect(read(".github/workflows/ci.yml").match(/\bvars\b/g)).toHaveLength(4);
   });
 
   it("[RELEASE-006] GH_TOKEN reaches only the steps that call gh", () => {
@@ -1256,6 +1283,7 @@ describe("fork independence [RELEASE-006]", () => {
       { at: "publish.yml publish-semver", env: TOKEN, outside: false },
       { at: "publish.yml deploy: Assemble the site", env: TOKEN, outside: false },
       { at: "ci.yml check: Install the schema", env: TOKEN, outside: false },
+      { at: "ci.yml delta-schema: Install the schema", env: TOKEN, outside: false },
     ]);
     expect(places(/github\.token|GITHUB_TOKEN|secrets/).map((p) => p.at)).toEqual(places(/GH_TOKEN/).map((p) => p.at));
   });

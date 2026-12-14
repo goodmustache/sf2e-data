@@ -32,7 +32,7 @@ import { loadReservedTerms, reservedHits, type ReservedTerm } from "./reserved.t
 import { orderReleases, releaseKey } from "./order.ts";
 import { presenceErrors } from "./presence.ts";
 import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
-import { closureErrors, entityLocalErrors, grantedSpellcastingIds, spellcastingErrors } from "./refs.ts";
+import { closureErrors, entityLocalErrors, grantedSpellcastingIds, presetChoiceErrors, spellcastingErrors } from "./refs.ts";
 import { applyPatch, fieldMaskErrors, foldReleases, type Resolved, taintedIds } from "./state.ts";
 
 export interface ValidationError {
@@ -338,6 +338,8 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
     for (const o of release.overrides) grantedSpellcastingIds(o.data.entity).forEach((id) => tolerated.add(id));
   }
   add(spellcastingErrors(final, tainted, tolerated));
+  // DATA-013: preset choice ids resolve in the granted entity, in the final state.
+  add(presetChoiceErrors(final, tainted));
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */

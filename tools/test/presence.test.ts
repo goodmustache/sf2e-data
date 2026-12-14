@@ -3,7 +3,7 @@ import { type DescField, type DescMessage, getOption, ScalarType } from "@bufbui
 import { field as fieldRules, message as messageRules } from "@goodmustache/sf2e-schema/ts/buf/validate/validate_pb.js";
 import { describe, expect, it } from "vitest";
 import { escapeRegExp } from "../../scripts/cli.mjs";
-import { FIELD_ENTRIES, presenceErrors, REQUIRED_FIELDS } from "../presence.ts";
+import { FIELD_ENTRIES, MIN_ITEMS, presenceErrors, REQUIRED_FIELDS } from "../presence.ts";
 import { allMessages, BODY_MEMBERS, messageDesc } from "../schema.ts";
 
 /** A minimal JSON value for `desc` that sets exactly its required fields (recursively). */
@@ -27,7 +27,10 @@ function valueFor(f: DescField, depth: number): unknown {
     case "message": return depth > 6 ? {} : sample(f.message, depth + 1);
     case "list":
       if (f.listKind === "message") return [sample(f.message, depth + 1)];
-      if (f.listKind === "enum") return [f.enum.values.find((v) => v.number !== 0)!.name];
+      if (f.listKind === "enum") {
+        const min = MIN_ITEMS[`${f.parent.name}.${f.jsonName}`] ?? 1;
+        return f.enum.values.filter((v) => v.number !== 0).slice(0, min).map((v) => v.name);
+      }
       return ["x"];
     default: throw new Error(`unsupported field kind for ${f.name}`);
   }
@@ -86,6 +89,34 @@ describe("presence table", () => {
     const entity = sample(messageDesc("Entity"));
     delete entity[keyFor(messageDesc("Entity"), "body")];
     expect(presenceErrors("Entity", entity, { except: new Set(["Entity.body"]) })).toEqual([]);
+  });
+});
+
+describe("minimum sizes", () => {
+  const deity = (divineAttributes: string[]): Record<string, unknown> => {
+    const entity = sample(messageDesc("Entity"));
+    delete entity[keyFor(messageDesc("Entity"), "body")];
+    return { ...entity, deity: { divineAttributes, divineSkillIds: ["skill.x"] } };
+  };
+  it("[DATA-020] deity.divineAttributes needs two attributes", () => {
+    const errors = (attrs: string[]): string[] => presenceErrors("Entity", deity(attrs), { except: new Set(["Entity.body"]) });
+    expect(errors(["ATTRIBUTE_STRENGTH"])).toEqual(["entity needs at least 2 items in `deity.divineAttributes`"]);
+    expect(errors(["ATTRIBUTE_STRENGTH", "ATTRIBUTE_WISDOM"])).toEqual([]);
+  });
+  it("[DATA-020] an empty list is reported as missing, not as too small", () => {
+    expect(presenceErrors("Entity", deity([]), { except: new Set(["Entity.body"]) })).toEqual(["entity is missing required field `deity.divineAttributes`"]);
+  });
+  it("[DATA-020] every size entry is a required whole-entity field, and its bundle rule asks for that size", () => {
+    const rules = getOption(messageDesc("ReleaseBundle").fields.find((f) => f.name === "entities")!, fieldRules).type;
+    const cels = rules.case === "repeated" ? rules.value.items!.cel : [];
+    for (const [entry, min] of Object.entries(MIN_ITEMS)) {
+      const [msg, name] = entry.split(".") as [string, string];
+      expect(REQUIRED_FIELDS[msg], entry).toContain(name);
+      expect(FIELD_ENTRIES.has(entry), entry).toBe(false);
+      const proto = messageDesc(msg).fields.find((f) => f.jsonName === name)!.name;
+      const rule = cels.find((c) => c.id.endsWith(`_${proto}`) && c.expression.includes(`.${proto}) >= ${min}`));
+      expect(rule, entry).toBeDefined();
+    }
   });
 });
 

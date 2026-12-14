@@ -14,7 +14,7 @@ import type { ValidationError } from "./validate.ts";
 const CLOSURE_KEYS = [
   "entityId", "targetId", "ancestryId", "classId", "conditionId", "featureIds", "spellIds", "traditions",
   "traditionId", "movementId", "senseId", "damageTypeId", "groupId", "overrides", "explicit.ids",
-  "grantLanguage.fixed",
+  "grantLanguage.fixed", "divineSkillIds",
 ];
 const CLOSURE_KEY_SET = new Set(CLOSURE_KEYS);
 // Id-shaped keys that name something local to an entity (or a source), not an entity.
@@ -53,10 +53,11 @@ function walk(node: unknown, parent: string, out: Set<string>, stray: string[]):
   if (typeof obj.kind === "string" && ENTITY_VALUE_TERMS.has(obj.kind)) add(obj.value);
   if (typeof obj.kind === "string" && TRAIT_VALUE_TERMS.has(obj.kind)) addTrait(obj.value);
   if (typeof obj.target === "string" && ENTITY_KEY_TARGETS.has(obj.target)) add(obj.key);
+  if ("grantSanctification" in obj) ["trait.holy", "trait.unholy"].forEach((r) => out.add(r));
   for (const [k, v] of Object.entries(obj)) {
     if (CLOSURE_KEY_SET.has(k) || CLOSURE_KEY_SET.has(`${parent}.${k}`)) add(v);
-    else if (k === "traits" && Array.isArray(v)) v.forEach(addTrait);
-    else if (k === "trait" && typeof v === "string") addTrait(v);
+    else if ((k === "traits" || k === "featTraits") && Array.isArray(v)) v.forEach(addTrait);
+    else if ((k === "trait" || k === "lineageTrait" || k === "classTrait") && typeof v === "string") addTrait(v);
     else if (/Ids?$/.test(k) && !LOCAL_ID_KEYS.has(k)) stray.push(k);
     walk(v, k, out, stray);
   }
@@ -207,6 +208,7 @@ export interface EntityLocalOptions {
 export function entityLocalErrors(entity: Json, { partial = false }: EntityLocalOptions = {}): string[] {
   const errors: string[] = [];
   const choiceIds = new Set<string>();
+  const choiceSets = new Map<string, Json>();
   const toggleIds = new Set<string>();
   const effectIds = new Set<string>();
   const spellIds = new Set<string>();
@@ -239,6 +241,7 @@ export function entityLocalErrors(entity: Json, { partial = false }: EntityLocal
       const cid = str(o.choiceSet.id);
       if (choiceIds.has(cid)) errors.push(`duplicate ChoiceSet id \`${cid}\``);
       choiceIds.add(cid);
+      choiceSets.set(cid, o.choiceSet);
     }
   }
   const needChoice = (cid: string, what: string): void => {
@@ -251,11 +254,23 @@ export function entityLocalErrors(entity: Json, { partial = false }: EntityLocal
       for (const c of o.grantSpellcasting.choiceIds) if (typeof c === "string") needChoice(c, "GrantSpellcasting choiceIds entry");
     }
     if (isObj(o.grantEntity) && str(o.grantEntity.choiceId) !== "") needChoice(str(o.grantEntity.choiceId), "GrantEntity choiceId");
+    if (isObj(o.grantProficiency) && str(o.grantProficiency.choiceId) !== "") {
+      needChoice(str(o.grantProficiency.choiceId), "GrantProficiency choiceId");
+    }
+    if (isObj(o.grantFeatPool) && str(o.grantFeatPool.fromChoice) !== "") {
+      const from = str(o.grantFeatPool.fromChoice);
+      needChoice(from, "GrantFeatPool fromChoice");
+      const set = choiceSets.get(from);
+      if (!partial && set && !picksAncestry(set)) errors.push(`GrantFeatPool fromChoice \`${from}\` names a ChoiceSet that does not pick an ancestry`);
+    }
+    if (isObj(o.grantEntity) && Array.isArray(o.grantEntity.presets)) {
+      for (const p of o.grantEntity.presets) if (isObj(p) && str(p.fromChoice) !== "") needChoice(str(p.fromChoice), "ChoicePreset fromChoice");
+    }
     if (str(o.target).startsWith("SELECTOR_TARGET_")) {
       const problem = selectorKeyProblem(o.target as string, str(o.key));
       if (problem) errors.push(`selector ${str(o.target)} has key \`${str(o.key)}\`; expected ${problem}`);
     }
-    if (kind.startsWith("TERM_KIND_")) termErrors(o, kind, errors, needChoice, partial ? undefined : toggleIds);
+    if (kind.startsWith("TERM_KIND_")) termErrors(o, kind, errors, needChoice, partial ? undefined : toggleIds, partial ? undefined : choiceSets);
     if (kind.startsWith("REF_KIND_")) {
       if (kind === "REF_KIND_CONDITION_VALUE") {
         if (str(o.entityId) === "") errors.push("REF_KIND_CONDITION_VALUE requires `entityId`");
@@ -272,12 +287,20 @@ export function entityLocalErrors(entity: Json, { partial = false }: EntityLocal
   return errors;
 }
 
+/** A ChoiceSet picks an ancestry when its explicit ids are all `ancestry.<x>` or its filter's kind is ENTITY_KIND_ANCESTRY. */
+function picksAncestry(set: Json): boolean {
+  if (isObj(set.filter) && set.filter.kind === "ENTITY_KIND_ANCESTRY") return true;
+  const ids = isObj(set.explicit) && Array.isArray(set.explicit.ids) ? set.explicit.ids : [];
+  return ids.length > 0 && ids.every((id) => typeof id === "string" && hasPrefix(id, "ancestry"));
+}
+
 function termErrors(
   t: Json,
   kind: string,
   errors: string[],
   needChoice: (cid: string, what: string) => void,
   toggleIds: Set<string> | undefined,
+  choiceSets: ReadonlyMap<string, Json> | undefined,
 ): void {
   const value = str(t.value);
   const expect = (ok: boolean, what: string): void => {
@@ -294,6 +317,22 @@ function termErrors(
       if (str(t.choiceId) === "") errors.push("TERM_KIND_CHOICE_EQUALS requires `choiceId`");
       else needChoice(str(t.choiceId), "Term choiceId");
       break;
+    case "TERM_KIND_CHOICE_OPTION": {
+      const cid = str(t.choiceId);
+      if (cid === "") {
+        errors.push("TERM_KIND_CHOICE_OPTION requires `choiceId`");
+        break;
+      }
+      needChoice(cid, "Term choiceId");
+      const set = choiceSets?.get(cid);
+      if (!set) break;
+      const options = isObj(set.optionList) && Array.isArray(set.optionList.options) ? set.optionList.options : undefined;
+      if (!options) errors.push(`Term choiceId \`${cid}\` names a ChoiceSet with no optionList`);
+      else if (!options.some((op) => isObj(op) && str(op.id) === value)) {
+        errors.push(`TERM_KIND_CHOICE_OPTION value \`${value}\` is not an option of ChoiceSet \`${cid}\``);
+      }
+      break;
+    }
     case "TERM_KIND_TOGGLE_ACTIVE":
       if (value === "") errors.push("TERM_KIND_TOGGLE_ACTIVE requires `value` (a toggleId)");
       else if (toggleIds && !toggleIds.has(value)) errors.push(`TERM_KIND_TOGGLE_ACTIVE names toggle \`${value}\`, which no effect in this entity declares`);
@@ -366,6 +405,40 @@ export function spellcastingErrors(
   }
   for (const { path, key } of keyed) {
     if (!grants.has(key) && !toleratedIds.has(key)) errors.push({ path, message: `spell selector key \`${key}\` names no GrantSpellcasting id` });
+  }
+  return errors;
+}
+
+/** Every `[entityId, choiceId]` of a `GrantEntity` preset anywhere in `node`. */
+function presetPairs(node: unknown): [string, string][] {
+  const out: [string, string][] = [];
+  visit(node, (o) => {
+    if (!isObj(o.grantEntity) || !Array.isArray(o.grantEntity.presets) || str(o.grantEntity.entityId) === "") return;
+    for (const p of o.grantEntity.presets) if (isObj(p) && str(p.choiceId) !== "") out.push([str(o.grantEntity.entityId), str(p.choiceId)]);
+  });
+  return out;
+}
+
+/**
+ * DATA-013: `ChoicePreset.choiceId` names a `ChoiceSet` of the granted entity, in
+ * the final state. A granted entity that is missing (the closure reports it) or in
+ * `tainted` is skipped; errors name the latest contributor whose own JSON holds the preset.
+ */
+export function presetChoiceErrors(final: ReadonlyMap<string, Resolved>, tainted: ReadonlySet<string> = new Set()): ValidationError[] {
+  const errors: ValidationError[] = [];
+  for (const [entityId, resolved] of final) {
+    if (tainted.has(entityId)) continue;
+    for (const [target, choiceId] of presetPairs(resolved.json)) {
+      const granted = final.get(target);
+      if (!granted || tainted.has(target)) continue;
+      const sets = new Set<string>();
+      visit(granted.json, (o) => {
+        if (isObj(o.choiceSet) && str(o.choiceSet.id) !== "") sets.add(str(o.choiceSet.id));
+      });
+      if (sets.has(choiceId)) continue;
+      const path = latestContributor(resolved, (j) => presetPairs(j).some(([t, c]) => t === target && c === choiceId));
+      errors.push({ path, message: `ChoicePreset choiceId \`${choiceId}\` names no ChoiceSet of the granted entity \`${target}\`` });
+    }
   }
   return errors;
 }
