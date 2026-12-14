@@ -45,12 +45,21 @@ const key = (s: string): string => s.replace(/[\s()]+/g, "").toLowerCase();
 
 /** Shortest key that a one-letter difference may still match: shorter names differ in too few letters to tell apart. */
 const NEAR_MIN = 6;
+/** Whether the keys are the same length and differ only in two adjacent letters swapped; keys under `NEAR_MIN` or with a digit never are. */
+const swapped = (a: string, b: string): boolean => {
+  if (a.length !== b.length || a.length < NEAR_MIN || /\d/.test(a)) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  return /^\p{L}{2}$/u.test(a.slice(i, i + 2)) && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+};
+
 /**
- * Whether an outline key names a printed key: equal, or, for keys of `NEAR_MIN` characters or more, one letter inserted,
- * dropped or changed (never a digit or a mark, which tell numbered or garbled names apart), since the outline carries typos the printed headings do not (EXTRACT-010).
+ * Whether an outline key names a printed key: equal, or, for keys of `NEAR_MIN` characters or more, two adjacent letters swapped,
+ * or one letter inserted, dropped or changed (never a digit or a mark, which tell numbered or garbled names apart), since the outline carries typos the printed headings do not (EXTRACT-010).
  */
 const sameName = (outlineKey: string, printedKey: string): boolean => {
   if (outlineKey === printedKey) return true;
+  if (swapped(outlineKey, printedKey)) return true;
   if (Math.min(outlineKey.length, printedKey.length) < NEAR_MIN || Math.abs(outlineKey.length - printedKey.length) > 1) return false;
   let i = 0;
   while (i < outlineKey.length && outlineKey[i] === printedKey[i]) i++;
@@ -657,8 +666,12 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     const actions = glyphTokens(printed);
     const chapterNode = u === lone ? flat.find((f) => !f.used && isChapter(f) && f.node.pdfPage === u.pdfPage) : undefined;
     const hit = titleUnits.get(u) ?? match(u, text) ?? chapterNode;
+    // A styled title at an outline node beside a rooted appendix (the node it matches, else the one it stands at) is a top level of its own.
+    const at = hit ?? positional(u);
+    const besideAppendix = at !== undefined && !isChapter(at) && structLevel(u.role) === 0 &&
+      stack.some((l) => l.chapter === true && l.node !== undefined && l.node !== at && l.node.parent === at.parent && !isChapter(l.node));
     const rooted =
-      (u === lone && ((hit !== undefined && isChapter(hit)) || /\b(CHAPTER|APPENDIX)\b/i.test(labelText))) ||
+      besideAppendix || (u === lone && ((hit !== undefined && isChapter(hit)) || /\b(CHAPTER|APPENDIX)\b/i.test(labelText))) ||
       (structLevel(u.role) === 0 && /\bAPPENDIX\b/i.test(text));
     let depth: number;
     let anchor: Flat | undefined;

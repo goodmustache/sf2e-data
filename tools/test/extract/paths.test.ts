@@ -1123,6 +1123,68 @@ describe("buildPaths outline typos", () => {
   });
 });
 
+describe("buildPaths transposed letters and appendix siblings", () => {
+  const one = (name: string, printed: string): Placed | undefined => {
+    const ol: OutlineNode[] = [{ title: "Guide", pdfPage: 2, children: [{ title: name, pdfPage: 3, children: [] }] }];
+    const us = [heading(2, "H1", "GUIDE"), unit(2, "P", BODY), heading(3, "H1", printed), unit(3, "P", BODY)];
+    return find(buildPaths(us, ol, config, entry), printed);
+  };
+
+  it("[EXTRACT-010] two swapped adjacent letters in a name of six letters or more still match the outline node", () => {
+    expect(one("Lantren Care", "LANTERN CARE")?.heading?.source).toBe("outline");
+  });
+
+  it("[EXTRACT-010] a swap in a key of under six letters is not a match", () => {
+    expect(one("Lmap", "LAMP")?.heading?.source).not.toBe("outline");
+  });
+
+  it("[EXTRACT-010] a swap in a key with a digit is not a match", () => {
+    expect(one("Lamp Rooms 12", "LAMP ROOMS 21")?.heading?.source).not.toBe("outline");
+  });
+
+  it("[EXTRACT-010] two swaps are not a match", () => {
+    expect(one("Lantren Crae", "LANTERN CARE")?.heading?.source).not.toBe("outline");
+  });
+
+  it("[EXTRACT-010] a swap of letters that are not adjacent is not a match", () => {
+    expect(one("Lenternn Cara", "LANTERN CARE")?.heading?.source).not.toBe("outline");
+    expect(one("Larnten Care", "LANTERN CARE")?.heading?.source).not.toBe("outline");
+  });
+
+  const appendices = (sibling: string): OutlineNode[] => [
+    {
+      title: "Playing the Game",
+      pdfPage: 2,
+      children: [
+        { title: "Hazard Appendix", pdfPage: 2, children: [{ title: "List of Hazards", pdfPage: 3, children: [] }] },
+        { title: sibling, pdfPage: 4, children: [] },
+      ],
+    },
+  ];
+
+  it.each(["Glossary & Index", "Glossary and Index"])(
+    "[EXTRACT-030] a styled title at an outline node (%s) beside a rooted appendix opens its own top level",
+    (sibling) => {
+      const us = [
+        heading(2, "P", "HAZARD APPENDIX"), heading(3, "H1", "LIST OF HAZARDS"), unit(3, "P", BODY),
+        heading(4, "P", "GLOSSARY & INDEX"), unit(4, "P", BODY),
+      ];
+      const placed = buildPaths(us, appendices(sibling), config, entry);
+      expect(find(placed, "LIST OF HAZARDS")?.headings).toEqual(["Hazard Appendix", "List of Hazards"]);
+      expect(find(placed, "GLOSSARY & INDEX")?.headings).toEqual(["Glossary & Index"]);
+      expect(placed.at(-1)?.headings).toEqual(["Glossary & Index"]);
+    },
+  );
+
+  it("[EXTRACT-030] a struct heading at a sibling node of a rooted appendix stays inside it", () => {
+    const us = [
+      heading(2, "P", "HAZARD APPENDIX"), heading(3, "H1", "LIST OF HAZARDS"), unit(3, "P", BODY),
+      heading(4, "H1", "GLOSSARY & INDEX"), unit(4, "P", BODY),
+    ];
+    expect(find(buildPaths(us, appendices("Glossary & Index"), config, entry), "GLOSSARY & INDEX")?.headings[0]).toBe("Hazard Appendix");
+  });
+});
+
 describe("buildPaths printed chapter titles", () => {
   it("[EXTRACT-010] a chapter title printed alone on the page before its outline node is the chapter level from that page", () => {
     const ol: OutlineNode[] = [
