@@ -110,6 +110,41 @@ describe("check-citations", () => {
     expect(performance.now() - start).toBeLessThan(1000);
   });
 
+  test("[EXTRACT-027] many unclosed proto headers on one line stay linear", () => {
+    const start = performance.now();
+    expect(findCitations("m.proto", 'rules:{book:"B"headings:['.repeat(20000))).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  test("[EXTRACT-027] a proto header after an unclosed one with different quoting is still found", () => {
+    const text = 'rules: { book: "B" headings: [ "x rules: { book: "B" headings: [ "y" ]';
+    expect(findCitations("m.proto", text).map((c) => c.headings)).toEqual([["y"]]);
+  });
+
+  test("[EXTRACT-027] proto headings with escapes and a closing bracket inside a string", () => {
+    const text = 'rules: { book: "B\\"q" headings: [ "A ] b", "C\\"D" ] }';
+    expect(findCitations("m.proto", text)).toEqual([{ file: "m.proto", line: 1, book: 'B"q', headings: ["A ] b", 'C"D'] }]);
+  });
+
+  test("[EXTRACT-027] stacked trailing junk is stripped until nothing changes", () => {
+    const text = [
+      'const s = "Rules: Fixture Manual › A › B */",',
+      "/* Rules: Fixture Manual › A › B. */",
+      "<!-- Rules: Fixture Manual › A › B -->\",",
+      "f('Rules: Fixture Manual › A › B */');",
+    ].join("\n");
+    expect(findCitations("x.ts", text).map((c) => c.headings)).toEqual(Array(4).fill(["A", "B"]));
+  });
+
+  test("[EXTRACT-027] docs/superpowers cycle records are not checked", () => {
+    const d = mkdtempSync(join(tmpdir(), "cite-"));
+    dirs.push(d);
+    mkdirSync(join(d, "docs", "superpowers", "specs"), { recursive: true });
+    writeFileSync(join(d, "docs", "superpowers", "specs", "a.md"), "Rules: Nope › A\n");
+    writeFileSync(join(d, "docs", "b.md"), `Rules: ${GOOD}\n`);
+    expect(checkCitations([d], db())).toEqual({ ok: 1, problems: [] });
+  });
+
   test("[EXTRACT-027] placeholders are skipped and trailing syntax is stripped", () => {
     const text = [
       "// Rules: <book> › <h> › …",

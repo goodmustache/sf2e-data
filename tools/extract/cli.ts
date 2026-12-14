@@ -139,6 +139,10 @@ function emit(ctx: Ctx, rows: Row[], print: (r: Row) => void): void {
   else for (const r of rows) print(r);
 }
 
+/** An entry or a block by id in one query, entries first; `what` is 0 for an entry. Columns an entry lacks are NULL. */
+const SHOW_LOOKUP = `SELECT 0 AS what, id, book, NULL AS title, headings, page, NULL AS pdf_page, file, line, NULL AS kind, NULL AS class, NULL AS entry FROM entries WHERE id = ?1
+  UNION ALL SELECT 1, id, NULL, title, headings, page, pdf_page, file, line, kind, class, entry FROM blocks WHERE id = ?1 ORDER BY what LIMIT 1`;
+
 const ENTRIES = "SELECT id, book, name, aliases, headings, page, file, line FROM entries";
 
 function findEntries(ctx: Ctx, name: string): Row[] {
@@ -183,15 +187,13 @@ const QUERIES: Record<string, Command> = {
   show(ctx) {
     if (!need(ctx, 1, "show <id>")) return false;
     const id = ctx.flags.args[0] ?? "";
-    const entry = all(ctx, `${ENTRIES} WHERE id = ?`, id)[0];
-    if (entry !== undefined) {
-      emit(ctx, [entryView(ctx, entry)], (v) => printEntry(ctx, v));
+    const found = all(ctx, SHOW_LOOKUP, id)[0];
+    if (found === undefined) return fail(ctx, `no block or entry "${id}"`);
+    if (found["what"] === 0) {
+      emit(ctx, [entryView(ctx, found)], (v) => printEntry(ctx, v));
       return true;
     }
-    const block = all(ctx, `${BLOCKS} WHERE id = ?`, id)[0];
-    if (block === undefined) return fail(ctx, `no block or entry "${id}"`);
-    const owner = str(all(ctx, "SELECT entry FROM blocks WHERE id = ?", id)[0]?.["entry"]);
-    const row = { ...blockRow(ctx, block), errata: errataOf(ctx, owner, [id]) };
+    const row = { ...blockRow(ctx, found), errata: errataOf(ctx, str(found["entry"]), [id]) };
     emit(ctx, [row], (r) => {
       ctx.io.out(str(r["rules"]));
       printBlock(ctx, r, true);

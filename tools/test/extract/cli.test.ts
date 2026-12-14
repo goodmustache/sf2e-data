@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DatabaseSync } from "node:sqlite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { testEnv } from "../../../test/helpers/env.ts";
 import { WARNING, main } from "../../extract/cli.ts";
 import { loadConfig } from "../../extract/config.ts";
@@ -117,6 +118,21 @@ describe("corpus CLI", () => {
     const i = lines.indexOf(WARNING);
     expect(i).toBeGreaterThan(-1);
     expect(lines[i + 1]).toBe(sidebar?.text?.split("\n")[0]);
+  });
+  it("[EXTRACT-024] show looks an id up with one query", async () => {
+    const block = readBlocks().find((b) => b.kind === "sidebar");
+    const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
+    try {
+      await cli("show", block?.id ?? "");
+      const lookups = prepare.mock.calls.map((c) => c[0]).filter((q) => !q.includes("errata"));
+      expect(lookups).toHaveLength(1);
+      prepare.mockClear();
+      const entry = await cli("show", glowEntry);
+      expect(entry.code).toBe(0);
+      expect(prepare.mock.calls.map((c) => c[0]).filter((q) => /FROM (entries|blocks)\b[^]*\bWHERE\b[^]*\bid = /.test(q))).toHaveLength(1);
+    } finally {
+      prepare.mockRestore();
+    }
   });
   it("[EXTRACT-024] grep finds a phrase split across PDF lines", async () => {
     const { code, lines } = await cli("grep", "lamp glows");
