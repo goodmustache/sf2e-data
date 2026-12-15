@@ -2047,12 +2047,11 @@ describe("buildPaths number labels and diagram keys", () => {
       expect(captions(shared)).toEqual(["1", "2", "3"]);
     });
 
-    // A short heading in the numbers' own face, alone in its Sect, is read as a name on the art: nothing in its type tells the two apart.
-    it("[EXTRACT-039] a styled heading of up to three words in the numbers' face, alone in its Sect, is a name label", () => {
+    it("[EXTRACT-039] a styled heading of up to three words in the numbers' face, alone in its Sect, stays a heading", () => {
       const heads = (): Unit[] => numbers().map((n) => ({ ...n, font: "FixtureHeading", size: 24 }));
       const placed = buildPaths(page(...heads(), heading(2, "P", "WICK NOTES", { structPath: ["Document", "Sect"], sect: 4 }), main("Wick notes follow here.")), ol, config, entry);
-      expect(captions(placed)).toEqual(["1", "2", "3", "WICK NOTES"]);
-      expect(find(placed, "WICK NOTES")?.heading).toBeUndefined();
+      expect(captions(placed)).toEqual(["1", "2", "3"]);
+      expect(find(placed, "WICK NOTES")?.heading).toBeDefined();
     });
   });
 

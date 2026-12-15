@@ -14,7 +14,7 @@ interface Flat { node: Outlined; depth: number; key: string; used: boolean; pare
  * `content` is what the main flow placed directly under it so far: tables only, or other text; `before` is the path as it
  * was where its heading was read.
  */
-interface Level { content?: "tables" | "text"; before?: Level[]; printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
+interface Level { content?: "tables" | "text"; before?: Level[]; printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
 interface Sidebar {
   title: string; sect: boolean; sectNo?: number; untitled?: boolean;
   /** Type size of the box's title; an untitled box has none. */
@@ -444,7 +444,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     for (const u of pageUnits) if (u.sect !== undefined) perSect.set(u.sect, (perSect.get(u.sect) ?? 0) + 1);
     for (const u of pageUnits) {
       const t = clean(u.text);
-      if (u.sect === undefined || perSect.get(u.sect) !== 1 || !labelFonts.has(u.font) || u.cells !== undefined || DERIVED_ROLES.has(u.role) || structLevel(u.role) > 0) continue;
+      if (u.sect === undefined || perSect.get(u.sect) !== 1 || !labelFonts.has(u.font) || u.cells !== undefined || DERIVED_ROLES.has(u.role) || structLevel(u.role) > 0 || isCandidate(u, pageBody)) continue;
       if (!hasLetter(t) || t.split(/\s+/).length > MAX_LABEL_WORDS || /[.!?:;,]$/.test(t) || (u.font === pageFont && u.size === pageBody) || parseEntryHeading(u.text, config.entryTypes) !== undefined) continue;
       labels.add(u);
     }
@@ -613,7 +613,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     const holds = (l: Level): boolean => l.chapter === true || (l.node !== undefined && under(node, l.node) && stack.find((m) => m.node === l.node) === l);
     const open = stack.find((l) => !holds(l) && l.node !== undefined && l.depth >= node.depth);
     if (open === undefined) return undefined;
-    if (open.unit?.pdfPage !== u.pdfPage && !(open.node?.parent === node.parent && nextSiblingOn(node, u.pdfPage))) return undefined;
+    if (open.unit.pdfPage !== u.pdfPage && !(open.node?.parent === node.parent && nextSiblingOn(node, u.pdfPage))) return undefined;
     const last = stack.at(-1);
     if (last !== undefined && last !== open && last.positional === true && last.depth > open.depth && textAfterBox(at)) return undefined;
     return stack.filter((l) => holds(l) || l.depth < node.depth).map((l) => l.title);
