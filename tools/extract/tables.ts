@@ -1,27 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+import { unionBbox } from "./geometry.ts";
 import { inlineMcids, joinItems, kidsInOrder, walkChildren } from "./join.ts";
-import type { Bbox, ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
+import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
 
 function allMcids(node: StructNode, into: number[]): void {
   for (const k of kidsInOrder(node)) {
     if ("mcid" in k) into.push(k.mcid);
     else allMcids(k.child, into);
   }
-}
-
-function union(items: TextItem[]): Bbox {
-  if (items.length === 0) return [0, 0, 0, 0];
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const i of items) {
-    x0 = Math.min(x0, i.x);
-    y0 = Math.min(y0, i.y);
-    x1 = Math.max(x1, i.x + i.w);
-    y1 = Math.max(y1, i.y + i.h);
-  }
-  return [x0, y0, x1, y1];
 }
 
 const TRAIT_CELL = /^[\p{Lu}\p{N}'’-]+(?: [\p{Lu}\p{N}'’-]+){0,2}$/u;
@@ -96,6 +82,7 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
     collectRows(table);
 
     // Text in the table outside TR > TH/TD (Caption, MCIDs of Table/THead/TBody/TR or of non-cell TR children).
+    // `kidsInOrder` walks /K in document order, so an MCID is a before-caption until the first TR is entered and an after-caption once it has been.
     const before: number[] = [];
     const after: number[] = [];
     let seenRow = false;
@@ -114,7 +101,7 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
       if (text === "") return [];
       const f = items.find((i) => i.str.trim() !== "") ?? items[0];
       return [
-        { pdfPage: page.pdfPage, role: "Caption", structPath: [...path, "Table", where], text, font: f?.font ?? "", size: f?.size ?? 0, bbox: union(items) },
+        { pdfPage: page.pdfPage, role: "Caption", structPath: [...path, "Table", where], text, font: f?.font ?? "", size: f?.size ?? 0, bbox: unionBbox(items) },
       ];
     };
     const wrap = (u: Unit): Unit[] => [...caption(before, "before"), u, ...caption(after, "after")];
@@ -141,7 +128,7 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
         else extra.length = 0;
       }
       const traits = cells.map((c) => c.trim()).filter((c) => c !== "");
-      return wrap({ ...base, role: "TraitLine", text: traits.join(" "), cells: [traits], bbox: union([...used, ...extra]) });
+      return wrap({ ...base, role: "TraitLine", text: traits.join(" "), cells: [traits], bbox: unionBbox([...used, ...extra]) });
     }
 
     const width = Math.max(0, ...rows.map((r) => r.cells.length));
@@ -162,7 +149,7 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
       cells: kept.map((r) => r.cells),
       headerRows,
       bannerRows,
-      bbox: union(used),
+      bbox: unionBbox(used),
     });
   };
 

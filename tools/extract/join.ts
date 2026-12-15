@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { unionBbox } from "./geometry.ts";
 import { isGlyph } from "./glyphs.ts";
-import type { Bbox, ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
+import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
 
 const LEAF_ROLES = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "Lbl", "LBody", "Caption", "TOCI"]);
 const INLINE_ROLES = new Set(["Span", "Em", "Strong", "Link", "NonStruct"]);
@@ -57,21 +58,6 @@ export function joinItems(items: TextItem[], settings: ProfileSettings): string 
   for (const ch of text) out += glyphs.get(ch) ?? ch;
   out = out.replace(/\[(?:one-action|two-actions|three-actions|reaction|free-action)\]/gi, (t) => t.toLowerCase());
   return out.replace(/([\p{L}\p{N}])(\[(?:one-action|two-actions|three-actions|reaction|free-action)\])/gu, "$1 $2").replace(/ {2,}/g, " ").trim();
-}
-
-function union(items: TextItem[]): Bbox {
-  if (items.length === 0) return [0, 0, 0, 0];
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const i of items) {
-    x0 = Math.min(x0, i.x);
-    y0 = Math.min(y0, i.y);
-    x1 = Math.max(x1, i.x + i.w);
-    y1 = Math.max(y1, i.y + i.h);
-  }
-  return [x0, y0, x1, y1];
 }
 
 function firstVisible(items: TextItem[]): TextItem | undefined {
@@ -196,7 +182,7 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
       text: joinItems(items, settings),
       font: first?.font ?? "",
       size: first?.size ?? 0,
-      bbox: union(items),
+      bbox: unionBbox(items),
     };
   };
 

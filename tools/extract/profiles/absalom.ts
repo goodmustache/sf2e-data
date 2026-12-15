@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { dropGeometry } from "../geometry.ts";
+import { dropGeometry, unionBbox } from "../geometry.ts";
 import { parseEntryHeading } from "../entries.ts";
 import { joinItems } from "../join.ts";
-import type { Bbox, OutlineNode, ProfileSettings, RawDoc, RawPage, TextItem, Unit } from "../types.ts";
+import type { OutlineNode, ProfileSettings, RawDoc, RawPage, TextItem, Unit } from "../types.ts";
 
 const PUA_BASE = 0xf0000;
 const PUA_FIRST = 0xf0020;
@@ -396,20 +396,6 @@ function lineItems(line: Line, last: boolean): TextItem[] {
   return out;
 }
 
-function union(items: TextItem[]): Bbox {
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const i of items) {
-    x0 = Math.min(x0, i.x);
-    y0 = Math.min(y0, i.y);
-    x1 = Math.max(x1, i.x + i.w);
-    y1 = Math.max(y1, i.y + i.h);
-  }
-  return [x0, y0, x1, y1];
-}
-
 /** Uppercase words only: a trait line. */
 const isTraitText = (text: string): boolean => /^[\p{Lu}\d][\p{Lu}\d'’-]*(?: [\p{Lu}\d][\p{Lu}\d'’-]*)*$/u.test(text);
 
@@ -582,7 +568,7 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
       text,
       font: first?.font ?? "",
       size: first?.size ?? 0,
-      bbox: union(items),
+      bbox: unionBbox(items),
       ...(level > 0 ? { needsReview: ["absalom-heading"] } : {}),
       ...(minor === undefined ? {} : { minor }),
       ...((group[0] as Line).box === true ? { statBox: true } : {}),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../../extract/config.ts";
-import { dropGeometry } from "../../extract/geometry.ts";
+import { dropGeometry, unionBbox } from "../../extract/geometry.ts";
 import type { ProfileSettings, RawPage, TextItem } from "../../extract/types.ts";
 
 const settings: ProfileSettings = {
@@ -56,5 +56,14 @@ describe("geometry bands", () => {
     const s = { ...settings, footerFont: undefined };
     expect(dropGeometry(page(603, 783, [item("7", 300, 19)]), s, { map: false }).footer).toBe("7");
     expect(dropGeometry(page(603, 783, [item("x", 300, 19)]), s, { map: false }).footer).toBeUndefined();
+  });
+});
+
+describe("unionBbox", () => {
+  it("[EXTRACT-013] covers every item's extent, and is all zeros for no items", () => {
+    expect(unionBbox([])).toEqual([0, 0, 0, 0]);
+    const a = item("a", 10, 20, { w: 5, h: 4 });
+    const b = item("b", 30, 5, { w: 10, h: 6 });
+    expect(unionBbox([a, b])).toEqual([10, 5, 40, 24]);
   });
 });
