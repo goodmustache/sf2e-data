@@ -225,7 +225,7 @@ describe("Oxlint", () => {
   });
 
   it("[DATA-023] oxlint and oxlint-tsgolint are exact devDependencies", () => {
-    expect(pkg.devDependencies["oxlint"]).toBe("1.96.0");
+    expect(pkg.devDependencies["oxlint"]).toBe("1.97.0");
     expect(pkg.devDependencies["oxlint-tsgolint"]).toBe("7.0.2009");
   });
 
