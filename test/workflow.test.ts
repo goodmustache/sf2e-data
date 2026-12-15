@@ -101,8 +101,8 @@ describe("YAML files other tools read [RELEASE-004]", () => {
     const bad = lines.flatMap((line, i) => (/[^\t\x20-\x7e]/.test(line) ? [`${i + 1}: ${JSON.stringify(line)}`] : []));
     expect(bad).toEqual([]);
   });
-  it("[RELEASE-004] checks both workflows", () => {
-    expect(workflows).toEqual(expect.arrayContaining([join(".github", "workflows", "ci.yml"), join(".github", "workflows", "publish.yml")]));
+  it("[RELEASE-004] checks every workflow", () => {
+    expect(workflows.sort()).toEqual([join(".github", "workflows", "ci.yml"), join(".github", "workflows", "codeql.yml"), join(".github", "workflows", "publish.yml")]);
   });
 });
 
@@ -867,8 +867,10 @@ describe("pinned actions and replaced workflows", () => {
     const dir = join(root, ".github/workflows");
     const others = readdirSync(dir).filter((f) => f !== "publish.yml");
     expect(others.filter((f) => !/\.ya?ml$/.test(f))).toEqual([]);
-    expect(others).toEqual(["ci.yml"]);
-    for (const f of others) expect(grants(loadWorkflow(f) as Parameters<typeof grants>[0]), f).toEqual([]);
+    expect(others.sort()).toEqual(["ci.yml", "codeql.yml"]);
+    // CodeQL's job uploads its results with security-events: write (DATA-029); no other workflow grants a write.
+    const expected: Record<string, string[]> = { "ci.yml": [], "codeql.yml": ["analyze security-events: write"] };
+    for (const f of others) expect(grants(loadWorkflow(f) as Parameters<typeof grants>[0]), f).toEqual(expected[f]);
   });
 });
 
@@ -1252,7 +1254,8 @@ describe("fork independence [RELEASE-006]", () => {
   const VARIABLE_NAMES = /SF2E_SCHEMA_REPO|SF2E_SCHEMA_VERSION/;
 
   it("[RELEASE-006] every workflow is checked", () => {
-    expect(workflowFiles.sort()).toEqual(WORKFLOWS.map(([f]) => f).sort());
+    // codeql.yml has no Bun steps, so the Bun-workflow rules here do not apply to it; DATA-029 covers it.
+    expect(workflowFiles.sort()).toEqual([...WORKFLOWS.map(([f]) => f), "codeql.yml"].sort());
   });
 
   it("[RELEASE-006] the vars check matches every spelling", () => {
