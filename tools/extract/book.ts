@@ -36,7 +36,7 @@ function taggedUnits(doc: RawDoc, ctx: BuildContext, skip: Set<number>, footers:
     const { kept, footer } = dropGeometry(page, ctx.settings, { map: imageSet.has(page.pdfPage) });
     footers[page.pdfPage - 1] = footer;
     if (skip.has(page.pdfPage)) continue;
-    flow.push(...spliceTables(joinPage(page, kept, ctx.settings), pageTables(page, kept, ctx.settings)));
+    flow.push(...spliceTables(joinPage(page, kept, ctx.settings, { joinLoose: ctx.entry.profile === "tagged" }), pageTables(page, kept, ctx.settings)));
   }
   return mergeTables(mergeDropCaps(flow));
 }

@@ -158,13 +158,21 @@ function itemsOfMcids(mcids: number[], byMcid: Map<number, TextItem[]>): TextIte
   return out;
 }
 
+export interface JoinOptions {
+  /** Join consecutive untagged lines of one column, font and size at a tight pitch into one paragraph [EXTRACT-008]. */
+  joinLoose?: boolean;
+}
+
+/** The widest line pitch, in sizes, between two untagged lines of one paragraph. */
+const LOOSE_PITCH = 1.5;
+
 /**
  * Walks `page.struct` in order and joins `kept` items into one Unit per leaf-text role
  * [EXTRACT-008, EXTRACT-009]. `Table` subtrees become `{ role: "Table", text: "" }` placeholders in
  * order. A non-leaf node with its own MCIDs emits one Unit with its role before its children's; a run of consecutive inline children (Span, Em, Strong, Link) under a non-leaf node is one `P` Unit. Kept items whose MCID is absent from the struct tree become `noMcid` Units, one per line,
  * appended after the struct Units; their role is "P" and their `structPath` is empty.
  */
-export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSettings): Unit[] {
+export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSettings, options: JoinOptions = {}): Unit[] {
   const byMcid = new Map<number, TextItem[]>();
   const loose: TextItem[] = [];
   const claimed = new Set<number>();
@@ -235,7 +243,7 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
   };
   if (page.struct) walk(page.struct, []);
 
-  units.push(...looseUnits(page, loose, make));
+  units.push(...looseUnits(page, loose, make, options.joinLoose === true));
   return units;
 }
 
@@ -269,6 +277,7 @@ function looseUnits(
   page: RawPage,
   loose: TextItem[],
   make: (role: string, structPath: string[], items: TextItem[]) => Unit,
+  joinLoose: boolean,
 ): Unit[] {
   const out: Unit[] = [];
   for (const col of columnsOf(loose, page.width)) {
@@ -279,12 +288,33 @@ function looseUnits(
       if (line && Math.abs((line[0] as TextItem).y - i.y) <= 2) line.push(i);
       else lines.push([i]);
     }
-    for (const line of lines) {
-      line.sort((a, b) => a.x - b.x);
-      const unit = make("P", [], withGaps(line));
+    for (const line of lines) line.sort((a, b) => a.x - b.x);
+    const emit = (items: TextItem[]): void => {
+      const unit = make("P", [], items);
       unit.noMcid = true;
       if (unit.text !== "") out.push(unit);
+    };
+    // A paragraph is a run of lines in one font and size whose baselines sit at most LOOSE_PITCH sizes apart.
+    let para: TextItem[] = [];
+    let prev: TextItem[] | undefined;
+    for (const line of lines) {
+      const head = firstVisible(line) as TextItem;
+      const before = prev === undefined ? undefined : firstVisible(prev);
+      const joins = joinLoose && prev !== undefined && before !== undefined &&
+        head.font === before.font && head.size === before.size && before.y - head.y <= LOOSE_PITCH * head.size;
+      if (!joins && para.length > 0) {
+        emit(para);
+        para = [];
+      }
+      const gapped = withGaps(line);
+      if (joins && para.length > 0) {
+        const last = para[para.length - 1] as TextItem;
+        para[para.length - 1] = { ...last, hasEOL: true };
+      }
+      para.push(...gapped);
+      prev = line;
     }
+    if (para.length > 0) emit(para);
   }
   return out;
 }

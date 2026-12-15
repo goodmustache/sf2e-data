@@ -1392,3 +1392,76 @@ describe("buildPaths art captions", () => {
     expect(placed.find((p) => p.text === "DIM MOTH")?.role).toBe("P");
   });
 });
+
+describe("buildPaths outline-matched terms", () => {
+  const ol: OutlineNode[] = [
+    {
+      title: "Chapter 1: Lamp Basics",
+      pdfPage: 2,
+      children: [
+        {
+          title: "Key Words",
+          pdfPage: 2,
+          children: [
+            { title: "Glow", pdfPage: 2, children: [] },
+            { title: "Dim", pdfPage: 2, children: [] },
+            { title: "Wick Notes", pdfPage: 2, children: [] },
+            { title: "Sidebar: Burn", pdfPage: 2, children: [] },
+          ],
+        },
+      ],
+    },
+  ];
+  const term = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { size: 12, ...extra });
+  const base = (): Unit[] => [
+    heading(2, "P", "LAMP BASICS"),
+    heading(2, "H1", "KEY WORDS"),
+    unit(2, "P", BODY),
+    unit(2, "P", BODY),
+  ];
+
+  it("[EXTRACT-010] a plain larger P that exactly matches an unused outline node is a heading at that node", () => {
+    const placed = buildPaths([...base(), term("Glow"), unit(2, "P", BODY), term("Dim"), unit(2, "P", BODY)], ol, config, entry);
+    expect(find(placed, "Glow")?.headings).toEqual(["Lamp Basics", "Key Words", "Glow"]);
+    expect(find(placed, "Glow")?.heading).toEqual({ level: 3, source: "outline" });
+    expect(find(placed, "Dim")?.headings).toEqual(["Lamp Basics", "Key Words", "Dim"]);
+  });
+  it("[EXTRACT-010] a term at body size is not promoted", () => {
+    const placed = buildPaths([...base(), unit(2, "P", "Glow")], ol, config, entry);
+    expect(find(placed, "Glow")?.heading).toBeUndefined();
+  });
+  it("[EXTRACT-010] a sentence-like P is not promoted", () => {
+    const placed = buildPaths([...base(), term("Glow.")], ol, config, entry);
+    expect(find(placed, "Glow.")?.heading).toBeUndefined();
+  });
+  it("[EXTRACT-010] a P matching only inexactly is not promoted by this rule", () => {
+    const placed = buildPaths([...base(), term("Glowy")], ol, config, entry);
+    expect(find(placed, "Glowy")?.heading).toBeUndefined();
+  });
+  it("[EXTRACT-010] a term matching a sidebar node is not promoted", () => {
+    const placed = buildPaths([...base(), term("Burn")], ol, config, entry);
+    expect(find(placed, "Burn")?.sidebar).toBe("Burn");
+    expect(find(placed, "Burn")?.headings).toEqual(["Lamp Basics", "Key Words", "Burn"]);
+    expect(placed.some((p) => p.heading?.source === "outline" && p.text === "Burn" && p.sidebar === undefined)).toBe(false);
+  });
+  it("[EXTRACT-010] a node already used by an earlier heading does not promote a repeat", () => {
+    const placed = buildPaths([...base(), term("Glow"), unit(2, "P", BODY), term("Glow")], ol, config, entry);
+    expect(placed.filter((p) => p.text === "Glow").map((p) => p.heading !== undefined)).toEqual([true, false]);
+  });
+  it("[EXTRACT-010] a term naming a top-level outline node is not promoted", () => {
+    const top: OutlineNode[] = [...ol, { title: "Legal Notes", pdfPage: 3, children: [] }];
+    const us = [...base(), unit(3, "P", BODY), unit(3, "P", BODY), term("Legal Notes", { pdfPage: 3 })];
+    const placed = buildPaths(us, top, config, entry);
+    expect(find(placed, "Legal Notes")?.headings).not.toEqual(["Legal Notes"]);
+  });
+  it("[EXTRACT-010] a term naming a node inside back matter is not promoted", () => {
+    const back: OutlineNode[] = [...ol, { title: "Backmatter", pdfPage: 3, children: [{ title: "Legal Notes", pdfPage: 3, children: [] }] }];
+    const us = [...base(), unit(3, "P", BODY), unit(3, "P", BODY), term("Legal Notes", { pdfPage: 3 })];
+    const placed = buildPaths(us, back, config, entry);
+    expect(find(placed, "Legal Notes")?.heading?.source).not.toBe("outline");
+  });
+  it("[EXTRACT-010] a term on another page than its outline node is not promoted", () => {
+    const placed = buildPaths([...base(), unit(3, "P", BODY), unit(3, "P", BODY), unit(3, "P", "Glow", { size: 12 })], ol, config, entry);
+    expect(find(placed, "Glow")?.heading).toBeUndefined();
+  });
+});

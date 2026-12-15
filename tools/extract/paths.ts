@@ -85,6 +85,9 @@ const CHAPTER_LABEL = /\s*(?:CHAPTER|APPENDIX)\s*\d+\s*:\s*/gi;
 /** How many times a level's size a heading must be printed to close that level. */
 const LARGER = 1.2;
 
+/** The longest a plain P may be to be promoted to a heading by its outline node. */
+const MAX_TERM = 60;
+
 /** The widest a margin Sect may be, as a share of the main flow's width. */
 const MARGIN_WIDTH = 0.6;
 
@@ -326,6 +329,25 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     u.cells === undefined && parseEntryHeading(u.text, config.entryTypes) === undefined &&
     (structLevel(u.role) > 0 || isStyledHeading(u, body, styledFonts)) && u.text.trim() !== "";
 
+  /**
+   * A plain P that is short, not sentence-like, set larger than the body text and exactly named by an unused outline node
+   * on its page that is not a sidebar, a top-level node or inside front or back matter (a notice, not a term), nor shares its name with a sidebar node there: a term printed as a run-in title.
+   */
+  const isOutlineTerm = (u: Unit, body: number): boolean => {
+    const text = clean(u.text);
+    if (u.cells !== undefined || structLevel(u.role) > 0 || DERIVED_ROLES.has(u.role) || body <= 0 || u.size <= body) return false;
+    if (text === "" || text.length > MAX_TERM || /[.!?:;,]$/.test(text) || parseEntryHeading(u.text, config.entryTypes) !== undefined) return false;
+    const k = key(text);
+    const onPage = flat.filter((f) => f.node.pdfPage === u.pdfPage);
+    const inMatter = (f: Flat): boolean => {
+      let root = f;
+      while (root.parent) root = root.parent;
+      return MATTER.has(key(root.node.title));
+    };
+    return !onPage.some((f) => f.node.mark === "sidebar" && sameName(f.key, k)) &&
+      onPage.some((f) => !f.used && f.parent !== undefined && !inMatter(f) && f.key === k);
+  };
+
   /** A short unit set larger than the body text and not ending as a sentence: a subheading inside a boxed sidebar, whatever its font. */
   const isBoxSubheading = (u: Unit, body: number): boolean =>
     u.cells === undefined && structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && body > 0 && u.size >= BOX_SUBHEADING_RATIO * body &&
@@ -556,7 +578,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     if (leftMargin >= 0) stack = stack.slice(0, leftMargin);
     const inSect = u.structPath.includes("Sect");
     const { afterMain, runStart, laterSect } = order.tag.get(u) as TagOrder;
-    const candidate = isCandidate(u, body);
+    const candidate = isCandidate(u, body) || isOutlineTerm(u, body);
     // A boxed sidebar goes on into the next Sect when that Sect opens with a styled subheading inside the box's width.
     const subhead = structLevel(u.role) === 0 && (candidate || isBoxSubheading(u, body)) && /\p{L}{2}/u.test(clean(u.text));
     const within =

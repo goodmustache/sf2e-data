@@ -240,3 +240,43 @@ describe("joinPage", () => {
     expect(col2).toBeGreaterThan(col1);
   });
 });
+
+describe("joinPage loose lines", () => {
+  const loose = (...lines: Array<[string, Partial<TextItem>]>): TextItem[] =>
+    lines.map(([str, o]) => it_(str, { hasEOL: true, ...o }));
+  const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [] };
+  const texts = (kept: TextItem[], joinLoose: boolean): string[] => joinPage(page, kept, settings, { joinLoose }).map((u) => u.text);
+
+  it("[EXTRACT-008] untitled lines of one column, font and size at a tight pitch join into one paragraph", () => {
+    const kept = loose(["a lamp", { y: 100 }], ["glows on", { y: 88 }], ["a shelf", { y: 76 }]);
+    expect(texts(kept, true)).toEqual(["a lamp glows on a shelf"]);
+  });
+  it("[EXTRACT-008] a line-end hyphen joins with no space", () => {
+    expect(texts(loose(["well-", { y: 100 }], ["lit", { y: 88 }]), true)).toEqual(["well-lit"]);
+  });
+  it("[EXTRACT-008] a font change splits the paragraph", () => {
+    expect(texts(loose(["Glow", { y: 100, font: "Bold" }], ["text", { y: 88 }]), true)).toEqual(["Glow", "text"]);
+  });
+  it("[EXTRACT-008] a size change splits the paragraph", () => {
+    expect(texts(loose(["Glow", { y: 100, size: 12 }], ["text", { y: 86 }]), true)).toEqual(["Glow", "text"]);
+  });
+  it("[EXTRACT-008] a pitch over 1.5 x the size splits the paragraph", () => {
+    expect(texts(loose(["one", { y: 100 }], ["two", { y: 85 }]), true)).toEqual(["one two"]);
+    expect(texts(loose(["one", { y: 100 }], ["two", { y: 84.9 }]), true)).toEqual(["one", "two"]);
+  });
+  it("[EXTRACT-008] a column change splits the paragraph", () => {
+    const kept = loose(["left", { y: 100, x: 0 }], ["right", { y: 88, x: 400 }]);
+    expect(texts(kept, true).sort()).toEqual(["left", "right"]);
+  });
+  it("[EXTRACT-008] with the option off every line is its own unit", () => {
+    expect(texts(loose(["a", { y: 100 }], ["b", { y: 88 }]), false)).toEqual(["a", "b"]);
+  });
+  it("[EXTRACT-008] the option defaults to off", () => {
+    expect(joinPage(page, loose(["a", { y: 100 }], ["b", { y: 88 }]), settings).map((u) => u.text)).toEqual(["a", "b"]);
+  });
+  it("[EXTRACT-008] a joined paragraph's box is the union of its lines", () => {
+    const u = joinPage(page, loose(["a", { y: 100, x: 0, w: 10 }], ["b", { y: 88, x: 5, w: 30 }]), settings, { joinLoose: true })[0];
+    expect(u?.bbox[0]).toBe(0);
+    expect(u?.bbox[2]).toBe(35);
+  });
+});
