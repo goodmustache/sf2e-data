@@ -993,6 +993,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       continue;
     }
     // A heading with no outline node in a margin Sect, set smaller than a heading open in that Sect, is a subheading of it.
+    // Strictly smaller, with no tolerance: headings of one style carry the same size exactly, so siblings never nest,
+    // and a subheading's style is set clearly smaller (about 0.83 x its title).
     const marginHead = hit === undefined && !rooted && u.sect !== undefined && margins.has(u.sect)
       ? before.findLast((l) => l.margin?.page === u.pdfPage && l.margin.sect === u.sect && l.size !== undefined && u.size < l.size)
       : undefined;
