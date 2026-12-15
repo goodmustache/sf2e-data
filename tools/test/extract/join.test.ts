@@ -257,6 +257,15 @@ describe("joinPage loose lines", () => {
   it("[EXTRACT-008] a font change splits the paragraph", () => {
     expect(texts(loose(["Glow", { y: 100, font: "Bold" }], ["text", { y: 88 }]), true)).toEqual(["Glow", "text"]);
   });
+  it("[EXTRACT-008] a style variant of the paragraph's face (italic, bold) continues it unless the line before ends a sentence", () => {
+    const body = { font: "LampSerif" };
+    const italic = { font: "ABCDEF+LampSerif-Italic" };
+    expect(texts(loose(["A lamp is listed in", { y: 100, ...body }], ["Lamp Manual.", { y: 88, ...italic }]), true)).toEqual(["A lamp is listed in Lamp Manual."]);
+    expect(texts(loose(["Read the", { y: 100, ...body }], ["Lamp Manual", { y: 88, ...italic }], ["for more.", { y: 76, ...body }]), true)).toEqual(["Read the Lamp Manual for more."]);
+    expect(texts(loose(["A lamp glows.", { y: 100, ...body }], ["Lamp Manual", { y: 88, ...italic }]), true)).toEqual(["A lamp glows.", "Lamp Manual"]);
+    expect(texts(loose(["A lamp glows in", { y: 100, ...body }], ["Lamp Manual", { y: 88, font: "LampSans-Italic" }]), true)).toEqual(["A lamp glows in", "Lamp Manual"]);
+    expect(texts(loose(["A lamp glows in", { y: 100, ...body }], ["Lamp Manual", { y: 86, size: 12, ...italic }]), true)).toEqual(["A lamp glows in", "Lamp Manual"]);
+  });
   it("[EXTRACT-008] a size change splits the paragraph", () => {
     expect(texts(loose(["Glow", { y: 100, size: 12 }], ["text", { y: 86 }]), true)).toEqual(["Glow", "text"]);
   });
