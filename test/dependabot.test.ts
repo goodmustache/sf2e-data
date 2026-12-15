@@ -78,7 +78,7 @@ describe("Dependabot configuration", () => {
   );
 
   it("[DATA-028] groups oxlint (majors included) and protobuf-es ahead of the remaining minor and patch updates except pdfjs-dist", () => {
-    // A dependency joins the first group that matches it, so the order matters.
+    // Groups run in file order, and a later group skips a dependency an earlier one handled, so the order matters.
     expect(Object.keys(entry("bun")?.groups ?? {})).toEqual([
       "oxlint",
       "protobuf-es",
@@ -86,7 +86,10 @@ describe("Dependabot configuration", () => {
     ]);
     expect(entry("bun")?.groups).toEqual({
       oxlint: { patterns: ["oxlint", "oxlint-tsgolint"], "update-types": ALL },
-      "protobuf-es": { patterns: ["@bufbuild/*"], "update-types": ["minor", "patch"] },
+      "protobuf-es": {
+        patterns: ["@bufbuild/protobuf", "@bufbuild/protovalidate"],
+        "update-types": ["minor", "patch"],
+      },
       "bun-minor-and-patch": {
         "exclude-patterns": ["pdfjs-dist"],
         "update-types": ["minor", "patch"],
@@ -103,6 +106,18 @@ describe("Dependabot configuration", () => {
       { "dependency-name": "@bufbuild/*", "update-types": ["version-update:semver-major"] },
     ]);
     expect(entry("github-actions")?.ignore).toBeUndefined();
+  });
+
+  it("[DATA-028] groups name exact dependencies, and each toolchain group has all of its family", () => {
+    // The pattern-less catch-all counts as more specific than a wildcard and takes its dependencies, so a wildcard
+    // group would never apply.
+    const groups: Record<string, Group | undefined> = entry("bun")?.groups ?? {};
+    const names = Object.values(groups).flatMap((g) => [...(g?.patterns ?? []), ...(g?.["exclude-patterns"] ?? [])]);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((n) => n.includes("*") || ![...dependencies].includes(n))).toEqual([]);
+    const members = (group: string): string[] => [...(groups[group]?.patterns ?? [])].sort();
+    const family = (prefix: string): string[] => [...dependencies].filter((d) => d.startsWith(prefix)).sort();
+    expect(family("@bufbuild/"), "protobuf-es").toEqual(members("protobuf-es"));
   });
 
   it("[DATA-028] names only dependencies the repository has", () => {
