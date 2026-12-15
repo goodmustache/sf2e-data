@@ -189,8 +189,8 @@ expectations:
     textSha: 2de7b889
   - name: absalom-three-action-ability
     book: absalom-station
-    id: absalom-station/alien-archive/terminite-queen@p106#stat-block-3
-    headings: [Alien Archive, Terminite Queen]
+    id: absalom-station/alien-archive/infestations/terminite-queen@p106#stat-block-3
+    headings: [Alien Archive, Infestations, Terminite Queen]
     page: "107"
     pdfPage: 108
     kind: stat-block
@@ -202,6 +202,22 @@ expectations:
     pdfPage: 122
     kind: heading
     textSha: c2bea53e
+  - name: absalom-ancestry-stat-box
+    book: absalom-station
+    id: absalom-station/ancestries/gnarefuroid-rare@p144#rules-3
+    headings: [Ancestries, Gnarefuroid (Rare)]
+    page: "145"
+    pdfPage: 146
+    kind: rules
+    textSha: 7a19e079
+  - name: absalom-mixed-size-ancestry-title
+    book: absalom-station
+    id: absalom-station/ancestries/nuar-uncommon/nuar-ancestry-feats/1st-level/nuar-lore@p153#heading-1
+    headings: [Ancestries, Nuar (Uncommon), Nuar Ancestry Feats, 1st Level, Nuar Lore]
+    page: "153"
+    pdfPage: 154
+    kind: heading
+    textSha: 662a89e6
   - name: chronicle-sheet-1-01
     book: sfs-1-01
     id: sfs-1-01/chronicle-sheet@p15#form-1

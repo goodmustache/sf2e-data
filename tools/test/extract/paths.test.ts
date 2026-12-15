@@ -1522,3 +1522,102 @@ describe("buildPaths printed level lines", () => {
     expect(placed.filter((p) => p.heading !== undefined && p.text === "1ST LEVEL")).toHaveLength(1);
   });
 });
+
+describe("buildPaths minor headings", () => {
+  const ol: OutlineNode[] = [
+    {
+      title: "Chapter 1: Lamp Basics",
+      pdfPage: 2,
+      children: [
+        { title: "Lamp Feats", pdfPage: 2, children: [] },
+        { title: "Wick Feats", pdfPage: 3, children: [] },
+      ],
+    },
+  ];
+  const minor = (text: string, tier: "section" | "sub", pdfPage = 2): Unit => unit(pdfPage, "H3", text, { font: "FixtureMinor", minor: tier, needsReview: ["absalom-heading"] });
+  const base = (): Unit[] => [heading(2, "P", "LAMP BASICS"), heading(2, "H1", "LAMP FEATS"), unit(2, "P", BODY)];
+  const body = (placed: Placed[], nth: number): string[] | undefined => placed.filter((p) => p.text === BODY)[nth]?.headings;
+
+  it("[EXTRACT-030] a minor heading with no outline node nests under the open level, and its text under it", () => {
+    const placed = buildPaths([...base(), minor("WICK LORE", "section"), unit(2, "P", BODY)], ol, config, entry);
+    expect(find(placed, "WICK LORE")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore"]);
+    expect(find(placed, "WICK LORE")?.heading).toEqual({ level: 3, source: "styled" });
+    expect(body(placed, 1)).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore"]);
+  });
+
+  it("[EXTRACT-030] a sub closes an open sub but not a section; a section closes both", () => {
+    const placed = buildPaths(
+      [...base(), minor("WICK LORE", "section"), minor("TRIMMING", "sub"), unit(2, "P", BODY), minor("SNUFFING", "sub"), unit(2, "P", BODY), minor("OIL LORE", "section"), unit(2, "P", BODY)],
+      ol, config, entry,
+    );
+    expect(find(placed, "TRIMMING")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore", "Trimming"]);
+    expect(find(placed, "SNUFFING")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore", "Snuffing"]);
+    expect(body(placed, 2)).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore", "Snuffing"]);
+    expect(find(placed, "OIL LORE")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Oil Lore"]);
+    expect(body(placed, 3)).toEqual(["Lamp Basics", "Lamp Feats", "Oil Lore"]);
+  });
+
+  it("[EXTRACT-030] a minor heading never closes a regular heading; a regular heading closes minor headings", () => {
+    const placed = buildPaths(
+      [...base(), heading(2, "H2", "READING"), unit(2, "P", BODY), minor("WICK LORE", "section"), unit(2, "P", BODY), heading(2, "H2", "WRITING"), unit(2, "P", BODY)],
+      ol, config, entry,
+    );
+    expect(find(placed, "WICK LORE")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Reading", "Wick Lore"]);
+    expect(find(placed, "WRITING")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Writing"]);
+    expect(body(placed, 3)).toEqual(["Lamp Basics", "Lamp Feats", "Writing"]);
+  });
+
+  it("[EXTRACT-030] level lines and entries nest under a minor heading", () => {
+    const placed = buildPaths(
+      [...base(), minor("LAMP ANCESTRY FEATS", "section"), unit(2, "P", "1ST LEVEL", { font: "FixtureLevel" }), unit(2, "P", "Glow Brightly FEAT 1"), unit(2, "P", BODY)],
+      ol, config, entry,
+    );
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Ancestry Feats", "1st Level"]);
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Ancestry Feats", "1st Level"]);
+  });
+
+  it("[EXTRACT-030] a section minor heading closes a smaller regular heading placed by position, printed under 1.5 x its size", () => {
+    const after = (size: number): Placed[] =>
+      buildPaths([...base(), heading(2, "H2", "NOTABLE MEMBERS", { size }), unit(2, "P", BODY), minor("LAMP KEEPER", "section"), unit(2, "P", BODY)], ol, config, entry);
+    expect(find(after(14.9), "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Keeper"]);
+    expect(find(after(15), "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Notable Members", "Lamp Keeper"]);
+    const sub = buildPaths([...base(), heading(2, "H2", "NOTABLE MEMBERS", { size: 12 }), minor("LAMP KEEPER", "sub")], ol, config, entry);
+    expect(find(sub, "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Notable Members", "Lamp Keeper"]);
+  });
+
+  it("[EXTRACT-030] a title set in mixed sizes counts at its largest item when a section minor heading would close it", () => {
+    const titled = (extra: Partial<Unit>): Placed[] =>
+      buildPaths([...base(), heading(2, "H2", "WICK (UNCOMMON)", { size: 12, ...extra }), unit(2, "P", BODY), minor("WICK HERITAGES", "section")], ol, config, entry);
+    expect(find(titled({ peakSize: 20 }), "WICK HERITAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick (Uncommon)", "Wick Heritages"]);
+    expect(find(titled({}), "WICK HERITAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Heritages"]);
+  });
+
+  it("[EXTRACT-030] a section minor heading never closes a chapter level or an outline level, whatever their size", () => {
+    const small = [heading(2, "P", "LAMP BASICS", { size: 12 }), heading(2, "H1", "LAMP FEATS", { size: 12 }), unit(2, "P", BODY), unit(2, "P", BODY)];
+    const placed = buildPaths([...small, minor("LAMP KEEPER", "section")], ol, config, entry);
+    expect(find(placed, "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Keeper"]);
+  });
+
+  it("[EXTRACT-030] an ancestry stat box sits under the open regular levels, and the minor section beside it resumes after it", () => {
+    const box = (u: Unit): Unit => ({ ...u, statBox: true });
+    const placed = buildPaths(
+      [
+        ...base(), minor("SOCIETY", "sub"), unit(2, "P", BODY),
+        box(unit(2, "P", "SIZE: SMALL")), box(minor("LANGUAGES", "sub")), box(unit(2, "P", "Common and one more")),
+        unit(2, "P", "Society text resumes"), minor("BELIEFS", "sub"),
+      ],
+      ol, config, entry,
+    );
+    expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["Lamp Basics", "Lamp Feats"]);
+    expect(find(placed, "LANGUAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Languages"]);
+    expect(find(placed, "Common and one more")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Languages"]);
+    expect(find(placed, "Society text resumes")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Society"]);
+    expect(find(placed, "BELIEFS")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Beliefs"]);
+  });
+
+  it("[EXTRACT-030] a minor heading with an outline node is placed at that node", () => {
+    const placed = buildPaths([...base(), minor("WICK LORE", "section"), minor("WICK FEATS", "sub", 3), unit(3, "P", BODY)], ol, config, entry);
+    expect(find(placed, "WICK FEATS")?.headings).toEqual(["Lamp Basics", "Wick Feats"]);
+    expect(find(placed, "WICK FEATS")?.heading?.source).toBe("outline");
+  });
+});

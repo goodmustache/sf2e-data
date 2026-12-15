@@ -24,7 +24,10 @@ export interface PageMap { printed: (string | null)[]; source: "labels" | "foote
 /** A joined paragraph-level piece of a page, before placement. */
 export interface Unit { pdfPage: number; pageEnd?: number; role: string; structPath: string[]; text: string;
   cells?: string[][]; headerRows?: number; bannerRows?: number[]; font: string; size: number; bbox: Bbox;
-  sidebar?: string; /** Ordinal of the nearest enclosing `Sect` on its page. */ sect?: number; ocr?: boolean; needsReview?: string[]; noMcid?: boolean }
+  sidebar?: string; /** Ordinal of the nearest enclosing `Sect` on its page. */ sect?: number; ocr?: boolean; needsReview?: string[]; noMcid?: boolean;
+  /** A minor heading of an untagged book: `section` (letter-spaced) holds `sub`. */ minor?: "section" | "sub";
+  /** A unit of an ancestry stat box set beside a section of an untagged book. */ statBox?: boolean;
+  /** The largest item size of a heading set in mixed sizes ("NUAR" over "(UNCOMMON)"), when larger than `size`. */ peakSize?: number }
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */
 export interface Placed extends Unit { headings: string[]; /** Glyph tokens printed in a path level's heading. */ actions?: Glyph[]; heading?: { level: number; source: "outline" | "struct" | "styled" | "sidebar" } }
 export interface EntryHead { name: string; type: string; level?: string; actions?: Glyph[]; needsReview?: string[] }

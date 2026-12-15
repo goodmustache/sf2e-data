@@ -539,3 +539,128 @@ describe("absalom contents outline", () => {
     expect(absalomOutline({ ...doc, pages: doc.pages.map((p) => ({ ...p, items: [] })) }, [], settings, [])).toEqual([]);
   });
 });
+
+describe("absalom minor headings", () => {
+  const BODY_LINES = [
+    "Trim the wick before you light the lamp again.",
+    "Keep the oil topped up and the glass clean.",
+    "A steady flame burns longer than a tall one.",
+    "Store spare wicks somewhere cool and dry.",
+  ];
+  /** A minor-heading line at y 800 in its own font, then body lines from `gap` below it. */
+  const page = (head: TextItem[], gap = 12, next: TextItem[] = []): Unit[] => {
+    const below = next.length > 0 ? next : BODY_LINES.map((t, k) => item(t, 60, 800 - gap - k * 12, 10));
+    return absalomUnits(docOf([...head, ...below]), settings);
+  };
+  const minor = (str: string, o: Partial<TextItem> = {}): TextItem => item(str, 60, 800, 10, { font: "Minor", ...o });
+  const head = (units: Unit[]): Unit | undefined => units.find((u) => u.role === "H3");
+
+  it("[EXTRACT-016] a short all-capital line in one heading font at body size, with body text under it, is an H3 needing review", () => {
+    const units = page([minor("LAMP CARE")]);
+    expect(head(units)).toMatchObject({ role: "H3", text: "LAMP CARE", minor: "sub", needsReview: ["absalom-heading"] });
+    expect(units.filter((u) => u.role === "P").map((u) => u.text)).toEqual([BODY_LINES.join(" ")]);
+  });
+
+  it("[EXTRACT-016] its size runs from 0.5 pt under the body size to under 1.1 x body", () => {
+    expect(head(page([minor("LAMP CARE", { size: 9.5 })]))?.text).toBe("LAMP CARE");
+    expect(head(page([minor("LAMP CARE", { size: 9.4 })]))).toBeUndefined();
+    expect(head(page([minor("LAMP CARE", { size: 10.9 })]))?.text).toBe("LAMP CARE");
+    expect(head(page([minor("LAMP CARE", { size: 11 })]))).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] it has four or more letters, all capitals", () => {
+    expect(head(page([minor("LAMP")]))?.text).toBe("LAMP");
+    expect(head(page([minor("LMP")]))).toBeUndefined();
+    expect(head(page([minor("Lamp Care")]))).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] it is one run in one font other than the body font", () => {
+    expect(head(page([minor("LAMP CARE", { font: "Body" })]))).toBeUndefined();
+    const mixed = [minor("LAMP", { w: 20 }), item("CARE", 85, 800, 10, { font: "Other" })];
+    expect(head(page(mixed))).toBeUndefined();
+    const oneFont = [minor("LAMP", { w: 20 }), minor("CARE", { x: 85 })];
+    expect(head(page(oneFont))?.text).toBe("LAMP CARE");
+  });
+
+  it("[EXTRACT-016] body text follows it within 2.5 x size", () => {
+    expect(head(page([minor("LAMP CARE")], 25))?.text).toBe("LAMP CARE");
+    expect(head(page([minor("LAMP CARE")], 26))).toBeUndefined();
+    const offBody = [item("Bold lead line in another font.", 60, 788, 10, { font: "Bold" }), ...BODY_LINES.map((t, k) => item(t, 60, 776 - k * 12, 10))];
+    expect(head(page([minor("LAMP CARE")], 12, offBody))).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] or a line of 1.1 x body or more follows it within 4 x size", () => {
+    const entryAt = (gap: number): TextItem[] => [item("GLOW BRIGHTLY FEAT 1", 60, 800 - gap, 11.5, { font: "Entry" }), ...BODY_LINES.map((t, k) => item(t, 60, 800 - gap - 14 - k * 12, 10))];
+    expect(head(page([minor("LAMP FEATS")], 0, entryAt(40)))?.text).toBe("LAMP FEATS");
+    expect(head(page([minor("LAMP FEATS")], 0, entryAt(41)))).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] the line after it starts within 2 x size of its left edge (a label on art has text beside it)", () => {
+    const shifted = (dx: number): TextItem[] => BODY_LINES.map((t, k) => item(t, 60 + dx, 788 - k * 12, 10));
+    expect(head(page([minor("LAMP CARE")], 12, shifted(20)))?.text).toBe("LAMP CARE");
+    expect(head(page([minor("LAMP CARE")], 12, shifted(21)))).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] a letter-spaced minor heading (1.3 x size or more per character) is a section, a plain one a sub", () => {
+    expect(head(page([minor("LAMP CARE", { w: 9 * 1.31 * 10 })]))?.minor).toBe("section");
+    expect(head(page([minor("LAMP CARE", { w: 9 * 1.29 * 10 })]))?.minor).toBe("sub");
+  });
+
+  it("[EXTRACT-016] a heading set in mixed sizes records its largest item size", () => {
+    const units = absalomUnits(
+      docOf([
+        item("WICK", 60, 860, 27, { font: "Title", w: 60 }),
+        item("(UNCOMMON)", 125, 860, 15, { font: "Title" }),
+        item("SECTION", 60, 830, 20, { font: "Title" }),
+        ...BODY_LINES.map((t, k) => item(t, 60, 800 - k * 12, 10)),
+      ]),
+      settings,
+    );
+    expect(units.find((u) => u.text === "WICK (UNCOMMON)")).toMatchObject({ size: 15, peakSize: 27 });
+    expect(units.find((u) => u.text === "SECTION")?.peakSize).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] the size bound is measured from the unrounded body size", () => {
+    const at = (size: number): Unit[] =>
+      absalomUnits(docOf([minor("LAMP CARE", { size }), ...BODY_LINES.map((t, k) => item(t, 60, 786 - k * 13, 11.32))]), settings);
+    expect(head(at(10.99))?.text).toBe("LAMP CARE");
+    expect(head(at(10.8))).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] an ancestry stat box runs from its SIZE: line until body text resumes left of it", () => {
+    const units = absalomUnits(
+      docOf([
+        ...BODY_LINES.map((t, k) => item(t, 60, 900 - k * 12, 10)),
+        item("SIZE: SMALL", 110, 840, 8, { font: "Box" }),
+        item("ATTRIBUTE BOOSTS", 75, 820, 11, { font: "Box" }),
+        item("Pick any two of the listed choices here.", 75, 808, 10),
+        item("A bullet line in the box text.", 75, 796, 10),
+        item("Section text resumes under the box here.", 60, 770, 10),
+        item("And it keeps going for a second line.", 60, 758, 10),
+      ]),
+      settings,
+    );
+    const boxed = units.filter((u) => u.statBox === true).map((u) => u.text);
+    expect(boxed[0]).toBe("SIZE: SMALL");
+    expect(boxed.at(-1)).toMatch(/A bullet line in the box text\.$/);
+    expect(units.find((u) => u.text.startsWith("Section text resumes"))?.statBox).toBeUndefined();
+    expect(units.find((u) => u.text.startsWith("Trim the wick"))?.statBox).toBeUndefined();
+  });
+
+  it("[EXTRACT-016] lines of one minor heading in one font within 2 x size join into one heading", () => {
+    const wrapped = (gap: number, font = "Minor"): Unit[] =>
+      page([minor("LAMP CARE AND"), minor("FEEDING", { y: 800 - gap, font })], gap + 12);
+    expect(wrapped(20).filter((u) => u.role === "H3").map((u) => u.text)).toEqual(["LAMP CARE AND FEEDING"]);
+    expect(wrapped(21).filter((u) => u.role === "H3").map((u) => u.text)).toEqual(["FEEDING"]);
+    expect(wrapped(14, "Other").filter((u) => u.role === "H3").map((u) => u.text)).toEqual(["FEEDING"]);
+  });
+
+  it("[EXTRACT-016] a tracked minor heading whose pieces overlap reads as words", () => {
+    const pieces = [
+      minor("WICK TR", { w: 7 * 1.4 * 10 }),
+      minor(" ", { x: 150, w: 7 }),
+      minor("IMMING", { x: 152, w: 6 * 1.4 * 10 }),
+    ];
+    expect(head(page(pieces))).toMatchObject({ text: "WICK TRIMMING", minor: "section" });
+  });
+});

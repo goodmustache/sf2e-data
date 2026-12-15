@@ -10,7 +10,7 @@ import type { Bbox, BookEntry, BooksConfig, OutlineNode, Placed, Unit } from "./
 interface Flat { node: Outlined; depth: number; key: string; used: boolean; parent?: Flat }
 /** A path level; `chapter` levels (a chapter, or an appendix with its own title page) are closed only by the next chapter. */
 /** A path level; `unit` is the printed heading it was made from, and `margin` the page and margin Sect it was printed in. */
-interface Level { printedLevel?: boolean; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
+interface Level { printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
 interface Sidebar {
   title: string; sect: boolean; sectNo?: number; untitled?: boolean;
   /** Type size of the box's title; an untitled box has none. */
@@ -87,6 +87,11 @@ const LARGER = 1.2;
 
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
+/** How far up a minor heading closes: one closes the open minor headings of its own rank or lower. */
+const MINOR_RANK = { section: 2, sub: 1 } as const;
+/** A section minor heading closes an open regular level with no outline node of its own whose title (its largest item) is printed under this many times its size. */
+const MINOR_SECTION_CLOSES = 1.5;
+
 /** A paragraph that is only a printed level divider: "1st LEVEL", "20TH LEVEL". */
 const LEVEL_LINE = /^(\d+)(st|nd|rd|th) level$/i;
 
@@ -540,6 +545,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const order = printedOrder(kept);
   /** The main flow's levels where a moved box began. */
   let resume: Level[] | undefined;
+  /** The levels open where an ancestry stat box began: the section beside the box resumes at them after it. */
+  let besideBox: Level[] | undefined;
   const index = new Map(kept.map((u, i) => [u, i]));
   /** Each page's first unit in tag order. */
   const firstOnPage = new Map<number, Unit>();
@@ -570,6 +577,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       if (ch !== chapter) {
         chapter = ch;
         stack = [];
+        besideBox = undefined;
       }
       // A sheet page (all map labels) that opens its chapter with no level takes the label naming the chapter as its title.
       const sheetTitle = ch && stack.length === 0 && pageUnits.every((p) => p.role === "MapLabel") ? pageUnits.find((p) => sameName(ch.key, key(clean(p.text)))) : undefined;
@@ -584,6 +592,16 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       sidebar = undefined;
       if (resume !== undefined) stack = resume;
       resume = undefined;
+    }
+    // An ancestry stat box is read under the open regular levels, its minor headings not nesting in the minor section it is
+    // printed beside; the levels open before it resume after it.
+    if (u.statBox === true && besideBox === undefined) {
+      besideBox = [...stack];
+      const firstMinor = stack.findIndex((l) => l.minor !== undefined);
+      if (firstMinor >= 0) stack = stack.slice(0, firstMinor);
+    } else if (u.statBox !== true && besideBox !== undefined) {
+      stack = besideBox;
+      besideBox = undefined;
     }
     // A margin section's levels end at the next unit of another numbered Sect and at the page break.
     const leftMargin = stack.findIndex((l) => l.margin !== undefined && (l.margin.page !== u.pdfPage || (u.sect !== undefined && l.margin.sect !== u.sect)));
@@ -726,6 +744,20 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     let source: "outline" | "struct" | "styled";
     const cased = titleCase(text, hit?.node.title, keepCaps);
     const title = classFeature(cased)?.name ?? cased;
+    // A minor heading with no outline node nests under the open level, closing only open minor headings of its own tier or lower.
+    if (u.minor !== undefined && hit === undefined) {
+      const rank = MINOR_RANK[u.minor];
+      // A section also closes a smaller regular heading placed by position (a "Notable Members" list it follows), never a chapter or an outline level.
+      const closes = (l: Level): boolean =>
+        l.minor !== undefined ? MINOR_RANK[l.minor] <= rank
+          : u.minor === "section" && l.chapter !== true && l.positional === true && l.size !== undefined && (l.peak ?? l.size) < MINOR_SECTION_CLOSES * u.size;
+      const from = stack.findIndex(closes);
+      if (from >= 0) stack = stack.slice(0, from);
+      const above = stack.at(-1);
+      stack.push({ depth: above === undefined ? 0 : above.depth + 1, title, unit: u, minor: u.minor });
+      out.push({ ...u, text: printed === clean(u.text) ? u.text : printed, ...(actions.length > 0 ? { actions } : {}), headings: path(), heading: { level: stack.length, source: "styled" } });
+      continue;
+    }
     // A chapter's title is its own outline node's heading, or that of a child of the chapter's name printed before the chapter has a level.
     const parent = hit?.parent;
     const titled = hit && isChapter(hit) ? hit
@@ -774,6 +806,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     while (stack.length > 0 && (stack[stack.length - 1] as Level).chapter !== true && (stack[stack.length - 1] as Level).depth >= depth) stack.pop();
     const level: Level = { depth, title, unit: u, style, size: u.size, font: u.font };
     if (anchor) level.node = anchor;
+    if (hit === undefined) level.positional = true;
+    if (u.peakSize !== undefined) level.peak = u.peakSize;
     if (rooted) level.chapter = true;
     if (u.sect !== undefined && margins.has(u.sect)) level.margin = { page: u.pdfPage, sect: u.sect };
     stack.push(level);
