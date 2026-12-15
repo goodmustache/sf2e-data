@@ -162,14 +162,19 @@ describe("publish order [RELEASE-004]", () => {
     expect(read(".github/workflows/publish.yml")).not.toContain("--clobber");
   });
 
-  it("[RELEASE-004] only pruning may fail without failing its job, in either workflow", () => {
+  it("[RELEASE-004] only pruning and the first deploy attempt may fail without failing their job, in either workflow", () => {
+    // Kills continue-on-error on any other job or step, losing it on the prune, which must not stop the deploy, and
+    // losing it on the first deploy attempt, whose failure the retry handles.
     const tolerant = [workflow, ci].flatMap((wf) =>
       Object.entries(wf.jobs).flatMap(([name, job]) => {
         expect(job, name).not.toHaveProperty("continue-on-error");
         return job.steps.filter((s) => "continue-on-error" in s).map((s) => [name, s.name, s["continue-on-error"]]);
       }),
     );
-    expect(tolerant).toEqual([["publish-delta", "Prune old assets", true]]);
+    expect(tolerant).toEqual([
+      ["publish-delta", "Prune old assets", true],
+      ["deploy", "Deploy", true],
+    ]);
   });
 
   it.each([
@@ -283,13 +288,34 @@ describe("channel independence and permissions [RELEASE-007]", () => {
 
   it("[RELEASE-005] deploy assembles the site without installing dependencies", () => {
     const job = jobs["deploy"]!;
-    expect(job.steps.flatMap((s) => (s.run === undefined ? [] : [s.run]))).toEqual([NO_NODE, "bun scripts/pages.mjs --out _site"]);
+    expect(job.steps.flatMap((s) => (s.run === undefined ? [] : [s.run]))).toEqual([NO_NODE, "bun scripts/pages.mjs --out _site", "sleep 30"]);
     expect(JSON.stringify(job)).not.toContain("pnpm");
     for (const s of job.steps) expect(s.run ?? "").not.toMatch(/\bbun (install|add)\b/);
     expect(uses(job, "actions/cache")).toEqual([]);
-    expect(job.environment).toEqual({ name: "github-pages", url: "${{ steps.deployment.outputs.page_url }}" });
-    expect(job.steps.find((s) => s.id === "deployment")!.uses).toBe("actions/deploy-pages@v5");
+    expect(job.environment).toEqual({ name: "github-pages", url: "${{ steps.redeploy.outputs.page_url || steps.deploy.outputs.page_url }}" });
+    expect(job.steps.filter((s) => s.id === "deploy" || s.id === "redeploy").map((s) => s.uses)).toEqual(["actions/deploy-pages@v5", "actions/deploy-pages@v5"]);
     expect(uses(job, "actions/upload-pages-artifact")[0]!.with).toMatchObject({ path: "_site" });
+  });
+
+  it("[RELEASE-007] deploy retries a failed deploy once, after a wait, within the job's timeout", () => {
+    // Kills dropping the retry, retrying a deploy that passed, retrying without the wait, or a job timeout too short
+    // for two attempts. deploy-pages times an attempt out after 10 minutes (its default, so no step sets it), counted
+    // from the deployment's creation and checked after a status poll. A wait between polls can reach the 30 s poll cap plus the 16.4 s error backoff,
+    // with +-20% jitter.
+    const job = jobs["deploy"]!;
+    const upload = job.steps.findIndex((s) => s.uses?.startsWith("actions/upload-pages-artifact@") === true);
+    const tail = job.steps.slice(upload + 1);
+    const failed = "steps.deploy.outcome == 'failure'";
+    expect(tail.map((s) => [s.name, s.id, s.uses ?? s.run, s.if, s["continue-on-error"]])).toEqual([
+      ["Deploy", "deploy", "actions/deploy-pages@v5", undefined, true],
+      ["Wait before retrying", undefined, "sleep 30", failed, undefined],
+      ["Retry the deploy", "redeploy", "actions/deploy-pages@v5", failed, undefined],
+    ]);
+    for (const s of uses(job, "actions/deploy-pages")) expect(s.with).not.toHaveProperty("timeout");
+    const attempt = 10 + ((30 + 16.383) * 1.2) / 60;
+    const setup = 1;
+    const wait = 0.5;
+    expect(setup + 2 * attempt + wait).toBeLessThanOrEqual(job["timeout-minutes"]!);
   });
 });
 
@@ -299,7 +325,7 @@ describe("the publish workflow", () => {
   });
 
   it.each(Object.keys(jobs))("[RELEASE-007] %s has a timeout", (name) => {
-    expect(jobs[name]!["timeout-minutes"]).toBe(name.startsWith("build-") || name === "deploy" ? 15 : 10);
+    expect(jobs[name]!["timeout-minutes"]).toBe(name === "deploy" ? 25 : name.startsWith("build-") ? 15 : 10);
   });
 
   const runSteps = Object.entries(jobs).flatMap(([job, j]) => j.steps.filter((s) => s.run !== undefined).map((s): [string, string] => [`${job}: ${s.name}`, s.run!]));
@@ -696,7 +722,7 @@ describe("wiring", () => {
     const job = jobs["deploy"]!;
     const uploaded = uses(job, "actions/upload-pages-artifact").map((s) => s.with!["name"]);
     expect(uploaded).toEqual(["github-pages-${{ github.run_attempt }}"]);
-    expect(uses(job, "actions/deploy-pages").map((s) => s.with!["artifact_name"])).toEqual(uploaded);
+    expect(uses(job, "actions/deploy-pages").map((s) => s.with!["artifact_name"])).toEqual([...uploaded, ...uploaded]);
   });
 });
 
