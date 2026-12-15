@@ -304,7 +304,7 @@ expectations:
     image: true
   - name: galaxy-guide-map-page-outside-entry
     book: galaxy-guide
-    id: galaxy-guide/front-matter@p177#map-label-1
+    id: galaxy-guide/back-matter@p176#map-label-1
     page: "177"
     pdfPage: 178
     kind: map-label

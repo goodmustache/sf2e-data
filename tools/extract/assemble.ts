@@ -49,7 +49,8 @@ function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind
   if (u.role === "TraitLine") return "trait-line";
   if (u.role === "Table" || u.cells !== undefined) return "table";
   if (u.role === "LI") return "list";
-  if (u.sidebar !== undefined) return "sidebar";
+  // A boxed stat block is a stat block; the box's other text is sidebar text.
+  if (u.sidebar !== undefined && !statBlock) return "sidebar";
   if (/^(?:Critical Success|Critical Failure|Success|Failure) /.test(u.text)) return "outcome";
   if (statBlock) return "stat-block";
   switch (u.role) {
@@ -73,8 +74,11 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
   const clashes = new Map<string, number>();
   const seenHeads = new Set<object>();
   let lastOpened: { key: string; occ: Occurrence; byHeading: boolean } | undefined;
+  // A block with no heading path is front matter before the book's first pathed block and back matter after it.
+  let pathed = false;
+  const keyOf = (path: string[]): string => (path.length === 0 && pathed ? "back matter" : JSON.stringify(path));
   const open = (path: string[], pdfPage: number, fromOutline: boolean, byHeading = false): Occurrence => {
-    const levels = (path.length === 0 ? ["front matter"] : path).map((l) => slug(l) || "untitled");
+    const levels = (path.length === 0 ? [pathed ? "back matter" : "front matter"] : path).map((l) => slug(l) || "untitled");
     let id = `${entry.id}/${levels.join("/")}`;
     if (!fromOutline) {
       const label = (printed(pdfPage) ?? "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
@@ -84,7 +88,7 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     clashes.set(id, n);
     if (n > 1) id += `-${n}`;
     const occ: Occurrence = { id, traits: [], variants: [] };
-    const key = JSON.stringify(path);
+    const key = keyOf(path);
     latest.set(key, occ);
     lastOpened = { key, occ, byHeading };
     return occ;
@@ -119,6 +123,7 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     return true;
   };
   for (const u of units) {
+    if (u.entryPath.length > 0) pathed = true;
     let occ: Occurrence | undefined;
     let isHeading = false;
     if (u.heading !== undefined) {
@@ -129,14 +134,14 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     } else if (u.entry !== undefined && !seenHeads.has(u.entry)) {
       isHeading = true;
       seenHeads.add(u.entry);
-      const key = JSON.stringify(u.entryPath);
+      const key = keyOf(u.entryPath);
       const merged = lastOpened?.byHeading === true && lastOpened.key === key && STAT_BLOCK_TYPES.has(u.entry.type);
       occ = merged && lastOpened ? lastOpened.occ : open(u.entryPath, u.pdfPage, false);
       occ.type = u.entry.type;
       if (u.entry.level !== undefined) occ.level = u.entry.level;
       if (u.entry.actions !== undefined) occ.actions = u.entry.actions;
     }
-    occ ??= latest.get(JSON.stringify(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false);
+    occ ??= latest.get(keyOf(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false);
     const kind = kindOf(u, isHeading, u.entry !== undefined && STAT_BLOCK_TYPES.has(u.entry.type));
     if (kind === "trait-line") {
       const cells = (u.cells ?? []).flat().map((c) => c.trim()).filter((c) => c !== "");

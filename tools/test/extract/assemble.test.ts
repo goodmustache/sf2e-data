@@ -178,6 +178,31 @@ describe("assemble kinds and fields", () => {
     ["unknown role Caption", { role: "Caption", text: "Table 1" }, "rules"],
     ["unknown role Figure", { role: "Figure", text: "x" }, "rules"],
   ];
+  it("[EXTRACT-007] a boxed stat block's body is stat-block, its box text before it sidebar", () => {
+    const boxPath = [...SECTION, "Bulwark"];
+    const title = unit(3, "P", "BULWARK", { headings: boxPath, entryPath: boxPath, sidebar: "Bulwark", heading: { level: 3, source: "sidebar" } });
+    const intro = unit(3, "P", "A bulky frame.", { headings: boxPath, entryPath: boxPath, sidebar: "Bulwark" });
+    const sb = head("Bulwark", "STARSHIP", 3, { headings: boxPath, entryPath: boxPath, sidebar: "Bulwark" });
+    const out = assemble([title, intro, sb, body(sb, "Speed 2 zones", 3, { sidebar: "Bulwark" }), body(sb, "Success You win", 3, { sidebar: "Bulwark" })], entry, pageMap);
+    expect(out.map((b) => [b.kind, b.entry])).toEqual([
+      ["heading", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["sidebar", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["heading", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["stat-block", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["outcome", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+    ]);
+    expect(out[3]?.entryType).toBe("STARSHIP");
+  });
+  it("[EXTRACT-007] an empty-path block before the first pathed block is front matter, after it back matter", () => {
+    const empty = (page: number, text: string): EntryUnit => unit(page, "P", text, { headings: [], entryPath: [] });
+    expect(ids([empty(1, "Credits"), section(), unit(3, "P", "Rules."), empty(4, "Map"), empty(5, "Index")], entry, { ...pageMap, printed: [null, "1", "2", "3", "4"] })).toEqual([
+      "fixture-manual/front-matter@pdf1#rules-1",
+      "fixture-manual/hazard-appendix/list-of-hazards#heading-1",
+      "fixture-manual/hazard-appendix/list-of-hazards#rules-1",
+      "fixture-manual/back-matter@p3#rules-1",
+      "fixture-manual/back-matter@p3#rules-2",
+    ]);
+  });
   it("[EXTRACT-017] [EXTRACT-019] a form or map label keeps its kind whatever its text, cells or sidebar", () => {
     const units = [
       unit(3, "Form", "Success earns one lamp."),
