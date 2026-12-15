@@ -158,9 +158,9 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     expect(names(r.state, "delta")).toEqual([...(id === undefined ? [] : build(PREV, id)), ...unrelated, ...build(SHA)].sort());
   });
 
-  it("[RELEASE-004] pruning spares an asset uploaded within the last 30 minutes", async () => {
+  it("[RELEASE-004] pruning spares an asset uploaded within the last 50 minutes", async () => {
     const at = (names: string[], minutes: number) => names.map((n) => ({ ...asset(n), updated_at: ago(minutes) }));
-    const assets = [...at(build(OLD, "3-1"), 31), ...at(build(OLD, "4-1"), 29), ...at(build(PREV, "5-1"), 31)];
+    const assets = [...at(build(OLD, "3-1"), 51), ...at(build(OLD, "4-1"), 49), ...at(build(PREV, "5-1"), 51)];
     const r = await run(published({ releases: [release(1, "delta", [], { prerelease: true, assets })] }));
     expect(r.ok).toBe(true);
     expect(r.tolerated).toEqual([]);
