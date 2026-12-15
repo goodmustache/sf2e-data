@@ -526,3 +526,35 @@ expectations:
     pdfPage: 217
     kind: heading
     textSha: 91cbdbe4
+  - name: player-core-struct-order-page-reference
+    book: player-core
+    id: player-core/introduction/playing-the-game/key-terms/trait#rules-2
+    headings: [Introduction, Playing the Game, Key Terms, Trait]
+    page: "11"
+    pdfPage: 12
+    kind: rules
+    textSha: 9e3bc3ad
+  - name: galactic-ancestries-glossary-heading
+    book: galactic-ancestries
+    id: galactic-ancestries/glossary-and-index#heading-1
+    headings: [Glossary and Index]
+    page: "220"
+    pdfPage: 221
+    kind: heading
+    textSha: b4b15424
+  - name: player-core-key-terms-italic-led-line
+    book: player-core
+    id: player-core/introduction/playing-the-game/key-terms/the-galaxy#rules-1
+    headings: [Introduction, Playing the Game, Key Terms, The Galaxy]
+    page: "10"
+    pdfPage: 11
+    kind: rules
+    textSha: 9a21a2ca
+  - name: player-core-key-terms-italic-led-tail
+    book: player-core
+    id: player-core/introduction/playing-the-game/key-terms/the-galaxy#rules-2
+    headings: [Introduction, Playing the Game, Key Terms, The Galaxy]
+    page: "10"
+    pdfPage: 11
+    kind: rules
+    textSha: "21684133"
