@@ -898,6 +898,83 @@ describe("buildPaths outline sidebar depth", () => {
     expect(find(placed, BODY, 1)?.headings).toEqual(step);
     expect(find(placed, "Write the wick down on your sheet.")?.headings).toEqual([...step, "Wick Sheet"]);
   });
+
+  // Shaped like Player Core's Lore subcategories box, read inside an action printed under a skill's trained actions.
+  const chain = ["Lamp Intro", "Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
+  /** The chain with a heading the outline does not list printed under its last level, then the box, then `after`. */
+  const interrupted = (after: Unit[]): Unit[] => {
+    const us = chainUnits(chain, "Wick Grades", 4);
+    const at = us.findIndex((u) => u.text === "The text of the last level goes on over the page.");
+    us.splice(at, 0, heading(4, "P", "TEND THE WICK", { size: 14 }), unit(4, "P", "Trim the wick before you light it."));
+    return [...us, ...after];
+  };
+
+  // Shaped like Player Core's Lore subcategories box, which interrupts an action printed under a skill's trained actions.
+  it("[EXTRACT-010] an outline sidebar that interrupts the text of a heading the outline does not list, under a level printed on the box's own page, stays in that heading", () => {
+    const placed = buildPaths(interrupted([unit(4, "P", "Then light the trimmed wick.")]), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
+    expect(find(placed, "WICK GRADES")?.headings).toEqual([...chain, "Tend the Wick", "Wick Grades"]);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Tend the Wick", "Wick Grades"]);
+    expect(find(placed, "Then light the trimmed wick.")?.headings).toEqual([...chain, "Tend the Wick"]);
+  });
+
+  it("[EXTRACT-010] an outline sidebar after the end of such a heading's text on its page sits beside the open level", () => {
+    for (const after of [[], [heading(4, "P", "SNUFF THE WICK", { size: 14 }), unit(4, "P", "Then light the trimmed wick.")]]) {
+      const placed = buildPaths(interrupted(after), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
+      expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Intro", "Lamp Faiths", "Lamp Saints", "Wick Grades"]);
+    }
+  });
+});
+
+describe("buildPaths table-only headings", () => {
+  const ol: OutlineNode[] = [{ title: "Chapter 1: Lamp Feats", pdfPage: 2, children: [] }];
+  const table = (pdfPage: number): Unit => unit(pdfPage, "Table", "", { cells: [["Feat", "Level"], ["Bright Flame", "1"]] });
+  const feat = (pdfPage: number, text: string): Unit => unit(pdfPage, "P", text, { font: "FixtureHeading", size: 12 });
+
+  // Shaped like Player Core's general and skill feat tables, whose headings title only the tables before the feats.
+  it("[EXTRACT-010] a heading whose section holds only tables does not hold the entries printed after the tables", () => {
+    const us = [
+      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
+      heading(2, "H2", "GENERAL LAMP FEATS"), table(2),
+      heading(2, "H2", "LAMP SKILL FEATS"), table(2), table(3),
+      feat(3, "BRIGHT FLAME FEAT 1"), unit(3, "P", "You light a lamp with a brighter flame."),
+      feat(3, "WICK TRIMMER FEAT 2"), unit(3, "P", "You trim wicks quickly."),
+    ];
+    const placed = buildPaths(us, ol, config, entry);
+    expect(placed.filter((p) => p.cells !== undefined).map((p) => p.headings)).toEqual([
+      ["Lamp Feats", "General Lamp Feats"], ["Lamp Feats", "Lamp Skill Feats"], ["Lamp Feats", "Lamp Skill Feats"],
+    ]);
+    for (const text of ["BRIGHT FLAME FEAT 1", "You light a lamp with a brighter flame.", "WICK TRIMMER FEAT 2", "You trim wicks quickly."]) {
+      expect(find(placed, text)?.headings).toEqual(["Lamp Feats"]);
+    }
+  });
+
+  // Shaped like Galactic Ancestries' feat table printed among the 1st-level feats.
+  it("[EXTRACT-010] the entries after a table-only heading take the path open where that heading was read, with the levels it closed", () => {
+    const us = [
+      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY), unit(2, "P", "1ST LEVEL", { font: "FixtureLevel" }),
+      feat(2, "BRIGHT FLAME FEAT 1"), unit(2, "P", "You light a lamp with a brighter flame."),
+      heading(2, "H2", "LAMP FEAT SUMMARY"), table(2),
+      feat(3, "WICK TRIMMER FEAT 1"), unit(3, "P", "You trim wicks quickly."),
+    ];
+    const placed = buildPaths(us, ol, config, entry);
+    expect(placed.find((p) => p.cells !== undefined)?.headings).toEqual(["Lamp Feats", "Lamp Feat Summary"]);
+    expect(find(placed, "WICK TRIMMER FEAT 1")?.headings).toEqual(["Lamp Feats", "1st Level"]);
+    expect(find(placed, "You trim wicks quickly.")?.headings).toEqual(["Lamp Feats", "1st Level"]);
+  });
+
+  it("[EXTRACT-010] a heading whose section holds text as well as tables holds the entries after them, and a heading over tables still holds text printed after them", () => {
+    const withText = [
+      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
+      heading(2, "H2", "LAMP SKILL FEATS"), unit(2, "P", "These feats need a lit lamp."), table(2),
+      feat(3, "BRIGHT FLAME FEAT 1"), unit(3, "P", "You light a lamp with a brighter flame."),
+    ];
+    expect(find(buildPaths(withText, ol, config, entry), "BRIGHT FLAME FEAT 1")?.headings).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
+    const textAfter = [
+      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
+      heading(2, "H2", "LAMP SKILL FEATS"), table(2), unit(2, "P", "Each feat in the table is described below."),
+    ];
+    expect(find(buildPaths(textAfter, ol, config, entry), "Each feat in the table is described below.")?.headings).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
+  });
 });
 
 describe("buildPaths derived roles", () => {

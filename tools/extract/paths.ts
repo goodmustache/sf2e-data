@@ -9,8 +9,12 @@ import type { Bbox, BookEntry, BooksConfig, OutlineNode, Placed, Unit } from "./
 
 interface Flat { node: Outlined; depth: number; key: string; used: boolean; parent?: Flat }
 /** A path level; `chapter` levels (a chapter, or an appendix with its own title page) are closed only by the next chapter. */
-/** A path level; `unit` is the printed heading it was made from, and `margin` the page and margin Sect it was printed in. */
-interface Level { printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
+/**
+ * A path level; `unit` is the printed heading it was made from, and `margin` the page and margin Sect it was printed in.
+ * `content` is what the main flow placed directly under it so far: tables only, or other text; `before` is the path as it
+ * was where its heading was read.
+ */
+interface Level { content?: "tables" | "text"; before?: Level[]; printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
 interface Sidebar {
   title: string; sect: boolean; sectNo?: number; untitled?: boolean;
   /** Type size of the box's title; an untitled box has none. */
@@ -567,12 +571,17 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
    * outline node) was printed on the box's own page, the box sits under the levels shallower than its node. A level opened on
    * an earlier page holds the box in its text, and a level placed at one of the box node's outline ancestors (the first level
    * carrying that node; a printed heading placed under it by position carries it too) always holds it, whatever depth the
-   * printed nesting gave that level.
+   * printed nesting gave that level. A box that interrupts the text of a heading placed by position deeper than the open
+   * level (one the outline does not list, such as an action under a skill's trained actions), so that the main flow after
+   * the box on its page is more of that text, is printed inside that heading, which the outline's depth does not describe:
+   * it stays there.
    */
-  const besideOpen = (node: Flat, u: Unit): string[] | undefined => {
+  const besideOpen = (node: Flat, u: Unit, at: number): string[] | undefined => {
     const holds = (l: Level): boolean => l.chapter === true || (l.node !== undefined && under(node, l.node) && stack.find((m) => m.node === l.node) === l);
     const open = stack.find((l) => !holds(l) && l.node !== undefined && l.depth >= node.depth);
     if (open?.unit?.pdfPage !== u.pdfPage) return undefined;
+    const last = stack.at(-1);
+    if (last !== undefined && last !== open && last.positional === true && last.depth > open.depth && textAfterBox(at)) return undefined;
     return stack.filter((l) => holds(l) || l.depth < node.depth).map((l) => l.title);
   };
   const record = (): void => stack.forEach((l, i) => { if (l.node) opened.set(l.node, stack.slice(0, i + 1).map((m) => m.title)); });
@@ -647,6 +656,16 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   };
 
   const order = printedOrder(kept, config.entryTypes);
+  /** Whether the first main-flow unit after the box titled at order.units[at] (past it and any box after it) is body text on its page. */
+  const textAfterBox = (at: number): boolean => {
+    const title = order.units[at] as Unit;
+    const inTitleBox = (x: Unit): boolean => order.box.has(x) || (title.sect === undefined ? x.structPath.includes("Sect") : x.sect === title.sect);
+    let j = at + 1;
+    while (j < order.units.length && (order.units[j] as Unit).pdfPage === title.pdfPage && inTitleBox(order.units[j] as Unit)) j++;
+    const next = order.units[j];
+    return next !== undefined && next.pdfPage === title.pdfPage && next.cells === undefined && !DERIVED_ROLES.has(next.role) &&
+      !isCandidate(next, body) && !isOutlineTerm(next, body) && parseEntryHeading(next.text, config.entryTypes) === undefined;
+  };
   /** The main flow's levels where a moved box began. */
   let resume: Level[] | undefined;
   /** The levels open where an ancestry stat box began: the section beside the box resumes at them after it. */
@@ -806,7 +825,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
         const ended = first !== undefined && node?.parent !== undefined &&
           flat.some((f) => f.node.pdfPage === first.pdfPage && f.node.mark !== "sidebar" && f.depth <= (node.parent as Flat).depth && sameName(f.key, key(clean(first.text))));
         const beside = fills && ended && node.parent !== undefined ? opened.get(node.parent)?.slice(0, -1) : undefined;
-        const base = home?.parent === undefined ? (beside ?? (node === undefined ? undefined : besideOpen(node, u))) : opened.get(home.parent);
+        const base = home?.parent === undefined ? (beside ?? (node === undefined ? undefined : besideOpen(node, u, n))) : opened.get(home.parent);
         sidebar = { title, size: u.size, sect: inSect, bare: true, left: u.bbox[0], right: u.bbox[2], bottom: u.bbox[1], top: u.bbox[3], ...(u.sect === undefined ? {} : { sectNo: u.sect }), ...(base === undefined ? {} : { base }), ...(fills ? { page: true } : {}) };
         out.push({ ...u, headings: [...boxPath(), title], sidebar: title, heading: { level: boxPath().length + 1, source: node ? "outline" : "sidebar" } });
         continue;
@@ -851,10 +870,18 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       }
     }
     if (!candidate) {
+      // A heading whose section holds only tables titles those tables and opens no level over the entries printed after them:
+      // they take the path open where that heading was read.
+      if (u.cells === undefined && parseEntryHeading(u.text, config.entryTypes) !== undefined && (structLevel(u.role) > 0 || isStyledHeading(u, body, styledFonts))) {
+        for (let top = stack.at(-1); top !== undefined && top.chapter !== true && top.content === "tables"; top = stack.at(-1)) stack = top.before ?? stack.slice(0, -1);
+      }
+      const last = stack.at(-1);
+      if (last !== undefined && last.content !== "text") last.content = u.cells === undefined ? "text" : "tables";
       out.push({ ...u, headings: path() });
       continue;
     }
 
+    const before = [...stack];
     const printed = headingText(u.text);
     const labelText = withoutGlyphs(printed);
     const text = labelText.replace(CHAPTER_LABEL, " ").trim() || labelText;
@@ -933,7 +960,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       stack = stack.slice(0, closed);
     }
     while (stack.length > 0 && (stack[stack.length - 1] as Level).chapter !== true && (stack[stack.length - 1] as Level).depth >= depth) stack.pop();
-    const level: Level = { depth, title, unit: u, style, size: u.size, font: u.font };
+    const level: Level = { depth, title, unit: u, style, size: u.size, font: u.font, before };
     if (anchor) level.node = anchor;
     if (hit === undefined) level.positional = true;
     if (u.peakSize !== undefined) level.peak = u.peakSize;

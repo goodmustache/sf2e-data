@@ -438,3 +438,27 @@ expectations:
     pdfPage: 141
     kind: heading
     textSha: 707de1e9
+  - name: player-core-box-inside-action
+    book: player-core
+    find: Common Starfinder Lore Subcategories
+    headings: [Skills, Skills, Medicine (Wis), Medicine Trained Actions, Treat Disease, Common Starfinder Lore Subcategories]
+    page: "201"
+    pdfPage: 202
+    kind: heading
+    textSha: d0432e76
+  - name: player-core-general-feat-after-tables
+    book: player-core
+    id: player-core/feats/adopted-ancestry@p215#heading-1
+    headings: [Feats, Adopted Ancestry]
+    page: "215"
+    pdfPage: 216
+    kind: heading
+    textSha: 7bb67c84
+  - name: player-core-skill-feat-after-tables
+    book: player-core
+    id: player-core/feats/assurance@p216#heading-1
+    headings: [Feats, Assurance]
+    page: "216"
+    pdfPage: 217
+    kind: heading
+    textSha: 91cbdbe4
