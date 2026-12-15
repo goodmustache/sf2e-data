@@ -318,6 +318,30 @@ expectations:
     pdfPage: 417
     kind: caption
     textSha: 0fc1537e
+  - name: player-core-diagram-key-before-its-heading
+    book: player-core
+    id: player-core/playing-the-game/movement/flanking#caption-2
+    headings: [Playing the Game, Movement, Flanking]
+    page: "417"
+    pdfPage: 418
+    kind: caption
+    textSha: 52bbe845
+  - name: player-core-diagram-name-label
+    book: player-core
+    id: player-core/playing-the-game/movement/cover#caption-7
+    headings: [Playing the Game, Movement, Cover]
+    page: "416"
+    pdfPage: 417
+    kind: caption
+    textSha: 6c0e8ce1
+  - name: gm-core-name-on-art
+    book: gm-core
+    id: gm-core/running-the-game/running-a-session/improvisation/special-circumstances#caption-1
+    headings: [Running the Game, Running a Session, Improvisation, Special Circumstances]
+    page: "12"
+    pdfPage: 13
+    kind: caption
+    textSha: fe68c370
   - name: player-core-join-past-diagram-labels
     book: player-core
     id: player-core/playing-the-game/movement/terrain/inclines#rules-1
