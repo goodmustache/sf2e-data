@@ -78,11 +78,15 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
   const latest = new Map<string, Occurrence>();
   const clashes = new Map<string, number>();
   const seenHeads = new Set<object>();
-  let lastOpened: { key: string; occ: Occurrence; byHeading: boolean } | undefined;
+  // The last entry opened, and the last opened outside a sidebar box, and the entries a heading opened: a stat block heading
+  // may merge into one of them.
+  let lastOpened: { key: string; path: string[]; occ: Occurrence } | undefined;
+  let lastMain: typeof lastOpened;
+  const headed = new Set<Occurrence>();
   // A block with no heading path is front matter before the book's first pathed block and back matter after it.
   let pathed = false;
   const keyOf = (path: string[]): string => (path.length === 0 && pathed ? "back matter" : JSON.stringify(path));
-  const open = (path: string[], pdfPage: number, fromOutline: boolean, byHeading = false): Occurrence => {
+  const open = (path: string[], pdfPage: number, fromOutline: boolean, byHeading = false, inBox = false): Occurrence => {
     const levels = (path.length === 0 ? [pathed ? "back matter" : "front matter"] : path).map((l) => slug(l) || "untitled");
     let id = `${entry.id}/${levels.join("/")}`;
     if (!fromOutline) {
@@ -95,7 +99,9 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     const occ: Occurrence = { id, traits: [], variants: [] };
     const key = keyOf(path);
     latest.set(key, occ);
-    lastOpened = { key, occ, byHeading };
+    lastOpened = { key, path, occ };
+    if (!inBox) lastMain = lastOpened;
+    if (byHeading) headed.add(occ);
     return occ;
   };
 
@@ -133,20 +139,26 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     let isHeading = false;
     if (u.heading !== undefined) {
       isHeading = true;
-      occ = open(u.entryPath, u.pdfPage, u.heading.source === "outline", true);
+      occ = open(u.entryPath, u.pdfPage, u.heading.source === "outline", true, u.sidebar !== undefined);
       if (u.level !== undefined) occ.level = u.level;
       if (u.actions !== undefined) occ.actions = u.actions;
     } else if (u.entry !== undefined && !seenHeads.has(u.entry)) {
       isHeading = true;
       seenHeads.add(u.entry);
       const key = keyOf(u.entryPath);
-      const merged = lastOpened?.byHeading === true && lastOpened.key === key && STAT_BLOCK_TYPES.has(u.entry.type);
-      occ = merged && lastOpened ? lastOpened.occ : open(u.entryPath, u.pdfPage, false);
+      // A stat block merges into the entry its path's heading opened, when every entry opened since is a sidebar box or lies
+      // under that path (a box or subsection inside it): a box can sit between an intro and its stat block (EXTRACT-010).
+      const boxed = u.sidebar !== undefined;
+      const last = boxed ? lastOpened : lastMain;
+      const under = last !== undefined && u.entryPath.length > 0 && last.path.length > u.entryPath.length && u.entryPath.every((l, i) => last.path[i] === l);
+      const own = last?.key === key ? last.occ : under && !boxed ? latest.get(key) : undefined;
+      const merged = own !== undefined && headed.has(own) && STAT_BLOCK_TYPES.has(u.entry.type);
+      occ = merged ? own : open(u.entryPath, u.pdfPage, false, false, boxed);
       occ.type = u.entry.type;
       if (u.entry.level !== undefined) occ.level = u.entry.level;
       if (u.entry.actions !== undefined) occ.actions = u.entry.actions;
     }
-    occ ??= latest.get(keyOf(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false);
+    occ ??= latest.get(keyOf(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false, false, u.sidebar !== undefined);
     const kind = kindOf(u, isHeading, u.entry !== undefined && STAT_BLOCK_TYPES.has(u.entry.type));
     if (kind === "trait-line") {
       const cells = (u.cells ?? []).flat().map((c) => c.trim()).filter((c) => c !== "");

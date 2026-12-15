@@ -115,6 +115,23 @@ describe("assemble entry ids and labels", () => {
     expect(merged("struct")[0]).toBe("fixture-manual/hazard-appendix/list-of-hazards/glowmoth-swarm@p2#heading-1");
   });
 
+  it.each([
+    ["a box nested under the entry", ["Glowmoth Swarm", "Lamp Lore"], {}],
+    ["a sidebar box beside the entry", ["Lamp Lore"], { sidebar: "Lamp Lore" }],
+  ] as const)("[EXTRACT-007] %s, placed between an H2 and its stat block that runs onto the next page, keeps them one entry", (_, levels, extra) => {
+    const path = [...SECTION, "Glowmoth Swarm"];
+    const boxPath = [...SECTION, ...levels];
+    const h2 = unit(3, "H2", "GLOWMOTH SWARM", { headings: path, entryPath: path, heading: { level: 3, source: "struct" } });
+    const intro = unit(3, "P", "Glowmoths gather near lamps.", { headings: path, entryPath: path });
+    const title = unit(3, "P", "LAMP LORE", { headings: boxPath, entryPath: boxPath, heading: { level: boxPath.length, source: "styled" }, ...extra });
+    const text = unit(3, "P", "Lamps were once lit by hand.", { headings: boxPath, entryPath: boxPath, ...extra });
+    const creature = unit(3, "P", "GLOWMOTH SWARM CREATURE 3", { headings: path, entry: { name: "Glowmoth Swarm", type: "CREATURE", level: "3" }, entryPath: path });
+    const out = assemble([h2, intro, title, text, creature, body(creature, "stats"), body(creature, "more stats", 4)], entry, pageMap);
+    const own = out.filter((b) => b.headings.join("|") === path.join("|"));
+    expect(new Set(own.map((b) => b.entry))).toEqual(new Set(["fixture-manual/hazard-appendix/list-of-hazards/glowmoth-swarm@p2"]));
+    expect(out.filter((b) => b.kind === "stat-block")).toHaveLength(2);
+  });
+
   it("[EXTRACT-007] printed labels are lowercased and sanitised in ids only", () => {
     for (const [label, tail] of [["Cover", "cover"], ["IFC", "ifc"], ["A 1", "a-1"], ["xii", "xii"], ["!!", "pdf3"]] as const) {
       const map: PageMap = { printed: [null, null, label], source: "labels", mismatches: [] };

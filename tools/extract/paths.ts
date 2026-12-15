@@ -210,9 +210,15 @@ interface Printed { units: Unit[]; tag: Map<Unit, TagOrder>; box: Set<Unit>; sta
  * than the page's main Sect (the one with the most text); units outside any Sect or in the main Sect are the main flow.
  * Tagged PDFs often tag a box after the main text printed below or beside it, so the box moves earlier, never later: to
  * just before the first earlier main-flow unit of its page whose top lies below the box's top and that overlaps the box
- * horizontally or lies to its right. The sidebar rules still read tag order, recorded before any move.
+ * horizontally (below it in its column) or lies wholly to its right (a later column).
+ * A box never splits an entry or comes between two entries: a run of entries is an entry heading line and the body lines
+ * and entry heading lines after it, up to a structural heading, a line larger than body text or a box. A place inside a
+ * run, or inside an entry's intro (the body lines on its page that lead to the run's first heading), moves to the run's
+ * end on the place's page, after any box already placed there. When that end is the page's last main-flow unit and the run's
+ * last entry goes on over the page, the box goes before that entry's heading instead, so the entry stays whole. The
+ * sidebar rules still read tag order, recorded before any move.
  */
-function printedOrder(units: Unit[]): Printed {
+function printedOrder(units: Unit[], entryTypes: string[]): Printed {
   const tag = new Map<Unit, TagOrder>();
   let page = -1;
   let seenMain = false;
@@ -252,6 +258,71 @@ function printedOrder(units: Unit[]): Printed {
   const inBox = (u: Unit): boolean => u.sect !== undefined && u.sect !== mainSect.get(u.pdfPage);
   const overlaps = (u: Bbox, left: number, right: number): boolean => Math.min(u[2], right) > Math.max(u[0], left);
 
+  const byPage = new Map<number, Unit[]>();
+  for (const u of units) byPage.set(u.pdfPage, [...(byPage.get(u.pdfPage) ?? []), u]);
+  const isEntryHead = (u: Unit): boolean => parseEntryHeading(u.text, entryTypes) !== undefined;
+  const onPage = (x: Unit | undefined, page: number): x is Unit => x !== undefined && x.pdfPage === page;
+  const bodySize = new Map<number, number>();
+  for (const [p, us] of byPage) bodySize.set(p, sizeMode(us) ?? 0);
+  /** A line an entry's run can hold: neither a heading nor larger than its page's body text (a level band is larger). */
+  const body = (x: Unit): boolean => !/^H\d/.test(x.role) && !isEntryHead(x) && x.size <= (bodySize.get(x.pdfPage) ?? 0);
+  /** A line set larger than body text and short, never a heading or a derived role: what an art caption is printed as. */
+  const captionSized = (x: Unit): boolean =>
+    structLevel(x.role) === 0 && !DERIVED_ROLES.has(x.role) && x.size > (bodySize.get(x.pdfPage) ?? 0) && x.text.trim() !== "" && x.text.length <= MAX_HEADING && !isEntryHead(x);
+  /** Where a box whose place is before out[at] goes so that it splits no entry run: the end of the run, on the place's page. */
+  const inRun = (x: Unit | undefined, page: number): x is Unit => x !== undefined && x.pdfPage === page && !box.has(x) && (body(x) || isEntryHead(x));
+  const pastEntry = (at: number, run: Unit[], next: number): number => {
+    const target = out[at] as Unit;
+    const page = target.pdfPage;
+    // Body lines (and boxes already placed) before the place lead back, on this page or an earlier one, to an entry
+    // heading (the place is in or at the end of that entry's run) or to the line that ends the scan.
+    let k = at - 1;
+    while (k >= 0 && (box.has(out[k] as Unit) || body(out[k] as Unit))) k--;
+    if (k < 0 || !isEntryHead(out[k] as Unit)) {
+      // Otherwise the place is in an entry's intro when it is followed by body lines on this page that lead to an entry
+      // heading, and either is preceded by such lines on this page or comes right after a structural heading.
+      let f = at;
+      while (onPage(out[f], page) && !box.has(out[f] as Unit) && body(out[f] as Unit)) f++;
+      if (!onPage(out[f], page) || !isEntryHead(out[f] as Unit)) return at;
+      const intro = f > at || out.slice(k + 1, at).some((x) => x.pdfPage === page && !box.has(x)) || (onPage(out[k], page) && /^H\d/.test((out[k] as Unit).role));
+      if (!intro) return at;
+    }
+    let end = at;
+    while (inRun(out[end], page)) end++;
+    // Boxes already placed at the run's end came earlier in tag order and stay before this one.
+    while (onPage(out[end], page) && box.has(out[end] as Unit)) end++;
+    return beforeContinued(end, page, run, next);
+  };
+  /**
+   * Where a box whose place is out[end], the end of its page's main flow so far, goes so that it does not split an entry
+   * that runs onto the next page: before that entry's heading when the next main-flow unit is a body line of a later page.
+   * A box of caption-sized lines only (an art caption) stays, since the join across the page break skips captions, unless
+   * a box of other lines follows it on its page: then it is that box's title, tagged as a Sect of its own.
+   */
+  const beforeContinued = (end: number, page: number, run: Unit[], next: number): number => {
+    if (onPage(out[end], page)) return end;
+    const titled = onPage(units[next], page) && inBox(units[next]) && !units.slice(next, boxEnd(next)).every(captionSized);
+    if (run.every(captionSized) && !titled) return end;
+    let j = next;
+    while (j < units.length && inBox(units[j] as Unit)) j = boxEnd(j);
+    const after = units[j];
+    if (after === undefined || after.pdfPage === page || !body(after)) return end;
+    let h = end - 1;
+    while (onPage(out[h], page) && (box.has(out[h] as Unit) || body(out[h] as Unit))) h--;
+    return onPage(out[h], page) && !box.has(out[h] as Unit) && isEntryHead(out[h] as Unit) ? h : end;
+  };
+
+  /** The index after the box that starts at units[i]: one box per Sect; a table or trait line read inside it carries no Sect ordinal of its own and is part of it. */
+  const boxEnd = (i: number): number => {
+    const u = units[i] as Unit;
+    let end = i + 1;
+    while (end < units.length) {
+      const x = units[end] as Unit;
+      if (x.pdfPage !== u.pdfPage || !(x.sect === u.sect || (x.sect === undefined && x.structPath.includes("Sect")))) break;
+      end++;
+    }
+    return end;
+  };
   const out: Unit[] = [];
   const box = new Set<Unit>();
   const starts = new Set<Unit>();
@@ -263,13 +334,7 @@ function printedOrder(units: Unit[]): Printed {
       i++;
       continue;
     }
-    // One box per Sect; a table or trait line read inside it carries no Sect ordinal of its own and is part of it.
-    let end = i + 1;
-    while (end < units.length) {
-      const x = units[end] as Unit;
-      if (x.pdfPage !== u.pdfPage || !(x.sect === u.sect || (x.sect === undefined && x.structPath.includes("Sect")))) break;
-      end++;
-    }
+    const end = boxEnd(i);
     const run = units.slice(i, end);
     i = end;
     for (const r of run) box.add(r);
@@ -279,11 +344,11 @@ function printedOrder(units: Unit[]): Printed {
     const right = Math.max(...own.map((r) => r.bbox[2]));
     const top = Math.max(...own.map((r) => r.bbox[3]));
     const at = out.findIndex((m) => m.pdfPage === u.pdfPage && !box.has(m) && m.bbox[3] < top && (overlaps(m.bbox, left, right) || m.bbox[0] >= right));
-    if (at < 0) {
+    const place = at < 0 ? beforeContinued(out.length, u.pdfPage, run, end) : pastEntry(at, run, end);
+    if (place === out.length) {
       out.push(...run);
-      continue;
-    }
-    out.splice(at, 0, ...run);
+      if (at < 0) continue;
+    } else out.splice(place, 0, ...run);
     starts.add(run[0] as Unit);
     moved.add(run.at(-1) as Unit);
   }
@@ -581,7 +646,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     return new Set([...sects].filter(([, s]) => s !== main && beside(s) && s.widest <= MARGIN_WIDTH * main.widest).map(([n]) => n));
   };
 
-  const order = printedOrder(kept);
+  const order = printedOrder(kept, config.entryTypes);
   /** The main flow's levels where a moved box began. */
   let resume: Level[] | undefined;
   /** The levels open where an ancestry stat box began: the section beside the box resumes at them after it. */
@@ -596,6 +661,15 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   pagesInOrder.forEach((p, k) => { const q = pagesInOrder[k + 1]; if (q !== undefined) nextPage.set(p, q); });
   for (const [n, u] of order.units.entries()) {
     const i = index.get(u) ?? n;
+    // A box moved to its printed place ends at the main flow after it, or at the page break: the main flow it was moved
+    // before resumes at the levels it had, after any box placed next to it and before a page or chapter change applies.
+    const prev = order.units[n - 1];
+    const boxEnds = prev !== undefined && order.box.has(prev) && (!order.box.has(u) || u.pdfPage !== prev.pdfPage);
+    if (boxEnds && (resume !== undefined || order.moved.has(prev))) {
+      sidebar = undefined;
+      if (resume !== undefined) stack = resume;
+      resume = undefined;
+    }
     if (u.pdfPage !== page) {
       page = u.pdfPage;
       const pageUnits = byPage.get(page) ?? [];
@@ -625,13 +699,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
         stack = [{ depth: ch.depth, title: titleCase(clean(sheetTitle.text), ch.node.title, keepCaps), node: ch, unit: sheetTitle, chapter: true }];
       }
     }
-    // A box moved to its printed place ends where its run ends, and the main flow it was moved before resumes at the levels it had.
+    // The levels the main flow had where a moved box begins.
     if (order.starts.has(u) && resume === undefined) resume = [...stack];
-    if (n > 0 && order.moved.has(order.units[n - 1] as Unit) && !order.box.has(u)) {
-      sidebar = undefined;
-      if (resume !== undefined) stack = resume;
-      resume = undefined;
-    }
     // An ancestry stat box is read under the open regular levels, its minor headings not nesting in the minor section it is
     // printed beside; the levels open before it resume after it.
     if (u.statBox === true && besideBox === undefined) {

@@ -625,6 +625,146 @@ describe("buildPaths printed order", () => {
     expect(find(placed, "WICK CARE")?.headings).toEqual(["Wick Care"]);
     expect(find(placed, "WICK CARE")?.sidebar).toBeUndefined();
   });
+
+  const box = (n: number, page = 3): Unit[] => [
+    sidebarUnit(page, "LAMP LORE", { sect: n, bbox: [86, 680, 224, 692], font: "FixtureSidebar", size: 12 }),
+    sidebarUnit(page, "Lamps were once lit by hand.", { sect: n, bbox: [86, 560, 224, 675] }),
+  ];
+  const stat = (page: number, text: string, top: number): Unit => sidebarUnit(page, `${text} ${LONG}`, { sect: 1, bbox: [242, top - 9, 538, top] });
+  const texts = (us: Unit[]): string[] => buildPaths(us, outline(false), config, entry).map((p) => p.text.split(" ").slice(0, 2).join(" "));
+
+  it("[EXTRACT-010] a box printed beside a stat block moves to the end of the stat block's run, never between its lines, and stops at a level band", () => {
+    const us = [
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 700, 538, 712], size: 12 }),
+      stat(3, "Perception +9", 690),
+      stat(3, "Languages none", 670),
+      stat(3, "AC 18", 650),
+      sidebarUnit(3, "2ND LEVEL", { sect: 1, bbox: [242, 500, 300, 512], size: 12 }),
+      stat(3, "After the band", 480),
+      ...box(2),
+    ];
+    expect(texts(us)).toEqual(["WICK GOLEM", "Perception +9", "Languages none", "AC 18", "LAMP LORE", "Lamps were", "2ND LEVEL", "After the"]);
+  });
+
+  it("[EXTRACT-010] a box printed beside an entry's intro moves past every entry the intro leads into, as a family's stat blocks", () => {
+    const us = [
+      at(1, "WICK GOLEM", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      stat(3, "Golems first", 700),
+      stat(3, "Golems later", 660),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 600, 538, 612], size: 12 }),
+      stat(3, "Perception +9", 590),
+      sidebarUnit(3, "ELDER WICK GOLEM CREATURE 6", { sect: 1, bbox: [242, 560, 538, 572], size: 12 }),
+      stat(3, "Perception +14", 550),
+      at(1, "OIL GOLEM", [242, 400, 330, 414], { role: "H1", font: "FixtureHeading", size: 16 }),
+      ...box(2),
+    ];
+    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "Golems later", "WICK GOLEM", "Perception +9", "ELDER WICK", "Perception +14", "LAMP LORE", "Lamps were", "OIL GOLEM"]);
+  });
+
+  it("[EXTRACT-010] a box placed right before an entry heading that ends an intro moves past the entry too", () => {
+    const us = [
+      at(1, "WICK GOLEM", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      stat(3, "Golems first", 708),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 600, 538, 612], size: 12 }),
+      stat(3, "Perception +9", 590),
+      ...box(2),
+    ];
+    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "WICK GOLEM", "Perception +9", "LAMP LORE", "Lamps were"]);
+  });
+
+  it("[EXTRACT-010] a stat block's run goes on across the page break: a box beside its continuation moves past it and the entries that follow", () => {
+    const us = [
+      sidebarUnit(2, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 100, 538, 112], size: 12 }),
+      stat(2, "Perception +9", 90),
+      stat(3, "Melee jaws", 730),
+      stat(3, "Critical Success", 690),
+      stat(3, "Failure the", 670),
+      sidebarUnit(3, "OIL GOLEM CREATURE 5", { sect: 1, bbox: [242, 500, 538, 512], size: 12 }),
+      stat(3, "Perception +12", 490),
+      ...box(2),
+    ];
+    expect(texts(us)).toEqual(["WICK GOLEM", "Perception +9", "Melee jaws", "Critical Success", "Failure the", "OIL GOLEM", "Perception +12", "LAMP LORE", "Lamps were"]);
+  });
+
+  it("[EXTRACT-010] a box in the first column whose title and body are tagged as two Sects keeps them together, apart from the entries of the next column", () => {
+    const feat = (name: string, top: number): Unit[] => [
+      sidebarUnit(3, `${name} FEAT 4`, { sect: 1, bbox: [319, top - 12, 538, top], size: 12 }),
+      sidebarUnit(3, "LAMP", { sect: 1, bbox: [322, top - 24, 360, top - 17], role: "TraitLine", size: 7 }),
+      sidebarUnit(3, `${name} body. ${LONG}`, { sect: 1, bbox: [319, top - 100, 538, top - 27] }),
+    ];
+    const us = [
+      ...feat("BRIGHT WICK", 735),
+      sidebarUnit(3, "Sample Lamplighter", { sect: 2, bbox: [146, 711, 241, 724], font: "FixtureSidebar", size: 13 }),
+      sidebarUnit(3, "Lamps were once lit by hand.", { sect: 3, bbox: [97, 560, 291, 698] }),
+      ...feat("DIM WICK", 600),
+    ];
+    expect(texts(us)).toEqual(["BRIGHT WICK", "LAMP", "BRIGHT WICK", "Sample Lamplighter", "Lamps were", "DIM WICK", "LAMP", "DIM WICK"]);
+  });
+
+  it("[EXTRACT-010] a box moved to the end of its page ends at the page break, even when the next page opens with a box", () => {
+    const us = [
+      at(1, "WICK CARE", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 700, 538, 712], size: 12 }),
+      stat(3, "Perception +9", 690),
+      stat(3, "Languages none", 670),
+      ...box(2),
+      sidebarUnit(4, "OIL NOTES", { sect: 2, bbox: [86, 700, 224, 712], font: "FixtureSidebar", size: 12 }),
+      sidebarUnit(4, "Oil is kept cool.", { sect: 2, bbox: [86, 600, 224, 695] }),
+      sidebarUnit(4, "LAMP TABLES", { sect: 1, bbox: [242, 720, 330, 734], role: "H2", font: "FixtureHeading", size: 16 }),
+      stat(4, "Tables first", 700),
+      stat(4, "Tables later", 400),
+      sidebarUnit(4, "WICK NOTES", { sect: 3, bbox: [86, 500, 224, 512], font: "FixtureSidebar", size: 12 }),
+      sidebarUnit(4, "Wicks are trimmed.", { sect: 3, bbox: [86, 450, 224, 495] }),
+    ];
+    const placed = buildPaths(us, outline(false), config, entry);
+    expect(find(placed, "WICK NOTES")?.headings).toEqual(["Lamp Tables", "Wick Notes"]);
+    expect(find(placed, `Tables later ${LONG}`)?.headings).toEqual(["Lamp Tables"]);
+  });
+  it("[EXTRACT-010] boxes placed at the end of a page whose last entry runs onto the next page go before that entry's heading, a later box's Sect-less line included", () => {
+    const feat = (page: number, name: string, top: number): Unit[] => [
+      sidebarUnit(page, `${name} FEAT 4`, { sect: 1, bbox: [319, top - 12, 538, top], size: 12 }),
+      sidebarUnit(page, "LAMP", { sect: 1, bbox: [322, top - 24, 360, top - 17], role: "TraitLine", size: 7 }),
+      sidebarUnit(page, `${name} body. ${LONG}`, { sect: 1, bbox: [319, top - 100, 538, top - 27] }),
+    ];
+    const us = [
+      ...feat(3, "BRIGHT WICK", 735),
+      ...feat(3, "DIM WICK", 200),
+      ...box(2),
+      sidebarUnit(3, "LAMP NOTES", { sect: 3, bbox: [86, 500, 224, 512], font: "FixtureSidebar", size: 12 }),
+      sidebarUnit(3, "OIL", { bbox: [86, 490, 120, 497], role: "TraitLine", size: 7 }),
+      stat(4, "Dim wick goes on", 730),
+      ...feat(4, "GLOW WICK", 600),
+    ];
+    expect(texts(us)).toEqual(["BRIGHT WICK", "LAMP", "BRIGHT WICK", "LAMP LORE", "Lamps were", "LAMP NOTES", "OIL", "DIM WICK", "LAMP", "DIM WICK", "Dim wick", "GLOW WICK", "LAMP", "GLOW WICK"]);
+  });
+
+  it("[EXTRACT-010] a box placed at the end of a page whose stat block runs onto the next page goes before the stat block, after its intro", () => {
+    const us = [
+      at(1, "WICK GOLEM", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      stat(3, "Golems first", 700),
+      stat(3, "Golems later", 660),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 100, 538, 112], size: 12 }),
+      stat(3, "Perception +9", 90),
+      ...box(2),
+      stat(4, "Melee jaws", 730),
+      stat(4, "Speed 25", 700),
+    ];
+    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "Golems later", "LAMP LORE", "Lamps were", "WICK GOLEM", "Perception +9", "Melee jaws", "Speed 25"]);
+  });
+  it("[EXTRACT-010] before a stat block that runs onto the next page, a box title tagged as its own Sect goes with its box, and an art caption stays at the page's end", () => {
+    const us = [
+      at(1, "WICK GOLEM", [242, 760, 330, 774], { role: "H1", font: "FixtureHeading", size: 16 }),
+      stat(3, "Golems first", 745),
+      stat(3, "Golems later", 730),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 100, 538, 112], size: 12 }),
+      stat(3, "Perception +9", 90),
+      sidebarUnit(3, "Sample Golem", { sect: 2, bbox: [146, 711, 241, 724], font: "FixtureSidebar", size: 13 }),
+      sidebarUnit(3, "Lamps were once lit by hand.", { sect: 3, bbox: [97, 560, 291, 698] }),
+      sidebarUnit(3, "WICK STATUE", { sect: 4, bbox: [86, 60, 160, 72], font: "FixtureSidebar", size: 12 }),
+      stat(4, "Melee jaws", 730),
+    ];
+    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "Golems later", "Sample Golem", "Lamps were", "WICK GOLEM", "Perception +9", "WICK STATUE", "Melee jaws"]);
+  });
 });
 
 describe("buildPaths outline sidebar depth", () => {
