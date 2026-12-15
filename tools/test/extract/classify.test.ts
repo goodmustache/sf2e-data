@@ -31,6 +31,12 @@ describe("classify", () => {
     expect(classify(block({ kind: "map-label", headings: ["Setting Lore"] }), ctx())).toEqual(verdict);
   });
 
+  it("[EXTRACT-020] a caption is unknown 0.3 by kind, even in an entry", () => {
+    const verdict = { class: "unknown", conf: 0.3, basis: "caption" };
+    expect(classify(block({ kind: "caption" }), ctx())).toEqual(verdict);
+    expect(classify(block({ kind: "caption", entryType: "FEAT" }), ctx({ inEntry: true }))).toEqual(verdict);
+  });
+
   it("[EXTRACT-020] a block in a TYPE-n entry is orc 0.8", () => {
     expect(classify(block({ entryType: "FEAT" }), ctx({ inEntry: true }))).toEqual({ class: "orc", conf: 0.8, basis: "entry" });
   });

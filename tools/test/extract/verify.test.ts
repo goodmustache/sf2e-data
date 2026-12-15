@@ -96,6 +96,10 @@ describe("extract:verify", () => {
     expect(problems.some((p) => p.startsWith("expectations[1].find"))).toBe(false);
   });
 
+  it("[EXTRACT-028] the schema accepts the caption kind", () => {
+    expect(validateExpectations({ expectations: [{ name: "a", book: "b", id: "b/x#caption-1", kind: "caption" }] })).toEqual([]);
+  });
+
   it("[EXTRACT-028] the schema rejects an unquoted page and duplicate names", () => {
     const problems = validateExpectations({ expectations: [{ name: "a", book: "b", id: "i", page: 23 }, { name: "a", book: "b", id: "j" }] });
     expect(problems).toContain("expectations[0].page: expected a quoted printed page string");

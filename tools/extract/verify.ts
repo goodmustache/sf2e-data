@@ -22,7 +22,7 @@ export interface Expectation { name: string; book: string; find?: string; id?: s
 /** Phrase checks live only in `<repo>/raw/verify/text.yaml` (`text:` list), never in a committed file. */
 export interface TextExpectation { name: string; id: string; contains: string[] }
 
-const KINDS: readonly string[] = ["heading", "rules", "trait-line", "outcome", "stat-block", "table", "sidebar", "flavor", "list", "errata-item", "faq-item", "form", "map-label", "boilerplate"];
+const KINDS: readonly string[] = ["heading", "rules", "trait-line", "outcome", "stat-block", "table", "sidebar", "flavor", "list", "errata-item", "faq-item", "form", "map-label", "boilerplate", "caption"];
 const GLYPHS: readonly string[] = ["one-action", "two-actions", "three-actions", "reaction", "free-action"];
 const KEYS: readonly string[] = ["name", "book", "find", "id", "headings", "page", "pdfPage", "pageEnd", "kind", "actions", "textSha", "variants", "erratum", "ocr", "image"];
 const MAX_STRING = 120;

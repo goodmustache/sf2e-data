@@ -24,6 +24,9 @@ interface Occurrence {
 
 const SENTENCE_END = /[.!?:]["'”’)\]]*$/;
 const MIN_BROKEN_WORDS = 8;
+/** A name or number set on art ("Glow Moth", "7"): at most three words, starting with a capital or digit, with no closing punctuation. */
+const SHORT_LABEL = /^[\p{Lu}\d]\S*(?:\s+\S+){0,2}$/u;
+const isShortLabel = (text: string): boolean => SHORT_LABEL.test(text.trim()) && !/[.!?:;,]$/.test(text.trim());
 const CLAUSE_END = /(?:^|[\s(])(?:a|an|the|and|or|nor|but|of|to|in|on|at|by|for|with|from|into|onto|your|their|its|his|her|as|than|that|which|who|against|per|is|are|be|any|each|this|these|those|if|when|while)$|[,;]$|['’]s$/i;
 
 /**
@@ -46,6 +49,8 @@ function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind
   // A Chronicle Sheet unit is a form and a map label a map label, whatever their text, cells or sidebar.
   if (u.role === "Form") return "form";
   if (u.role === "MapLabel") return "map-label";
+  // An art caption, number label or diagram key sits beside the text, whatever box it is printed in; a table's own caption is not one.
+  if (u.caption === true) return "caption";
   if (u.role === "TraitLine") return "trait-line";
   if (u.role === "Table" || u.cells !== undefined) return "table";
   if (u.role === "LI") return "list";
@@ -153,8 +158,8 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
         if (/^(?:TYPE|GRADE)\b|^Type [^;]+; Level \S|^[A-Z][a-z]+ (?:item|grade) \d+/.test(t)) occ.variants.push(t);
       }
     }
-    // An art caption sits beside the text, so it neither ends nor starts a paragraph broken at a page break.
-    if (isHeading || u.role === "Caption") {
+    // An art caption, or a short label set on art, sits beside the text, so it neither ends nor starts a paragraph broken at a page break.
+    if (isHeading || u.role === "Caption" || ((kind === "rules" || kind === "sidebar") && isShortLabel(u.text))) {
       pending.push({ unit: u, occ, kind });
       continue;
     }

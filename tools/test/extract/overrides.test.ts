@@ -41,6 +41,13 @@ describe("overrides", () => {
     expect(blocks[1]?.kind).toBe("rules");
   });
 
+  it("[EXTRACT-021] an override sets or unsets the caption kind", () => {
+    const set = applyOverrides([block()], readOverrides("book", dirWith(item("kind: caption")))).blocks;
+    expect(set[0]?.kind).toBe("caption");
+    const unset = applyOverrides([block({ kind: "caption" })], readOverrides("book", dirWith(item("kind: rules")))).blocks;
+    expect(unset[0]?.kind).toBe("rules");
+  });
+
   it("[EXTRACT-021] all allowed fields validate and drop removes the block", () => {
     const d = dirWith(item("class: reserved\n    entryType: FEAT\n    level: 3+\n    page: null\n    drop: true"));
     const o = readOverrides("book", d);

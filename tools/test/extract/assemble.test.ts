@@ -175,7 +175,9 @@ describe("assemble kinds and fields", () => {
     ["flavor", { role: "Flavor", text: "read aloud" }, "flavor"],
     ["plain paragraph", { role: "P", text: "Successful tinkers are rare" }, "rules"],
     ["unknown role Div", { role: "Div", text: "x" }, "rules"],
-    ["unknown role Caption", { role: "Caption", text: "Table 1" }, "rules"],
+    ["table caption", { role: "Caption", text: "Table 1" }, "rules"],
+    ["art caption", { role: "Caption", text: "Glow Moth", caption: true }, "caption"],
+    ["boxed art caption", { role: "Caption", text: "3", caption: true, sidebar: "Lamp Safety" }, "caption"],
     ["unknown role Figure", { role: "Figure", text: "x" }, "rules"],
   ];
   it("[EXTRACT-007] a boxed stat block's body is stat-block, its box text before it sidebar", () => {
@@ -368,6 +370,24 @@ describe("assemble page-break joins", () => {
       expect(out.map((b) => [b.kind, b.text, b.pageEnd])).toEqual([
         ["heading", "QUICK TINKER FEAT 3", undefined], ["rules", `${START} room.`, 4], ["rules", "GLOW MOTH", undefined],
       ]);
+    }
+  });
+
+  it("[EXTRACT-009] short name labels on art, on either page, do not stop the join and stay their own blocks", () => {
+    for (const page of [3, 4]) {
+      const h = feat();
+      const labels = ["Glow Moth", "Dim Wick", "7"].map((t) => body(h, t, page));
+      const out = assemble([h, body(h, START), ...labels, body(h, "room.", 4)], entry, pageMap);
+      expect(out.map((b) => [b.text, b.pageEnd])).toEqual([
+        ["QUICK TINKER FEAT 3", undefined], [`${START} room.`, 4], ["Glow Moth", undefined], ["Dim Wick", undefined], ["7", undefined],
+      ]);
+    }
+  });
+
+  it("[EXTRACT-009] a short line ending in punctuation, or of four or more words, is body text that stops the join", () => {
+    for (const next of ["Glow moth.", "Glow Moth And Dim Wick"]) {
+      const h = feat();
+      expect(assemble([h, body(h, `${START} lamp`), body(h, next, 4), body(h, "room.", 4)], entry, pageMap)).toHaveLength(4);
     }
   });
 

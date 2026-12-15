@@ -159,7 +159,7 @@ export async function linkErrata(out: string, manifest: Manifest): Promise<{ unl
   const unlinked: string[] = [];
   for (const s of itemSources) {
     const all = readBlocks(out, s.id);
-    const items = s.kind === "blog" ? all.filter((b) => b.kind !== "heading" && b.kind !== "boilerplate") : all.filter((b) => b.kind === "errata-item" || b.kind === "faq-item");
+    const items = s.kind === "blog" ? all.filter((b) => b.kind !== "heading" && b.kind !== "boilerplate" && b.kind !== "caption") : all.filter((b) => b.kind === "errata-item" || b.kind === "faq-item");
     const r = linkItems(items, targets, s.errataFor ?? [], s.kind !== "errata" || s.unregistered === true);
     links.push(...r.links);
     unlinked.push(...r.unlinked);

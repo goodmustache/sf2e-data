@@ -153,12 +153,12 @@ describe("linkErrata", () => {
     expect(readdirSync(dir).filter((f) => f.includes(".tmp-"))).toEqual([]);
   });
 
-  it("[EXTRACT-023] blog items are the non-heading, non-boilerplate blocks, linked by name", async () => {
+  it("[EXTRACT-023] blog items are the non-heading, non-boilerplate, non-caption blocks, linked by name", async () => {
     dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
     const target = head("Glowmoth", 3, { entryType: "CREATURE" });
     put("tb", [target]);
     const post = item("Glowmoth news.", "bl/b#rules-1", "rules");
-    put("bl", [item("Glowmoth title", "bl/b#heading-1", "heading"), item("Glowmoth footer", "bl/b#boilerplate-1", "boilerplate"), post]);
+    put("bl", [item("Glowmoth title", "bl/b#heading-1", "heading"), item("Glowmoth footer", "bl/b#boilerplate-1", "boilerplate"), item("Glowmoth", "bl/b#caption-1", "caption"), post]);
     const manifest: Manifest = { generated: "", duplicates: [], unlinked: [], errors: [], sources: [source("tb", "core"), source("bl", "blog", { errataFor: ["tb"] })] };
     const r = await linkErrata(dir, manifest);
     expect(r.unlinked).toEqual([]);

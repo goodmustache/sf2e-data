@@ -3,7 +3,7 @@ import { titleCase } from "./case.ts";
 import { settingsFor } from "./config.ts";
 import { classFeature, parseEntryHeading, STAT_BLOCK_TYPES } from "./entries.ts";
 import { glyphTokens } from "./glyphs.ts";
-import { clean, DERIVED_ROLES, headingText, isStyledHeading, withoutGlyphs, LONE_TEXT, MAX_HEADING, sizeMode, structLevel, STYLED_RATIO } from "./headings.ts";
+import { clean, DERIVED_ROLES, hasLetter, headingText, isStyledHeading, withoutGlyphs, LONE_TEXT, MAX_HEADING, sizeMode, structLevel, STYLED_RATIO } from "./headings.ts";
 import { normalizeOutline, skipPages, type Outlined } from "./outline.ts";
 import type { Bbox, BookEntry, BooksConfig, OutlineNode, Placed, Unit } from "./types.ts";
 
@@ -94,6 +94,15 @@ const MINOR_SECTION_CLOSES = 1.5;
 
 /** A paragraph that is only a printed level divider: "1st LEVEL", "20TH LEVEL". */
 const LEVEL_LINE = /^(\d+)(st|nd|rd|th) level$/i;
+
+/** A number set on art or as a callout: "3", "3 4 5", "10 feet", "15-foot cone". */
+const NUMBER_LABEL = /^\d+(?:-\p{L}+)?(?:\s+\d+)*(?:\s+\p{L}[\p{L}'’-]*){0,3}$/u;
+
+/** How many number labels mark a page's numbers as labels rather than stat values (one HP value beside its ancestry). */
+const MIN_LABELS = 3;
+
+/** A diagram key's numbered paragraph: "1. …", "2. …" in order. */
+const KEY_ITEM = /^(\d+)\.\s/;
 
 /** The typeface holding the most body-size text on a page. */
 function bodyFace(pageUnits: Unit[], body: number): string {
@@ -341,7 +350,35 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
 
   const isCandidate = (u: Unit, body: number): boolean =>
     u.cells === undefined && parseEntryHeading(u.text, config.entryTypes) === undefined &&
-    (structLevel(u.role) > 0 || isStyledHeading(u, body, styledFonts)) && u.text.trim() !== "";
+    (structLevel(u.role) > 0 || isStyledHeading(u, body, styledFonts)) && hasLetter(u.text);
+
+  /**
+   * Number labels: the numbers of a page that prints `MIN_LABELS` or more of them (callouts on art), never a table or a derived role.
+   * A number in the page's body type, or the only text under the heading printed just before it (a stat value under "HP"), is text.
+   */
+  const labels = new Set<Unit>();
+  for (const pageUnits of byPage.values()) {
+    const pageBody = sizeMode(pageUnits) ?? bookMode;
+    const pageFont = bodyFace(pageUnits, pageBody);
+    const head = (x: Unit | undefined): boolean => x === undefined || isCandidate(x, pageBody);
+    const statValue = (k: number): boolean => head(pageUnits[k - 1]) && pageUnits[k - 1] !== undefined && head(pageUnits[k + 1]);
+    const found = pageUnits.filter((u, k) => u.cells === undefined && !DERIVED_ROLES.has(u.role) && NUMBER_LABEL.test(clean(u.text)) &&
+      !(u.font === pageFont && u.size === pageBody) && !statValue(k));
+    if (found.length >= MIN_LABELS) for (const u of found) labels.add(u);
+  }
+  /**
+   * Diagram key candidates: a numbered Sect of a page whose first unit, a non-structural title, is followed only by paragraphs
+   * numbered 1., 2., 3. … in order (two or more). The title's units, mapped from the title.
+   */
+  const keyBoxes = new Map<Unit, Unit[]>();
+  for (const pageUnits of byPage.values()) {
+    const sects = new Map<number, Unit[]>();
+    for (const u of pageUnits) if (u.sect !== undefined) sects.set(u.sect, [...(sects.get(u.sect) ?? []), u]);
+    for (const [title, ...items] of sects.values()) {
+      if (title === undefined || structLevel(title.role) > 0 || title.cells !== undefined || !hasLetter(title.text) || items.length < 2) continue;
+      if (items.every((x, k) => x.cells === undefined && Number(KEY_ITEM.exec(x.text)?.[1]) === k + 1)) keyBoxes.set(title, [title, ...items]);
+    }
+  }
 
   /**
    * A plain P that is short, not sentence-like, set larger than the body text and exactly named by an unused outline node
@@ -350,7 +387,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const isOutlineTerm = (u: Unit, body: number): boolean => {
     const text = clean(u.text);
     if (u.cells !== undefined || structLevel(u.role) > 0 || DERIVED_ROLES.has(u.role) || body <= 0 || u.size <= body) return false;
-    if (text === "" || text.length > MAX_TERM || /[.!?:;,]$/.test(text) || parseEntryHeading(u.text, config.entryTypes) !== undefined) return false;
+    if (!hasLetter(text) || text.length > MAX_TERM || /[.!?:;,]$/.test(text) || parseEntryHeading(u.text, config.entryTypes) !== undefined) return false;
     const k = key(text);
     const onPage = flat.filter((f) => f.node.pdfPage === u.pdfPage);
     const inMatter = (f: Flat): boolean => {
@@ -448,6 +485,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   let sectUnits = new Map<number, number>();
   /** The unit that took each outline sidebar node as its box's title. */
   const titledBy = new Map<Flat, Unit>();
+  /** Units of diagram keys found so far. */
+  const keyUnits = new Set<Unit>();
   const face = (p: Unit): string => p.font + "|" + String(p.size);
   /** Outline nodes of levels that a heading of their own style, or a larger one, closed: they are never reopened. */
   const closedByType = new Set<Flat>();
@@ -627,11 +666,24 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       if (inSect && continues && sidebar) sidebar = { ...sidebar, ...(u.sect === undefined ? {} : { sectNo: u.sect }) };
       else sidebar = undefined;
     }
+    // A box titled like a level on the path, or a heading printed on its page, holding only a numbered key explains a diagram: it opens no level.
+    const keyBox = keyBoxes.get(u);
+    if (keyBox !== undefined) {
+      const k = key(headingText(u.text));
+      const pageUnits = byPage.get(u.pdfPage) ?? [];
+      if (stack.some((l) => sameName(key(l.title), k)) || pageUnits.some((p) => p !== u && isCandidate(p, body) && sameName(key(headingText(p.text)), k))) {
+        for (const x of keyBox) keyUnits.add(x);
+      }
+    }
+    if (keyUnits.has(u)) {
+      out.push({ ...u, role: "Caption", caption: true, headings: path() });
+      continue;
+    }
     // A line set larger than the body but not a heading may still be an art caption (a stat block's name under its picture).
     const captionSized = !candidate && u.cells === undefined && structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && u.size > body &&
       u.text.trim() !== "" && u.text.length <= MAX_HEADING && parseEntryHeading(u.text, config.entryTypes) === undefined;
-    if ((candidate || captionSized) && isCaption(u, i, body)) {
-      out.push({ ...u, role: "Caption", headings: sidebar && !sidebar.untitled ? [...boxPath(), sidebar.title, ...(sidebar.sub === undefined ? [] : [sidebar.sub])] : path() });
+    if (labels.has(u) || ((candidate || captionSized) && isCaption(u, i, body))) {
+      out.push({ ...u, role: "Caption", caption: true, headings: sidebar && !sidebar.untitled ? [...boxPath(), sidebar.title, ...(sidebar.sub === undefined ? [] : [sidebar.sub])] : path() });
       continue;
     }
 
@@ -720,6 +772,14 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       stack.push({ depth: above === undefined ? 0 : above.depth + 1, title: `${n}${suffix.toLowerCase()} Level`, unit: u, printedLevel: true, ...(cur === undefined ? {} : { node: cur }) });
       out.push({ ...u, headings: path(), heading: { level: stack.length, source: "styled" } });
       continue;
+    }
+    // A struct heading of digits alone (an HP value set large atop an ancestry's stat panel) opens no level, but its type still closes the levels it is set larger than.
+    if (structLevel(u.role) > 0 && !hasLetter(u.text)) {
+      const closed = stack.findIndex((l) => l.chapter !== true && l.size !== undefined && u.size >= LARGER * l.size);
+      if (closed >= 0) {
+        for (const l of stack.slice(closed)) if (l.node) closedByType.add(l.node);
+        stack = stack.slice(0, closed);
+      }
     }
     if (!candidate) {
       out.push({ ...u, headings: path() });

@@ -1621,3 +1621,82 @@ describe("buildPaths minor headings", () => {
     expect(find(placed, "WICK FEATS")?.heading?.source).toBe("outline");
   });
 });
+
+describe("buildPaths number labels and diagram keys", () => {
+  const ol: OutlineNode[] = [{ title: "Lamps", pdfPage: 2, children: [{ title: "Wicks", pdfPage: 2, children: [] }] }];
+  const main = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { structPath: ["Document", "Sect"], sect: 1, ...extra });
+  const label = (text: string): Unit => unit(2, "P", text, { font: "FixtureLabel", size: 20 });
+  const box = (text: string, extra: Partial<Unit> = {}): Unit => sidebarUnit(2, text, { sect: 2, ...extra });
+  const captions = (placed: Placed[]): string[] => placed.filter((p) => p.caption === true).map((p) => p.text);
+
+  it("[EXTRACT-030] a line of digits alone is never a heading", () => {
+    const placed = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), heading(2, "P", "7"), heading(2, "H2", "12"), unit(2, "P", BODY)], ol, config, entry);
+    for (const text of ["7", "12"]) expect(find(placed, text)?.heading).toBeUndefined();
+    expect(placed.at(-1)?.headings).toEqual(["Wicks"]);
+    expect(captions(placed)).toEqual([]);
+  });
+
+  it("[EXTRACT-011] three or more number labels on a page are captions, two are not", () => {
+    const three = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), label("1"), label("3 4 5"), label("10 feet"), label("15-foot cone"), unit(2, "P", BODY)], ol, config, entry);
+    expect(captions(three)).toEqual(["1", "3 4 5", "10 feet", "15-foot cone"]);
+    for (const text of captions(three)) expect([find(three, text)?.role, find(three, text)?.heading, find(three, text)?.headings]).toEqual(["Caption", undefined, ["Wicks"]]);
+    const two = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), label("1"), label("10 feet"), unit(2, "P", BODY)], ol, config, entry);
+    expect(captions(two)).toEqual([]);
+    expect(find(two, "1")?.role).toBe("P");
+  });
+
+  it("[EXTRACT-011] stat values beside a number are not number labels", () => {
+    const placed = buildPaths([
+      heading(2, "H1", "WICKS"), unit(2, "P", BODY), heading(2, "H3", "10"), heading(2, "H3", "HP"), unit(2, "P", "SPEED: 20 FEET"),
+      unit(2, "P", "8 + Constitution modifier"), unit(2, "P", "5 AG: Lamps were lit"), unit(2, "P", "1st glow, flicker"), unit(2, "P", BODY),
+    ], ol, config, entry);
+    expect(captions(placed)).toEqual([]);
+    expect(find(placed, "10")?.heading).toBeUndefined();
+  });
+
+  it("[EXTRACT-030] a struct heading of digits opens no level but closes the levels it is set larger than", () => {
+    const placed = buildPaths([
+      heading(2, "H1", "WICKS", { size: 13 }), unit(2, "P", BODY), heading(2, "H3", "10", { size: 16 }), heading(2, "H3", "HP", { size: 8 }), unit(2, "P", "SIZE: SMALL"),
+    ], ol, config, entry);
+    expect([find(placed, "10")?.heading, find(placed, "10")?.headings]).toEqual([undefined, []]);
+    expect(find(placed, "HP")?.headings).toEqual(["HP"]);
+    expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["HP"]);
+  });
+
+  it("[EXTRACT-011] numbers in the body type, or each the only text under its own heading, are not number labels", () => {
+    const body = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), unit(2, "P", "1 hour"), unit(2, "P", "3 actions"), unit(2, "P", "2 rounds"), unit(2, "P", BODY)], ol, config, entry);
+    expect(captions(body)).toEqual([]);
+    const stats = buildPaths([
+      heading(2, "H1", "WICKS"), unit(2, "P", BODY), heading(2, "H2", "HP"), label("8"), heading(2, "H2", "SPEED"), label("25 feet"), heading(2, "H2", "REACH"), label("5 feet"),
+    ], ol, config, entry);
+    expect(captions(stats)).toEqual([]);
+  });
+
+  const key = (title: string, items: string[]): Unit[] => [box(title, { font: "FixtureSidebar" }), ...items.map((t) => box(t))];
+  const numbered = ["1. The left wick is lit.", "2. The right wick is not.", "3. Neither is the third."];
+
+  it("[EXTRACT-011] a box titled like a level on the path, holding a numbered key, is a diagram key: no level, all captions", () => {
+    const placed = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICKS", numbered), main("More lamp text after the key.")], ol, config, entry);
+    expect(captions(placed)).toEqual(["WICKS", ...numbered]);
+    for (const p of placed.filter((x) => x.caption === true)) expect([p.heading, p.sidebar, p.headings]).toEqual([undefined, undefined, ["Wicks"]]);
+    expect(find(placed, "More lamp text after the key.")?.headings).toEqual(["Wicks"]);
+  });
+
+  it("[EXTRACT-011] a diagram key read before its page's heading of the same name is a key", () => {
+    const placed = buildPaths([...key("WICKS", numbered), heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY)], ol, config, entry);
+    expect(captions(placed)).toEqual(["WICKS", ...numbered]);
+    expect(find(placed, "WICKS", 1)?.heading).toBeDefined();
+  });
+
+  it("[EXTRACT-011] a box with another title, or with paragraphs that are not a numbered key, is a normal box", () => {
+    const other = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICK CARE", numbered)], ol, config, entry);
+    expect(captions(other)).toEqual([]);
+    expect(find(other, "WICK CARE")?.heading).toBeDefined();
+    expect(find(other, numbered[0] as string)?.sidebar).toBe("Wick Care");
+    const plain = ["Trim the wick often.", "Keep the glass clean."];
+    const unnumbered = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICKS", plain)], ol, config, entry);
+    expect(captions(unnumbered)).toEqual([]);
+    expect(find(unnumbered, "WICKS", 1)?.heading).toBeDefined();
+    expect(find(unnumbered, plain[0] as string)?.sidebar).toBe("Wicks");
+  });
+});

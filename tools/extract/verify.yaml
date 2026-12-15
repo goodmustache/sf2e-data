@@ -310,3 +310,20 @@ expectations:
     kind: map-label
     textSha: 460eb085
     image: true
+  - name: player-core-diagram-key-item
+    book: player-core
+    id: player-core/playing-the-game/movement/cover#caption-2
+    headings: [Playing the Game, Movement, Cover]
+    page: "416"
+    pdfPage: 417
+    kind: caption
+    textSha: 0fc1537e
+  - name: player-core-join-past-diagram-labels
+    book: player-core
+    id: player-core/playing-the-game/movement/terrain/inclines#rules-1
+    headings: [Playing the Game, Movement, Terrain, Inclines]
+    page: "415"
+    pdfPage: 416
+    pageEnd: 417
+    kind: rules
+    textSha: 0256c61b

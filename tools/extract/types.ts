@@ -4,7 +4,7 @@ export type Bbox = readonly [x0: number, y0: number, x1: number, y1: number]; //
 export type Profile = "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
 export type SourceKind = "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
 export type BlockKind = "heading" | "rules" | "trait-line" | "outcome" | "stat-block" | "table" | "sidebar" | "flavor"
-  | "list" | "errata-item" | "faq-item" | "form" | "map-label" | "boilerplate";
+  | "list" | "errata-item" | "faq-item" | "form" | "map-label" | "boilerplate" | "caption";
 export type Class = "orc" | "reserved" | "mixed" | "unknown";
 
 export interface TextItem { str: string; x: number; y: number; w: number; h: number; font: string; size: number;
@@ -27,7 +27,8 @@ export interface Unit { pdfPage: number; pageEnd?: number; role: string; structP
   sidebar?: string; /** Ordinal of the nearest enclosing `Sect` on its page. */ sect?: number; ocr?: boolean; needsReview?: string[]; noMcid?: boolean;
   /** A minor heading of an untagged book: `section` (letter-spaced) holds `sub`. */ minor?: "section" | "sub";
   /** A unit of an ancestry stat box set beside a section of an untagged book. */ statBox?: boolean;
-  /** The largest item size of a heading set in mixed sizes ("NUAR" over "(UNCOMMON)"), when larger than `size`. */ peakSize?: number }
+  /** The largest item size of a heading set in mixed sizes ("NUAR" over "(UNCOMMON)"), when larger than `size`. */ peakSize?: number;
+  /** An art caption, number label or diagram key line: printed beside the text, never a path level. */ caption?: true }
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */
 export interface Placed extends Unit { headings: string[]; /** Glyph tokens printed in a path level's heading. */ actions?: Glyph[]; heading?: { level: number; source: "outline" | "struct" | "styled" | "sidebar" } }
 export interface EntryHead { name: string; type: string; level?: string; actions?: Glyph[]; needsReview?: string[] }
