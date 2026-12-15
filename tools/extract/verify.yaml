@@ -327,3 +327,114 @@ expectations:
     pageEnd: 417
     kind: rules
     textSha: 0256c61b
+  - name: player-core-key-term
+    book: player-core
+    id: player-core/introduction/playing-the-game/key-terms/action#heading-1
+    headings: [Introduction, Playing the Game, Key Terms, Action]
+    page: "10"
+    pdfPage: 11
+    kind: heading
+    textSha: 64cff131
+  - name: player-core-outline-sidebar-depth
+    book: player-core
+    id: player-core/introduction/religion/deities/sanctification#heading-1
+    headings: [Introduction, Religion, Deities, Sanctification]
+    page: "39"
+    pdfPage: 40
+    kind: heading
+    textSha: a4c0a66b
+  - name: player-core-boxed-stat-block
+    book: player-core
+    id: player-core/spells/spells/phantasmal-minion-statistics/phantasmal-minion@p350#heading-1
+    headings: [Spells, Spells, Phantasmal Minion Statistics, Phantasmal Minion]
+    page: "350"
+    pdfPage: 351
+    kind: heading
+    textSha: a3138ee9
+  - name: player-core-appendix-sibling
+    book: player-core
+    id: player-core/glossary-index@p442#heading-1
+    headings: [Glossary & Index]
+    page: "442"
+    pdfPage: 443
+    kind: heading
+    textSha: 54b30683
+  - name: player-core-back-matter
+    book: player-core
+    id: player-core/back-matter@p461#rules-1
+    page: "461"
+    pdfPage: 462
+    kind: rules
+    textSha: 9a88366c
+  - name: alien-core-merge-rename
+    book: alien-core
+    id: alien-core/arqsheth-cannon-archon/arqsheth@p21#heading-1
+    headings: [Arqsheth (Cannon Archon), Arqsheth]
+    page: "21"
+    pdfPage: 22
+    kind: heading
+    textSha: e28f2479
+  - name: alien-core-transposed-letters
+    book: alien-core
+    id: alien-core/atlapak#heading-2
+    headings: [Atlapak]
+    page: "23"
+    pdfPage: 24
+    kind: heading
+    textSha: 23483c14
+  - name: alien-core-family-heading
+    book: alien-core
+    id: alien-core/squox/trained-squox@p180#heading-1
+    headings: [Squox, Trained Squox]
+    page: "180"
+    pdfPage: 181
+    kind: heading
+    textSha: bdb668fb
+  - name: galaxy-guide-settlement-subsection
+    book: galaxy-guide
+    id: galaxy-guide/absalom-station/hot-spots/eye#heading-1
+    headings: [Absalom Station, Hot Spots, Eye]
+    page: "82"
+    pdfPage: 83
+    kind: heading
+    textSha: cee37055
+  - name: tech-core-boxed-starship
+    book: tech-core
+    id: tech-core/tactical-starship-combat/creating-starships/bulwark#heading-2
+    headings: [Tactical Starship Combat, Creating Starships, Bulwark]
+    page: "197"
+    pdfPage: 198
+    kind: heading
+    textSha: 6fd51db7
+  - name: tech-core-merge-rename-case
+    book: tech-core
+    id: tech-core/gm-s-arsenal/pact-worlds/symbiotic-oma#heading-2
+    headings: ["GM’s Arsenal", Pact Worlds, Symbiotic OMA]
+    page: "229"
+    pdfPage: 230
+    kind: heading
+    textSha: 8e4c5a9b
+  - name: gm-core-box-subheading
+    book: gm-core
+    id: gm-core/running-the-game/exploration-activities/quick-environmental-details/aquatic@p39#heading-1
+    headings: [Running the Game, Exploration Activities, Quick Environmental Details, Aquatic]
+    page: "39"
+    pdfPage: 40
+    kind: heading
+    textSha: 49af9109
+  - name: gm-core-boxed-stat-block
+    book: gm-core
+    find: The Sihedron Cannon
+    headings: [Subsystems, Research, Building a Research Challenge, Sample Research Checks and Stat Block, The Sihedron Cannon]
+    page: "213"
+    pdfPage: 214
+    kind: heading
+    textSha: b3b0bd34
+  - name: absalom-minor-heading
+    book: absalom-station
+    id: absalom-station/factions/stewards/stewards-items/grenades/aural-grenade@p140#heading-1
+    headings: [Factions, Stewards, Stewards Items, Grenades, Aural Grenade]
+    page: "140"
+    pdfPage: 141
+    kind: heading
+    textSha: 707de1e9
