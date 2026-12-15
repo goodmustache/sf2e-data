@@ -10,7 +10,7 @@ import type { Bbox, BookEntry, BooksConfig, OutlineNode, Placed, Unit } from "./
 interface Flat { node: Outlined; depth: number; key: string; used: boolean; parent?: Flat }
 /** A path level; `chapter` levels (a chapter, or an appendix with its own title page) are closed only by the next chapter. */
 /** A path level; `unit` is the printed heading it was made from, and `margin` the page and margin Sect it was printed in. */
-interface Level { depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
+interface Level { printedLevel?: boolean; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
 interface Sidebar {
   title: string; sect: boolean; sectNo?: number; untitled?: boolean;
   /** Type size of the box's title; an untitled box has none. */
@@ -87,6 +87,15 @@ const LARGER = 1.2;
 
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
+/** A paragraph that is only a printed level divider: "1st LEVEL", "20TH LEVEL". */
+const LEVEL_LINE = /^(\d+)(st|nd|rd|th) level$/i;
+
+/** The typeface holding the most body-size text on a page. */
+function bodyFace(pageUnits: Unit[], body: number): string {
+  const weight = new Map<string, number>();
+  for (const u of pageUnits) if (u.size === body && u.text.length > LONE_TEXT) weight.set(u.font, (weight.get(u.font) ?? 0) + u.text.length);
+  return [...weight].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
 
 /** The widest a margin Sect may be, as a share of the main flow's width. */
 const MARGIN_WIDTH = 0.6;
@@ -424,6 +433,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   let page = -1;
   let body = bookMode;
   let lone: Unit | undefined;
+  /** The page's body typeface: a printed level line is set in another one. */
+  let bodyFont = "";
   let sidebar: Sidebar | undefined;
   let margins = new Set<number>();
   /** The font and size of the page's units printed with an outline sidebar's name. */
@@ -543,6 +554,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       page = u.pdfPage;
       const pageUnits = byPage.get(page) ?? [];
       body = sizeMode(pageUnits) ?? bookMode;
+      bodyFont = bodyFace(pageUnits, body);
       const cands = pageUnits.filter((p) => isCandidate(p, body));
       const first = cands[0];
       const alone = pageUnits.every((p) => p === first || isCandidate(p, body) || p.text.length <= LONE_TEXT);
@@ -677,6 +689,20 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       continue;
     }
 
+    // A printed level divider ("5TH LEVEL") in a heading face is a level of its own that the next divider, or a section above, closes.
+    if (!candidate && LEVEL_LINE.test(clean(u.text)) && u.cells === undefined && structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && u.font !== bodyFont) {
+      const [, n = "", suffix = ""] = LEVEL_LINE.exec(clean(u.text)) ?? [];
+      // A divider closes an earlier divider, and a subheading set in its own typeface and smaller than the level it sits under (a "Lineages" band): it is that band's sibling.
+      // The book's title level and the section under it are never closed this way.
+      const sub = (l: Level | undefined, up: Level | undefined): boolean =>
+        l?.font === u.font && l.size !== undefined && up?.size !== undefined && l.size < up.size;
+      while (stack.at(-1)?.chapter !== true && (stack.at(-1)?.printedLevel === true || (stack.length > 2 && sub(stack.at(-1), stack.at(-2))))) stack.pop();
+      const above = stack.at(-1);
+      const cur = above?.node ?? positional(u);
+      stack.push({ depth: above === undefined ? 0 : above.depth + 1, title: `${n}${suffix.toLowerCase()} Level`, unit: u, printedLevel: true, ...(cur === undefined ? {} : { node: cur }) });
+      out.push({ ...u, headings: path(), heading: { level: stack.length, source: "styled" } });
+      continue;
+    }
     if (!candidate) {
       out.push({ ...u, headings: path() });
       continue;
@@ -746,7 +772,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       stack = stack.slice(0, closed);
     }
     while (stack.length > 0 && (stack[stack.length - 1] as Level).chapter !== true && (stack[stack.length - 1] as Level).depth >= depth) stack.pop();
-    const level: Level = { depth, title, unit: u, style, size: u.size };
+    const level: Level = { depth, title, unit: u, style, size: u.size, font: u.font };
     if (anchor) level.node = anchor;
     if (rooted) level.chapter = true;
     if (u.sect !== undefined && margins.has(u.sect)) level.margin = { page: u.pdfPage, sect: u.sect };

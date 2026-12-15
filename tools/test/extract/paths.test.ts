@@ -1465,3 +1465,60 @@ describe("buildPaths outline-matched terms", () => {
     expect(find(placed, "Glow")?.heading).toBeUndefined();
   });
 });
+
+describe("buildPaths printed level lines", () => {
+  const ol: OutlineNode[] = [
+    {
+      title: "Chapter 1: Lamp Basics",
+      pdfPage: 2,
+      children: [
+        { title: "Lamp Feats", pdfPage: 2, children: [] },
+        { title: "Wick Feats", pdfPage: 3, children: [] },
+      ],
+    },
+  ];
+  const level = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { font: "FixtureLevel", ...extra });
+  const base = (): Unit[] => [heading(2, "P", "LAMP BASICS"), heading(2, "H1", "LAMP FEATS"), unit(2, "P", BODY), unit(2, "P", BODY)];
+
+  it("[EXTRACT-010] a level line between feats is a path level the following feats nest under", () => {
+    const placed = buildPaths([...base(), level("1ST LEVEL"), unit(2, "P", "Glow Brightly FEAT 1"), unit(2, "P", BODY)], ol, config, entry);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    expect(find(placed, "1ST LEVEL")?.heading).toEqual({ level: 3, source: "styled" });
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    expect(placed.filter((p) => p.text === BODY).at(-1)?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+  });
+  it("[EXTRACT-010] a second level line closes the first, at the same depth", () => {
+    const placed = buildPaths([...base(), level("1ST LEVEL"), unit(2, "P", BODY), level("5TH LEVEL"), unit(2, "P", BODY), level("20th Level"), unit(2, "P", BODY)], ol, config, entry);
+    expect(find(placed, "5TH LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
+    expect(placed.filter((p) => p.text === BODY).at(-2)?.headings).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
+    expect(find(placed, "20th Level")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "20th Level"]);
+  });
+  it("[EXTRACT-010] the next section heading closes the level", () => {
+    const placed = buildPaths([...base(), level("1ST LEVEL"), unit(2, "P", BODY), heading(3, "H1", "WICK FEATS"), unit(3, "P", BODY)], ol, config, entry);
+    expect(find(placed, "WICK FEATS")?.headings).toEqual(["Lamp Basics", "Wick Feats"]);
+    expect(placed.filter((p) => p.text === BODY).at(-1)?.headings).toEqual(["Lamp Basics", "Wick Feats"]);
+  });
+  it("[EXTRACT-010] a level line in the body face is not a level", () => {
+    const placed = buildPaths([...base(), unit(2, "P", "1ST LEVEL")], ol, config, entry);
+    expect(find(placed, "1ST LEVEL")?.heading).toBeUndefined();
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats"]);
+  });
+  it("[EXTRACT-010] '1st level' inside a sentence is not a level", () => {
+    const placed = buildPaths([...base(), level("Take this at 1st level"), level("1st level or higher")], ol, config, entry);
+    expect(placed.filter((p) => p.heading !== undefined && p.text !== "LAMP FEATS" && p.text !== "LAMP BASICS")).toEqual([]);
+  });
+  it("[EXTRACT-010] a level line is a sibling of a printed subheading under the section, not inside it", () => {
+    const placed = buildPaths([...base(), heading(2, "H2", "LINEAGES", { font: "FixtureLevel", size: 11 }), unit(2, "P", BODY), level("1ST LEVEL"), unit(2, "P", "Glow Brightly FEAT 1"), level("5TH LEVEL")], ol, config, entry);
+    expect(find(placed, "LINEAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lineages"]);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    expect(find(placed, "5TH LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
+  });
+  it("[EXTRACT-010] a level line already made a heading by an outline node is not promoted twice", () => {
+    const withNode: OutlineNode[] = [{ ...(ol[0] as OutlineNode), children: [{ title: "Lamp Feats", pdfPage: 2, children: [{ title: "1st Level", pdfPage: 2, children: [] }] }] }];
+    const placed = buildPaths([...base(), level("1ST LEVEL", { size: 12 }), unit(2, "P", BODY)], withNode, config, entry);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    expect(find(placed, "1ST LEVEL")?.heading?.source).toBe("outline");
+    expect(placed.filter((p) => p.heading !== undefined && p.text === "1ST LEVEL")).toHaveLength(1);
+  });
+});

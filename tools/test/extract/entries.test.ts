@@ -338,3 +338,34 @@ describe("assignEntries", () => {
     expect(r.units.find((x) => x.text === "A cloud of drifting lights clings to lanterns.")?.entry?.name).toBe("GLOWMOTH SWARM");
   });
 });
+
+describe("assignEntries printed level lines", () => {
+  const ol: OutlineNode[] = [{ title: "Chapter 1: Lamp Basics", pdfPage: 2, children: [{ title: "Lamp Feats", pdfPage: 2, children: [] }] }];
+  const u = (role: string, text: string, extra: Partial<Unit> = {}): Unit => ({
+    pdfPage: 2, role, structPath: ["Document"], text, font: "FixtureBody", size: 10, bbox: [0, 0, 1, 1], ...extra,
+  });
+  const body = "This lamp glows when it is dark outside.";
+  const run = (): ReturnType<typeof assignEntries>["units"] => {
+    const placed = buildPaths(
+      [
+        u("P", "LAMP BASICS", { font: "FixtureHeading", size: 24 }), u("H1", "LAMP FEATS", { font: "FixtureHeading", size: 16 }),
+        u("P", "GLOW BRIGHTLY FEAT 1", { font: "FixtureHeading", size: 14 }), u("P", body),
+        u("P", "5TH LEVEL", { font: "FixtureLevel" }),
+        u("P", "GLOW DIMLY FEAT 5", { font: "FixtureHeading", size: 14 }), u("P", body),
+      ],
+      ol, config, bookEntry,
+    );
+    return assignEntries(placed, config, bookEntry).units;
+  };
+
+  it("[EXTRACT-011] a feat's path gains the level segment, and the level line is not the previous feat's body", () => {
+    const units = run();
+    const dimly = units.find((x) => x.text === "GLOW DIMLY FEAT 5");
+    expect(dimly?.entryPath).toEqual(["Lamp Basics", "Lamp Feats", "5th Level", "Glow Dimly"]);
+    const level = units.find((x) => x.text === "5TH LEVEL");
+    expect(level?.entry).toBeUndefined();
+    expect(level?.entryPath).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
+    const bright = units.find((x) => x.text === "GLOW BRIGHTLY FEAT 1");
+    expect(bright?.entryPath).toEqual(["Lamp Basics", "Lamp Feats", "Glow Brightly"]);
+  });
+});

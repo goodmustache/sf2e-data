@@ -12,7 +12,7 @@ expectations:
   - name: vesk-feat-with-errata
     book: player-core
     find: Battle Saint
-    headings: [Ancestries & Backgrounds, Vesk, Vesk Ancestry Feats, Battle Saint]
+    headings: [Ancestries & Backgrounds, Vesk, Vesk Ancestry Feats, 17th Level, Battle Saint]
     page: "77"
     pdfPage: 78
     kind: heading
@@ -62,8 +62,8 @@ expectations:
     erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-60
   - name: feat-split
     book: player-core
-    id: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/double-draw@p72#rules-1
-    headings: [Ancestries & Backgrounds, Skittermander, Skittermander Ancestry Feats, Double Draw]
+    id: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/5th-level/double-draw@p72#rules-1
+    headings: [Ancestries & Backgrounds, Skittermander, Skittermander Ancestry Feats, 5th Level, Double Draw]
     page: "72"
     pdfPage: 73
     pageEnd: 74
