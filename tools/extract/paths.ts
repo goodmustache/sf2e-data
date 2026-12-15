@@ -926,6 +926,10 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       out.push({ ...u, ...(actions.length > 0 ? { actions } : {}), headings: path(), heading: { level: 1, source: "outline" } });
       continue;
     }
+    // A heading with no outline node in a margin Sect, set smaller than a heading open in that Sect, is a subheading of it.
+    const marginHead = hit === undefined && !rooted && u.sect !== undefined && margins.has(u.sect)
+      ? before.findLast((l) => l.margin?.page === u.pdfPage && l.margin.sect === u.sect && l.size !== undefined && u.size < l.size)
+      : undefined;
     if (hit) {
       hit.used = true;
       depth = hit.depth;
@@ -933,6 +937,11 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       stack = rooted ? [] : ancestry(hit);
       if (!rooted) for (const a of printedAncestors(hit.parent, u.pdfPage)) push(a);
       anchor = hit;
+    } else if (marginHead) {
+      depth = marginHead.depth + 1;
+      anchor = marginHead.node;
+      source = structLevel(u.role) > 0 ? "struct" : "styled";
+      stack = before.slice(0, before.indexOf(marginHead) + 1);
     } else {
       const cur = positional(u);
       depth = cur ? cur.depth + 1 : 0;

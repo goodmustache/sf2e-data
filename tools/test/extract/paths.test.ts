@@ -549,6 +549,33 @@ describe("buildPaths numbered Sects", () => {
     expect(placed.map((u) => u.headings)).toEqual([["Wick Care"], ["Wick Care"], ["Wick Care"], ["Wick Care", "Soot Lore"], ["Wick Care", "Soot Lore"], ["Wick Care"]]);
   });
 
+  it("[EXTRACT-032] a heading in a margin Sect set smaller than the Sect's open heading, with no outline node, is a level under it", () => {
+    const lampOutline: OutlineNode[] = [{ title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Wick Care", pdfPage: 3, children: [] }] }];
+    const sub = { role: "H3", font: "FixtureSub", size: 10 };
+    const us = [
+      wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }),
+      wide(3, 1, BODY),
+      wide(3, 1, BODY),
+      wide(3, 1, BODY),
+      wide(3, 1, BODY),
+      narrow(3, 2, "TRIMMING NOTES", { font: "FixtureHeading", size: 12 }),
+      narrow(3, 2, "Each wick is trimmed to its own length."),
+      narrow(3, 2, "Short Wick", sub),
+      narrow(3, 2, "Trim it to a finger's width."),
+      narrow(3, 2, "Long Wick", sub),
+      narrow(3, 2, "Trim it to a palm's width."),
+      wide(4, 1, "The wick care text goes on over the page."),
+    ];
+    const placed = buildPaths(us, lampOutline, config, entry);
+    expect(placed.map((u) => u.headings)).toEqual([
+      ["Wick Care"], ["Wick Care"], ["Wick Care"], ["Wick Care"], ["Wick Care"],
+      ["Wick Care", "Trimming Notes"], ["Wick Care", "Trimming Notes"],
+      ["Wick Care", "Trimming Notes", "Short Wick"], ["Wick Care", "Trimming Notes", "Short Wick"],
+      ["Wick Care", "Trimming Notes", "Long Wick"], ["Wick Care", "Trimming Notes", "Long Wick"],
+      ["Wick Care"],
+    ]);
+  });
+
   it("[EXTRACT-032] a heading in a second Sect as wide as the main flow's is a level that carries over the page break", () => {
     const us = [
       wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }),

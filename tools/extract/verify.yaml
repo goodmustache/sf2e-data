@@ -390,6 +390,22 @@ expectations:
     pdfPage: 181
     kind: heading
     textSha: bdb668fb
+  - name: alien-core-margin-box-subheading
+    book: alien-core
+    id: alien-core/dragon/abysium-dragon/abysium-dragon-spellcasters/ancient-abysium-dragon@p47#heading-1
+    headings: [Dragon, Abysium Dragon, Abysium Dragon Spellcasters, Ancient Abysium Dragon]
+    page: "47"
+    pdfPage: 48
+    kind: heading
+    textSha: 4d9c3c85
+  - name: alien-core-stat-block-beside-margin-box
+    book: alien-core
+    id: alien-core/dragon/abysium-dragon/ancient-abysium-dragon@p47#stat-block-1
+    headings: [Dragon, Abysium Dragon, Ancient Abysium Dragon]
+    page: "47"
+    pdfPage: 48
+    kind: stat-block
+    textSha: 87c78d40
   - name: galaxy-guide-settlement-subsection
     book: galaxy-guide
     id: galaxy-guide/absalom-station/hot-spots/eye#heading-1
