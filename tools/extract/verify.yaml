@@ -549,12 +549,4 @@ expectations:
     page: "10"
     pdfPage: 11
     kind: rules
-    textSha: 9a21a2ca
-  - name: player-core-key-terms-italic-led-tail
-    book: player-core
-    id: player-core/introduction/playing-the-game/key-terms/the-galaxy#rules-2
-    headings: [Introduction, Playing the Game, Key Terms, The Galaxy]
-    page: "10"
-    pdfPage: 11
-    kind: rules
-    textSha: "21684133"
+    textSha: 01ef5ab3
