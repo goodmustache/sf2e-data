@@ -223,6 +223,27 @@ describe("extractBook other profiles", () => {
     expect(blocks.map((b) => b.id)).toEqual(blocks.map((_, i) => `fixture-manual/chronicle-sheet@p2#form-${i + 1}`));
   });
 
+  // Lines of one paragraph with no marked content: the profile alone decides whether they are joined.
+  const looseDoc = (): FixtureDoc => ({
+    tagged: true,
+    pages: [{
+      width: 612, height: 792,
+      ops: [
+        { kind: "text", text: "Chronicle Code: LX-01", x: 60, y: 700, font: "Body", size: 10 },
+        { kind: "text", text: "A lamp hangs over", x: 60, y: 680, font: "Body", size: 10 },
+        { kind: "text", text: "the quiet door.", x: 60, y: 668, font: "Body", size: 10 },
+      ],
+    }],
+    struct: [{ role: "Document", children: [] }],
+  });
+
+  it("[EXTRACT-008] [EXTRACT-017] loose lines are joined in the tagged profile only: a scenario keeps one unit per line", async () => {
+    const texts = async (profile: BookEntry["profile"], kind: BookEntry["kind"]): Promise<string[]> =>
+      (await extractBook(ctxFor(looseDoc(), { profile, kind }))).blocks.map((b) => b.text ?? "");
+    expect(await texts("tagged", "core")).toEqual(["Chronicle Code: LX-01", "A lamp hangs over the quiet door."]);
+    expect(await texts("scenario", "scenario")).toEqual(["Chronicle Code: LX-01", "A lamp hangs over", "the quiet door."]);
+  });
+
   it("[EXTRACT-017] a scenario with no Chronicle Code page yields no blocks and a warning naming the book", async () => {
     const calls: string[][] = [];
     const { blocks, report } = await extractBook(ctxFor(scenarioDoc({ chronicle: false }), { profile: "scenario", kind: "scenario" }, [], stubRun(calls)));

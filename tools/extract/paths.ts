@@ -593,6 +593,11 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const boxPath = (): string[] => sidebar?.base ?? path();
   /** Whether an outline node lies under another. */
   const under = (f: Flat, of: Flat): boolean => f.parent !== undefined && (f.parent === of || under(f.parent, of));
+  /** Whether the outline node's next sibling that is not a sidebar starts on the page. */
+  const nextSiblingOn = (node: Flat, page: number): boolean => {
+    const next = flat.slice(flat.indexOf(node) + 1).find((f) => f.parent === node.parent && f.node.mark !== "sidebar");
+    return next?.node.pdfPage === page;
+  };
   /**
    * An outline sidebar node sits beside the level at its own depth: when the level open at that depth (a level placed at an
    * outline node) was printed on the box's own page, the box sits under the levels shallower than its node. A level opened on
@@ -604,11 +609,6 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
    * the box on its page is more of that text, is printed inside that heading, which the outline's depth does not describe:
    * it stays there.
    */
-  /** Whether the outline node's next sibling that is not a sidebar starts on the page. */
-  const nextSiblingOn = (node: Flat, page: number): boolean => {
-    const next = flat.slice(flat.indexOf(node) + 1).find((f) => f.parent === node.parent && f.node.mark !== "sidebar");
-    return next?.node.pdfPage === page;
-  };
   const besideOpen = (node: Flat, u: Unit, at: number): string[] | undefined => {
     const holds = (l: Level): boolean => l.chapter === true || (l.node !== undefined && under(node, l.node) && stack.find((m) => m.node === l.node) === l);
     const open = stack.find((l) => !holds(l) && l.node !== undefined && l.depth >= node.depth);
