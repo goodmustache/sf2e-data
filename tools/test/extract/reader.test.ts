@@ -13,6 +13,7 @@ vi.mock("pdfjs-dist/legacy/build/pdf.mjs", async (importOriginal) => {
 });
 
 const { readPdf, clampWidth } = await import("../../extract/pdf/reader.ts");
+const { kidsInOrder } = await import("../../extract/join.ts");
 
 const PDFJS = join(import.meta.dirname, "..", "..", "..", "node_modules", "pdfjs-dist");
 
@@ -85,6 +86,31 @@ describe("pdfjs reader", () => {
       "Root[](Document[](H1[0] P[1] P[2] P[3] P[4] P[](Table[](TR[](TD[5] TD[6])) Span[7]) P[8,9] P[10] P[11] P[12] Sect[](P[13] P[14] P[15]) P[16] P[17]))",
     );
     expect(roles(page(doc, 4).struct as StructNode)).toContain("Table");
+  });
+
+  it("[EXTRACT-008] a node's own mcids and child elements keep their /K order", async () => {
+    const path = writeFixture({
+      tagged: true,
+      pages: [
+        {
+          width: 300,
+          height: 300,
+          ops: [
+            { kind: "text", text: "see ", x: 20, y: 250, font: "Body", size: 12, mcid: 0 },
+            { kind: "text", text: "page 4", x: 60, y: 250, font: "Body", size: 12, mcid: 1 },
+            { kind: "text", text: " now", x: 110, y: 250, font: "Body", size: 12, mcid: 2 },
+          ],
+        },
+      ],
+      struct: [
+        {
+          role: "Document",
+          children: [{ role: "P", kids: [{ page: 1, mcid: 0 }, { role: "Link", mcids: [{ page: 1, mcid: 1 }] }, { page: 1, mcid: 2 }] }],
+        },
+      ],
+    });
+    const p = (page(await readPdf(path), 1).struct as StructNode).children[0]?.children[0] as StructNode;
+    expect(kidsInOrder(p).map((k) => ("mcid" in k ? k.mcid : k.child.role))).toEqual([0, "Link", 2]);
   });
 
   it("[EXTRACT-008] an item outside any marked content has no mcid and is not an artifact", async () => {

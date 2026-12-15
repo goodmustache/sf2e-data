@@ -27,7 +27,7 @@ describe("outline", () => {
     expect(kids.map((k) => k.mark)).toEqual([undefined, "map", "handout", "chart"]);
     expect(kids[0]?.children[0]).toMatchObject({ title: "Lamp Safety", mark: "sidebar", pdfPage: 3 });
   });
-  it("[EXTRACT-010] TOC and index pages are skipped", () => {
+  it("[EXTRACT-030] TOC and index pages are skipped", () => {
     expect([...skipPages(outline, 10)].sort((a, b) => a - b)).toEqual([1, 8, 9, 10]);
     expect([...skipPages([{ title: "Table of Contents", pdfPage: 1, children: [] }, { title: "A", pdfPage: 3, children: [] }])]).toEqual([1, 2]);
   });

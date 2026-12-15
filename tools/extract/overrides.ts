@@ -8,7 +8,7 @@ import type { Block, BlockKind, Class, Override } from "./types.ts";
 
 const DEFAULT_DIR = join(import.meta.dirname, "overrides");
 const KINDS: readonly BlockKind[] = ["heading", "rules", "trait-line", "outcome", "stat-block", "table", "sidebar", "flavor",
-  "list", "errata-item", "faq-item", "form", "map-label", "boilerplate"];
+  "list", "errata-item", "faq-item", "form", "map-label", "boilerplate", "caption"];
 const CLASSES: readonly Class[] = ["orc", "reserved", "mixed", "unknown"];
 const SET_KEYS = ["kind", "class", "entryType", "level", "page", "headings", "drop"];
 const MAX_STRING = 80;

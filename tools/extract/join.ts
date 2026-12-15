@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { unionBbox } from "./geometry.ts";
 import { isGlyph } from "./glyphs.ts";
-import type { Bbox, ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
+import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
 
 const LEAF_ROLES = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "Lbl", "LBody", "Caption", "TOCI"]);
 const INLINE_ROLES = new Set(["Span", "Em", "Strong", "Link", "NonStruct"]);
@@ -59,21 +60,6 @@ export function joinItems(items: TextItem[], settings: ProfileSettings): string 
   return out.replace(/([\p{L}\p{N}])(\[(?:one-action|two-actions|three-actions|reaction|free-action)\])/gu, "$1 $2").replace(/ {2,}/g, " ").trim();
 }
 
-function union(items: TextItem[]): Bbox {
-  if (items.length === 0) return [0, 0, 0, 0];
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const i of items) {
-    x0 = Math.min(x0, i.x);
-    y0 = Math.min(y0, i.y);
-    x1 = Math.max(x1, i.x + i.w);
-    y1 = Math.max(y1, i.y + i.h);
-  }
-  return [x0, y0, x1, y1];
-}
-
 function firstVisible(items: TextItem[]): TextItem | undefined {
   return items.find((i) => i.str.trim() !== "") ?? items[0];
 }
@@ -93,6 +79,17 @@ export function isStructChild(child: StructNode): boolean {
   return child.role === "NonStruct" && child.children.some(isStructChild);
 }
 
+/** A node's own MCIDs and child elements in /K order. */
+export function kidsInOrder(node: StructNode): ({ mcid: number } | { child: StructNode })[] {
+  const out: ({ mcid: number } | { child: StructNode })[] = [];
+  let m = 0;
+  for (let c = 0; c <= node.children.length; c++) {
+    while (m < node.mcids.length && (node.mcidAt?.[m] ?? 0) <= c) out.push({ mcid: node.mcids[m++] as number });
+    if (c < node.children.length) out.push({ child: node.children[c] as StructNode });
+  }
+  return out;
+}
+
 /** The children a struct walk descends into for structure (see `isStructChild`). */
 export function walkChildren(node: StructNode): StructNode[] {
   return node.children.filter(isStructChild);
@@ -103,16 +100,18 @@ export function walkChildren(node: StructNode): StructNode[] {
  * is inline content: its cells' MCIDs are included (and it gets no placeholder).
  */
 export function inlineMcids(node: StructNode, into: number[], inInline = false): void {
-  into.push(...node.mcids);
-  for (const c of node.children) {
-    if (!isStructChild(c)) inlineMcids(c, into, true);
-    else if (inInline && c.role === "Table") allMcidList(c, into);
+  for (const k of kidsInOrder(node)) {
+    if ("mcid" in k) into.push(k.mcid);
+    else if (!isStructChild(k.child)) inlineMcids(k.child, into, true);
+    else if (inInline && k.child.role === "Table") allMcidList(k.child, into);
   }
 }
 
 function allMcidList(node: StructNode, into: number[]): void {
-  into.push(...node.mcids);
-  for (const c of node.children) allMcidList(c, into);
+  for (const k of kidsInOrder(node)) {
+    if ("mcid" in k) into.push(k.mcid);
+    else allMcidList(k.child, into);
+  }
 }
 
 const isBlank = (i: TextItem): boolean => i.str.trim() === "";
@@ -145,13 +144,21 @@ function itemsOfMcids(mcids: number[], byMcid: Map<number, TextItem[]>): TextIte
   return out;
 }
 
+export interface JoinOptions {
+  /** Join consecutive untagged lines of one column, font and size at a tight pitch into one paragraph [EXTRACT-008]. */
+  joinLoose?: boolean;
+}
+
+/** The widest line pitch, in sizes, between two untagged lines of one paragraph. */
+const LOOSE_PITCH = 1.5;
+
 /**
  * Walks `page.struct` in order and joins `kept` items into one Unit per leaf-text role
  * [EXTRACT-008, EXTRACT-009]. `Table` subtrees become `{ role: "Table", text: "" }` placeholders in
  * order. A non-leaf node with its own MCIDs emits one Unit with its role before its children's; a run of consecutive inline children (Span, Em, Strong, Link) under a non-leaf node is one `P` Unit. Kept items whose MCID is absent from the struct tree become `noMcid` Units, one per line,
  * appended after the struct Units; their role is "P" and their `structPath` is empty.
  */
-export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSettings): Unit[] {
+export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSettings, options: JoinOptions = {}): Unit[] {
   const byMcid = new Map<number, TextItem[]>();
   const loose: TextItem[] = [];
   const claimed = new Set<number>();
@@ -175,7 +182,7 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
       text: joinItems(items, settings),
       font: first?.font ?? "",
       size: first?.size ?? 0,
-      bbox: union(items),
+      bbox: unionBbox(items),
     };
   };
 
@@ -198,27 +205,31 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
       for (const c of walkChildren(node)) walk(c, childPath, sect);
       return;
     }
-    if (node.mcids.length > 0) {
-      const unit = make(node.role, path, itemsOfMcids(node.mcids, byMcid), sect);
+    // Own MCIDs and consecutive inline children, in /K order, form one run; a structural child ends it.
+    // A run holding own MCIDs keeps the node's role, an all-inline run is a "P".
+    let run: number[] = [];
+    let ownRun = false;
+    const flush = (): void => {
+      if (run.length === 0) return;
+      const unit = ownRun ? make(node.role, path, itemsOfMcids(run, byMcid), sect) : make("P", childPath, itemsOfMcids(run, byMcid), sect);
       if (unit.text !== "") units.push(unit);
+      run = [];
+      ownRun = false;
+    };
+    for (const k of kidsInOrder(node)) {
+      if ("mcid" in k) {
+        run.push(k.mcid);
+        ownRun = true;
+      } else if (isStructChild(k.child)) {
+        flush();
+        walk(k.child, childPath, sect);
+      } else inlineMcids(k.child, run, true);
     }
-    const kids = node.children;
-    for (let i = 0; i < kids.length; i++) {
-      const c = kids[i] as StructNode;
-      if (isStructChild(c)) {
-        walk(c, childPath, sect);
-        continue;
-      }
-      const mcids: number[] = [];
-      for (; i < kids.length && !isStructChild(kids[i] as StructNode); i++) inlineMcids(kids[i] as StructNode, mcids, true);
-      i--;
-      const unit = make("P", childPath, itemsOfMcids(mcids, byMcid), sect);
-      if (unit.text !== "") units.push(unit);
-    }
+    flush();
   };
   if (page.struct) walk(page.struct, []);
 
-  units.push(...looseUnits(page, loose, make));
+  units.push(...looseUnits(page, loose, make, options.joinLoose === true));
   return units;
 }
 
@@ -252,6 +263,7 @@ function looseUnits(
   page: RawPage,
   loose: TextItem[],
   make: (role: string, structPath: string[], items: TextItem[]) => Unit,
+  joinLoose: boolean,
 ): Unit[] {
   const out: Unit[] = [];
   for (const col of columnsOf(loose, page.width)) {
@@ -262,12 +274,33 @@ function looseUnits(
       if (line && Math.abs((line[0] as TextItem).y - i.y) <= 2) line.push(i);
       else lines.push([i]);
     }
-    for (const line of lines) {
-      line.sort((a, b) => a.x - b.x);
-      const unit = make("P", [], withGaps(line));
+    for (const line of lines) line.sort((a, b) => a.x - b.x);
+    const emit = (items: TextItem[]): void => {
+      const unit = make("P", [], items);
       unit.noMcid = true;
       if (unit.text !== "") out.push(unit);
+    };
+    // A paragraph is a run of lines in one font and size whose baselines sit at most LOOSE_PITCH sizes apart.
+    let para: TextItem[] = [];
+    let prev: TextItem[] | undefined;
+    for (const line of lines) {
+      const head = firstVisible(line) as TextItem;
+      const before = prev === undefined ? undefined : firstVisible(prev);
+      const joins = joinLoose && prev !== undefined && before !== undefined &&
+        head.font === before.font && head.size === before.size && before.y - head.y <= LOOSE_PITCH * head.size;
+      if (!joins && para.length > 0) {
+        emit(para);
+        para = [];
+      }
+      const gapped = withGaps(line);
+      if (joins && para.length > 0) {
+        const last = para[para.length - 1] as TextItem;
+        para[para.length - 1] = { ...last, hasEOL: true };
+      }
+      para.push(...gapped);
+      prev = line;
     }
+    if (para.length > 0) emit(para);
   }
   return out;
 }

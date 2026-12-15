@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { dropGeometry } from "../geometry.ts";
+import { dropGeometry, unionBbox } from "../geometry.ts";
 import { parseEntryHeading } from "../entries.ts";
 import { joinItems } from "../join.ts";
-import type { Bbox, OutlineNode, ProfileSettings, RawDoc, RawPage, TextItem, Unit } from "../types.ts";
+import type { OutlineNode, ProfileSettings, RawDoc, RawPage, TextItem, Unit } from "../types.ts";
 
 const PUA_BASE = 0xf0000;
 const PUA_FIRST = 0xf0020;
@@ -30,8 +30,12 @@ interface Line {
   y: number;
   size: number;
   heading: number;
-  /** "entry": an entry-heading line; "trait": the trait line under one. */
-  kind?: "entry" | "trait";
+  /** "entry": an entry-heading line; "trait": the trait line under one; "minor": a line of a minor heading. */
+  kind?: "entry" | "trait" | "minor";
+  /** A minor heading's tier, and the ordinal of the heading its line belongs to (its wrapped lines share it). */
+  minor?: { tier: "section" | "sub"; id: number };
+  /** The line lies in an ancestry stat box. */
+  box?: boolean;
 }
 
 const visibleLength = (i: TextItem): number => i.str.trim().length;
@@ -337,12 +341,16 @@ const LETTER_SPACED = /^\p{L}( \p{L}){5,}$/u;
 
 const visible = (i: TextItem | undefined): i is TextItem => i !== undefined && i.str.trim() !== "";
 
-/** A display line letter-spaced wide: its items mostly one to three characters, or advancing 1.1 x size or more per character. */
-function isTrackedDisplay(items: TextItem[]): boolean {
+/** How far the visible items advance per character, in sizes. */
+function advance(items: TextItem[]): number {
   const shown = items.filter(visible);
   const chars = shown.reduce((n, i) => n + i.str.length, 0);
-  const advance = shown.reduce((n, i) => n + i.w / i.size, 0) / Math.max(1, chars);
-  return median(shown.map((i) => i.str.trim().length)) <= TRACKED_PIECE || advance >= TRACKED_ADVANCE;
+  return shown.reduce((n, i) => n + i.w / i.size, 0) / Math.max(1, chars);
+}
+
+/** A display line letter-spaced wide: its items mostly one to three characters, or advancing 1.1 x size or more per character. */
+function isTrackedDisplay(items: TextItem[]): boolean {
+  return median(items.filter(visible).map((i) => i.str.trim().length)) <= TRACKED_PIECE || advance(items) >= TRACKED_ADVANCE;
 }
 
 /**
@@ -372,8 +380,9 @@ function untrackDisplay(items: TextItem[]): TextItem[] {
  */
 function lineItems(line: Line, last: boolean): TextItem[] {
   const out: TextItem[] = [];
-  const display = line.heading > 0 && isTrackedDisplay(line.items);
-  const items = untrack(line.heading > 0 ? untrackDisplay(line.items) : line.items);
+  const asHeading = line.heading > 0 || line.kind === "minor";
+  const display = asHeading && isTrackedDisplay(line.items);
+  const items = untrack(asHeading ? untrackDisplay(line.items) : line.items);
   const limits = gapLimits(items).map((g, k) => (display ? Math.max(g, TRACKED_GAP * (items[k] as TextItem).size) : g));
   for (const [k, i] of items.entries()) {
     const prev = out[out.length - 1];
@@ -385,20 +394,6 @@ function lineItems(line: Line, last: boolean): TextItem[] {
   const tail = out[out.length - 1];
   if (tail && !last) tail.hasEOL = true;
   return out;
-}
-
-function union(items: TextItem[]): Bbox {
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const i of items) {
-    x0 = Math.min(x0, i.x);
-    y0 = Math.min(y0, i.y);
-    x1 = Math.max(x1, i.x + i.w);
-    y1 = Math.max(y1, i.y + i.h);
-  }
-  return [x0, y0, x1, y1];
 }
 
 /** Uppercase words only: a trait line. */
@@ -413,6 +408,128 @@ function bodyFont(items: TextItem[], body: number): string {
     if (Math.abs(i.size - body) < LABEL_SIZE_STEP) chars.set(i.font, (chars.get(i.font) ?? 0) + i.str.trim().length);
   }
   return [...chars].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+
+/** A minor heading is set no more than this many points below the body size. */
+const MINOR_BELOW = 0.5;
+/** A minor heading has at least this many letters. */
+const MINOR_LETTERS = 4;
+/** Lines of one minor heading lie within this many sizes of each other. */
+const MINOR_JOIN = 2;
+/** Body text follows a minor heading within this many sizes. */
+const MINOR_BODY_REACH = 2.5;
+/** A line at ENTRY_RATIO x body or more follows a minor heading within this many sizes. */
+const MINOR_HEADING_REACH = 4;
+/** The line after a minor heading starts within this many sizes of the heading's left edge; a label on art does not. */
+const MINOR_ALIGN = 2;
+/**
+ * A minor heading whose items advance this many sizes or more per character is letter-spaced (a section): plain
+ * sub-headings measure up to about 1.15 and tracked ones from about 1.45.
+ */
+const MINOR_TRACKED = 1.3;
+
+/**
+ * The body size unrounded: of the visible items in the body size's half-point step, the most common size to a hundredth
+ * of a point by character count. A minor heading's bounds sit too close to the body size for the rounded step.
+ */
+function exactBody(items: TextItem[], body: number): number {
+  const weight = new Map<number, number>();
+  for (const i of items) {
+    if (Math.round(i.size * 2) / 2 !== body) continue;
+    const key = Math.round(i.size * 100) / 100;
+    weight.set(key, (weight.get(key) ?? 0) + visibleLength(i));
+  }
+  return [...weight].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? body;
+}
+
+const leadOf = (line: Line): TextItem | undefined => line.items.find(isText);
+
+/**
+ * Minor headings: short all-capital lines in a heading font set at about body size. A line not otherwise a heading,
+ * entry or label, in one font other than the page's body font, sized from 0.5 pt under the body size (unrounded) to under
+ * 1.1 x body, with four or more letters and no lowercase letter, is a minor-heading line. Such lines in one font
+ * within 2 x size of each other in their column are one heading; it stands only when the next line of its column
+ * is body text within 2.5 x size or a line of 1.1 x body or more within 4 x size, starting within 2 x size of the
+ * heading's left edge (a label set on art has text beside it, not under it). Its tier is `section` when its
+ * letters are tracked (1.3 x size or more per character), else `sub`.
+ */
+function markMinor(segments: Segment[], body: number, font: string, settings: ProfileSettings): void {
+  const candidate = (line: Segment): boolean => {
+    const shown = line.items.filter(isText);
+    const lead = shown[0];
+    if (line.heading > 0 || line.kind !== undefined || line.col === LABEL || lead === undefined) return false;
+    if (lead.size < body - MINOR_BELOW || lead.size >= ENTRY_RATIO * body) return false;
+    if (shown.some((i) => i.font !== lead.font) || lead.font === font) return false;
+    const text = lineText(line, settings);
+    return (text.match(/\p{L}/gu)?.length ?? 0) >= MINOR_LETTERS && !/\p{Ll}/u.test(text);
+  };
+  const columns = new Map<number, Segment[]>();
+  for (const s of segments) columns.set(s.col, [...(columns.get(s.col) ?? []), s]);
+  let id = 0;
+  for (const lines of columns.values()) {
+    let k = 0;
+    while (k < lines.length) {
+      const first = lines[k] as Segment;
+      if (!candidate(first)) {
+        k++;
+        continue;
+      }
+      const lead = leadOf(first) as TextItem;
+      let end = k;
+      while (end + 1 < lines.length) {
+        const prev = lines[end] as Segment;
+        const next = lines[end + 1] as Segment;
+        if (!candidate(next) || leadOf(next)?.font !== lead.font || prev.y - next.y > MINOR_JOIN * lead.size) break;
+        end++;
+      }
+      const last = lines[end] as Segment;
+      const after = lines[end + 1];
+      const gap = after === undefined ? Infinity : last.y - after.y;
+      const afterLead = after === undefined ? undefined : leadOf(after);
+      const bodyNext = after !== undefined && after.heading === 0 && after.kind === undefined && afterLead?.font === font && gap <= MINOR_BODY_REACH * lead.size;
+      const largeNext = afterLead !== undefined && afterLead.size >= ENTRY_RATIO * body && gap <= MINOR_HEADING_REACH * lead.size;
+      const aligned = after !== undefined && Math.abs(after.x0 - first.x0) <= MINOR_ALIGN * lead.size;
+      if (aligned && (bodyNext || largeNext)) {
+        const group = lines.slice(k, end + 1);
+        const tier = advance(group.flatMap((l) => l.items)) >= MINOR_TRACKED ? "section" : "sub";
+        id++;
+        for (const l of group) {
+          l.kind = "minor";
+          l.minor = { tier, id };
+        }
+      }
+      k = end + 1;
+    }
+  }
+}
+
+/** The line that opens an ancestry stat box: its size line. */
+const STAT_BOX_START = /^SIZE:\s/;
+/** A body-font line this many body sizes left of a stat box's leftmost line is the main flow again. */
+const STAT_BOX_OUTDENT = 0.5;
+
+/**
+ * An ancestry stat box (size, Hit Points, speed, attribute boosts, languages, traits, senses) is set inside a column beside
+ * the ancestry's sections. It opens at a line beginning `SIZE:` and runs down its column until a line in the page's body font
+ * starts more than 0.5 x body left of the box's leftmost line so far, where the section text beside it resumes.
+ */
+function markStatBox(segments: Segment[], body: number, font: string, settings: ProfileSettings): void {
+  const columns = new Map<number, Segment[]>();
+  for (const s of segments) columns.set(s.col, [...(columns.get(s.col) ?? []), s]);
+  for (const lines of columns.values()) {
+    let left: number | undefined;
+    for (const line of lines) {
+      if (left === undefined) {
+        if (!STAT_BOX_START.test(lineText(line, settings))) continue;
+        left = line.x0;
+      } else if (leadOf(line)?.font === font && line.x0 < left - STAT_BOX_OUTDENT * body) {
+        left = undefined;
+        continue;
+      }
+      left = Math.min(left, line.x0);
+      line.box = true;
+    }
+  }
 }
 
 function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): Unit[] {
@@ -431,6 +548,8 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
     }
   }
   const font = bodyFont(kept, body);
+  markMinor(segments, exactBody(kept, body), font, settings);
+  markStatBox(segments, body, font, settings);
   const units: Unit[] = [];
   const emit = (group: Line[]): void => {
     const items = group.flatMap((l, k) => lineItems(l, k === group.length - 1));
@@ -438,8 +557,10 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
     const lead = (group[0] as Line).size;
     const first = items.find((i) => isText(i) && Math.abs(i.size - lead) < 1) ?? items.find(isText) ?? items[0];
     const kind = (group[0] as Line).kind;
-    const level = kind === "entry" ? 3 : (group[0] as Line).heading;
+    const minor = (group[0] as Line).minor?.tier;
+    const level = kind === "entry" || kind === "minor" ? 3 : (group[0] as Line).heading;
     if (text === "") return;
+    const peak = Math.max(...items.filter(isText).map((i) => i.size));
     units.push({
       pdfPage: page.pdfPage,
       role: kind === "trait" ? "TraitLine" : level > 0 ? `H${level}` : "P",
@@ -447,8 +568,11 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
       text,
       font: first?.font ?? "",
       size: first?.size ?? 0,
-      bbox: union(items),
+      bbox: unionBbox(items),
       ...(level > 0 ? { needsReview: ["absalom-heading"] } : {}),
+      ...(minor === undefined ? {} : { minor }),
+      ...((group[0] as Line).box === true ? { statBox: true } : {}),
+      ...(level > 0 && first !== undefined && peak > first.size ? { peakSize: peak } : {}),
     });
   };
   let stat = false;
@@ -459,10 +583,13 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
       if (prev?.kind === "entry" && line.heading === 0 && line.size <= TRAIT_RATIO * body && isTraitText(lineText(line, settings))) {
         line.kind = "trait";
       }
-      if (line.heading > 0 || line.kind === "entry") stat = false;
+      if (line.heading > 0 || line.kind === "entry" || line.kind === "minor") stat = false;
       const labelled = (l: Segment): boolean => l.items.find(isText)?.font !== font;
       const statLine = stat && group[0] !== undefined && line.x0 <= group[0].x0 + 1 && (labelled(line) || labelled(group[0]));
-      if (prev && (statLine || prev.heading !== line.heading || prev.kind !== line.kind || prev.y - line.y > PARAGRAPH_GAP * prev.size)) {
+      // The lines of one minor heading stay one unit whatever their gap or stat context.
+      const sameMinor = line.minor !== undefined && prev?.minor?.id === line.minor.id;
+      const apart = prev !== undefined && (prev.heading !== line.heading || prev.kind !== line.kind || prev.box !== line.box || prev.y - line.y > PARAGRAPH_GAP * prev.size);
+      if (prev && !sameMinor && (statLine || apart || prev.minor?.id !== line.minor?.id)) {
         emit(group);
         group = [];
       }
@@ -504,7 +631,8 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
  * full-width in y order. Paragraphs break at a gap over 1.5 line heights. A line at 1.25 x the page's body size (the mode of item sizes by character count) or
  * more that has a letter is a heading; levels follow size rank on the page, all `needsReview: ["absalom-heading"]`.
  * A smaller line at 1.1 x body or more that parses as an entry heading (`types`) is an H3 heading of its own, and
- * an uppercase line at 0.85 x body or less right under it is a `TraitLine`. Below a trait line, a line at or left of its unit's
+ * an uppercase line at 0.85 x body or less right under it is a `TraitLine`. A short all-capital line in a heading font at
+ * about body size with body text under it is an H3 minor heading (see `markMinor`). Below a trait line, a line at or left of its unit's
  * first line starts a new unit when it or that first line begins in a font other than the page's body font.
  * Letter-spaced text that pdfjs reads as "U N", "C O" is joined back into words. "AG" in dates is upper-cased.
  */
@@ -566,7 +694,7 @@ function runsOf(page: RawPage, settings: ProfileSettings): Run[] {
 const sameKey = (a: string, b: string): boolean => a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();
 
 /**
- * The outline of an untagged book with no PDF outline, read from its contents pages [EXTRACT-016]: a page with three or more
+ * The outline of an untagged book with no PDF outline, read from its contents pages [EXTRACT-038]: a page with three or more
  * dot-leader lines ("Title . . . 14") is a contents page. A leader line is an entry at the PDF page whose printed label is its
  * number; an uppercase line at 0.85 x the entry size or more without a leader is a group title (consecutive such lines join),
  * holding the entries after it. An uppercase leader line is a group with its own page, or ends the title lines above it. A group without one sits at the

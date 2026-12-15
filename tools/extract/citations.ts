@@ -6,6 +6,8 @@ import type { DatabaseSync } from "node:sqlite";
 const SEP = " › ";
 const EXTENSIONS = new Set([".ts", ".mjs", ".js", ".md", ".yaml", ".yml", ".proto"]);
 const SKIP_DIRS = new Set(["node_modules", "gen", "dist", "raw"]);
+/** Dated cycle records quote example citations; they are history, not code. */
+const isCycleRecords = (parent: string, name: string): boolean => name === "superpowers" && basename(parent) === "docs";
 
 export interface Citation { file: string; line: number; book: string; headings: string[] }
 export interface Problem {
@@ -18,7 +20,7 @@ export interface Problem {
 
 const MARKER = /Rules: /g;
 const LINE_RULE = /^([^›]+?) › (.+)$/;
-const PROTO_RULE = /rules\s*:\s*\{\s*book\s*:\s*"((?:[^"\\]|\\.)*)"[\s,]*headings\s*:\s*\[((?:[^\]"]|"(?:[^"\\]|\\.)*")*)\]/g;
+const PROTO_HEAD = /rules\s*:\s*\{\s*book\s*:\s*"((?:[^"\\]|\\.)*)"[\s,]*headings\s*:\s*\[/g;
 const QUOTED = /"((?:[^"\\]|\\.)*)"/g;
 
 function unescape(s: string): string {
@@ -32,6 +34,15 @@ function cut(s: string, ch: string): string {
 
 /** Drops trailing comment closers, quotes, call syntax, table cells and code spans after a path. */
 function trimTail(raw: string): string {
+  let t = raw;
+  for (let prev = ""; t !== prev; ) {
+    prev = t;
+    t = trimOnce(t);
+  }
+  return t;
+}
+
+function trimOnce(raw: string): string {
   let t = cut(cut(raw, "`"), "|").trimEnd();
   for (const closer of ["*/", "-->"]) if (t.endsWith(closer)) t = t.slice(0, -closer.length).trimEnd();
   let end = t.length;
@@ -40,6 +51,57 @@ function trimTail(raw: string): string {
   while (t.length > 0 && `"'`.includes(t[t.length - 1]!)) t = t.slice(0, -1);
   t = t.trimEnd();
   return t.endsWith(".") ? t.slice(0, -1) : t;
+}
+
+/** Matches that `.` in a regex does: any character but a line terminator. */
+const isLineTerminator = (c: string): boolean => c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
+
+/**
+ * A proto `rules` option (a `book` string, then a `headings` list): the header is a regex and the list is scanned by hand, from the
+ * `[` to the first `]` outside a quoted string. The scan state is only (position, inside a quote), so a position already
+ * scanned to a dead end in that state is never scanned again and the whole text is read in linear time.
+ */
+function protoRules(text: string): { index: number; book: string; list: string }[] {
+  const out: { index: number; book: string; list: string }[] = [];
+  const dead = [new Uint8Array(0), new Uint8Array(0)];
+  const head = new RegExp(PROTO_HEAD.source, "g");
+  for (let m = head.exec(text); m !== null; m = head.exec(text)) {
+    const from = head.lastIndex;
+    let i = from;
+    let quoted = 0;
+    let end = -1;
+    const seen: [number, number][] = [];
+    while (i < text.length) {
+      if (dead[quoted]![i] === 1) break;
+      seen.push([quoted, i]);
+      const c = text[i]!;
+      if (quoted === 1) {
+        if (c === "\\") {
+          if (i + 1 >= text.length || isLineTerminator(text[i + 1]!)) break;
+          i += 2;
+          continue;
+        }
+        if (c === '"') quoted = 0;
+      } else if (c === '"') quoted = 1;
+      else if (c === "]") {
+        end = i;
+        break;
+      }
+      i++;
+    }
+    if (end < 0) {
+      if (dead[0]!.length === 0) {
+        dead[0] = new Uint8Array(text.length + 1);
+        dead[1] = new Uint8Array(text.length + 1);
+      }
+      for (const [q, p] of seen) dead[q]![p] = 1;
+      head.lastIndex = m.index + 1;
+      continue;
+    }
+    out.push({ index: m.index, book: m[1]!, list: text.slice(from, end) });
+    head.lastIndex = end + 1;
+  }
+  return out;
 }
 
 /** Citations in one file's text: every `Rules:` marker on a line, with its book and heading path ending at the next marker, and proto `rules` options with book and headings. A placeholder book starting with `<` is skipped, in either form. */
@@ -55,11 +117,11 @@ export function findCitations(file: string, text: string): Citation[] {
       if (headings.length > 0) found.push({ file, line: i + 1, book: m[1]!.trim(), headings });
     });
   });
-  for (const m of text.matchAll(PROTO_RULE)) {
-    const headings = [...m[2]!.matchAll(QUOTED)].map((q) => unescape(q[1]!));
-    if (m[1]!.startsWith("<")) continue;
+  for (const m of protoRules(text)) {
+    const headings = [...m.list.matchAll(QUOTED)].map((q) => unescape(q[1]!));
+    if (m.book.startsWith("<")) continue;
     const line = text.slice(0, m.index).split("\n").length;
-    found.push({ file, line, book: unescape(m[1]!), headings });
+    found.push({ file, line, book: unescape(m.book), headings });
   }
   return found.sort((a, b) => a.line - b.line);
 }
@@ -80,7 +142,7 @@ function collectFiles(path: string, out: string[]): void {
   for (const d of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const child = join(path, d.name);
     if (d.isDirectory()) {
-      if (!SKIP_DIRS.has(d.name) && !d.name.startsWith(".") && !isFixtureDir(path, d.name)) collectFiles(child, out);
+      if (!SKIP_DIRS.has(d.name) && !d.name.startsWith(".") && !isCycleRecords(path, d.name) && !isFixtureDir(path, d.name)) collectFiles(child, out);
     } else if (EXTENSIONS.has(extname(d.name)) && statSync(child, { throwIfNoEntry: false })?.isFile()) out.push(child);
   }
 }

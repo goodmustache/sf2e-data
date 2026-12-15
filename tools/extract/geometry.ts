@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { ProfileSettings, RawPage, TextItem } from "./types.ts";
+import type { Bbox, ProfileSettings, RawPage, TextItem } from "./types.ts";
 
 /** A footer item longer than this is prose (a legal line with a year), not a running footer with a page number. */
 const FOOTER_TEXT_MAX = 12;
@@ -19,4 +19,20 @@ export function dropGeometry(page: RawPage, settings: ProfileSettings, opts: { m
     (i) => !(i.x > sideTabX * page.width || i.y > headerY * page.height || i.y > chapterTabY * page.height || inFooter(i)),
   );
   return { kept, footer };
+}
+
+/** The smallest box covering every item's extent; `[0, 0, 0, 0]` for no items. */
+export function unionBbox(items: readonly TextItem[]): Bbox {
+  if (items.length === 0) return [0, 0, 0, 0];
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const i of items) {
+    x0 = Math.min(x0, i.x);
+    y0 = Math.min(y0, i.y);
+    x1 = Math.max(x1, i.x + i.w);
+    y1 = Math.max(y1, i.y + i.h);
+  }
+  return [x0, y0, x1, y1];
 }

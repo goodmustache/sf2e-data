@@ -12,7 +12,7 @@ expectations:
   - name: vesk-feat-with-errata
     book: player-core
     find: Battle Saint
-    headings: [Ancestries & Backgrounds, Vesk, Vesk Ancestry Feats, Battle Saint]
+    headings: [Ancestries & Backgrounds, Vesk, Vesk Ancestry Feats, 17th Level, Battle Saint]
     page: "77"
     pdfPage: 78
     kind: heading
@@ -62,8 +62,8 @@ expectations:
     erratum: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-60
   - name: feat-split
     book: player-core
-    id: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/double-draw@p72#rules-1
-    headings: [Ancestries & Backgrounds, Skittermander, Skittermander Ancestry Feats, Double Draw]
+    id: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/5th-level/double-draw@p72#rules-1
+    headings: [Ancestries & Backgrounds, Skittermander, Skittermander Ancestry Feats, 5th Level, Double Draw]
     page: "72"
     pdfPage: 73
     pageEnd: 74
@@ -118,6 +118,13 @@ expectations:
     pdfPage: 93
     pageEnd: 94
     kind: table
+  - name: page-filling-box
+    book: player-core
+    find: Damage Types
+    headings: [Playing the Game, Damage Types]
+    page: "401"
+    pdfPage: 402
+    kind: sidebar
   - name: sidebar
     book: player-core
     find: Persistent Damage Rules
@@ -127,14 +134,14 @@ expectations:
   - name: sidebar-subheading-body-dying
     book: player-core
     find: Unconscious
-    headings: [Playing the Game, "Hit Points, Healing, and Dying", Instant Death, Massive Damage, Conditions Related to Dying, Unconscious]
+    headings: [Playing the Game, "Hit Points, Healing, and Dying", Instant Death, Conditions Related to Dying, Unconscious]
     page: "404"
     pdfPage: 405
     kind: sidebar
   - name: sidebar-subheading-body-persistent-damage
     book: player-core
     find: Assisted Recovery
-    headings: [Conditions Appendix, List of Conditions, Paralyzed, Persistent Damage Rules, Assisted Recovery]
+    headings: [Conditions Appendix, List of Conditions, Persistent Damage Rules, Assisted Recovery]
     page: "438"
     pdfPage: 439
     kind: sidebar
@@ -182,8 +189,8 @@ expectations:
     textSha: 2de7b889
   - name: absalom-three-action-ability
     book: absalom-station
-    id: absalom-station/alien-archive/terminite-queen@p106#stat-block-3
-    headings: [Alien Archive, Terminite Queen]
+    id: absalom-station/alien-archive/infestations/terminite-queen@p106#stat-block-3
+    headings: [Alien Archive, Infestations, Terminite Queen]
     page: "107"
     pdfPage: 108
     kind: stat-block
@@ -195,6 +202,22 @@ expectations:
     pdfPage: 122
     kind: heading
     textSha: c2bea53e
+  - name: absalom-ancestry-stat-box
+    book: absalom-station
+    id: absalom-station/ancestries/gnarefuroid-rare@p144#rules-3
+    headings: [Ancestries, Gnarefuroid (Rare)]
+    page: "145"
+    pdfPage: 146
+    kind: rules
+    textSha: 7a19e079
+  - name: absalom-mixed-size-ancestry-title
+    book: absalom-station
+    id: absalom-station/ancestries/nuar-uncommon/nuar-ancestry-feats/1st-level/nuar-lore@p153#heading-1
+    headings: [Ancestries, Nuar (Uncommon), Nuar Ancestry Feats, 1st Level, Nuar Lore]
+    page: "153"
+    pdfPage: 154
+    kind: heading
+    textSha: 662a89e6
   - name: chronicle-sheet-1-01
     book: sfs-1-01
     id: sfs-1-01/chronicle-sheet@p15#form-1
@@ -281,9 +304,161 @@ expectations:
     image: true
   - name: galaxy-guide-map-page-outside-entry
     book: galaxy-guide
-    id: galaxy-guide/front-matter@p177#map-label-1
+    id: galaxy-guide/back-matter@p176#map-label-1
     page: "177"
     pdfPage: 178
     kind: map-label
     textSha: 460eb085
     image: true
+  - name: player-core-diagram-key-item
+    book: player-core
+    id: player-core/playing-the-game/movement/cover#caption-2
+    headings: [Playing the Game, Movement, Cover]
+    page: "416"
+    pdfPage: 417
+    kind: caption
+    textSha: 0fc1537e
+  - name: player-core-join-past-diagram-labels
+    book: player-core
+    id: player-core/playing-the-game/movement/terrain/inclines#rules-1
+    headings: [Playing the Game, Movement, Terrain, Inclines]
+    page: "415"
+    pdfPage: 416
+    pageEnd: 417
+    kind: rules
+    textSha: 0256c61b
+  - name: player-core-key-term
+    book: player-core
+    id: player-core/introduction/playing-the-game/key-terms/action#heading-1
+    headings: [Introduction, Playing the Game, Key Terms, Action]
+    page: "10"
+    pdfPage: 11
+    kind: heading
+    textSha: 64cff131
+  - name: player-core-outline-sidebar-depth
+    book: player-core
+    id: player-core/introduction/religion/deities/sanctification#heading-1
+    headings: [Introduction, Religion, Deities, Sanctification]
+    page: "39"
+    pdfPage: 40
+    kind: heading
+    textSha: a4c0a66b
+  - name: player-core-boxed-stat-block
+    book: player-core
+    id: player-core/spells/spells/phantasmal-minion-statistics/phantasmal-minion@p350#heading-1
+    headings: [Spells, Spells, Phantasmal Minion Statistics, Phantasmal Minion]
+    page: "350"
+    pdfPage: 351
+    kind: heading
+    textSha: a3138ee9
+  - name: player-core-appendix-sibling
+    book: player-core
+    id: player-core/glossary-index@p442#heading-1
+    headings: [Glossary & Index]
+    page: "442"
+    pdfPage: 443
+    kind: heading
+    textSha: 54b30683
+  - name: player-core-back-matter
+    book: player-core
+    id: player-core/back-matter@p461#rules-1
+    page: "461"
+    pdfPage: 462
+    kind: rules
+    textSha: 9a88366c
+  - name: alien-core-merge-rename
+    book: alien-core
+    id: alien-core/arqsheth-cannon-archon/arqsheth@p21#heading-1
+    headings: [Arqsheth (Cannon Archon), Arqsheth]
+    page: "21"
+    pdfPage: 22
+    kind: heading
+    textSha: e28f2479
+  - name: alien-core-transposed-letters
+    book: alien-core
+    id: alien-core/atlapak#heading-2
+    headings: [Atlapak]
+    page: "23"
+    pdfPage: 24
+    kind: heading
+    textSha: 23483c14
+  - name: alien-core-family-heading
+    book: alien-core
+    id: alien-core/squox/trained-squox@p180#heading-1
+    headings: [Squox, Trained Squox]
+    page: "180"
+    pdfPage: 181
+    kind: heading
+    textSha: bdb668fb
+  - name: galaxy-guide-settlement-subsection
+    book: galaxy-guide
+    id: galaxy-guide/absalom-station/hot-spots/eye#heading-1
+    headings: [Absalom Station, Hot Spots, Eye]
+    page: "82"
+    pdfPage: 83
+    kind: heading
+    textSha: cee37055
+  - name: tech-core-boxed-starship
+    book: tech-core
+    id: tech-core/tactical-starship-combat/creating-starships/bulwark#heading-2
+    headings: [Tactical Starship Combat, Creating Starships, Bulwark]
+    page: "197"
+    pdfPage: 198
+    kind: heading
+    textSha: 6fd51db7
+  - name: tech-core-merge-rename-case
+    book: tech-core
+    id: tech-core/gm-s-arsenal/pact-worlds/symbiotic-oma#heading-2
+    headings: ["GM’s Arsenal", Pact Worlds, Symbiotic OMA]
+    page: "229"
+    pdfPage: 230
+    kind: heading
+    textSha: 8e4c5a9b
+  - name: gm-core-box-subheading
+    book: gm-core
+    id: gm-core/running-the-game/exploration-activities/quick-environmental-details/aquatic@p39#heading-1
+    headings: [Running the Game, Exploration Activities, Quick Environmental Details, Aquatic]
+    page: "39"
+    pdfPage: 40
+    kind: heading
+    textSha: 49af9109
+  - name: gm-core-boxed-stat-block
+    book: gm-core
+    find: The Sihedron Cannon
+    headings: [Subsystems, Research, Building a Research Challenge, Sample Research Checks and Stat Block, The Sihedron Cannon]
+    page: "213"
+    pdfPage: 214
+    kind: heading
+    textSha: b3b0bd34
+  - name: absalom-minor-heading
+    book: absalom-station
+    id: absalom-station/factions/stewards/stewards-items/grenades/aural-grenade@p140#heading-1
+    headings: [Factions, Stewards, Stewards Items, Grenades, Aural Grenade]
+    page: "140"
+    pdfPage: 141
+    kind: heading
+    textSha: 707de1e9
+  - name: player-core-box-inside-action
+    book: player-core
+    find: Common Starfinder Lore Subcategories
+    headings: [Skills, Skills, Medicine (Wis), Medicine Trained Actions, Treat Disease, Common Starfinder Lore Subcategories]
+    page: "201"
+    pdfPage: 202
+    kind: heading
+    textSha: d0432e76
+  - name: player-core-general-feat-after-tables
+    book: player-core
+    id: player-core/feats/adopted-ancestry@p215#heading-1
+    headings: [Feats, Adopted Ancestry]
+    page: "215"
+    pdfPage: 216
+    kind: heading
+    textSha: 7bb67c84
+  - name: player-core-skill-feat-after-tables
+    book: player-core
+    id: player-core/feats/assurance@p216#heading-1
+    headings: [Feats, Assurance]
+    page: "216"
+    pdfPage: 217
+    kind: heading
+    textSha: 91cbdbe4

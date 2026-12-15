@@ -153,22 +153,120 @@ describe("assignEntries", () => {
     expect(r.units[0]?.level).toBe("19");
     expect(r.units[1]?.level).toBeUndefined();
   });
-  it("[EXTRACT-011] creature dedupes with H2 prefix both ways", () => {
+  it("[EXTRACT-011] a creature merges with an H2 its name extends, and nests under an H2 that extends its name", () => {
     const a = assignEntries([h("H2", "GLOWMOTH (LAMP MOTH)", ["Bestiary", "Glowmoth (Lamp Moth)"], 2), styledEntry("GLOWMOTH CREATURE 1", ["Bestiary", "Glowmoth (Lamp Moth)"]), u("P", BODY, ["Bestiary", "Glowmoth (Lamp Moth)"])], config, bookEntry);
-    expect(a.units[1]?.entryPath).toEqual(["Bestiary", "Glowmoth"]);
-    expect(a.units[2]?.entryPath).toEqual(["Bestiary", "Glowmoth"]);
+    expect(a.units.map((x) => x.entryPath)).toEqual([["Bestiary", "Glowmoth (Lamp Moth)"], ["Bestiary", "Glowmoth (Lamp Moth)", "Glowmoth"], ["Bestiary", "Glowmoth (Lamp Moth)", "Glowmoth"]]);
     const b = assignEntries([h("H2", "KITEFIN", ["Bestiary", "Kitefin"], 2), styledEntry("KITEFIN ELDER CREATURE 5", ["Bestiary", "Kitefin"])], config, bookEntry);
     expect(b.units[1]?.entryPath).toEqual(["Bestiary", "Kitefin Elder"]);
   });
-  it("[EXTRACT-011] sibling stat blocks under one H2 all dedupe", () => {
+  it("[EXTRACT-011] a heading with two or more stat blocks under it is a family level: no merge, its stat blocks nest under it", () => {
     const r = assignEntries([
       h("H2", "KORUVI", ["B", "Koruvi"], 2),
       styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
       u("P", BODY, ["B", "Koruvi"]),
       styledEntry("KORUVI ELDER CREATURE 5", ["B", "Koruvi"]),
     ], config, bookEntry);
-    expect(r.units[1]?.entryPath).toEqual(["B", "Koruvi Endling"]);
-    expect(r.units[3]?.entryPath).toEqual(["B", "Koruvi Elder"]);
+    expect(r.units.map((x) => x.entryPath)).toEqual([["B", "Koruvi"], ["B", "Koruvi", "Koruvi Endling"], ["B", "Koruvi", "Koruvi Endling"], ["B", "Koruvi", "Koruvi Elder"]]);
+    const s = assignEntries([
+      h("H2", "SQUOX", ["B", "Squox"], 2),
+      u("P", BODY, ["B", "Squox"]),
+      styledEntry("SQUOX CREATURE 1", ["B", "Squox"]),
+      u("P", BODY, ["B", "Squox"]),
+      styledEntry("TRAINED SQUOX CREATURE 2", ["B", "Squox"]),
+      u("P", BODY, ["B", "Squox"]),
+      h("H2", "AFTER", ["B", "After"], 2),
+      styledEntry("AFTER CREATURE 4", ["B", "After"]),
+    ], config, bookEntry);
+    expect(s.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Squox"], ["B", "Squox"], ["B", "Squox", "Squox"], ["B", "Squox", "Squox"],
+      ["B", "Squox", "Trained Squox"], ["B", "Squox", "Trained Squox"], ["B", "After"], ["B", "After"],
+    ]);
+  });
+  it("[EXTRACT-011] stat blocks under a later heading do not make the heading before it a family", () => {
+    const r = assignEntries([
+      h("H2", "SQUOX", ["B", "Squox"], 2),
+      styledEntry("SQUOX CREATURE 1", ["B", "Squox"]),
+      h("H2", "OTHER", ["B", "Other"], 2),
+      styledEntry("OTHER CREATURE 2", ["B", "Other"]),
+      styledEntry("SQUOX CREATURE 3", ["B", "Other"]),
+    ], config, bookEntry);
+    expect(r.units[1]?.entryPath).toEqual(["B", "Squox"]);
+    expect(r.units[4]?.entryPath).toEqual(["B", "Other", "Squox"]);
+  });
+  it("[EXTRACT-011] a rename merge never renames an earlier entry under the level", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      styledEntry("MOTE ITEM 1", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Koruvi"], ["B", "Koruvi", "Mote"], ["B", "Koruvi", "Mote"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"],
+    ]);
+  });
+  it("[EXTRACT-011] a stat block in a box is an entry at the box path, merged with a box title it extends, ending with the box", () => {
+    const box = ["T", "Frames", "Bulwark"];
+    const r = assignEntries([
+      styledEntry("LAMP FEAT 1", ["T", "Frames"]),
+      u("P", BODY, ["T", "Frames"]),
+      u("P", "BULWARK", box, { sidebar: "Bulwark", font: "FixtureHeading", size: 16, heading: { level: 3, source: "sidebar" } }),
+      u("P", BODY, box, { sidebar: "Bulwark" }),
+      u("P", "BULWARK FRAME STARSHIP 1", box, { sidebar: "Bulwark", font: "FixtureHeading", size: 12 }),
+      u("P", BODY, box, { sidebar: "Bulwark" }),
+      u("P", BODY, ["T", "Frames"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => [x.entry?.name, x.entryPath])).toEqual([
+      ["LAMP", ["T", "Frames", "Lamp"]], ["LAMP", ["T", "Frames", "Lamp"]],
+      [undefined, ["T", "Frames", "Bulwark Frame"]], [undefined, ["T", "Frames", "Bulwark Frame"]],
+      ["BULWARK FRAME", ["T", "Frames", "Bulwark Frame"]], ["BULWARK FRAME", ["T", "Frames", "Bulwark Frame"]],
+      ["LAMP", ["T", "Frames", "Lamp"]],
+    ]);
+  });
+  it("[EXTRACT-011] a boxed stat block named apart from its box nests under the box title", () => {
+    const box = ["T", "Lamp Lore"];
+    const r = assignEntries([
+      u("P", "LAMP LORE", box, { sidebar: "Lamp Lore", font: "FixtureHeading", size: 16, heading: { level: 2, source: "sidebar" } }),
+      u("P", "GLOWMOTH CREATURE 1", box, { sidebar: "Lamp Lore", font: "FixtureHeading", size: 12 }),
+      u("P", BODY, box, { sidebar: "Lamp Lore" }),
+      u("P", BODY, ["T"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => [x.entry?.name, x.entryPath])).toEqual([
+      [undefined, ["T", "Lamp Lore"]], ["GLOWMOTH", ["T", "Lamp Lore", "Glowmoth"]], ["GLOWMOTH", ["T", "Lamp Lore", "Glowmoth"]], [undefined, ["T"]],
+    ]);
+  });
+  it("[EXTRACT-011] a boxed stat block whose box title extends its name nests under the title", () => {
+    const box = ["T", "Glowmoth Statistics"];
+    const r = assignEntries([
+      u("P", "GLOWMOTH STATISTICS", box, { sidebar: "Glowmoth Statistics", font: "FixtureHeading", size: 16, heading: { level: 2, source: "sidebar" } }),
+      u("P", "GLOWMOTH CREATURE 1", box, { sidebar: "Glowmoth Statistics", font: "FixtureHeading", size: 12 }),
+      u("P", BODY, box, { sidebar: "Glowmoth Statistics" }),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([box, [...box, "Glowmoth"], [...box, "Glowmoth"]]);
+  });
+  it("[EXTRACT-011] a boxed entry ends at a heading inside its box", () => {
+    const box = ["T", "Lamp Lore"];
+    const r = assignEntries([
+      u("P", "LAMP LORE", box, { sidebar: "Lamp Lore", font: "FixtureHeading", size: 16, heading: { level: 2, source: "sidebar" } }),
+      u("P", "GLOWMOTH CREATURE 1", box, { sidebar: "Lamp Lore", font: "FixtureHeading", size: 12 }),
+      u("P", BODY, box, { sidebar: "Lamp Lore" }),
+      u("P", "TAMING", [...box, "Taming"], { sidebar: "Lamp Lore", font: "FixtureHeading", size: 14, heading: { level: 3, source: "styled" } }),
+      u("P", BODY, [...box, "Taming"], { sidebar: "Lamp Lore" }),
+    ], config, bookEntry);
+    expect(r.units.map((x) => [x.entry?.name, x.entryPath])).toEqual([
+      [undefined, box], ["GLOWMOTH", [...box, "Glowmoth"]], ["GLOWMOTH", [...box, "Glowmoth"]],
+      [undefined, [...box, "Taming"]], [undefined, [...box, "Taming"]],
+    ]);
+  });
+  it("[EXTRACT-030] an open entry closes at a unit with an empty path or another first level", () => {
+    const r = assignEntries([
+      styledEntry("LAMP FEAT 1", ["A", "S"]), u("P", BODY, ["A", "S"]),
+      u("P", BODY, []),
+      styledEntry("WICK FEAT 1", ["A", "S"]), u("P", BODY, ["B"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => [x.entry?.name, x.entryPath])).toEqual([
+      ["LAMP", ["A", "S", "Lamp"]], ["LAMP", ["A", "S", "Lamp"]], [undefined, []], ["WICK", ["A", "S", "Wick"]], [undefined, ["B"]],
+    ]);
   });
   it("[EXTRACT-011] an entry equal to the heading above merges under a prefix-related family heading", () => {
     const r = assignEntries([
@@ -180,25 +278,116 @@ describe("assignEntries", () => {
     expect(r.units[2]?.entryPath).toEqual(["B", "Koruvi", "Koruvi Endling"]);
     expect(r.units[3]?.entryPath).toEqual(["B", "Koruvi", "Koruvi Endling"]);
   });
+  it("[EXTRACT-011] a merge that renames a level gives the heading and the units below it the merged path, and no other unit", () => {
+    const r = assignEntries([
+      h("H2", "ALPHA", ["B", "Alpha"], 2),
+      u("P", BODY, ["B", "Alpha"]),
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      u("P", BODY, ["B", "Koruvi"]),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+      h("H2", "AFTER", ["B", "After"], 2),
+      u("P", BODY, ["B", "After"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Alpha"], ["B", "Alpha"],
+      ["B", "Koruvi Endling"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"],
+      ["B", "After"], ["B", "After"],
+    ]);
+  });
+  it("[EXTRACT-011] a merge that differs from the level only in case keeps the printed level's casing", () => {
+    const r = assignEntries([
+      h("H2", "Glow Lens", ["Gear", "Glow Lens"], 2),
+      u("P", BODY, ["Gear", "Glow Lens"]),
+      styledEntry("GLOW LENS ITEM 4", ["Gear", "Glow Lens"]),
+      u("P", BODY, ["Gear", "Glow Lens"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([["Gear", "Glow Lens"], ["Gear", "Glow Lens"], ["Gear", "Glow Lens"], ["Gear", "Glow Lens"]]);
+    const k = assignEntries([h("H2", "GlowLens", ["Gear", "GlowLens"], 2), styledEntry("GLOWLENS ITEM 4", ["Gear", "GlowLens"])], config, bookEntry);
+    expect(k.units[1]?.entryPath).toEqual(["Gear", "GlowLens"]);
+  });
+  it("[EXTRACT-011] a renamed level also renames the sub-headings and later entries under it, until the level closes", () => {
+    const r = assignEntries([
+      h("H2", "ZORP", ["B", "Zorp"], 2),
+      styledEntry("ZORP PRIME CREATURE 9", ["B", "Zorp"]),
+      u("P", BODY, ["B", "Zorp"]),
+      h("H3", "ZORP SIDEBAR", ["B", "Zorp", "Zorp Sidebar"], 3),
+      u("P", BODY, ["B", "Zorp", "Zorp Sidebar"]),
+      h("H2", "NEXT", ["B", "Next"], 2),
+      u("P", BODY, ["B", "Next"]),
+      h("H2", "ZORP", ["B", "Zorp"], 2),
+      u("P", BODY, ["B", "Zorp"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Zorp Prime"], ["B", "Zorp Prime"], ["B", "Zorp Prime"],
+      ["B", "Zorp Prime", "Zorp Sidebar"], ["B", "Zorp Prime", "Zorp Sidebar"],
+      ["B", "Next"], ["B", "Next"],
+      ["B", "Zorp"], ["B", "Zorp"],
+    ]);
+  });
+  it("[EXTRACT-011] a sidebar under the level before the entry is renamed too, and a stray caption does not end the rename", () => {
+    const r = assignEntries([
+      h("H2", "ZORP", ["B", "Zorp"], 2),
+      u("P", BODY, ["B", "Zorp", "Box"], { sidebar: "Box" }),
+      styledEntry("ZORP PRIME CREATURE 9", ["B", "Zorp"]),
+      u("Caption", "A lamp", ["B"]),
+      h("H3", "ZORP SIDEBAR", ["B", "Zorp", "Zorp Sidebar"], 3),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Zorp Prime"], ["B", "Zorp Prime", "Box"], ["B", "Zorp Prime"], ["B", "Zorp Prime"], ["B", "Zorp Prime", "Zorp Sidebar"],
+    ]);
+  });
+  it("[EXTRACT-011] a second entry under a renamed level closes the first entry's level, not the old one", () => {
+    const r = assignEntries([
+      h("H2", "KORUVI", ["B", "Koruvi"], 2),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+      styledEntry("ELDER KORUVI FEAT 5", ["B", "Koruvi"]),
+      u("P", BODY, ["B", "Koruvi"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Koruvi Endling"], ["B", "Koruvi Endling"], ["B", "Koruvi Endling"],
+      ["B", "Elder Koruvi"], ["B", "Elder Koruvi"],
+    ]);
+  });
+  it("[EXTRACT-011] a repeated level heading before the entry is renamed with the first", () => {
+    const r = assignEntries([
+      h("H2", "ZORP", ["B", "Zorp"], 2),
+      u("P", BODY, ["B", "Zorp"]),
+      h("H2", "ZORP", ["B", "Zorp"], 2),
+      styledEntry("ZORP PRIME CREATURE 9", ["B", "Zorp"]),
+    ], config, bookEntry);
+    expect(r.units.map((x) => x.entryPath)).toEqual([["B", "Zorp Prime"], ["B", "Zorp Prime"], ["B", "Zorp Prime"], ["B", "Zorp Prime"]]);
+  });
+  it("[EXTRACT-011] an entry extending its level keeps the level's printed casing; a level extending the entry stays its own level", () => {
+    const longer = assignEntries([h("H2", "AAC Vigil (Mk 2)", ["B", "AAC Vigil (Mk 2)"], 2), styledEntry("AAC VIGIL STARSHIP 3", ["B", "AAC Vigil (Mk 2)"])], config, bookEntry);
+    expect(longer.units.map((x) => x.entryPath)).toEqual([["B", "AAC Vigil (Mk 2)"], ["B", "AAC Vigil (Mk 2)", "AAC Vigil"]]);
+    const shorter = assignEntries([h("H2", "AAC Vigil", ["B", "AAC Vigil"], 2), styledEntry("AAC VIGIL ELITE STARSHIP 3", ["B", "AAC Vigil"])], config, bookEntry);
+    expect(shorter.units.map((x) => x.entryPath)).toEqual([["B", "AAC Vigil Elite"], ["B", "AAC Vigil Elite"]]);
+  });
   it("[EXTRACT-011] a typed entry closes the previous entry instead of nesting under it", () => {
     const r = assignEntries([
       h("H2", "KORUVI", ["B", "Koruvi"], 2),
       h("H3", "KORUVI ENDLING", ["B", "Koruvi", "Koruvi Endling"], 3),
       styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi", "Koruvi Endling"]),
       u("P", BODY, ["B", "Koruvi", "Koruvi Endling"]),
-      styledEntry("ELDER KORUVI CREATURE 5", ["B", "Koruvi", "Koruvi Endling"]),
+      styledEntry("ELDER KORUVI FEAT 5", ["B", "Koruvi", "Koruvi Endling"]),
       u("P", BODY, ["B", "Koruvi", "Koruvi Endling"]),
     ], config, bookEntry);
     expect(r.units[4]?.entryPath).toEqual(["B", "Koruvi", "Elder Koruvi"]);
     expect(r.units[5]?.entryPath).toEqual(["B", "Koruvi", "Elder Koruvi"]);
   });
-  it("[EXTRACT-011] a stat block merges with the level of its own name further up the path", () => {
+  it("[EXTRACT-011] a stat block named like a level further up its path nests in place, keeping the levels in between", () => {
     const r = assignEntries([
       h("H2", "KORUVI ENDLING", ["B", "Koruvi Endling"], 2),
-      h("H3", "OTHER KORUVI", ["B", "Koruvi Endling", "Other Koruvi"], 3),
-      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi Endling", "Other Koruvi"]),
+      h("H3", "HABITAT", ["B", "Koruvi Endling", "Habitat"], 3),
+      styledEntry("KORUVI ENDLING CREATURE 3", ["B", "Koruvi Endling", "Habitat"]),
+      u("P", BODY, ["B", "Koruvi Endling", "Habitat"]),
     ], config, bookEntry);
-    expect(r.units[2]?.entryPath).toEqual(["B", "Koruvi Endling"]);
+    expect(r.units.map((x) => x.entryPath)).toEqual([
+      ["B", "Koruvi Endling"], ["B", "Koruvi Endling", "Habitat"],
+      ["B", "Koruvi Endling", "Habitat", "Koruvi Endling"], ["B", "Koruvi Endling", "Habitat", "Koruvi Endling"],
+    ]);
   });
   it("[EXTRACT-011] an entry of any type named like the level directly above it takes that level", () => {
     const r = assignEntries([
@@ -249,5 +438,36 @@ describe("assignEntries", () => {
     const tinker = r.units.find((x) => x.entry?.name === "QUICK TINKER");
     expect(tinker?.entry).toMatchObject({ type: "FEAT", level: "2", actions: ["one-action"] });
     expect(r.units.find((x) => x.text === "A cloud of drifting lights clings to lanterns.")?.entry?.name).toBe("GLOWMOTH SWARM");
+  });
+});
+
+describe("assignEntries printed level lines", () => {
+  const ol: OutlineNode[] = [{ title: "Chapter 1: Lamp Basics", pdfPage: 2, children: [{ title: "Lamp Feats", pdfPage: 2, children: [] }] }];
+  const u = (role: string, text: string, extra: Partial<Unit> = {}): Unit => ({
+    pdfPage: 2, role, structPath: ["Document"], text, font: "FixtureBody", size: 10, bbox: [0, 0, 1, 1], ...extra,
+  });
+  const body = "This lamp glows when it is dark outside.";
+  const run = (): ReturnType<typeof assignEntries>["units"] => {
+    const placed = buildPaths(
+      [
+        u("P", "LAMP BASICS", { font: "FixtureHeading", size: 24 }), u("H1", "LAMP FEATS", { font: "FixtureHeading", size: 16 }),
+        u("P", "GLOW BRIGHTLY FEAT 1", { font: "FixtureHeading", size: 14 }), u("P", body),
+        u("P", "5TH LEVEL", { font: "FixtureLevel" }),
+        u("P", "GLOW DIMLY FEAT 5", { font: "FixtureHeading", size: 14 }), u("P", body),
+      ],
+      ol, config, bookEntry,
+    );
+    return assignEntries(placed, config, bookEntry).units;
+  };
+
+  it("[EXTRACT-011] a feat's path gains the level segment, and the level line is not the previous feat's body", () => {
+    const units = run();
+    const dimly = units.find((x) => x.text === "GLOW DIMLY FEAT 5");
+    expect(dimly?.entryPath).toEqual(["Lamp Basics", "Lamp Feats", "5th Level", "Glow Dimly"]);
+    const level = units.find((x) => x.text === "5TH LEVEL");
+    expect(level?.entry).toBeUndefined();
+    expect(level?.entryPath).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
+    const bright = units.find((x) => x.text === "GLOW BRIGHTLY FEAT 1");
+    expect(bright?.entryPath).toEqual(["Lamp Basics", "Lamp Feats", "Glow Brightly"]);
   });
 });

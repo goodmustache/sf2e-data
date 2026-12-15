@@ -115,6 +115,23 @@ describe("assemble entry ids and labels", () => {
     expect(merged("struct")[0]).toBe("fixture-manual/hazard-appendix/list-of-hazards/glowmoth-swarm@p2#heading-1");
   });
 
+  it.each([
+    ["a box nested under the entry", ["Glowmoth Swarm", "Lamp Lore"], {}],
+    ["a sidebar box beside the entry", ["Lamp Lore"], { sidebar: "Lamp Lore" }],
+  ] as const)("[EXTRACT-007] %s, placed between an H2 and its stat block that runs onto the next page, keeps them one entry", (_, levels, extra) => {
+    const path = [...SECTION, "Glowmoth Swarm"];
+    const boxPath = [...SECTION, ...levels];
+    const h2 = unit(3, "H2", "GLOWMOTH SWARM", { headings: path, entryPath: path, heading: { level: 3, source: "struct" } });
+    const intro = unit(3, "P", "Glowmoths gather near lamps.", { headings: path, entryPath: path });
+    const title = unit(3, "P", "LAMP LORE", { headings: boxPath, entryPath: boxPath, heading: { level: boxPath.length, source: "styled" }, ...extra });
+    const text = unit(3, "P", "Lamps were once lit by hand.", { headings: boxPath, entryPath: boxPath, ...extra });
+    const creature = unit(3, "P", "GLOWMOTH SWARM CREATURE 3", { headings: path, entry: { name: "Glowmoth Swarm", type: "CREATURE", level: "3" }, entryPath: path });
+    const out = assemble([h2, intro, title, text, creature, body(creature, "stats"), body(creature, "more stats", 4)], entry, pageMap);
+    const own = out.filter((b) => b.headings.join("|") === path.join("|"));
+    expect(new Set(own.map((b) => b.entry))).toEqual(new Set(["fixture-manual/hazard-appendix/list-of-hazards/glowmoth-swarm@p2"]));
+    expect(out.filter((b) => b.kind === "stat-block")).toHaveLength(2);
+  });
+
   it("[EXTRACT-007] printed labels are lowercased and sanitised in ids only", () => {
     for (const [label, tail] of [["Cover", "cover"], ["IFC", "ifc"], ["A 1", "a-1"], ["xii", "xii"], ["!!", "pdf3"]] as const) {
       const map: PageMap = { printed: [null, null, label], source: "labels", mismatches: [] };
@@ -175,9 +192,36 @@ describe("assemble kinds and fields", () => {
     ["flavor", { role: "Flavor", text: "read aloud" }, "flavor"],
     ["plain paragraph", { role: "P", text: "Successful tinkers are rare" }, "rules"],
     ["unknown role Div", { role: "Div", text: "x" }, "rules"],
-    ["unknown role Caption", { role: "Caption", text: "Table 1" }, "rules"],
+    ["table caption", { role: "Caption", text: "Table 1" }, "rules"],
+    ["art caption", { role: "Caption", text: "Glow Moth", caption: true }, "caption"],
+    ["boxed art caption", { role: "Caption", text: "3", caption: true, sidebar: "Lamp Safety" }, "caption"],
     ["unknown role Figure", { role: "Figure", text: "x" }, "rules"],
   ];
+  it("[EXTRACT-007] a boxed stat block's body is stat-block, its box text before it sidebar", () => {
+    const boxPath = [...SECTION, "Bulwark"];
+    const title = unit(3, "P", "BULWARK", { headings: boxPath, entryPath: boxPath, sidebar: "Bulwark", heading: { level: 3, source: "sidebar" } });
+    const intro = unit(3, "P", "A bulky frame.", { headings: boxPath, entryPath: boxPath, sidebar: "Bulwark" });
+    const sb = head("Bulwark", "STARSHIP", 3, { headings: boxPath, entryPath: boxPath, sidebar: "Bulwark" });
+    const out = assemble([title, intro, sb, body(sb, "Speed 2 zones", 3, { sidebar: "Bulwark" }), body(sb, "Success You win", 3, { sidebar: "Bulwark" })], entry, pageMap);
+    expect(out.map((b) => [b.kind, b.entry])).toEqual([
+      ["heading", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["sidebar", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["heading", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["stat-block", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+      ["outcome", "fixture-manual/hazard-appendix/list-of-hazards/bulwark@p2"],
+    ]);
+    expect(out[3]?.entryType).toBe("STARSHIP");
+  });
+  it("[EXTRACT-007] an empty-path block before the first pathed block is front matter, after it back matter", () => {
+    const empty = (page: number, text: string): EntryUnit => unit(page, "P", text, { headings: [], entryPath: [] });
+    expect(ids([empty(1, "Credits"), section(), unit(3, "P", "Rules."), empty(4, "Map"), empty(5, "Index")], entry, { ...pageMap, printed: [null, "1", "2", "3", "4"] })).toEqual([
+      "fixture-manual/front-matter@pdf1#rules-1",
+      "fixture-manual/hazard-appendix/list-of-hazards#heading-1",
+      "fixture-manual/hazard-appendix/list-of-hazards#rules-1",
+      "fixture-manual/back-matter@p3#rules-1",
+      "fixture-manual/back-matter@p3#rules-2",
+    ]);
+  });
   it("[EXTRACT-017] [EXTRACT-019] a form or map label keeps its kind whatever its text, cells or sidebar", () => {
     const units = [
       unit(3, "Form", "Success earns one lamp."),
@@ -255,7 +299,7 @@ describe("assemble kinds and fields", () => {
 });
 
 describe("assemble heading actions", () => {
-  it("[EXTRACT-010] a path-level heading carries the glyph tokens printed in it as actions", () => {
+  it("[EXTRACT-030] a path-level heading carries the glyph tokens printed in it as actions", () => {
     const blocks = assemble([unit(3, "P", "LIGHT LAMP [one-action]", { heading: { level: 3, source: "styled" }, actions: ["one-action"], entryPath: [...SECTION, "Light Lamp"] })], entry, pageMap);
     expect(blocks[0]?.actions).toEqual(["one-action"]);
     expect(blocks[0]?.headings.at(-1)).toBe("Light Lamp");
@@ -343,6 +387,24 @@ describe("assemble page-break joins", () => {
       expect(out.map((b) => [b.kind, b.text, b.pageEnd])).toEqual([
         ["heading", "QUICK TINKER FEAT 3", undefined], ["rules", `${START} room.`, 4], ["rules", "GLOW MOTH", undefined],
       ]);
+    }
+  });
+
+  it("[EXTRACT-009] short name labels on art, on either page, do not stop the join and stay their own blocks", () => {
+    for (const page of [3, 4]) {
+      const h = feat();
+      const labels = ["Glow Moth", "Dim Wick", "7"].map((t) => body(h, t, page));
+      const out = assemble([h, body(h, START), ...labels, body(h, "room.", 4)], entry, pageMap);
+      expect(out.map((b) => [b.text, b.pageEnd])).toEqual([
+        ["QUICK TINKER FEAT 3", undefined], [`${START} room.`, 4], ["Glow Moth", undefined], ["Dim Wick", undefined], ["7", undefined],
+      ]);
+    }
+  });
+
+  it("[EXTRACT-009] a short line ending in punctuation, or of four or more words, is body text that stops the join", () => {
+    for (const next of ["Glow moth.", "Glow Moth And Dim Wick"]) {
+      const h = feat();
+      expect(assemble([h, body(h, `${START} lamp`), body(h, next, 4), body(h, "room.", 4)], entry, pageMap)).toHaveLength(4);
     }
   });
 

@@ -19,6 +19,7 @@ export function classify(block: Block, ctx: { entry: BookEntry; config: BooksCon
   if (kind === "stat-block" || kind === "trait-line" || kind === "table") return { class: "orc", conf: 0.9, basis: "kind" };
   if (kind === "outcome") return { class: "orc", conf: 0.9, basis: "kind" };
   if (kind === "map-label") return { class: "unknown", conf: 0.3, basis: "map-label" };
+  if (kind === "caption") return { class: "unknown", conf: 0.3, basis: "caption" };
   if (ctx.inEntry) return { class: "orc", conf: 0.8, basis: "entry" };
   if (kind === "boilerplate") return { class: "unknown", conf: 0.3, basis: "boilerplate" };
   if (reservedPath(block, ctx.entry, ctx.config)) return { class: "reserved", conf: 0.7, basis: "reserved-section" };

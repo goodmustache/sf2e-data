@@ -24,6 +24,9 @@ interface Occurrence {
 
 const SENTENCE_END = /[.!?:]["'”’)\]]*$/;
 const MIN_BROKEN_WORDS = 8;
+/** A name or number set on art ("Glow Moth", "7"): at most three words, starting with a capital or digit, with no closing punctuation. */
+const SHORT_LABEL = /^[\p{Lu}\d]\S*(?:\s+\S+){0,2}$/u;
+const isShortLabel = (text: string): boolean => SHORT_LABEL.test(text.trim()) && !/[.!?:;,]$/.test(text.trim());
 const CLAUSE_END = /(?:^|[\s(])(?:a|an|the|and|or|nor|but|of|to|in|on|at|by|for|with|from|into|onto|your|their|its|his|her|as|than|that|which|who|against|per|is|are|be|any|each|this|these|those|if|when|while)$|[,;]$|['’]s$/i;
 
 /**
@@ -46,10 +49,13 @@ function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind
   // A Chronicle Sheet unit is a form and a map label a map label, whatever their text, cells or sidebar.
   if (u.role === "Form") return "form";
   if (u.role === "MapLabel") return "map-label";
+  // An art caption, number label or diagram key sits beside the text, whatever box it is printed in; a table's own caption is not one.
+  if (u.caption === true) return "caption";
   if (u.role === "TraitLine") return "trait-line";
   if (u.role === "Table" || u.cells !== undefined) return "table";
   if (u.role === "LI") return "list";
-  if (u.sidebar !== undefined) return "sidebar";
+  // A boxed stat block is a stat block; the box's other text is sidebar text.
+  if (u.sidebar !== undefined && !statBlock) return "sidebar";
   if (/^(?:Critical Success|Critical Failure|Success|Failure) /.test(u.text)) return "outcome";
   if (statBlock) return "stat-block";
   switch (u.role) {
@@ -72,9 +78,16 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
   const latest = new Map<string, Occurrence>();
   const clashes = new Map<string, number>();
   const seenHeads = new Set<object>();
-  let lastOpened: { key: string; occ: Occurrence; byHeading: boolean } | undefined;
-  const open = (path: string[], pdfPage: number, fromOutline: boolean, byHeading = false): Occurrence => {
-    const levels = (path.length === 0 ? ["front matter"] : path).map((l) => slug(l) || "untitled");
+  // The last entry opened, and the last opened outside a sidebar box, and the entries a heading opened: a stat block heading
+  // may merge into one of them.
+  let lastOpened: { key: string; path: string[]; occ: Occurrence } | undefined;
+  let lastMain: typeof lastOpened;
+  const headed = new Set<Occurrence>();
+  // A block with no heading path is front matter before the book's first pathed block and back matter after it.
+  let pathed = false;
+  const keyOf = (path: string[]): string => (path.length === 0 && pathed ? "back matter" : JSON.stringify(path));
+  const open = (path: string[], pdfPage: number, fromOutline: boolean, byHeading = false, inBox = false): Occurrence => {
+    const levels = (path.length === 0 ? [pathed ? "back matter" : "front matter"] : path).map((l) => slug(l) || "untitled");
     let id = `${entry.id}/${levels.join("/")}`;
     if (!fromOutline) {
       const label = (printed(pdfPage) ?? "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
@@ -84,9 +97,11 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     clashes.set(id, n);
     if (n > 1) id += `-${n}`;
     const occ: Occurrence = { id, traits: [], variants: [] };
-    const key = JSON.stringify(path);
+    const key = keyOf(path);
     latest.set(key, occ);
-    lastOpened = { key, occ, byHeading };
+    lastOpened = { key, path, occ };
+    if (!inBox) lastMain = lastOpened;
+    if (byHeading) headed.add(occ);
     return occ;
   };
 
@@ -119,24 +134,32 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     return true;
   };
   for (const u of units) {
+    if (u.entryPath.length > 0) pathed = true;
     let occ: Occurrence | undefined;
     let isHeading = false;
     if (u.heading !== undefined) {
       isHeading = true;
-      occ = open(u.entryPath, u.pdfPage, u.heading.source === "outline", true);
+      occ = open(u.entryPath, u.pdfPage, u.heading.source === "outline", true, u.sidebar !== undefined);
       if (u.level !== undefined) occ.level = u.level;
       if (u.actions !== undefined) occ.actions = u.actions;
     } else if (u.entry !== undefined && !seenHeads.has(u.entry)) {
       isHeading = true;
       seenHeads.add(u.entry);
-      const key = JSON.stringify(u.entryPath);
-      const merged = lastOpened?.byHeading === true && lastOpened.key === key && STAT_BLOCK_TYPES.has(u.entry.type);
-      occ = merged && lastOpened ? lastOpened.occ : open(u.entryPath, u.pdfPage, false);
+      const key = keyOf(u.entryPath);
+      // A stat block merges into the entry its path's heading opened when the last entry opened is that entry or, in the main
+      // flow, lies under that path (a subsection); main-flow stat blocks skip entries opened in sidebar boxes, since a box can
+      // sit between an intro and its stat block (EXTRACT-007, EXTRACT-034).
+      const boxed = u.sidebar !== undefined;
+      const last = boxed ? lastOpened : lastMain;
+      const under = last !== undefined && u.entryPath.length > 0 && last.path.length > u.entryPath.length && u.entryPath.every((l, i) => last.path[i] === l);
+      const own = last?.key === key ? last.occ : under && !boxed ? latest.get(key) : undefined;
+      const merged = own !== undefined && headed.has(own) && STAT_BLOCK_TYPES.has(u.entry.type);
+      occ = merged ? own : open(u.entryPath, u.pdfPage, false, false, boxed);
       occ.type = u.entry.type;
       if (u.entry.level !== undefined) occ.level = u.entry.level;
       if (u.entry.actions !== undefined) occ.actions = u.entry.actions;
     }
-    occ ??= latest.get(JSON.stringify(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false);
+    occ ??= latest.get(keyOf(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false, false, u.sidebar !== undefined);
     const kind = kindOf(u, isHeading, u.entry !== undefined && STAT_BLOCK_TYPES.has(u.entry.type));
     if (kind === "trait-line") {
       const cells = (u.cells ?? []).flat().map((c) => c.trim()).filter((c) => c !== "");
@@ -148,8 +171,8 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
         if (/^(?:TYPE|GRADE)\b|^Type [^;]+; Level \S|^[A-Z][a-z]+ (?:item|grade) \d+/.test(t)) occ.variants.push(t);
       }
     }
-    // An art caption sits beside the text, so it neither ends nor starts a paragraph broken at a page break.
-    if (isHeading || u.role === "Caption") {
+    // An art caption, or a short label set on art, sits beside the text, so it neither ends nor starts a paragraph broken at a page break.
+    if (isHeading || u.role === "Caption" || ((kind === "rules" || kind === "sidebar") && isShortLabel(u.text))) {
       pending.push({ unit: u, occ, kind });
       continue;
     }

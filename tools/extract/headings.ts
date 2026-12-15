@@ -37,9 +37,12 @@ export function sizeMode(units: Unit[]): number | undefined {
 /** Roles a profile gives a unit that is already something else: never a path level, whatever its font. */
 export const DERIVED_ROLES = new Set(["FaqItem", "ErrataItem", "Form", "Boilerplate", "Flavor", "MapLabel", "TraitLine"]);
 
+/** Whether a heading candidate's text holds a letter: a line of digits alone is a number, never a heading. */
+export const hasLetter = (s: string): boolean => /\p{L}/u.test(s);
+
 /** A styled-P heading: a heading font, or a size of at least 1.4x the body size. */
 export function isStyledHeading(u: Unit, body: number, styledFonts: ReadonlySet<string>): boolean {
-  return structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && u.cells === undefined && u.text.trim() !== "" && clean(u.text).length <= MAX_HEADING &&
+  return structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && u.cells === undefined && hasLetter(u.text) && clean(u.text).length <= MAX_HEADING &&
     (styledFonts.has(u.font) || (body > 0 && u.size >= STYLED_RATIO * body));
 }
 

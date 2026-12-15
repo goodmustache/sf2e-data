@@ -13,6 +13,9 @@ function walk(dir: string): string[] {
   });
 }
 
+/** Whether source imports a way to start a process: `child_process`, `Bun.spawn`, `Bun.$`, the `bun` module in either quote, or Bun destructured. */
+const spawnsProcess = (s: string): boolean => /child_process|Bun\.spawn|Bun\.\$|\bfrom\s+["']bun["']|\b(?:require|import)\s*\(\s*["']bun["']\s*\)|=\s*Bun\b(?!\.)/.test(s);
+
 describe("extract tooling runs offline and spawns only through run()", () => {
   it("[EXTRACT-025] no URL under tools/extract/", () => {
     const hits = walk(EXTRACT).filter((f) => /https?:\/\//.test(readFileSync(f, "latin1")));
@@ -43,9 +46,30 @@ describe("extract tooling runs offline and spawns only through run()", () => {
     expect(r.stderr).toBe("not found");
   });
 
+  it.each([
+    'import { spawn } from "bun";',
+    "import { spawn } from 'bun';",
+    "import * as b from 'bun';",
+    "const { spawn } = Bun;",
+    "const { $ } = Bun ;",
+    "const { spawn } = Bun\nspawn('a');",
+    "const b = Bun",
+    'const b = require("bun");',
+    "const b = require('bun');",
+    'const b = await import("bun");',
+    "const b = await import('bun');",
+    'import { x } from "node:child_process";',
+    "Bun.spawn(['a']);",
+  ])("[EXTRACT-026] the spawn scan flags %j", (source) => {
+    expect(spawnsProcess(source)).toBe(true);
+  });
+
+  it.each(['import { x } from "bunyan";', "const bundle = Bunny;", "const x = Bun.version;", "const x = Bunny", 'const y = require("bunyan");'])("[EXTRACT-026] the spawn scan allows %j", (source) => {
+    expect(spawnsProcess(source)).toBe(false);
+  });
+
   it("[EXTRACT-026] spawn appears only in spawn.ts", () => {
-    const spawning = (f: string): boolean => /child_process|Bun\.spawn|Bun\.\$|\bfrom "bun"/.test(readFileSync(f, "utf8"));
-    const hits = walk(EXTRACT).filter((f) => f.endsWith(".ts") && spawning(f));
+    const hits = walk(EXTRACT).filter((f) => f.endsWith(".ts") && spawnsProcess(readFileSync(f, "utf8")));
     expect(hits.map((f) => f.slice(EXTRACT.length + 1))).toEqual(["spawn.ts"]);
   });
 });

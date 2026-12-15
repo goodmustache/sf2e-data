@@ -96,11 +96,27 @@ describe("mergeDropCaps", () => {
   });
 });
 
-function node(role: string, mcids: number[], children: StructNode[] = []): StructNode {
-  return { role, mcids, children };
+function node(role: string, mcids: number[], children: StructNode[] = [], mcidAt?: number[]): StructNode {
+  return mcidAt ? { role, mcids, children, mcidAt } : { role, mcids, children };
 }
 
 describe("joinPage", () => {
+  it("[EXTRACT-009] a leaf's own MCIDs and inline children join in /K order", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("P", [0, 2], [node("Link", [1])], [0, 1])]),
+    };
+    const kept = [it_("see ", { mcid: 0 }), it_("page 4", { mcid: 1 }), it_(" now", { mcid: 2 })];
+    expect(joinPage(page, kept, settings).map((u) => u.text)).toEqual(["see page 4 now"]);
+  });
+  it("[EXTRACT-009] a non-leaf node's own MCIDs and inline children join in /K order around a block child", () => {
+    const page: RawPage = {
+      pdfPage: 1, width: 600, height: 800, items: [],
+      struct: node("Root", [], [node("Sect", [0, 3], [node("Link", [1]), node("H1", [2])], [0, 2])]),
+    };
+    const kept = [it_("a ", { mcid: 0 }), it_("b ", { mcid: 1 }), it_("Head", { mcid: 2 }), it_("c", { mcid: 3 })];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["Sect", "a b"], ["H1", "Head"], ["Sect", "c"]]);
+  });
   it("[EXTRACT-018] a NonStruct wrapper under a P is part of the P's text, not a unit of its own role", () => {
     const page: RawPage = {
       pdfPage: 1, width: 600, height: 800, items: [],
@@ -117,7 +133,7 @@ describe("joinPage", () => {
     const kept = [it_("", { mcid: 0 }), it_("Title", { mcid: 1 }), it_("Body", { mcid: 2 })];
     expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["H1", "Title"], ["P", "Body"]]);
   });
-  it("[EXTRACT-010] units carry the ordinal of their enclosing Sect, per page", () => {
+  it("[EXTRACT-032] units carry the ordinal of their enclosing Sect, per page", () => {
     const page: RawPage = {
       pdfPage: 1, width: 600, height: 800, items: [],
       struct: node("Root", [], [node("P", [0]), node("Sect", [], [node("P", [1]), node("Table", [])]), node("Sect", [], [node("P", [2], [node("Span", [3])])])]),
@@ -222,5 +238,45 @@ describe("joinPage", () => {
     const col2 = texts.findIndex((t) => t.includes("(see page 3)"));
     expect(col1).toBeGreaterThanOrEqual(0);
     expect(col2).toBeGreaterThan(col1);
+  });
+});
+
+describe("joinPage loose lines", () => {
+  const loose = (...lines: Array<[string, Partial<TextItem>]>): TextItem[] =>
+    lines.map(([str, o]) => it_(str, { hasEOL: true, ...o }));
+  const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [] };
+  const texts = (kept: TextItem[], joinLoose: boolean): string[] => joinPage(page, kept, settings, { joinLoose }).map((u) => u.text);
+
+  it("[EXTRACT-008] untitled lines of one column, font and size at a tight pitch join into one paragraph", () => {
+    const kept = loose(["a lamp", { y: 100 }], ["glows on", { y: 88 }], ["a shelf", { y: 76 }]);
+    expect(texts(kept, true)).toEqual(["a lamp glows on a shelf"]);
+  });
+  it("[EXTRACT-008] a line-end hyphen joins with no space", () => {
+    expect(texts(loose(["well-", { y: 100 }], ["lit", { y: 88 }]), true)).toEqual(["well-lit"]);
+  });
+  it("[EXTRACT-008] a font change splits the paragraph", () => {
+    expect(texts(loose(["Glow", { y: 100, font: "Bold" }], ["text", { y: 88 }]), true)).toEqual(["Glow", "text"]);
+  });
+  it("[EXTRACT-008] a size change splits the paragraph", () => {
+    expect(texts(loose(["Glow", { y: 100, size: 12 }], ["text", { y: 86 }]), true)).toEqual(["Glow", "text"]);
+  });
+  it("[EXTRACT-008] a pitch over 1.5 x the size splits the paragraph", () => {
+    expect(texts(loose(["one", { y: 100 }], ["two", { y: 85 }]), true)).toEqual(["one two"]);
+    expect(texts(loose(["one", { y: 100 }], ["two", { y: 84.9 }]), true)).toEqual(["one", "two"]);
+  });
+  it("[EXTRACT-008] a column change splits the paragraph", () => {
+    const kept = loose(["left", { y: 100, x: 0 }], ["right", { y: 88, x: 400 }]);
+    expect(texts(kept, true).sort()).toEqual(["left", "right"]);
+  });
+  it("[EXTRACT-008] with the option off every line is its own unit", () => {
+    expect(texts(loose(["a", { y: 100 }], ["b", { y: 88 }]), false)).toEqual(["a", "b"]);
+  });
+  it("[EXTRACT-008] the option defaults to off", () => {
+    expect(joinPage(page, loose(["a", { y: 100 }], ["b", { y: 88 }]), settings).map((u) => u.text)).toEqual(["a", "b"]);
+  });
+  it("[EXTRACT-008] a joined paragraph's box is the union of its lines", () => {
+    const u = joinPage(page, loose(["a", { y: 100, x: 0, w: 10 }], ["b", { y: 88, x: 5, w: 30 }]), settings, { joinLoose: true })[0];
+    expect(u?.bbox[0]).toBe(0);
+    expect(u?.bbox[2]).toBe(35);
   });
 });

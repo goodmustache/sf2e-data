@@ -51,7 +51,13 @@ export type FixtureOp =
   | { kind: "text"; text: string; x: number; y: number; font: FixtureFont; size: number; mcid?: number }
   | { kind: "artifact"; text: string; x: number; y: number; font: "Body"; size: number }
   | { kind: "rect"; x: number; y: number; w: number; h: number };
-export interface FixtureStruct { role: string; mcids?: { page: number; mcid: number }[]; children?: FixtureStruct[] }
+/** `kids` is one /K array mixing marked content and child elements; when set it replaces `mcids` and `children`. */
+export interface FixtureStruct {
+  role: string;
+  mcids?: { page: number; mcid: number }[];
+  children?: FixtureStruct[];
+  kids?: ({ page: number; mcid: number } | FixtureStruct)[];
+}
 export interface FixtureOutline { title: string; page: number; children?: FixtureOutline[] }
 export interface FixtureDoc {
   tagged: boolean;
@@ -262,15 +268,19 @@ export function writePdf(doc: FixtureDoc): Uint8Array {
     const build = (node: FixtureStruct, parent: number): number => {
       const id = o.reserve();
       const kids: string[] = [];
-      for (const m of node.mcids ?? []) {
+      const mark = (m: { page: number; mcid: number }): void => {
         const pageId = pageIds[m.page - 1];
         if (pageId === undefined) throw new Error(`struct references page ${m.page}`);
         kids.push(`<< /Type /MCR /Pg ${pageId} 0 R /MCID ${m.mcid} >>`);
         const arr = parentArrays[m.page - 1];
         if (arr && arr[m.mcid] === undefined) arr[m.mcid] = id;
+      };
+      const ordered = node.kids ?? [...(node.mcids ?? []), ...(node.children ?? [])];
+      for (const k of ordered) {
+        if ("mcid" in k) mark(k);
+        else kids.push(`${build(k, id)} 0 R`);
       }
-      for (const c of node.children ?? []) kids.push(`${build(c, id)} 0 R`);
-      const first = node.mcids?.[0];
+      const first = (node.kids ?? node.mcids ?? []).find((k): k is { page: number; mcid: number } => "mcid" in k);
       const pg = first ? ` /Pg ${pageIds[first.page - 1]} 0 R` : "";
       o.set(id, `<< /Type /StructElem /S /${node.role} /P ${parent} 0 R${pg} /K [${kids.join(" ")}] >>`);
       return id;

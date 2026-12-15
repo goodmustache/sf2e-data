@@ -41,17 +41,21 @@ function mcidOf(id: unknown): number | undefined {
 
 function mapStruct(node: StructJson): StructNode {
   const mcids: number[] = [];
+  const mcidAt: number[] = [];
   const children: StructNode[] = [];
   for (const child of node.children ?? []) {
     // pdfjs reports /Stm (form XObject) content children the same way; they are treated as page MCIDs.
     if (child.type === "content") {
       const n = mcidOf(child.id);
-      if (n !== undefined) mcids.push(n);
+      if (n !== undefined) {
+        mcids.push(n);
+        mcidAt.push(children.length);
+      }
     } else if (child.role !== undefined) {
       children.push(mapStruct(child));
     }
   }
-  return { role: node.role ?? "", mcids, children };
+  return { role: node.role ?? "", mcids, children, mcidAt };
 }
 
 async function resolvePage(pdf: PDFDocumentProxy, dest: OutlineItem["dest"]): Promise<number | undefined> {

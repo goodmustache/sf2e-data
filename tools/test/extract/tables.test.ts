@@ -213,6 +213,16 @@ describe("trait lines and discovery", () => {
     expect(spliced.map((u) => u.role)).toEqual(["Caption", "Table", "Caption"]);
   });
 
+  it("[EXTRACT-014] a Table's own MCID after its rows is an after-caption, and a caption keeps /K order around an inline child", () => {
+    const kept = [item("see ", 0, 720), item("page 4", 1, 720), item(" now", 2, 720), item("a", 3, 700), item("tail", 4, 650)];
+    const table: StructNode = {
+      role: "Table", mcids: [4], mcidAt: [2],
+      children: [{ role: "Caption", mcids: [0, 2], mcidAt: [0, 1], children: [node("Link", [1])] }, node("TR", [], [node("TD", [3])])],
+    };
+    const out = pageTables(pageOf(node("Document", [], [table])), kept, settings);
+    expect(out.map((u) => [u.role, u.text])).toEqual([["Caption", "see page 4 now"], ["Table", ""], ["Caption", "tail"]]);
+  });
+
   it("[EXTRACT-014] captions between split-table fragments do not block the merge", async () => {
     const doc = await load();
     const [a] = tablesOf(doc, 4);
