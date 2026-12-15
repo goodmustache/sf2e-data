@@ -185,10 +185,16 @@ function envProblem(lexed: Lexed, args: Arg[]): string | undefined {
   return found ? undefined : "without an env option";
 }
 
-/** Why a call that starts Bun (`process.execPath` or `BUN` as its program) doesn't pass `--no-env-file` first, or undefined. */
-function bunWithoutFlag(args: Arg[]): string | undefined {
+const BUN_EXECUTABLES = ["process.execPath", "BUN"];
+/** The names that stand for the Bun executable: `process.execPath`, `BUN`, and each local name bound to one of them (`const bun = BUN`). */
+function bunNames(masked: string): string[] {
+  const aliases = masked.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]*)?=\s*(?:process\s*\.\s*execPath|BUN)(?![\w$])(?!\s*(?:\?\.|\.|\[|\())/g);
+  return [...BUN_EXECUTABLES, ...Array.from(aliases, (m) => m[1]!)];
+}
+/** Why a call that starts Bun (one of `names` as its program) doesn't pass `--no-env-file` first, or undefined. */
+function bunWithoutFlag(args: Arg[], names: string[]): string | undefined {
   const bun = args[0]?.text;
-  if (bun !== "process.execPath" && bun !== "BUN") return undefined;
+  if (bun === undefined || !names.includes(bun)) return undefined;
   return /^\[\s*(?:"--no-env-file"|'--no-env-file'|`--no-env-file`)\s*[,\]]/.test(args[1]?.text ?? "") ? undefined : `${bun} started without --no-env-file`;
 }
 
@@ -202,6 +208,7 @@ export function violations(source: string): string[] {
     if (CHILD_PROCESS.test(lexed.stripped.slice(m.index, m.index + m[0].length))) out.push("child_process loaded dynamically, so the scan can't see its calls");
   }
   const text = without(lexed.masked, ranges);
+  const bun = bunNames(lexed.masked);
   for (const m of text.matchAll(new RegExp(`(?<![\\w$])(${CALL_NAMES})(?![\\w$])`, "g"))) {
     const name = m[1]!;
     const before = text.slice(0, m.index);
@@ -217,17 +224,17 @@ export function violations(source: string): string[] {
     const args = callArgs(lexed, m.index + m[0].length + open[0].length - 1);
     const why = envProblem(lexed, args);
     if (why !== undefined) out.push(`${name}(…) ${why}`);
-    const bunProblem = bunWithoutFlag(args);
+    const bunProblem = bunWithoutFlag(args, bun);
     if (bunProblem !== undefined) out.push(bunProblem);
   }
   // The extract spawn wrapper builds its own environment, so only the Bun flag is checked on its calls.
   for (const m of text.matchAll(/(?<![\w$.])run\s*\(/g)) {
     if (/\bfunction\s+$/.test(text.slice(0, m.index))) continue;
-    const bunProblem = bunWithoutFlag(callArgs(lexed, m.index + m[0].length - 1));
+    const bunProblem = bunWithoutFlag(callArgs(lexed, m.index + m[0].length - 1), bun);
     if (bunProblem !== undefined) out.push(bunProblem);
   }
-  for (const m of lexed.stripped.matchAll(/`#!\$\{process\.execPath\}(?! --no-env-file)/g)) {
-    if (lexed.masked[m.index] === "`") out.push("process.execPath shebang without --no-env-file");
+  for (const m of lexed.stripped.matchAll(/`#!\$\{\s*([\w$.]+)\s*\}(?! --no-env-file)/g)) {
+    if (lexed.masked[m.index] === "`" && bun.includes(m[1]!)) out.push(`${m[1]!} shebang without --no-env-file`);
   }
   for (const space of namespaces) {
     const bare = text.matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(space)}(?![\\w$])(?!\\s*(?:\\?\\.|\\.)\\s*[A-Za-z_$])`, "g"));

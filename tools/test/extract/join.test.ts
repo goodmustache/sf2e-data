@@ -290,8 +290,36 @@ describe("joinPage loose lines", () => {
     it("[EXTRACT-008] a variant of another family does not join", () => {
       expect(two(body, "A lamp glows in", { font: "LampSans-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
     });
+    it.each(["Semibold", "SemiboldItalic", "SemiboldIt", "It", "BoldIt"])("[EXTRACT-008] a %s variant joins", (style) => {
+      expect(two(body, "A lamp glows in", { font: `LampSerif-${style}` })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
+    it.each(["Regular", "Roman"])("[EXTRACT-008] a body face named %s joins its variants", (plain) => {
+      expect(two({ font: `LampSerif-${plain}` }, "A lamp glows in", { font: "LampSerif-It" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(two({ font: `ABCDEF+LampSerif-${plain}` }, "A lamp glows in", { font: "LampSerif" })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
     it("[EXTRACT-008] a style that is not in the list does not join", () => {
-      expect(two(body, "A lamp glows in", { font: "LampSerif-Semibold" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSerif-Condensed" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSerifIt" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+    });
+    it.each(["Bold", "Semibold", "BoldIt"])("[EXTRACT-008] a paragraph's first line set wholly in a %s variant stays apart from a line of another style", (style) => {
+      expect(two({ font: `LampSerif-${style}` }, "Lamp Care", body, "A lamp glows in")).toEqual(["Lamp Care", "A lamp glows in"]);
+    });
+    it("[EXTRACT-008] a heading wrapped over two bold lines stays apart from a line of another style", () => {
+      const lines = loose(["Lamp Care and", { y: 100, font: "LampSerif-Bold" }], ["Upkeep", { y: 88, font: "LampSerif-Bold" }], ["A lamp glows in", { y: 76, ...body }]);
+      expect(texts(lines, true)).toEqual(["Lamp Care and Upkeep", "A lamp glows in"]);
+    });
+    it("[EXTRACT-008] a comma before a bold style and a SemiboldOblique style are variants", () => {
+      expect(two(body, "A lamp glows in", { font: "LampSerif,Bold" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSerif-SemiboldOblique" })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a bold line joins a bold line, and a bold line inside a paragraph joins the line after it", () => {
+      expect(two({ font: "LampSerif-Bold" }, "Lamp Care and", { font: "LampSerif-Bold" }, "Upkeep")).toEqual(["Lamp Care and Upkeep"]);
+      const lines = loose(["Read the", { y: 100, ...body }], ["Lamp Manual", { y: 88, font: "LampSerif-Bold" }], ["for more.", { y: 76, ...body }]);
+      expect(texts(lines, true)).toEqual(["Read the Lamp Manual for more."]);
+    });
+    it("[EXTRACT-008] a first line that only starts bold joins the line after it", () => {
+      const lines = loose(["Lamp Care", { y: 100, x: 10, hasEOL: false, font: "LampSerif-Bold" }], [" A lamp glows in", { y: 100, x: 80, ...body }], ["the dark.", { y: 88, ...body }]);
+      expect(texts(lines, true)).toEqual(["Lamp Care A lamp glows in the dark."]);
     });
     it("[EXTRACT-008] a variant in another size does not join", () => {
       expect(two(body, "A lamp glows in", { y: 86, size: 12, font: "ABCDEF+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
