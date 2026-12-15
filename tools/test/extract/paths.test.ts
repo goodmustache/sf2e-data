@@ -132,6 +132,14 @@ describe("buildPaths review fixes", () => {
     expect(placed.find((p) => p.text === "SPELL LISTS")?.headings).toEqual(["Ch", "Spells", "Spell Lists"]);
   });
 
+  it("[EXTRACT-010] an ampersand matches the word \"and\" in the outline, and the printed wording stays", () => {
+    const ol: OutlineNode[] = [{ title: "Ch", pdfPage: 2, children: [{ title: "Lamps and Wicks", pdfPage: 2, children: [] }] }];
+    const us = [heading(2, "H1", "CH"), heading(2, "H1", "LAMPS & WICKS"), unit(2, "P", BODY)];
+    const placed = buildPaths(us, ol, config, entry);
+    expect(placed.find((p) => p.text === "LAMPS & WICKS")?.heading?.source).toBe("outline");
+    expect(placed.at(-1)?.headings).toEqual(["Ch", "Lamps & Wicks"]);
+  });
+
   it("[EXTRACT-032] a sidebar ends at the page break; its continuation is main flow and adds no level", () => {
     const us = [...units().slice(0, 6), sidebarUnit(4, "The lamp must be trimmed weekly."), unit(4, "P", BODY)];
     const placed = buildPaths(us, outline(), config, entry);

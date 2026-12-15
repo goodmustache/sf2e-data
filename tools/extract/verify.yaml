@@ -401,7 +401,7 @@ expectations:
     textSha: a3138ee9
   - name: player-core-appendix-sibling
     book: player-core
-    id: player-core/glossary-index@p442#heading-1
+    id: player-core/glossary-index#heading-1
     headings: [Glossary & Index]
     page: "442"
     pdfPage: 443
