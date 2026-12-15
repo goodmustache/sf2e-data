@@ -149,8 +149,14 @@ export interface JoinOptions {
   joinLoose?: boolean;
 }
 
+/** A style suffix after `-` or `,`: a weight (Regular, Roman, Semibold, Bold), a slant (Italic, It, Oblique), or a weight then a slant. */
+const STYLE = /[-,](?:Regular|Roman|Semibold|Bold|Italic|It|Oblique|(?:Semibold|Bold)(?:Italic|It|Oblique))$/i;
+/** A font name without its subset prefix. */
+const unprefixed = (font: string): string => font.replace(/^[A-Z]{6}\+/, "");
 /** A font name without its subset prefix and its style suffix: the face's family. */
-const family = (font: string): string => font.replace(/^[A-Z]{6}\+/, "").replace(/[-,](?:Bold|Italic|Oblique|BoldItalic|BoldOblique)$/i, "");
+const family = (font: string): string => unprefixed(font).replace(STYLE, "");
+/** Whether a font's style suffix is a bold weight (Semibold or Bold, with or without a slant). */
+const isBold = (font: string): boolean => /bold/i.test(STYLE.exec(unprefixed(font))?.[0] ?? "");
 
 /** Whether a line ends a sentence (closing quotes and brackets after the stop count). */
 const endsSentence = (line: TextItem[]): boolean => /[.!?:]["'”’)\]]*$/.test(line.map((i) => i.str).join("").trimEnd());
@@ -292,8 +298,10 @@ function looseUnits(
     for (const line of lines) {
       const head = firstVisible(line) as TextItem;
       const before = prev === undefined ? undefined : firstVisible(prev);
+      // A paragraph set wholly in a bold weight so far is a heading on its own lines: it takes no line of another style.
+      const boldLead = para.length > 0 && para.every((i) => i.str.trim() === "" || isBold(i.font));
       const joins = joinLoose && prev !== undefined && before !== undefined &&
-        (head.font === before.font || (family(head.font) === family(before.font) && !endsSentence(prev))) &&
+        (head.font === before.font || (family(head.font) === family(before.font) && !endsSentence(prev) && !boldLead)) &&
         head.size === before.size && before.y - head.y <= LOOSE_PITCH * head.size;
       if (!joins && para.length > 0) {
         emit(para);
