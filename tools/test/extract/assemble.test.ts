@@ -299,7 +299,7 @@ describe("assemble kinds and fields", () => {
 });
 
 describe("assemble heading actions", () => {
-  it("[EXTRACT-010] a path-level heading carries the glyph tokens printed in it as actions", () => {
+  it("[EXTRACT-030] a path-level heading carries the glyph tokens printed in it as actions", () => {
     const blocks = assemble([unit(3, "P", "LIGHT LAMP [one-action]", { heading: { level: 3, source: "styled" }, actions: ["one-action"], entryPath: [...SECTION, "Light Lamp"] })], entry, pageMap);
     expect(blocks[0]?.actions).toEqual(["one-action"]);
     expect(blocks[0]?.headings.at(-1)).toBe("Light Lamp");

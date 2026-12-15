@@ -146,8 +146,9 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
       isHeading = true;
       seenHeads.add(u.entry);
       const key = keyOf(u.entryPath);
-      // A stat block merges into the entry its path's heading opened, when every entry opened since is a sidebar box or lies
-      // under that path (a box or subsection inside it): a box can sit between an intro and its stat block (EXTRACT-010).
+      // A stat block merges into the entry its path's heading opened when the last entry opened is that entry or, in the main
+      // flow, lies under that path (a subsection); main-flow stat blocks skip entries opened in sidebar boxes, since a box can
+      // sit between an intro and its stat block (EXTRACT-007, EXTRACT-034).
       const boxed = u.sidebar !== undefined;
       const last = boxed ? lastOpened : lastMain;
       const under = last !== undefined && u.entryPath.length > 0 && last.path.length > u.entryPath.length && u.entryPath.every((l, i) => last.path[i] === l);

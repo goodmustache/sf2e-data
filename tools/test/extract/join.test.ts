@@ -133,7 +133,7 @@ describe("joinPage", () => {
     const kept = [it_("", { mcid: 0 }), it_("Title", { mcid: 1 }), it_("Body", { mcid: 2 })];
     expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["H1", "Title"], ["P", "Body"]]);
   });
-  it("[EXTRACT-010] units carry the ordinal of their enclosing Sect, per page", () => {
+  it("[EXTRACT-032] units carry the ordinal of their enclosing Sect, per page", () => {
     const page: RawPage = {
       pdfPage: 1, width: 600, height: 800, items: [],
       struct: node("Root", [], [node("P", [0]), node("Sect", [], [node("P", [1]), node("Table", [])]), node("Sect", [], [node("P", [2], [node("Span", [3])])])]),

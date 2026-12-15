@@ -138,7 +138,7 @@ const LABEL_VALUE = /^[^:]+:\s*\S/;
 
 /**
  * Joins consecutive heading units of one font, size and role that are stacked on a page with no text between them
- * into one unit: a title wrapped over several lines is one printed heading (EXTRACT-010). Only titles join: lines of
+ * into one unit: a title wrapped over several lines is one printed heading (EXTRACT-030). Only titles join: lines of
  * at least 1.4x the page's body size that contain letters, the next one not a "label: value" line.
  */
 function joinWrappedTitles(units: Unit[], styledFonts: ReadonlySet<string>, bookMode: number, config: BooksConfig): Unit[] {
@@ -210,7 +210,7 @@ interface TagOrder {
 interface Printed { units: Unit[]; tag: Map<Unit, TagOrder>; box: Set<Unit>; starts: Set<Unit>; moved: Set<Unit> }
 
 /**
- * Puts boxes where they are printed (EXTRACT-010). A box is a run of consecutive units of one page in one numbered Sect other
+ * Puts boxes where they are printed (EXTRACT-034). A box is a run of consecutive units of one page in one numbered Sect other
  * than the page's main Sect (the one with the most text); units outside any Sect or in the main Sect are the main flow.
  * Tagged PDFs often tag a box after the main text printed below or beside it, so the box moves earlier, never later: to
  * just before the first earlier main-flow unit of its page whose top lies below the box's top and that overlaps the box

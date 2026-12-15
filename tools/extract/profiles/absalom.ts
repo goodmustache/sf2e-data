@@ -694,7 +694,7 @@ function runsOf(page: RawPage, settings: ProfileSettings): Run[] {
 const sameKey = (a: string, b: string): boolean => a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();
 
 /**
- * The outline of an untagged book with no PDF outline, read from its contents pages [EXTRACT-016]: a page with three or more
+ * The outline of an untagged book with no PDF outline, read from its contents pages [EXTRACT-038]: a page with three or more
  * dot-leader lines ("Title . . . 14") is a contents page. A leader line is an entry at the PDF page whose printed label is its
  * number; an uppercase line at 0.85 x the entry size or more without a leader is a group title (consecutive such lines join),
  * holding the entries after it. An uppercase leader line is a group with its own page, or ends the title lines above it. A group without one sits at the

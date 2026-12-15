@@ -510,7 +510,7 @@ describe("absalom contents outline", () => {
   };
   const heading = (text: string, pdfPage: number): Unit => ({ pdfPage, role: "H1", structPath: [], text, font: "f", size: 20, bbox: [0, 0, 1, 1] });
 
-  it("[EXTRACT-016] the contents pages give the outline: a Contents node first, groups hold their entries, printed pages map to PDF pages", () => {
+  it("[EXTRACT-038] the contents pages give the outline: a Contents node first, groups hold their entries, printed pages map to PDF pages", () => {
     const outline = absalomOutline(doc, [heading("FIXTURE ARCHIVE", 4)], settings, [null, "1", "2", "3", "4"]);
     expect(outline).toEqual([
       { title: "Contents", pdfPage: 2, children: [] },
@@ -535,7 +535,7 @@ describe("absalom contents outline", () => {
     ]);
   });
 
-  it("[EXTRACT-016] a book without dot-leader contents lines has no outline", () => {
+  it("[EXTRACT-038] a book without dot-leader contents lines has no outline", () => {
     expect(absalomOutline({ ...doc, pages: doc.pages.map((p) => ({ ...p, items: [] })) }, [], settings, [])).toEqual([]);
   });
 });
