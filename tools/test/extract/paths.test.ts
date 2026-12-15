@@ -869,6 +869,34 @@ describe("buildPaths outline sidebar depth", () => {
     expect(find(placed, "Oil burns slower than tallow.")?.headings).toEqual(["Lamp Faiths", "Lamp Saints", "The Oil Cycle"]);
   });
 
+  it("[EXTRACT-033] a sidebar node between a box and its next sibling does not count as that sibling: the box stays under the level read on an earlier page", () => {
+    const chain = ["Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
+    const outline = chainOutline(chain, "Wick Grades", "sibling");
+    outline[0]?.children[0]?.children[0]?.children.push({ title: "Sidebar: Oil Notes", pdfPage: 4, children: [] });
+    const placed = buildPaths(chainUnits(chain, "Wick Grades"), outline, config, entry);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Wick Grades"]);
+  });
+
+  it("[EXTRACT-033] a box whose next sibling starts on its page stays under an open level that is not its own sibling", () => {
+    const outline: OutlineNode[] = [{
+      title: "Chapter 1: Lamps", pdfPage: 2,
+      children: [{
+        title: "Lamp Top", pdfPage: 3,
+        children: [
+          { title: "Lamp Alpha", pdfPage: 3, children: [{ title: "Lamp Deep", pdfPage: 3, children: [] }] },
+          { title: "Lamp Beta", pdfPage: 4, children: [{ title: "Sidebar: Wick Grades", pdfPage: 4, children: [] }, { title: "Lamp Gamma", pdfPage: 4, children: [] }] },
+        ],
+      }],
+    }];
+    const units = [
+      heading(3, "H1", "LAMP TOP"), heading(3, "H2", "LAMP ALPHA"), heading(3, "H3", "LAMP DEEP"), unit(3, "P", BODY),
+      unit(4, "P", "The text of the open level goes on over the page."),
+      sidebarUnit(4, "WICK GRADES", { font: "FixtureSidebar" }), sidebarUnit(4, "Never leave a lamp burning."),
+    ];
+    const placed = buildPaths(units, outline, config, entry);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Top", "Lamp Alpha", "Lamp Deep", "Wick Grades"]);
+  });
+
   it("[EXTRACT-033] an outline sidebar beside a level printed on the box's own page sits under the levels above its outline node", () => {
     const chain = ["Lamp Intro", "Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
     const placed = buildPaths(chainUnits(chain, "Wick Grades", 4), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
@@ -2068,6 +2096,35 @@ describe("buildPaths number labels and diagram keys", () => {
       sidebarUnit(2, "Oil burns slowly.", { sect: 4 }), sidebarUnit(2, "Keep it sealed.", { sect: 4 }),
     ], ol, config, entry);
     expect(captions(titled)).toEqual([]);
+  });
+
+  describe("names on art refusals", () => {
+    const art = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { font: "FixtureArt", size: 12, structPath: ["Document", "Sect"], sect: 3, ...extra });
+    const lead = (): Unit[] => [heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main(`More lamp text here. ${"A lamp glows. ".repeat(20)}`)];
+    const isArt = (u: Unit): boolean => captions(buildPaths([...lead(), u], ol, config, entry)).includes(u.text);
+
+    it("[EXTRACT-039] the unit the refusals vary is a caption", () => {
+      expect(isArt(art("Old Lamp Keeper"))).toBe(true);
+    });
+
+    it.each([
+      { why: "a line longer than a heading", unit: art(`Old ${"lamp ".repeat(31)}keeper`) },
+      { why: "closing punctuation", unit: art("Old Lamp Keeper.") },
+      { why: "a struct heading", unit: art("Old Lamp Keeper", { role: "H3" }) },
+      { why: "a derived role", unit: art("Old Lamp Keeper", { role: "Flavor" }) },
+      { why: "an entry heading", unit: art("Glowmoth CREATURE 3") },
+      { why: "a table cell", unit: art("Old Lamp Keeper", { cells: [["Old Lamp Keeper"]] } as Partial<Unit>) },
+      { why: "capitals only", unit: art("OLD LAMP KEEPER", { font: "FixtureArt" }) },
+      { why: "body size", unit: art("Old Lamp Keeper", { size: 10 }) },
+    ])("[EXTRACT-039] a name on art is refused for $why", ({ unit: u }) => {
+      expect(isArt(u)).toBe(false);
+    });
+
+    it("[EXTRACT-039] a line alone in the page's main Sect is not a name on art", () => {
+      const page = [heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main("Ok"), art("Old Lamp Keeper")];
+      expect(captions(buildPaths(page, ol, config, entry))).toEqual([]);
+      expect(captions(buildPaths([...page, main(BODY.repeat(3))], ol, config, entry))).toEqual(["Old Lamp Keeper"]);
+    });
   });
 
   // Known limits: nothing in a name's type sets it apart from a heading, or the outline names it a heading.

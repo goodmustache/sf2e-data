@@ -257,14 +257,54 @@ describe("joinPage loose lines", () => {
   it("[EXTRACT-008] a font change splits the paragraph", () => {
     expect(texts(loose(["Glow", { y: 100, font: "Bold" }], ["text", { y: 88 }]), true)).toEqual(["Glow", "text"]);
   });
-  it("[EXTRACT-008] a style variant of the paragraph's face (italic, bold) continues it unless the line before ends a sentence", () => {
+  describe("a style variant of the paragraph's face", () => {
     const body = { font: "LampSerif" };
-    const italic = { font: "ABCDEF+LampSerif-Italic" };
-    expect(texts(loose(["A lamp is listed in", { y: 100, ...body }], ["Lamp Manual.", { y: 88, ...italic }]), true)).toEqual(["A lamp is listed in Lamp Manual."]);
-    expect(texts(loose(["Read the", { y: 100, ...body }], ["Lamp Manual", { y: 88, ...italic }], ["for more.", { y: 76, ...body }]), true)).toEqual(["Read the Lamp Manual for more."]);
-    expect(texts(loose(["A lamp glows.", { y: 100, ...body }], ["Lamp Manual", { y: 88, ...italic }]), true)).toEqual(["A lamp glows.", "Lamp Manual"]);
-    expect(texts(loose(["A lamp glows in", { y: 100, ...body }], ["Lamp Manual", { y: 88, font: "LampSans-Italic" }]), true)).toEqual(["A lamp glows in", "Lamp Manual"]);
-    expect(texts(loose(["A lamp glows in", { y: 100, ...body }], ["Lamp Manual", { y: 86, size: 12, ...italic }]), true)).toEqual(["A lamp glows in", "Lamp Manual"]);
+    const two = (first: Partial<TextItem>, text1: string, second: Partial<TextItem>, text2 = "Lamp Manual"): string[] =>
+      texts(loose([text1, { y: 100, ...first }], [text2, { y: 88, ...second }]), true);
+
+    it("[EXTRACT-008] an italic variant continues the paragraph unless the line before ends a sentence", () => {
+      expect(two(body, "A lamp is listed in", { font: "ABCDEF+LampSerif-Italic" }, "Lamp Manual.")).toEqual(["A lamp is listed in Lamp Manual."]);
+    });
+    it("[EXTRACT-008] a variant line between two lines of the body face joins both", () => {
+      const lines = loose(["Read the", { y: 100, ...body }], ["Lamp Manual", { y: 88, font: "ABCDEF+LampSerif-Italic" }], ["for more.", { y: 76, ...body }]);
+      expect(texts(lines, true)).toEqual(["Read the Lamp Manual for more."]);
+    });
+    it.each(["Bold", "Italic", "Oblique", "BoldItalic", "BoldOblique"])("[EXTRACT-008] a %s variant joins", (style) => {
+      expect(two(body, "A lamp glows in", { font: `LampSerif-${style}` })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a comma before the style joins as a hyphen does", () => {
+      expect(two(body, "A lamp glows in", { font: "LampSerif,Italic" })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
+    it("[EXTRACT-008] the style suffix is matched case-insensitively", () => {
+      expect(two(body, "A lamp glows in", { font: "LampSerif-ITALIC" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSerif-boldoblique" })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a subset prefix of six capitals on either line is ignored", () => {
+      expect(two({ font: "ABCDEF+LampSerif" }, "A lamp glows in", { font: "LampSerif-Bold" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(two({ font: "ABCDEF+LampSerif" }, "A lamp glows in", { font: "UVWXYZ+LampSerif-Bold" })).toEqual(["A lamp glows in Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a prefix of other than six capitals is part of the family name", () => {
+      expect(two(body, "A lamp glows in", { font: "ABCDE+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "abcdef+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a variant of another family does not join", () => {
+      expect(two(body, "A lamp glows in", { font: "LampSans-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a style that is not in the list does not join", () => {
+      expect(two(body, "A lamp glows in", { font: "LampSerif-Semibold" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+    });
+    it("[EXTRACT-008] a variant in another size does not join", () => {
+      expect(two(body, "A lamp glows in", { y: 86, size: 12, font: "ABCDEF+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+    });
+    it.each([".", "!", "?", ":", ".\u201d", ".)", "!\"", ".]", ".\u2019", ".'"])("[EXTRACT-008] a line ending %j ends a sentence, so a variant starts a paragraph", (end) => {
+      expect(two(body, `A lamp glows${end}`, { font: "LampSerif-Italic" })).toEqual([`A lamp glows${end}`, "Lamp Manual"]);
+    });
+    it.each([",", ";", ")", "\u201d"])("[EXTRACT-008] a line ending %j alone does not end a sentence", (end) => {
+      expect(two(body, `A lamp glows${end}`, { font: "LampSerif-Italic" })).toEqual([`A lamp glows${end} Lamp Manual`]);
+    });
+    it("[EXTRACT-008] trailing space after the stop does not hide the sentence end", () => {
+      expect(two(body, "A lamp glows. ", { font: "LampSerif-Italic" })).toHaveLength(2);
+    });
   });
   it("[EXTRACT-008] a size change splits the paragraph", () => {
     expect(texts(loose(["Glow", { y: 100, size: 12 }], ["text", { y: 86 }]), true)).toEqual(["Glow", "text"]);
