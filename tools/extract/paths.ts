@@ -569,17 +569,24 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   /**
    * An outline sidebar node sits beside the level at its own depth: when the level open at that depth (a level placed at an
    * outline node) was printed on the box's own page, the box sits under the levels shallower than its node. A level opened on
-   * an earlier page holds the box in its text, and a level placed at one of the box node's outline ancestors (the first level
+   * an earlier page holds the box in its text, unless it is the box node's sibling and the box node's next sibling starts
+   * on the box's page (the box is printed between two sections of their parent), and a level placed at one of the box node's outline ancestors (the first level
    * carrying that node; a printed heading placed under it by position carries it too) always holds it, whatever depth the
    * printed nesting gave that level. A box that interrupts the text of a heading placed by position deeper than the open
    * level (one the outline does not list, such as an action under a skill's trained actions), so that the main flow after
    * the box on its page is more of that text, is printed inside that heading, which the outline's depth does not describe:
    * it stays there.
    */
+  /** Whether the outline node's next sibling that is not a sidebar starts on the page. */
+  const nextSiblingOn = (node: Flat, page: number): boolean => {
+    const next = flat.slice(flat.indexOf(node) + 1).find((f) => f.parent === node.parent && f.node.mark !== "sidebar");
+    return next?.node.pdfPage === page;
+  };
   const besideOpen = (node: Flat, u: Unit, at: number): string[] | undefined => {
     const holds = (l: Level): boolean => l.chapter === true || (l.node !== undefined && under(node, l.node) && stack.find((m) => m.node === l.node) === l);
     const open = stack.find((l) => !holds(l) && l.node !== undefined && l.depth >= node.depth);
-    if (open?.unit?.pdfPage !== u.pdfPage) return undefined;
+    if (open === undefined) return undefined;
+    if (open.unit?.pdfPage !== u.pdfPage && !(open.node?.parent === node.parent && nextSiblingOn(node, u.pdfPage))) return undefined;
     const last = stack.at(-1);
     if (last !== undefined && last !== open && last.positional === true && last.depth > open.depth && textAfterBox(at)) return undefined;
     return stack.filter((l) => holds(l) || l.depth < node.depth).map((l) => l.title);

@@ -343,6 +343,30 @@ expectations:
     pdfPage: 40
     kind: heading
     textSha: a4c0a66b
+  - name: player-core-box-between-deities
+    book: player-core
+    id: player-core/introduction/religion/deities/future-clerics#heading-1
+    headings: [Introduction, Religion, Deities, Future Clerics]
+    page: "36"
+    pdfPage: 37
+    kind: heading
+    textSha: e3ebb4d4
+  - name: player-core-box-between-worlds
+    book: player-core
+    id: player-core/introduction/exploring-the-galaxy/the-pact-worlds/starfinder-society#heading-1
+    headings: [Introduction, Exploring the Galaxy, The Pact Worlds, Starfinder Society]
+    page: "34"
+    pdfPage: 35
+    kind: heading
+    textSha: 9bcc6691
+  - name: tech-core-box-between-sections
+    book: tech-core
+    id: tech-core/tactical-starship-combat/creating-starships/explorer#heading-2
+    headings: [Tactical Starship Combat, Creating Starships, Explorer]
+    page: "198"
+    pdfPage: 199
+    kind: heading
+    textSha: aa279df3
   - name: player-core-boxed-stat-block
     book: player-core
     id: player-core/spells/spells/phantasmal-minion-statistics/phantasmal-minion@p350#heading-1

@@ -813,7 +813,7 @@ describe("buildPaths outline sidebar depth", () => {
     sidebarUnit(4, "Never leave a lamp burning."),
   ];
 
-  // Shaped like Player Core's Magical Traditions, Damage Dice, Weapon Categories and Alternate Ancestry Boosts boxes.
+  // Shaped like Player Core's Magical Traditions and Alternate Ancestry Boosts boxes: no outline sibling of the box starts on its page.
   it.each([
     { shape: "a sibling of a level two deep", chain: ["Lamp Spells", "Wick Spells", "Casters with Wick Spells"], as: "sibling" as const },
     { shape: "a sibling of a level one deep", chain: ["Lamp Gear", "Lamps", "Improvised Lamps"], as: "sibling" as const },
@@ -822,6 +822,18 @@ describe("buildPaths outline sidebar depth", () => {
   ])("[EXTRACT-033] an outline sidebar read in a level printed on an earlier page stays under that level ($shape)", ({ chain, as }) => {
     const placed = buildPaths(chainUnits(chain, "Wick Grades"), chainOutline(chain, "Wick Grades", as), config, entry);
     expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Wick Grades"]);
+  });
+
+  // Shaped like Player Core's Future Clerics box between two deities and Tech Core's Explorer box between two sections.
+  it("[EXTRACT-033] an outline sidebar read in a level printed on an earlier page sits beside it when the box's next outline sibling starts on the box's page", () => {
+    const chain = ["Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
+    const outline = chainOutline(chain, "Wick Grades", "sibling");
+    outline[0]?.children[0]?.children[0]?.children.push({ title: "The Oil Cycle", pdfPage: 4, children: [] });
+    const units = [...chainUnits(chain, "Wick Grades"), heading(4, "H3", "THE OIL CYCLE"), unit(4, "P", "Oil burns slower than tallow.")];
+    const placed = buildPaths(units, outline, config, entry);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Faiths", "Lamp Saints", "Wick Grades"]);
+    expect(find(placed, "The text of the last level goes on over the page.")?.headings).toEqual(chain);
+    expect(find(placed, "Oil burns slower than tallow.")?.headings).toEqual(["Lamp Faiths", "Lamp Saints", "The Oil Cycle"]);
   });
 
   it("[EXTRACT-033] an outline sidebar beside a level printed on the box's own page sits under the levels above its outline node", () => {
