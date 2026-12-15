@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Environments for the child processes of tests, built from scratch by variable name (RELEASE-010).
 
+/** The Bun that runs the tests; `bun` from `PATH` when a test file runs under node (`bunx vitest`), where `process.execPath` is node and rejects Bun's flags. */
+export const BUN = process.versions.bun === undefined ? "bun" : process.execPath;
+
 /** `PATH`, `DO_NOT_TRACK` when set (so Bun uploads no crash reports), and no user git configuration: no signing, hooks or templates. Add what a test needs through `extra`. */
 export function testEnv(extra: Record<string, string | undefined> = {}): Record<string, string | undefined> {
   const env: Record<string, string | undefined> = { PATH: process.env["PATH"], GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };

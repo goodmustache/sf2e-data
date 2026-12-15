@@ -111,6 +111,24 @@ describe("child process environments in test/ and tools/test/ [RELEASE-010]", ()
     expect(violations(source)).toContain("process.execPath started without --no-env-file");
   });
 
+  it.each(["spawnSync(BUN, [script], { env: testEnv() });", 'execFileSync(BUN, ["-e", code], { env: testEnv() });'])("[RELEASE-010] the scan flags a BUN child without --no-env-file: %j", (source) => {
+    expect(violations(source)).toContain("BUN started without --no-env-file");
+  });
+
+  it.each(["await run(BUN, [script]);", 'const r = await run(process.execPath, ["-e", code]);'])("[RELEASE-010] the scan flags a Bun child started through run() without --no-env-file: %j", (source) => {
+    expect(violations(source)).toEqual([expect.stringMatching(/started without --no-env-file$/)]);
+  });
+
+  it("[RELEASE-010] the scan allows run() of a Bun child with --no-env-file first, and ignores a run() of another program or a .run() method", () => {
+    expect(violations('await run(BUN, ["--no-env-file", "-e", code]);')).toEqual([]);
+    expect(violations('await run("sf2e-no-such-program", []);')).toEqual([]);
+    expect(violations("await job.run(BUN, [script]);")).toEqual([]);
+  });
+
+  it("[RELEASE-010] the scan allows a BUN child with --no-env-file first", () => {
+    expect(violations('spawnSync(BUN, ["--no-env-file", script], { env: testEnv() });')).toEqual([]);
+  });
+
   it("[RELEASE-010] the scan allows a Bun child with --no-env-file first", () => {
     expect(violations('spawnSync(process.execPath, ["--no-env-file", script], { env: testEnv() });')).toEqual([]);
   });

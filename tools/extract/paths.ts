@@ -14,7 +14,7 @@ interface Flat { node: Outlined; depth: number; key: string; used: boolean; pare
  * `content` is what the main flow placed directly under it so far: tables only, or other text; `before` is the path as it
  * was where its heading was read.
  */
-interface Level { content?: "tables" | "text"; before?: Level[]; printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit?: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
+interface Level { content?: "tables" | "text"; before?: Level[]; printedLevel?: boolean; minor?: "section" | "sub"; positional?: boolean; peak?: number; font?: string; depth: number; title: string; node?: Flat; unit: Unit; chapter?: boolean; style?: string; size?: number; margin?: { page: number; sect: number } }
 interface Sidebar {
   title: string; sect: boolean; sectNo?: number; untitled?: boolean;
   /** Type size of the box's title; an untitled box has none. */
@@ -44,8 +44,8 @@ const BOX_TITLE_RATIO = 1.1;
 /** A unit in a boxed sidebar at least this many times the body size, and short, is a subheading. */
 const BOX_SUBHEADING_RATIO = 1.15;
 
-/** Match key: case, spacing and parentheses ignored, so a printed level suffix "19TH" matches the outline's "(19th)". */
-const key = (s: string): string => s.replace(/[\s()]+/g, "").toLowerCase();
+/** Match key: case, spacing and parentheses ignored, so a printed level suffix "19TH" matches the outline's "(19th)"; "&" reads as "and", the word either may spell out. */
+const key = (s: string): string => s.replace(/&/g, "and").replace(/[\s()]+/g, "").toLowerCase();
 
 /** Shortest key that a one-letter difference may still match: shorter names differ in too few letters to tell apart. */
 const NEAR_MIN = 6;
@@ -104,6 +104,9 @@ const NUMBER_LABEL = /^\d+(?:-\p{L}+)?(?:\s+\d+)*(?:\s+\p{L}[\p{L}'’-]*){0,3}$
 
 /** How many number labels mark a page's numbers as labels rather than stat values (one HP value beside its ancestry). */
 const MIN_LABELS = 3;
+
+/** The most words a name label on art holds. */
+const MAX_LABEL_WORDS = 3;
 
 /** A diagram key's numbered paragraph: "1. …", "2. …" in order. */
 const KEY_ITEM = /^(\d+)\.\s/;
@@ -377,7 +380,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   for (const u of kept) byPage.set(u.pdfPage, [...(byPage.get(u.pdfPage) ?? []), u]);
   const bookMode = sizeMode(kept) ?? 0;
 
-  /** Entry names per page, and those of stat blocks, for art captions (EXTRACT-011). */
+  /** Entry names per page, and those of stat blocks, for art captions (EXTRACT-039). */
   const statNames = new Map<number, Set<string>>();
   const entryNames = new Map<number, Set<string>>();
   const addName = (names: Map<number, Set<string>>, page: number, name: string): void => {
@@ -433,7 +436,18 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     const statValue = (k: number): boolean => head(pageUnits[k - 1]) && pageUnits[k - 1] !== undefined && head(pageUnits[k + 1]);
     const found = pageUnits.filter((u, k) => u.cells === undefined && !DERIVED_ROLES.has(u.role) && NUMBER_LABEL.test(clean(u.text)) &&
       !(u.font === pageFont && u.size === pageBody) && !statValue(k));
-    if (found.length >= MIN_LABELS) for (const u of found) labels.add(u);
+    if (found.length < MIN_LABELS) continue;
+    for (const u of found) labels.add(u);
+    // A name set on the same art (a creature's name beside its token): a short line in a number label's font, alone in its Sect.
+    const labelFonts = new Set(found.map((u) => u.font));
+    const perSect = new Map<number, number>();
+    for (const u of pageUnits) if (u.sect !== undefined) perSect.set(u.sect, (perSect.get(u.sect) ?? 0) + 1);
+    for (const u of pageUnits) {
+      const t = clean(u.text);
+      if (u.sect === undefined || perSect.get(u.sect) !== 1 || !labelFonts.has(u.font) || u.cells !== undefined || DERIVED_ROLES.has(u.role) || structLevel(u.role) > 0 || isCandidate(u, pageBody)) continue;
+      if (!hasLetter(t) || t.split(/\s+/).length > MAX_LABEL_WORDS || /[.!?:;,]$/.test(t) || (u.font === pageFont && u.size === pageBody) || parseEntryHeading(u.text, config.entryTypes) !== undefined) continue;
+      labels.add(u);
+    }
   }
   /**
    * Diagram key candidates: a numbered Sect of a page whose first unit, a non-structural title, is followed only by paragraphs
@@ -552,10 +566,23 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   let boxFaces = new Set<string>();
   /** How many of the page's units each numbered Sect holds. */
   let sectUnits = new Map<number, number>();
+  /** The page's main Sect: the one with the most text. */
+  let mainSectNo: number | undefined;
   /** The unit that took each outline sidebar node as its box's title. */
   const titledBy = new Map<Flat, Unit>();
   /** Units of diagram keys found so far. */
   const keyUnits = new Set<Unit>();
+  /** Diagram keys read before the heading they name: the heading, and the key's captions placed after it. */
+  const keyFor = new Map<Unit, Placed[]>();
+  const heldKey = new Map<Unit, Unit>();
+  /** Places a held key right after the heading it names, under that heading's path. */
+  const flushKey = (named: Unit | undefined): void => {
+    const held = named === undefined ? undefined : keyFor.get(named);
+    if (named === undefined || held === undefined) return;
+    keyFor.delete(named);
+    const headings = out.at(-1)?.headings ?? path();
+    for (const c of held) out.push({ ...c, headings });
+  };
   const face = (p: Unit): string => p.font + "|" + String(p.size);
   /** Outline nodes of levels that a heading of their own style, or a larger one, closed: they are never reopened. */
   const closedByType = new Set<Flat>();
@@ -566,10 +593,16 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const boxPath = (): string[] => sidebar?.base ?? path();
   /** Whether an outline node lies under another. */
   const under = (f: Flat, of: Flat): boolean => f.parent !== undefined && (f.parent === of || under(f.parent, of));
+  /** Whether the outline node's next sibling that is not a sidebar starts on the page. */
+  const nextSiblingOn = (node: Flat, page: number): boolean => {
+    const next = flat.slice(flat.indexOf(node) + 1).find((f) => f.parent === node.parent && f.node.mark !== "sidebar");
+    return next?.node.pdfPage === page;
+  };
   /**
    * An outline sidebar node sits beside the level at its own depth: when the level open at that depth (a level placed at an
    * outline node) was printed on the box's own page, the box sits under the levels shallower than its node. A level opened on
-   * an earlier page holds the box in its text, and a level placed at one of the box node's outline ancestors (the first level
+   * an earlier page holds the box in its text, unless it is the box node's sibling and the box node's next sibling starts
+   * on the box's page (the box is printed between two sections of their parent), and a level placed at one of the box node's outline ancestors (the first level
    * carrying that node; a printed heading placed under it by position carries it too) always holds it, whatever depth the
    * printed nesting gave that level. A box that interrupts the text of a heading placed by position deeper than the open
    * level (one the outline does not list, such as an action under a skill's trained actions), so that the main flow after
@@ -579,7 +612,8 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const besideOpen = (node: Flat, u: Unit, at: number): string[] | undefined => {
     const holds = (l: Level): boolean => l.chapter === true || (l.node !== undefined && under(node, l.node) && stack.find((m) => m.node === l.node) === l);
     const open = stack.find((l) => !holds(l) && l.node !== undefined && l.depth >= node.depth);
-    if (open?.unit?.pdfPage !== u.pdfPage) return undefined;
+    if (open === undefined) return undefined;
+    if (open.unit.pdfPage !== u.pdfPage && !(open.node?.parent === node.parent && nextSiblingOn(node, u.pdfPage))) return undefined;
     const last = stack.at(-1);
     if (last !== undefined && last !== open && last.positional === true && last.depth > open.depth && textAfterBox(at)) return undefined;
     return stack.filter((l) => holds(l) || l.depth < node.depth).map((l) => l.title);
@@ -671,6 +705,22 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   /** The levels open where an ancestry stat box began: the section beside the box resumes at them after it. */
   let besideBox: Level[] | undefined;
   const index = new Map(kept.map((u, i) => [u, i]));
+  const printedAt = new Map(order.units.map((u, k) => [u, k]));
+  /** Whether a unit is the only one of its numbered Sect on its page, outside the page's main Sect, and set in the face of `like`. */
+  const soloSect = (x: Unit | undefined, like: Unit): boolean =>
+    x !== undefined && x.pdfPage === like.pdfPage && x.sect !== undefined && x.sect !== mainSectNo && sectUnits.get(x.sect) === 1 && face(x) === face(like);
+  /**
+   * A name printed on art: a short mixed-case line set larger than the body, no heading, alone in its Sect beside the main flow. Lines
+   * of one face in a row are a legend, a line before a box of more lines is that box's title, and a line naming an outline node on its page is a heading.
+   */
+  const isSoloArt = (u: Unit, i: number): boolean => {
+    const text = clean(u.text);
+    const next = kept[i + 1];
+    const titlesBox = next !== undefined && next.pdfPage === u.pdfPage && next.sect !== undefined && next.sect !== mainSectNo && (sectUnits.get(next.sect) ?? 0) > 1;
+    return soloSect(u, u) && !soloSect(kept[i - 1], u) && !soloSect(next, u) && !titlesBox && structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) &&
+      u.cells === undefined && u.size > body && /\p{Ll}/u.test(text) && text.length <= MAX_HEADING && !/[.!?:;,]$/.test(text) &&
+      parseEntryHeading(u.text, config.entryTypes) === undefined && !flat.some((f) => f.node.pdfPage === u.pdfPage && sameName(f.key, key(text)));
+  };
   /** Each page's first unit in tag order. */
   const firstOnPage = new Map<number, Unit>();
   for (const u of kept) if (!firstOnPage.has(u.pdfPage)) firstOnPage.set(u.pdfPage, u);
@@ -679,6 +729,7 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
   const pagesInOrder = [...firstOnPage.keys()];
   pagesInOrder.forEach((p, k) => { const q = pagesInOrder[k + 1]; if (q !== undefined) nextPage.set(p, q); });
   for (const [n, u] of order.units.entries()) {
+    flushKey(order.units[n - 1]);
     const i = index.get(u) ?? n;
     // A box moved to its printed place ends at the main flow after it, or at the page break: the main flow it was moved
     // before resumes at the levels it had, after any box placed next to it and before a page or chapter change applies.
@@ -702,6 +753,9 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       margins = marginSects(pageUnits);
       sectUnits = new Map();
       for (const p of pageUnits) if (p.sect !== undefined) sectUnits.set(p.sect, (sectUnits.get(p.sect) ?? 0) + 1);
+      const sectChars = new Map<number, number>();
+      for (const p of pageUnits) if (p.sect !== undefined) sectChars.set(p.sect, (sectChars.get(p.sect) ?? 0) + p.text.length);
+      mainSectNo = [...sectChars].sort((a, b) => b[1] - a[1])[0]?.[0];
       const sidebarNodes = flat.filter((f) => f.node.mark === "sidebar" && f.node.pdfPage === page);
       boxFaces = new Set(pageUnits.filter((p) => p.cells === undefined && structLevel(p.role) === 0 && sidebarNodes.some((f) => sameName(f.key, key(clean(p.text))))).map(face));
       // A chapter's level comes from its printed title only: entering a chapter whose title is not printed leaves no level.
@@ -759,18 +813,30 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     if (keyBox !== undefined) {
       const k = key(headingText(u.text));
       const pageUnits = byPage.get(u.pdfPage) ?? [];
-      if (stack.some((l) => sameName(key(l.title), k)) || pageUnits.some((p) => p !== u && isCandidate(p, body) && sameName(key(headingText(p.text)), k))) {
+      const named = pageUnits.find((p) => p !== u && isCandidate(p, body) && sameName(key(headingText(p.text)), k));
+      if (stack.some((l) => sameName(key(l.title), k)) || named !== undefined) {
         for (const x of keyBox) keyUnits.add(x);
+        // A key read before the heading it names (not yet on the path) explains that heading's section: it goes there, after the heading.
+        const later = named !== undefined && (printedAt.get(named) ?? -1) > n && !stack.some((l) => sameName(key(l.title), k));
+        // A second key naming the same heading joins the captions already held for it.
+        if (later && !keyFor.has(named)) keyFor.set(named, []);
+        if (later) for (const x of keyBox) heldKey.set(x, named);
       }
     }
     if (keyUnits.has(u)) {
-      out.push({ ...u, role: "Caption", caption: true, headings: path() });
+      const held = heldKey.get(u);
+      const caption: Placed = { ...u, role: "Caption", caption: true, headings: path() };
+      // A key line read after its heading's held captions were placed comes out where it is read.
+      const waiting = held === undefined ? undefined : keyFor.get(held);
+      if (waiting !== undefined) waiting.push(caption);
+      else out.push(caption);
       continue;
     }
     // A line set larger than the body but not a heading may still be an art caption (a stat block's name under its picture).
     const captionSized = !candidate && u.cells === undefined && structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && u.size > body &&
       u.text.trim() !== "" && u.text.length <= MAX_HEADING && parseEntryHeading(u.text, config.entryTypes) === undefined;
-    if (labels.has(u) || ((candidate || captionSized) && isCaption(u, i, body))) {
+    const soloArt = !candidate && isSoloArt(u, i);
+    if (labels.has(u) || soloArt || ((candidate || captionSized) && isCaption(u, i, body))) {
       out.push({ ...u, role: "Caption", caption: true, headings: sidebar && !sidebar.untitled ? [...boxPath(), sidebar.title, ...(sidebar.sub === undefined ? [] : [sidebar.sub])] : path() });
       continue;
     }
@@ -926,6 +992,12 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       out.push({ ...u, ...(actions.length > 0 ? { actions } : {}), headings: path(), heading: { level: 1, source: "outline" } });
       continue;
     }
+    // A heading with no outline node in a margin Sect, set smaller than a heading open in that Sect, is a subheading of it.
+    // Strictly smaller, with no tolerance: headings of one style carry the same size exactly, so siblings never nest,
+    // and a subheading's style is set clearly smaller (about 0.83 x its title).
+    const marginHead = hit === undefined && !rooted && u.sect !== undefined && margins.has(u.sect)
+      ? before.findLast((l) => l.margin?.page === u.pdfPage && l.margin.sect === u.sect && l.size !== undefined && u.size < l.size)
+      : undefined;
     if (hit) {
       hit.used = true;
       depth = hit.depth;
@@ -933,6 +1005,11 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
       stack = rooted ? [] : ancestry(hit);
       if (!rooted) for (const a of printedAncestors(hit.parent, u.pdfPage)) push(a);
       anchor = hit;
+    } else if (marginHead) {
+      depth = marginHead.depth + 1;
+      anchor = marginHead.node;
+      source = structLevel(u.role) > 0 ? "struct" : "styled";
+      stack = before.slice(0, before.indexOf(marginHead) + 1);
     } else {
       const cur = positional(u);
       depth = cur ? cur.depth + 1 : 0;
@@ -970,5 +1047,6 @@ export function buildPaths(units: Unit[], outline: OutlineNode[], config: BooksC
     record();
     out.push({ ...u, text: printed === clean(u.text) ? u.text : printed, ...(actions.length > 0 ? { actions } : {}), headings: path(), heading: { level: stack.length, source } });
   }
+  flushKey(order.units.at(-1));
   return out;
 }

@@ -2,6 +2,6 @@
 import { createHash } from "node:crypto";
 
 /** Bump a stage's number when a change alters that stage's output. */
-export const STAGE_VERSIONS: Record<string, number> = { reader: 2, pages: 1, join: 3, paths: 9, entries: 4, tables: 2, profiles: 3, assemble: 3, classify: 2, overrides: 1, write: 1 };
+export const STAGE_VERSIONS: Record<string, number> = { reader: 2, pages: 1, join: 4, paths: 14, entries: 4, tables: 2, profiles: 3, assemble: 3, classify: 2, overrides: 1, write: 2 };
 
 export const STAGE = createHash("sha256").update(JSON.stringify(STAGE_VERSIONS)).digest("hex").slice(0, 8);

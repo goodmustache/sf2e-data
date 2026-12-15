@@ -149,6 +149,12 @@ export interface JoinOptions {
   joinLoose?: boolean;
 }
 
+/** A font name without its subset prefix and its style suffix: the face's family. */
+const family = (font: string): string => font.replace(/^[A-Z]{6}\+/, "").replace(/[-,](?:Bold|Italic|Oblique|BoldItalic|BoldOblique)$/i, "");
+
+/** Whether a line ends a sentence (closing quotes and brackets after the stop count). */
+const endsSentence = (line: TextItem[]): boolean => /[.!?:]["'”’)\]]*$/.test(line.map((i) => i.str).join("").trimEnd());
+
 /** The widest line pitch, in sizes, between two untagged lines of one paragraph. */
 const LOOSE_PITCH = 1.5;
 
@@ -287,7 +293,8 @@ function looseUnits(
       const head = firstVisible(line) as TextItem;
       const before = prev === undefined ? undefined : firstVisible(prev);
       const joins = joinLoose && prev !== undefined && before !== undefined &&
-        head.font === before.font && head.size === before.size && before.y - head.y <= LOOSE_PITCH * head.size;
+        (head.font === before.font || (family(head.font) === family(before.font) && !endsSentence(prev))) &&
+        head.size === before.size && before.y - head.y <= LOOSE_PITCH * head.size;
       if (!joins && para.length > 0) {
         emit(para);
         para = [];

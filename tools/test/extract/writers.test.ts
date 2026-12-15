@@ -92,6 +92,13 @@ describe("writers", () => {
     expect(read("toc.md")).toBe(`- Chapter — p3 (pdf 5) tb/chapter 01-chapter.md\n  - Glowmoth — p3 (pdf 5) tb/chapter/glowmoth@p3 01-chapter.md\n`);
   });
 
+  it("[EXTRACT-022] toc lists a level once, with the levels under it, when its section resumes after a box", async () => {
+    const at = (id: string, headings: string[]): ReturnType<typeof block> => block({ id: `${id}#rules-1`, entry: id, kind: "rules", headings, text: "x" });
+    const blocks = [at("tb/chapter", ["Chapter"]), at("tb/chapter/lamps", ["Chapter", "Lamps"]), at("tb/chapter/box", ["Chapter", "Box"]), at("tb/chapter/lamps", ["Chapter", "Lamps"]), at("tb/chapter/lamps/wicks", ["Chapter", "Lamps", "Wicks"])];
+    await writeBook(dir, result(blocks), ENTRY);
+    expect(read("toc.md").split("\n").map((l) => l.split(" — ")[0])).toEqual(["- Chapter", "  - Lamps", "    - Wicks", "  - Box", ""]);
+  });
+
   it("[EXTRACT-022] normalizeForSearch straightens quotes and dashes", () => {
     expect(normalizeForSearch("It’s  A “foo” – − bar")).toBe("it's a \"foo\" - - bar");
   });

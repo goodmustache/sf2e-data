@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
-import { testEnv } from "../../../test/helpers/env.ts";
+import { BUN, testEnv } from "../../../test/helpers/env.ts";
 import { extractBook } from "../../extract/book.ts";
 import { HEADER_COMMENT, loadConfig, settingsFor } from "../../extract/config.ts";
 import { loadExpectations, loadTextExpectations, main, validateExpectations, verify, type Expectation } from "../../extract/verify.ts";
@@ -239,7 +239,7 @@ describe("extract:verify", () => {
       lines.length = 0;
       expect(await main(["--repo", repo, "--file", file, "--books", books], io)).toBe(1);
       expect(lines).toEqual(['bad: page expected "7", got "2"', "verify: 1 passed, 1 failed"]);
-      const r = spawnSync(process.execPath, ["--no-env-file", VERIFY_TS, "--corpus", corpus, "--repo", repo, "--file", file, "--books", books], { env: testEnv(), encoding: "utf8" });
+      const r = spawnSync(BUN, ["--no-env-file", VERIFY_TS, "--corpus", corpus, "--repo", repo, "--file", file, "--books", books], { env: testEnv(), encoding: "utf8" });
       expect(r.status).toBe(1);
       expect(r.stdout).toContain("verify: 1 passed, 1 failed");
     } finally {

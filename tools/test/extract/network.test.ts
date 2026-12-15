@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BUN } from "../../../test/helpers/env.ts";
 import { childEnv, run } from "../../extract/spawn.ts";
 
 const EXTRACT = join(import.meta.dirname, "..", "..", "extract");
@@ -26,7 +27,7 @@ describe("extract tooling runs offline and spawns only through run()", () => {
     process.env["SF2E_LEAK"] = "1";
     try {
       const script = "console.log(JSON.stringify([process.argv.slice(1), Object.keys(process.env).sort()]))";
-      const r = await run(process.execPath, ["--no-env-file", "-e", script, "a b#'é"]);
+      const r = await run(BUN, ["--no-env-file", "-e", script, "a b#'é"]);
       expect(r.code).toBe(0);
       const [argv, keys] = JSON.parse(r.stdout) as [string[], string[]];
       expect(argv).toEqual(["a b#'é"]);
