@@ -142,6 +142,27 @@ describe("child process environments in test/ and tools/test/ [RELEASE-010]", ()
     expect(violations("const fixture = '`#!${process.execPath} --no-env-file\\n`';")).toEqual([]);
   });
 
+  it("[RELEASE-010] the scan flags a BUN shebang without --no-env-file and allows one with it", () => {
+    expect(violations("writeFileSync(f, `#!${BUN}\\nprocess.exit(1);\\n`);")).toEqual(["BUN shebang without --no-env-file"]);
+    expect(violations("writeFileSync(f, `#!${BUN} --no-env-file\\nprocess.exit(1);\\n`);")).toEqual([]);
+    expect(violations("const fixture = '`#!${BUN}\\n`';")).toEqual([]);
+  });
+
+  it.each([
+    ["const bun = BUN;\nspawnSync(bun, [script], { env: testEnv() });", "bun"],
+    ["let exe: string = process.execPath;\nexecFileSync(exe, [\"-e\", code], { env: testEnv() });", "exe"],
+    ["const bun = BUN;\nawait run(bun, [script]);", "bun"],
+  ])("[RELEASE-010] the scan follows a local name for the Bun executable: %j", (source, name) => {
+    expect(violations(source)).toEqual([`${name} started without --no-env-file`]);
+  });
+
+  it("[RELEASE-010] the scan allows a local name for the Bun executable with --no-env-file, and checks its shebang", () => {
+    expect(violations('const bun = BUN;\nspawnSync(bun, ["--no-env-file", script], { env: testEnv() });')).toEqual([]);
+    expect(violations("const bun = BUN;\nwriteFileSync(f, `#!${bun}\\nprocess.exit(1);\\n`);")).toEqual(["bun shebang without --no-env-file"]);
+    expect(violations("const bun = BUNDLE;\nspawnSync(bun, [script], { env: testEnv() });")).toEqual([]);
+    expect(violations("const name = process.execPath.length;\nspawnSync(name, [script], { env: testEnv() });")).toEqual([]);
+  });
+
   it.each([
     "latestTag(dir);",
     "latestTag();",
