@@ -10,7 +10,7 @@ import { escapeForLog, escapeRegExp } from "../scripts/cli.mjs";
 import { checkVersion, compareVersions, planPush } from "../scripts/release.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { quoted, wording } from "./helpers/wording.ts";
-import { BAD_IDS, BAD_SHAS, GOOD_IDS, nestedTag, type GitObject } from "./helpers/workflow.ts";
+import { BAD_IDS, BAD_SHAS, GOOD_IDS, nestedTag, root, type GitObject } from "./helpers/workflow.ts";
 import { asRoot } from "../tools/test/helpers.ts";
 
 const scripts = join(import.meta.dirname, "..", "scripts");
@@ -332,9 +332,11 @@ const LEGAL_NOTICES = [
   "uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse)",
   "We are expressly prohibited from charging you to use or access this content.",
   "is not published, endorsed, or specifically approved by Paizo.",
+  "is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork.",
   "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067",
   "Reserved Material",
   "Expressly Designated Licensed Material",
+  "**Free.** Access to this project is and will remain free of charge",
   "Game mechanics in this repository, whether reproduced, paraphrased or summarized",
 ];
 
@@ -344,7 +346,8 @@ describe("repo-guard with a git that succeeds noisily [RELEASE-009]", () => {
     writeFileSync(join(stub, "git"), `#!${process.execPath} --no-env-file\nprocess.stderr.write(${JSON.stringify(RELAYED + "\n")});\n`);
     chmodSync(join(stub, "git"), 0o755);
     const dir = tempDir("log-guard-");
-    for (const f of ["LICENSE", "NOTICE"]) writeFileSync(join(dir, f), "x\n");
+    writeFileSync(join(dir, "LICENSE"), readFileSync(join(root, "LICENSE"), "utf8"));
+    writeFileSync(join(dir, "NOTICE"), readFileSync(join(root, "NOTICE"), "utf8"));
     writeFileSync(join(dir, "LEGAL.md"), LEGAL_NOTICES.join("\n"));
     const r = runScript("repo-guard.mjs", [], dir, { PATH: `${stub}${delimiter}${GIT_ENV.PATH}` });
     expect(r.status, r.stdout + r.stderr).toBe(0);

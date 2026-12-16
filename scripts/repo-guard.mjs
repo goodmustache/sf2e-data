@@ -110,11 +110,30 @@ function tracked() {
       "uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse)",
       "We are expressly prohibited from charging you to use or access this content.",
       "is not published, endorsed, or specifically approved by Paizo.",
+      "is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork.",
       "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067",
       "Reserved Material",
       "Expressly Designated Licensed Material",
+      "**Free.** Access to this project is and will remain free of charge",
+      "Game mechanics in this repository, whether reproduced, paraphrased or summarized",
     ];
     for (const r of required) if (!legal.includes(r)) errors.push(`LEGAL.md is missing required notice text: "${r}"`);
+  }
+
+  if (existsSync("LICENSE")) {
+    const carveOut = "`reserved-terms.yaml` is not game data and is not licensed under the ORC License. It lists Paizo proper nouns (Reserved Material) so validation can check how the game data uses them, and uses them only as descriptive references under Paizo's Community Use Policy (see LEGAL.md).";
+    if (!readFileSync("LICENSE", "utf8").replace(/\s+/g, " ").includes(carveOut)) errors.push("LICENSE is missing the reserved-terms.yaml carve-out");
+    const scope = "(everything outside the `tools/` directory, except `reserved-terms.yaml` at the repository root)";
+    if (!readFileSync("LICENSE", "utf8").replace(/\s+/g, " ").includes(scope)) errors.push("LICENSE is missing the reserved-terms.yaml carve-out");
+  }
+
+  if (existsSync("NOTICE")) {
+    const sentences = [
+      "The game data in this repository is licensed under the ORC License (see LICENSE).",
+      "reserved-terms.yaml is not game data: it lists Paizo proper nouns, used under Paizo's Community Use Policy.",
+    ];
+    const notice = readFileSync("NOTICE", "utf8").replace(/\s+/g, " ");
+    if (!sentences.every((x) => notice.includes(x))) errors.push("NOTICE is missing the game-data and reserved-terms.yaml statements");
   }
 
   finish(errors);

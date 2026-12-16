@@ -1,11 +1,17 @@
 sf2e-data — License
 ===================
 
-The game data in this repository (everything outside the `tools/` directory) is
-Adapted Licensed Material and is licensed under the ORC License, reproduced in
-full below. The ORC License text is © Azora Law PLLC and has been dedicated to
-the public domain; it is registered with the US Library of Congress at
+The game data in this repository (everything outside the `tools/` directory,
+except `reserved-terms.yaml` at the repository root) is Adapted Licensed
+Material and is licensed under the ORC License, reproduced in full below. The
+ORC License text is © Azora Law PLLC and has been dedicated to the public
+domain; it is registered with the US Library of Congress at
 TX 9-307-067 and available at paizo.com/orclicense and azoralaw.com/orclicense.
+
+`reserved-terms.yaml` is not game data and is not licensed under the ORC
+License. It lists Paizo proper nouns (Reserved Material) so validation can check
+how the game data uses them, and uses them only as descriptive references under
+Paizo's Community Use Policy (see LEGAL.md).
 
 Required ORC notices (attribution, Reserved Material, Expressly Designated
 Licensed Material) are in LEGAL.md. Use of Paizo trademarks and proper nouns is

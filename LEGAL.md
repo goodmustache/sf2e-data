@@ -6,7 +6,7 @@ sf2e-data uses trademarks and/or copyrights owned by Paizo Inc., used under Paiz
 
 sf2e-data is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork.
 
-**Contact:** <https://github.com/goodmustache/sf2e-data/issues>
+**Contact:** <https://github.com/goodmustache/telescope/issues>
 
 ## ORC Notice
 
@@ -21,7 +21,12 @@ This product is licensed under the ORC License located at the Library of Congres
 - Starfinder Galactic Ancestries © 2026 Paizo Inc. Authors: Kate Baker, Rigby Bendele, Brent Bowser, Michael Bramnik, Jessica Catalan, John Compton, John Curtin, Anthony Dollinger, Ivis K. Flanagan, John Godek III, Thurston Hillman, Jenny Jarzabski, Mike Kimmel, Dustin Knight, Derry Luttrell, Jessica Redekop, Tony Saunders, Abbey Schnell, Sam W Tennyson, and Linda Zayas-Palmer
 - Starfinder Tech Core © 2026 Paizo Inc. Authors: James Abendroth, Alexander Augunas, Kate Baker, James Beck, Vishesh Bhartiya, Harry Bigle, Joseph Blomquist, Tineke Bolleman, Jessica Catalan, Brite Cheney, John Curtin, Alison Cybe, Kim Frandsen, Sasha Laranoa Harving, Dustin Knight, Derry Luttrell, Mahpiya, Randal Meyer, Solomon St. John, Tony Saunders, Abbey Schnell, Sam W Tennyson, Aras Yazgan
 - Starfinder Absalom Station © 2026 Paizo Inc. Authors: James Beck, Rigby Bendele, Conner Berkheiser, Joseph Blomquist, Anthony Dollinger, Brooke Erickson, Sen H.H.S., Sasha Laranoa Harving, Jenny Jarzabski, Jason Keeley, Derry Luttrell, Marceline Miller, Quinn Murphy, Dave Nelson, Erin Roberts, Kendra Leigh Speedling, Christopher Wasko, Alex White, Shan Wolf, Isis Wozniakowska, and Aras Yazgan
-- Starfinder Society Scenario #1-01: Invasion's Edge © 2025, Paizo Inc., Author: Michael Bramnik
+- Starfinder Society Scenario #1-01: Invasion’s Edge © 2025, Paizo Inc., Author: Michael Bramnik
+- Starfinder Society Scenario #1-04: The Great Absalom Relay © 2025, Paizo Inc.; Author: Alex Speidel
+- Starfinder Society Scenario #1-05: Sloughscar Summit © 2025, Paizo Inc.; Author: Lysle Kapp
+- Starfinder Society Scenario #1-06: Magic in the Mist © 2025, Paizo Inc.; Author: Scott D. Young
+- Starfinder Society Scenario #1-07: Seize and Destroy © 2025, Paizo Inc.; Author: Shan Wolf
+- Starfinder Society Scenario #1-08: Compliance Protocol © 2025, Paizo Inc.; Author: Elizabeth V Nold
 
 Additional sources are attributed as they are added; see the data's generated attribution list (`ATTRIBUTION.md` in [sf2e-data](https://github.com/goodmustache/sf2e-data)) and the app's Legal page.
 
@@ -35,7 +40,7 @@ If you use our Licensed Material in your own published work, please credit us in
 
 Paizo, the Paizo golem, Pathfinder, Starfinder, and other trademarks owned by Paizo are property of Paizo Inc. All rights reserved.
 
-Starfinder Player Core © 2025, Paizo Inc. · Starfinder GM Core © 2025, Paizo Inc. · Starfinder Alien Core © 2025, Paizo Inc. · Starfinder Galaxy Guide © 2025, Paizo Inc. · Starfinder Galactic Ancestries © 2026, Paizo Inc. · Starfinder Tech Core © 2026, Paizo Inc. · Starfinder Absalom Station: Center of the Galaxy © 2026, Paizo Inc. · Starfinder Society Scenario #1-01: Invasion's Edge © 2025, Paizo Inc.
+Starfinder Player Core © 2025, Paizo Inc. · Starfinder GM Core © 2025, Paizo Inc. · Starfinder Alien Core © 2025, Paizo Inc. · Starfinder Galaxy Guide © 2025, Paizo Inc. · Starfinder Galactic Ancestries © 2026, Paizo Inc. · Starfinder Tech Core © 2026, Paizo Inc. · Starfinder Absalom Station: Center of the Galaxy © 2026, Paizo Inc. · Starfinder Society Scenario #1-01: Invasion’s Edge © 2025, Paizo Inc. · Starfinder Society Scenario #1-04: The Great Absalom Relay © 2025, Paizo Inc. · Starfinder Society Scenario #1-05: Sloughscar Summit © 2025, Paizo Inc. · Starfinder Society Scenario #1-06: Magic in the Mist © 2025, Paizo Inc. · Starfinder Society Scenario #1-07: Seize and Destroy © 2025, Paizo Inc. · Starfinder Society Scenario #1-08: Compliance Protocol © 2025, Paizo Inc.
 
 ## Project Policies
 

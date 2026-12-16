@@ -15,11 +15,12 @@ LEGAL.md is the reference. These rules are not optional.
    - the CUP notice is still verbatim;
    - the ORC notice, Reserved Material and Expressly Designated Licensed Material statements are still present.
 3. **Game data rules** (sf2e-data, or any fixture that contains game text):
-   - Every entity's text declares its `origin` (`TextOrigin`: `VERBATIM_ORC | PARAPHRASE | ORIGINAL`).
+   - Every entity's text declares its `origin` (`TextOrigin`: `VERBATIM_ORC | PARAPHRASE | ORIGINAL`), and a TextBlock's origin fits its source license (DATA-030).
    - Verbatim text is **mechanics only**. It must not include ancestry lore, setting descriptions, story or flavor paragraphs, dialogue, or scenario narrative. Those must be left out or paraphrased.
    - Proper nouns appear only as names and descriptive references. Flag any verbatim passage that contains a proper noun so a human can review it.
    - Every new source has a verbatim attribution line (title, ©, authors) and a trademark notice, and the generated attribution is regenerated.
    - Boons keep their official name and ID.
+   - Archives of Nethys (AoN) is read one page at a time, with no bulk crawling. Copy only ORC mechanics text that matches the book. Never copy AoN's own additions (rewritten cross-references, summaries, tables) or Reserved lore that AoN hosts under the Community Use Policy.
 4. **No Paizo art, logos or trade dress.** No images copied from books or from paizo.com, no hotlinked Paizo images, and no styling that imitates Paizo products. Only unmodified Community Use Package assets are allowed.
 5. **Free and ungated.** No paywalls, accounts, email capture or other gates.
 6. **Privacy.**

@@ -17,16 +17,11 @@ export interface ReservedTerm {
 /** String fields scanned for Reserved terms (`<Message>.<proto_field>`). */
 export const SCANNED_FIELDS: readonly string[] = [
   "TextBlock.markdown",
-  "Note.markdown",
   "Effect.label",
   "Modifier.label",
   "SubclassSlot.label", // the only `label` on a body message
   "ChoiceSet.prompt",
   "ChoiceOption.label",
-  "FeatBody.prerequisites_text",
-  "FeatBody.frequency",
-  "FeatBody.trigger",
-  "FeatBody.requirements",
   "ActionCost.activity_text",
   "ItemBody.usage",
   "Trait.value",
@@ -152,12 +147,13 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
         issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped` });
         return;
       }
-      const prior = seen.get(o.term);
+      const key = o.term.replace(/\u2019/g, "'");
+      const prior = seen.get(key);
       if (prior !== undefined && prior !== o.allowAsName) {
         issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} is listed again with a different allowAsName` });
         return;
       }
-      seen.set(o.term, o.allowAsName);
+      seen.set(key, o.allowAsName);
       terms.push({ term: o.term, allowAsName: o.allowAsName });
     } else {
       issues.push({ path, message: `item ${i} must be \`{ term: <non-empty string>, allowAsName: <boolean> }\`` });
@@ -166,8 +162,8 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
   return issues.length ? { terms: [], issues } : { terms, issues };
 }
 
-/** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines). */
-const termPattern = (term: string): string => term.split(/\s+/).map(escapeRegExp).join("\\s+");
+/** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines) and a straight or curly apostrophe matches either. */
+const termPattern = (term: string): string => term.split(/\s+/).map((w) => escapeRegExp(w).replace(/['\u2019]/g, "['\u2019]")).join("\\s+");
 
 const ENTITIES: Record<string, string> = { nbsp: "\u00a0", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
 
@@ -211,6 +207,43 @@ export function proseVariants(raw: string): string[] {
   return [raw, stripMarkers(raw), stripMarkers(full), stripMarkers(clean(replaceUntilStable(unlinked, TAG, ""))), stripMarkers(clean(replaceUntilStable(unlinked, TAG, " ")))];
 }
 
+export interface DocumentVisitor {
+  /** A set `TextBlock`, named by the field that holds it (`Entity.text`, `Note.text`, `FeatBody.trigger`), not `TextBlock.markdown`. */
+  text(field: string, markdown: string, block: ReflectMessage): void;
+  /** A set string field outside a `TextBlock` (`<Message>.<proto_field>`). */
+  string(field: string, value: string): void;
+}
+
+/** Walks the parsed `name` document by descriptor (singular, repeated and map fields, nested messages included). `json` must be schema-valid. */
+export function walkDocument(name: MessageName, json: unknown, visit: DocumentVisitor): void {
+  const walkMessage = (r: ReflectMessage, field: string): void => {
+    if (r.desc.typeName === "sf2e.v1.TextBlock") {
+      const markdown = r.get(r.desc.field.markdown!);
+      if (typeof markdown === "string") visit.text(field, markdown, r);
+    } else walk(r);
+  };
+  const walk = (r: ReflectMessage): void => {
+    for (const f of r.sortedFields) {
+      if (!r.isSet(f)) continue;
+      const field = `${r.desc.name}.${f.name}`;
+      const value = r.get(f);
+      if (f.fieldKind === "message") walkMessage(value as ReflectMessage, field);
+      else if (f.fieldKind === "list") {
+        for (const item of value as Iterable<unknown>) {
+          if (f.listKind === "message") walkMessage(item as ReflectMessage, field);
+          else if (typeof item === "string") visit.string(field, item);
+        }
+      } else if (f.fieldKind === "map") {
+        for (const [, item] of value as Iterable<[unknown, unknown]>) {
+          if (f.mapKind === "message") walkMessage(item as ReflectMessage, field);
+          else if (typeof item === "string") visit.string(field, item);
+        }
+      } else if (f.scalar === ScalarType.STRING) visit.string(field, value as string);
+    }
+  };
+  walk(reflect(messageDesc(name), fromJson(messageDesc(name), json as JsonValue)));
+}
+
 /**
  * The scanned-field hits of `json` (a schema-valid `name` document) against the
  * `allowAsName: false` terms. Walks the parsed message by descriptor.
@@ -246,26 +279,11 @@ export function reservedHits(name: MessageName, json: unknown, terms: ReservedTe
       }
     }
   };
-  const walk = (r: ReflectMessage): void => {
-    for (const f of r.sortedFields) {
-      if (!r.isSet(f)) continue;
-      const field = `${r.desc.name}.${f.name}`;
-      const scanned = SCANNED.has(field);
-      const value = r.get(f);
-      if (f.fieldKind === "message") walk(value as ReflectMessage);
-      else if (f.fieldKind === "list") {
-        for (const item of value as Iterable<unknown>) {
-          if (f.listKind === "message") walk(item as ReflectMessage);
-          else if (scanned && typeof item === "string") test(field, item);
-        }
-      } else if (f.fieldKind === "map") {
-        for (const [, item] of value as Iterable<[unknown, unknown]>) {
-          if (f.mapKind === "message") walk(item as ReflectMessage);
-          else if (scanned && typeof item === "string") test(field, item);
-        }
-      } else if (scanned && f.scalar === ScalarType.STRING) test(field, value as string);
-    }
-  };
-  walk(reflect(messageDesc(name), fromJson(messageDesc(name), json as JsonValue)));
+  walkDocument(name, json, {
+    text: (field, markdown) => test(field, markdown),
+    string: (field, value) => {
+      if (SCANNED.has(field)) test(field, value);
+    },
+  });
   return hits;
 }

@@ -33,7 +33,7 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Effect: ["activation"],
   // BONUS_TYPE_UNTYPED exists, so an unset type is ambiguous, not "untyped".
   Modifier: ["selector", "bonusType", "value"],
-  Note: ["selector", "markdown"],
+  Note: ["selector", "text"],
   GrantProficiency: ["selector", "rank"],
   EntityIdList: ["ids"],
   SetSpeed: ["value"],

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { buildSite } from "../scripts/build-site.mjs";
 import { escapeForLog } from "../scripts/cli.mjs";
+import { cupParagraph } from "./helpers/legal.ts";
 import { wording } from "./helpers/wording.ts";
 import { writeBundle } from "../tools/bundle.ts";
 
@@ -73,7 +74,19 @@ afterAll(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
+describe("the site footer", () => {
+  it("[RELEASE-005] carries LEGAL.md's CUP paragraph verbatim", () => {
+    expect(readFileSync(join(repoRoot, "tools", "site", "index.html"), "utf8")).toContain(`<p>${cupParagraph(repoRoot)}</p>`);
+  });
+});
+
 describe("buildSite", () => {
+  it("[RELEASE-005] the built index.html carries LEGAL.md's CUP paragraph verbatim", () => {
+    const out = join(tempDir("site-out-"), "site");
+    buildSite({ channel: "semver", commit: SHA, upstreams, root: fakeRoot(), out });
+    expect(readFileSync(join(out, "index.html"), "utf8")).toContain(`<p>${cupParagraph(repoRoot)}</p>`);
+  });
+
   it("[RELEASE-005] writes the bundles of sources/ only, the landing page and version.json", () => {
     const root = fakeRoot();
     const out = join(tempDir("site-out-"), "site");
