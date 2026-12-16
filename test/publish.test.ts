@@ -7,8 +7,9 @@ import { chooseSites } from "../scripts/pages.mjs";
 import { compareVersions, parseVersion, tagVersion } from "../scripts/release.mjs";
 import { byCode } from "./helpers/sort.ts";
 import { wording } from "./helpers/wording.ts";
-import { BAD, BAD_IDS, BAD_SHAS, BAD_VERSIONS, GOOD_IDS, nestedTag, removeTempDirs, requireJq, runJob, shells, type GitObject, type State, type StubRelease } from "./helpers/workflow.js";
+import { BAD, BAD_IDS, BAD_SHAS, BAD_VERSIONS, GOOD_IDS, loadWorkflow, nestedTag, removeTempDirs, requireJq, runJob, shells, type GitObject, type State, type StubRelease } from "./helpers/workflow.js";
 
+const CUP_NOTICE = loadWorkflow("publish.yml").env!["CUP_NOTICE"]!;
 const OLD = "0".repeat(39) + "1";
 const PREV = "a".repeat(40);
 const SHA = "b".repeat(40);
@@ -127,10 +128,25 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     const create = r.writes.find((c) => c[1] === "create")!;
     expect(create.slice(0, 3)).toEqual(["release", "create", "delta"]);
     expect(create).toEqual(expect.arrayContaining(["--prerelease", "--latest=false", "--target", SHA]));
-    expect(create.filter((a) => a.includes(SHA) && a !== SHA).map((a) => a.split("/").pop() ?? "").sort(byCode)).toEqual(build(SHA).sort(byCode));
+    expect(create.filter((a, i) => a.includes(SHA) && a !== SHA && create[i - 1] !== "--notes").map((a) => a.split("/").pop() ?? "").sort(byCode)).toEqual(build(SHA).sort(byCode));
     expect(r.writes[0]).toBe(create);
     expect(r.state.refs["tags/delta"]).toEqual(commit(SHA));
     expect(names(r.state, "delta")).toEqual(build(SHA).sort());
+  });
+
+  const DELTA_NOTES = `Built from the latest main. The delta tag moves with every publish, and assets are named by commit and run.\n\n${CUP_NOTICE}\n\nLegal notices: https://github.com/o/r/blob/${SHA}/LEGAL.md`;
+
+  it("[RELEASE-003] delta release notes carry the CUP notice and a LEGAL.md link at the built commit", async () => {
+    const r = await run({ compare: onMain });
+    expect(r.ok).toBe(true);
+    expect(r.state.releases.find((x) => x.tag_name === "delta")!.body).toBe(DELTA_NOTES);
+  });
+
+  it("[RELEASE-003] a publish to an existing delta release rewrites its notes with the CUP notice and LEGAL.md link at the built commit", async () => {
+    const r = await run(published({ releases: [release(1, "delta", [...build(OLD, "4-1"), ...build(PREV, "5-1")], { prerelease: true, body: "stale" })] }));
+    expect(r.output).toBe("");
+    expect(r.ok).toBe(true);
+    expect(r.state.releases.find((x) => x.tag_name === "delta")!.body).toBe(DELTA_NOTES);
   });
 
   it("[RELEASE-004] a later publish uploads, then moves the tag, then prunes", async () => {
@@ -140,9 +156,10 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     const writes = joined(r.writes);
     expect(writes[0]).toMatch(/^release upload delta /);
     expect(writes[0]).not.toContain("--");
-    expect(writes[1]).toMatch(/^api -X PATCH repos\/o\/r\/git\/refs\/tags\/delta/);
-    expect(writes.slice(2)).toHaveLength(3);
-    for (const w of writes.slice(2)) expect(w).toMatch(/^api -X DELETE repos\/o\/r\/releases\/assets\/\d+/);
+    expect(writes[1]).toMatch(/^release edit delta --notes /);
+    expect(writes[2]).toMatch(/^api -X PATCH repos\/o\/r\/git\/refs\/tags\/delta/);
+    expect(writes.slice(3)).toHaveLength(3);
+    for (const w of writes.slice(3)) expect(w).toMatch(/^api -X DELETE repos\/o\/r\/releases\/assets\/\d+/);
     expect(r.state.refs["tags/delta"]).toEqual(commit(SHA));
     expect(names(r.state, "delta")).toEqual([...build(PREV, "5-1"), ...build(SHA)].sort());
     expect(current(r.state, SHA)).toBe("7-1");
@@ -438,8 +455,9 @@ describe.concurrent.each(shells)("publish-delta under %s [RELEASE-004]", (shell)
     expect(r.ok).toBe(true);
     const writes = joined(r.writes);
     expect(writes[0]).toMatch(/^release upload delta/);
-    expect(writes[1]).toMatch(/^api -X PATCH repos\/o\/r\/git\/refs\/tags\/delta /);
-    expect(writes[2]).toMatch(/^api -X POST repos\/o\/r\/git\/refs /);
+    expect(writes[1]).toMatch(/^release edit delta --notes /);
+    expect(writes[2]).toMatch(/^api -X PATCH repos\/o\/r\/git\/refs\/tags\/delta /);
+    expect(writes[3]).toMatch(/^api -X POST repos\/o\/r\/git\/refs /);
     expect(r.state.refs["tags/delta"]).toEqual(commit(SHA));
     expect(names(r.state, "delta")).toEqual(build(SHA).sort());
   });
@@ -536,6 +554,19 @@ describe.concurrent.each(shells)("publish-semver under %s [RELEASE-003]", (shell
     for (const flag of ["--verify-tag", "--generate-notes", "--notes-start-tag", "--latest=false"]) expect(c).not.toContain(flag);
     expect(names(r.state, TAG)).toEqual([...ASSETS].sort());
     expect(r.state.refs[`tags/${TAG}`]).toEqual(commit(SHA));
+  });
+
+  it("[RELEASE-003] semver release notes are the CHANGELOG section, then the CUP notice and LEGAL.md link", async () => {
+    const r = await run({});
+    expect(r.ok).toBe(true);
+    expect(r.state.releases.find((x) => x.tag_name === TAG)!.body).toBe(`Added things.\n\n${CUP_NOTICE}\n\nLegal notices: https://github.com/o/r/blob/${SHA}/LEGAL.md`);
+  });
+
+  it("[RELEASE-003] an empty CHANGELOG section still fails the release", async () => {
+    const r = await run({}, { notes: "  \n" });
+    expect(r.ok).toBe(false);
+    expect(r.output).toBe('::error::CHANGELOG.md on main has no "## 0.3.0" section, so v0.3.0 has no release notes\n');
+    expect(r.writes).toEqual([]);
   });
 
   const refs = (...tags: string[]) => ({ refs: Object.fromEntries(tags.map((x) => [`tags/${x}`, commit(OLD)])) });

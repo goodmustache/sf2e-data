@@ -110,9 +110,12 @@ function tracked() {
       "uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse)",
       "We are expressly prohibited from charging you to use or access this content.",
       "is not published, endorsed, or specifically approved by Paizo.",
+      "is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork.",
       "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067",
       "Reserved Material",
       "Expressly Designated Licensed Material",
+      "**Free.** Access to this project is and will remain free of charge",
+      "Game mechanics in this repository, whether reproduced, paraphrased or summarized",
     ];
     for (const r of required) if (!legal.includes(r)) errors.push(`LEGAL.md is missing required notice text: "${r}"`);
   }

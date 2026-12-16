@@ -12,6 +12,7 @@ import { committedLock, committedPackageJson, installedSchemaVersion, lockedSche
 import { callArgs, lex, splitTop } from "./helpers/source.ts";
 import { byCode } from "./helpers/sort.ts";
 import { closing, expressionEnd, functionHead, resolve, type Binding } from "./helpers/scope.ts";
+import { cupParagraph } from "./helpers/legal.ts";
 import { parse } from "yaml";
 
 const workflow = loadWorkflow("publish.yml");
@@ -186,6 +187,10 @@ describe("publish order [RELEASE-004]", () => {
     const job = loadWorkflow(file).jobs[name]!;
     const conditional = job.steps.filter((s) => s.run !== undefined && "if" in s).map((s) => s.name ?? s.run);
     expect(conditional).toEqual([]);
+  });
+
+  it("[RELEASE-003] publish.yml's CUP_NOTICE equals LEGAL.md's CUP paragraph", () => {
+    expect(workflow.env?.["CUP_NOTICE"]).toBe(cupParagraph(root));
   });
 
   it("[RELEASE-003] generated notes are used only with a start tag", () => {

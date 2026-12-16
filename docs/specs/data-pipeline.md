@@ -51,6 +51,8 @@ The data pipeline turns the YAML under `sources/` (and, for tests and previews, 
   | `LICENSE_CUP_REFERENCE` | any but `TEXT_ORIGIN_VERBATIM_ORC` |
   | `LICENSE_ORIGINAL` | only `TEXT_ORIGIN_ORIGINAL` |
 
+- **[DATA-031]** Per [T REPO-002](https://github.com/goodmustache/telescope/blob/main/docs/specs/repo-hygiene.md); here: `scripts/repo-guard.mjs` fails when `LEGAL.md` lacks any notice text the linked rule lists, including the trade-dress sentence ("is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork."), the `**Free.**` bullet and the game-mechanics sentence ("Game mechanics in this repository, whether reproduced, paraphrased or summarized").
+
 ## Authoring rules
 
 Rulings: [telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the project's single record of rulings against the official rules. Where the books are silent, ambiguous or conflicting, or where we deviate on purpose, the ruling goes there. When this repo's work makes or depends on a ruling, add or update its entry there, in a telescope PR. Data authored under a ruling (e.g. the "1 + Int (if it's positive)" language counts) links the ruling's heading, such as `https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-nnn`, never the bare `RULING-NNN` ID.

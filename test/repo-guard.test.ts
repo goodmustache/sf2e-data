@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/data-pipeline.md: what repo-guard.mjs checks in a working tree (DATA-006).
 import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { testEnv } from "./helpers/env.ts";
@@ -42,6 +43,19 @@ function licenseText(keep: boolean): string {
   return keep ? license : license.slice(0, start) + license.slice(end);
 }
 
+/** The notice texts T REPO-002 lists; repo-guard fails when LEGAL.md lacks any. */
+const REQUIRED_NOTICES = [
+  "uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse)",
+  "We are expressly prohibited from charging you to use or access this content.",
+  "is not published, endorsed, or specifically approved by Paizo.",
+  "is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork.",
+  "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067",
+  "Reserved Material",
+  "Expressly Designated Licensed Material",
+  "**Free.** Access to this project is and will remain free of charge",
+  "Game mechanics in this repository, whether reproduced, paraphrased or summarized",
+];
+
 describe("repo-guard", () => {
   it("[DATA-016] fails when LICENSE lacks the reserved-terms carve-out", () => {
     const dir = tempDir("repo-guard-license-");
@@ -69,6 +83,28 @@ describe("repo-guard", () => {
     const r = guardWith(dir, {});
     expect(r.status, r.stderr).toBe(1);
     expect(r.stdout).toContain("NOTICE is missing the game-data and reserved-terms.yaml statements");
+  });
+
+  it.each(REQUIRED_NOTICES)("[DATA-031] fails when LEGAL.md lacks the notice line %j", (notice) => {
+    const dir = tempDir("repo-guard-legal-");
+    const legal = readFileSync(join(root, "LEGAL.md"), "utf8");
+    expect(legal).toContain(notice);
+    writeFileSync(join(dir, "LEGAL.md"), legal.replaceAll(notice, ""));
+    writeFileSync(join(dir, "LICENSE"), licenseText(true));
+    writeFileSync(join(dir, "NOTICE"), "x");
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    const r = guardWith(dir, {});
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stdout).toContain("LEGAL.md is missing required notice text");
+  });
+
+  it("[DATA-031] passes with every required notice present", () => {
+    const dir = tempDir("repo-guard-legal-");
+    writeFileSync(join(dir, "LEGAL.md"), readFileSync(join(root, "LEGAL.md"), "utf8"));
+    writeFileSync(join(dir, "LICENSE"), licenseText(true));
+    writeFileSync(join(dir, "NOTICE"), readFileSync(join(root, "NOTICE"), "utf8"));
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    expect(guardWith(dir, {})).toMatchObject({ status: 0, stdout: "repo-guard: ok\n" });
   });
 
   it("[DATA-006] reads paths relative to the directory it runs in within GIT_WORK_TREE", () => {

@@ -332,9 +332,11 @@ const LEGAL_NOTICES = [
   "uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse)",
   "We are expressly prohibited from charging you to use or access this content.",
   "is not published, endorsed, or specifically approved by Paizo.",
+  "is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork.",
   "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067",
   "Reserved Material",
   "Expressly Designated Licensed Material",
+  "**Free.** Access to this project is and will remain free of charge",
   "Game mechanics in this repository, whether reproduced, paraphrased or summarized",
 ];
 
@@ -345,7 +347,7 @@ describe("repo-guard with a git that succeeds noisily [RELEASE-009]", () => {
     chmodSync(join(stub, "git"), 0o755);
     const dir = tempDir("log-guard-");
     writeFileSync(join(dir, "LICENSE"), readFileSync(join(root, "LICENSE"), "utf8"));
-    writeFileSync(join(dir, "NOTICE"), "x\n");
+    writeFileSync(join(dir, "NOTICE"), readFileSync(join(root, "NOTICE"), "utf8"));
     writeFileSync(join(dir, "LEGAL.md"), LEGAL_NOTICES.join("\n"));
     const r = runScript("repo-guard.mjs", [], dir, { PATH: `${stub}${delimiter}${GIT_ENV.PATH}` });
     expect(r.status, r.stdout + r.stderr).toBe(0);

@@ -75,6 +75,8 @@ export interface StubRelease {
   /** GitHub sends booleans; a string tests that the scripts count only `true`. */
   draft: boolean | string;
   prerelease: boolean | string;
+  /** The notes given to `release create` or `release edit`: `--notes`, else the content of `--notes-file`. Generated notes are not recorded. */
+  body?: string;
   /** `updated_at` is when the asset was created or its upload finished, as GitHub writes it: ISO 8601 in UTC with no fraction. */
   assets: { id: number; name: string; state?: string | null; text?: string; updated_at?: string | null }[];
 }
@@ -237,7 +239,8 @@ if (argv[0] === "release" && (argv[1] === "create" || argv[1] === "upload")) {
     if (published(tag)) die("a release with the same tag name already exists: " + tag);
     if (flags["--notes-file"] && !fs.existsSync(flags["--notes-file"][0])) die("no notes file");
     if (flags["--verify-tag"] && !state.refs["tags/" + tag]) die("tag " + tag + " doesn't exist");
-    const release = { id: nextId(), tag_name: tag, draft: true, prerelease: !!flags["--prerelease"], assets: [] };
+    const body = flags["--notes"] ? flags["--notes"][0] : flags["--notes-file"] ? fs.readFileSync(flags["--notes-file"][0], "utf8") : undefined;
+    const release = { id: nextId(), tag_name: tag, draft: true, prerelease: !!flags["--prerelease"], body, assets: [] };
     state.releases.push(release);
     attach(release, files, false);
     release.draft = false;
@@ -246,6 +249,15 @@ if (argv[0] === "release" && (argv[1] === "create" || argv[1] === "upload")) {
     process.stdout.write("https://github.com/" + process.env.GH_REPO + "/releases/tag/" + tag + "\\n");
   }
   save();
+} else if (argv[0] === "release" && argv[1] === "edit") {
+  const { flags, rest } = parseArgs(argv.slice(2), ["--notes"], []);
+  if (!process.env.GH_REPO) die("GH_REPO must be set");
+  select(process.env.GH_REPO);
+  const release = published(rest[0]);
+  if (!release) die("release not found");
+  if (flags["--notes"]) release.body = flags["--notes"][0];
+  save();
+  process.stdout.write("https://github.com/" + process.env.GH_REPO + "/releases/tag/" + rest[0] + "\\n");
 } else if (argv[0] === "api") {
   const { flags, rest } = parseArgs(argv.slice(1), ["-X", "-f", "-F", "-H"], ["--paginate", "--slurp", "--silent"]);
   const method = flags["-X"] ? flags["-X"][0] : "GET";
@@ -556,6 +568,7 @@ export async function runJob(input: JobInput): Promise<JobRun> {
         RUNNER_TEMP: temp,
         GITHUB_ACTIONS: "true",
         GITHUB_REPOSITORY: "o/r",
+        GITHUB_SERVER_URL: "https://github.com",
         GITHUB_EVENT_NAME: event,
         GITHUB_SHA: input.sha ?? "",
         GITHUB_RUN_ID: input.runId ?? "7",

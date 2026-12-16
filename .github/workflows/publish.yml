@@ -23,6 +23,9 @@ defaults:
 
 env:
   DO_NOT_TRACK: "1"
+  # LEGAL.md's Community Use Policy paragraph, word for word (RELEASE-003). Release notes carry it.
+  CUP_NOTICE: |-
+    sf2e-data uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse). We are expressly prohibited from charging you to use or access this content. sf2e-data is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo products, visit paizo.com.
   # Loaded by every run block that calls gh or jq, with eval "$GH_HELPERS". Each call goes through run_gh or run_jq, so the
   # log gets what the tool wrote to stderr as one escaped line (RELEASE-009).
   GH_HELPERS: |
@@ -287,12 +290,16 @@ jobs:
           mv assets/site.tar.gz "${files[0]}"
           mv assets/version.json "${files[1]}"
           mv assets/sf2e-data.tar.gz "${files[2]}"
+          notes=$(printf '%s\n\n%s\n\nLegal notices: %s/%s/blob/%s/LEGAL.md' \
+            "Built from the latest main. The delta tag moves with every publish, and assets are named by commit and run." \
+            "$CUP_NOTICE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA")
           if [ -z "$RELEASE" ]; then
             # gh publishes the release, which creates a missing tag, after its assets are uploaded.
             run_gh '' release create delta "${files[@]}" --prerelease --latest=false --target "$GITHUB_SHA" --title delta \
-              --notes "Built from the latest main. The delta tag moves with every publish, and assets are named by commit and run." > /dev/null
+              --notes "$notes" > /dev/null
           else
             run_gh '' release upload delta "${files[@]}" > /dev/null
+            run_gh '' release edit delta --notes "$notes" > /dev/null
           fi
 
       - name: Move the tag
@@ -599,6 +606,7 @@ jobs:
             run_gh '' release upload "$TAG" "$site" > /dev/null
             exit 0
           fi
+          printf '\n\n%s\n\nLegal notices: %s/%s/blob/%s/LEGAL.md' "$CUP_NOTICE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$COMMIT" >> notes/notes.md
           args=(--title "$TAG" --notes-file notes/notes.md)
           if [ "$TAGGED" = true ]; then args+=(--verify-tag); else args+=(--target "$COMMIT"); fi
           if [ -n "$PREVIOUS" ]; then args+=(--generate-notes --notes-start-tag "$PREVIOUS"); fi
