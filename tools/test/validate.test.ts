@@ -517,7 +517,7 @@ describe("text origin against source license", () => {
   });
 
   it("[DATA-030] an ORIGINAL source rejects PARAPHRASE in FeatBody.trigger", () => {
-    const trigger = bodyFor("feat.example").replace("}", ", trigger: { origin: TEXT_ORIGIN_PARAPHRASE, markdown: Invented trigger. } }");
+    const trigger = "feat: { level: 1, category: FEAT_CATEGORY_GENERAL, trigger: { origin: TEXT_ORIGIN_PARAPHRASE, markdown: Invented trigger. } }";
     const root = tempRoot(withLicense("LICENSE_ORIGINAL", { "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { body: trigger }) }));
     expect(errorsOf(root, true).filter((e) => e.message.startsWith("Text origin"))).toEqual([
       { path: entityAt("feat.example", root), message: message("TEXT_ORIGIN_PARAPHRASE", "FeatBody.trigger", "LICENSE_ORIGINAL") },
