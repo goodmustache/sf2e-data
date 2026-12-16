@@ -7,7 +7,7 @@ import { testEnv } from "../../test/helpers/env.ts";
 import { quoted, wording } from "../../test/helpers/wording.ts";
 import { FIXTURE_ROOT } from "../bundle.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
-import { asRoot, bodyFor, ENTITY, HOSTILE_NAME, RELEASE, SOURCE, tempRoot, unreadableLink, validTree } from "./helpers.ts";
+import { asRoot, bodyFor, ENTITY, HOSTILE_NAME, RELEASE, RELEASE_OF, SOURCE, SOURCE_OF, tempRoot, unreadableLink, validTree } from "./helpers.ts";
 
 const REPO = join(import.meta.dirname, "..", "..");
 const errorsOf = (root: string, fixtures = false): ValidationError[] => validateRoot(root, { fixtures });
@@ -495,5 +495,109 @@ describe("validate CLI", () => {
     const r = spawnSync(process.execPath, ["--no-env-file", join(REPO, "tools", "validate.ts"), "sources"], { cwd: dirname(root), encoding: "utf8", env: testEnv() });
     expect(r).toMatchObject({ status: 1, stdout: "" });
     expect(r.stderr).toMatch(wording('validate: "', `'${quoted(join("sources", HOSTILE_NAME))}'"`));
+  });
+});
+
+describe("text origin against source license", () => {
+  const VERBATIM = "TEXT_ORIGIN_VERBATIM_ORC";
+  const withLicense = (license: string, extra: Record<string, string> = {}): Record<string, string> =>
+    validTree({ "demo/source.yaml": SOURCE.replace("LICENSE_ORC", license), ...extra });
+  const entityWith = (origin: string): string => ENTITY("feat.example", { origin });
+  const later = (name: string, content: string): Record<string, string> => ({
+    "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+    [`demo/2026-06-01/overrides/${name}.yaml`]: content,
+  });
+  const patchText = (origin: string): string =>
+    `targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: text\nentity:\n  id: feat.example\n  text:\n    - origin: ${origin}\n      markdown: Invented.\n`;
+  const message = (origin: string, field: string, license: string): string => `Text origin \`${origin}\` in ${field} is not allowed for a ${license} source`;
+
+  it("[DATA-030] a CUP_REFERENCE source rejects VERBATIM_ORC entity text", () => {
+    const root = tempRoot(withLicense("LICENSE_CUP_REFERENCE", { "demo/2026-01-01/entities/feat/feat.example.yaml": entityWith(VERBATIM) }));
+    expect(errorsOf(root)).toEqual([{ path: entityAt("feat.example", root), message: message(VERBATIM, "Entity.text", "LICENSE_CUP_REFERENCE") }]);
+  });
+
+  it("[DATA-030] an ORIGINAL source rejects PARAPHRASE in FeatBody.trigger", () => {
+    const trigger = bodyFor("feat.example").replace("}", ", trigger: { origin: TEXT_ORIGIN_PARAPHRASE, markdown: Invented trigger. } }");
+    const root = tempRoot(withLicense("LICENSE_ORIGINAL", { "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { body: trigger }) }));
+    expect(errorsOf(root, true).filter((e) => e.message.startsWith("Text origin"))).toEqual([
+      { path: entityAt("feat.example", root), message: message("TEXT_ORIGIN_PARAPHRASE", "FeatBody.trigger", "LICENSE_ORIGINAL") },
+    ]);
+  });
+
+  it.each(["TEXT_ORIGIN_VERBATIM_ORC", "TEXT_ORIGIN_PARAPHRASE", "TEXT_ORIGIN_ORIGINAL"])("[DATA-030] an ORC source accepts %s", (origin) => {
+    const root = tempRoot(withLicense("LICENSE_ORC", { "demo/2026-01-01/entities/feat/feat.example.yaml": entityWith(origin) }));
+    expect(errorsOf(root)).toEqual([]);
+  });
+
+  it.each(["TEXT_ORIGIN_PARAPHRASE", "TEXT_ORIGIN_ORIGINAL"])("[DATA-030] a CUP_REFERENCE source accepts %s", (origin) => {
+    const root = tempRoot(withLicense("LICENSE_CUP_REFERENCE", { "demo/2026-01-01/entities/feat/feat.example.yaml": entityWith(origin) }));
+    expect(errorsOf(root)).toEqual([]);
+  });
+
+  it("[DATA-030] a disallowed origin in an override's PATCH partial is reported against the override file", () => {
+    const root = tempRoot(withLicense("LICENSE_CUP_REFERENCE", later("feat.example", patchText(VERBATIM))));
+    expect(errorsOf(root)).toEqual([
+      { path: join(root, "demo/2026-06-01/overrides/feat.example.yaml"), message: message(VERBATIM, "Entity.text", "LICENSE_CUP_REFERENCE") },
+    ]);
+  });
+
+  it("[DATA-030] a disallowed origin in a REPLACE override entity is reported", () => {
+    const root = tempRoot(withLicense("LICENSE_CUP_REFERENCE", later("feat.example", override("feat.example", "OVERRIDE_OP_REPLACE", ENTITY("feat.example", { origin: VERBATIM, date: "2026-06-01" })))));
+    expect(errorsOf(root)).toEqual([
+      { path: join(root, "demo/2026-06-01/overrides/feat.example.yaml"), message: message(VERBATIM, "Entity.text", "LICENSE_CUP_REFERENCE") },
+    ]);
+  });
+
+  const crossSource = (coreLicense: string, errataLicense: string): string =>
+    tempRoot({
+      "core/source.yaml": SOURCE_OF("core", "SOURCE_KIND_RULEBOOK", { core: true }).replace("LICENSE_ORC", coreLicense),
+      "core/2026-01-01/release.yaml": RELEASE_OF("core", "2026-01-01"),
+      "core/2026-01-01/entities/trait/trait.general.yaml": ENTITY("trait.general").replace("sourceId: demo", "sourceId: core"),
+      "core/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example", { origin: "TEXT_ORIGIN_ORIGINAL" }).replace("sourceId: demo", "sourceId: core"),
+      "errata/source.yaml": SOURCE_OF("errata", "SOURCE_KIND_ERRATA", { amends: "core" }).replace("LICENSE_ORC", errataLicense),
+      "errata/2026-06-01/release.yaml": RELEASE_OF("errata", "2026-06-01"),
+      "errata/2026-06-01/overrides/feat.example.yaml": patchText(VERBATIM),
+      "../reserved-terms.yaml": "[]\n",
+    });
+
+  it("[DATA-030] an override is checked against the license of the source that holds its file, not its target's", () => {
+    const root = crossSource("LICENSE_ORC", "LICENSE_CUP_REFERENCE");
+    expect(errorsOf(root)).toEqual([
+      { path: join(root, "errata/2026-06-01/overrides/feat.example.yaml"), message: message(VERBATIM, "Entity.text", "LICENSE_CUP_REFERENCE") },
+    ]);
+  });
+
+  it("[DATA-030] an ORC override of a CUP_REFERENCE entity accepts VERBATIM_ORC", () => {
+    expect(errorsOf(crossSource("LICENSE_CUP_REFERENCE", "LICENSE_ORC"))).toEqual([]);
+  });
+
+  it("[DATA-030] a document that fails the schema is not walked", () => {
+    const broken = entityWith(VERBATIM).replace("provenance:", "bogus: 1\nprovenance:");
+    const root = tempRoot(withLicense("LICENSE_CUP_REFERENCE", { "demo/2026-01-01/entities/feat/feat.example.yaml": broken }));
+    const errors = errorsOf(root);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some((e) => e.message.startsWith("Text origin"))).toBe(false);
+  });
+
+  it.each([
+    ["an invalid source.yaml", { "demo/source.yaml": SOURCE.replace("LICENSE_ORC", "LICENSE_BOGUS") }],
+    ["no source.yaml", { "demo/source.yaml": null }],
+  ])("[DATA-030] a source with %s is skipped, its own error is reported once (DATA-001)", (_name, files) => {
+    const tree = validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": entityWith(VERBATIM) });
+    for (const [k, v] of Object.entries(files)) {
+      if (v === null) delete tree[k];
+      else tree[k] = v;
+    }
+    const errors = errorsOf(tempRoot(tree));
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some((e) => e.message.startsWith("Text origin"))).toBe(false);
+  });
+
+  it("[DATA-030] a misshapen REMOVE override gets only its shape error", () => {
+    const misshapen = `targetId: feat.example\nop: OVERRIDE_OP_REMOVE\nreason: errata\nentity:\n  id: feat.example\n  text:\n    - origin: ${VERBATIM}\n      markdown: Invented.\n`;
+    const root = tempRoot(withLicense("LICENSE_CUP_REFERENCE", later("feat.example", misshapen)));
+    const errors = errorsOf(root);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some((e) => e.message.startsWith("Text origin"))).toBe(false);
   });
 });

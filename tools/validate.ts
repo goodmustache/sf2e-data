@@ -28,6 +28,7 @@ import {
   loadRoot,
   rel,
 } from "./load.ts";
+import { originAllowed, textOrigins } from "./origin.ts";
 import { loadReservedTerms, reservedHits, type ReservedTerm } from "./reserved.ts";
 import { type OrderedRelease, orderReleases, releaseKey } from "./order.ts";
 import { relationErrors, relationGraph } from "./relations.ts";
@@ -403,6 +404,24 @@ function reservedChecks(result: LoadResult, terms: ReservedTerm[], report: Repor
   }
 }
 
+/** DATA-030: each TextBlock's origin fits the license of the source that holds the file; documents that fail the schema are not walked. */
+function originChecks(result: LoadResult, report: Report): void {
+  for (const source of result.sources) {
+    if (source.placeholder || checkMessage("Source", source.data).length > 0) continue;
+    const license = String(source.data.license);
+    const scan = (name: MessageName, doc: { path: string; data: Json }): void => {
+      if (checkMessage(name, doc.data).length > 0) return;
+      for (const { field, origin } of textOrigins(name, doc.data)) {
+        if (!originAllowed(license, origin)) report(doc.path, `Text origin \`${origin}\` in ${field} is not allowed for a ${license} source`);
+      }
+    };
+    for (const release of source.releases) {
+      release.entities.forEach((e) => scan("Entity", e));
+      release.overrides.filter((o) => !isMisshapenRemove(o.data)).forEach((o) => scan("Override", o));
+    }
+  }
+}
+
 export function validateLoaded(result: LoadResult, options: ValidateOptions = {}): ValidationError[] {
   const fixtures = options.fixtures ?? false;
   const errors: ValidationError[] = result.issues.map((i) => ({ ...i }));
@@ -434,6 +453,9 @@ export function validateLoaded(result: LoadResult, options: ValidateOptions = {}
   const { terms, issues } = loadReservedTerms(result.root);
   errors.push(...issues);
   reservedChecks(result, terms, report);
+
+  // DATA-030: text origin against the source license.
+  originChecks(result, report);
 
   crossFileChecks(result, errors, failedPaths);
   return errors;
