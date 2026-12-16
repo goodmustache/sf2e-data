@@ -277,7 +277,7 @@ describe("required fields", () => {
     [
       "entity",
       "demo/2026-01-01/entities/feat/feat.other.yaml",
-      `${ENTITY("feat.example").replace("sourceId: demo", "sourceId: elsewhere")}effects:\n  - note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x }\n`,
+      `${ENTITY("feat.example").replace("sourceId: demo", "sourceId: elsewhere")}effects:\n  - note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, text: { origin: TEXT_ORIGIN_ORIGINAL, markdown: x } }\n`,
       "entity is missing required field `effects[0].activation`",
     ],
     [

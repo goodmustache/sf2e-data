@@ -300,7 +300,7 @@ describe("latestContributor [DATA-011]", () => {
 
 const eff = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({ activation: "ACTIVATION_PASSIVE", ...extra });
 const choice = (id: string): Record<string, unknown> => eff({ choiceSet: { id, explicit: { ids: ["feat.a"] } } });
-const term = (t: Record<string, unknown>): Record<string, unknown> => eff({ when: { term: t }, note: { markdown: "x" } });
+const term = (t: Record<string, unknown>): Record<string, unknown> => eff({ when: { term: t }, note: { text: { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "x" } } });
 const sel = (target: string, key?: string): Record<string, unknown> =>
   eff({ modifier: { selector: key === undefined ? { target } : { target, key } } });
 const local = (...effects: unknown[]): string[] => entityLocalErrors({ id: "feat.x", effects });
@@ -334,7 +334,7 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
     expect(local(r, choice("c"))).toEqual([]);
   });
   it("effects without an activation still get the effect rules (activation itself is the schema layers')", () => {
-    const noAct = (extra: Record<string, unknown>): Record<string, unknown> => ({ note: { markdown: "x" }, ...extra });
+    const noAct = (extra: Record<string, unknown>): Record<string, unknown> => ({ note: { text: { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "x" } }, ...extra });
     const errs = local(noAct({ id: "x", label: "L", toggleId: "t" }), noAct({ id: "x" }));
     expect(errs).toEqual([
       "`toggleId` is set but activation is unset, not ACTIVATION_TOGGLED",
@@ -423,7 +423,7 @@ describe("entityLocalErrors conventions [DATA-015]", () => {
     expect(local(eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t", label: "L" }))).toEqual([]);
   });
   it("an effect without activation is not toggled", () => {
-    const errs = local({ id: "x", label: "L", toggleId: "t", note: { markdown: "x" } });
+    const errs = local({ id: "x", label: "L", toggleId: "t", note: { text: { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "x" } } });
     expect(errs).toEqual(["`toggleId` is set but activation is unset, not ACTIVATION_TOGGLED", "`label` is set but activation is unset, not ACTIVATION_TOGGLED"]);
   });
   it("TOGGLE_ACTIVE must name a toggle in the entity", () => {
@@ -480,7 +480,7 @@ describe("entityLocalErrors conventions [DATA-015]", () => {
 
 describe("entity-local checks in the pipeline [DATA-013] [DATA-015]", () => {
   const withEffects = (id: string, yaml: string, date = "2026-01-01"): string => ENTITY(id, { date }) + `effects:\n${yaml}`;
-  const bad = "  - activation: ACTIVATION_PASSIVE\n    toggleId: t\n    note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x }\n";
+  const bad = "  - activation: ACTIVATION_PASSIVE\n    toggleId: t\n    note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, text: { origin: TEXT_ORIGIN_ORIGINAL, markdown: x } }\n";
   it("a bundle entity is checked and reported on its file", () => {
     const root = tempRoot(validTree({ "demo/2026-01-01/entities/feat/feat.example.yaml": withEffects("feat.example", bad) }));
     const errs = validateRoot(root).filter((e) => e.message.includes("toggleId"));
@@ -497,7 +497,7 @@ describe("entity-local checks in the pipeline [DATA-013] [DATA-015]", () => {
     expect(errs.map((e) => e.path)).toEqual([join(root, "demo/2026-06-01/overrides/feat.example.yaml")]);
   });
   it("an entity-local error introduced by one PATCH is reported on that PATCH only, not on a later PATCH", () => {
-    const t = "  - activation: ACTIVATION_PASSIVE\n    when: { term: { kind: TERM_KIND_CHOICE_EQUALS, choiceId: c, value: feat.example } }\n    note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x }\n";
+    const t = "  - activation: ACTIVATION_PASSIVE\n    when: { term: { kind: TERM_KIND_CHOICE_EQUALS, choiceId: c, value: feat.example } }\n    note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, text: { origin: TEXT_ORIGIN_ORIGINAL, markdown: x } }\n";
     const c = "  - activation: ACTIVATION_PASSIVE\n    choiceSet: { id: c, explicit: { ids: [feat.example] } }\n";
     const root = tempRoot(validTree({
       "demo/2026-01-01/entities/feat/feat.example.yaml": withEffects("feat.example", c),
@@ -534,7 +534,7 @@ describe("entity-local checks in the pipeline [DATA-013] [DATA-015]", () => {
     ]);
   });
   it("a PATCH adding a Term.choiceId resolves against the patched result, not the partial", () => {
-    const t = "  - activation: ACTIVATION_PASSIVE\n    when: { term: { kind: TERM_KIND_CHOICE_EQUALS, choiceId: c, value: feat.example } }\n    note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x }\n";
+    const t = "  - activation: ACTIVATION_PASSIVE\n    when: { term: { kind: TERM_KIND_CHOICE_EQUALS, choiceId: c, value: feat.example } }\n    note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, text: { origin: TEXT_ORIGIN_ORIGINAL, markdown: x } }\n";
     const c = "  - activation: ACTIVATION_PASSIVE\n    choiceSet: { id: c, explicit: { ids: [feat.example] } }\n";
     const okRoot = tempRoot(validTree({
       "demo/2026-01-01/entities/feat/feat.example.yaml": withEffects("feat.example", c),
@@ -665,7 +665,7 @@ describe("PATCH results and partials", () => {
   });
 
   it("[DATA-013] a PATCH partial's entity-local rules skip fields outside its mask", () => {
-    const dup = "  effects:\n    - { id: a, activation: ACTIVATION_PASSIVE, note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x } }\n    - { id: a, activation: ACTIVATION_PASSIVE, note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, markdown: x } }\n";
+    const dup = "  effects:\n    - { id: a, activation: ACTIVATION_PASSIVE, note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, text: { origin: TEXT_ORIGIN_ORIGINAL, markdown: x } } }\n    - { id: a, activation: ACTIVATION_PASSIVE, note: { selector: { target: SELECTOR_TARGET_INITIATIVE }, text: { origin: TEXT_ORIGIN_ORIGINAL, markdown: x } } }\n";
     const root = tempRoot(validTree(patchFile("name", `  name: Renamed\n${dup}`)));
     expect(validateRoot(root)).toEqual([]);
     const masked = tempRoot(validTree(patchFile("effects", dup)));

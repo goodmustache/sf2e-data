@@ -17,16 +17,11 @@ export interface ReservedTerm {
 /** String fields scanned for Reserved terms (`<Message>.<proto_field>`). */
 export const SCANNED_FIELDS: readonly string[] = [
   "TextBlock.markdown",
-  "Note.markdown",
   "Effect.label",
   "Modifier.label",
   "SubclassSlot.label", // the only `label` on a body message
   "ChoiceSet.prompt",
   "ChoiceOption.label",
-  "FeatBody.prerequisites_text",
-  "FeatBody.frequency",
-  "FeatBody.trigger",
-  "FeatBody.requirements",
   "ActionCost.activity_text",
   "ItemBody.usage",
   "Trait.value",
@@ -246,21 +241,28 @@ export function reservedHits(name: MessageName, json: unknown, terms: ReservedTe
       }
     }
   };
+  /** A `TextBlock` is scanned under the field that holds it, so a hit names `Entity.text`, not `TextBlock.markdown`. */
+  const walkMessage = (r: ReflectMessage, field: string): void => {
+    if (r.desc.typeName === "sf2e.v1.TextBlock") {
+      const markdown = r.get(r.desc.field.markdown!);
+      if (typeof markdown === "string") test(field, markdown);
+    } else walk(r);
+  };
   const walk = (r: ReflectMessage): void => {
     for (const f of r.sortedFields) {
       if (!r.isSet(f)) continue;
       const field = `${r.desc.name}.${f.name}`;
       const scanned = SCANNED.has(field);
       const value = r.get(f);
-      if (f.fieldKind === "message") walk(value as ReflectMessage);
+      if (f.fieldKind === "message") walkMessage(value as ReflectMessage, field);
       else if (f.fieldKind === "list") {
         for (const item of value as Iterable<unknown>) {
-          if (f.listKind === "message") walk(item as ReflectMessage);
+          if (f.listKind === "message") walkMessage(item as ReflectMessage, field);
           else if (scanned && typeof item === "string") test(field, item);
         }
       } else if (f.fieldKind === "map") {
         for (const [, item] of value as Iterable<[unknown, unknown]>) {
-          if (f.mapKind === "message") walk(item as ReflectMessage);
+          if (f.mapKind === "message") walkMessage(item as ReflectMessage, field);
           else if (scanned && typeof item === "string") test(field, item);
         }
       } else if (scanned && f.scalar === ScalarType.STRING) test(field, value as string);

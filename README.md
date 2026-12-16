@@ -25,7 +25,7 @@ tools/                                                       # TypeScript toolin
 docs/specs/                                                  # living specs
 ```
 
-See [sources/README.md](sources/README.md) for the record fields. They follow sf2e-schema v0.8.0.
+See [sources/README.md](sources/README.md) for the record fields. They follow sf2e-schema v0.9.0.
 
 ## Using the data
 

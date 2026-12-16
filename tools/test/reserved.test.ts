@@ -16,10 +16,10 @@ const tree = (terms: string, entity: string): Record<string, string> =>
   validTree({ "../reserved-terms.yaml": terms, "demo/2026-01-01/entities/feat/feat.example.yaml": entity });
 
 describe("Reserved-term check", () => {
-  it("[DATA-016] a hit in TextBlock.markdown fails, naming the term and field", () => {
+  it("[DATA-016] a hit in Entity.text fails, naming the term and field", () => {
     const root = tempRoot(tree(TERMS(["Zed", false]), withText("Invented text about Zed here.")));
     const errors = errorsOf(root);
-    expect(errors).toEqual([{ path: entityPath(root), message: "Reserved term `Zed` in TextBlock.markdown" }]);
+    expect(errors).toEqual([{ path: entityPath(root), message: "Reserved term `Zed` in Entity.text" }]);
   });
 
   it("[DATA-016] the same term in Override.reason fails", () => {
@@ -53,17 +53,26 @@ describe("Reserved-term check", () => {
   it("[DATA-016] a term with regex metacharacters matches literally", () => {
     const terms = TERMS(["A.B (x)", false]);
     expect(errorsOf(tempRoot(tree(terms, withText("See A.B (x) now.")))).map((e) => e.message)).toEqual([
-      "Reserved term `A.B (x)` in TextBlock.markdown",
+      "Reserved term `A.B (x)` in Entity.text",
     ]);
     expect(errorsOf(tempRoot(tree(terms, withText("See AxB (x) now."))))).toEqual([]);
   });
 
   it("[DATA-016] a scanned field other than markdown is found (FeatBody.trigger, release label)", () => {
-    const entity = withText("Fine.").replace("feat: { level: 1, category: FEAT_CATEGORY_GENERAL }", 'feat: { level: 1, category: FEAT_CATEGORY_GENERAL, trigger: "Zed appears" }');
+    const entity = withText("Fine.").replace("feat: { level: 1, category: FEAT_CATEGORY_GENERAL }", 'feat: { level: 1, category: FEAT_CATEGORY_GENERAL, trigger: { origin: TEXT_ORIGIN_ORIGINAL, markdown: "Zed appears" } }');
     const files = tree(TERMS(["Zed", false]), entity);
     files["demo/2026-01-01/release.yaml"] = `sourceId: demo\nreleaseDate: "2026-01-01"\nlabel: Zed printing\n`;
     const messages = errorsOf(tempRoot(files)).map((e) => e.message);
     expect(messages.sort()).toEqual(["Reserved term `Zed` in FeatBody.trigger", "Reserved term `Zed` in SourceRelease.label"]);
+  });
+
+  it("[DATA-016] a term in a Note's text names Note.text", () => {
+    const entity = { id: "feat.x", name: "X", feat: {}, effects: [{ note: { selector: { key: "attack" }, text: { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "About Zed." } } }] };
+    expect(reservedHits("Entity", entity, [{ term: "Zed", allowAsName: false }])).toEqual([{ term: "Zed", field: "Note.text" }]);
+  });
+
+  it("[DATA-016] a banned term at a sentence start is found", () => {
+    expect(hitTerms("Zed is here.", [["Zed", false]])).toEqual(["Zed"]);
   });
 
   it("[DATA-016] a missing reserved-terms.yaml is one error naming the expected file", () => {
@@ -184,11 +193,11 @@ describe("Reserved-term check", () => {
     expect(hitTerms("A Qorvel Rea&#8203;ch drill.", q)).toEqual(["Qorvel Reach"]);
     expect(hitTerms("A Qorvel<br>Reach drill.", q)).toEqual(["Qorvel Reach"]);
     // NFC on both sides: a decomposed accent in the text matches a composed term, and the reverse.
-    expect(hitTerms("The E\u0301ox line.", [["\u00c9ox", false]])).toEqual(["\u00c9ox"]);
-    expect(hitTerms("The \u00c9ox line.", [["E\u0301ox", false]])).toEqual(["E\u0301ox"]);
+    expect(hitTerms("The Qui\u0308llon line.", [["Qu\u00efllon", false]])).toEqual(["Qu\u00efllon"]);
+    expect(hitTerms("The Qu\u00efllon line.", [["Qui\u0308llon", false]])).toEqual(["Qui\u0308llon"]);
     // Removing an invisible character never joins a term to its neighbor into a miss of a real hit.
     expect(hitTerms("Zed\u00adx", [["Zed", false]])).toEqual(["Zed"]);
-    expect(hitTerms("The Eox line.", [["\u00c9ox", false]])).toEqual([]);
+    expect(hitTerms("The Quillon line.", [["Qu\u00efllon", false]])).toEqual([]);
   });
 
   it("[DATA-016] a Markdown inline link does not hide a term", () => {
@@ -210,11 +219,11 @@ describe("Reserved-term check", () => {
   });
 
   it("[DATA-016] a banned term inside an allowed name is not an error; outside it, it is", () => {
-    const terms: [string, boolean][] = [["Eox", false], ["Eox Station", true]];
-    expect(hitTerms("Docked at Eox Station.", terms)).toEqual([]);
-    expect(hitTerms("Docked at **Eox** Station.", terms)).toEqual([]);
-    expect(hitTerms("Docked at Eox Station, far from Eox.", terms)).toEqual(["Eox"]);
-    expect(hitTerms("Eox lore.", terms)).toEqual(["Eox"]);
+    const terms: [string, boolean][] = [["Quillon", false], ["Quillon Station", true]];
+    expect(hitTerms("Docked at Quillon Station.", terms)).toEqual([]);
+    expect(hitTerms("Docked at **Quillon** Station.", terms)).toEqual([]);
+    expect(hitTerms("Docked at Quillon Station, far from Quillon.", terms)).toEqual(["Quillon"]);
+    expect(hitTerms("Quillon lore.", terms)).toEqual(["Quillon"]);
   });
 
   const QORVEL_TERMS: [string, boolean][] = [["Qorvel", false], ["Qorvel Reach", true]];
@@ -233,12 +242,12 @@ describe("Reserved-term check", () => {
   });
 
   it("[DATA-016] the same term listed with conflicting allowAsName values is a list error", () => {
-    const dir = tempTree({ "reserved-terms.yaml": TERMS(["Eox", false], ["Eox", true]) });
+    const dir = tempTree({ "reserved-terms.yaml": TERMS(["Quillon", false], ["Quillon", true]) });
     expect(loadReservedTerms(join(dir, "sources"))).toEqual({
       terms: [],
-      issues: [{ path: join(dir, "reserved-terms.yaml"), message: 'item 1: term "Eox" is listed again with a different allowAsName' }],
+      issues: [{ path: join(dir, "reserved-terms.yaml"), message: 'item 1: term "Quillon" is listed again with a different allowAsName' }],
     });
-    const same = tempTree({ "reserved-terms.yaml": TERMS(["Eox", false], ["Eox", false]) });
+    const same = tempTree({ "reserved-terms.yaml": TERMS(["Quillon", false], ["Quillon", false]) });
     expect(loadReservedTerms(join(same, "sources")).issues).toEqual([]);
   });
 
@@ -246,7 +255,7 @@ describe("Reserved-term check", () => {
     const item = ENTITY("item.lamp").replace("  - name: general\n", "").replace("text:", "traits:\n  - name: no-such-trait\ntext:");
     const root = tempRoot({ ...tree(TERMS(["Zed", false]), withText("About Zed.")), "demo/2026-01-01/entities/item/item.lamp.yaml": item });
     expect(errorsOf(root)).toEqual([
-      { path: entityPath(root), message: "Reserved term `Zed` in TextBlock.markdown" },
+      { path: entityPath(root), message: "Reserved term `Zed` in Entity.text" },
       { path: join(root, "demo/2026-01-01/entities/item/item.lamp.yaml"), message: "references unknown id `trait.no-such-trait`" },
     ]);
   });
@@ -266,7 +275,7 @@ describe("Reserved-term check", () => {
 
   it("reservedHits walks lists and nested messages", () => {
     const entity = { id: "feat.x", name: "X", feat: {}, text: [{ origin: "TEXT_ORIGIN_ORIGINAL", markdown: "ok" }, { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "has Zed" }] };
-    expect(reservedHits("Entity", entity, [{ term: "Zed", allowAsName: false }])).toEqual([{ term: "Zed", field: "TextBlock.markdown" }]);
+    expect(reservedHits("Entity", entity, [{ term: "Zed", allowAsName: false }])).toEqual([{ term: "Zed", field: "Entity.text" }]);
   });
 });
 
