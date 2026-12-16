@@ -117,14 +117,15 @@ function tracked() {
       "**Free.** Access to this project is and will remain free of charge",
       "Game mechanics in this repository, whether reproduced, paraphrased or summarized",
     ];
-    for (const r of required) if (!legal.includes(r)) errors.push(`LEGAL.md is missing required notice text: "${r}"`);
+    for (const r of required) if (!legal.includes(r)) errors.push(`LEGAL.md is missing required notice text: ${escapeForLog(r)}`);
   }
 
   if (existsSync("LICENSE")) {
+    const license = readFileSync("LICENSE", "utf8").replace(/\s+/g, " ");
     const carveOut = "`reserved-terms.yaml` is not game data and is not licensed under the ORC License. It lists Paizo proper nouns (Reserved Material) so validation can check how the game data uses them, and uses them only as descriptive references under Paizo's Community Use Policy (see LEGAL.md).";
-    if (!readFileSync("LICENSE", "utf8").replace(/\s+/g, " ").includes(carveOut)) errors.push("LICENSE is missing the reserved-terms.yaml carve-out");
+    if (!license.includes(carveOut)) errors.push("LICENSE is missing the reserved-terms.yaml carve-out paragraph");
     const scope = "(everything outside the `tools/` directory, except `reserved-terms.yaml` at the repository root)";
-    if (!readFileSync("LICENSE", "utf8").replace(/\s+/g, " ").includes(scope)) errors.push("LICENSE is missing the reserved-terms.yaml carve-out");
+    if (!license.includes(scope)) errors.push("LICENSE is missing the reserved-terms.yaml scope clause");
   }
 
   if (existsSync("NOTICE")) {

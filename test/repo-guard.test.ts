@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { escapeForLog } from "../scripts/cli.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { removeTempDirs, root, tempDir } from "./helpers/workflow.ts";
 
@@ -28,6 +29,8 @@ function guardWith(cwd: string, vars: Record<string, string>) {
 
 const LICENSE_CARVE_OUT =
   "`reserved-terms.yaml` is not game data and is not licensed under the ORC License. It lists Paizo proper nouns (Reserved Material) so validation can check how the game data uses them, and uses them only as descriptive references under Paizo's Community Use Policy (see LEGAL.md).";
+
+const LICENSE_SCOPE = "(everything outside the `tools/` directory, except `reserved-terms.yaml` at the repository root)";
 
 const NOTICE_SENTENCES = [
   "The game data in this repository is licensed under the ORC License (see LICENSE).",
@@ -63,7 +66,33 @@ describe("repo-guard", () => {
     expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
     const r = guardWith(dir, {});
     expect(r.status, r.stderr).toBe(1);
-    expect(r.stdout).toContain("LICENSE is missing the reserved-terms.yaml carve-out");
+    const lines = r.stdout.split("\n");
+    expect(lines).toContain("ERROR LICENSE is missing the reserved-terms.yaml carve-out paragraph");
+    expect(lines).not.toContain("ERROR LICENSE is missing the reserved-terms.yaml scope clause");
+  });
+
+  it("[DATA-016] fails with its own message when LICENSE lacks the scope clause", () => {
+    const dir = tempDir("repo-guard-license-");
+    const license = licenseText(true);
+    expect(license.replace(/\s+/g, " ")).toContain(LICENSE_SCOPE);
+    writeFileSync(join(dir, "LICENSE"), license.replace(/\s+/g, " ").replace(LICENSE_SCOPE, "(everything outside the `tools/` directory)"));
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    const r = guardWith(dir, {});
+    expect(r.status, r.stderr).toBe(1);
+    const lines = r.stdout.split("\n");
+    expect(lines).toContain("ERROR LICENSE is missing the reserved-terms.yaml scope clause");
+    expect(lines).not.toContain("ERROR LICENSE is missing the reserved-terms.yaml carve-out paragraph");
+  });
+
+  it("[DATA-016] prints both LICENSE messages when LICENSE lacks the paragraph and the clause", () => {
+    const dir = tempDir("repo-guard-license-");
+    writeFileSync(join(dir, "LICENSE"), licenseText(false).replace(/\s+/g, " ").replace(LICENSE_SCOPE, "(everything outside the `tools/` directory)"));
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    const r = guardWith(dir, {});
+    expect(r.status, r.stderr).toBe(1);
+    const lines = r.stdout.split("\n");
+    expect(lines).toContain("ERROR LICENSE is missing the reserved-terms.yaml carve-out paragraph");
+    expect(lines).toContain("ERROR LICENSE is missing the reserved-terms.yaml scope clause");
   });
 
   it("[DATA-016] accepts the carve-out in the real LICENSE", () => {
@@ -95,7 +124,7 @@ describe("repo-guard", () => {
     expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
     const r = guardWith(dir, {});
     expect(r.status, r.stderr).toBe(1);
-    expect(r.stdout).toContain("LEGAL.md is missing required notice text");
+    expect(r.stdout.split("\n")).toContain(`ERROR LEGAL.md is missing required notice text: ${escapeForLog(notice)}`);
   });
 
   it("[DATA-031] passes with every required notice present", () => {
