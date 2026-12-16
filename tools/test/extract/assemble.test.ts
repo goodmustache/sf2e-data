@@ -212,6 +212,26 @@ describe("assemble kinds and fields", () => {
     ]);
     expect(out[3]?.entryType).toBe("STARSHIP");
   });
+  it("[EXTRACT-007] a prose paragraph of a stat-block entry is rules, or sidebar in a box; its stat lines stay stat-block", () => {
+    const sb = head("Bulwark", "STARSHIP", 3, { sidebar: "Bulwark" });
+    const plain = head("Lamp Sled", "VEHICLE");
+    const out = assemble([
+      plain, body(plain, "Price 100 credits"), body(plain, "A sled that glows.", 3, { prose: true }), body(plain, "Crew 1 pilot"),
+      sb, body(sb, "Speed 2 zones", 3, { sidebar: "Bulwark" }), body(sb, "A bulky frame.", 3, { sidebar: "Bulwark", prose: true }),
+    ], entry, pageMap);
+    expect(out.map((b) => b.kind)).toEqual(["heading", "stat-block", "rules", "stat-block", "heading", "stat-block", "sidebar"]);
+    expect(out[2]?.entryType).toBe("VEHICLE");
+  });
+  it("[EXTRACT-007] a prose paragraph keeps an outcome or table kind, and a prose run of one entry joins across a page break", () => {
+    const h0 = head("Glow Moth", "HAZARD");
+    const out = assemble([
+      h0, body(h0, "Stealth DC 20"), body(h0, "A lamp hangs in the dark and does not", 3, { prose: true }),
+      body(h0, "move for long.", 4, { prose: true }), body(h0, "Success You pass", 4, { prose: true }),
+      body(h0, "", 4, { prose: true, cells: [["Wick", "Oil"]] }), body(h0, "Reset The lamp relights."),
+    ], entry, pageMap);
+    expect(out.map((b) => b.kind)).toEqual(["heading", "stat-block", "rules", "outcome", "table", "stat-block"]);
+    expect(out[2]?.pageEnd).toBe(4);
+  });
   it("[EXTRACT-007] an empty-path block before the first pathed block is front matter, after it back matter", () => {
     const empty = (page: number, text: string): EntryUnit => unit(page, "P", text, { headings: [], entryPath: [] });
     expect(ids([empty(1, "Credits"), section(), unit(3, "P", "Rules."), empty(4, "Map"), empty(5, "Index")], entry, { ...pageMap, printed: [null, "1", "2", "3", "4"] })).toEqual([

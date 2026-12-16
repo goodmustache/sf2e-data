@@ -54,7 +54,7 @@ function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind
   if (u.role === "TraitLine") return "trait-line";
   if (u.role === "Table" || u.cells !== undefined) return "table";
   if (u.role === "LI") return "list";
-  // A boxed stat block is a stat block; the box's other text is sidebar text.
+  // A boxed stat block is a stat block; the box's other text, and prose beside the stat lines, is sidebar text.
   if (u.sidebar !== undefined && !statBlock) return "sidebar";
   if (/^(?:Critical Success|Critical Failure|Success|Failure) /.test(u.text)) return "outcome";
   if (statBlock) return "stat-block";
@@ -160,7 +160,7 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
       if (u.entry.actions !== undefined) occ.actions = u.entry.actions;
     }
     occ ??= latest.get(keyOf(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false, false, u.sidebar !== undefined);
-    const kind = kindOf(u, isHeading, u.entry !== undefined && STAT_BLOCK_TYPES.has(u.entry.type));
+    const kind = kindOf(u, isHeading, u.entry !== undefined && u.prose !== true && STAT_BLOCK_TYPES.has(u.entry.type));
     if (kind === "trait-line") {
       const cells = (u.cells ?? []).flat().map((c) => c.trim()).filter((c) => c !== "");
       occ.traits.push(...(cells.length > 0 ? cells : u.text.split(/\s+/).filter((t) => t !== "")));

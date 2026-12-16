@@ -75,6 +75,13 @@ function closer(parent: string, last: string, name: string): boolean {
   return prefixRelated(parent, name) && Math.abs(parent.length - name.length) < Math.abs(last.length - name.length);
 }
 
+/** The unit before ends a sentence (closing quotes and brackets after the mark count). */
+const SENTENCE_END = /[.!?:][)\]"'”’]*$/;
+/** The unit before runs on into the next: it ends in a comma, semicolon or opening bracket, or in "and" or "or". */
+const CARRIES_ON = /(?:[,;(]|\b(?:and|or))$/i;
+/** A box title: a first word of three or more capitals. */
+const TITLE_START = /^\p{Lu}{3,}(?![\p{Ll}])/u;
+
 /** An open entry; a boxed entry also records the box level its units sit under. */
 interface Current { head: EntryHead; path: string[]; level?: string[] }
 
@@ -124,6 +131,7 @@ function nestedName(level: string | undefined, name: string): string {
 export function assignEntries(units: Placed[], config: BooksConfig, entry: BookEntry): { units: EntryUnit[]; unknownTypes: string[] } {
   const settings = settingsFor(config, entry);
   const fonts = new Set(settings.styledHeadingFonts ?? []);
+  const proseFonts = new Set(settings.proseFonts ?? []);
   const types = config.entryTypes;
   const bookBody = sizeMode(units) ?? 0;
   const pageBody = new Map<number, number>();
@@ -143,6 +151,27 @@ export function assignEntries(units: Placed[], config: BooksConfig, entry: BookE
   let lastHead: Placed | undefined;
   let family = false;
   const entryPaths = new Set<string>();
+
+  // The last unit given to the open stat-block entry and whether a prose run is under way in it.
+  let tail: { head: EntryHead; prev: Placed; prose: boolean } | undefined;
+  /**
+   * Attaches `u` to the entry `head`. In a stat-block entry, a paragraph in one of the book's prose fonts begins a prose run when it
+   * opens with a title word of three or more capitals, or when it is on the page of the unit before it, does not start in lowercase
+   * and follows a unit that ends neither a sentence nor in a mark that carries the line on; the run goes on through the paragraphs
+   * in those fonts. A unit with no lowercase letter (a banner or box title) is never prose itself and leaves the run as it was
+   * [EXTRACT-007].
+   */
+  const attach = (u: Placed, head: EntryHead, entryPath: string[]): EntryUnit => {
+    const same = tail?.head === head ? tail : undefined;
+    const candidate = STAT_BLOCK_TYPES.has(head.type) && u.role === "P" && u.cells === undefined && proseFonts.has(u.font);
+    const label = !/\p{Ll}/u.test(u.text);
+    const starts = !/^\p{Ll}/u.test(u.text) &&
+      (TITLE_START.test(u.text) ||
+        (same !== undefined && same.prev.pdfPage === u.pdfPage && !SENTENCE_END.test(same.prev.text.trimEnd()) && !CARRIES_ON.test(same.prev.text.trimEnd())));
+    const isProse = candidate && !label && (same?.prose === true || starts);
+    tail = { head, prev: u, prose: label && candidate ? same?.prose === true : isProse };
+    return isProse ? { ...u, entry: head, entryPath, prose: true } : { ...u, entry: head, entryPath };
+  };
 
   let renames: Rename[] = [];
   /** Gives the units read before an entry under the level `renamed` the entry's merged `path`, back to the previous entry. */
@@ -185,10 +214,11 @@ export function assignEntries(units: Placed[], config: BooksConfig, entry: BookE
         }
         box = { head, path, level: merge ? path : u.headings };
         entryPaths.add(JSON.stringify(path));
+        tail = { head, prev: u, prose: false };
         out.push({ ...u, entry: head, entryPath: path });
         continue;
       }
-      out.push(box === undefined ? { ...u, entryPath: u.headings } : { ...u, entry: box.head, entryPath: box.path });
+      out.push(box === undefined ? { ...u, entryPath: u.headings } : attach(u, box.head, box.path));
       continue;
     }
     box = undefined;
@@ -217,6 +247,7 @@ export function assignEntries(units: Placed[], config: BooksConfig, entry: BookE
           renames.push({ from: printed.headings.slice(0, renamed.length), to: path });
         }
         current = { head, path };
+        tail = { head, prev: u, prose: false };
         entryPaths.add(JSON.stringify(path));
         out.push({ ...u, entry: head, entryPath: path });
         continue;
@@ -239,7 +270,7 @@ export function assignEntries(units: Placed[], config: BooksConfig, entry: BookE
       out.push(feature === undefined ? { ...u, entryPath: u.headings } : { ...u, entryPath: u.headings, level: feature.level });
       continue;
     }
-    out.push(current ? { ...u, entry: current.head, entryPath: current.path } : { ...u, entryPath: u.headings });
+    out.push(current ? attach(u, current.head, current.path) : { ...u, entryPath: u.headings });
   }
   return { units: out, unknownTypes: unknown };
 }

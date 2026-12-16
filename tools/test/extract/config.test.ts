@@ -122,6 +122,11 @@ describe("bookFor", () => {
 describe("settings", () => {
   const base = loadConfig();
 
+  it("[EXTRACT-006] [EXTRACT-007] books.yaml registers prose fonts for Tech Core and Absalom Station only", () => {
+    const config = loadConfig(YAML_PATH);
+    const fonts = Object.fromEntries(config.books.filter((b) => settingsFor(config, b).proseFonts !== undefined).map((b) => [b.id, settingsFor(config, b).proseFonts]));
+    expect(fonts).toEqual({ "tech-core": ["GoodOT"], "absalom-station": ["font53", "font54", "font63"] });
+  });
   it("[EXTRACT-006] settingsFor deep-merges bands and glyphMap", () => {
     const config: BooksConfig = structuredClone(base);
     const abs = config.profiles.absalom;

@@ -61,7 +61,7 @@ function oneOf<T extends string>(v: unknown, path: string, allowed: readonly T[]
 
 function settings(v: unknown, path: string, partial: boolean): Partial<ProfileSettings> {
   const o = obj(v, path);
-  noExtra(o, path, ["bands", "glyphMap", "footerFont", "sidebarTitleFont", "glyphFont", "styledHeadingFonts"]);
+  noExtra(o, path, ["bands", "glyphMap", "footerFont", "sidebarTitleFont", "glyphFont", "styledHeadingFonts", "proseFonts"]);
   const out: Partial<ProfileSettings> = {};
   if (o["bands"] !== undefined || !partial) {
     const b = obj(o["bands"], `${path}.bands`);
@@ -79,6 +79,7 @@ function settings(v: unknown, path: string, partial: boolean): Partial<ProfileSe
     if (o[k] !== undefined) out[k] = str(o[k], `${path}.${k}`);
   }
   if (o["styledHeadingFonts"] !== undefined) out.styledHeadingFonts = list(o["styledHeadingFonts"], `${path}.styledHeadingFonts`, str);
+  if (o["proseFonts"] !== undefined) out.proseFonts = list(o["proseFonts"], `${path}.proseFonts`, str);
   return out;
 }
 
