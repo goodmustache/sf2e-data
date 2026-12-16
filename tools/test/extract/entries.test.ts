@@ -10,7 +10,7 @@ import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
 
 afterEach(cleanupFixtures);
 
-const TYPES = ["FEAT", "ITEM", "SPELL", "CANTRIP", "CREATURE", "HAZARD", "STARSHIP"];
+const TYPES = ["FEAT", "ITEM", "SPELL", "CANTRIP", "CREATURE", "HAZARD", "STARSHIP", "VEHICLE"];
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   styledHeadingFonts: ["FixtureHeading"],
@@ -97,6 +97,69 @@ const u = (role: string, text: string, headings: string[], extra: Partial<Placed
 const h = (role: string, text: string, headings: string[], level: number): Placed =>
   u(role, text, headings, { font: "FixtureHeading", size: 16, heading: { level, source: "struct" } });
 const styledEntry = (text: string, headings: string[]): Placed => u("P", text, headings, { font: "FixtureHeading", size: 12 });
+
+describe("assignEntries prose in a stat-block entry", () => {
+  const withProse = (fonts: string[]): ProfileSettings => ({ ...settings, proseFonts: fonts });
+  const cfg = (fonts: string[]): BooksConfig => ({ ...config, profiles: { ...config.profiles, tagged: withProse(fonts) } });
+  const stat = (text: string, extra: Partial<Placed> = {}): Placed => u("P", text, ["S"], { font: "FixtureBold", ...extra });
+  const prose = (text: string, extra: Partial<Placed> = {}): Placed => u("P", text, ["S"], { font: "FixtureRegular", ...extra });
+  const flags = (us: Placed[], fonts = ["FixtureRegular"]) => assignEntries(us, cfg(fonts), bookEntry).units.map((x) => x.prose === true);
+
+  it("[EXTRACT-007] a vehicle's description between its stat lines is prose, and so is its continuation on the next page", () => {
+    const us = [
+      styledEntry("LAMP SLED VEHICLE 2", ["S"]), stat("Price 100 credits"), prose("A sled that glows."), stat("Space 10 feet long"),
+      stat("Crew 1 pilot"), styledEntry("LANTERN CART VEHICLE 3", ["S"]), stat("Price 200 credits"), prose("A cart that glows."),
+      prose("and then dims.", { pdfPage: 2 }), stat("Space 12 feet long", { pdfPage: 2 }),
+    ];
+    expect(flags(us)).toEqual([false, false, true, false, false, false, false, true, true, false]);
+  });
+  it("[EXTRACT-007] an ability's second paragraph in a prose font stays a stat line when it starts in lowercase or on a new page", () => {
+    const us = [styledEntry("GLOW HAZARD 2", ["S"]), stat("Stealth DC 20"), prose("and the lamp burns."), stat("Reset The lamp relights.", { pdfPage: 2 }), prose("It burns again.", { pdfPage: 3 })];
+    expect(flags(us)).toEqual([false, false, false, false, false]);
+  });
+  it("[EXTRACT-007] a box beside a creature's stat lines is prose through its text (its all-caps title keeps its kind), until the stat lines resume", () => {
+    const us = [
+      styledEntry("LAMP WARDEN CREATURE 4", ["S"]), stat("Perception +9"), stat("Melee club +10"),
+      prose("LAMP LORE"), prose("The wardens tend lamps."), stat("Swing [one-action] The warden swings."),
+    ];
+    expect(flags(us)).toEqual([false, false, false, false, true, false]);
+  });
+  it("[EXTRACT-007] a paragraph in a prose font after a sentence is an ability's next paragraph, unless it opens with a title", () => {
+    const us = [styledEntry("GLOW HAZARD 2", ["S"]), stat("Stealth DC 20"), stat("Routine The lamp relights at dawn."), prose("After six rounds it burns out."), prose("LAMP LORE The lamp is old.")];
+    expect(flags(us)).toEqual([false, false, false, false, true]);
+  });
+  it("[EXTRACT-007] a capitalised continuation of a stat line that ends in a comma or \"and\" is not a run start", () => {
+    for (const end of ["Skills Lamplore +10,", "Skills Lamplore +10, Wicks +8, and", "Items lamp (", "Items lamp;"]) {
+      const us = [styledEntry("LAMP WARDEN CREATURE 4", ["S"]), stat("Perception +9"), stat(end), prose("Oilcraft +12")];
+      expect(flags(us)).toEqual([false, false, false, false]);
+    }
+  });
+  it("[EXTRACT-007] a title-led paragraph starts a run on a new page and after a sentence, and a banner leaves the run as it was", () => {
+    const us = [
+      styledEntry("LAMP WARDEN CREATURE 4", ["S"]), stat("Swing [one-action] The warden swings."),
+      prose("LAMP LORE Wardens tend lamps.", { pdfPage: 2 }), prose("LAMP WARDEN"), prose("The lamps burn.", { pdfPage: 3 }),
+      stat("Snuff [one-action] The warden snuffs a lamp."), prose("LAMP WARDEN"),
+    ];
+    expect(flags(us)).toEqual([false, false, true, false, true, false, false]);
+  });
+  it("[EXTRACT-007] a boxed entry between the paragraphs of a run ends the run", () => {
+    const us = [
+      styledEntry("LAMP SLED VEHICLE 2", ["S"]), stat("Price 100 credits"), prose("A sled that glows."),
+      u("P", "LANTERN CART VEHICLE 3", ["S"], { font: "FixtureHeading", size: 12, sidebar: "Box" }), prose("and then dims."),
+    ];
+    expect(flags(us)).toEqual([false, false, true, false, false]);
+  });
+  it("[EXTRACT-007] a hazard's description line is prose when it is set in a prose font", () => {
+    const us = [styledEntry("GLOW HAZARD 2", ["S"]), stat("Stealth DC 20"), prose("A lamp hangs in the dark."), stat("Disable DC 22")];
+    expect(flags(us)).toEqual([false, false, true, false]);
+  });
+  it("[EXTRACT-007] no prose font is configured: every body unit stays a stat line, and a non-stat entry is never prose", () => {
+    const stats = [styledEntry("LAMP SLED VEHICLE 2", ["S"]), stat("Price 100 credits"), prose("A sled that glows.")];
+    expect(flags(stats, [])).toEqual([false, false, false]);
+    const feat = [styledEntry("QUICK TINKER FEAT 2", ["S"]), prose("You tinker.")];
+    expect(flags(feat)).toEqual([false, false]);
+  });
+});
 
 describe("classFeature", () => {
   it("[EXTRACT-011] a class-feature level suffix is stripped, printed bare or in parentheses", () => {

@@ -32,7 +32,8 @@ export interface Unit { pdfPage: number; pageEnd?: number; role: string; structP
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */
 export interface Placed extends Unit { headings: string[]; /** Glyph tokens printed in a path level's heading. */ actions?: Glyph[]; heading?: { level: number; source: "outline" | "struct" | "styled" | "sidebar" } }
 export interface EntryHead { name: string; type: string; level?: string; actions?: Glyph[]; needsReview?: string[] }
-export interface EntryUnit extends Placed { entry?: EntryHead; entryPath: string[]; level?: string } // entryPath = headings incl. entry level
+export interface EntryUnit extends Placed { entry?: EntryHead; entryPath: string[]; level?: string;
+  /** A paragraph of prose inside a stat-block entry (a description or a box beside the stat lines), not a stat line. */ prose?: true } // entryPath = headings incl. entry level
 
 export interface Block { id: string; book: string; headings: string[]; entry: string; kind: BlockKind;
   entryType?: string; level?: string; actions?: Glyph[]; traits?: string[]; variants?: string[];
@@ -42,6 +43,7 @@ export interface Block { id: string; book: string; headings: string[]; entry: st
 
 export interface ProfileSettings { bands: { sideTabX: number; headerY: number; chapterTabY: number; footerY: number };
   footerFont?: string; sidebarTitleFont?: string; styledHeadingFonts?: string[]; glyphFont?: string;
+  /** Fonts in which a paragraph inside a stat-block entry is prose, never a stat line [EXTRACT-007]. */ proseFonts?: string[];
 // oxlint-disable-next-line typescript/no-redundant-type-constituents
   glyphMap: Record<string, Glyph | string> } // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
 export interface BookEntry { sha256: string; id: string; title: string; kind: SourceKind; profile: Profile;
