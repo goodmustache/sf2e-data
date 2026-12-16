@@ -95,7 +95,6 @@
 - { term: "Apostae", allowAsName: false }
 - { term: "Apostae Lore", allowAsName: true }
 - { term: "Apostae delver", allowAsName: true }
-- { term: "Apostae delver Orc", allowAsName: true }
 - { term: "Apostae delver orc", allowAsName: true }
 - { term: "Apostaean", allowAsName: false }
 - { term: "Applecake", allowAsName: false }
@@ -153,12 +152,13 @@
 - { term: "Azhan", allowAsName: false }
 - { term: "Azlant-Vesk", allowAsName: false }
 - { term: "Azlanti", allowAsName: true }
-- { term: "Azlanti Star Empire", allowAsName: true }
+- { term: "Azlanti Star Empire", allowAsName: false }
 - { term: "Azlanti-Veskarium", allowAsName: false }
 - { term: "Aznin", allowAsName: false }
 - { term: "Azrinae", allowAsName: false }
 - { term: "Azrinaran", allowAsName: false }
 - { term: "Azrinaran Elf", allowAsName: true }
+- { term: "Azrinaran elf", allowAsName: true }
 - { term: "Azusha", allowAsName: false }
 - { term: "Baalzebul", allowAsName: false }
 - { term: "Baazo", allowAsName: false }
@@ -580,6 +580,7 @@
 - { term: "Froxilix", allowAsName: false }
 - { term: "Frozen Trove", allowAsName: false }
 - { term: "Fullbright", allowAsName: false }
+- { term: "Fullbright Shirren", allowAsName: true }
 - { term: "Fullbright shirren", allowAsName: true }
 - { term: "Functionary", allowAsName: false }
 - { term: "Fvinbinbonbum", allowAsName: false }
@@ -590,6 +591,7 @@
 - { term: "Gadrathar", allowAsName: false }
 - { term: "Gadraveech", allowAsName: false }
 - { term: "Gadraveech Skittermander", allowAsName: true }
+- { term: "Gadraveech skittermander", allowAsName: true }
 - { term: "Gal-Nursery", allowAsName: false }
 - { term: "Galane", allowAsName: false }
 - { term: "Galia", allowAsName: false }
@@ -943,6 +945,7 @@
 - { term: "Krellenor", allowAsName: false }
 - { term: "Krethiskar", allowAsName: false }
 - { term: "Krethiskar Cutoff Shirren", allowAsName: true }
+- { term: "Krethiskar Cutoff shirren", allowAsName: true }
 - { term: "Krivaja", allowAsName: false }
 - { term: "Krome", allowAsName: false }
 - { term: "Krreyvash", allowAsName: false }
@@ -1138,7 +1141,7 @@
 - { term: "Nchak", allowAsName: false }
 - { term: "Nchaki", allowAsName: true }
 - { term: "Nchaki attendant", allowAsName: false }
-- { term: "Nchaki attendant Shirren", allowAsName: true }
+- { term: "Nchaki attendant shirren", allowAsName: true }
 - { term: "Near Space", allowAsName: true }
 - { term: "Necril", allowAsName: true }
 - { term: "Necroforge", allowAsName: false }
@@ -1452,6 +1455,7 @@
 - { term: "Schect", allowAsName: false }
 - { term: "Scoured Star", allowAsName: false }
 - { term: "Scoured Stars", allowAsName: false }
+- { term: "Scoured Stars Izalguun", allowAsName: true }
 - { term: "Scoured Stars izalguun", allowAsName: true }
 - { term: "Seadrinker", allowAsName: false }
 - { term: "Second City", allowAsName: false }
@@ -1544,6 +1548,7 @@
 - { term: "Soulfeels", allowAsName: false }
 - { term: "Sova", allowAsName: false }
 - { term: "Sovyrian", allowAsName: false }
+- { term: "Sovyrian Elf", allowAsName: true }
 - { term: "Sovyrian elf", allowAsName: true }
 - { term: "Sovyrians", allowAsName: false }
 - { term: "Sozirenn", allowAsName: false }
@@ -1614,6 +1619,7 @@
 - { term: "Tabishad", allowAsName: false }
 - { term: "Tabori", allowAsName: false }
 - { term: "Tabori Trailblazer Orc", allowAsName: true }
+- { term: "Tabori trailblazer orc", allowAsName: true }
 - { term: "Tabrid", allowAsName: false }
 - { term: "Tachocline", allowAsName: false }
 - { term: "Tacineah", allowAsName: false }
@@ -1983,4 +1989,3 @@
 - { term: "diaspora worm", allowAsName: true }
 - { term: "drift pulse ammunition", allowAsName: true }
 - { term: "klokworx Nexus", allowAsName: true }
-- { term: "the Great Absalom Relay", allowAsName: true }
