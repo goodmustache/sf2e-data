@@ -147,12 +147,13 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
         issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped` });
         return;
       }
-      const prior = seen.get(o.term);
+      const key = o.term.replace(/\u2019/g, "'");
+      const prior = seen.get(key);
       if (prior !== undefined && prior !== o.allowAsName) {
         issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} is listed again with a different allowAsName` });
         return;
       }
-      seen.set(o.term, o.allowAsName);
+      seen.set(key, o.allowAsName);
       terms.push({ term: o.term, allowAsName: o.allowAsName });
     } else {
       issues.push({ path, message: `item ${i} must be \`{ term: <non-empty string>, allowAsName: <boolean> }\`` });
@@ -161,8 +162,8 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
   return issues.length ? { terms: [], issues } : { terms, issues };
 }
 
-/** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines). */
-const termPattern = (term: string): string => term.split(/\s+/).map(escapeRegExp).join("\\s+");
+/** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines) and a straight or curly apostrophe matches either. */
+const termPattern = (term: string): string => term.split(/\s+/).map((w) => escapeRegExp(w).replace(/['\u2019]/g, "['\u2019]")).join("\\s+");
 
 const ENTITIES: Record<string, string> = { nbsp: "\u00a0", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
 

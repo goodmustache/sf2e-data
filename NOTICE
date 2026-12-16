@@ -1,6 +1,8 @@
 Copyright (c) 2026-Present Anand Gaitonde All Rights Reserved.
 
-The game data in this repository is licensed under the ORC License (see LICENSE).
+The game data in this repository is licensed under the ORC License (see
+LICENSE). reserved-terms.yaml is not game data: it lists Paizo proper nouns,
+used under Paizo's Community Use Policy.
 Source code under tools/ is licensed under the Apache License, Version 2.0
 (see tools/LICENSE).
 

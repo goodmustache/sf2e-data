@@ -1,6 +1,1986 @@
+# Legal: this file lists proper nouns (names of deities, places, organizations,
+# characters and other setting terms) from works by Paizo Inc. They are
+# trademarks and/or copyrights of Paizo Inc. and are Reserved Material under the
+# ORC License. They are used only as descriptive references under Paizo's
+# Community Use Policy (paizo.com/licenses/communityuse), so validation can
+# check how this repository's game data uses those names. This file is not game
+# data and is not licensed under the ORC License. This project is not published,
+# endorsed, or specifically approved by Paizo. See LEGAL.md.
 # Reserved terms checked by tools/validate.ts (DATA-016): a list of
 # `{ term, allowAsName }`. Each source's author-written prose fields are scanned
 # for whole-word, case-sensitive hits. A hit on an `allowAsName: false` term fails
 # validation; `allowAsName: true` terms are known names, allowed everywhere.
-# An empty list means none are checked yet.
-[]
+# Terms are drawn from every attributed work (names only). An `allowAsName: true`
+# entry covers a name or phrase that appears in the works' ORC text; rerun the
+# ORC-text sweep (sources/README.md) when a book or errata joins the corpus.
+- { term: "ATech", allowAsName: false }
+- { term: "ATech Gold Bazaar", allowAsName: true }
+- { term: "ATech Gold Spacer Truck", allowAsName: true }
+- { term: "Aatedzi", allowAsName: false }
+- { term: "Aatezdi", allowAsName: false }
+- { term: "Abadar", allowAsName: true }
+- { term: "AbadarCorp", allowAsName: true }
+- { term: "Abadaran", allowAsName: false }
+- { term: "Abadarans", allowAsName: false }
+- { term: "Abaddon", allowAsName: true }
+- { term: "Abadius", allowAsName: false }
+- { term: "Aballon", allowAsName: true }
+- { term: "Aballonian", allowAsName: false }
+- { term: "Absalom", allowAsName: true }
+- { term: "Absalom Pact", allowAsName: false }
+- { term: "Abysshead", allowAsName: false }
+- { term: "Acalata", allowAsName: false }
+- { term: "Accelsys", allowAsName: false }
+- { term: "Acsie", allowAsName: false }
+- { term: "Adal", allowAsName: false }
+- { term: "Adalawe", allowAsName: false }
+- { term: "Adolfo", allowAsName: false }
+- { term: "Adrielle", allowAsName: false }
+- { term: "Adrogall", allowAsName: false }
+- { term: "Aedella", allowAsName: false }
+- { term: "Aeon Guard", allowAsName: true }
+- { term: "Aeon Throne", allowAsName: false }
+- { term: "Aeru", allowAsName: false }
+- { term: "Aesric", allowAsName: false }
+- { term: "Agillae-2", allowAsName: false }
+- { term: "Agillae-4", allowAsName: false }
+- { term: "Agillaean", allowAsName: false }
+- { term: "Ahadigar", allowAsName: false }
+- { term: "Ahilira", allowAsName: false }
+- { term: "Aidcay-7", allowAsName: false }
+- { term: "Ailona", allowAsName: false }
+- { term: "Airis", allowAsName: false }
+- { term: "Ajanu", allowAsName: false }
+- { term: "Akashic Society", allowAsName: false }
+- { term: "Akiton", allowAsName: true }
+- { term: "Akitonian", allowAsName: true }
+- { term: "Akitonians", allowAsName: false }
+- { term: "Akrodo", allowAsName: false }
+- { term: "Alakestra", allowAsName: false }
+- { term: "Alaum", allowAsName: false }
+- { term: "Alaza", allowAsName: false }
+- { term: "Alazain", allowAsName: false }
+- { term: "Alazhra", allowAsName: false }
+- { term: "Alca", allowAsName: false }
+- { term: "Aledra", allowAsName: false }
+- { term: "Alelell", allowAsName: false }
+- { term: "Alenku", allowAsName: false }
+- { term: "Alera", allowAsName: false }
+- { term: "Alezandaru", allowAsName: false }
+- { term: "Alinythia", allowAsName: false }
+- { term: "Alkenstar", allowAsName: false }
+- { term: "All-Code", allowAsName: false }
+- { term: "Allar", allowAsName: false }
+- { term: "Allied Arms Corporation", allowAsName: false }
+- { term: "Allied Territories", allowAsName: false }
+- { term: "Alluvion", allowAsName: false }
+- { term: "Almolar", allowAsName: false }
+- { term: "Alrriksh", allowAsName: false }
+- { term: "Alzarin", allowAsName: false }
+- { term: "Amaeus", allowAsName: false }
+- { term: "Amare", allowAsName: false }
+- { term: "Amare-4", allowAsName: false }
+- { term: "Amdelial", allowAsName: false }
+- { term: "Ameyel", allowAsName: false }
+- { term: "Amnieka", allowAsName: false }
+- { term: "Amnosi", allowAsName: false }
+- { term: "AndMagic", allowAsName: false }
+- { term: "Andrest", allowAsName: false }
+- { term: "Androffa", allowAsName: false }
+- { term: "Angelfang", allowAsName: false }
+- { term: "Angradd", allowAsName: false }
+- { term: "Aoqeri", allowAsName: false }
+- { term: "Apna", allowAsName: false }
+- { term: "Apocalypse Riders", allowAsName: false }
+- { term: "Apostae", allowAsName: false }
+- { term: "Apostae Lore", allowAsName: true }
+- { term: "Apostae delver", allowAsName: true }
+- { term: "Apostae delver Orc", allowAsName: true }
+- { term: "Apostae delver orc", allowAsName: true }
+- { term: "Apostaean", allowAsName: false }
+- { term: "Applecake", allowAsName: false }
+- { term: "Arabani", allowAsName: false }
+- { term: "Arabanis", allowAsName: false }
+- { term: "Aralydio", allowAsName: false }
+- { term: "Aralyx", allowAsName: false }
+- { term: "Arasu", allowAsName: false }
+- { term: "Arcanamirium", allowAsName: false }
+- { term: "Arcidux", allowAsName: false }
+- { term: "Ardra", allowAsName: false }
+- { term: "Argent Sierra", allowAsName: false }
+- { term: "Argent Trust", allowAsName: false }
+- { term: "Argente", allowAsName: false }
+- { term: "Arioch", allowAsName: false }
+- { term: "Arioch-Oyadae", allowAsName: false }
+- { term: "Aristia", allowAsName: false }
+- { term: "Arkanen", allowAsName: false }
+- { term: "Arl", allowAsName: false }
+- { term: "Armun", allowAsName: false }
+- { term: "Arodus", allowAsName: false }
+- { term: "Arondis", allowAsName: false }
+- { term: "ArshTech", allowAsName: false }
+- { term: "Arshalin", allowAsName: false }
+- { term: "Arthalan", allowAsName: false }
+- { term: "Aruul", allowAsName: false }
+- { term: "Arvin", allowAsName: false }
+- { term: "Asanan", allowAsName: false }
+- { term: "Asanan elf", allowAsName: true }
+- { term: "Ascie", allowAsName: false }
+- { term: "Ashok", allowAsName: false }
+- { term: "Ashtea", allowAsName: false }
+- { term: "Asmodeus", allowAsName: false }
+- { term: "Aspis", allowAsName: false }
+- { term: "Aspis Moonlighter", allowAsName: true }
+- { term: "Assa", allowAsName: false }
+- { term: "Asthonad", allowAsName: false }
+- { term: "Astiya", allowAsName: false }
+- { term: "Atallos-5", allowAsName: false }
+- { term: "Ataxxea", allowAsName: false }
+- { term: "Athalo", allowAsName: false }
+- { term: "Aucturn", allowAsName: true }
+- { term: "Aucturna", allowAsName: false }
+- { term: "Aufenren", allowAsName: false }
+- { term: "Auganir", allowAsName: false }
+- { term: "Auroric", allowAsName: false }
+- { term: "Automatrix", allowAsName: false }
+- { term: "Auvirre", allowAsName: false }
+- { term: "Avar", allowAsName: false }
+- { term: "Avilisha", allowAsName: false }
+- { term: "Axiennex", allowAsName: false }
+- { term: "Axis", allowAsName: true }
+- { term: "Ayasellah", allowAsName: false }
+- { term: "Aylok", allowAsName: false }
+- { term: "Azhan", allowAsName: false }
+- { term: "Azlant-Vesk", allowAsName: false }
+- { term: "Azlanti", allowAsName: true }
+- { term: "Azlanti Star Empire", allowAsName: true }
+- { term: "Azlanti-Veskarium", allowAsName: false }
+- { term: "Aznin", allowAsName: false }
+- { term: "Azrinae", allowAsName: false }
+- { term: "Azrinaran", allowAsName: false }
+- { term: "Azrinaran Elf", allowAsName: true }
+- { term: "Azusha", allowAsName: false }
+- { term: "Baalzebul", allowAsName: false }
+- { term: "Baazo", allowAsName: false }
+- { term: "Bablo", allowAsName: false }
+- { term: "Badowyre", allowAsName: false }
+- { term: "Bakile", allowAsName: false }
+- { term: "Ballyhome", allowAsName: false }
+- { term: "Balyoon", allowAsName: false }
+- { term: "Bantridi", allowAsName: true }
+- { term: "Baolo", allowAsName: false }
+- { term: "Barasul", allowAsName: false }
+- { term: "Barbatos", allowAsName: false }
+- { term: "Bargai", allowAsName: false }
+- { term: "Bashaya", allowAsName: false }
+- { term: "Basse", allowAsName: false }
+- { term: "Bastiar-1", allowAsName: false }
+- { term: "Bastin", allowAsName: false }
+- { term: "Batwahr", allowAsName: false }
+- { term: "Be-Tech", allowAsName: false }
+- { term: "Bee-Cee-Dee", allowAsName: false }
+- { term: "Bellasoar", allowAsName: false }
+- { term: "Belor", allowAsName: false }
+- { term: "Belphorm", allowAsName: false }
+- { term: "Belt of Broken Worlds", allowAsName: false }
+- { term: "Bennon", allowAsName: false }
+- { term: "Bentary", allowAsName: false }
+- { term: "Berilt", allowAsName: false }
+- { term: "Berkal", allowAsName: false }
+- { term: "Beshel", allowAsName: false }
+- { term: "Beshikasiss", allowAsName: false }
+- { term: "Besmara", allowAsName: true }
+- { term: "Bhina", allowAsName: false }
+- { term: "Big Nan", allowAsName: false }
+- { term: "Binata", allowAsName: false }
+- { term: "Bip", allowAsName: false }
+- { term: "Birinor", allowAsName: false }
+- { term: "Birnam", allowAsName: false }
+- { term: "Bixby", allowAsName: false }
+- { term: "Blackjacket", allowAsName: false }
+- { term: "Blackmoon", allowAsName: false }
+- { term: "Blarnkt", allowAsName: false }
+- { term: "Bloodbrawl", allowAsName: false }
+- { term: "Bloom EBS", allowAsName: false }
+- { term: "Bloomgate", allowAsName: false }
+- { term: "Blue-17", allowAsName: false }
+- { term: "Bluepaw", allowAsName: false }
+- { term: "Bluerise", allowAsName: false }
+- { term: "Blueriser", allowAsName: false }
+- { term: "Bluerisers", allowAsName: false }
+- { term: "Bluespeak", allowAsName: false }
+- { term: "Bogdin", allowAsName: false }
+- { term: "Bolka", allowAsName: false }
+- { term: "Bolvuro", allowAsName: false }
+- { term: "Bone Sages", allowAsName: false }
+- { term: "Bonespeaker", allowAsName: false }
+- { term: "Boneyard", allowAsName: true }
+- { term: "Bongrun", allowAsName: false }
+- { term: "Boom-Boom", allowAsName: false }
+- { term: "Botscrap", allowAsName: false }
+- { term: "Botscrappers", allowAsName: false }
+- { term: "Brax", allowAsName: false }
+- { term: "Breezaire", allowAsName: false }
+- { term: "Breg", allowAsName: false }
+- { term: "Bretheda", allowAsName: true }
+- { term: "Brethedan", allowAsName: true }
+- { term: "Brethedans", allowAsName: false }
+- { term: "Brevana", allowAsName: false }
+- { term: "Breyul", allowAsName: false }
+- { term: "Brigh", allowAsName: false }
+- { term: "Brighi", allowAsName: false }
+- { term: "Brightstreets", allowAsName: false }
+- { term: "Brikk", allowAsName: false }
+- { term: "Brillan", allowAsName: false }
+- { term: "Brispex", allowAsName: false }
+- { term: "Brocken", allowAsName: false }
+- { term: "Broken Mackerel", allowAsName: false }
+- { term: "Broken Rock", allowAsName: false }
+- { term: "Broodnest", allowAsName: false }
+- { term: "Bujo", allowAsName: false }
+- { term: "Bullama", allowAsName: false }
+- { term: "Burning Archipelago", allowAsName: false }
+- { term: "Buute", allowAsName: false }
+- { term: "Cadmus", allowAsName: false }
+- { term: "Cahnex", allowAsName: false }
+- { term: "Cailean", allowAsName: false }
+- { term: "Cailis", allowAsName: false }
+- { term: "Calastin", allowAsName: false }
+- { term: "Calderon", allowAsName: false }
+- { term: "Calen-5", allowAsName: false }
+- { term: "Caliss", allowAsName: false }
+- { term: "Calistria", allowAsName: false }
+- { term: "Calistril", allowAsName: false }
+- { term: "Calliope", allowAsName: false }
+- { term: "Carok", allowAsName: false }
+- { term: "Carsai", allowAsName: false }
+- { term: "Casanai", allowAsName: false }
+- { term: "Casanda", allowAsName: false }
+- { term: "Casandalee", allowAsName: false }
+- { term: "Casparian", allowAsName: false }
+- { term: "Castervin", allowAsName: false }
+- { term: "Castrovel", allowAsName: true }
+- { term: "Castrovelian", allowAsName: true }
+- { term: "Caution-65", allowAsName: false }
+- { term: "Cayden", allowAsName: false }
+- { term: "Celador", allowAsName: false }
+- { term: "Celita", allowAsName: false }
+- { term: "Center C", allowAsName: false }
+- { term: "Ceobarn", allowAsName: false }
+- { term: "Cerast", allowAsName: false }
+- { term: "Ceris", allowAsName: false }
+- { term: "Certitude-Enlightenment-Crusade-Unity", allowAsName: false }
+- { term: "Cerulean Void", allowAsName: false }
+- { term: "Cesca", allowAsName: false }
+- { term: "Ch0rd", allowAsName: false }
+- { term: "Chaldira", allowAsName: false }
+- { term: "Chamari", allowAsName: false }
+- { term: "Chaunteil", allowAsName: false }
+- { term: "Cheliax", allowAsName: false }
+- { term: "Chezhek", allowAsName: false }
+- { term: "ChiwaTech", allowAsName: false }
+- { term: "Chk", allowAsName: false }
+- { term: "Cholm", allowAsName: false }
+- { term: "Chosen of Nchak", allowAsName: true }
+- { term: "Chronicler-03", allowAsName: false }
+- { term: "Church of Sleep", allowAsName: false }
+- { term: "Chuu-Shai", allowAsName: false }
+- { term: "Cinderscale", allowAsName: false }
+- { term: "Ciribaan", allowAsName: false }
+- { term: "City McCityface", allowAsName: false }
+- { term: "CityMcCityFace", allowAsName: false }
+- { term: "Cixauka", allowAsName: false }
+- { term: "Cjest", allowAsName: false }
+- { term: "Clawfist", allowAsName: false }
+- { term: "Clazark", allowAsName: false }
+- { term: "Click-Clack", allowAsName: false }
+- { term: "Clirikiara", allowAsName: false }
+- { term: "Clorwana", allowAsName: false }
+- { term: "Clorwanan", allowAsName: false }
+- { term: "Cloudhigh", allowAsName: false }
+- { term: "Clovis", allowAsName: false }
+- { term: "Clyp", allowAsName: false }
+- { term: "Coenocopi", allowAsName: false }
+- { term: "Cojat", allowAsName: false }
+- { term: "Compensatorium", allowAsName: false }
+- { term: "Concerners", allowAsName: false }
+- { term: "Confluence", allowAsName: false }
+- { term: "Conjure Junkrod", allowAsName: true }
+- { term: "Conqueror's Forge", allowAsName: false }
+- { term: "Conqueror's Path", allowAsName: false }
+- { term: "Conquerors Clash", allowAsName: false }
+- { term: "Cooperative of Worlds", allowAsName: false }
+- { term: "Coponisa", allowAsName: false }
+- { term: "Corona Academy", allowAsName: false }
+- { term: "Corpse Fleet", allowAsName: true }
+- { term: "Cosmonastery", allowAsName: false }
+- { term: "Courier Lotus", allowAsName: false }
+- { term: "Courier Nova", allowAsName: false }
+- { term: "Covrithe", allowAsName: false }
+- { term: "Cowan", allowAsName: false }
+- { term: "Crait", allowAsName: false }
+- { term: "Crathmore", allowAsName: false }
+- { term: "Creation's Forge", allowAsName: true }
+- { term: "Creeva", allowAsName: false }
+- { term: "Crimson Crew", allowAsName: false }
+- { term: "Crown Mantle", allowAsName: false }
+- { term: "Cryia", allowAsName: false }
+- { term: "Cryndo", allowAsName: false }
+- { term: "Culinarium", allowAsName: false }
+- { term: "Cult of the Devourer", allowAsName: false }
+- { term: "Cuvacara", allowAsName: false }
+- { term: "Cybercore", allowAsName: false }
+- { term: "Cypremacy", allowAsName: false }
+- { term: "Dae", allowAsName: false }
+- { term: "Daegox", allowAsName: false }
+- { term: "Daegox Convict", allowAsName: true }
+- { term: "Daegox-4", allowAsName: false }
+- { term: "Daetrin", allowAsName: false }
+- { term: "Dagosarn", allowAsName: false }
+- { term: "Dahak's Claw", allowAsName: false }
+- { term: "Daimalkan", allowAsName: false }
+- { term: "Daimalko", allowAsName: false }
+- { term: "Dako", allowAsName: false }
+- { term: "Dakoyo", allowAsName: false }
+- { term: "Dalika", allowAsName: false }
+- { term: "Damatri", allowAsName: false }
+- { term: "Damiar", allowAsName: false }
+- { term: "Damiar Lore", allowAsName: true }
+- { term: "Damoritosh", allowAsName: true }
+- { term: "Danceblast", allowAsName: false }
+- { term: "Danforth", allowAsName: false }
+- { term: "Daniv", allowAsName: false }
+- { term: "Danivar", allowAsName: false }
+- { term: "Danskon", allowAsName: false }
+- { term: "Daran", allowAsName: false }
+- { term: "Darbie", allowAsName: false }
+- { term: "Darilian", allowAsName: false }
+- { term: "Daring Skull", allowAsName: false }
+- { term: "Darklands", allowAsName: false }
+- { term: "Darkside", allowAsName: false }
+- { term: "Darzalfen", allowAsName: false }
+- { term: "Dashadz", allowAsName: false }
+- { term: "Dashadz Durability", allowAsName: true }
+- { term: "Dashadz Wayfarer", allowAsName: true }
+- { term: "Dashadz durability", allowAsName: true }
+- { term: "Dashadz shock cannon", allowAsName: true }
+- { term: "Dashadz wayfarer", allowAsName: true }
+- { term: "Data Scourge", allowAsName: false }
+- { term: "Dav", allowAsName: false }
+- { term: "Dawnshore", allowAsName: false }
+- { term: "Daza", allowAsName: false }
+- { term: "Dealo", allowAsName: false }
+- { term: "Deep Cultures Institute", allowAsName: false }
+- { term: "Deep Gala", allowAsName: false }
+- { term: "Deep Resurgence", allowAsName: false }
+- { term: "Deepmarsh", allowAsName: false }
+- { term: "Deepmarsh osharu", allowAsName: true }
+- { term: "Deeprot", allowAsName: false }
+- { term: "Degleder", allowAsName: false }
+- { term: "Deimioro", allowAsName: false }
+- { term: "Delevana", allowAsName: false }
+- { term: "Demakti", allowAsName: false }
+- { term: "Dembril", allowAsName: false }
+- { term: "Demon Moon", allowAsName: false }
+- { term: "Demwiq", allowAsName: false }
+- { term: "Department of Stone Sense", allowAsName: false }
+- { term: "Desna", allowAsName: false }
+- { term: "Desnus", allowAsName: false }
+- { term: "Destalon-2", allowAsName: false }
+- { term: "Destructicus", allowAsName: false }
+- { term: "Deveren", allowAsName: false }
+- { term: "Devourer", allowAsName: true }
+- { term: "Dezarin", allowAsName: false }
+- { term: "Dezros", allowAsName: false }
+- { term: "Dhurus", allowAsName: false }
+- { term: "Diaspora", allowAsName: true }
+- { term: "Diaspora Collective", allowAsName: false }
+- { term: "Diasporan", allowAsName: true }
+- { term: "Diasporans", allowAsName: false }
+- { term: "Digi-Cafe", allowAsName: false }
+- { term: "Digseg", allowAsName: false }
+- { term: "Director-Admiral", allowAsName: false }
+- { term: "Director-Constables", allowAsName: false }
+- { term: "Disaj", allowAsName: false }
+- { term: "Dissidanth", allowAsName: false }
+- { term: "Divarial", allowAsName: false }
+- { term: "Dixon", allowAsName: false }
+- { term: "Dmarangor", allowAsName: false }
+- { term: "Dnethri", allowAsName: false }
+- { term: "Dololola", allowAsName: false }
+- { term: "Domash", allowAsName: false }
+- { term: "Dominion of Flame", allowAsName: false }
+- { term: "Dorgoda", allowAsName: false }
+- { term: "Dorjo", allowAsName: false }
+- { term: "Dotralan", allowAsName: false }
+- { term: "Dou-Bral", allowAsName: false }
+- { term: "Downlow", allowAsName: false }
+- { term: "Doyenate", allowAsName: false }
+- { term: "Drachtech", allowAsName: false }
+- { term: "Drakelands", allowAsName: false }
+- { term: "Drarg", allowAsName: false }
+- { term: "Drawli", allowAsName: false }
+- { term: "Dreamer Lodge", allowAsName: false }
+- { term: "Dreamwatchers", allowAsName: false }
+- { term: "Dretchnyliax", allowAsName: false }
+- { term: "Dretchtech", allowAsName: false }
+- { term: "Dridapex", allowAsName: false }
+- { term: "Drift", allowAsName: true }
+- { term: "Drift Crisis", allowAsName: false }
+- { term: "Drift-Rider", allowAsName: false }
+- { term: "Drifter's End", allowAsName: false }
+- { term: "Driftwave", allowAsName: false }
+- { term: "Driftweaver", allowAsName: false }
+- { term: "Droskar", allowAsName: false }
+- { term: "Drudgeshells", allowAsName: false }
+- { term: "Druma", allowAsName: false }
+- { term: "Duravor", allowAsName: false }
+- { term: "Dustlands", allowAsName: false }
+- { term: "Dustwarren", allowAsName: false }
+- { term: "Dykon", allowAsName: false }
+- { term: "Dysktypowary", allowAsName: false }
+- { term: "EJ Corp", allowAsName: true }
+- { term: "Ealiat", allowAsName: false }
+- { term: "Earthrender", allowAsName: false }
+- { term: "Ebias", allowAsName: false }
+- { term: "Echera", allowAsName: false }
+- { term: "Echidea", allowAsName: false }
+- { term: "Echo-8", allowAsName: false }
+- { term: "Ecobalancers", allowAsName: false }
+- { term: "Ector", allowAsName: false }
+- { term: "Edaio", allowAsName: false }
+- { term: "Edrais", allowAsName: false }
+- { term: "Egelmyr", allowAsName: false }
+- { term: "Egveric", allowAsName: false }
+- { term: "Ehu", allowAsName: false }
+- { term: "Eighth Arm Break", allowAsName: false }
+- { term: "Eimehre", allowAsName: false }
+- { term: "Ekynas", allowAsName: false }
+- { term: "Elalie", allowAsName: false }
+- { term: "Elavir", allowAsName: false }
+- { term: "Elcot", allowAsName: false }
+- { term: "Elgedron", allowAsName: false }
+- { term: "Elgeni", allowAsName: false }
+- { term: "Elgr", allowAsName: false }
+- { term: "Elindrae", allowAsName: true }
+- { term: "Elitres", allowAsName: false }
+- { term: "Eloritu", allowAsName: true }
+- { term: "Elotok", allowAsName: false }
+- { term: "Elovai", allowAsName: false }
+- { term: "Elsebo", allowAsName: false }
+- { term: "Elysium", allowAsName: true }
+- { term: "Elytrio", allowAsName: false }
+- { term: "Embroi", allowAsName: false }
+- { term: "Emene-3", allowAsName: false }
+- { term: "Emex", allowAsName: false }
+- { term: "Empires Devoured", allowAsName: false }
+- { term: "Empty Orbit", allowAsName: false }
+- { term: "Empty Wall", allowAsName: false }
+- { term: "Emuni", allowAsName: false }
+- { term: "Endrisarn", allowAsName: false }
+- { term: "Enduri", allowAsName: false }
+- { term: "Enginesong", allowAsName: false }
+- { term: "Enktuya", allowAsName: false }
+- { term: "Envar", allowAsName: false }
+- { term: "Eovas", allowAsName: false }
+- { term: "Eox", allowAsName: true }
+- { term: "Eoxian", allowAsName: true }
+- { term: "Eoxians", allowAsName: false }
+- { term: "Era-4", allowAsName: false }
+- { term: "Erastus", allowAsName: false }
+- { term: "Eratiza", allowAsName: false }
+- { term: "Erebus", allowAsName: false }
+- { term: "Erias", allowAsName: false }
+- { term: "Erilith", allowAsName: false }
+- { term: "Erioch", allowAsName: false }
+- { term: "Eristinian", allowAsName: false }
+- { term: "Eronesse", allowAsName: false }
+- { term: "Eronestria", allowAsName: false }
+- { term: "Ertan", allowAsName: false }
+- { term: "Esar", allowAsName: false }
+- { term: "Esax", allowAsName: false }
+- { term: "Eshki", allowAsName: false }
+- { term: "Eshovok", allowAsName: false }
+- { term: "Eskay", allowAsName: false }
+- { term: "Estrikkon", allowAsName: false }
+- { term: "Estuar", allowAsName: false }
+- { term: "Eternal Delve", allowAsName: false }
+- { term: "Eternal Revelers", allowAsName: false }
+- { term: "Evdokayo", allowAsName: false }
+- { term: "Everlife", allowAsName: false }
+- { term: "Exeduchess", allowAsName: false }
+- { term: "Eyeswide", allowAsName: false }
+- { term: "Eyeswide Agency", allowAsName: true }
+- { term: "Eyeswide Detective", allowAsName: true }
+- { term: "Eyeswide Detective Dedication", allowAsName: true }
+- { term: "Eyeswide Trench Coat", allowAsName: true }
+- { term: "Ezzara", allowAsName: false }
+- { term: "Fabrian", allowAsName: false }
+- { term: "Facesmash", allowAsName: false }
+- { term: "Facilian", allowAsName: false }
+- { term: "Fairwinds", allowAsName: false }
+- { term: "Fallen Hand", allowAsName: false }
+- { term: "Famaani", allowAsName: false }
+- { term: "Fano", allowAsName: false }
+- { term: "Farabarrium", allowAsName: false }
+- { term: "Farahan", allowAsName: false }
+- { term: "Fardock", allowAsName: false }
+- { term: "Fareith", allowAsName: false }
+- { term: "Farjia", allowAsName: false }
+- { term: "Farjias", allowAsName: false }
+- { term: "Farvenzi", allowAsName: false }
+- { term: "Fastern", allowAsName: false }
+- { term: "Favienn", allowAsName: false }
+- { term: "Fayetta", allowAsName: false }
+- { term: "Feldoran", allowAsName: false }
+- { term: "Felishazaar", allowAsName: false }
+- { term: "Fernaleo", allowAsName: false }
+- { term: "Ferra", allowAsName: false }
+- { term: "Ferrumnestra", allowAsName: false }
+- { term: "Fetenekku", allowAsName: false }
+- { term: "Final Winter", allowAsName: false }
+- { term: "Finni", allowAsName: false }
+- { term: "Fipzul", allowAsName: false }
+- { term: "Firecask", allowAsName: false }
+- { term: "Firidius", allowAsName: false }
+- { term: "Firjadah", allowAsName: false }
+- { term: "First Ones", allowAsName: true }
+- { term: "First Pillar of Evolution", allowAsName: false }
+- { term: "First Seeker", allowAsName: false }
+- { term: "First Seekers", allowAsName: false }
+- { term: "First Vault", allowAsName: false }
+- { term: "First World", allowAsName: true }
+- { term: "Fivetides", allowAsName: false }
+- { term: "Fleagreeb", allowAsName: false }
+- { term: "Flennish", allowAsName: false }
+- { term: "Fleurasik", allowAsName: false }
+- { term: "Flip-Mat", allowAsName: false }
+- { term: "Fodan", allowAsName: false }
+- { term: "Fogglide", allowAsName: false }
+- { term: "Fogtown", allowAsName: false }
+- { term: "Fonk", allowAsName: false }
+- { term: "Fonqonlasi", allowAsName: false }
+- { term: "Fonqonru", allowAsName: false }
+- { term: "Fordel", allowAsName: false }
+- { term: "Forever Halls", allowAsName: false }
+- { term: "Forever Queen", allowAsName: false }
+- { term: "Forgeworks Innovations", allowAsName: false }
+- { term: "Forina", allowAsName: false }
+- { term: "Fortune's Regatta", allowAsName: false }
+- { term: "Fortunrose", allowAsName: false }
+- { term: "Fourthday", allowAsName: false }
+- { term: "Fracalta", allowAsName: false }
+- { term: "Free Captain", allowAsName: true }
+- { term: "Free Captains", allowAsName: false }
+- { term: "Freegames", allowAsName: false }
+- { term: "Freemarket", allowAsName: false }
+- { term: "Freemarkets", allowAsName: false }
+- { term: "Freugan", allowAsName: false }
+- { term: "Friil", allowAsName: false }
+- { term: "Froxilix", allowAsName: false }
+- { term: "Frozen Trove", allowAsName: false }
+- { term: "Fullbright", allowAsName: false }
+- { term: "Fullbright shirren", allowAsName: true }
+- { term: "Functionary", allowAsName: false }
+- { term: "Fvinbinbonbum", allowAsName: false }
+- { term: "Fyrvet", allowAsName: false }
+- { term: "Gabanon", allowAsName: false }
+- { term: "Gabrio", allowAsName: false }
+- { term: "Gadrath", allowAsName: false }
+- { term: "Gadrathar", allowAsName: false }
+- { term: "Gadraveech", allowAsName: false }
+- { term: "Gadraveech Skittermander", allowAsName: true }
+- { term: "Gal-Nursery", allowAsName: false }
+- { term: "Galane", allowAsName: false }
+- { term: "Galia", allowAsName: false }
+- { term: "Galisemni", allowAsName: false }
+- { term: "Galvix", allowAsName: false }
+- { term: "Ganifrae", allowAsName: false }
+- { term: "Gap", allowAsName: true }
+- { term: "Garadris", allowAsName: false }
+- { term: "Garagal", allowAsName: false }
+- { term: "Garmius", allowAsName: false }
+- { term: "Garro", allowAsName: false }
+- { term: "Garundi", allowAsName: false }
+- { term: "Gaskar", allowAsName: false }
+- { term: "Gazigaz", allowAsName: false }
+- { term: "Gelid Edge", allowAsName: false }
+- { term: "Geness", allowAsName: false }
+- { term: "Gentriya", allowAsName: false }
+- { term: "Geodesion", allowAsName: false }
+- { term: "Gera", allowAsName: false }
+- { term: "Gesilad", allowAsName: false }
+- { term: "Gesiled", allowAsName: false }
+- { term: "Ghaunt", allowAsName: false }
+- { term: "Ghavaniska", allowAsName: false }
+- { term: "Ghavaniskan", allowAsName: false }
+- { term: "Ghornak", allowAsName: false }
+- { term: "Ghost Courier", allowAsName: true }
+- { term: "Ghost Couriers", allowAsName: false }
+- { term: "Ghost Levels", allowAsName: true }
+- { term: "Gideron", allowAsName: false }
+- { term: "Gift of Gadrathar", allowAsName: true }
+- { term: "Gildchip", allowAsName: false }
+- { term: "Gjevri", allowAsName: false }
+- { term: "Glauro", allowAsName: false }
+- { term: "Gleelee", allowAsName: false }
+- { term: "Glory-Victory-Perseverance", allowAsName: false }
+- { term: "Glowsilk Jungle", allowAsName: false }
+- { term: "Gnarlfangs", allowAsName: false }
+- { term: "Gnaucara", allowAsName: false }
+- { term: "Go-Mart", allowAsName: false }
+- { term: "Goba", allowAsName: false }
+- { term: "God-Host", allowAsName: false }
+- { term: "God-Vessels", allowAsName: false }
+- { term: "Godshield", allowAsName: false }
+- { term: "Gojori", allowAsName: false }
+- { term: "Golarion", allowAsName: true }
+- { term: "Golden League", allowAsName: false }
+- { term: "Golden Vault", allowAsName: false }
+- { term: "Gontun", allowAsName: false }
+- { term: "Goog", allowAsName: false }
+- { term: "Gormag", allowAsName: false }
+- { term: "Gorokoya", allowAsName: false }
+- { term: "Gorsen", allowAsName: false }
+- { term: "Gower", allowAsName: false }
+- { term: "Gozran", allowAsName: false }
+- { term: "Graa'id", allowAsName: false }
+- { term: "Grand Assembly", allowAsName: false }
+- { term: "Grantaeus", allowAsName: false }
+- { term: "Great Absalom Relay", allowAsName: false }
+- { term: "Great Absalom Relay medal", allowAsName: true }
+- { term: "Great Beyond", allowAsName: false }
+- { term: "Green Faith", allowAsName: true }
+- { term: "Greengate", allowAsName: false }
+- { term: "Greenguards", allowAsName: false }
+- { term: "Greenleaves", allowAsName: false }
+- { term: "Greenspeaker", allowAsName: false }
+- { term: "Gretheshe", allowAsName: false }
+- { term: "Grimdeath", allowAsName: false }
+- { term: "Grindylowzer", allowAsName: false }
+- { term: "Groetus", allowAsName: false }
+- { term: "Grovok", allowAsName: false }
+- { term: "Guilt of the Grave World", allowAsName: false }
+- { term: "Gul-E-Microplastics", allowAsName: false }
+- { term: "Gwaz", allowAsName: false }
+- { term: "Gwict", allowAsName: false }
+- { term: "Gymbrin", allowAsName: false }
+- { term: "Ha Quoia Maraquoi", allowAsName: true }
+- { term: "Ha Quoia maraquoi", allowAsName: true }
+- { term: "Haanklik", allowAsName: false }
+- { term: "Hadai", allowAsName: false }
+- { term: "Hadif", allowAsName: false }
+- { term: "Hadzi", allowAsName: false }
+- { term: "Hafoumei", allowAsName: false }
+- { term: "Hafrerren", allowAsName: false }
+- { term: "Halaina", allowAsName: false }
+- { term: "Halicon", allowAsName: false }
+- { term: "Halket", allowAsName: false }
+- { term: "Hallas", allowAsName: false }
+- { term: "Halls of the Living", allowAsName: false }
+- { term: "Hanuli", allowAsName: false }
+- { term: "Haparick", allowAsName: false }
+- { term: "Hark", allowAsName: false }
+- { term: "Hasibah", allowAsName: false }
+- { term: "Hasthithsha", allowAsName: false }
+- { term: "Hawkrose", allowAsName: false }
+- { term: "He Who Shatters Colonies", allowAsName: false }
+- { term: "Heartchambers", allowAsName: false }
+- { term: "Helixa", allowAsName: false }
+- { term: "Hellknight", allowAsName: true }
+- { term: "Hellknights", allowAsName: false }
+- { term: "Hemford", allowAsName: false }
+- { term: "Henge", allowAsName: false }
+- { term: "Heorrhahd", allowAsName: false }
+- { term: "Heravex", allowAsName: false }
+- { term: "Heraxia", allowAsName: false }
+- { term: "Herevex", allowAsName: false }
+- { term: "Hesori", allowAsName: false }
+- { term: "Hibb", allowAsName: false }
+- { term: "High Families of El", allowAsName: false }
+- { term: "Hightower", allowAsName: false }
+- { term: "Hilbrin", allowAsName: false }
+- { term: "Hinirinn", allowAsName: false }
+- { term: "Hinth", allowAsName: false }
+- { term: "Hiriko", allowAsName: false }
+- { term: "Historia-6", allowAsName: false }
+- { term: "Hiton", allowAsName: false }
+- { term: "Hivemarket", allowAsName: false }
+- { term: "Hivonyx", allowAsName: false }
+- { term: "Holdare", allowAsName: false }
+- { term: "Hondue", allowAsName: false }
+- { term: "Honorbound", allowAsName: false }
+- { term: "Hope-1", allowAsName: false }
+- { term: "Horizn", allowAsName: false }
+- { term: "Hornets' Nest", allowAsName: false }
+- { term: "Horse Eye Orbital", allowAsName: false }
+- { term: "Horsemen", allowAsName: false }
+- { term: "Hoziah", allowAsName: false }
+- { term: "Hshurha", allowAsName: false }
+- { term: "Huk63C", allowAsName: false }
+- { term: "Huur-Lithu", allowAsName: false }
+- { term: "Huur-Luru", allowAsName: false }
+- { term: "Hylax", allowAsName: true }
+- { term: "Ibra", allowAsName: true }
+- { term: "Icarthian", allowAsName: false }
+- { term: "Ice Clans", allowAsName: false }
+- { term: "Ice Well", allowAsName: false }
+- { term: "Ice Wells", allowAsName: false }
+- { term: "Idaran", allowAsName: false }
+- { term: "Idaran Cantripper", allowAsName: true }
+- { term: "Idarans", allowAsName: false }
+- { term: "Idari", allowAsName: true }
+- { term: "Idle Eyes Emporium", allowAsName: false }
+- { term: "Iedrlon", allowAsName: false }
+- { term: "Ifset", allowAsName: false }
+- { term: "Igniviz", allowAsName: false }
+- { term: "Ihrasara", allowAsName: false }
+- { term: "Iji", allowAsName: false }
+- { term: "Ikal", allowAsName: false }
+- { term: "Ilasmus", allowAsName: false }
+- { term: "Ilioch", allowAsName: false }
+- { term: "Ilna", allowAsName: false }
+- { term: "Ilyastre", allowAsName: false }
+- { term: "Imaaz", allowAsName: false }
+- { term: "Imgolth", allowAsName: false }
+- { term: "Imma", allowAsName: false }
+- { term: "Imperial Fleet", allowAsName: false }
+- { term: "Imperial Foundry", allowAsName: false }
+- { term: "Infernex", allowAsName: false }
+- { term: "Infernex Burning Nail", allowAsName: true }
+- { term: "Infernex Citadel", allowAsName: true }
+- { term: "Infernex Justiciar", allowAsName: true }
+- { term: "Infernex Stalwart", allowAsName: true }
+- { term: "Infernon", allowAsName: false }
+- { term: "Informational Security Bureau", allowAsName: false }
+- { term: "Inheritorworks", allowAsName: false }
+- { term: "Inheritorworks Brightsword", allowAsName: true }
+- { term: "Inheritorworks Cathedralship", allowAsName: true }
+- { term: "Inheritorworks Shieldcraft", allowAsName: true }
+- { term: "Inheritorworks Surestrike", allowAsName: true }
+- { term: "Inner Sphere", allowAsName: false }
+- { term: "Inphoivym", allowAsName: false }
+- { term: "Insatiable Eclipse", allowAsName: false }
+- { term: "Inthana", allowAsName: false }
+- { term: "Invasion's Edge", allowAsName: true }
+- { term: "Invemi", allowAsName: false }
+- { term: "Invemi-1", allowAsName: false }
+- { term: "Invemi-2", allowAsName: false }
+- { term: "Investigation Site A01", allowAsName: false }
+- { term: "Inza", allowAsName: false }
+- { term: "Iokorai", allowAsName: false }
+- { term: "Iolana", allowAsName: false }
+- { term: "Iomedae", allowAsName: true }
+- { term: "Iomedaean", allowAsName: false }
+- { term: "Iorian", allowAsName: false }
+- { term: "Iovo", allowAsName: false }
+- { term: "Iovo Lore", allowAsName: true }
+- { term: "Irdinang", allowAsName: false }
+- { term: "Iridium Spire", allowAsName: false }
+- { term: "Ironbreeze", allowAsName: false }
+- { term: "Ironstar", allowAsName: false }
+- { term: "Ironthrone", allowAsName: false }
+- { term: "Iseph", allowAsName: false }
+- { term: "Ishmerai", allowAsName: false }
+- { term: "Ismene", allowAsName: false }
+- { term: "Iwalewa", allowAsName: false }
+- { term: "Ixeelu", allowAsName: false }
+- { term: "Ixomander", allowAsName: false }
+- { term: "Ixomanders", allowAsName: false }
+- { term: "Iyar", allowAsName: false }
+- { term: "Izadamar", allowAsName: false }
+- { term: "Izaine", allowAsName: false }
+- { term: "Izak-10", allowAsName: false }
+- { term: "Izalraan", allowAsName: false }
+- { term: "Izalraan Gatherer's Lore", allowAsName: true }
+- { term: "Izalraan Hunter's Shot", allowAsName: true }
+- { term: "Izalraan Leader's Ingenuity", allowAsName: true }
+- { term: "Izalraan izalguun", allowAsName: true }
+- { term: "Izenzi", allowAsName: false }
+- { term: "Izu", allowAsName: false }
+- { term: "J'scib", allowAsName: false }
+- { term: "Ja'xon", allowAsName: false }
+- { term: "Jaathoom Empire", allowAsName: false }
+- { term: "Jabask", allowAsName: false }
+- { term: "Jadnura", allowAsName: false }
+- { term: "Jahir", allowAsName: false }
+- { term: "Jalavel", allowAsName: false }
+- { term: "Jalaya", allowAsName: false }
+- { term: "Jalladahn", allowAsName: false }
+- { term: "Jalvari", allowAsName: false }
+- { term: "Jamsina", allowAsName: false }
+- { term: "Jamus", allowAsName: false }
+- { term: "Jana", allowAsName: false }
+- { term: "Jarsten", allowAsName: false }
+- { term: "Jatembe", allowAsName: false }
+- { term: "Jathadrel", allowAsName: false }
+- { term: "Jatri", allowAsName: false }
+- { term: "Jax", allowAsName: false }
+- { term: "Jaxek", allowAsName: false }
+- { term: "Jchk", allowAsName: false }
+- { term: "Jelev", allowAsName: false }
+- { term: "Jenikar", allowAsName: false }
+- { term: "Jeviish", allowAsName: false }
+- { term: "Jhavom", allowAsName: false }
+- { term: "Jiamsesko", allowAsName: false }
+- { term: "Jiann", allowAsName: false }
+- { term: "Jikant", allowAsName: false }
+- { term: "Jilavo", allowAsName: false }
+- { term: "Jinsul Hierocracy", allowAsName: false }
+- { term: "Jioh", allowAsName: false }
+- { term: "Jistka", allowAsName: false }
+- { term: "Jobuwa", allowAsName: false }
+- { term: "Joia", allowAsName: false }
+- { term: "Jokug", allowAsName: false }
+- { term: "Joli", allowAsName: false }
+- { term: "Jolly Roger", allowAsName: true }
+- { term: "Jom", allowAsName: false }
+- { term: "Jomp", allowAsName: false }
+- { term: "Jonid", allowAsName: false }
+- { term: "Joro", allowAsName: false }
+- { term: "Joro Clone", allowAsName: true }
+- { term: "Joros", allowAsName: false }
+- { term: "Jui", allowAsName: false }
+- { term: "Jularaz", allowAsName: false }
+- { term: "Julukesh", allowAsName: false }
+- { term: "Juluzak", allowAsName: false }
+- { term: "Julzakama", allowAsName: false }
+- { term: "Jumakala", allowAsName: false }
+- { term: "Junkrod", allowAsName: false }
+- { term: "Jurastroon", allowAsName: false }
+- { term: "Justyce", allowAsName: false }
+- { term: "Juzul", allowAsName: false }
+- { term: "K1ng", allowAsName: false }
+- { term: "Kadis", allowAsName: false }
+- { term: "Kadrical", allowAsName: false }
+- { term: "Kaeon", allowAsName: false }
+- { term: "Kahan", allowAsName: false }
+- { term: "Kahore", allowAsName: false }
+- { term: "Kaia", allowAsName: false }
+- { term: "Kaila", allowAsName: false }
+- { term: "Kalimar", allowAsName: false }
+- { term: "Kalistocrat", allowAsName: false }
+- { term: "Kalistocrats", allowAsName: false }
+- { term: "Kalistrade", allowAsName: false }
+- { term: "Kalistrade Lore", allowAsName: true }
+- { term: "Kalix-MX", allowAsName: false }
+- { term: "Kalo-Mahoi", allowAsName: false }
+- { term: "Kalo-Mahoian", allowAsName: false }
+- { term: "Kalsarsa", allowAsName: false }
+- { term: "Kalvek", allowAsName: false }
+- { term: "Kamilzanva", allowAsName: false }
+- { term: "Kamora", allowAsName: false }
+- { term: "Kamorans", allowAsName: false }
+- { term: "Kantol", allowAsName: false }
+- { term: "Kapleth", allowAsName: false }
+- { term: "Karalie", allowAsName: false }
+- { term: "Kargas", allowAsName: false }
+- { term: "Karobel", allowAsName: false }
+- { term: "Karvak", allowAsName: false }
+- { term: "Kasath", allowAsName: true }
+- { term: "Kashak", allowAsName: false }
+- { term: "Kashillia", allowAsName: false }
+- { term: "Kashisha", allowAsName: false }
+- { term: "Katara", allowAsName: false }
+- { term: "Kavadroz", allowAsName: false }
+- { term: "Kavalasa", allowAsName: false }
+- { term: "Kaviri", allowAsName: false }
+- { term: "Kaxani", allowAsName: false }
+- { term: "Kayoko", allowAsName: false }
+- { term: "Kazmurg", allowAsName: false }
+- { term: "Kehtaria", allowAsName: false }
+- { term: "Keldor", allowAsName: false }
+- { term: "Kelisk", allowAsName: false }
+- { term: "Kelizandri", allowAsName: false }
+- { term: "Kelligan", allowAsName: false }
+- { term: "Kemad", allowAsName: false }
+- { term: "Kemanis", allowAsName: false }
+- { term: "Kendakori", allowAsName: false }
+- { term: "Kensing", allowAsName: false }
+- { term: "Kesh", allowAsName: false }
+- { term: "Keskodai", allowAsName: false }
+- { term: "Keskodai-El", allowAsName: false }
+- { term: "Kev", allowAsName: false }
+- { term: "Kevir", allowAsName: false }
+- { term: "Kevolari", allowAsName: false }
+- { term: "Kevolari Wanderlust", allowAsName: true }
+- { term: "Kezzekkazza", allowAsName: false }
+- { term: "Khalidlah", allowAsName: false }
+- { term: "Khezimar", allowAsName: false }
+- { term: "Khibat", allowAsName: false }
+- { term: "Khieper", allowAsName: false }
+- { term: "Khovi", allowAsName: false }
+- { term: "Khsutil", allowAsName: false }
+- { term: "Kiara", allowAsName: false }
+- { term: "Kib", allowAsName: false }
+- { term: "Kiha", allowAsName: false }
+- { term: "Kikickik", allowAsName: false }
+- { term: "Kilarra", allowAsName: false }
+- { term: "Kima", allowAsName: false }
+- { term: "Kimikim", allowAsName: false }
+- { term: "Kinasha", allowAsName: false }
+- { term: "Kinnik", allowAsName: false }
+- { term: "Kissarim", allowAsName: false }
+- { term: "Kithwe", allowAsName: false }
+- { term: "Klask", allowAsName: false }
+- { term: "Klebani", allowAsName: false }
+- { term: "Kleriak", allowAsName: false }
+- { term: "Klikr", allowAsName: false }
+- { term: "Klokworx", allowAsName: false }
+- { term: "Klokworx Nexus", allowAsName: true }
+- { term: "Knights of Golarion", allowAsName: false }
+- { term: "Knowing Bounty", allowAsName: false }
+- { term: "Kopalo", allowAsName: false }
+- { term: "Koronis", allowAsName: false }
+- { term: "Korovoi", allowAsName: false }
+- { term: "Korskal", allowAsName: false }
+- { term: "Korva", allowAsName: false }
+- { term: "Korvosa", allowAsName: false }
+- { term: "Koryau", allowAsName: false }
+- { term: "Krade", allowAsName: false }
+- { term: "Krava", allowAsName: false }
+- { term: "Kreiholm", allowAsName: false }
+- { term: "Krellenor", allowAsName: false }
+- { term: "Krethiskar", allowAsName: false }
+- { term: "Krethiskar Cutoff Shirren", allowAsName: true }
+- { term: "Krivaja", allowAsName: false }
+- { term: "Krome", allowAsName: false }
+- { term: "Krreyvash", allowAsName: false }
+- { term: "Ksedahl", allowAsName: false }
+- { term: "Kunoris", allowAsName: false }
+- { term: "Kurshudi", allowAsName: false }
+- { term: "Kurshudi's Aim", allowAsName: true }
+- { term: "Kusshalg", allowAsName: false }
+- { term: "Kuthite", allowAsName: false }
+- { term: "Kuthona", allowAsName: false }
+- { term: "Kuxor", allowAsName: false }
+- { term: "L'rura", allowAsName: false }
+- { term: "LFANantic", allowAsName: false }
+- { term: "Lacustria", allowAsName: false }
+- { term: "Lady of Graves", allowAsName: false }
+- { term: "Lafiria", allowAsName: false }
+- { term: "Lajok", allowAsName: false }
+- { term: "Lake of Memories", allowAsName: false }
+- { term: "Lamashan", allowAsName: false }
+- { term: "Lamashtu", allowAsName: false }
+- { term: "Lambatuin", allowAsName: true }
+- { term: "Lameida", allowAsName: false }
+- { term: "Lameidan", allowAsName: false }
+- { term: "Lampadephoros", allowAsName: false }
+- { term: "Lanam", allowAsName: false }
+- { term: "Lang-Tamir", allowAsName: false }
+- { term: "Lanrah", allowAsName: false }
+- { term: "Lao Shu Po", allowAsName: true }
+- { term: "Larenthe", allowAsName: false }
+- { term: "Last Chance", allowAsName: false }
+- { term: "Laudinmio", allowAsName: false }
+- { term: "Lealorn", allowAsName: false }
+- { term: "Leapfang", allowAsName: false }
+- { term: "Leileeka", allowAsName: false }
+- { term: "Lekka", allowAsName: false }
+- { term: "Leltiel", allowAsName: false }
+- { term: "Lenii", allowAsName: false }
+- { term: "Leundak", allowAsName: false }
+- { term: "Lezosk", allowAsName: false }
+- { term: "Lhai", allowAsName: false }
+- { term: "Liander", allowAsName: false }
+- { term: "Liavara", allowAsName: true }
+- { term: "Liavaran", allowAsName: false }
+- { term: "Lifethresher", allowAsName: false }
+- { term: "Lightning Rebellion", allowAsName: false }
+- { term: "Likitch", allowAsName: false }
+- { term: "Likitch-Nur", allowAsName: false }
+- { term: "Lil-Aki", allowAsName: false }
+- { term: "Linnee", allowAsName: false }
+- { term: "Lioria", allowAsName: false }
+- { term: "Lirqoa", allowAsName: false }
+- { term: "Lissala", allowAsName: true }
+- { term: "Lissalan", allowAsName: false }
+- { term: "Lissalan Barrier", allowAsName: true }
+- { term: "Lissalan barrier", allowAsName: true }
+- { term: "Lita", allowAsName: false }
+- { term: "Little Akiton", allowAsName: false }
+- { term: "Loa-5", allowAsName: false }
+- { term: "Loakal", allowAsName: false }
+- { term: "Lolo", allowAsName: false }
+- { term: "Longhaul", allowAsName: false }
+- { term: "Loomarch", allowAsName: false }
+- { term: "Loqua", allowAsName: false }
+- { term: "Lorespire", allowAsName: false }
+- { term: "Lorina", allowAsName: false }
+- { term: "Lost Prince", allowAsName: false }
+- { term: "Lostlight", allowAsName: false }
+- { term: "Lourvictrix", allowAsName: false }
+- { term: "Lovan", allowAsName: false }
+- { term: "Lovekart", allowAsName: false }
+- { term: "Lowrigger", allowAsName: false }
+- { term: "Lowriggers", allowAsName: false }
+- { term: "Lumina", allowAsName: false }
+- { term: "Luti", allowAsName: false }
+- { term: "Luwazi", allowAsName: false }
+- { term: "Luxrana", allowAsName: false }
+- { term: "Lycos", allowAsName: false }
+- { term: "Lymikin", allowAsName: false }
+- { term: "Lyralis", allowAsName: false }
+- { term: "Lysianassa", allowAsName: false }
+- { term: "Machine Court", allowAsName: false }
+- { term: "Machine Courts", allowAsName: false }
+- { term: "Machine Worlds", allowAsName: false }
+- { term: "Maeda", allowAsName: false }
+- { term: "Maelstrom", allowAsName: true }
+- { term: "Maenala", allowAsName: false }
+- { term: "Maevelo", allowAsName: false }
+- { term: "Magefire", allowAsName: false }
+- { term: "Mahdran", allowAsName: false }
+- { term: "Maints-Market", allowAsName: false }
+- { term: "Maisie", allowAsName: false }
+- { term: "Maita", allowAsName: false }
+- { term: "Makepeace", allowAsName: false }
+- { term: "Makx", allowAsName: false }
+- { term: "Malfane", allowAsName: false }
+- { term: "Malisma", allowAsName: false }
+- { term: "Maraan", allowAsName: false }
+- { term: "Marata", allowAsName: false }
+- { term: "Maratan", allowAsName: true }
+- { term: "Marbleheart", allowAsName: false }
+- { term: "Marixah", allowAsName: false }
+- { term: "Markola", allowAsName: false }
+- { term: "Markosi", allowAsName: false }
+- { term: "Maro", allowAsName: false }
+- { term: "Mataras", allowAsName: false }
+- { term: "Matha", allowAsName: false }
+- { term: "Mazer-66", allowAsName: false }
+- { term: "Mazie", allowAsName: false }
+- { term: "Meatatorium", allowAsName: false }
+- { term: "Mecha-Greg", allowAsName: false }
+- { term: "Mechanizers", allowAsName: false }
+- { term: "Mechapauldron", allowAsName: false }
+- { term: "Mechatonkheries", allowAsName: false }
+- { term: "Mechmazement", allowAsName: false }
+- { term: "Mechwomb", allowAsName: false }
+- { term: "Mehel", allowAsName: false }
+- { term: "Meiravel", allowAsName: false }
+- { term: "Melisar", allowAsName: false }
+- { term: "Memories of Ashok", allowAsName: true }
+- { term: "Mengian", allowAsName: false }
+- { term: "Merash", allowAsName: false }
+- { term: "Merhja", allowAsName: false }
+- { term: "Meritus", allowAsName: false }
+- { term: "Meruchia", allowAsName: false }
+- { term: "Mesacand", allowAsName: false }
+- { term: "Metkarin", allowAsName: false }
+- { term: "Metrid", allowAsName: false }
+- { term: "Metweska", allowAsName: false }
+- { term: "Metzari", allowAsName: false }
+- { term: "Meyel", allowAsName: true }
+- { term: "Mhalssthru", allowAsName: false }
+- { term: "Mia", allowAsName: false }
+- { term: "Midnight Rose", allowAsName: false }
+- { term: "Midnight Trenches", allowAsName: false }
+- { term: "Mihelar", allowAsName: false }
+- { term: "Miiyu", allowAsName: false }
+- { term: "Miiyu-3", allowAsName: false }
+- { term: "Mikk-Makk", allowAsName: false }
+- { term: "Milldeh", allowAsName: false }
+- { term: "Mimli", allowAsName: false }
+- { term: "Mimzy", allowAsName: false }
+- { term: "Minebrewer", allowAsName: false }
+- { term: "Minh", allowAsName: false }
+- { term: "Mirai", allowAsName: false }
+- { term: "Mistwalk", allowAsName: false }
+- { term: "Mivark", allowAsName: false }
+- { term: "Miyenna", allowAsName: false }
+- { term: "Miyleen", allowAsName: false }
+- { term: "Mnemoaz", allowAsName: false }
+- { term: "Mnesar", allowAsName: false }
+- { term: "Mnevsine", allowAsName: false }
+- { term: "Mollen", allowAsName: false }
+- { term: "Molmu", allowAsName: false }
+- { term: "Molukai", allowAsName: false }
+- { term: "Monsylkis", allowAsName: false }
+- { term: "Moonpuncher", allowAsName: false }
+- { term: "Moonsinger", allowAsName: false }
+- { term: "Morakt", allowAsName: false }
+- { term: "Morana", allowAsName: false }
+- { term: "Morgebard", allowAsName: false }
+- { term: "Moroa", allowAsName: false }
+- { term: "Morqua", allowAsName: false }
+- { term: "Morvius", allowAsName: false }
+- { term: "Mozz", allowAsName: false }
+- { term: "Muan", allowAsName: true }
+- { term: "Mudii'a", allowAsName: false }
+- { term: "Murder in Metal City", allowAsName: false }
+- { term: "Murthal", allowAsName: false }
+- { term: "Mwangi", allowAsName: false }
+- { term: "Myrene", allowAsName: false }
+- { term: "N'Chak", allowAsName: false }
+- { term: "NCode", allowAsName: false }
+- { term: "Naarma", allowAsName: false }
+- { term: "Nabokon", allowAsName: false }
+- { term: "Nacoile", allowAsName: false }
+- { term: "Naedarin", allowAsName: false }
+- { term: "Naiaj", allowAsName: false }
+- { term: "Nainai", allowAsName: false }
+- { term: "Najin-Korozayas", allowAsName: false }
+- { term: "Nakk-Nikk", allowAsName: false }
+- { term: "Nakt", allowAsName: false }
+- { term: "Nalfant", allowAsName: false }
+- { term: "Nanayax", allowAsName: false }
+- { term: "Narau", allowAsName: false }
+- { term: "Narekal", allowAsName: false }
+- { term: "Narna", allowAsName: false }
+- { term: "Nasceri", allowAsName: false }
+- { term: "Naspatu", allowAsName: false }
+- { term: "Natari", allowAsName: false }
+- { term: "Navaeh", allowAsName: false }
+- { term: "Navasi", allowAsName: false }
+- { term: "Naz", allowAsName: false }
+- { term: "Nchak", allowAsName: false }
+- { term: "Nchaki", allowAsName: true }
+- { term: "Nchaki attendant", allowAsName: false }
+- { term: "Nchaki attendant Shirren", allowAsName: true }
+- { term: "Near Space", allowAsName: true }
+- { term: "Necril", allowAsName: true }
+- { term: "Necroforge", allowAsName: false }
+- { term: "Necroforges", allowAsName: false }
+- { term: "Nefain", allowAsName: false }
+- { term: "Nelumbo", allowAsName: false }
+- { term: "Neon Crypt", allowAsName: false }
+- { term: "Nerlond", allowAsName: false }
+- { term: "Nerundel", allowAsName: false }
+- { term: "Nesser", allowAsName: false }
+- { term: "Neth", allowAsName: false }
+- { term: "Netherworld", allowAsName: true }
+- { term: "Nethys", allowAsName: false }
+- { term: "New Migration", allowAsName: false }
+- { term: "Newborn", allowAsName: true }
+- { term: "Newbornites", allowAsName: false }
+- { term: "Newspark", allowAsName: false }
+- { term: "Newsparks", allowAsName: false }
+- { term: "NextStep", allowAsName: false }
+- { term: "Nialqi", allowAsName: false }
+- { term: "Nib", allowAsName: false }
+- { term: "Nicol", allowAsName: false }
+- { term: "Nightarch", allowAsName: false }
+- { term: "Nightsky", allowAsName: false }
+- { term: "Nikk-Nakk", allowAsName: false }
+- { term: "Niknak", allowAsName: false }
+- { term: "Nilya", allowAsName: false }
+- { term: "Ning", allowAsName: false }
+- { term: "Ninns", allowAsName: false }
+- { term: "Ninura", allowAsName: false }
+- { term: "Nirvana", allowAsName: true }
+- { term: "Niryne", allowAsName: false }
+- { term: "Nisis", allowAsName: false }
+- { term: "Nivaz", allowAsName: false }
+- { term: "Nivi", allowAsName: false }
+- { term: "Nocticula", allowAsName: false }
+- { term: "Noma", allowAsName: false }
+- { term: "Nomae", allowAsName: false }
+- { term: "Norikama", allowAsName: false }
+- { term: "Norikama Dropship", allowAsName: true }
+- { term: "Norna", allowAsName: false }
+- { term: "Novarri", allowAsName: false }
+- { term: "Novexion", allowAsName: false }
+- { term: "Nuello", allowAsName: false }
+- { term: "Numeria", allowAsName: false }
+- { term: "Numerian", allowAsName: false }
+- { term: "Numoni", allowAsName: false }
+- { term: "Numonis", allowAsName: false }
+- { term: "Numuur", allowAsName: false }
+- { term: "Nur", allowAsName: false }
+- { term: "Nurkop", allowAsName: false }
+- { term: "Nurkops", allowAsName: false }
+- { term: "Nurul", allowAsName: false }
+- { term: "Nuvosa", allowAsName: false }
+- { term: "Nyarlathotep", allowAsName: false }
+- { term: "Nyizin", allowAsName: false }
+- { term: "Nykiti", allowAsName: false }
+- { term: "Nymilipan", allowAsName: false }
+- { term: "Nyori", allowAsName: false }
+- { term: "Nys", allowAsName: false }
+- { term: "Nzillif", allowAsName: false }
+- { term: "Obarshi", allowAsName: false }
+- { term: "Obozaya", allowAsName: false }
+- { term: "Occhiorasoi", allowAsName: false }
+- { term: "Ocyrol", allowAsName: false }
+- { term: "Odelria", allowAsName: false }
+- { term: "Oeddertchonk", allowAsName: false }
+- { term: "Office of Commercial Interest", allowAsName: false }
+- { term: "Ofi", allowAsName: false }
+- { term: "Oilguzzul", allowAsName: false }
+- { term: "Ojeni", allowAsName: false }
+- { term: "Okwana", allowAsName: false }
+- { term: "Olaavhu", allowAsName: false }
+- { term: "Olaeon", allowAsName: false }
+- { term: "Olas", allowAsName: false }
+- { term: "Olly4", allowAsName: false }
+- { term: "Olserik", allowAsName: false }
+- { term: "Omniort", allowAsName: false }
+- { term: "Omsa", allowAsName: false }
+- { term: "Onharaf", allowAsName: false }
+- { term: "Ont", allowAsName: false }
+- { term: "Ontz", allowAsName: false }
+- { term: "Ophir", allowAsName: false }
+- { term: "Oraeus", allowAsName: false }
+- { term: "Oras", allowAsName: true }
+- { term: "Orasolas", allowAsName: false }
+- { term: "Orcish", allowAsName: true }
+- { term: "Order of Dawning Fate", allowAsName: false }
+- { term: "Order of the Chain", allowAsName: true }
+- { term: "Order of the Crucible", allowAsName: true }
+- { term: "Order of the Eclipse", allowAsName: true }
+- { term: "Order of the Pyre", allowAsName: true }
+- { term: "Orevus", allowAsName: false }
+- { term: "Orobor", allowAsName: false }
+- { term: "Oromeras", allowAsName: false }
+- { term: "Orphys", allowAsName: false }
+- { term: "Orthei", allowAsName: false }
+- { term: "Oseo", allowAsName: false }
+- { term: "Osorans", allowAsName: false }
+- { term: "Osoro", allowAsName: false }
+- { term: "Otlo", allowAsName: false }
+- { term: "Otorak", allowAsName: false }
+- { term: "Ouat", allowAsName: false }
+- { term: "Ourevest", allowAsName: false }
+- { term: "Outer Rifts", allowAsName: true }
+- { term: "Outer Sphere", allowAsName: true }
+- { term: "Outlaw Kingdoms", allowAsName: false }
+- { term: "Oxin", allowAsName: false }
+- { term: "Oyadae", allowAsName: false }
+- { term: "Ozarin", allowAsName: false }
+- { term: "Ozinda", allowAsName: false }
+- { term: "Pabaq", allowAsName: false }
+- { term: "Pact Council", allowAsName: false }
+- { term: "Pact Standard Time", allowAsName: false }
+- { term: "Pact System", allowAsName: true }
+- { term: "Pact Worlder", allowAsName: false }
+- { term: "Pact Worlders", allowAsName: false }
+- { term: "Pact Worlds", allowAsName: true }
+- { term: "Palerne", allowAsName: false }
+- { term: "Palivhar", allowAsName: false }
+- { term: "Pallid Princess", allowAsName: false }
+- { term: "Panacula", allowAsName: false }
+- { term: "Pao", allowAsName: false }
+- { term: "Parkside", allowAsName: false }
+- { term: "Parva", allowAsName: false }
+- { term: "Parzvek", allowAsName: false }
+- { term: "Pasara", allowAsName: false }
+- { term: "Pavaleh", allowAsName: false }
+- { term: "Pazuzu", allowAsName: false }
+- { term: "Peacewatch", allowAsName: false }
+- { term: "Pecria", allowAsName: false }
+- { term: "Pediplain", allowAsName: false }
+- { term: "Peerless Empire", allowAsName: false }
+- { term: "Pemano", allowAsName: false }
+- { term: "Pendrin", allowAsName: false }
+- { term: "Pentacorn", allowAsName: true }
+- { term: "Penvo", allowAsName: false }
+- { term: "Pergln", allowAsName: false }
+- { term: "Petronax", allowAsName: false }
+- { term: "Phaena", allowAsName: false }
+- { term: "Phantom Divers", allowAsName: false }
+- { term: "Pharasma", allowAsName: true }
+- { term: "Pharasma's Spire", allowAsName: false }
+- { term: "Pharasmin", allowAsName: false }
+- { term: "Pharast", allowAsName: false }
+- { term: "Philt", allowAsName: false }
+- { term: "Phixara", allowAsName: false }
+- { term: "Phortu", allowAsName: false }
+- { term: "Phxiande", allowAsName: false }
+- { term: "Pikora", allowAsName: false }
+- { term: "Pipetown", allowAsName: false }
+- { term: "Pipetownie", allowAsName: false }
+- { term: "Pirate Council", allowAsName: false }
+- { term: "Planashar Dominion", allowAsName: false }
+- { term: "Plenara", allowAsName: false }
+- { term: "Pokolv", allowAsName: false }
+- { term: "Polbak", allowAsName: false }
+- { term: "Polozzini", allowAsName: false }
+- { term: "Polyphonic Collective", allowAsName: true }
+- { term: "Polytechnica", allowAsName: false }
+- { term: "Poppi", allowAsName: false }
+- { term: "Posit-Certitude", allowAsName: false }
+- { term: "Posit-Certitude's Gratitude", allowAsName: true }
+- { term: "Poskari", allowAsName: false }
+- { term: "Pradulex", allowAsName: false }
+- { term: "Preeminence", allowAsName: false }
+- { term: "Preita", allowAsName: false }
+- { term: "Preluria", allowAsName: false }
+- { term: "Preluria Lore", allowAsName: true }
+- { term: "Prelurian", allowAsName: false }
+- { term: "Prengst", allowAsName: false }
+- { term: "Prepotency", allowAsName: false }
+- { term: "Primara", allowAsName: false }
+- { term: "Primate-General", allowAsName: false }
+- { term: "Primex", allowAsName: false }
+- { term: "Prince of the Wracked", allowAsName: false }
+- { term: "Priori-8", allowAsName: false }
+- { term: "Prisma", allowAsName: false }
+- { term: "Prismacora", allowAsName: false }
+- { term: "Prulani", allowAsName: false }
+- { term: "Psychic Federation of Three Powers", allowAsName: false }
+- { term: "Pulonian", allowAsName: false }
+- { term: "Pulonians", allowAsName: false }
+- { term: "Pulonis", allowAsName: true }
+- { term: "Pure Ones", allowAsName: false }
+- { term: "Qabarat", allowAsName: false }
+- { term: "Qadiran", allowAsName: false }
+- { term: "Qhuomiz", allowAsName: false }
+- { term: "Qidel", allowAsName: false }
+- { term: "Quarnot", allowAsName: false }
+- { term: "Queensrock", allowAsName: false }
+- { term: "Quickjump", allowAsName: false }
+- { term: "Quig", allowAsName: false }
+- { term: "Quoia", allowAsName: false }
+- { term: "Quonx", allowAsName: false }
+- { term: "R0bin", allowAsName: false }
+- { term: "Rad Rioters", allowAsName: false }
+- { term: "Radaszam", allowAsName: false }
+- { term: "Radia", allowAsName: false }
+- { term: "Radokama", allowAsName: false }
+- { term: "Rafemii", allowAsName: false }
+- { term: "Ragadahn", allowAsName: false }
+- { term: "Rahale", allowAsName: false }
+- { term: "Rahdi", allowAsName: false }
+- { term: "Raison", allowAsName: false }
+- { term: "Rajadhan", allowAsName: false }
+- { term: "Rak", allowAsName: false }
+- { term: "Ralveen", allowAsName: false }
+- { term: "Ramir", allowAsName: false }
+- { term: "Ranginori", allowAsName: false }
+- { term: "Rasheen", allowAsName: false }
+- { term: "Raskurenn", allowAsName: false }
+- { term: "Ratrod", allowAsName: false }
+- { term: "Rattlesnarp", allowAsName: false }
+- { term: "Ravaa", allowAsName: false }
+- { term: "Rawara", allowAsName: false }
+- { term: "Raxi", allowAsName: true }
+- { term: "Raxil", allowAsName: false }
+- { term: "Raxilism", allowAsName: false }
+- { term: "Raxilists", allowAsName: false }
+- { term: "Raxurtaan", allowAsName: false }
+- { term: "Raylin", allowAsName: false }
+- { term: "Raysel", allowAsName: false }
+- { term: "Razithero", allowAsName: false }
+- { term: "Raziya", allowAsName: false }
+- { term: "Reapena", allowAsName: false }
+- { term: "Red Corridor", allowAsName: false }
+- { term: "Red Corridors", allowAsName: false }
+- { term: "Red Razors", allowAsName: false }
+- { term: "Red Wings", allowAsName: false }
+- { term: "Redshift Revolution", allowAsName: false }
+- { term: "Reffka", allowAsName: false }
+- { term: "Regumo", allowAsName: false }
+- { term: "Reivolan", allowAsName: false }
+- { term: "Reivolus", allowAsName: false }
+- { term: "Remakers", allowAsName: false }
+- { term: "Remu", allowAsName: false }
+- { term: "Renicot", allowAsName: false }
+- { term: "Renn", allowAsName: false }
+- { term: "Renvir", allowAsName: false }
+- { term: "Resk", allowAsName: false }
+- { term: "Resurgent Technologies", allowAsName: false }
+- { term: "Revhi", allowAsName: false }
+- { term: "Rhee", allowAsName: false }
+- { term: "Rhesa", allowAsName: false }
+- { term: "Rhombodazzle", allowAsName: false }
+- { term: "Rickpick", allowAsName: false }
+- { term: "Ridgelands", allowAsName: false }
+- { term: "Rihnt", allowAsName: false }
+- { term: "Ring Saints", allowAsName: false }
+- { term: "Ring of Nations", allowAsName: false }
+- { term: "Ringworks", allowAsName: false }
+- { term: "Ringworks Scout", allowAsName: true }
+- { term: "Ringworks Sentinel", allowAsName: true }
+- { term: "Ripti", allowAsName: false }
+- { term: "Riseiya", allowAsName: false }
+- { term: "Rishir", allowAsName: false }
+- { term: "Risiria", allowAsName: false }
+- { term: "Riskhands", allowAsName: false }
+- { term: "Ritta", allowAsName: false }
+- { term: "Riven Shroud", allowAsName: false }
+- { term: "River Between", allowAsName: true }
+- { term: "River of Souls", allowAsName: false }
+- { term: "River-18", allowAsName: false }
+- { term: "Riversea", allowAsName: false }
+- { term: "Rivethun", allowAsName: false }
+- { term: "Rizix", allowAsName: false }
+- { term: "Roderik", allowAsName: false }
+- { term: "Rodnarth", allowAsName: false }
+- { term: "Rodnarth Survivor", allowAsName: true }
+- { term: "Rodnarthian", allowAsName: true }
+- { term: "Roqorolos", allowAsName: false }
+- { term: "Roselight", allowAsName: false }
+- { term: "Rosinu", allowAsName: false }
+- { term: "Rova", allowAsName: false }
+- { term: "Rovagug", allowAsName: false }
+- { term: "Royo", allowAsName: false }
+- { term: "Rozony", allowAsName: false }
+- { term: "Ruarde", allowAsName: false }
+- { term: "Ruby-17", allowAsName: false }
+- { term: "Rudfuz", allowAsName: false }
+- { term: "Runelords", allowAsName: false }
+- { term: "Rurrik", allowAsName: false }
+- { term: "Rustrunners", allowAsName: false }
+- { term: "Ruven", allowAsName: false }
+- { term: "Rycast", allowAsName: false }
+- { term: "S3-09-Delta", allowAsName: false }
+- { term: "Saadmi", allowAsName: false }
+- { term: "Saal", allowAsName: false }
+- { term: "Saaruq-5", allowAsName: false }
+- { term: "Sabraxid", allowAsName: false }
+- { term: "Sacreni", allowAsName: false }
+- { term: "Sahba", allowAsName: false }
+- { term: "Sailspin", allowAsName: false }
+- { term: "Saktia", allowAsName: false }
+- { term: "Salvation's End", allowAsName: false }
+- { term: "Salvation's End Dwarf", allowAsName: true }
+- { term: "Salvation's End Lore", allowAsName: true }
+- { term: "Salvation's End dwarf", allowAsName: true }
+- { term: "Sangoro", allowAsName: false }
+- { term: "Sanjaval", allowAsName: false }
+- { term: "Sankikle", allowAsName: false }
+- { term: "Sanna", allowAsName: false }
+- { term: "Sansorgis", allowAsName: false }
+- { term: "Sarangari", allowAsName: false }
+- { term: "Sarenith", allowAsName: false }
+- { term: "Sarenrae", allowAsName: true }
+- { term: "Sarmak", allowAsName: false }
+- { term: "Saskia", allowAsName: false }
+- { term: "Sazula", allowAsName: false }
+- { term: "Schect", allowAsName: false }
+- { term: "Scoured Star", allowAsName: false }
+- { term: "Scoured Stars", allowAsName: false }
+- { term: "Scoured Stars izalguun", allowAsName: true }
+- { term: "Seadrinker", allowAsName: false }
+- { term: "Second City", allowAsName: false }
+- { term: "Seconday", allowAsName: false }
+- { term: "Sedraal", allowAsName: false }
+- { term: "Seeu", allowAsName: false }
+- { term: "Sehaan", allowAsName: false }
+- { term: "Sejada", allowAsName: false }
+- { term: "Selcora", allowAsName: false }
+- { term: "Seldi", allowAsName: false }
+- { term: "Seledira", allowAsName: false }
+- { term: "Selkirrik", allowAsName: false }
+- { term: "Selko", allowAsName: false }
+- { term: "Selsora", allowAsName: false }
+- { term: "Senesel", allowAsName: false }
+- { term: "Seoni", allowAsName: false }
+- { term: "Sephia", allowAsName: false }
+- { term: "Sephorian", allowAsName: false }
+- { term: "Serozanyx", allowAsName: false }
+- { term: "Sesiss", allowAsName: false }
+- { term: "Seso", allowAsName: false }
+- { term: "Settakask", allowAsName: false }
+- { term: "Shadari", allowAsName: false }
+- { term: "Shadari Voidbringer", allowAsName: true }
+- { term: "Shamai", allowAsName: false }
+- { term: "Shardwall", allowAsName: false }
+- { term: "Sharpsap", allowAsName: false }
+- { term: "Sharpwing", allowAsName: false }
+- { term: "Shathrava", allowAsName: false }
+- { term: "Shattereye", allowAsName: false }
+- { term: "Shavhiul", allowAsName: false }
+- { term: "Shellie", allowAsName: false }
+- { term: "Shelyn", allowAsName: false }
+- { term: "Shelynite", allowAsName: false }
+- { term: "Shelynites", allowAsName: false }
+- { term: "Shess", allowAsName: false }
+- { term: "Shimrinsara", allowAsName: false }
+- { term: "Shimtek", allowAsName: false }
+- { term: "Shirsask", allowAsName: false }
+- { term: "Shivaska", allowAsName: false }
+- { term: "Shoi", allowAsName: false }
+- { term: "Sholar", allowAsName: false }
+- { term: "Shonn", allowAsName: false }
+- { term: "Shosodax", allowAsName: false }
+- { term: "Shumunue", allowAsName: false }
+- { term: "Shuuthul", allowAsName: false }
+- { term: "Siga", allowAsName: false }
+- { term: "Signe", allowAsName: false }
+- { term: "Sihedron", allowAsName: false }
+- { term: "Sihedron Apostle", allowAsName: true }
+- { term: "Sihedron Cannon", allowAsName: true }
+- { term: "Sihedron Cloak", allowAsName: true }
+- { term: "Sihedron Guard", allowAsName: true }
+- { term: "Sihedron Guard Specialist", allowAsName: true }
+- { term: "Sihedron Guard Thunderstriker", allowAsName: true }
+- { term: "Sihedron Guard specialist", allowAsName: true }
+- { term: "Sihedron Guard thunderstriker", allowAsName: true }
+- { term: "Sihedron cloak", allowAsName: true }
+- { term: "Sihedron disruptor rifle", allowAsName: true }
+- { term: "Siksak", allowAsName: false }
+- { term: "Silent War", allowAsName: false }
+- { term: "Silisiv", allowAsName: false }
+- { term: "Silted Sea", allowAsName: false }
+- { term: "Silverspan", allowAsName: false }
+- { term: "Sindeo", allowAsName: false }
+- { term: "Singing Range", allowAsName: false }
+- { term: "Singularitism", allowAsName: false }
+- { term: "Sipri", allowAsName: false }
+- { term: "Siskil", allowAsName: false }
+- { term: "Sivrie", allowAsName: false }
+- { term: "Sivv Dominion", allowAsName: false }
+- { term: "Skydock", allowAsName: false }
+- { term: "Skyfire Legion", allowAsName: false }
+- { term: "Skyfire Mandate", allowAsName: false }
+- { term: "Skyhollow", allowAsName: false }
+- { term: "Skymouth", allowAsName: false }
+- { term: "Skyreach", allowAsName: false }
+- { term: "Skyshatter", allowAsName: false }
+- { term: "Sloughscar", allowAsName: false }
+- { term: "Sloughscar Summit", allowAsName: true }
+- { term: "Smashamander", allowAsName: false }
+- { term: "Smiling Day", allowAsName: false }
+- { term: "Snotpreest", allowAsName: false }
+- { term: "Sobok", allowAsName: false }
+- { term: "Solodir", allowAsName: false }
+- { term: "Song of Silence", allowAsName: false }
+- { term: "Sopeth", allowAsName: false }
+- { term: "Soryn", allowAsName: false }
+- { term: "Sota", allowAsName: false }
+- { term: "Soulfeels", allowAsName: false }
+- { term: "Sova", allowAsName: false }
+- { term: "Sovyrian", allowAsName: false }
+- { term: "Sovyrian elf", allowAsName: true }
+- { term: "Sovyrians", allowAsName: false }
+- { term: "Sozirenn", allowAsName: false }
+- { term: "Space Between Spaces", allowAsName: false }
+- { term: "Sparksers", allowAsName: false }
+- { term: "Spherites", allowAsName: false }
+- { term: "Spirelands", allowAsName: false }
+- { term: "Sprax", allowAsName: false }
+- { term: "Sprix", allowAsName: false }
+- { term: "Spurhorn", allowAsName: false }
+- { term: "Squadeater", allowAsName: false }
+- { term: "Stabrisis-14", allowAsName: false }
+- { term: "Star Citadel", allowAsName: false }
+- { term: "Star Citadels", allowAsName: false }
+- { term: "Star Empire", allowAsName: false }
+- { term: "Star Imperator", allowAsName: false }
+- { term: "Star Imperators", allowAsName: false }
+- { term: "Star-Eater", allowAsName: false }
+- { term: "Starday", allowAsName: false }
+- { term: "Starday Night Special", allowAsName: true }
+- { term: "Starday night special", allowAsName: true }
+- { term: "Stardust Plague", allowAsName: true }
+- { term: "Starfinder Lodge", allowAsName: false }
+- { term: "Starfinder Society", allowAsName: true }
+- { term: "Starlance", allowAsName: false }
+- { term: "Starr", allowAsName: false }
+- { term: "Starshield", allowAsName: false }
+- { term: "Starsplitter", allowAsName: true }
+- { term: "Starstone", allowAsName: true }
+- { term: "Starstone Reactor", allowAsName: false }
+- { term: "Starstone reactor", allowAsName: false }
+- { term: "Starthief", allowAsName: false }
+- { term: "Startouched", allowAsName: false }
+- { term: "Ste", allowAsName: false }
+- { term: "Steelaway", allowAsName: false }
+- { term: "Stellacuna", allowAsName: false }
+- { term: "Stewards", allowAsName: true }
+- { term: "Stonequarry", allowAsName: false }
+- { term: "StratOps", allowAsName: false }
+- { term: "Stygia", allowAsName: false }
+- { term: "Sundree", allowAsName: false }
+- { term: "Sunikai", allowAsName: false }
+- { term: "Sunny-6", allowAsName: false }
+- { term: "Sunscour", allowAsName: false }
+- { term: "Suskillon", allowAsName: false }
+- { term: "Suskillon Cutoff Shirren", allowAsName: true }
+- { term: "Suskillon Cutoff shirren", allowAsName: true }
+- { term: "Suskillonian", allowAsName: false }
+- { term: "Suzi", allowAsName: false }
+- { term: "Svir", allowAsName: false }
+- { term: "Swaltyum", allowAsName: false }
+- { term: "Swarm War", allowAsName: false }
+- { term: "Swarm Wars", allowAsName: false }
+- { term: "Swarmripper", allowAsName: false }
+- { term: "Swee", allowAsName: false }
+- { term: "Swiftspark", allowAsName: false }
+- { term: "Swordlight", allowAsName: false }
+- { term: "Sylus", allowAsName: false }
+- { term: "Syndicsguild", allowAsName: false }
+- { term: "Synthhaven", allowAsName: false }
+- { term: "Synthtown", allowAsName: false }
+- { term: "Syzon", allowAsName: false }
+- { term: "Szandite Collective", allowAsName: true }
+- { term: "Szandites", allowAsName: false }
+- { term: "Szazah", allowAsName: false }
+- { term: "T'sen", allowAsName: false }
+- { term: "Tabantria", allowAsName: false }
+- { term: "Tabishad", allowAsName: false }
+- { term: "Tabori", allowAsName: false }
+- { term: "Tabori Trailblazer Orc", allowAsName: true }
+- { term: "Tabrid", allowAsName: false }
+- { term: "Tachocline", allowAsName: false }
+- { term: "Tacineah", allowAsName: false }
+- { term: "Taeon", allowAsName: false }
+- { term: "Tak", allowAsName: false }
+- { term: "Takchak", allowAsName: false }
+- { term: "Takoris", allowAsName: false }
+- { term: "Taksha", allowAsName: false }
+- { term: "Talavet", allowAsName: true }
+- { term: "Taleweaver", allowAsName: false }
+- { term: "Tallai", allowAsName: false }
+- { term: "Talphirian", allowAsName: true }
+- { term: "Talphiriax", allowAsName: false }
+- { term: "Taltharel", allowAsName: false }
+- { term: "Tamm", allowAsName: false }
+- { term: "Tanzin", allowAsName: false }
+- { term: "Tarizax", allowAsName: false }
+- { term: "Tarke", allowAsName: false }
+- { term: "Tarnat", allowAsName: false }
+- { term: "Tarvi", allowAsName: false }
+- { term: "Taylehm", allowAsName: false }
+- { term: "Teboreh", allowAsName: false }
+- { term: "Tefarian", allowAsName: false }
+- { term: "Tegren", allowAsName: false }
+- { term: "Tegrin", allowAsName: false }
+- { term: "Telataranas", allowAsName: false }
+- { term: "Telelith", allowAsName: false }
+- { term: "Tem", allowAsName: false }
+- { term: "Temple of Compounding Interest", allowAsName: false }
+- { term: "Tendrilsong", allowAsName: false }
+- { term: "Tendris", allowAsName: false }
+- { term: "Teoshanhi", allowAsName: false }
+- { term: "Tereltos", allowAsName: false }
+- { term: "Teret", allowAsName: false }
+- { term: "Terikoraz", allowAsName: false }
+- { term: "Terror of Ukulam", allowAsName: true }
+- { term: "Terrorspawn", allowAsName: false }
+- { term: "Tethertown", allowAsName: false }
+- { term: "Tevmin", allowAsName: false }
+- { term: "Thamir", allowAsName: false }
+- { term: "Thassilon", allowAsName: false }
+- { term: "Thast", allowAsName: false }
+- { term: "The Great Absalom Relay", allowAsName: true }
+- { term: "Thel-Sevai", allowAsName: false }
+- { term: "Theodrane", allowAsName: false }
+- { term: "Therseis", allowAsName: false }
+- { term: "Thespera", allowAsName: false }
+- { term: "Thodja", allowAsName: false }
+- { term: "Those Who Become", allowAsName: false }
+- { term: "Those Who Burn", allowAsName: false }
+- { term: "Those Who Call", allowAsName: false }
+- { term: "Those Who Converge", allowAsName: false }
+- { term: "Those Who Dance", allowAsName: false }
+- { term: "Those Who Sing", allowAsName: false }
+- { term: "Those Who Sow", allowAsName: false }
+- { term: "Those Who Wait", allowAsName: false }
+- { term: "Thousand Lights", allowAsName: false }
+- { term: "Threq", allowAsName: false }
+- { term: "Threshold Enigma", allowAsName: false }
+- { term: "Thunderluck", allowAsName: false }
+- { term: "Thyst", allowAsName: false }
+- { term: "Tian", allowAsName: false }
+- { term: "Tick-Tacks", allowAsName: false }
+- { term: "Tideflight", allowAsName: false }
+- { term: "Tier-1-Mentor", allowAsName: false }
+- { term: "Tier-22-Lead", allowAsName: false }
+- { term: "Tikkit", allowAsName: false }
+- { term: "Timinim", allowAsName: false }
+- { term: "Tio", allowAsName: false }
+- { term: "Tipps", allowAsName: false }
+- { term: "Tiseri", allowAsName: false }
+- { term: "Tixit", allowAsName: false }
+- { term: "Tizera", allowAsName: false }
+- { term: "Toilday", allowAsName: false }
+- { term: "Tolar", allowAsName: false }
+- { term: "Toma", allowAsName: false }
+- { term: "Tonkona", allowAsName: false }
+- { term: "Torag", allowAsName: false }
+- { term: "Torag's Protection", allowAsName: true }
+- { term: "Toressa", allowAsName: false }
+- { term: "Torminent", allowAsName: false }
+- { term: "Torok", allowAsName: false }
+- { term: "Torrik", allowAsName: false }
+- { term: "Toshoo", allowAsName: false }
+- { term: "Tot-D-Drift", allowAsName: false }
+- { term: "Trafodi", allowAsName: false }
+- { term: "Transcend-Meliorism", allowAsName: false }
+- { term: "Trellvane", allowAsName: false }
+- { term: "Trenarez", allowAsName: false }
+- { term: "Trenta", allowAsName: false }
+- { term: "Tresh", allowAsName: false }
+- { term: "Tressir", allowAsName: false }
+- { term: "Treylaes", allowAsName: false }
+- { term: "Triaxan", allowAsName: false }
+- { term: "Triaxian", allowAsName: true }
+- { term: "Triaxians", allowAsName: false }
+- { term: "Triaxus", allowAsName: true }
+- { term: "Trietta", allowAsName: false }
+- { term: "Trillidiem", allowAsName: false }
+- { term: "Triplikite", allowAsName: false }
+- { term: "Triune", allowAsName: true }
+- { term: "Triunite", allowAsName: false }
+- { term: "Triunites", allowAsName: false }
+- { term: "Trovan", allowAsName: false }
+- { term: "Tsalu", allowAsName: false }
+- { term: "Tsikrikik", allowAsName: false }
+- { term: "Tski", allowAsName: false }
+- { term: "Tubb", allowAsName: false }
+- { term: "Tumvem", allowAsName: false }
+- { term: "Tuuraz", allowAsName: false }
+- { term: "Tvaqran", allowAsName: false }
+- { term: "Twik", allowAsName: false }
+- { term: "Twilight Eatery", allowAsName: false }
+- { term: "Twinside", allowAsName: false }
+- { term: "Two-Forty-One", allowAsName: false }
+- { term: "Tykkendrin", allowAsName: false }
+- { term: "Tyras", allowAsName: false }
+- { term: "Tyrax", allowAsName: false }
+- { term: "Tyrcell", allowAsName: false }
+- { term: "Tyver", allowAsName: false }
+- { term: "UDelve", allowAsName: false }
+- { term: "Ubiat", allowAsName: false }
+- { term: "Uchorae", allowAsName: false }
+- { term: "Udrovare", allowAsName: false }
+- { term: "Ukalam", allowAsName: false }
+- { term: "Ukulam", allowAsName: false }
+- { term: "Ulgaaza the Ageless", allowAsName: false }
+- { term: "Ulivestra", allowAsName: false }
+- { term: "Ulklasstin", allowAsName: false }
+- { term: "Ulluumoth", allowAsName: false }
+- { term: "Ulo", allowAsName: false }
+- { term: "Ulrikka", allowAsName: false }
+- { term: "Umana", allowAsName: false }
+- { term: "Umiqon", allowAsName: false }
+- { term: "Unbroken Sphere", allowAsName: false }
+- { term: "Ungervuk", allowAsName: false }
+- { term: "UniLyfe", allowAsName: false }
+- { term: "Unleash Sota's Flame", allowAsName: true }
+- { term: "Unprogress", allowAsName: false }
+- { term: "Urdun", allowAsName: false }
+- { term: "Urgathoa", allowAsName: true }
+- { term: "Urgathoan", allowAsName: false }
+- { term: "Urgathoans", allowAsName: false }
+- { term: "Urmasi", allowAsName: false }
+- { term: "Uroubituun", allowAsName: false }
+- { term: "Uso", allowAsName: false }
+- { term: "Uzah", allowAsName: false }
+- { term: "Uzilyzlian", allowAsName: false }
+- { term: "V-Spec", allowAsName: false }
+- { term: "VRtist", allowAsName: false }
+- { term: "VRtists", allowAsName: false }
+- { term: "Vaando", allowAsName: false }
+- { term: "Vaaranas", allowAsName: false }
+- { term: "Vaenist", allowAsName: false }
+- { term: "Vaeriel", allowAsName: false }
+- { term: "Vahateen", allowAsName: false }
+- { term: "Valeros", allowAsName: false }
+- { term: "Valki", allowAsName: false }
+- { term: "Vanderholl", allowAsName: false }
+- { term: "Vandrik", allowAsName: false }
+- { term: "Vanguard Craftworks", allowAsName: false }
+- { term: "Vanturan", allowAsName: false }
+- { term: "Varav", allowAsName: false }
+- { term: "Varikuara", allowAsName: false }
+- { term: "Varisian", allowAsName: false }
+- { term: "Varl", allowAsName: false }
+- { term: "Varturan", allowAsName: false }
+- { term: "Varturans", allowAsName: false }
+- { term: "Vasnear", allowAsName: false }
+- { term: "Vatrigax", allowAsName: false }
+- { term: "Vaudil", allowAsName: false }
+- { term: "Vauxe", allowAsName: false }
+- { term: "Vaylamra", allowAsName: false }
+- { term: "Veeress", allowAsName: false }
+- { term: "Veiled Tomb", allowAsName: false }
+- { term: "Veld", allowAsName: false }
+- { term: "Velisai", allowAsName: false }
+- { term: "Vengreneer", allowAsName: false }
+- { term: "Venthan", allowAsName: false }
+- { term: "Venture-Captain", allowAsName: false }
+- { term: "Veolokea", allowAsName: false }
+- { term: "Verces", allowAsName: true }
+- { term: "Vercite", allowAsName: true }
+- { term: "Vercites", allowAsName: false }
+- { term: "Verilorn", allowAsName: false }
+- { term: "Verity-3", allowAsName: false }
+- { term: "Vesk Prime", allowAsName: false }
+- { term: "Vesk Quarter", allowAsName: false }
+- { term: "Vesk War", allowAsName: false }
+- { term: "Vesk-2", allowAsName: false }
+- { term: "Vesk-3", allowAsName: false }
+- { term: "Vesk-4", allowAsName: false }
+- { term: "Vesk-5", allowAsName: false }
+- { term: "Vesk-6", allowAsName: false }
+- { term: "Vesk-7", allowAsName: false }
+- { term: "Vesk-8", allowAsName: false }
+- { term: "Vesk-Azlanti", allowAsName: false }
+- { term: "Vesk-Prime", allowAsName: false }
+- { term: "Veskarium", allowAsName: true }
+- { term: "Vespernet", allowAsName: false }
+- { term: "Vex-6", allowAsName: false }
+- { term: "Veyvilla", allowAsName: false }
+- { term: "Veyvilla-6", allowAsName: false }
+- { term: "Veyvillian", allowAsName: false }
+- { term: "Vi-V-N", allowAsName: false }
+- { term: "Videel", allowAsName: false }
+- { term: "Vig-L-Abyss", allowAsName: false }
+- { term: "Vigg", allowAsName: false }
+- { term: "Vikra", allowAsName: false }
+- { term: "Vimal", allowAsName: false }
+- { term: "Vimaris", allowAsName: false }
+- { term: "Vindaskayo", allowAsName: false }
+- { term: "Vindasorn", allowAsName: false }
+- { term: "Vindicas", allowAsName: false }
+- { term: "Vindicas Tyrant", allowAsName: true }
+- { term: "Vinegrasp", allowAsName: false }
+- { term: "Vionni", allowAsName: false }
+- { term: "Virtuum", allowAsName: false }
+- { term: "Virunara", allowAsName: false }
+- { term: "Visavra", allowAsName: false }
+- { term: "Vishan", allowAsName: false }
+- { term: "Vishuss", allowAsName: false }
+- { term: "VitariTech Industries", allowAsName: false }
+- { term: "Viverivim", allowAsName: false }
+- { term: "Vixis", allowAsName: false }
+- { term: "Vodo", allowAsName: false }
+- { term: "Voidbringers", allowAsName: false }
+- { term: "Voidwalker", allowAsName: false }
+- { term: "Vokuvi", allowAsName: false }
+- { term: "Voloteo", allowAsName: false }
+- { term: "Vordo", allowAsName: false }
+- { term: "Vorlath", allowAsName: false }
+- { term: "Vorlathian", allowAsName: false }
+- { term: "Vorsten", allowAsName: false }
+- { term: "Voss", allowAsName: false }
+- { term: "Votazati", allowAsName: false }
+- { term: "Vox", allowAsName: false }
+- { term: "Voxha", allowAsName: false }
+- { term: "Voyedris", allowAsName: false }
+- { term: "Voyenrel", allowAsName: false }
+- { term: "Vraine", allowAsName: false }
+- { term: "Vrasilon", allowAsName: false }
+- { term: "Vree", allowAsName: false }
+- { term: "Waklohar", allowAsName: false }
+- { term: "Wastehome", allowAsName: false }
+- { term: "Wazasha", allowAsName: false }
+- { term: "Weirlaitha", allowAsName: false }
+- { term: "Weldfall", allowAsName: false }
+- { term: "Wenda", allowAsName: false }
+- { term: "Wenwenea", allowAsName: false }
+- { term: "Wet Docks", allowAsName: false }
+- { term: "Weydan", allowAsName: true }
+- { term: "Whatwasyournameagain", allowAsName: false }
+- { term: "Wherbai", allowAsName: false }
+- { term: "Whisper in the Code", allowAsName: false }
+- { term: "Whispering Way", allowAsName: false }
+- { term: "Wildknights", allowAsName: false }
+- { term: "Wildsong", allowAsName: false }
+- { term: "Wildspeaker", allowAsName: false }
+- { term: "Wilix", allowAsName: false }
+- { term: "Windcatcher", allowAsName: false }
+- { term: "Windwatcher", allowAsName: false }
+- { term: "Winterlands", allowAsName: false }
+- { term: "Wiodraoe", allowAsName: false }
+- { term: "Wirath", allowAsName: false }
+- { term: "Wirgara", allowAsName: false }
+- { term: "Worlan", allowAsName: false }
+- { term: "Wreck of the Returned", allowAsName: false }
+- { term: "Wrecking Court", allowAsName: false }
+- { term: "Wuleka", allowAsName: false }
+- { term: "Wurb", allowAsName: false }
+- { term: "Wyld", allowAsName: false }
+- { term: "Wyrmtrial", allowAsName: false }
+- { term: "Xakbak", allowAsName: false }
+- { term: "Xalke", allowAsName: false }
+- { term: "Xav-S-Genetics", allowAsName: false }
+- { term: "Xcibiz", allowAsName: false }
+- { term: "Xemenea", allowAsName: false }
+- { term: "Xenelei", allowAsName: false }
+- { term: "Xenoprobe-74", allowAsName: false }
+- { term: "Xenowardens", allowAsName: false }
+- { term: "Xibia", allowAsName: false }
+- { term: "Xibion", allowAsName: false }
+- { term: "Xicton", allowAsName: false }
+- { term: "Xin", allowAsName: false }
+- { term: "Xinnith", allowAsName: false }
+- { term: "Xiuhticapath", allowAsName: false }
+- { term: "Xofirth", allowAsName: false }
+- { term: "Xogathu", allowAsName: false }
+- { term: "Xonswe", allowAsName: false }
+- { term: "Xouk", allowAsName: false }
+- { term: "Xylit", allowAsName: false }
+- { term: "Xynsheldru", allowAsName: false }
+- { term: "Xys", allowAsName: false }
+- { term: "Xystrian", allowAsName: false }
+- { term: "Xyyr", allowAsName: false }
+- { term: "Yakai", allowAsName: false }
+- { term: "Yaraesa", allowAsName: true }
+- { term: "Yaraesan", allowAsName: false }
+- { term: "Yaria", allowAsName: false }
+- { term: "Yarvic", allowAsName: false }
+- { term: "Yevtori", allowAsName: false }
+- { term: "Yib", allowAsName: false }
+- { term: "Yihil", allowAsName: false }
+- { term: "Yll", allowAsName: false }
+- { term: "Ymeri", allowAsName: false }
+- { term: "Yolaku", allowAsName: false }
+- { term: "Yolaku Canopyskipper", allowAsName: true }
+- { term: "Yorifa", allowAsName: false }
+- { term: "Yormin", allowAsName: false }
+- { term: "Yose", allowAsName: false }
+- { term: "Yridela", allowAsName: false }
+- { term: "Yrtak", allowAsName: false }
+- { term: "Yrus", allowAsName: false }
+- { term: "Yuluzak", allowAsName: false }
+- { term: "Zamahaii", allowAsName: false }
+- { term: "Zamaneez", allowAsName: false }
+- { term: "Zamurzan", allowAsName: false }
+- { term: "Zan", allowAsName: false }
+- { term: "Zanilee", allowAsName: false }
+- { term: "Zarvaxo", allowAsName: false }
+- { term: "Zayandara", allowAsName: false }
+- { term: "Zazi", allowAsName: false }
+- { term: "Zed-7-Zed", allowAsName: false }
+- { term: "Zedori", allowAsName: false }
+- { term: "Zeek", allowAsName: false }
+- { term: "Zeizerer", allowAsName: false }
+- { term: "Zemir", allowAsName: false }
+- { term: "Zendegos", allowAsName: false }
+- { term: "Zendrior", allowAsName: false }
+- { term: "Zenka", allowAsName: false }
+- { term: "Zethir", allowAsName: false }
+- { term: "Zha", allowAsName: false }
+- { term: "Zhast", allowAsName: false }
+- { term: "Zhona", allowAsName: false }
+- { term: "Zigvigix", allowAsName: false }
+- { term: "Zinhew", allowAsName: false }
+- { term: "Zio", allowAsName: false }
+- { term: "Ziotris", allowAsName: false }
+- { term: "Zirachaun", allowAsName: false }
+- { term: "Ziratyk", allowAsName: false }
+- { term: "Zirval", allowAsName: false }
+- { term: "Zizenzi", allowAsName: false }
+- { term: "Ziziaphus", allowAsName: false }
+- { term: "Zo!", allowAsName: true }
+- { term: "Zolan", allowAsName: false }
+- { term: "Zon-Black", allowAsName: false }
+- { term: "Zon-Kuthon", allowAsName: false }
+- { term: "Zon-Shelyn", allowAsName: true }
+- { term: "Zon-Shelynite", allowAsName: false }
+- { term: "Zon-Shelynites", allowAsName: false }
+- { term: "Zorb", allowAsName: false }
+- { term: "Zorbolo", allowAsName: false }
+- { term: "Zormi", allowAsName: false }
+- { term: "Zormuid", allowAsName: false }
+- { term: "Zukar", allowAsName: false }
+- { term: "Zulphan", allowAsName: false }
+- { term: "Zunar", allowAsName: false }
+- { term: "Zura", allowAsName: false }
+- { term: "Zurladew", allowAsName: false }
+- { term: "Zwarna", allowAsName: false }
+- { term: "Zye", allowAsName: false }
+- { term: "Zyshe", allowAsName: false }
+- { term: "Zyym", allowAsName: false }
+- { term: "aeon guard", allowAsName: true }
+- { term: "cy-boar", allowAsName: false }
+- { term: "diaspora worm", allowAsName: true }
+- { term: "drift pulse ammunition", allowAsName: true }
+- { term: "klokworx Nexus", allowAsName: true }
+- { term: "the Great Absalom Relay", allowAsName: true }

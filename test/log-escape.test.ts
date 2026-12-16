@@ -10,7 +10,7 @@ import { escapeForLog, escapeRegExp } from "../scripts/cli.mjs";
 import { checkVersion, compareVersions, planPush } from "../scripts/release.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { quoted, wording } from "./helpers/wording.ts";
-import { BAD_IDS, BAD_SHAS, GOOD_IDS, nestedTag, type GitObject } from "./helpers/workflow.ts";
+import { BAD_IDS, BAD_SHAS, GOOD_IDS, nestedTag, root, type GitObject } from "./helpers/workflow.ts";
 import { asRoot } from "../tools/test/helpers.ts";
 
 const scripts = join(import.meta.dirname, "..", "scripts");
@@ -344,7 +344,8 @@ describe("repo-guard with a git that succeeds noisily [RELEASE-009]", () => {
     writeFileSync(join(stub, "git"), `#!${process.execPath} --no-env-file\nprocess.stderr.write(${JSON.stringify(RELAYED + "\n")});\n`);
     chmodSync(join(stub, "git"), 0o755);
     const dir = tempDir("log-guard-");
-    for (const f of ["LICENSE", "NOTICE"]) writeFileSync(join(dir, f), "x\n");
+    writeFileSync(join(dir, "LICENSE"), readFileSync(join(root, "LICENSE"), "utf8"));
+    writeFileSync(join(dir, "NOTICE"), "x\n");
     writeFileSync(join(dir, "LEGAL.md"), LEGAL_NOTICES.join("\n"));
     const r = runScript("repo-guard.mjs", [], dir, { PATH: `${stub}${delimiter}${GIT_ENV.PATH}` });
     expect(r.status, r.stdout + r.stderr).toBe(0);

@@ -25,7 +25,52 @@ function guardWith(cwd: string, vars: Record<string, string>) {
   return spawnSync(process.execPath, ["--no-env-file", join(root, "scripts", "repo-guard.mjs")], { cwd, env: testEnv(vars), encoding: "utf8", timeout: 20000 });
 }
 
+const LICENSE_CARVE_OUT =
+  "`reserved-terms.yaml` is not game data and is not licensed under the ORC License. It lists Paizo proper nouns (Reserved Material) so validation can check how the game data uses them, and uses them only as descriptive references under Paizo's Community Use Policy (see LEGAL.md).";
+
+const NOTICE_SENTENCES = [
+  "The game data in this repository is licensed under the ORC License (see LICENSE).",
+  "reserved-terms.yaml is not game data: it lists Paizo proper nouns, used under Paizo's Community Use Policy.",
+];
+
+/** The real LICENSE with the carve-out paragraph removed, or unchanged when `keep`. */
+function licenseText(keep: boolean): string {
+  const license = readFileSync(join(root, "LICENSE"), "utf8");
+  const start = license.indexOf("`reserved-terms.yaml` is not game data");
+  const end = license.indexOf("(see LEGAL.md).", start) + "(see LEGAL.md).\n".length;
+  expect(license.slice(start, end).replace(/\s+/g, " ").trim()).toBe(LICENSE_CARVE_OUT);
+  return keep ? license : license.slice(0, start) + license.slice(end);
+}
+
 describe("repo-guard", () => {
+  it("[DATA-016] fails when LICENSE lacks the reserved-terms carve-out", () => {
+    const dir = tempDir("repo-guard-license-");
+    writeFileSync(join(dir, "LICENSE"), licenseText(false));
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    const r = guardWith(dir, {});
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stdout).toContain("LICENSE is missing the reserved-terms.yaml carve-out");
+  });
+
+  it("[DATA-016] accepts the carve-out in the real LICENSE", () => {
+    const dir = tempDir("repo-guard-license-");
+    writeFileSync(join(dir, "LICENSE"), licenseText(true));
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    expect(guardWith(dir, {}).stdout).not.toContain("carve-out");
+  });
+
+  it.each(NOTICE_SENTENCES)("[DATA-016] fails when NOTICE lacks the sentence %j", (sentence) => {
+    const dir = tempDir("repo-guard-notice-");
+    const notice = readFileSync(join(root, "NOTICE"), "utf8").replace(/\s+/g, " ");
+    expect(notice).toContain(sentence);
+    writeFileSync(join(dir, "NOTICE"), notice.replace(sentence, ""));
+    writeFileSync(join(dir, "LICENSE"), licenseText(true));
+    expect(sh(dir, "git init -q -b main && git add -A")).toMatchObject({ status: 0 });
+    const r = guardWith(dir, {});
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stdout).toContain("NOTICE is missing the game-data and reserved-terms.yaml statements");
+  });
+
   it("[DATA-006] reads paths relative to the directory it runs in within GIT_WORK_TREE", () => {
     const dir = tempDir("repo-guard-");
     expect(sh(dir, "git init -q -b main && mkdir sub && echo x > sub/y.pdf && echo x > x.pdf && git add -f sub/y.pdf x.pdf")).toMatchObject({ status: 0 });

@@ -1,11 +1,38 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ScalarType } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 import { loadReservedTerms, reservedHits, SCANNED_FIELDS, SKIPPED_STRING_FIELDS } from "../reserved.ts";
 import { allMessages } from "../schema.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
 import { ENTITY, RELEASE, tempRoot, tempTree, validTree } from "./helpers.ts";
+
+const ORC_RULES_TERMS: readonly string[] = [
+  // Player Core classes, the android ancestry, and rules terms used as feature names.
+  "Envoy", "Mystic", "Operative", "Solarian", "Soldier", "Witchwarper", "Android", "android",
+  "akashic download", "Akashic Download", "Terrain Expertise", "Skill Module", "Creature Speech",
+  // Player Core skills.
+  "Acrobatics", "Arcana", "Athletics", "Computers", "Crafting", "Deception", "Diplomacy", "Intimidation", "Lore", "Medicine", "Nature",
+  "Occultism", "Performance", "Piloting", "Religion", "Society", "Stealth", "Survival", "Thievery",
+  // Player Core traits and ancestries.
+  "Concentrate", "Manipulate", "General", "Skill", "Mental", "Uncommon", "Tech", "Archetype", "Magical", "Exploration", "Cantrip", "Attack",
+  "Attuned", "Focus", "Move", "Illusion", "Healing", "Emotion", "Incapacitation", "Flourish", "Auditory", "Polymorph", "Anchoring", "Vitality",
+  "Prismeni", "Fortune", "Void", "Skittermander", "Human", "Fire", "Lashunta", "Borai", "Vesk", "Spellshape", "Shirren", "Secret", "Kasatha",
+  "Barathu", "Ysoki", "Visual", "Traversal", "Pahtra", "Consumable", "Teleportation", "Summon", "Linguistic", "Subtle", "Plant", "Electricity",
+  "Earth", "Directive", "Death", "Cold", "Wood", "Spirit", "Manifestation", "Detection", "Light", "Humanoid", "Air", "Water", "Sonic", "Invested",
+  "Fear", "Cycle", "Biotech", "Rare", "Multiclass", "Force", "Downtime", "Dedication", "Darkness", "Acid", "Zone", "Serum", "Prediction",
+  "Lineage", "Grenade", "Apex", "Sanctified", "Magitech", "Disharmony", "Suppressed", "Shadow", "Scrying", "Morph", "Metal", "Extradimensional",
+  "Curse", "Unholy", "Nonlethal", "Misfortune", "Holy", "Aura", "Revelation", "Reckless", "Radiation", "Poison", "Olfactory", "Divine",
+  "Consecration", "Cleric", "Area", "Sleep", "Possession", "Nanite", "Mindless", "Medium", "Concentration", "Aberration",
+  // Player Core weapon and armour traits.
+  "Aeon", "Agile", "Analog", "Arc", "Archaic", "Area Fire", "Auto-Fire", "Automatic", "Backstabber", "Backswing", "Boost", "Breakdown", "Bulwark",
+  "Caster", "Comfort", "Concealable", "Concussive", "Critical", "Deadly", "Disarm", "Exposed", "Fatal", "Finesse", "Flexible", "Forceful", "Free-Hand",
+  "Grapple", "Injection", "Kickback", "Modular", "Noisy", "Parry", "Ponderous", "Powered", "Professional", "Propulsive", "Ranged Shove", "Ranged Trip",
+  "Razing", "Reach", "Recovery", "Resilient", "Shove", "Sweep", "Thought", "Thrown", "Tracking", "Trip", "Twin", "Two-Hand", "Unarmed", "Unwieldy",
+  "Versatile", "Volley",
+];
 
 const TERMS = (...t: [string, boolean][]): string => t.map(([term, a]) => `- { term: ${JSON.stringify(term)}, allowAsName: ${a} }\n`).join("");
 const errorsOf = (root: string): ValidationError[] => validateRoot(root, { fixtures: false });
@@ -69,6 +96,15 @@ describe("Reserved-term check", () => {
   it("[DATA-016] a term in a Note's text names Note.text", () => {
     const entity = { id: "feat.x", name: "X", feat: {}, effects: [{ note: { selector: { key: "attack" }, text: { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "About Zed." } } }] };
     expect(reservedHits("Entity", entity, [{ term: "Zed", allowAsName: false }])).toEqual([{ term: "Zed", field: "Note.text" }]);
+  });
+
+  it("[DATA-016] a curly apostrophe matches a straight one in a term, and the reverse", () => {
+    expect(hitTerms("About Drifter\u2019s End today.", [["Drifter's End", false]])).toEqual(["Drifter's End"]);
+    expect(hitTerms("About Drifter's End today.", [["Drifter\u2019s End", false]])).toEqual(["Drifter\u2019s End"]);
+  });
+
+  it("[DATA-016] an allowed name shields a banned term across apostrophe forms", () => {
+    expect(hitTerms("A Zed\u2019s Aim.", [["Zed", false], ["Zed's Aim", true]])).toEqual([]);
   });
 
   it("[DATA-016] a banned term at a sentence start is found", () => {
@@ -182,6 +218,20 @@ describe("Reserved-term check", () => {
     });
   });
 
+  it("[DATA-016] no banned term equals an ORC rules term", () => {
+    const { terms, issues } = loadReservedTerms(fileURLToPath(new URL("../../sources", import.meta.url)));
+    expect(issues).toEqual([]);
+    expect(terms.length).toBeGreaterThan(0);
+    const banned = new Set(terms.filter((t) => !t.allowAsName).map((t) => t.term));
+    expect(ORC_RULES_TERMS.filter((t) => banned.has(t))).toEqual([]);
+  });
+
+  it("[DATA-016] an allowAsName phrase containing a banned term is not flagged", () => {
+    const t: [string, boolean][] = [["Zed", false], ["Zed Knight", true]];
+    expect(hitTerms("a Zed Knight", t)).toEqual([]);
+    expect(hitTerms("Zed alone", t)).toEqual(["Zed"]);
+  });
+
   const hitTerms = (markdown: string, terms: [string, boolean][]): string[] =>
     reservedHits("Entity", { id: "feat.x", name: "X", feat: {}, text: [{ origin: "TEXT_ORIGIN_ORIGINAL", markdown }] }, terms.map(([term, allowAsName]) => ({ term, allowAsName }))).map((h) => h.term);
 
@@ -251,6 +301,16 @@ describe("Reserved-term check", () => {
     expect(loadReservedTerms(join(same, "sources")).issues).toEqual([]);
   });
 
+  it("[DATA-016] apostrophe twins are one term: conflicting allowAsName values are a list error", () => {
+    const dir = tempTree({ "reserved-terms.yaml": TERMS(["Qorvel's Reach", false], ["Qorvel\u2019s Reach", true]) });
+    expect(loadReservedTerms(join(dir, "sources"))).toEqual({
+      terms: [],
+      issues: [{ path: join(dir, "reserved-terms.yaml"), message: 'item 1: term "Qorvel\u2019s Reach" is listed again with a different allowAsName' }],
+    });
+    const same = tempTree({ "reserved-terms.yaml": TERMS(["Qorvel's Reach", false], ["Qorvel\u2019s Reach", false]) });
+    expect(loadReservedTerms(join(same, "sources")).issues).toEqual([]);
+  });
+
   it("[DATA-016] a prose hit does not skip the cross-file checks of its release", () => {
     const item = ENTITY("item.lamp").replace("  - name: general\n", "").replace("text:", "traits:\n  - name: no-such-trait\ntext:");
     const root = tempRoot({ ...tree(TERMS(["Zed", false]), withText("About Zed.")), "demo/2026-01-01/entities/item/item.lamp.yaml": item });
@@ -295,4 +355,12 @@ describe("scanned-field coverage", () => {
     const real = new Set(stringFields);
     for (const f of [...SCANNED_FIELDS, ...SKIPPED_STRING_FIELDS]) expect(real.has(f), f).toBe(true);
   });
+});
+
+it("[DATA-016] the real reserved-terms.yaml starts with the Paizo legal statement", () => {
+  const file = fileURLToPath(new URL("../../reserved-terms.yaml", import.meta.url));
+  const header = readFileSync(file, "utf8").split("\n").filter((_, i, a) => a.slice(0, i + 1).every((l) => l.startsWith("#")));
+  const statement = header.map((l) => l.replace(/^# ?/, "")).join(" ");
+  expect(statement.startsWith("Legal: this file lists proper nouns (names of deities, places, organizations, characters and other setting terms) from works by Paizo Inc. ")).toBe(true);
+  expect(statement).toContain("They are used only as descriptive references under Paizo's Community Use Policy (paizo.com/licenses/communityuse), so validation can check how this repository's game data uses those names. This file is not game data and is not licensed under the ORC License. This project is not published, endorsed, or specifically approved by Paizo. See LEGAL.md.");
 });
