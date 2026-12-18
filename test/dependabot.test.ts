@@ -37,9 +37,12 @@ const manifest = JSON.parse(committedPackageJson(root)) as Record<
   Record<string, string> | undefined
 >;
 const dependencies = new Set(
-  ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"].flatMap((k) =>
-    Object.keys(manifest[k] ?? {}),
-  ),
+  [
+    "dependencies",
+    "devDependencies",
+    "optionalDependencies",
+    "peerDependencies",
+  ].flatMap((k) => Object.keys(manifest[k] ?? {})),
 );
 /** Whether a Dependabot pattern (`*` matches any run of characters) names a dependency of the repository. */
 const matchesDependency = (pattern: string): boolean => {
@@ -49,7 +52,10 @@ const matchesDependency = (pattern: string): boolean => {
     if (rest.length === 0) return name === first;
     let at = first.length;
     for (const [i, part] of rest.entries()) {
-      const found = i === rest.length - 1 ? name.length - part.length : name.indexOf(part, at);
+      const found =
+        i === rest.length - 1
+          ? name.length - part.length
+          : name.indexOf(part, at);
       if (found < at || !name.startsWith(part, found)) return false;
       at = found + part.length;
     }
@@ -62,7 +68,9 @@ const ALL = ["major", "minor", "patch"];
 describe("Dependabot configuration", () => {
   it("[DATA-028] updates Bun packages and GitHub Actions from the repository root only", () => {
     expect(config.version).toBe(2);
-    expect(config.updates.map((u) => [u["package-ecosystem"], u.directory])).toEqual([
+    expect(
+      config.updates.map((u) => [u["package-ecosystem"], u.directory]),
+    ).toEqual([
       ["bun", "/"],
       ["github-actions", "/"],
     ]);
@@ -103,7 +111,10 @@ describe("Dependabot configuration", () => {
   it("[DATA-028] never proposes the schema pin or a protobuf-es major", () => {
     expect(entry("bun")?.ignore).toEqual([
       { "dependency-name": "@goodmustache/sf2e-schema" },
-      { "dependency-name": "@bufbuild/*", "update-types": ["version-update:semver-major"] },
+      {
+        "dependency-name": "@bufbuild/*",
+        "update-types": ["version-update:semver-major"],
+      },
     ]);
     expect(entry("github-actions")?.ignore).toBeUndefined();
   });
@@ -111,12 +122,20 @@ describe("Dependabot configuration", () => {
   it("[DATA-028] groups name exact dependencies, and each toolchain group has all of its family", () => {
     // The pattern-less catch-all counts as more specific than a wildcard and takes its dependencies, so a wildcard
     // group would never apply.
-    const groups: Record<string, Group | undefined> = entry("bun")?.groups ?? {};
-    const names = Object.values(groups).flatMap((g) => [...(g?.patterns ?? []), ...(g?.["exclude-patterns"] ?? [])]);
+    const groups: Record<string, Group | undefined> =
+      entry("bun")?.groups ?? {};
+    const names = Object.values(groups).flatMap((g) => [
+      ...(g?.patterns ?? []),
+      ...(g?.["exclude-patterns"] ?? []),
+    ]);
     expect(names.length).toBeGreaterThan(0);
-    expect(names.filter((n) => n.includes("*") || ![...dependencies].includes(n))).toEqual([]);
-    const members = (group: string): string[] => [...(groups[group]?.patterns ?? [])].sort();
-    const family = (prefix: string): string[] => [...dependencies].filter((d) => d.startsWith(prefix)).sort();
+    expect(
+      names.filter((n) => n.includes("*") || ![...dependencies].includes(n)),
+    ).toEqual([]);
+    const members = (group: string): string[] =>
+      [...(groups[group]?.patterns ?? [])].sort();
+    const family = (prefix: string): string[] =>
+      [...dependencies].filter((d) => d.startsWith(prefix)).sort();
     expect(family("@bufbuild/"), "protobuf-es").toEqual(members("protobuf-es"));
   });
 
@@ -137,12 +156,16 @@ describe("Dependabot configuration", () => {
     expect(text).not.toBe("");
     const bad = text
       .split("\n")
-      .flatMap((line, i) => (/[^\x20-\x7e]/.test(line) ? [`${i + 1}: ${JSON.stringify(line)}`] : []));
+      .flatMap((line, i) =>
+        /[^\x20-\x7e]/.test(line) ? [`${i + 1}: ${JSON.stringify(line)}`] : [],
+      );
     expect(bad).toEqual([]);
   });
 
   it("[DATA-028] labels Bun updates deps and Actions updates ci in commit messages", () => {
     expect(entry("bun")?.["commit-message"]).toEqual({ prefix: "deps" });
-    expect(entry("github-actions")?.["commit-message"]).toEqual({ prefix: "ci" });
+    expect(entry("github-actions")?.["commit-message"]).toEqual({
+      prefix: "ci",
+    });
   });
 });

@@ -25,7 +25,8 @@ const KIND_RANK: Record<string, number> = {
   SOURCE_KIND_FAQ: 5,
 };
 
-const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);
+const str = (v: unknown, fallback: string): string =>
+  typeof v === "string" ? v : fallback;
 const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
@@ -33,7 +34,10 @@ const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
  * names only, so a `source.yaml` or `release.yaml` whose id or date disagrees with
  * its folder (reported per file) cannot strand the releases that supersede it.
  */
-export function releaseKey(source: LoadedSource, release: LoadedRelease): string {
+export function releaseKey(
+  source: LoadedSource,
+  release: LoadedRelease,
+): string {
   return `${source.folder}@${release.folder}`;
 }
 
@@ -46,14 +50,19 @@ export function orderReleases(
   skip: ReadonlySet<string> = new Set(),
 ): { order: OrderedRelease[]; errors: ValidationError[] } {
   const errors: ValidationError[] = [];
-  const nodes = new Map<string, OrderedRelease & { rank: number; id: string; date: string }>();
+  const nodes = new Map<
+    string,
+    OrderedRelease & { rank: number; id: string; date: string }
+  >();
   for (const source of sources) {
     const id = source.folder;
-    const rank = KIND_RANK[str(source.data.kind, "")] ?? Object.keys(KIND_RANK).length;
+    const rank =
+      KIND_RANK[str(source.data.kind, "")] ?? Object.keys(KIND_RANK).length;
     for (const release of source.releases) {
       const date = release.folder;
       const key = releaseKey(source, release);
-      if (!nodes.has(key)) nodes.set(key, { source, release, key, rank, id, date });
+      if (!nodes.has(key))
+        nodes.set(key, { source, release, key, rank, id, date });
     }
   }
 
@@ -72,7 +81,10 @@ export function orderReleases(
       // An incomplete ref is reported by the schema layers, not as an unknown release.
       if (!str(r?.sourceId, "") || !str(r?.releaseDate, "")) continue;
       if (!nodes.has(refKey)) {
-        errors.push({ path: node.release.path, message: `supersedes unknown release \`${refKey}\`` });
+        errors.push({
+          path: node.release.path,
+          message: `supersedes unknown release \`${refKey}\``,
+        });
         continue;
       }
       before.get(key)!.add(refKey);
@@ -87,7 +99,8 @@ export function orderReleases(
   // dropped, so ordering never fails on relations (RULING-026).
   const graph = relationGraph(sources);
   const releasesOf = new Map<string, string[]>();
-  for (const [key, node] of nodes) releasesOf.set(node.id, [...(releasesOf.get(node.id) ?? []), key]);
+  for (const [key, node] of nodes)
+    releasesOf.set(node.id, [...(releasesOf.get(node.id) ?? []), key]);
   const superseded = new Map<string, Set<string>>();
   const supersededBy = (from: string): Set<string> => {
     let reached = superseded.get(from);
@@ -105,10 +118,24 @@ export function orderReleases(
   };
   const relationBefore = new Map<string, Set<string>>();
   for (const [key, node] of nodes) {
-    const targets = [...graph.orderDeps(node.id)].flatMap((id) => releasesOf.get(id) ?? []);
-    relationBefore.set(key, new Set(targets.filter((t) => nodes.get(t)!.date <= node.date && !supersededBy(t).has(key))));
+    const targets = [...graph.orderDeps(node.id)].flatMap(
+      (id) => releasesOf.get(id) ?? [],
+    );
+    relationBefore.set(
+      key,
+      new Set(
+        targets.filter(
+          (t) => nodes.get(t)!.date <= node.date && !supersededBy(t).has(key),
+        ),
+      ),
+    );
   }
-  const combined = new Map([...nodes.keys()].map((k) => [k, [...before.get(k)!, ...relationBefore.get(k)!]]));
+  const combined = new Map(
+    [...nodes.keys()].map((k) => [
+      k,
+      [...before.get(k)!, ...relationBefore.get(k)!],
+    ]),
+  );
   const byOrder = (x: string, y: string): number => {
     const n = nodes.get(x)!;
     const m = nodes.get(y)!;
@@ -128,7 +155,10 @@ export function orderReleases(
     // A group with no relation edge is a `supersedes` cycle, reported below.
     if (!relation) continue;
     const labels = group.sort(byOrder);
-    errors.push({ path: nodes.get(labels[0]!)!.release.path, message: `release order cycle among releases: ${labels.join(", ")}` });
+    errors.push({
+      path: nodes.get(labels[0]!)!.release.path,
+      message: `release order cycle among releases: ${labels.join(", ")}`,
+    });
   }
   for (const [key, targets] of relationBefore) {
     for (const t of targets) {
@@ -139,14 +169,21 @@ export function orderReleases(
   }
 
   const order: OrderedRelease[] = [];
-  const ready = new Set([...nodes.keys()].filter((k) => before.get(k)!.size === 0));
+  const ready = new Set(
+    [...nodes.keys()].filter((k) => before.get(k)!.size === 0),
+  );
   const remaining = new Set(nodes.keys());
   while (ready.size) {
     let best: string | undefined;
     for (const k of ready) {
       const n = nodes.get(k)!;
       const b = best === undefined ? undefined : nodes.get(best)!;
-      if (!b || cmp(n.date, b.date) < 0 || (n.date === b.date && (n.rank < b.rank || (n.rank === b.rank && cmp(n.id, b.id) < 0)))) {
+      if (
+        !b ||
+        cmp(n.date, b.date) < 0 ||
+        (n.date === b.date &&
+          (n.rank < b.rank || (n.rank === b.rank && cmp(n.id, b.id) < 0)))
+      ) {
         best = k;
       }
     }
@@ -168,13 +205,21 @@ export function orderReleases(
     const inCycle = left.filter((k) => reaches(k, k, before, remaining));
     const keys = inCycle.length ? inCycle : left;
     const first = nodes.get(keys[0]!)!;
-    errors.push({ path: first.release.path, message: `supersedes cycle among releases: ${keys.join(", ")}` });
+    errors.push({
+      path: first.release.path,
+      message: `supersedes cycle among releases: ${keys.join(", ")}`,
+    });
   }
   return { order, errors };
 }
 
 /** True when `target` is reachable from `from` through `before` edges within `within`. */
-function reaches(from: string, target: string, before: Map<string, Set<string>>, within: Set<string>): boolean {
+function reaches(
+  from: string,
+  target: string,
+  before: Map<string, Set<string>>,
+  within: Set<string>,
+): boolean {
   const seen = new Set<string>();
   const stack = [...before.get(from)!].filter((k) => within.has(k));
   while (stack.length) {

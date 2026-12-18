@@ -3,10 +3,26 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { OutlineNode, RawDoc, RawPage, StructNode, TextItem } from "../types.ts";
+import type {
+  PDFDocumentProxy,
+  PDFPageProxy,
+} from "pdfjs-dist/legacy/build/pdf.mjs";
+import type {
+  OutlineNode,
+  RawDoc,
+  RawPage,
+  StructNode,
+  TextItem,
+} from "../types.ts";
 
-const PDFJS_DIR = join(import.meta.dirname, "..", "..", "..", "node_modules", "pdfjs-dist");
+const PDFJS_DIR = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "node_modules",
+  "pdfjs-dist",
+);
 
 /** pdfjs reports bogus widths for some glyphs (one character at 1000+ pt): at most 2.1 x size per character (the widest real multi-character item in Absalom Station measures 2.03). */
 export function clampWidth(width: number, str: string, size: number): number {
@@ -24,10 +40,24 @@ interface ReaderOptions {
   fontExtraProperties: boolean;
 }
 
-interface Dest { 0: unknown }
-interface OutlineItem { title: string; dest: string | Dest | null; items: OutlineItem[] }
-interface StructJson { role?: string; type?: string; id?: string; children?: StructJson[] }
-interface MarkedFrame { tag: string; mcid?: number }
+interface Dest {
+  0: unknown;
+}
+interface OutlineItem {
+  title: string;
+  dest: string | Dest | null;
+  items: OutlineItem[];
+}
+interface StructJson {
+  role?: string;
+  type?: string;
+  id?: string;
+  children?: StructJson[];
+}
+interface MarkedFrame {
+  tag: string;
+  mcid?: number;
+}
 
 const SUBSET_PREFIX = /^[A-Z]{6}\+/;
 const MCID_SUFFIX = /_mc(\d+)$/;
@@ -58,33 +88,54 @@ function mapStruct(node: StructJson): StructNode {
   return { role: node.role ?? "", mcids, children, mcidAt };
 }
 
-async function resolvePage(pdf: PDFDocumentProxy, dest: OutlineItem["dest"]): Promise<number | undefined> {
-  const explicit = typeof dest === "string" ? await pdf.getDestination(dest) : dest;
+async function resolvePage(
+  pdf: PDFDocumentProxy,
+  dest: OutlineItem["dest"],
+): Promise<number | undefined> {
+  const explicit =
+    typeof dest === "string" ? await pdf.getDestination(dest) : dest;
   const target: unknown = explicit?.[0];
   if (target === null || target === undefined) return undefined;
   if (typeof target === "number") return target + 1;
   if (typeof target !== "object") return undefined;
   try {
-    return (await pdf.getPageIndex(target as Parameters<PDFDocumentProxy["getPageIndex"]>[0])) + 1;
+    return (
+      (await pdf.getPageIndex(
+        target as Parameters<PDFDocumentProxy["getPageIndex"]>[0],
+      )) + 1
+    );
   } catch {
     return undefined;
   }
 }
 
-async function mapOutline(pdf: PDFDocumentProxy, nodes: OutlineItem[]): Promise<OutlineNode[]> {
+async function mapOutline(
+  pdf: PDFDocumentProxy,
+  nodes: OutlineItem[],
+): Promise<OutlineNode[]> {
   const out: OutlineNode[] = [];
   for (const n of nodes) {
     const pdfPage = await resolvePage(pdf, n.dest);
     const children = await mapOutline(pdf, n.items);
-    out.push(pdfPage === undefined ? { title: n.title, children } : { title: n.title, pdfPage, children });
+    out.push(
+      pdfPage === undefined
+        ? { title: n.title, children }
+        : { title: n.title, pdfPage, children },
+    );
   }
   return out;
 }
 
-async function readPage(pdf: PDFDocumentProxy, pdfPage: number): Promise<RawPage> {
+async function readPage(
+  pdf: PDFDocumentProxy,
+  pdfPage: number,
+): Promise<RawPage> {
   const page: PDFPageProxy = await pdf.getPage(pdfPage);
   await page.getOperatorList();
-  const content = await page.getTextContent({ includeMarkedContent: true, disableNormalization: true });
+  const content = await page.getTextContent({
+    includeMarkedContent: true,
+    disableNormalization: true,
+  });
   const view = page.view;
   const stack: MarkedFrame[] = [];
   const items: TextItem[] = [];
@@ -92,7 +143,8 @@ async function readPage(pdf: PDFDocumentProxy, pdfPage: number): Promise<RawPage
     if ("str" in raw) {
       const t = raw.transform;
       const font = page.commonObjs.has(raw.fontName)
-        ? (page.commonObjs.get(raw.fontName) as { name?: string }).name ?? raw.fontName
+        ? ((page.commonObjs.get(raw.fontName) as { name?: string }).name ??
+          raw.fontName)
         : raw.fontName;
       const size = Math.hypot(t[2] ?? 0, t[3] ?? 0);
       const item: TextItem = {
@@ -109,7 +161,10 @@ async function readPage(pdf: PDFDocumentProxy, pdfPage: number): Promise<RawPage
       if (mcid !== undefined) item.mcid = mcid;
       if (stack.some((f) => f.tag === "Artifact")) item.artifact = true;
       items.push(item);
-    } else if (raw.type === "beginMarkedContentProps" || raw.type === "beginMarkedContent") {
+    } else if (
+      raw.type === "beginMarkedContentProps" ||
+      raw.type === "beginMarkedContent"
+    ) {
       const frame: MarkedFrame = { tag: (raw as { tag?: string }).tag ?? "" };
       const mcid = "id" in raw ? mcidOf(raw.id) : undefined;
       if (mcid !== undefined) frame.mcid = mcid;
@@ -130,7 +185,10 @@ async function readPage(pdf: PDFDocumentProxy, pdfPage: number): Promise<RawPage
   return result;
 }
 
-export async function readPdf(path: string, opts?: { pages?: number[] }): Promise<RawDoc> {
+export async function readPdf(
+  path: string,
+  opts?: { pages?: number[] },
+): Promise<RawDoc> {
   const bytes = await readFile(path);
   const options: ReaderOptions = {
     data: new Uint8Array(bytes),
@@ -144,7 +202,8 @@ export async function readPdf(path: string, opts?: { pages?: number[] }): Promis
   const task = getDocument(options);
   try {
     const pdf = await task.promise;
-    const wanted = opts?.pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+    const wanted =
+      opts?.pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
     const pages: RawPage[] = [];
     for (const n of wanted) pages.push(await readPage(pdf, n));
     const labels = await pdf.getPageLabels();

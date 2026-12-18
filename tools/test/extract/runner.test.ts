@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -9,11 +19,21 @@ import { testEnv } from "../../../test/helpers/env.ts";
 import { loadConfig } from "../../extract/config.ts";
 import { realOps, type FileOps } from "../../extract/manifest.ts";
 import { build, type BuildDeps } from "../../extract/runner.ts";
-import type { BookResult, BooksConfig, BuildContext, Manifest, RunFn } from "../../extract/types.ts";
+import type {
+  BookResult,
+  BooksConfig,
+  BuildContext,
+  Manifest,
+  RunFn,
+} from "../../extract/types.ts";
 
 const run: RunFn = (cmd, argv) => {
   const r = spawnSync(cmd, argv, { env: testEnv(), encoding: "utf8" });
-  return Promise.resolve({ code: r.status ?? 1, stdout: r.stdout, stderr: r.stderr });
+  return Promise.resolve({
+    code: r.status ?? 1,
+    stdout: r.stdout,
+    stderr: r.stderr,
+  });
 };
 
 interface Rig {
@@ -32,11 +52,15 @@ interface Rig {
 }
 
 const PDF_HEAD = "%PDF-1.7\n";
-const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
+const sha = (text: string): string =>
+  createHash("sha256").update(text).digest("hex");
 const pdfBody = (marker: string): string => `${PDF_HEAD}% ${marker}\n%%EOF\n`;
 
 function git(cwd: string, ...args: string[]): void {
-  const r = spawnSync("git", ["-C", cwd, ...args], { env: testEnv(), encoding: "utf8" });
+  const r = spawnSync("git", ["-C", cwd, ...args], {
+    env: testEnv(),
+    encoding: "utf8",
+  });
   if (r.status !== 0) throw new Error(r.stderr);
 }
 
@@ -52,29 +76,80 @@ function makeRig(): Rig {
   mkdirSync(pdfs);
   const base = loadConfig();
   const r: Rig = {
-    root, pdfs, out: join(root, "raw", "corpus"), extracted: [], contexts: [], linked: 0, dbs: 0, failing: new Set(), overrides: new Map(), logs: [],
+    root,
+    pdfs,
+    out: join(root, "raw", "corpus"),
+    extracted: [],
+    contexts: [],
+    linked: 0,
+    dbs: 0,
+    failing: new Set(),
+    overrides: new Map(),
+    logs: [],
     config: {
       ...base,
       books: [
-        { sha256: sha(pdfBody("alpha")), id: "alpha", title: "Alpha", kind: "core", profile: "tagged" },
-        { sha256: sha(pdfBody("beta")), id: "beta", title: "Beta", kind: "core", profile: "tagged" },
+        {
+          sha256: sha(pdfBody("alpha")),
+          id: "alpha",
+          title: "Alpha",
+          kind: "core",
+          profile: "tagged",
+        },
+        {
+          sha256: sha(pdfBody("beta")),
+          id: "beta",
+          title: "Beta",
+          kind: "core",
+          profile: "tagged",
+        },
       ],
     },
     deps: undefined as unknown as BuildDeps,
   };
   const result = (ctx: BuildContext): BookResult => ({
-    blocks: [{ id: `${ctx.entry.id}/x#rules-1`, book: ctx.entry.title, headings: ["X"], entry: `${ctx.entry.id}/x`, kind: "rules", page: "1", pdfPage: 1, text: "t", class: "unknown", conf: 0, basis: "test", textSha: "0", stage: "test" }],
-    pageMap: { printed: ["1"], source: "labels", mismatches: [] }, images: [], report: { unknownTypes: [], needsReview: 0, staleOverrides: [], warnings: ctx.entry.id === "beta" ? ["reserved path \"Nowhere\" matches no block"] : [] },
+    blocks: [
+      {
+        id: `${ctx.entry.id}/x#rules-1`,
+        book: ctx.entry.title,
+        headings: ["X"],
+        entry: `${ctx.entry.id}/x`,
+        kind: "rules",
+        page: "1",
+        pdfPage: 1,
+        text: "t",
+        class: "unknown",
+        conf: 0,
+        basis: "test",
+        textSha: "0",
+        stage: "test",
+      },
+    ],
+    pageMap: { printed: ["1"], source: "labels", mismatches: [] },
+    images: [],
+    report: {
+      unknownTypes: [],
+      needsReview: 0,
+      staleOverrides: [],
+      warnings:
+        ctx.entry.id === "beta"
+          ? ['reserved path "Nowhere" matches no block']
+          : [],
+    },
   });
   r.deps = {
     extract: (ctx) => {
       r.extracted.push(ctx.entry.id);
       r.contexts.push(ctx);
-      if (r.failing.has(ctx.entry.id)) return Promise.reject(new Error(`broken ${ctx.entry.id}`));
+      if (r.failing.has(ctx.entry.id))
+        return Promise.reject(new Error(`broken ${ctx.entry.id}`));
       return Promise.resolve(result(ctx));
     },
     writeBook: (dir, _res, entry) => {
-      writeFileSync(join(dir, "marker.txt"), `${entry.id} build ${r.extracted.length}`);
+      writeFileSync(
+        join(dir, "marker.txt"),
+        `${entry.id} build ${r.extracted.length}`,
+      );
       return Promise.resolve();
     },
     buildCorpusDb: () => {
@@ -98,8 +173,27 @@ function put(name: string, marker: string): void {
   writeFileSync(p, pdfBody(marker));
 }
 
-function go(over: Partial<{ force: boolean; pdfs: string; out: string; ops: FileOps; skipRoot: string }> = {}): Promise<{ manifest: Manifest; exitCode: 0 | 1 }> {
-  return build({ pdfs: over.pdfs ?? rig.pdfs, out: over.out ?? rig.out, force: over.force ?? false, tessdata: "/nonexistent", config: rig.config, run, log: (l) => rig.logs.push(l), deps: rig.deps, ...(over.ops === undefined ? {} : { ops: over.ops }), ...(over.skipRoot === undefined ? {} : { skipRoot: over.skipRoot }) });
+function go(
+  over: Partial<{
+    force: boolean;
+    pdfs: string;
+    out: string;
+    ops: FileOps;
+    skipRoot: string;
+  }> = {},
+): Promise<{ manifest: Manifest; exitCode: 0 | 1 }> {
+  return build({
+    pdfs: over.pdfs ?? rig.pdfs,
+    out: over.out ?? rig.out,
+    force: over.force ?? false,
+    tessdata: "/nonexistent",
+    config: rig.config,
+    run,
+    log: (l) => rig.logs.push(l),
+    deps: rig.deps,
+    ...(over.ops === undefined ? {} : { ops: over.ops }),
+    ...(over.skipRoot === undefined ? {} : { skipRoot: over.skipRoot }),
+  });
 }
 
 beforeEach(() => {
@@ -124,7 +218,9 @@ describe("incremental build", () => {
 
   it("[EXTRACT-020] a book's build warnings are logged under its id", async () => {
     await go();
-    expect(rig.logs).toContain('warning beta: reserved path "Nowhere" matches no block');
+    expect(rig.logs).toContain(
+      'warning beta: reserved path "Nowhere" matches no block',
+    );
     expect(rig.logs.filter((l) => l.startsWith("warning alpha"))).toEqual([]);
   });
 
@@ -138,7 +234,12 @@ describe("incremental build", () => {
   it("[EXTRACT-004] changing the book's settings rebuilds only it", async () => {
     await go();
     rig.extracted.length = 0;
-    rig.config.books[0] = { ...rig.config.books[0]!, settings: { bands: { sideTabX: 0.8, headerY: 0.9, chapterTabY: 0.9, footerY: 0.1 } } };
+    rig.config.books[0] = {
+      ...rig.config.books[0]!,
+      settings: {
+        bands: { sideTabX: 0.8, headerY: 0.9, chapterTabY: 0.9, footerY: 0.1 },
+      },
+    };
     await go();
     expect(rig.extracted).toEqual(["alpha"]);
   });
@@ -164,7 +265,13 @@ describe("incremental build", () => {
     expect(existsSync(join(rig.out, "beta"))).toBe(false);
     expect(existsSync(join(rig.out, "alpha", "marker.txt"))).toBe(true);
     expect(r.manifest.sources.map((s) => s.id)).toEqual(["alpha"]);
-    expect((JSON.parse(readFileSync(join(rig.out, "manifest.json"), "utf8")) as Manifest).sources).toHaveLength(1);
+    expect(
+      (
+        JSON.parse(
+          readFileSync(join(rig.out, "manifest.json"), "utf8"),
+        ) as Manifest
+      ).sources,
+    ).toHaveLength(1);
   });
 });
 
@@ -172,18 +279,33 @@ describe("what is a book", () => {
   it("[EXTRACT-005] a renamed copy is listed in duplicates and not built", async () => {
     put("z copy.pdf", "alpha");
     const r = await go();
-    expect(r.manifest.duplicates).toEqual([{ file: "z copy.pdf", sameAs: "alpha" }]);
+    expect(r.manifest.duplicates).toEqual([
+      { file: "z copy.pdf", sameAs: "alpha" },
+    ]);
     expect(rig.extracted.filter((i) => i === "alpha")).toHaveLength(1);
   });
 
   it("[EXTRACT-005] an unregistered PDF builds with unregistered true", async () => {
-    put("Starfinder Society/Starfinder Society Scenario #9-99_ Quiet Orchard's Hum.pdf", "unknown");
+    put(
+      "Starfinder Society/Starfinder Society Scenario #9-99_ Quiet Orchard's Hum.pdf",
+      "unknown",
+    );
     const r = await go();
     const s = r.manifest.sources.find((x) => x.unregistered === true);
-    expect(s).toMatchObject({ id: "starfinder-society-scenario-9-99-quiet-orchard-s-hum", kind: "scenario", unregistered: true });
+    expect(s).toMatchObject({
+      id: "starfinder-society-scenario-9-99-quiet-orchard-s-hum",
+      kind: "scenario",
+      unregistered: true,
+    });
     expect(s?.id).toMatch(/^[a-z0-9-]+$/);
     const ctx = rig.contexts.find((c) => c.entry.unregistered === true);
-    expect(ctx?.pdfPath).toBe(join(rig.pdfs, "Starfinder Society", "Starfinder Society Scenario #9-99_ Quiet Orchard's Hum.pdf"));
+    expect(ctx?.pdfPath).toBe(
+      join(
+        rig.pdfs,
+        "Starfinder Society",
+        "Starfinder Society Scenario #9-99_ Quiet Orchard's Hum.pdf",
+      ),
+    );
   });
 
   it("[EXTRACT-001] the output folder inside --pdfs is skipped", async () => {
@@ -206,7 +328,12 @@ describe("what is a book", () => {
     writeFileSync(join(rig.pdfs, "real", "c.pdf"), pdfBody("real-dir"));
     symlinkSync(join(rig.pdfs, "real"), join(rig.pdfs, "linkdir"));
     const r = await go();
-    expect(r.manifest.sources.map((s) => s.file).sort()).toEqual(["a.pdf", "b.pdf", "link.pdf", "real/c.pdf"]);
+    expect(r.manifest.sources.map((s) => s.file).sort()).toEqual([
+      "a.pdf",
+      "b.pdf",
+      "link.pdf",
+      "real/c.pdf",
+    ]);
     expect(r.manifest.duplicates).toEqual([]);
   });
 });
@@ -223,7 +350,11 @@ describe("skipped folders", () => {
     };
     rig.config = { ...rig.config, skipDirs: ["Extras"] };
     const r = await go();
-    expect(r.manifest.sources.map((s) => s.file).sort()).toEqual(["Kept/three.pdf", "a.pdf", "b.pdf"]);
+    expect(r.manifest.sources.map((s) => s.file).sort()).toEqual([
+      "Kept/three.pdf",
+      "a.pdf",
+      "b.pdf",
+    ]);
     expect(probed.some((p) => p.includes("Extras"))).toBe(false);
     expect(rig.contexts.some((c) => c.pdfPath.includes("Extras"))).toBe(false);
     expect(r.manifest.errors).toEqual([]);
@@ -263,12 +394,21 @@ describe("skipped folders", () => {
   it("[EXTRACT-001] a file symlink leading into a skipDirs folder is never read", async () => {
     put("Extras/one.pdf", "extra-one");
     put("Kept/three.pdf", "kept-three");
-    symlinkSync(join(rig.pdfs, "Extras", "one.pdf"), join(rig.pdfs, "Kept", "alias.pdf"));
+    symlinkSync(
+      join(rig.pdfs, "Extras", "one.pdf"),
+      join(rig.pdfs, "Kept", "alias.pdf"),
+    );
     const probed = probeLog();
     rig.config = { ...rig.config, skipDirs: ["Extras"] };
     const r = await go();
-    expect(r.manifest.sources.map((s) => s.file).sort()).toEqual(["Kept/three.pdf", "a.pdf", "b.pdf"]);
-    expect(probed.some((p) => p.includes("alias") || p.includes("Extras"))).toBe(false);
+    expect(r.manifest.sources.map((s) => s.file).sort()).toEqual([
+      "Kept/three.pdf",
+      "a.pdf",
+      "b.pdf",
+    ]);
+    expect(
+      probed.some((p) => p.includes("alias") || p.includes("Extras")),
+    ).toBe(false);
     expect(rig.contexts.some((c) => c.pdfPath.includes("alias"))).toBe(false);
   });
 
@@ -279,7 +419,10 @@ describe("skipped folders", () => {
     try {
       rig.config = { ...rig.config, skipDirs: ["Extras"] };
       const r = await go();
-      expect(r.manifest.sources.map((s) => s.file).sort()).toEqual(["a.pdf", "b.pdf"]);
+      expect(r.manifest.sources.map((s) => s.file).sort()).toEqual([
+        "a.pdf",
+        "b.pdf",
+      ]);
     } finally {
       chmodSync(join(rig.pdfs, "Extras"), 0o755);
     }
@@ -294,9 +437,15 @@ describe("failures", () => {
     rig.overrides.set("beta", "changed");
     const r = await go({ force: true });
     expect(r.exitCode).toBe(1);
-    expect(r.manifest.errors).toEqual([{ file: "a.pdf", message: "broken alpha" }]);
-    expect(readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8")).toBe(before);
-    expect(readFileSync(join(rig.out, "beta", "marker.txt"), "utf8")).toContain("beta");
+    expect(r.manifest.errors).toEqual([
+      { file: "a.pdf", message: "broken alpha" },
+    ]);
+    expect(readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8")).toBe(
+      before,
+    );
+    expect(readFileSync(join(rig.out, "beta", "marker.txt"), "utf8")).toContain(
+      "beta",
+    );
     expect(r.manifest.sources.map((s) => s.id)).toEqual(["alpha", "beta"]);
     expect(readdirSync(rig.out).filter((n) => n.includes(".tmp-"))).toEqual([]);
   });
@@ -314,12 +463,19 @@ describe("failures", () => {
   it("[EXTRACT-004] a book killed mid-build leaves the previous folder until the rename", async () => {
     await go();
     const before = readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8");
-    rig.deps = { ...rig.deps, writeBook: (dir) => {
-      writeFileSync(join(dir, "half.txt"), "partial");
-      expect(readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8")).toBe(before);
-      expect(readdirSync(rig.out).filter((n) => n.startsWith(".tmp-alpha-"))).toHaveLength(1);
-      return Promise.resolve();
-    } };
+    rig.deps = {
+      ...rig.deps,
+      writeBook: (dir) => {
+        writeFileSync(join(dir, "half.txt"), "partial");
+        expect(readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8")).toBe(
+          before,
+        );
+        expect(
+          readdirSync(rig.out).filter((n) => n.startsWith(".tmp-alpha-")),
+        ).toHaveLength(1);
+        return Promise.resolve();
+      },
+    };
     await go({ force: true });
     expect(existsSync(join(rig.out, "alpha", "half.txt"))).toBe(true);
     expect(existsSync(join(rig.out, "alpha", "marker.txt"))).toBe(false);
@@ -329,7 +485,12 @@ describe("failures", () => {
 describe("ids", () => {
   it("[EXTRACT-005] a non-Latin or symbol-only file name gets a hash id and never touches the corpus root", async () => {
     await go();
-    for (const [i, name] of ["スターファインダー.pdf", "Кодекс.pdf", "###.pdf"].entries()) put(name, `odd-${i}`);
+    for (const [i, name] of [
+      "スターファインダー.pdf",
+      "Кодекс.pdf",
+      "###.pdf",
+    ].entries())
+      put(name, `odd-${i}`);
     const r = await go();
     expect(r.exitCode).toBe(0);
     const odd = r.manifest.sources.filter((s) => s.unregistered === true);
@@ -338,7 +499,8 @@ describe("ids", () => {
     expect(existsSync(join(rig.out, ".gitignore"))).toBe(true);
     expect(existsSync(join(rig.out, "alpha", "marker.txt"))).toBe(true);
     expect(existsSync(join(rig.out, "manifest.json"))).toBe(true);
-    for (const s of odd) expect(existsSync(join(rig.out, s.id, "marker.txt"))).toBe(true);
+    for (const s of odd)
+      expect(existsSync(join(rig.out, s.id, "marker.txt"))).toBe(true);
   });
 
   it("[EXTRACT-005] build refuses an id that is not a-z, 0-9 and -, keeping the other books", async () => {
@@ -356,10 +518,18 @@ describe("ids", () => {
     const ids = r.manifest.sources.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain(`alpha-${sha(pdfBody("clash")).slice(0, 8)}`);
-    expect(readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8")).toContain("alpha build");
+    expect(
+      readFileSync(join(rig.out, "alpha", "marker.txt"), "utf8"),
+    ).toContain("alpha build");
     put("0-beta.pdf", "clash2");
     put("beta-dup.pdf", "clash3");
-    rig.config.books.push({ sha256: sha(pdfBody("clash3")), id: "0-beta", title: "T", kind: "core", profile: "tagged" });
+    rig.config.books.push({
+      sha256: sha(pdfBody("clash3")),
+      id: "0-beta",
+      title: "T",
+      kind: "core",
+      profile: "tagged",
+    });
     const r2 = await go();
     const ids2 = r2.manifest.sources.map((s) => s.id);
     expect(new Set(ids2).size).toBe(ids2.length);
@@ -377,25 +547,37 @@ describe("ids", () => {
     rig.failing.add("alpha");
     const r = await go();
     expect(r.manifest.errors).toHaveLength(1);
-    expect(r.manifest.duplicates).toEqual([{ file: "z copy.pdf", sameAs: "alpha" }]);
+    expect(r.manifest.duplicates).toEqual([
+      { file: "z copy.pdf", sameAs: "alpha" },
+    ]);
   });
 
   it("[EXTRACT-005] a PDF whose probe throws lands in errors and keeps its old folder", async () => {
     put("odd.pdf", "oddball");
     await go();
-    const id = [...rig.extracted].find((i) => i !== "alpha" && i !== "beta") ?? "";
+    const id =
+      [...rig.extracted].find((i) => i !== "alpha" && i !== "beta") ?? "";
     expect(id).toMatch(/^odd/);
     const marker = readFileSync(join(rig.out, id, "marker.txt"), "utf8");
-    rig.deps = { ...rig.deps, probe: () => Promise.reject(new Error("zero pages")) };
+    rig.deps = {
+      ...rig.deps,
+      probe: () => Promise.reject(new Error("zero pages")),
+    };
     const r = await go({ force: true });
     expect(r.exitCode).toBe(1);
-    expect(r.manifest.errors).toContainEqual({ file: "odd.pdf", message: "zero pages" });
+    expect(r.manifest.errors).toContainEqual({
+      file: "odd.pdf",
+      message: "zero pages",
+    });
     expect(r.manifest.sources.filter((s) => s.id === id)).toHaveLength(1);
     expect(readFileSync(join(rig.out, id, "marker.txt"), "utf8")).toBe(marker);
   });
 
   it("[EXTRACT-003] each corpus-wide pass fails on its own", async () => {
-    rig.deps = { ...rig.deps, linkErrata: () => Promise.reject(new Error("link")) };
+    rig.deps = {
+      ...rig.deps,
+      linkErrata: () => Promise.reject(new Error("link")),
+    };
     const r = await go();
     expect(rig.dbs).toBe(1);
     expect(r.manifest.errors.map((e) => e.message)).toEqual(["link"]);
@@ -403,12 +585,20 @@ describe("ids", () => {
 });
 
 describe("corpus root", () => {
-  it("[EXTRACT-003] corpus root holds .gitignore \"*\\n\", README.md with the heuristic sentence, manifest.json", async () => {
+  it('[EXTRACT-003] corpus root holds .gitignore "*\\n", README.md with the heuristic sentence, manifest.json', async () => {
     await go();
     expect(readFileSync(join(rig.out, ".gitignore"), "utf8")).toBe("*\n");
-    expect(readFileSync(join(rig.out, "README.md"), "utf8")).toContain("class is a heuristic, not legal clearance; never paste corpus text into repos, issues, PRs");
-    const m = JSON.parse(readFileSync(join(rig.out, "manifest.json"), "utf8")) as Manifest;
-    expect(m.sources[0]).toMatchObject({ id: "alpha", sha256: sha(pdfBody("alpha")), pdfPages: 4 });
+    expect(readFileSync(join(rig.out, "README.md"), "utf8")).toContain(
+      "class is a heuristic, not legal clearance; never paste corpus text into repos, issues, PRs",
+    );
+    const m = JSON.parse(
+      readFileSync(join(rig.out, "manifest.json"), "utf8"),
+    ) as Manifest;
+    expect(m.sources[0]).toMatchObject({
+      id: "alpha",
+      sha256: sha(pdfBody("alpha")),
+      pdfPages: 4,
+    });
     expect(m.sources[0]?.counts).toMatchObject({ blocks: 1, rules: 1 });
     expect(readdirSync(rig.out).filter((n) => n.includes(".tmp-"))).toEqual([]);
   });
@@ -416,7 +606,16 @@ describe("corpus root", () => {
   it("[EXTRACT-003] manifest.json and README.md are written by build through temp-and-rename", async () => {
     const writes: string[] = [];
     const renames: [string, string][] = [];
-    const ops: FileOps = { writeFile: (p, d) => { writes.push(p); realOps.writeFile(p, d); }, rename: (a, b) => { renames.push([a, b]); realOps.rename(a, b); } };
+    const ops: FileOps = {
+      writeFile: (p, d) => {
+        writes.push(p);
+        realOps.writeFile(p, d);
+      },
+      rename: (a, b) => {
+        renames.push([a, b]);
+        realOps.rename(a, b);
+      },
+    };
     await go({ ops });
     for (const name of ["manifest.json", "README.md"]) {
       const target = join(rig.out, name);
@@ -429,7 +628,9 @@ describe("corpus root", () => {
   });
 
   it("[EXTRACT-002] build refuses an --out that is not under an ignored raw/", async () => {
-    await expect(go({ out: join(rig.root, "docs", "corpus") })).rejects.toThrow(/refusing --out/);
+    await expect(go({ out: join(rig.root, "docs", "corpus") })).rejects.toThrow(
+      /refusing --out/,
+    );
     expect(rig.extracted).toEqual([]);
   });
 });

@@ -19,7 +19,8 @@ export function parseJsonText(text, what, { trailingCommas = false } = {}) {
     const c = text[i];
     if (c === '"') {
       let end = i + 1;
-      while (end < text.length && text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+      while (end < text.length && text[end] !== '"')
+        end += text[end] === "\\" ? 2 : 1;
       const literal = text.slice(i, end + 1);
       out += literal;
       i = end;
@@ -34,7 +35,10 @@ export function parseJsonText(text, what, { trailingCommas = false } = {}) {
       } catch {
         continue;
       }
-      if (keys.has(key)) throw new Error(`${what} is not valid JSON: duplicate key ${escapeForLog(key)}`);
+      if (keys.has(key))
+        throw new Error(
+          `${what} is not valid JSON: duplicate key ${escapeForLog(key)}`,
+        );
       keys.add(key);
       continue;
     }
@@ -51,11 +55,15 @@ export function parseJsonText(text, what, { trailingCommas = false } = {}) {
   try {
     return JSON.parse(out);
   } catch (e) {
-    throw new Error(`${what} is not valid JSON: ${escapeForLog(e instanceof Error ? e.message : String(e))}`, { cause: e });
+    throw new Error(
+      `${what} is not valid JSON: ${escapeForLog(e instanceof Error ? e.message : String(e))}`,
+      { cause: e },
+    );
   }
 }
 
-const PIN = /^github:([^/#\s]+\/[^/#\s]+)#(v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/;
+const PIN =
+  /^github:([^/#\s]+\/[^/#\s]+)#(v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/;
 const TAG = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const SCHEMA = "@goodmustache/sf2e-schema";
 
@@ -73,15 +81,21 @@ export function validRepo(text) {
 export function parsePin(spec) {
   const match = PIN.exec(spec);
   if (!match || !validRepo(match[1])) {
-    throw new Error(`the ${SCHEMA} pin must be github:<owner>/<name>#vX.Y.Z, got ${escapeForLog(spec)}`);
+    throw new Error(
+      `the ${SCHEMA} pin must be github:<owner>/<name>#vX.Y.Z, got ${escapeForLog(spec)}`,
+    );
   }
   return { repo: match[1], tag: match[2] };
 }
 
 /** Reads the schema pin from `package.json` dependencies. */
 export function readPin(root = ".") {
-  const spec = parseJsonText(readFileSync(join(root, "package.json"), "utf8"), "package.json")?.dependencies?.[SCHEMA];
-  if (typeof spec !== "string") throw new Error(`package.json has no ${SCHEMA} dependency`);
+  const spec = parseJsonText(
+    readFileSync(join(root, "package.json"), "utf8"),
+    "package.json",
+  )?.dependencies?.[SCHEMA];
+  if (typeof spec !== "string")
+    throw new Error(`package.json has no ${SCHEMA} dependency`);
   return parsePin(spec);
 }
 
@@ -96,12 +110,17 @@ function variable(env, name) {
  */
 export function schemaRequest({ channel, env, pin }) {
   const repoVar = variable(env, "SF2E_SCHEMA_REPO");
-  const tagVar = channel === "semver" ? variable(env, "SF2E_SCHEMA_VERSION") : undefined;
+  const tagVar =
+    channel === "semver" ? variable(env, "SF2E_SCHEMA_VERSION") : undefined;
   if (repoVar !== undefined && !validRepo(repoVar)) {
-    throw new Error(`SF2E_SCHEMA_REPO must be owner/name, got ${escapeForLog(repoVar)}`);
+    throw new Error(
+      `SF2E_SCHEMA_REPO must be owner/name, got ${escapeForLog(repoVar)}`,
+    );
   }
   if (tagVar !== undefined && !TAG.test(tagVar)) {
-    throw new Error(`SF2E_SCHEMA_VERSION must be vX.Y.Z, got ${escapeForLog(tagVar)}`);
+    throw new Error(
+      `SF2E_SCHEMA_VERSION must be vX.Y.Z, got ${escapeForLog(tagVar)}`,
+    );
   }
   const repo = repoVar ?? pin.repo;
   const repoDiffers = repo.toLowerCase() !== pin.repo.toLowerCase();

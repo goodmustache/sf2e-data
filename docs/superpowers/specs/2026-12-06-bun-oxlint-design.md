@@ -22,6 +22,7 @@ The user chose **Approach A** (see Approaches below).
 
    No CI job installs Node.
    - Type checking keeps TS 7's `tsc` and svelte-check. Bun's `bun check` isn't adopted in this card. The checkers stay as they are; Bun only launches them.
+
 2. **Oxlint is the linter in all three repos.**
    - Rules: type-aware (`--type-aware`, tsgolint), with the correctness rules and the TypeScript plugin on.
    - Config: a pinned `oxlint` dev dependency and a `.oxlintrc.json` file.
@@ -83,11 +84,11 @@ These would count as failures even if CI turned green:
 
 ## Approaches
 
-| | Approach | Trade-off | |
-|---|---|---|---|
-| **A** | Bun replaces Node and pnpm everywhere. Vitest stays, running on Bun. Oxlint plus a trimmed ESLint for Svelte only. | Removes the two big tools with no test rewrite. Vitest and a small ESLint stay. | **Chosen** |
-| B | Port everything to `bun test` and drop ESLint. | Fewest tools, but every test is rewritten. Svelte component tests lose Vite's handling of `.svelte` files, and the Svelte template lint is lost. | |
-| C | Bun as the package manager only. | Least risk, but doesn't meet "fewer tools". | |
+|       | Approach                                                                                                           | Trade-off                                                                                                                                        |            |
+| ----- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| **A** | Bun replaces Node and pnpm everywhere. Vitest stays, running on Bun. Oxlint plus a trimmed ESLint for Svelte only. | Removes the two big tools with no test rewrite. Vitest and a small ESLint stay.                                                                  | **Chosen** |
+| B     | Port everything to `bun test` and drop ESLint.                                                                     | Fewest tools, but every test is rewritten. Svelte component tests lose Vite's handling of `.svelte` files, and the Svelte template lint is lost. |            |
+| C     | Bun as the package manager only.                                                                                   | Least risk, but doesn't meet "fewer tools".                                                                                                      |            |
 
 ## Design
 
@@ -118,6 +119,7 @@ These would count as failures even if CI turned green:
   - the PRIV-003 test (`tests/privacy.test.ts`);
   - `tests/helpers/lock.ts`;
   - `sf2e-data/test/helpers/workflow.ts`.
+
 - **Environment passed to Bun builds.** `PNPM_HOME` is dropped everywhere it is passed, allowlisted or asserted. That's `scripts/build-site.mjs`, `scripts/upstream.mjs`, `tests/helpers/env-scan.ts`, `tests/env.test.ts`, `tests/site.test.ts` and any other place the sweep finds. Bun needs only `PATH` and `HOME`; `BUN_INSTALL` is passed when it is set.
 - **Other pnpm call sites.**
   - `build-site.mjs` runs `bun --filter @telescope/web build`, with the failure message changed to match. RELEASE-008 and the fake `pnpm` in `tests/site.test.ts` change to match.
@@ -163,6 +165,7 @@ These would count as failures even if CI turned green:
     - It hands `bun scripts/*.mjs` to the real Bun, so the scripts under test still run for real.
     - It accepts `--config`, `--no-env-file`, `--bun` and `--linker`.
   - **Test spawns.** Every test that starts `process.execPath` passes `--no-env-file`, so a developer's `.env` can't leak into a scratch environment (RELEASE-010). The env-scan test enforces this.
+
 - **The committed `bunfig.toml`** holds `env = false`, `[install] linker = "isolated"` and `[run] bun = true`.
   - `env = false` stops every `bun run` from loading `.env`. Without it, a developer's `.env` would reach the e2e build's `env -i` environment (RELEASE-010). A committed `.env` setting something like `SKIP_BUF_GENERATE=1` could also skip a gate.
   - `[run] bun = true` makes `bun run` launch Node-shebang tools on Bun: tsc, eslint, prettier, oxlint, vite, svelte-kit, svelte-check, vitest and playwright.
@@ -194,6 +197,7 @@ These would count as failures even if CI turned green:
   7. the remaining steps, in today's order
 
   In telescope, this moves the tree guard ahead of the install.
+
 - **Which CI steps gate.** The per-commit guard runs the base commit's copy of `repo-guard.mjs` and `cli.mjs`, so a pull request can't weaken it; it is the gate. The tree-mode "Repo guard" step (`bun run guard`) and the `spec:check` step run the pull request's own scripts, so a pull request can change what they check. They are advisory, and DATA-006 says so.
 - `pnpm --filter @telescope/web exec playwright install --with-deps chromium` becomes the Bun equivalent.
 
@@ -298,4 +302,3 @@ From this branch's diff of `docs/specs` against its base (`docs/specs/README.md`
 - **New requirement IDs:** the next free number under each repo's prefix.
 - **sf2e-data's `bun.lock` checks.** They follow the same guarantees as telescope's. sf2e-data imports the schema from the root package rather than a `packages/ruleset` workspace (`sf2e-data/scripts/upstream.mjs:213`), and it passes a filtered environment.
 - **Bun's spelling** of each pnpm filter and recursive command.
-

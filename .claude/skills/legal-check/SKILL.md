@@ -30,4 +30,5 @@ LEGAL.md is the reference. These rules are not optional.
 7. **Companion scope.** Telescope calculates the character's values and tracks state the player enters. It doesn't adjudicate outcomes against the GM's numbers, and it doesn't run NPCs or encounters.
 
 ## Output
+
 List each check as PASS, FAIL or REVIEW, with evidence (file:line). Any FAIL blocks merge.

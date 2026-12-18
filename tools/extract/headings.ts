@@ -22,7 +22,9 @@ export const structLevel = (role: string): number => {
 /** Text-length-weighted mode of the font sizes of paragraph-length units: the body size. */
 export function sizeMode(units: Unit[]): number | undefined {
   const weight = new Map<number, number>();
-  for (const u of units) if (u.text.length > LONE_TEXT) weight.set(u.size, (weight.get(u.size) ?? 0) + u.text.length);
+  for (const u of units)
+    if (u.text.length > LONE_TEXT)
+      weight.set(u.size, (weight.get(u.size) ?? 0) + u.text.length);
   let best: number | undefined;
   let bestW = 0;
   for (const [size, w] of weight) {
@@ -35,17 +37,38 @@ export function sizeMode(units: Unit[]): number | undefined {
 }
 
 /** Roles a profile gives a unit that is already something else: never a path level, whatever its font. */
-export const DERIVED_ROLES = new Set(["FaqItem", "ErrataItem", "Form", "Boilerplate", "Flavor", "MapLabel", "TraitLine"]);
+export const DERIVED_ROLES = new Set([
+  "FaqItem",
+  "ErrataItem",
+  "Form",
+  "Boilerplate",
+  "Flavor",
+  "MapLabel",
+  "TraitLine",
+]);
 
 /** Whether a heading candidate's text holds a letter: a line of digits alone is a number, never a heading. */
 export const hasLetter = (s: string): boolean => /\p{L}/u.test(s);
 
 /** A styled-P heading: a heading font, or a size of at least 1.4x the body size. */
-export function isStyledHeading(u: Unit, body: number, styledFonts: ReadonlySet<string>): boolean {
-  return structLevel(u.role) === 0 && !DERIVED_ROLES.has(u.role) && u.cells === undefined && hasLetter(u.text) && clean(u.text).length <= MAX_HEADING &&
-    (styledFonts.has(u.font) || (body > 0 && u.size >= STYLED_RATIO * body));
+export function isStyledHeading(
+  u: Unit,
+  body: number,
+  styledFonts: ReadonlySet<string>,
+): boolean {
+  return (
+    structLevel(u.role) === 0 &&
+    !DERIVED_ROLES.has(u.role) &&
+    u.cells === undefined &&
+    hasLetter(u.text) &&
+    clean(u.text).length <= MAX_HEADING &&
+    (styledFonts.has(u.font) || (body > 0 && u.size >= STYLED_RATIO * body))
+  );
 }
 
 /** A heading without its glyph tokens or the TO/OR between two of them ("STRIKE [one-action] TO [three-actions]" is "STRIKE"). */
 export const withoutGlyphs = (s: string): string =>
-  s.replace(/(\[[a-z-]+\])\s*(?:TO|OR)\s*(?=\[)/g, "$1 ").replace(/\s*\[[a-z-]+\]/g, "").trim();
+  s
+    .replace(/(\[[a-z-]+\])\s*(?:TO|OR)\s*(?=\[)/g, "$1 ")
+    .replace(/\s*\[[a-z-]+\]/g, "")
+    .trim();

@@ -124,69 +124,142 @@ export const SKIPPED_STRING_FIELDS: readonly string[] = [
 const SCANNED = new Set(SCANNED_FIELDS);
 
 /** Reads the list that sits next to the data root: `<dirname(root)>/reserved-terms.yaml`. */
-export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues: LoadIssue[] } {
+export function loadReservedTerms(root: string): {
+  terms: ReservedTerm[];
+  issues: LoadIssue[];
+} {
   const path = join(dirname(root), "reserved-terms.yaml");
-  if (!existsSync(path)) return { terms: [], issues: [{ path, message: `missing reserved-terms.yaml next to ${root}` }] };
+  if (!existsSync(path))
+    return {
+      terms: [],
+      issues: [
+        { path, message: `missing reserved-terms.yaml next to ${root}` },
+      ],
+    };
   return parseReservedTerms(readFileSync(path, "utf8"), path);
 }
 
-const ENTRY_KEYS: ReadonlySet<string> = new Set(["term", "allowAsName", "pinned"]);
+const ENTRY_KEYS: ReadonlySet<string> = new Set([
+  "term",
+  "allowAsName",
+  "pinned",
+]);
 
 /** Parses the text of a reserved-terms list; `path` names the file in issues. */
-export function parseReservedTerms(text: string, path: string): { terms: ReservedTerm[]; issues: LoadIssue[] } {
-  const fail = (message: string): { terms: ReservedTerm[]; issues: LoadIssue[] } => ({ terms: [], issues: [{ path, message }] });
+export function parseReservedTerms(
+  text: string,
+  path: string,
+): { terms: ReservedTerm[]; issues: LoadIssue[] } {
+  const fail = (
+    message: string,
+  ): { terms: ReservedTerm[]; issues: LoadIssue[] } => ({
+    terms: [],
+    issues: [{ path, message }],
+  });
   let data: unknown;
   try {
     data = parse(text);
   } catch (e) {
-    return fail(`invalid YAML: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
+    return fail(
+      `invalid YAML: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`,
+    );
   }
-  if (!Array.isArray(data)) return fail("reserved-terms.yaml must be a list of `{ term, allowAsName }`");
+  if (!Array.isArray(data))
+    return fail(
+      "reserved-terms.yaml must be a list of `{ term, allowAsName }`",
+    );
   const terms: ReservedTerm[] = [];
   const issues: LoadIssue[] = [];
   const seen = new Map<string, boolean>();
   data.forEach((item: unknown, i) => {
-    const o = item !== null && typeof item === "object" && !Array.isArray(item) ? (item as Record<string, unknown>) : undefined;
-    if (o && typeof o.term === "string" && o.term.trim() !== "" && typeof o.allowAsName === "boolean") {
+    const o =
+      item !== null && typeof item === "object" && !Array.isArray(item)
+        ? (item as Record<string, unknown>)
+        : undefined;
+    if (
+      o &&
+      typeof o.term === "string" &&
+      o.term.trim() !== "" &&
+      typeof o.allowAsName === "boolean"
+    ) {
       if (o.term.trim() !== o.term) {
-        issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} has leading or trailing whitespace` });
+        issues.push({
+          path,
+          message: `item ${i}: term ${JSON.stringify(o.term)} has leading or trailing whitespace`,
+        });
         return;
       }
       if (/[*_~`]/.test(o.term)) {
-        issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped` });
+        issues.push({
+          path,
+          message: `item ${i}: term ${JSON.stringify(o.term)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped`,
+        });
         return;
       }
       const unknownKey = Object.keys(o).find((k) => !ENTRY_KEYS.has(k));
       if (unknownKey !== undefined) {
-        issues.push({ path, message: `item ${i}: unknown key ${JSON.stringify(unknownKey)}` });
+        issues.push({
+          path,
+          message: `item ${i}: unknown key ${JSON.stringify(unknownKey)}`,
+        });
         return;
       }
-      if ("pinned" in o && (typeof o.pinned !== "string" || o.pinned.trim() === "")) {
-        issues.push({ path, message: `item ${i}: pinned must be a non-empty string` });
+      if (
+        "pinned" in o &&
+        (typeof o.pinned !== "string" || o.pinned.trim() === "")
+      ) {
+        issues.push({
+          path,
+          message: `item ${i}: pinned must be a non-empty string`,
+        });
         return;
       }
       const key = o.term.replace(/\u2019/g, "'");
       const prior = seen.get(key);
       if (prior !== undefined && prior !== o.allowAsName) {
-        issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} is listed again with a different allowAsName` });
+        issues.push({
+          path,
+          message: `item ${i}: term ${JSON.stringify(o.term)} is listed again with a different allowAsName`,
+        });
         return;
       }
       seen.set(key, o.allowAsName);
-      terms.push(typeof o.pinned === "string" ? { term: o.term, allowAsName: o.allowAsName, pinned: o.pinned } : { term: o.term, allowAsName: o.allowAsName });
+      terms.push(
+        typeof o.pinned === "string"
+          ? { term: o.term, allowAsName: o.allowAsName, pinned: o.pinned }
+          : { term: o.term, allowAsName: o.allowAsName },
+      );
     } else {
-      issues.push({ path, message: `item ${i} must be \`{ term: <non-empty string>, allowAsName: <boolean> }\`` });
+      issues.push({
+        path,
+        message: `item ${i} must be \`{ term: <non-empty string>, allowAsName: <boolean> }\``,
+      });
     }
   });
   return issues.length ? { terms: [], issues } : { terms, issues };
 }
 
 /** Literal pattern for `term`, where each run of whitespace matches any run of whitespace (YAML scalars fold lines) and a straight or curly apostrophe matches either. */
-const termPattern = (term: string): string => term.split(/\s+/).map((w) => escapeRegExp(w).replace(/['\u2019]/g, "['\u2019]")).join("\\s+");
+const termPattern = (term: string): string =>
+  term
+    .split(/\s+/)
+    .map((w) => escapeRegExp(w).replace(/['\u2019]/g, "['\u2019]"))
+    .join("\\s+");
 
-const ENTITIES: Record<string, string> = { nbsp: "\u00a0", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
+const ENTITIES: Record<string, string> = {
+  nbsp: "\u00a0",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+};
 
 /** A code point from a numeric character reference, or the reference itself when it is out of range. */
-const fromCodePoint = (ref: string, n: number): string => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ref);
+const fromCodePoint = (ref: string, n: number): string =>
+  Number.isInteger(n) && n >= 0 && n <= 0x10ffff
+    ? String.fromCodePoint(n)
+    : ref;
 
 /** Emphasis and code markers (`*`, `_`, `~`, backtick, with a preceding backslash). */
 const stripMarkers = (text: string): string => text.replace(/\\?[*_~`]+/g, "");
@@ -194,7 +267,8 @@ const stripMarkers = (text: string): string => text.replace(/\\?[*_~`]+/g, "");
 /** Soft hyphen and zero-width characters (U+00AD, U+200B to U+200D, U+2060, U+FEFF). */
 const INVISIBLE = /[\u00ad\u200b-\u200d\u2060\ufeff]/g;
 /** NFC, with the invisible characters removed. */
-const clean = (text: string): string => text.normalize("NFC").replace(INVISIBLE, "");
+const clean = (text: string): string =>
+  text.normalize("NFC").replace(INVISIBLE, "");
 
 /**
  * The variants of a prose string that are matched, so markup cannot hide a term:
@@ -215,14 +289,29 @@ const clean = (text: string): string => text.normalize("NFC").replace(INVISIBLE,
 export function proseVariants(raw: string): string[] {
   const decoded = raw
     .replace(/\\([!-/:-@[-`{-~\n])/g, "$1")
-    .replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (_, name: string) => ENTITIES[name]!)
+    .replace(
+      /&(nbsp|amp|lt|gt|quot|#39);/g,
+      (_, name: string) => ENTITIES[name]!,
+    )
     .replace(/&#(\d+);/g, (ref, d: string) => fromCodePoint(ref, Number(d)))
-    .replace(/&#[xX]([0-9a-fA-F]+);/g, (ref, h: string) => fromCodePoint(ref, parseInt(h, 16)));
+    .replace(/&#[xX]([0-9a-fA-F]+);/g, (ref, h: string) =>
+      fromCodePoint(ref, parseInt(h, 16)),
+    );
   const TAG = /<\/?[A-Za-z][^<>\n]*>/g;
   const full = replaceUntilStable(decoded, TAG, "");
   // Markdown inline links `[text](url "title")` become their text.
-  const unlinked = replaceUntilStable(decoded, /\[([^[\]\n]*)\]\([^()\s]*(?:\s+"[^"\n]*")?\)/g, "$1");
-  return [raw, stripMarkers(raw), stripMarkers(full), stripMarkers(clean(replaceUntilStable(unlinked, TAG, ""))), stripMarkers(clean(replaceUntilStable(unlinked, TAG, " ")))];
+  const unlinked = replaceUntilStable(
+    decoded,
+    /\[([^[\]\n]*)\]\([^()\s]*(?:\s+"[^"\n]*")?\)/g,
+    "$1",
+  );
+  return [
+    raw,
+    stripMarkers(raw),
+    stripMarkers(full),
+    stripMarkers(clean(replaceUntilStable(unlinked, TAG, ""))),
+    stripMarkers(clean(replaceUntilStable(unlinked, TAG, " "))),
+  ];
 }
 
 export interface DocumentVisitor {
@@ -233,7 +322,11 @@ export interface DocumentVisitor {
 }
 
 /** Walks the parsed `name` document by descriptor (singular, repeated and map fields, nested messages included). `json` must be schema-valid. */
-export function walkDocument(name: MessageName, json: unknown, visit: DocumentVisitor): void {
+export function walkDocument(
+  name: MessageName,
+  json: unknown,
+  visit: DocumentVisitor,
+): void {
   const walkMessage = (r: ReflectMessage, field: string): void => {
     if (r.desc.typeName === "sf2e.v1.TextBlock") {
       const markdown = r.get(r.desc.field.markdown!);
@@ -245,33 +338,52 @@ export function walkDocument(name: MessageName, json: unknown, visit: DocumentVi
       if (!r.isSet(f)) continue;
       const field = `${r.desc.name}.${f.name}`;
       const value = r.get(f);
-      if (f.fieldKind === "message") walkMessage(value as ReflectMessage, field);
+      if (f.fieldKind === "message")
+        walkMessage(value as ReflectMessage, field);
       else if (f.fieldKind === "list") {
         for (const item of value as Iterable<unknown>) {
-          if (f.listKind === "message") walkMessage(item as ReflectMessage, field);
+          if (f.listKind === "message")
+            walkMessage(item as ReflectMessage, field);
           else if (typeof item === "string") visit.string(field, item);
         }
       } else if (f.fieldKind === "map") {
         for (const [, item] of value as Iterable<[unknown, unknown]>) {
-          if (f.mapKind === "message") walkMessage(item as ReflectMessage, field);
+          if (f.mapKind === "message")
+            walkMessage(item as ReflectMessage, field);
           else if (typeof item === "string") visit.string(field, item);
         }
-      } else if (f.scalar === ScalarType.STRING) visit.string(field, value as string);
+      } else if (f.scalar === ScalarType.STRING)
+        visit.string(field, value as string);
     }
   };
-  walk(reflect(messageDesc(name), fromJson(messageDesc(name), json as JsonValue)));
+  walk(
+    reflect(messageDesc(name), fromJson(messageDesc(name), json as JsonValue)),
+  );
 }
 
 /**
  * The scanned-field hits of `json` (a schema-valid `name` document) against the
  * `allowAsName: false` terms. Walks the parsed message by descriptor.
  */
-export function reservedHits(name: MessageName, json: unknown, terms: ReservedTerm[]): { term: string; field: string }[] {
-  const pattern = (term: string): RegExp => new RegExp(`(?<![\\p{L}\\p{N}])${termPattern(clean(term))}(?![\\p{L}\\p{N}])`, "gu");
-  const banned = terms.filter((t) => !t.allowAsName).map((t) => ({ term: t.term, re: pattern(t.term) }));
-  const allowed = terms.filter((t) => t.allowAsName).map((t) => pattern(t.term));
+export function reservedHits(
+  name: MessageName,
+  json: unknown,
+  terms: ReservedTerm[],
+): { term: string; field: string }[] {
+  const pattern = (term: string): RegExp =>
+    new RegExp(
+      `(?<![\\p{L}\\p{N}])${termPattern(clean(term))}(?![\\p{L}\\p{N}])`,
+      "gu",
+    );
+  const banned = terms
+    .filter((t) => !t.allowAsName)
+    .map((t) => ({ term: t.term, re: pattern(t.term) }));
+  const allowed = terms
+    .filter((t) => t.allowAsName)
+    .map((t) => pattern(t.term));
   if (banned.length === 0) return [];
-  const spans = (regex: RegExp, text: string): [number, number][] => [...text.matchAll(regex)].map((m) => [m.index, m.index + m[0].length]);
+  const spans = (regex: RegExp, text: string): [number, number][] =>
+    [...text.matchAll(regex)].map((m) => [m.index, m.index + m[0].length]);
   /**
    * A banned term hits when some variant has an occurrence not covered by an
    * allowed-name match in that variant, and every variant in which an allowed
@@ -281,10 +393,14 @@ export function reservedHits(name: MessageName, json: unknown, terms: ReservedTe
   const hitIn = (re: RegExp, variants: string[]): boolean => {
     const per = variants.map((text) => {
       const names = allowed.flatMap((a) => spans(a, text));
-      const uncovered = spans(re, text).some(([s, e]) => !names.some(([ns, ne]) => ns <= s && e <= ne));
+      const uncovered = spans(re, text).some(
+        ([s, e]) => !names.some(([ns, ne]) => ns <= s && e <= ne),
+      );
       return { named: names.length > 0, uncovered };
     });
-    return per.some((v) => v.uncovered) && per.every((v) => !v.named || v.uncovered);
+    return (
+      per.some((v) => v.uncovered) && per.every((v) => !v.named || v.uncovered)
+    );
   };
   const hits: { term: string; field: string }[] = [];
   const seen = new Set<string>();

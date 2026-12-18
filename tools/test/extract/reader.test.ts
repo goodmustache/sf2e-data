@@ -5,17 +5,32 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { RawDoc, StructNode, TextItem } from "../../extract/types.ts";
-import { cleanupFixtures, scenarioDoc, taggedBook, untaggedPuaBook, webErrata, writeFixture } from "../pdf-fixture.ts";
+import {
+  cleanupFixtures,
+  scenarioDoc,
+  taggedBook,
+  untaggedPuaBook,
+  webErrata,
+  writeFixture,
+} from "../pdf-fixture.ts";
 
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("pdfjs-dist/legacy/build/pdf.mjs")>();
+  const actual =
+    await importOriginal<typeof import("pdfjs-dist/legacy/build/pdf.mjs")>();
   return { ...actual, getDocument: vi.fn(actual.getDocument) };
 });
 
 const { readPdf, clampWidth } = await import("../../extract/pdf/reader.ts");
 const { kidsInOrder } = await import("../../extract/join.ts");
 
-const PDFJS = join(import.meta.dirname, "..", "..", "..", "node_modules", "pdfjs-dist");
+const PDFJS = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "node_modules",
+  "pdfjs-dist",
+);
 
 afterEach(cleanupFixtures);
 
@@ -57,7 +72,9 @@ describe("pdfjs reader", () => {
     expect(header.mcid).toBeUndefined();
     const body = page(doc, 3).items.filter((i) => i.str.trim() !== "");
     expect(body.some((i) => i.artifact === true)).toBe(true);
-    expect(item(page(doc, 3).items, "LIST OF HAZARDS").artifact).toBeUndefined();
+    expect(
+      item(page(doc, 3).items, "LIST OF HAZARDS").artifact,
+    ).toBeUndefined();
   });
 
   it("[EXTRACT-008] font names are real BaseFonts after the operator list", async () => {
@@ -96,21 +113,57 @@ describe("pdfjs reader", () => {
           width: 300,
           height: 300,
           ops: [
-            { kind: "text", text: "see ", x: 20, y: 250, font: "Body", size: 12, mcid: 0 },
-            { kind: "text", text: "page 4", x: 60, y: 250, font: "Body", size: 12, mcid: 1 },
-            { kind: "text", text: " now", x: 110, y: 250, font: "Body", size: 12, mcid: 2 },
+            {
+              kind: "text",
+              text: "see ",
+              x: 20,
+              y: 250,
+              font: "Body",
+              size: 12,
+              mcid: 0,
+            },
+            {
+              kind: "text",
+              text: "page 4",
+              x: 60,
+              y: 250,
+              font: "Body",
+              size: 12,
+              mcid: 1,
+            },
+            {
+              kind: "text",
+              text: " now",
+              x: 110,
+              y: 250,
+              font: "Body",
+              size: 12,
+              mcid: 2,
+            },
           ],
         },
       ],
       struct: [
         {
           role: "Document",
-          children: [{ role: "P", kids: [{ page: 1, mcid: 0 }, { role: "Link", mcids: [{ page: 1, mcid: 1 }] }, { page: 1, mcid: 2 }] }],
+          children: [
+            {
+              role: "P",
+              kids: [
+                { page: 1, mcid: 0 },
+                { role: "Link", mcids: [{ page: 1, mcid: 1 }] },
+                { page: 1, mcid: 2 },
+              ],
+            },
+          ],
         },
       ],
     });
-    const p = (page(await readPdf(path), 1).struct as StructNode).children[0]?.children[0] as StructNode;
-    expect(kidsInOrder(p).map((k) => ("mcid" in k ? k.mcid : k.child.role))).toEqual([0, "Link", 2]);
+    const p = (page(await readPdf(path), 1).struct as StructNode).children[0]
+      ?.children[0] as StructNode;
+    expect(
+      kidsInOrder(p).map((k) => ("mcid" in k ? k.mcid : k.child.role)),
+    ).toEqual([0, "Link", 2]);
   });
 
   it("[EXTRACT-008] an item outside any marked content has no mcid and is not an artifact", async () => {
@@ -121,12 +174,32 @@ describe("pdfjs reader", () => {
           width: 300,
           height: 300,
           ops: [
-            { kind: "text", text: "Inside", x: 20, y: 250, font: "Body", size: 12, mcid: 0 },
-            { kind: "text", text: "Outside", x: 20, y: 200, font: "Body", size: 12 },
+            {
+              kind: "text",
+              text: "Inside",
+              x: 20,
+              y: 250,
+              font: "Body",
+              size: 12,
+              mcid: 0,
+            },
+            {
+              kind: "text",
+              text: "Outside",
+              x: 20,
+              y: 200,
+              font: "Body",
+              size: 12,
+            },
           ],
         },
       ],
-      struct: [{ role: "Document", children: [{ role: "P", mcids: [{ page: 1, mcid: 0 }] }] }],
+      struct: [
+        {
+          role: "Document",
+          children: [{ role: "P", mcids: [{ page: 1, mcid: 0 }] }],
+        },
+      ],
     });
     const items = page(await readPdf(path), 1).items;
     expect(item(items, "Inside").mcid).toBe(0);
@@ -155,7 +228,11 @@ describe("pdfjs reader", () => {
       expect(p.items.every((i) => i.mcid === undefined)).toBe(true);
     }
     expect(page(doc, 1).width).toBe(752);
-    expect(page(doc, 1).items.some((i) => i.str.includes("\u{f0046}") || i.str.includes(""))).toBe(true);
+    expect(
+      page(doc, 1).items.some(
+        (i) => i.str.includes("\u{f0046}") || i.str.includes(""),
+      ),
+    ).toBe(true);
   });
 
   it("[EXTRACT-008] outline nodes resolve to pdf pages", async () => {
@@ -169,13 +246,17 @@ describe("pdfjs reader", () => {
     expect(hazards?.pdfPage).toBe(3);
     expect(hazards?.children[0]?.pdfPage).toBe(3);
     expect(outlineTitles(doc.outline)).toContain("Lamp Tables");
-    expect((await readPdf(writeFixture(untaggedPuaBook()))).outline).toEqual([]);
+    expect((await readPdf(writeFixture(untaggedPuaBook()))).outline).toEqual(
+      [],
+    );
   });
 
   it("[EXTRACT-015] page labels are returned", async () => {
     const doc = await readPdf(writeFixture(taggedBook()));
     expect(doc.pageLabels).toEqual(["", "1", "2", "3", "4"]);
-    expect((await readPdf(writeFixture(webErrata()))).pageLabels).toBeUndefined();
+    expect(
+      (await readPdf(writeFixture(webErrata()))).pageLabels,
+    ).toBeUndefined();
   });
 
   it("[EXTRACT-008] pages option reads only those pages", async () => {
@@ -192,7 +273,10 @@ describe("pdfjs reader", () => {
     getDocument.mockClear();
     await readPdf(writeFixture(taggedBook()), { pages: [1] });
     expect(getDocument).toHaveBeenCalledTimes(1);
-    const options = getDocument.mock.calls[0]?.[0] as unknown as Record<string, unknown>;
+    const options = getDocument.mock.calls[0]?.[0] as unknown as Record<
+      string,
+      unknown
+    >;
     expect(String(options["standardFontDataUrl"]).startsWith(PDFJS)).toBe(true);
     expect(String(options["cMapUrl"]).startsWith(PDFJS)).toBe(true);
     expect(options["isEvalSupported"]).toBe(false);
@@ -204,14 +288,29 @@ describe("pdfjs reader", () => {
     const text = "a\u00a0b"; // the Helvetica glyph for 0xA0 decodes to a plain space, so only the option is asserted
     const path = writeFixture({
       tagged: false,
-      pages: [{ width: 300, height: 300, ops: [{ kind: "text", text, x: 20, y: 200, font: "Body", size: 12 }] }],
+      pages: [
+        {
+          width: 300,
+          height: 300,
+          ops: [{ kind: "text", text, x: 20, y: 200, font: "Body", size: 12 }],
+        },
+      ],
     });
-    const task = pdfjs.getDocument({ data: new Uint8Array(readFileSync(path)) });
+    const task = pdfjs.getDocument({
+      data: new Uint8Array(readFileSync(path)),
+    });
     const probe = await task.promise;
-    const proto = Object.getPrototypeOf(await probe.getPage(1)) as { getTextContent: (o: object) => unknown };
+    const proto = Object.getPrototypeOf(await probe.getPage(1)) as {
+      getTextContent: (o: object) => unknown;
+    };
     const spy = vi.spyOn(proto, "getTextContent");
     const doc = await readPdf(path);
-    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ disableNormalization: true, includeMarkedContent: true }));
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        disableNormalization: true,
+        includeMarkedContent: true,
+      }),
+    );
     spy.mockRestore();
     await task.destroy();
     expect(doc.pages[0]?.items.map((i) => i.str).join("")).toMatch(/^a.b$/);

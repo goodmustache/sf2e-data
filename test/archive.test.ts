@@ -2,7 +2,16 @@
 // Tests for docs/specs/release.md (RELEASE-008).
 import { testEnv } from "./helpers/env.ts";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -38,7 +47,10 @@ function fixture(name = ""): { site: string; root: string } {
 }
 
 const list = (archive: string) => {
-  const r = spawnSync("tar", ["-tzf", archive], { encoding: "utf8", env: testEnv() });
+  const r = spawnSync("tar", ["-tzf", archive], {
+    encoding: "utf8",
+    env: testEnv(),
+  });
   expect(r.status, r.stderr).toBe(0);
   return r.stdout.split("\n").filter(Boolean).sort();
 };
@@ -63,30 +75,48 @@ describe("buildArchive", () => {
         `${PREFIX}/v1/index.json`,
       ].sort(),
     );
-    expect(entries.every((e) => e.startsWith(`${PREFIX}/`) || e === `${PREFIX}/`)).toBe(true);
-    expect(entries.some((e) => /(^|\/)\._/.test(e) || e.endsWith("index.html") || e.endsWith("version.json"))).toBe(false);
+    expect(
+      entries.every((e) => e.startsWith(`${PREFIX}/`) || e === `${PREFIX}/`),
+    ).toBe(true);
+    expect(
+      entries.some(
+        (e) =>
+          /(^|\/)\._/.test(e) ||
+          e.endsWith("index.html") ||
+          e.endsWith("version.json"),
+      ),
+    ).toBe(false);
   });
 
-  it.each(LEGAL)("[RELEASE-008] a missing %s fails, naming the root escaped, and writes nothing", (missing) => {
-    const { site, root } = fixture(ODD);
-    rmSync(join(root, missing));
-    const out = join(tempDir("archive-out-"), "x.tar.gz");
-    expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(new Error(`missing ${missing} in ${escapeForLog(root)}`));
-    expect(existsSync(out)).toBe(false);
-  });
+  it.each(LEGAL)(
+    "[RELEASE-008] a missing %s fails, naming the root escaped, and writes nothing",
+    (missing) => {
+      const { site, root } = fixture(ODD);
+      rmSync(join(root, missing));
+      const out = join(tempDir("archive-out-"), "x.tar.gz");
+      expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(
+        new Error(`missing ${missing} in ${escapeForLog(root)}`),
+      );
+      expect(existsSync(out)).toBe(false);
+    },
+  );
 
   it("[RELEASE-008] a symlink among the legal files or the site fails, naming it escaped, and writes nothing", () => {
     const { site, root } = fixture();
     const out = join(tempDir("archive-out-"), "x.tar.gz");
     rmSync(join(root, "NOTICE"));
     symlinkSync(join(root, "LICENSE"), join(root, "NOTICE"));
-    expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(new Error("NOTICE is a symlink"));
+    expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(
+      new Error("NOTICE is a symlink"),
+    );
     expect(existsSync(out)).toBe(false);
 
     const other = fixture(ODD);
     const link = join(other.site, "v1", "link##[error]x.json");
     symlinkSync(join(other.root, "LICENSE"), link);
-    expect(() => buildArchive({ site: other.site, prefix: PREFIX, root: other.root, out })).toThrow(new Error(`${escapeForLog(link)} is a symlink`));
+    expect(() =>
+      buildArchive({ site: other.site, prefix: PREFIX, root: other.root, out }),
+    ).toThrow(new Error(`${escapeForLog(link)} is a symlink`));
     expect(existsSync(out)).toBe(false);
   });
 
@@ -95,36 +125,60 @@ describe("buildArchive", () => {
     const base = tempDir("archive-out-");
     const apple = join(site, "v1", "demo", `._2026-01-01${ODD}.json`);
     writeFileSync(apple, "x");
-    expect(() => buildArchive({ site, prefix: PREFIX, root, out: join(base, "x.tar.gz") })).toThrow(new Error(`${escapeForLog(apple)} is an AppleDouble file`));
+    expect(() =>
+      buildArchive({ site, prefix: PREFIX, root, out: join(base, "x.tar.gz") }),
+    ).toThrow(new Error(`${escapeForLog(apple)} is an AppleDouble file`));
     expect(readdirSync(base)).toEqual([]);
   });
 
-  it.each(["", ".", "..", "a/b", "-x", "a b", "../x", `x${ODD}`])("[RELEASE-008] a bad prefix %j fails, naming it escaped, and writes nothing", (prefix) => {
-    const { site, root } = fixture(ODD);
-    const base = join(tempDir("archive-out-"), `out${ODD}`);
-    mkdirSync(base);
-    const out = join(base, "x.tar.gz");
-    expect(() => buildArchive({ site, prefix, root, out })).toThrow(new Error(`prefix must be a plain file name, got ${escapeForLog(prefix)}`));
-    expect(readdirSync(base)).toEqual([]);
-  });
+  it.each(["", ".", "..", "a/b", "-x", "a b", "../x", `x${ODD}`])(
+    "[RELEASE-008] a bad prefix %j fails, naming it escaped, and writes nothing",
+    (prefix) => {
+      const { site, root } = fixture(ODD);
+      const base = join(tempDir("archive-out-"), `out${ODD}`);
+      mkdirSync(base);
+      const out = join(base, "x.tar.gz");
+      expect(() => buildArchive({ site, prefix, root, out })).toThrow(
+        new Error(
+          `prefix must be a plain file name, got ${escapeForLog(prefix)}`,
+        ),
+      );
+      expect(readdirSync(base)).toEqual([]);
+    },
+  );
 
   it("[RELEASE-008] a site without v1/ or an existing out fails, naming it escaped, and keeps what exists", () => {
     const { site, root } = fixture(ODD);
     const base = join(tempDir("archive-out-"), `out${ODD}`);
     mkdirSync(base);
     const out = join(base, "x.tar.gz");
-    expect(() => buildArchive({ site: join(site, "nope"), prefix: PREFIX, root, out })).toThrow(
-      new Error(`site has no v1 directory: ${escapeForLog(join(site, "nope", "v1"))}`),
+    expect(() =>
+      buildArchive({ site: join(site, "nope"), prefix: PREFIX, root, out }),
+    ).toThrow(
+      new Error(
+        `site has no v1 directory: ${escapeForLog(join(site, "nope", "v1"))}`,
+      ),
     );
     expect(existsSync(out)).toBe(false);
     writeFileSync(out, "keep");
-    expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(new Error(`out ${escapeForLog(out)} already exists`));
+    expect(() => buildArchive({ site, prefix: PREFIX, root, out })).toThrow(
+      new Error(`out ${escapeForLog(out)} already exists`),
+    );
     expect(readdirSync(base)).toEqual(["x.tar.gz"]);
   });
 });
 
 describe("build-archive CLI", () => {
-  const run = (args: string[], cwd: string, extra: Record<string, string> = {}) => spawnSync(process.execPath, ["--no-env-file", script, ...args], { cwd, env: testEnv(extra), encoding: "utf8" });
+  const run = (
+    args: string[],
+    cwd: string,
+    extra: Record<string, string> = {},
+  ) =>
+    spawnSync(process.execPath, ["--no-env-file", script, ...args], {
+      cwd,
+      env: testEnv(extra),
+      encoding: "utf8",
+    });
 
   it("[RELEASE-008] archives from the current directory", () => {
     const { site, root } = fixture();
@@ -132,7 +186,17 @@ describe("build-archive CLI", () => {
     const r = run(["--site", site, "--prefix", PREFIX, "--out", out], root);
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
-    expect(list(out)).toEqual(["sf2e-data-v1.2.3/", "sf2e-data-v1.2.3/ATTRIBUTION.md", "sf2e-data-v1.2.3/LEGAL.md", "sf2e-data-v1.2.3/LICENSE", "sf2e-data-v1.2.3/NOTICE", "sf2e-data-v1.2.3/v1/", "sf2e-data-v1.2.3/v1/demo/", "sf2e-data-v1.2.3/v1/demo/2026-01-01.json", "sf2e-data-v1.2.3/v1/index.json"]);
+    expect(list(out)).toEqual([
+      "sf2e-data-v1.2.3/",
+      "sf2e-data-v1.2.3/ATTRIBUTION.md",
+      "sf2e-data-v1.2.3/LEGAL.md",
+      "sf2e-data-v1.2.3/LICENSE",
+      "sf2e-data-v1.2.3/NOTICE",
+      "sf2e-data-v1.2.3/v1/",
+      "sf2e-data-v1.2.3/v1/demo/",
+      "sf2e-data-v1.2.3/v1/demo/2026-01-01.json",
+      "sf2e-data-v1.2.3/v1/index.json",
+    ]);
   });
 
   it("[RELEASE-008] exits 1 on a missing option or file and writes nothing", () => {
@@ -143,7 +207,9 @@ describe("build-archive CLI", () => {
     expect(usage.status).toBe(1);
     rmSync(join(root, "LEGAL.md"));
     const r = run(["--site", site, "--prefix", PREFIX, "--out", out], root);
-    expect(r.stderr).toBe(`build-archive: missing LEGAL.md in ${escapeForLog(realpathSync(root))}\n`);
+    expect(r.stderr).toBe(
+      `build-archive: missing LEGAL.md in ${escapeForLog(realpathSync(root))}\n`,
+    );
     expect(r.status).toBe(1);
     expect(existsSync(out)).toBe(false);
   });
@@ -174,9 +240,18 @@ describe("build-archive CLI", () => {
       `#!${process.execPath} --no-env-file\nprocess.stderr.write(JSON.stringify(Object.keys(process.env).filter((k) => k !== "__CF_USER_TEXT_ENCODING").sort()) + "\\n::error::boom");\nprocess.exit(1);\n`,
       { mode: 0o755 },
     );
-    const extra = { PATH: `${bin}${delimiter}${process.env["PATH"]}`, SECRET: "x" };
-    const r = run(["--site", site, "--prefix", PREFIX, "--out", join(base, "x.tar.gz")], root, extra);
-    expect(r.stderr).toBe(`build-archive: tar failed: ${escapeForLog('["COPYFILE_DISABLE","PATH"]\n::error::boom')}\n`);
+    const extra = {
+      PATH: `${bin}${delimiter}${process.env["PATH"]}`,
+      SECRET: "x",
+    };
+    const r = run(
+      ["--site", site, "--prefix", PREFIX, "--out", join(base, "x.tar.gz")],
+      root,
+      extra,
+    );
+    expect(r.stderr).toBe(
+      `build-archive: tar failed: ${escapeForLog('["COPYFILE_DISABLE","PATH"]\n::error::boom')}\n`,
+    );
     expect(r.status).toBe(1);
     expect(readdirSync(base)).toEqual([]);
   });

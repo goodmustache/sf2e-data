@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OutlineNode } from "./types.ts";
 
-export type Outlined = Omit<OutlineNode, "children"> & { mark?: "sidebar" | "map" | "handout" | "chart"; chapter?: boolean; children: Outlined[] };
+export type Outlined = Omit<OutlineNode, "children"> & {
+  mark?: "sidebar" | "map" | "handout" | "chart";
+  chapter?: boolean;
+  children: Outlined[];
+};
 
-const MARKS = { sidebar: "sidebar", map: "map", handout: "handout", chart: "chart" } as const;
+const MARKS = {
+  sidebar: "sidebar",
+  map: "map",
+  handout: "handout",
+  chart: "chart",
+} as const;
 
 /** Strips "Chapter N:" / "Appendix N:" and "Sidebar:" / "Map:" / "Handout:" / "Chart:" prefixes, recording the mark. */
 export function normalizeOutline(nodes: OutlineNode[]): Outlined[] {
@@ -17,7 +26,11 @@ export function normalizeOutline(nodes: OutlineNode[]): Outlined[] {
       mark = MARKS[m[1].toLowerCase() as keyof typeof MARKS];
       title = title.slice(m[0].length);
     }
-    const out: Outlined = { ...node, title, children: normalizeOutline(node.children) };
+    const out: Outlined = {
+      ...node,
+      title,
+      children: normalizeOutline(node.children),
+    };
     if (mark !== undefined) out.mark = mark;
     if (chapter) out.chapter = true;
     return out;
@@ -30,7 +43,10 @@ const SKIPPED = new Set(["contents", "table of contents", "index"]);
  * PDF pages of Contents / Table of Contents / Index nodes, through the page before the next node
  * (in outline order) outside the node's subtree. The last such node runs to `lastPage`, else its own page.
  */
-export function skipPages(nodes: OutlineNode[], lastPage?: number): Set<number> {
+export function skipPages(
+  nodes: OutlineNode[],
+  lastPage?: number,
+): Set<number> {
   const flat: { node: OutlineNode; end: number }[] = [];
   const walk = (list: OutlineNode[]): void => {
     for (const node of list) {
@@ -43,7 +59,11 @@ export function skipPages(nodes: OutlineNode[], lastPage?: number): Set<number> 
   walk(nodes);
   const pages = new Set<number>();
   flat.forEach((f) => {
-    if (f.node.pdfPage === undefined || !SKIPPED.has(f.node.title.trim().toLowerCase())) return;
+    if (
+      f.node.pdfPage === undefined ||
+      !SKIPPED.has(f.node.title.trim().toLowerCase())
+    )
+      return;
     const start = f.node.pdfPage;
     let end = lastPage ?? start;
     for (let j = f.end; j < flat.length; j++) {

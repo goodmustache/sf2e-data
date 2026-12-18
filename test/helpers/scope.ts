@@ -41,7 +41,11 @@ const TYPE_PREFIX = new Set([
 const TYPE_INFIX = new Set(["is", "extends"]);
 
 /** The index after the `>` closing the type arguments or parameters opened by the `<` at `open`. */
-function angleEnd(masked: string, open: number, close: (open: number) => number): number {
+function angleEnd(
+  masked: string,
+  open: number,
+  close: (open: number) => number,
+): number {
   let depth = 0;
   for (let i = open; i < masked.length; i++) {
     const c = masked[i]!;
@@ -79,7 +83,8 @@ export function typeEnd(
       i = close(i);
       const arrow = /^\s*=>/.exec(masked.slice(i, i + WINDOW));
       // A function type's return type takes the rest of the type.
-      const returned = arrow === null ? -1 : typeEnd(masked, i + arrow[0].length, close, fits);
+      const returned =
+        arrow === null ? -1 : typeEnd(masked, i + arrow[0].length, close, fits);
       if (returned !== -1 && fits(returned)) return returned;
       [operand, end] = [false, i];
     } else if (c === "{" || c === "[") {
@@ -102,7 +107,11 @@ export function typeEnd(
       } else if (!TYPE_PREFIX.has(word)) operand = false;
       i += word.length;
       if (!operand) end = i;
-    } else if ("|&".includes(c) || (c === "-" && operand) || ("?:.".includes(c) && !operand)) {
+    } else if (
+      "|&".includes(c) ||
+      (c === "-" && operand) ||
+      ("?:.".includes(c) && !operand)
+    ) {
       [i, operand] = [i + 1, true];
     } else return end;
   }
@@ -110,7 +119,9 @@ export function typeEnd(
 
 /** The first position at or after `from` that is not white space. */
 function skipSpace(masked: string, from: number): number {
-  return from + (/^\s*/.exec(masked.slice(from, from + WINDOW))?.[0].length ?? 0);
+  return (
+    from + (/^\s*/.exec(masked.slice(from, from + WINDOW))?.[0].length ?? 0)
+  );
 }
 
 /**
@@ -123,10 +134,16 @@ export function functionHead(
   closeAt: (open: number) => number = (open) => closing(masked, open),
 ): { type: [number, number]; body: number } | undefined {
   const colon = skipSpace(masked, close);
-  const fits = (end: number): boolean => /^\s*(?:=>|\{)/.test(masked.slice(end, end + WINDOW));
-  const end = masked[colon] === ":" ? typeEnd(masked, colon + 1, closeAt, fits) : colon;
+  const fits = (end: number): boolean =>
+    /^\s*(?:=>|\{)/.test(masked.slice(end, end + WINDOW));
+  const end =
+    masked[colon] === ":" ? typeEnd(masked, colon + 1, closeAt, fits) : colon;
   const i = skipSpace(masked, end);
-  const body = masked.startsWith("=>", i) ? i + 2 : masked[i] === "{" ? i : undefined;
+  const body = masked.startsWith("=>", i)
+    ? i + 2
+    : masked[i] === "{"
+      ? i
+      : undefined;
   return body === undefined ? undefined : { type: [colon, end], body };
 }
 
@@ -137,12 +154,18 @@ export function initializerStart(
   closeAt: (open: number) => number = (open) => closing(masked, open),
 ): number | undefined {
   let eq = skipSpace(masked, from);
-  if (masked[eq] === ":") eq = skipSpace(masked, typeEnd(masked, eq + 1, closeAt));
-  if (masked[eq] !== "=" || masked[eq + 1] === "=" || masked[eq + 1] === ">") return undefined;
+  if (masked[eq] === ":")
+    eq = skipSpace(masked, typeEnd(masked, eq + 1, closeAt));
+  if (masked[eq] !== "=" || masked[eq + 1] === "=" || masked[eq + 1] === ">")
+    return undefined;
   return skipSpace(masked, eq + 1);
 }
 
-/** The end of the expression starting at `start`: the first `;`, `,` or line break outside brackets. */
+/**
+ * The end of the expression starting at `start`: the first `;`, `,` or line break outside brackets that completes it.
+ * A line break doesn't complete an expression a formatter wrapped: one whose line ends in an operator, or whose next line
+ * starts with one.
+ */
 export function expressionEnd(masked: string, start: number): number {
   let depth = 0;
   for (let i = start; i < masked.length; i++) {
@@ -151,9 +174,26 @@ export function expressionEnd(masked: string, start: number): number {
     else if (")]}".includes(c)) {
       if (depth === 0) return i;
       depth--;
-    } else if (depth === 0 && (c === ";" || c === "," || c === "\n")) return i;
+    } else if (depth === 0 && (c === ";" || c === ",")) return i;
+    else if (depth === 0 && c === "\n" && !continues(masked, start, i))
+      return i;
   }
   return masked.length;
+}
+
+/** The operators that end a line before its expression's remainder, and those that start the remainder's line. */
+const TRAILING =
+  /(?:=>|[=+\-*/%&|^<>!~?:.]|\bin|\binstanceof|\btypeof|\bawait|\bvoid|\bnew)\s*$/;
+const LEADING =
+  /^\s*(?:\.(?!\.\.)|\?[.?]?|&&?|\|\|?|\*|%|\^|=|:|\+(?!\+)|-(?!-)|in\b|instanceof\b|as\b|satisfies\b)/;
+
+/** Whether the line break at `at` sits inside an expression that began at `start`. */
+function continues(masked: string, start: number, at: number): boolean {
+  const before = masked.slice(start, at);
+  if (/(?:\+\+|--)\s*$/.test(before)) return false;
+  let next = at;
+  while (next < masked.length && /\s/.test(masked.charAt(next))) next++;
+  return TRAILING.test(before) || LEADING.test(masked.slice(next, next + 64));
 }
 
 /** How far the backward and forward looks at a name's context reach. */
@@ -253,7 +293,9 @@ class Structure {
   /** The end of the body of the function whose head ends at `from` (just after its parameters or `=>`). */
   bodyEnd(from: number): number {
     const start = skipSpace(this.masked, from);
-    return this.masked[start] === "{" ? this.closing(start) : expressionEnd(this.masked, start);
+    return this.masked[start] === "{"
+      ? this.closing(start)
+      : expressionEnd(this.masked, start);
   }
 
   /**
@@ -266,12 +308,16 @@ class Structure {
     const { masked } = this;
     this.parameters = new Map();
     this.types = new Uint8Array(masked.length);
-    for (const m of masked.matchAll(/(?<![\w$.])(?:const|let|var)\s+[\w$]+\s*:/g)) {
+    for (const m of masked.matchAll(
+      /(?<![\w$.])(?:const|let|var)\s+[\w$]+\s*:/g,
+    )) {
       const start = m.index + m[0].length;
       this.types.fill(1, start, this.typeEnd(start));
     }
     // The keyword is followed by a name, a heritage clause or the body; `class` as an object's key is not.
-    for (const m of masked.matchAll(/(?<![\w$.])(class|interface)\b(?=\s*[\w${])/g)) {
+    for (const m of masked.matchAll(
+      /(?<![\w$.])(class|interface)\b(?=\s*[\w${])/g,
+    )) {
       const body = this.bodyOf(m.index + m[0].length);
       if (body === undefined) continue;
       if (m[1] === "interface") this.types.fill(1, body, this.closing(body));
@@ -279,11 +325,21 @@ class Structure {
     }
     for (const m of masked.matchAll(/(?<![\w$.])type\s+[\w$]+\s*/g)) {
       let eq = m.index + m[0].length;
-      if (masked[eq] === "<") eq = skipSpace(masked, angleEnd(masked, eq, this.closeAt));
-      if (masked[eq] !== "=" || masked[eq + 1] === "=" || masked[eq + 1] === ">") continue;
+      if (masked[eq] === "<")
+        eq = skipSpace(masked, angleEnd(masked, eq, this.closeAt));
+      if (
+        masked[eq] !== "=" ||
+        masked[eq + 1] === "=" ||
+        masked[eq + 1] === ">"
+      )
+        continue;
       this.types.fill(1, eq + 1, this.typeEnd(eq + 1));
     }
-    for (let open = masked.indexOf("("); open !== -1; open = masked.indexOf("(", open + 1)) {
+    for (
+      let open = masked.indexOf("(");
+      open !== -1;
+      open = masked.indexOf("(", open + 1)
+    ) {
       if (this.types[open] === 1 || CONTROL.test(this.before(open))) continue;
       const head = functionHead(masked, this.closing(open), this.closeAt);
       if (head === undefined || this.elseColon(open, head)) continue;
@@ -300,11 +356,15 @@ class Structure {
    */
   private bodyOf(from: number): number | undefined {
     const { masked } = this;
-    for (let i = from; i < masked.length; ) {
+    for (let i = from; i < masked.length;) {
       const c = masked.charAt(i);
       if (c === "{") return i;
       if (";:=)]}".includes(c)) return undefined;
-      i = "([".includes(c) ? this.closing(i) : c === "<" ? angleEnd(masked, i, this.closeAt) : i + 1;
+      i = "([".includes(c)
+        ? this.closing(i)
+        : c === "<"
+          ? angleEnd(masked, i, this.closeAt)
+          : i + 1;
     }
     return undefined;
   }
@@ -317,9 +377,15 @@ class Structure {
   private markProperties(open: number): void {
     const { masked } = this;
     const end = this.closing(open);
-    for (const m of masked.slice(open, end).matchAll(/(?<![\w$#])[\w$]+\s*[?!]?\s*:/g)) {
+    for (const m of masked
+      .slice(open, end)
+      .matchAll(/(?<![\w$#])[\w$]+\s*[?!]?\s*:/g)) {
       const at = open + m.index;
-      if (this.inner[at] !== open || !MEMBER_PREFIX.test(masked.slice(open, at))) continue;
+      if (
+        this.inner[at] !== open ||
+        !MEMBER_PREFIX.test(masked.slice(open, at))
+      )
+        continue;
       const start = at + m[0].length;
       this.types?.fill(1, start, this.typeEnd(start));
     }
@@ -330,10 +396,20 @@ class Structure {
    * instead: the parenthesis is in the true branch of a conditional, and with the `:` taken as a return type, the
    * expression after the body has too few `:` left to close the conditionals open before the parenthesis.
    */
-  private elseColon(open: number, head: { type: [number, number]; body: number }): boolean {
+  private elseColon(
+    open: number,
+    head: { type: [number, number]; body: number },
+  ): boolean {
     if (head.type[0] === head.type[1]) return false;
-    const pending = this.conditionals(this.statementStart(open), open, false).open;
-    return pending > 0 && this.conditionals(head.body, this.masked.length, true).closed < pending;
+    const pending = this.conditionals(
+      this.statementStart(open),
+      open,
+      false,
+    ).open;
+    return (
+      pending > 0 &&
+      this.conditionals(head.body, this.masked.length, true).closed < pending
+    );
   }
 
   /**
@@ -341,7 +417,11 @@ class Structure {
    * without their `:`, and how many `:` close conditionals that opened before `from`. A `,` starts a new expression; when
    * `stop` is set, it, a `;` or a closing bracket ends the walk.
    */
-  private conditionals(from: number, to: number, stop: boolean): { open: number; closed: number } {
+  private conditionals(
+    from: number,
+    to: number,
+    stop: boolean,
+  ): { open: number; closed: number } {
     const { masked } = this;
     let [open, closed] = [0, 0];
     for (let i = from; i < to; i++) {
@@ -349,8 +429,14 @@ class Structure {
       if ("([{".includes(c)) i = this.closing(i) - 1;
       else if (")]};".includes(c) || (c === "," && stop)) break;
       else if (c === ",") open = 0;
-      else if (c === "?" && masked[i - 1] !== "?" && !/[?.:(=]/.test(masked[i + 1] ?? "")) open++;
-      else if (c === ":") [open, closed] = open > 0 ? [open - 1, closed] : [open, closed + 1];
+      else if (
+        c === "?" &&
+        masked[i - 1] !== "?" &&
+        !/[?.:(=]/.test(masked[i + 1] ?? "")
+      )
+        open++;
+      else if (c === ":")
+        [open, closed] = open > 0 ? [open - 1, closed] : [open, closed + 1];
     }
     return { open, closed };
   }
@@ -368,7 +454,8 @@ class Structure {
   isFunctionBody(open: number): boolean {
     this.scan();
     const paren = this.bodies.get(open);
-    if (paren !== undefined) return !/(?<![\w$.])catch\s*$/.test(this.before(paren));
+    if (paren !== undefined)
+      return !/(?<![\w$.])catch\s*$/.test(this.before(paren));
     return !this.types![open] && /=>\s*$/.test(this.before(open));
   }
 
@@ -394,7 +481,10 @@ class Structure {
   /** The scope of a block-scoped declaration whose innermost open bracket is `inner`: its block, its `for` statement, or the file. */
   blockScope(inner: number | undefined): [number, number] {
     if (inner === undefined) return [0, this.masked.length];
-    if (this.masked[inner] === "(" && /(?<![\w$.])for\s*(?:await\s*)?$/.test(this.before(inner)))
+    if (
+      this.masked[inner] === "(" &&
+      /(?<![\w$.])for\s*(?:await\s*)?$/.test(this.before(inner))
+    )
       return [inner, this.bodyEnd(this.closing(inner))];
     return [inner, this.closing(inner)];
   }
@@ -427,16 +517,21 @@ function declaringKeyword(
   const before = s.before(at).replace(REST, "");
   const direct = /(?<![\w$.])(const|let|var)\s+$/.exec(before);
   if (direct !== null) return { keyword: direct[1] as Keyword, declarator: at };
-  if (/^\s*:/.test(s.after(at + name.length)) || !/[[{,:]\s*$/.test(before)) return undefined;
+  if (/^\s*:/.test(s.after(at + name.length)) || !/[[{,:]\s*$/.test(before))
+    return undefined;
   if (/,\s*$/.test(before)) {
     const keyword = listKeyword(s, at);
     if (keyword !== undefined) return { keyword, declarator: at };
   }
   // Walk out through the patterns holding the name, each at a binding position of the one around it.
-  for (let o = s.statementStart(at) - 1; o >= 0 && "{[".includes(s.masked[o]!);) {
+  for (
+    let o = s.statementStart(at) - 1;
+    o >= 0 && "{[".includes(s.masked[o]!);
+  ) {
     const lead = s.before(o).replace(REST, "");
     const keyword = /(?<![\w$.])(const|let|var)\s*$/.exec(lead);
-    if (keyword !== null) return { keyword: keyword[1] as Keyword, declarator: o };
+    if (keyword !== null)
+      return { keyword: keyword[1] as Keyword, declarator: o };
     if (/,\s*$/.test(lead)) {
       const listed = listKeyword(s, o);
       if (listed !== undefined) return { keyword: listed, declarator: o };
@@ -466,7 +561,8 @@ function parameterAt(
   // parameter property's modifiers.
   const outer = index === 0 ? at : around[index - 1]!;
   const { start, own } = s.parameterOwning(paren, outer);
-  if (!own || !PARAMETER_PROPERTY.test(s.masked.slice(start, outer))) return undefined;
+  if (!own || !PARAMETER_PROPERTY.test(s.masked.slice(start, outer)))
+    return undefined;
   if (index === 0) return scope;
   // Inside a pattern: binding positions only, not a key (`{ key: name }` binds name) or a default value.
   if (/^\s*:/.test(s.after(at + name.length))) return undefined;
@@ -481,7 +577,10 @@ export function declarationsOf(lexed: Lexed, name: string): Binding[] {
   const { masked, stripped } = s;
   const out: Binding[] = [];
   // A name after a member access's `.` is a property, but one after a rest's `...` may be a binding.
-  const names = new RegExp(`(?<![\\w$])(?<!(?<!\\.\\.)\\.)${escapeRegExp(name)}(?![\\w$])`, "g");
+  const names = new RegExp(
+    `(?<![\\w$])(?<!(?<!\\.\\.)\\.)${escapeRegExp(name)}(?![\\w$])`,
+    "g",
+  );
   for (const m of masked.matchAll(names)) {
     const at = m.index;
     const before = s.before(at);
@@ -492,15 +591,25 @@ export function declarationsOf(lexed: Lexed, name: string): Binding[] {
     if (declared !== undefined) {
       const kind = declared.keyword;
       // A destructured name is scoped like its declaration, by the brackets around the outermost pattern.
-      const outside = declared.declarator === at ? around : s.enclosing(declared.declarator);
+      const outside =
+        declared.declarator === at ? around : s.enclosing(declared.declarator);
       let scope = s.blockScope(outside[0]);
       if (kind === "var") {
-        const fn = outside.find((o) => masked[o] === "{" && s.isFunctionBody(o));
+        const fn = outside.find(
+          (o) => masked[o] === "{" && s.isFunctionBody(o),
+        );
         scope = fn === undefined ? [0, masked.length] : [fn, s.closing(fn)];
       }
       const start = s.initializerStart(at + name.length);
-      if (/(?<![\w$.])(?:const|let|var)\s+$/.test(before) && start !== undefined) {
-        out.push({ kind, scope, init: stripped.slice(start, expressionEnd(masked, start)).trim() });
+      if (
+        /(?<![\w$.])(?:const|let|var)\s+$/.test(before) &&
+        start !== undefined
+      ) {
+        out.push({
+          kind,
+          scope,
+          init: stripped.slice(start, expressionEnd(masked, start)).trim(),
+        });
       } else out.push({ kind, scope });
     } else if (
       /^\s*import\b/.test(masked.slice(s.statementStart(at), at)) &&
@@ -527,7 +636,11 @@ export function declarationsOf(lexed: Lexed, name: string): Binding[] {
  * The declaration of `name` that a use at `at` sees: the innermost one whose scope holds `at`. Undefined when none
  * does, or when two share the innermost scope.
  */
-export function resolve(lexed: Lexed, name: string, at: number): Binding | undefined {
+export function resolve(
+  lexed: Lexed,
+  name: string,
+  at: number,
+): Binding | undefined {
   const visible = declarationsOf(lexed, name)
     .filter(({ scope: [a, b] }) => a <= at && at < b)
     .sort((x, y) => x.scope[1] - x.scope[0] - (y.scope[1] - y.scope[0]));

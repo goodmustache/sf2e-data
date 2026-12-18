@@ -5,9 +5,20 @@
 // (MODEL-032), which never see a patched result, so `presenceErrors` checks them
 // on bundle entities and patched results. A test fails when the table and the
 // pinned schema differ.
-import { fromJson, type DescField, type DescOneof, type JsonValue, ScalarType } from "@bufbuild/protobuf";
+import {
+  fromJson,
+  type DescField,
+  type DescOneof,
+  type JsonValue,
+  ScalarType,
+} from "@bufbuild/protobuf";
 import { reflect, type ReflectMessage } from "@bufbuild/protobuf/reflect";
-import { labelOf, messageDesc, type MessageName, missingField } from "./schema.ts";
+import {
+  labelOf,
+  messageDesc,
+  type MessageName,
+  missingField,
+} from "./schema.ts";
 
 /**
  * Required fields per `sf2e.v1` message, as JSON names. A name may also be a
@@ -94,7 +105,9 @@ export interface PresenceOptions {
  * has container rules for them instead of field rules.
  */
 export const WHOLE_ENTITY_MESSAGES: ReadonlySet<string> = new Set([
-  ...messageDesc("Entity").oneofs.find((o) => o.name === "body")!.fields.map((f) => f.message!.name),
+  ...messageDesc("Entity")
+    .oneofs.find((o) => o.name === "body")!
+    .fields.map((f) => f.message!.name),
   "Provenance",
 ]);
 
@@ -104,7 +117,11 @@ export const WHOLE_ENTITY_MESSAGES: ReadonlySet<string> = new Set([
  */
 export const FIELD_ENTRIES: ReadonlySet<string> = new Set(
   Object.entries(REQUIRED_FIELDS).flatMap(([msg, names]) =>
-    WHOLE_ENTITY_MESSAGES.has(msg) ? [] : names.filter((n) => msg !== "Entity" || n === "id").map((n) => `${msg}.${n}`),
+    WHOLE_ENTITY_MESSAGES.has(msg)
+      ? []
+      : names
+          .filter((n) => msg !== "Entity" || n === "id")
+          .map((n) => `${msg}.${n}`),
   ),
 );
 
@@ -126,12 +143,17 @@ function present(r: ReflectMessage, f: DescField): boolean {
  * message by descriptor, so nested messages and oneofs are covered. List items are
  * skipped: they hold only field entries, which the schema layers enforce.
  */
-export function presenceErrors(name: MessageName | (string & {}), json: unknown, opts: PresenceOptions = {}): string[] {
+export function presenceErrors(
+  name: MessageName | (string & {}),
+  json: unknown,
+  opts: PresenceOptions = {},
+): string[] {
   const desc = messageDesc(name);
   const label = opts.label ?? labelOf(name);
   const except = opts.except ?? new Set<string>();
   const errors: string[] = [];
-  const join = (path: string, seg: string): string => (path ? `${path}.${seg}` : seg);
+  const join = (path: string, seg: string): string =>
+    path ? `${path}.${seg}` : seg;
 
   const walk = (r: ReflectMessage, path: string): void => {
     const msg = r.desc.name;
@@ -139,18 +161,28 @@ export function presenceErrors(name: MessageName | (string & {}), json: unknown,
       if (except.has(`${msg}.${jsonName}`)) continue;
       const field = r.desc.fields.find((f) => f.jsonName === jsonName);
       if (field) {
-        if (!present(r, field)) errors.push(missingField(label, join(path, jsonName)));
+        if (!present(r, field))
+          errors.push(missingField(label, join(path, jsonName)));
         else {
           const min = MIN_ITEMS[`${msg}.${jsonName}`];
-          if (min !== undefined && (r.get(field) as { size: number }).size < min) {
-            errors.push(`${label} needs at least ${min} items in \`${join(path, jsonName)}\``);
+          if (
+            min !== undefined &&
+            (r.get(field) as { size: number }).size < min
+          ) {
+            errors.push(
+              `${label} needs at least ${min} items in \`${join(path, jsonName)}\``,
+            );
           }
         }
         continue;
       }
-      const oneof: DescOneof | undefined = r.desc.oneofs.find((o) => o.name === jsonName);
+      const oneof: DescOneof | undefined = r.desc.oneofs.find(
+        (o) => o.name === jsonName,
+      );
       if (oneof && r.oneofCase(oneof) === undefined) {
-        errors.push(`${missingField(label, join(path, jsonName))} (one member of the oneof must be set)`);
+        errors.push(
+          `${missingField(label, join(path, jsonName))} (one member of the oneof must be set)`,
+        );
       }
     }
     for (const f of r.sortedFields) {

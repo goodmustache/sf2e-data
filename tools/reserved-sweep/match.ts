@@ -3,13 +3,20 @@ import type { SweepBlock } from "./corpus.ts";
 import type { MechBlock } from "./mechanics.ts";
 import { findWord } from "./text.ts";
 
-export interface Hits { own: number; shielded: number; first?: SweepBlock }
+export interface Hits {
+  own: number;
+  shielded: number;
+  first?: SweepBlock;
+}
 
 /**
  * Whole-word hits of every term, longest first. Name blocks match case-insensitively. A hit starting inside the span
  * of an earlier (longer) hit in the same block is shielded and not counted as own.
  */
-export function matchTerms(mech: MechBlock[], terms: string[]): Map<string, Hits> {
+export function matchTerms(
+  mech: MechBlock[],
+  terms: string[],
+): Map<string, Hits> {
   const hits = new Map<string, Hits>();
   for (const t of terms) if (!hits.has(t)) hits.set(t, { own: 0, shielded: 0 });
   const ordered = [...hits.keys()].sort((a, b) => b.length - a.length);

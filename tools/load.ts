@@ -65,25 +65,46 @@ export interface LoadResult {
   issues: LoadIssue[];
 }
 
-const isDir = (p: string): boolean => existsSync(p) && statSync(p).isDirectory();
+const isDir = (p: string): boolean =>
+  existsSync(p) && statSync(p).isDirectory();
 /** Entries of a directory, without dotfiles, sorted. */
-const entries = (p: string): string[] => (isDir(p) ? readdirSync(p).filter((n) => !n.startsWith(".")).sort() : []);
-const listDirs = (p: string): string[] => entries(p).filter((n) => isDir(join(p, n)));
+const entries = (p: string): string[] =>
+  isDir(p)
+    ? readdirSync(p)
+        .filter((n) => !n.startsWith("."))
+        .sort()
+    : [];
+const listDirs = (p: string): string[] =>
+  entries(p).filter((n) => isDir(join(p, n)));
 const isYamlFile = (p: string): boolean => p.endsWith(".yaml") && !isDir(p);
 
 /**
  * DATA-001: reports every entry of `dir` that `allowed` rejects, so a file in
  * the wrong place is not silently ignored. Dotfiles are skipped.
  */
-function reportStrays(dir: string, allowed: (name: string) => boolean, expected: string, issues: LoadIssue[]): void {
+function reportStrays(
+  dir: string,
+  allowed: (name: string) => boolean,
+  expected: string,
+  issues: LoadIssue[],
+): void {
   for (const name of entries(dir)) {
-    if (!allowed(name)) issues.push({ path: join(dir, name), message: `unexpected entry in ${expected}` });
+    if (!allowed(name))
+      issues.push({
+        path: join(dir, name),
+        message: `unexpected entry in ${expected}`,
+      });
   }
 }
 
 /** The `*.yaml` files of `dir`; anything else in it is reported. */
 function listYaml(dir: string, issues: LoadIssue[]): string[] {
-  reportStrays(dir, (n) => isYamlFile(join(dir, n)), `\`${basename(dir)}/\` (expected only \`<id>.yaml\` files)`, issues);
+  reportStrays(
+    dir,
+    (n) => isYamlFile(join(dir, n)),
+    `\`${basename(dir)}/\` (expected only \`<id>.yaml\` files)`,
+    issues,
+  );
   return entries(dir).filter((n) => isYamlFile(join(dir, n)));
 }
 
@@ -94,17 +115,22 @@ const DATE_KEYS = new Set(["releaseDate", "retrievedOn"]);
 function findUnquotedDates(node: unknown, path: string, found: string[]): void {
   if (isMap(node)) {
     for (const pair of node.items) {
-      const key = isScalar(pair.key) ? String(pair.key.value) : String(pair.key);
+      const key = isScalar(pair.key)
+        ? String(pair.key.value)
+        : String(pair.key);
       const here = path ? `${path}.${key}` : key;
       if (DATE_KEYS.has(key) && isScalar(pair.value)) {
         const type = pair.value.type;
-        if (type !== Scalar.QUOTE_DOUBLE && type !== Scalar.QUOTE_SINGLE) found.push(here);
+        if (type !== Scalar.QUOTE_DOUBLE && type !== Scalar.QUOTE_SINGLE)
+          found.push(here);
       } else {
         findUnquotedDates(pair.value, here, found);
       }
     }
   } else if (isSeq(node)) {
-    node.items.forEach((item, i) => findUnquotedDates(item, `${path}[${i}]`, found));
+    node.items.forEach((item, i) =>
+      findUnquotedDates(item, `${path}[${i}]`, found),
+    );
   }
 }
 
@@ -119,7 +145,10 @@ function readYaml(path: string, issues: LoadIssue[]): Doc | undefined {
   const doc = parseDocument(text, { prettyErrors: true, uniqueKeys: true });
   const first = doc.errors[0];
   if (first) {
-    issues.push({ path, message: `YAML parse error: ${first.message.split("\n")[0]}` });
+    issues.push({
+      path,
+      message: `YAML parse error: ${first.message.split("\n")[0]}`,
+    });
     return undefined;
   }
   const data = doc.toJS() as unknown;
@@ -129,7 +158,8 @@ function readYaml(path: string, issues: LoadIssue[]): Doc | undefined {
   }
   const unquoted: string[] = [];
   findUnquotedDates(doc.contents, "", unquoted);
-  for (const p of unquoted) issues.push({ path, message: `date \`${p}\` must be quoted` });
+  for (const p of unquoted)
+    issues.push({ path, message: `date \`${p}\` must be quoted` });
   return { path, data: data as Json };
 }
 
@@ -138,7 +168,12 @@ export function loadRoot(root: string): LoadResult {
   const issues: LoadIssue[] = [];
   const sources: LoadedSource[] = [];
 
-  reportStrays(root, (n) => n === "README.md" || isDir(join(root, n)), "the data root (expected source folders and `README.md`)", issues);
+  reportStrays(
+    root,
+    (n) => n === "README.md" || isDir(join(root, n)),
+    "the data root (expected source folders and `README.md`)",
+    issues,
+  );
   for (const sourceFolder of listDirs(root)) {
     const sourceDir = join(root, sourceFolder);
     const sourcePath = join(sourceDir, "source.yaml");
@@ -148,13 +183,21 @@ export function loadRoot(root: string): LoadResult {
     else issues.push({ path: sourcePath, message: "missing source.yaml" });
     const sourcePlaceholder = !source;
 
-    reportStrays(sourceDir, (n) => n === "source.yaml" || isDir(join(sourceDir, n)), "a source folder (expected `source.yaml` and release folders)", issues);
+    reportStrays(
+      sourceDir,
+      (n) => n === "source.yaml" || isDir(join(sourceDir, n)),
+      "a source folder (expected `source.yaml` and release folders)",
+      issues,
+    );
     const releases: LoadedRelease[] = [];
     for (const releaseFolder of listDirs(sourceDir)) {
       const releaseDir = join(sourceDir, releaseFolder);
       reportStrays(
         releaseDir,
-        (n) => (n === "release.yaml" && !isDir(join(releaseDir, n))) || ((n === "entities" || n === "overrides") && isDir(join(releaseDir, n))),
+        (n) =>
+          (n === "release.yaml" && !isDir(join(releaseDir, n))) ||
+          ((n === "entities" || n === "overrides") &&
+            isDir(join(releaseDir, n))),
         "a release folder (expected `release.yaml`, `entities/` and `overrides/`)",
         issues,
       );
@@ -166,11 +209,17 @@ export function loadRoot(root: string): LoadResult {
 
       const entities: LoadedEntity[] = [];
       const entitiesDir = join(releaseDir, "entities");
-      reportStrays(entitiesDir, (n) => isDir(join(entitiesDir, n)), "`entities/` (expected only `<id-prefix>/` folders)", issues);
+      reportStrays(
+        entitiesDir,
+        (n) => isDir(join(entitiesDir, n)),
+        "`entities/` (expected only `<id-prefix>/` folders)",
+        issues,
+      );
       for (const typeDir of listDirs(entitiesDir)) {
         for (const file of listYaml(join(entitiesDir, typeDir), issues)) {
           const doc = readYaml(join(entitiesDir, typeDir, file), issues);
-          if (doc) entities.push({ ...doc, typeDir, fileId: basename(file, ".yaml") });
+          if (doc)
+            entities.push({ ...doc, typeDir, fileId: basename(file, ".yaml") });
         }
       }
 
@@ -188,7 +237,12 @@ export function loadRoot(root: string): LoadResult {
         overrides,
       });
     }
-    sources.push({ ...(source ?? { path: sourcePath, data: {} }), folder: sourceFolder, ...(sourcePlaceholder ? { placeholder: true } : {}), releases });
+    sources.push({
+      ...(source ?? { path: sourcePath, data: {} }),
+      folder: sourceFolder,
+      ...(sourcePlaceholder ? { placeholder: true } : {}),
+      releases,
+    });
   }
 
   return { root, sources, issues };

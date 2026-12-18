@@ -25,15 +25,34 @@ export interface Build {
 export function parseAssetName(
   name: string,
   bundle?: string,
-): { kind: "site" | "version" | "bundle"; sha: string | undefined; run: number; attempt: number } | undefined;
+):
+  | {
+      kind: "site" | "version" | "bundle";
+      sha: string | undefined;
+      run: number;
+      attempt: number;
+    }
+  | undefined;
 /** Orders two build asset names by run, then attempt (negative when `a` is older). Both must parse. */
-export function compareAssetNames(a: string, b: string, bundle?: string): number;
+export function compareAssetNames(
+  a: string,
+  b: string,
+  bundle?: string,
+): number;
 /** Names of the assets that are uploaded; an asset with a null or no `state` counts as uploaded. */
-export function uploadedNames(assets: { name: string; state?: string | null }[]): string[];
+export function uploadedNames(
+  assets: { name: string; state?: string | null }[],
+): string[];
 /** The commit's current build: its complete build with the highest run, then attempt. Undefined when it has none. */
-export function latestBuild(assetNames: string[], commit: string, bundle?: string): Build | undefined;
+export function latestBuild(
+  assetNames: string[],
+  commit: string,
+  bundle?: string,
+): Build | undefined;
 /** The parsed `version.json`, or undefined when it is missing or malformed. */
-export function parseVersionInfo(text: string | undefined): VersionInfo | undefined;
+export function parseVersionInfo(
+  text: string | undefined,
+): VersionInfo | undefined;
 /** Whether delta must be rebuilt. `upstreams` maps each upstream name to its current commit. Throws on an unknown event. */
 export function needsDelta(i: {
   event: string;
@@ -50,13 +69,29 @@ export function api(args: string[], env: NodeJS.ProcessEnv): string | undefined;
  * absent. An answer without a commit or tag object, a missing tag object or a deeper nest throws, as it does in the
  * workflow. `gh` runs with `env`.
  */
-export function tagObject(repo: string, tag: string, env: NodeJS.ProcessEnv): { object: string; commit: string } | undefined;
+export function tagObject(
+  repo: string,
+  tag: string,
+  env: NodeJS.ProcessEnv,
+): { object: string; commit: string } | undefined;
 /** The commit `tag` names in `repo`, read as `tagObject` reads it, or undefined when the tag is absent. `gh` runs with `env`. */
-export function tagCommit(repo: string, tag: string, env: NodeJS.ProcessEnv): string | undefined;
+export function tagCommit(
+  repo: string,
+  tag: string,
+  env: NodeJS.ProcessEnv,
+): string | undefined;
 /** Commit the `delta` tag points at, peeling annotated tags, or undefined when the tag is absent. `gh` runs with `env`. */
-export function deltaCommit(repo: string, env: NodeJS.ProcessEnv): string | undefined;
+export function deltaCommit(
+  repo: string,
+  env: NodeJS.ProcessEnv,
+): string | undefined;
 /**
  * Text of the version file of `commit`'s current build on the `delta` release, or undefined when the
  * release, a complete build or the file is absent. `gh` runs with `env`.
  */
-export function buildVersionText(repo: string, commit: string, bundle: string | undefined, env: NodeJS.ProcessEnv): string | undefined;
+export function buildVersionText(
+  repo: string,
+  commit: string,
+  bundle: string | undefined,
+  env: NodeJS.ProcessEnv,
+): string | undefined;

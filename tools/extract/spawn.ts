@@ -23,9 +23,18 @@ export const run: RunFn = (cmd, argv) =>
       done = true;
       resolve({ code, stdout, stderr: err ?? stderr });
     };
-    const child = spawn(cmd, argv, { shell: false, env: childEnv(), stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(cmd, argv, {
+      shell: false,
+      env: childEnv(),
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     child.stdout.setEncoding("utf8").on("data", (d: string) => (stdout += d));
     child.stderr.setEncoding("utf8").on("data", (d: string) => (stderr += d));
-    child.on("error", (e: NodeJS.ErrnoException) => finish(e.code === "ENOENT" ? 127 : 1, e.code === "ENOENT" ? "not found" : e.message));
+    child.on("error", (e: NodeJS.ErrnoException) =>
+      finish(
+        e.code === "ENOENT" ? 127 : 1,
+        e.code === "ENOENT" ? "not found" : e.message,
+      ),
+    );
     child.on("close", (code) => finish(code ?? 1));
   });

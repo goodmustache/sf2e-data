@@ -12,7 +12,12 @@ export interface Upstream {
  * tag's commit, which is also `object`, whose current complete build must have a version file naming that commit
  * and channel `delta`; the version is that file's. Throws naming the repository when it can't resolve.
  */
-export function resolveUpstream(i: { channel: "delta" | "semver"; repo: string; tag?: string; env: NodeJS.ProcessEnv }): {
+export function resolveUpstream(i: {
+  channel: "delta" | "semver";
+  repo: string;
+  tag?: string;
+  env: NodeJS.ProcessEnv;
+}): {
   upstream: Upstream;
   object: string;
   version: string;
@@ -36,7 +41,10 @@ export const LOCK_WORKSPACE: "";
  * resolves it from `repo` (case-insensitively) at a short name that is a prefix of `object`. Throws at the first of
  * RELEASE-006's eight checks (including the cache label and the sha512 integrity), then its patch check, that fails.
  */
-export function assertLocked(lockText: string, expected: { repo: string; object: string }): void;
+export function assertLocked(
+  lockText: string,
+  expected: { repo: string; object: string },
+): void;
 
 /**
  * The arguments of the schema install: `--no-env-file`, `configFile` as `--config=`, `install --linker isolated`, and

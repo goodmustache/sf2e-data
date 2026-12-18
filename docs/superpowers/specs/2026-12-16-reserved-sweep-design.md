@@ -1,9 +1,11 @@
 # Reserved-terms sweep tool
 
 ## Intent
+
 `reserved-terms.yaml` lists Paizo proper nouns. `allowAsName: true` marks the ones the ORC mechanics text itself uses; validation (DATA-016) flags the others in author-written prose.
 
 Today the list comes from a throwaway program and hand calls that nobody can rerun:
+
 - a Go program kept outside the repository;
 - notes in gitignored `raw/orc-cup/sweep.md`;
 - prose rules in `sources/README.md`.
@@ -11,6 +13,7 @@ Today the list comes from a throwaway program and hand calls that nobody can rer
 When a book or errata joins the corpus, the list must be regenerated the same way, with the earlier hand calls kept. This tool makes that one command.
 
 ## Goals
+
 - `bun run reserved:sweep` reads the local corpus (`raw/corpus/<book>/blocks.jsonl`, books from `raw/corpus/manifest.json`). It recomputes `allowAsName` for every unpinned entry, adds and drops derived phrases, and rewrites `reserved-terms.yaml`.
 - It prints one line per change, with evidence: the book id, printed page and block id of the first own hit, never corpus text.
 - `--check` writes nothing and exits 1 if the file would change.
@@ -18,16 +21,19 @@ When a book or errata joins the corpus, the list must be regenerated the same wa
 - On today's corpus, with today's hand calls pinned, `--check` exits 0. The only diff the tool PR makes to the list is the added `pinned` fields.
 
 ## Non-goals
+
 - Archives of Nethys lookups. They stay manual (one page at a time, names only) and their outcomes are pins.
 - Choosing new candidate terms. A maintainer adds a new book's setting names as `allowAsName: false` entries; the sweep decides them.
 - Running in CI. CI has no corpus; it runs the fixture tests only.
 
 ## Anti-goals
+
 - Corpus text never leaves the corpus: not in output, tests, fixtures, commits or PR text.
 - No Paizo proper noun appears under `tools/`. That code is Apache-2.0, and Reserved Material belongs only in the carved-out list. Any rule in the Go program that names a setting term becomes a pin or a generic rule instead: plane names, iconic characters, NPC heading drops. Book ids come from the manifest, not code.
 - No silent change to a hand call.
 
 ## Constraints
+
 - The list format stays: printable ASCII, sorted by term, one `- { term: "...", allowAsName: bool }` entry per line, apostrophe twins as one term. `pinned` adds an optional third key.
 - The `#` legal header is kept byte-for-byte.
 - `tools/reserved.ts` accepts `pinned` (a non-empty string) and rejects other unknown keys as before. The fixture list stays valid.
@@ -35,14 +41,16 @@ When a book or errata joins the corpus, the list must be regenerated the same wa
 - Matching is whole-word and case-sensitive, apostrophes folded, longest term first. A hit inside a longer listed term is shielded by it.
 
 ## Approaches
+
 1. **Port the Go program's rules to TypeScript, with pins for hand calls (chosen).** It is reproducible and tested, and pins record judgement the heuristics can't make. The user chose pins in the list and a rewrite-plus-report run.
 2. **Report-only tool.** It prints proposals and a person edits the file. Rejected: the hand edits drift, and nothing checks the list against the corpus.
 3. **Separate overrides file.** Rejected: a second file of Paizo names would need the LICENSE and NOTICE carve-out extended.
 
 ## Design
+
 The tool is a new set of modules under `tools/reserved-sweep/` with a CLI entry point, plus the package script `reserved:sweep`. The Go program (to be copied into the plan as reference rules, not committed) gives the rules below.
 
-1. **Load the blocks** of every manifest book. A table's text is its cells joined by ` | ` within a row and ` ; ` between rows.
+1. **Load the blocks** of every manifest book. A table's text is its cells joined by `|` within a row and `;` between rows.
 
 2. **Find rules entries** (per `entry` id). An entry is a rules entry when any of these holds:
    - its heading ends in a rules suffix: FEAT, ITEM, SPELL, CANTRIP, CREATURE, HAZARD, STARSHIP, VEHICLE, BACKGROUND, RITUAL, DISEASE, COMPUTER, RESEARCH, ARMOR, WEAPON, DRONE, with an optional level;
@@ -101,7 +109,9 @@ The tool is a new set of modules under `tools/reserved-sweep/` with a CLI entry 
    - 2: no corpus, or a malformed list.
 
 ## Pins to add in the tool PR
+
 Each pin's reason is a short phrase such as "iconic character", "boon name equals scenario title", "AoN: hosted" or "narrative tail, #234":
+
 - the hand calls in `raw/orc-cup/sweep.md`;
 - every Lore entry decided by an Archives of Nethys lookup;
 - #234's calls: Azlanti Star Empire false, Invasion's Edge true;
@@ -109,7 +119,9 @@ Each pin's reason is a short phrase such as "iconic character", "boon name equal
 - every other entry the tool can't reproduce. List each in the PR description, grouped by cause.
 
 ## Tests
+
 Fixtures are invented corpora: a tiny `manifest.json` and `blocks.jsonl` files with made-up names. Write at least one test per rule:
+
 - entry detection;
 - each mechanics-text case;
 - the marker-sentence filter;
@@ -127,17 +139,20 @@ Fixtures are invented corpora: a tiny `manifest.json` and `blocks.jsonl` files w
 - exit 2 cases.
 
 ## Docs and specs
+
 - `sources/README.md`: replace "rerun the ORC-text sweep" prose with the command, the pin rule and the review step: read the change report and pin any judgement the rules miss.
 - DATA-016 points to the sweep requirement.
 - A new requirement for the sweep, with the next free DATA id, states the inputs, the pins, the output, the report and the exit codes. Its tests cite it.
 
 ## Decisions from the builder check
+
 - **Reference rules.** The Go program is at `raw/orc-cup/sw3-main.go` in the main sf2e-data checkout (gitignored, never committed or pasted: it names setting terms). Its full regexes and lists are the reference; where it and this summary differ, the program wins. It recognised:
   - glossary blocks by a heading path containing "glossary";
   - hacking and research by entry path, `#rules-1` meaning the lead-in;
   - a long block as 25 or more words with no digit.
 
   `raw/orc-cup/sweep.md` holds names and reasons only. The builder may read it and copies names and reasons only. Both were run on every book in the corpus manifest. The extractor already keeps only Chronicle pages of scenarios and skips Supplement/.
+
 - **Header.** The writer copies the file's `#` header as it is. The tool PR updates the lines describing the format and the rerun step, to mention `pinned` and the command. The legal paragraph (the first 8 lines) stays byte-identical. (my call)
 - **New entries** (user's call): when the tool derives an entry today's list lacks, the tool PR accepts it. Each one is listed with its evidence in the PR description. Such an entry can only allow more names.
 - **Pinned entries** take part in matching, phrase derivation and the redundancy rules like any listed term, with their pinned value. They're only exempt from being changed or dropped. (my call)
@@ -146,8 +161,8 @@ Fixtures are invented corpora: a tiny `manifest.json` and `blocks.jsonl` files w
 - **Starting point.** Build from origin/main; the local main checkout is behind.
 
 ## Left to the builder
+
 - Module split and names.
 - How to share the corpus block reader with `tools/extract/cli.ts`.
 - The exact report formatting within the shapes above.
 - Whether derived phrases and the Lore check are separate passes.
-

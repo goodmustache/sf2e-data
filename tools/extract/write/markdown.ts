@@ -23,11 +23,15 @@ function escapeCell(cell: string): string {
 /** Rows are padded to the widest row, so a one-cell banner row keeps its label in the first column. */
 function tableLines(cells: string[][]): string[] {
   const width = Math.max(1, ...cells.map((r) => r.length));
-  const row = (r: string[]): string => `| ${Array.from({ length: width }, (_, i) => escapeCell(r[i] ?? "")).join(" | ")} |`;
+  const row = (r: string[]): string =>
+    `| ${Array.from({ length: width }, (_, i) => escapeCell(r[i] ?? "")).join(" | ")} |`;
   const lines: string[] = [];
   cells.forEach((r, i) => {
     lines.push(row(r));
-    if (i === 0) lines.push(`| ${Array.from({ length: width }, () => "---").join(" | ")} |`);
+    if (i === 0)
+      lines.push(
+        `| ${Array.from({ length: width }, () => "---").join(" | ")} |`,
+      );
   });
   return lines;
 }
@@ -38,8 +42,16 @@ export function blockLines(block: Block): string[] {
 }
 
 function commentLine(block: Block): string {
-  const parts = [`id=${block.entry}`, `p=${block.page ?? ""}`, `pdf=${block.pdfPage}`];
-  if (block.entryType !== undefined) parts.push(`type=${block.entryType}`, `traits=${(block.traits ?? []).join(",")}`);
+  const parts = [
+    `id=${block.entry}`,
+    `p=${block.page ?? ""}`,
+    `pdf=${block.pdfPage}`,
+  ];
+  if (block.entryType !== undefined)
+    parts.push(
+      `type=${block.entryType}`,
+      `traits=${(block.traits ?? []).join(",")}`,
+    );
   parts.push(`class=${block.class}`);
   return `<!-- ${parts.join(" ")} -->`;
 }
@@ -66,8 +78,14 @@ function render(blocks: Block[], file: string, placement: Placement): string {
     if (b.entry !== entry) {
       entry = b.entry;
       let same = 0;
-      while (same < path.length && same < b.headings.length - 1 && path[same] === b.headings[same]) same++;
-      for (let i = same; i < b.headings.length; i++) lines.push(`${"#".repeat(Math.min(i + 1, 6))} ${b.headings[i]}`);
+      while (
+        same < path.length &&
+        same < b.headings.length - 1 &&
+        path[same] === b.headings[same]
+      )
+        same++;
+      for (let i = same; i < b.headings.length; i++)
+        lines.push(`${"#".repeat(Math.min(i + 1, 6))} ${b.headings[i]}`);
       if (b.headings.length === 0) lines.push(`# ${b.entry}`);
       lines.push(commentLine(b), "");
       path = b.headings;
@@ -80,7 +98,11 @@ function render(blocks: Block[], file: string, placement: Placement): string {
 }
 
 /** Reading view: one file per top path level, split at the second level when over the size limit. */
-export function writeMarkdown(dir: string, blocks: Block[], placement: Placement): void {
+export function writeMarkdown(
+  dir: string,
+  blocks: Block[],
+  placement: Placement,
+): void {
   const files: { name: string; blocks: Block[] }[] = [];
   for (const run of runsBy(blocks, (b) => b.headings[0] ?? "")) {
     const top = slug(run[0]?.headings[0] ?? "") || SECTION_FALLBACK;
@@ -91,7 +113,10 @@ export function writeMarkdown(dir: string, blocks: Block[], placement: Placement
     }
     for (const sub of runsBy(run, (b) => b.headings[1] ?? "")) {
       const second = slug(sub[0]?.headings[1] ?? "");
-      files.push({ name: second === "" ? top : `${top}-${second}`, blocks: sub });
+      files.push({
+        name: second === "" ? top : `${top}-${second}`,
+        blocks: sub,
+      });
     }
   }
   files.forEach((f, i) => {

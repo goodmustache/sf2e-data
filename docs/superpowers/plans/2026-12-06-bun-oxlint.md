@@ -62,6 +62,7 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 ### Task 1: Living specs first
 
 **Files:**
+
 - Modify: `docs/specs/data-pipeline.md` (DATA-004, DATA-006, DATA-022; add DATA-023), `docs/specs/release.md` (RELEASE-001, -006, -007, -009, -010), `docs/specs/README.md`
 
 - [ ] **Step 1: Sweep**: `rg -n -w 'node|Node|pnpm|pnpm-lock\.yaml|pnpm-workspace\.yaml|PNPM_HOME|npm' docs/specs`.
@@ -83,24 +84,27 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 ### Task 2: Bun as runtime and package manager
 
 **Files:**
+
 - Modify: `package.json`; Create: `bunfig.toml`, `bun.lock`; Delete: `pnpm-lock.yaml`, `pnpm-workspace.yaml` (if present)
 - Modify: shebangs of `scripts/*.mjs` (except `cli.mjs`, `repo-guard.mjs`) and `.claude/hooks/*.mjs` (`tools/*.ts` have none)
 - Create: `test/toolchain.test.ts`
 - Modify: `test/workflow.test.ts:724` (RELEASE-001's assertion on the `release:check` script)
 
 **Interfaces:**
+
 - Produces: scripts `validate: "bun tools/validate.ts sources"`, `validate:fixtures: "bun tools/validate.ts fixtures/sources --fixtures"`, `bundle: "bun tools/bundle.ts"`, `attribution: "bun tools/attribution.ts"`, `attribution:check: "bun tools/attribution.ts --check"`, `test: "bun --bun vitest run"`, `spec:check`/`guard`/`release:check` as `bun scripts/…`; `typecheck` unchanged.
 
 - [ ] **Step 1: Failing tests** in `test/toolchain.test.ts`, the five from sf2e-schema's Task 2 (titles cite RELEASE-010/RELEASE-007), with: each script this task sets (Interfaces) equals its string exactly, by name, so Task 5's `lint: "oxlint --type-aware"` doesn't break it; no script contains `pnpm` or matches `/\bnode\b/`; the shebang test covers the `.mjs` files under `scripts/` and `.claude/hooks/` whose first line starts with `#!`, except `scripts/repo-guard.mjs` (modules such as `scripts/cli.mjs` and `scripts/upstream-request.mjs` have none and aren't checked), and a separate test asserts no file under `tools/` starts with `#!` (it passes before the change too: it pins that the tools stay shebang-free). In `test/workflow.test.ts:724`, RELEASE-001's script assertion becomes `"bun scripts/release.mjs check"` (the step's `run` changes in Task 7).
 - [ ] **Step 2:** `bun --bun vitest run test/toolchain.test.ts test/workflow.test.ts -t "RELEASE-007|RELEASE-010|RELEASE-001"` → the 5 toolchain tests copied from sf2e-schema and RELEASE-001's script test FAIL; the `tools/` shebang test passes.
 - [ ] **Step 3: Implement.** First, while pnpm's `node_modules` is still in place, write the pnpm-era bundle: `bun tools/bundle.ts --out <scratch>/pnpm-era`. In `package.json`: `packageManager` → `bun@1.4.5`, `engines` → `{ "bun": ">=1.4.5" }` (the `node` engine goes), and the scripts as in Interfaces. Write `bunfig.toml` (Global Constraints). Change the shebang of each `.mjs` file under `scripts/` and `.claude/hooks/` that starts with `#!`, except `scripts/repo-guard.mjs`, to `#!/usr/bin/env bun`. Then migrate the lockfile, so no version drifts: `rm -rf node_modules && bun install` (Bun reads `pnpm-lock.yaml` and writes `bun.lock` from it). That install exits 1, and that is expected: it prints `error: Integrity check failed for tarball: @goodmustache/sf2e-schema`, `error: failed to download @goodmustache/sf2e-schema@github:goodmustache/sf2e-schema#8e2fed8376b7eb974d25b3626b88eec1e82ef67e: IntegrityCheckFailed` and `Failed to install 1 package`, and still writes `bun.lock`, which records the schema as its 40-hex commit (`#8e2fed8…`, with pnpm's integrity). Any other error is not expected: stop. The RELEASE-006 check rejects that entry anyway, so re-resolve it alone: `bun update @goodmustache/sf2e-schema` → exit 0, `#3833801` (the v0.2.0 tag object); `git diff --no-index` of the two lockfiles shows only that one `packages` line changed (its spec, `^2.17.0` dependency range, `goodmustache-sf2e-schema-3833801` and Bun's integrity), and `bun update` leaves the schema dependency in `package.json` at `github:goodmustache/sf2e-schema#v0.2.0`. Then `bun install --frozen-lockfile` → exit 0. Check the versions as sf2e-schema's Task 2 Step 3 does; the only expected difference is the schema's entry (pnpm's tarball URL, Bun's `github:…#3833801`). Then `git rm -q pnpm-lock.yaml`. `bun pm untrusted` → 0.
 - [ ] **Step 4:** toolchain tests PASS; `bun run typecheck`, `bun run validate`, `bun run validate:fixtures`, `bun run attribution:check`, `bun run bundle` exit 0 (write the bundle to `<scratch>/bun-era` with `--out` and `diff -r <scratch>/pnpm-era <scratch>/bun-era` prints nothing). Before the commit, `bun run test` fails only on the baseline (`HEAD` still has `pnpm-lock.yaml`).
-  Expected red after the commit: `bun run test` fails `test/log-escape.test.ts` (5, Task 3), `test/setup-claude.test.ts` (1, Task 8), and `test/upstream.test.ts` (Task 4) and `test/workflow.test.ts` (Task 7) at import; `bun run spec:check` fails on DATA-023 (Task 5).
+      Expected red after the commit: `bun run test` fails `test/log-escape.test.ts` (5, Task 3), `test/setup-claude.test.ts` (1, Task 8), and `test/upstream.test.ts` (Task 4) and `test/workflow.test.ts` (Task 7) at import; `bun run spec:check` fails on DATA-023 (Task 5).
 - [ ] **Step 5: Commit**, message "Run tools, scripts and installs on Bun".
 
 ### Task 3: Tests run on Bun
 
 **Files:**
+
 - Modify: `test/helpers/env-scan.ts`, `test/env.test.ts`, `test/site.test.ts:199`, `test/log-escape.test.ts` (stubs 109, 232, 260, 330 and the `git` stub at 356; spawns at 42, 122, 736; `ENOENT` wording; the deleted-working-directory test at 853-863), `test/upstream.test.ts` (`--input-type=module -e`), `test/workflow.test.ts:861`, `test/guard-git.test.ts:27`, `test/archive.test.ts:123`, `test/pages.test.ts` (236, 258, 560, 573), `test/delta.test.ts` (251, 267), `test/release.test.ts:55`, `tools/test/*.test.ts` (`bundle` 276, `validate` 484 and 495, `pipeline` 56, 64, 84, 91, 104, 126, 170, 258), every other spawn the sweep finds. `test/env.test.ts` scans the source text of every file, including those that fail at import (`test/upstream.test.ts`, `test/workflow.test.ts`), so each one is fixed here
 
 - [ ] **Step 1: Failing tests**: the two RELEASE-010 scan tests from sf2e-schema's Task 3 (`violations` flags a `process.execPath` child without `--no-env-file` first; allows one with it), plus one that flags a `#!${process.execPath}` fake without `--no-env-file` in its shebang and allows `#!${process.execPath} --no-env-file`.
@@ -113,17 +117,19 @@ The plan is committed first, on its own, so every later `git status --porcelain`
   - The deleted-working-directory test (`pages.mjs`, RELEASE-009): on Bun a deleted working directory raises nothing, and `resolve(out)` goes on to `gh`, which would be a live GitHub call. `pages.mjs` has no code of its own for that case: the test exercised its top-level catch, which quotes any system error, and that catch stays (no spec clause names the working directory). Replace the test with a system error `pages.mjs` meets before its first `gh` call: `--out` an existing directory it can't read. `mkdirSync(join(dir, "locked"))`, `chmodSync(…, 0o000)` (restore `0o755` in `finally`), a `gh` stub first on `PATH` that writes a `gh-called` marker and exits 9, then run `pages.mjs --out locked` from `dir` with `GH_REPO=o/r` and `GH_TOKEN=t`. Expect status 1, stderr exactly one line matching `/^pages: "EACCES: permission denied, scandir '/` (verified on Bun 1.4.5: `pages: "EACCES: permission denied, scandir '<abs path>'"`), and no marker. Title `"[RELEASE-009] pages.mjs quotes the error of an output directory it can't read"`. (`--out file/site` under a regular file doesn't work: `existsSync` returns false there, so `pages.mjs` calls `gh` first.) The test needs a non-root user, which the CI runner is. Show once that it can fail: without the `chmodSync`, `gh` gets called and the marker assertion fails; then restore the `chmodSync`.
   - Sweep: `rg -n 'spawnSync|execFileSync|execFile\(|spawn\(|"node"|env node|input-type' test tools/test`.
 - [ ] **Step 4:** `bun --bun vitest run test tools/test --exclude test/upstream.test.ts --exclude test/workflow.test.ts --exclude test/setup-claude.test.ts` → PASS.
-  Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8), and `test/upstream.test.ts` (Task 4) and `test/workflow.test.ts` (Task 7) at import; `bun run spec:check` fails on DATA-023 (Task 5).
+      Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8), and `test/upstream.test.ts` (Task 4) and `test/workflow.test.ts` (Task 7) at import; `bun run spec:check` fails on DATA-023 (Task 5).
 - [ ] **Step 5: Commit**, message "Run the tests' child processes on Bun without .env files".
 
 ### Task 4: Schema install and lock check on Bun (RELEASE-006)
 
 **Files:**
+
 - Modify: `scripts/upstream.mjs`, `scripts/upstream.d.mts`, `scripts/delta.mjs` (`tagCommit` → `tagObject`), `scripts/delta.d.mts`
 - Modify: `test/upstream.test.ts`, `test/delta.test.ts`, `test/helpers/lock.ts`, `test/helpers/gh.ts` (`writeGhStub` through `writeBunStub`)
 - Create: `test/helpers/bun-stub.ts` (also exports `plantBunConfig(dir)` and `PLANTED_OPTIONS`), `test/bun-stub.test.ts`, `test/bun-install.test.ts`
 
 **Interfaces:**
+
 - `tagObject(repo: string, tag: string, env?: NodeJS.ProcessEnv): { object: string; commit: string } | undefined` in `delta.mjs`, declared in `delta.d.mts` the way `tagCommit` is today (`env` optional): `object` is `repos/{repo}/git/ref/tags/{tag}`'s `object.sha`; `commit` is that sha for a commit object, or `git/tags/{sha}`'s `object.sha` for a tag object (unchanged peeling rules and errors). `tagCommit(repo, tag, env)` = `tagObject(repo, tag, env)?.commit`.
 - `resolveUpstream(...)` returns `{ upstream: { repo, ref, commit }, object, version }`; `object` is the tag's object (semver) or the commit (delta).
 - `packageJsonWithOverride(text: string, spec: string): string` replaces `workspaceWithOverride`: first checks `spec` against `SPEC` as today (`the override must be github:<owner>/<name>#<ref>, got <value>`), then parses `text`, throws `package.json already has overrides, so the schema override can't be added` when `overrides` is an own key, else sets `overrides = { "@goodmustache/sf2e-schema": spec }` and returns `JSON.stringify(pkg, null, 2) + "\n"`.
@@ -135,6 +141,7 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 `parseJsonText(text: string, what: string, { trailingCommas = false } = {}): unknown` in `upstream-request.mjs` (declared in `upstream-request.d.mts`) is the one JSON reader for everything the pin check relies on: `readPin`, `packageJsonWithOverride` (through its `package.json` read), the installed `package.json`, and `bun.lock`. `JSON.parse` keeps a repeated key's last value while Bun's lockfile reader keeps its first, so a lock with two `packages` blocks could pass the checks on the second while Bun installs from the first. In one pass it copies the text, dropping a comma followed (after JSON whitespace) by `}` or `]` when `trailingCommas` is set; it keeps a `Set` of keys per open object, decodes each key with `JSON.parse` of its string literal, and throws `${what} is not valid JSON: duplicate key ${escapeForLog(key)}` on a repeat. Otherwise it returns `JSON.parse` of the copy, so on valid input it equals `JSON.parse`; a syntax error throws `${what} is not valid JSON: ${escapeForLog(message)}` with the original as `cause`. `parseBunLock(text)` is `parseJsonText(text, "bun.lock", { trailingCommas: true })`.
 
 `assertLocked` checks, in order, failing at the first (`SCHEMA` = `@goodmustache/sf2e-schema`; every value from the lock is printed through `escapeForLog`, so it appears quoted; `repo` and `object` were validated where they were read and are printed as they are):
+
 1. `parseBunLock` (a syntax error or a repeated key).
 2. Count the workspaces whose `dependencies`, `devDependencies`, `optionalDependencies` or `peerDependencies` has `SCHEMA` as an own key (each occurrence counts): ≠ 1 → `bun.lock lists ${SCHEMA} ${n} times in its workspaces`.
 3. That workspace ≠ `LOCK_WORKSPACE` → `bun.lock lists ${SCHEMA} in ${escapeForLog(ws)}, not the root package`.
@@ -155,12 +162,13 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 - [ ] **Step 2:** `bun --bun vitest run test/upstream.test.ts test/delta.test.ts test/bun-stub.test.ts test/bun-install.test.ts` → `test/upstream.test.ts` and `test/bun-install.test.ts` fail at import, and the new tests in the other files FAIL, except `test/bun-stub.test.ts` and the `tagCommit` test, which pass: they pin a test helper and an unchanged function.
 - [ ] **Step 3: Implement** per Interfaces; delete the pnpm-lock parser; update `upstream.d.mts`/`delta.d.mts` (`env` keeps today's optional `env?: NodeJS.ProcessEnv`); header comments describe Bun.
 - [ ] **Step 4: Verify the real flags once**: in a scratch copy of the repo, add `"postinstall": "printf '%s' \"${PLANTED-unset}\" > env.out"` to the copy's `package.json` scripts (scripts aren't in `bun.lock`, so `--frozen-lockfile` still passes; checked on Bun 1.4.5), and plant `bunfig.toml` (`preload = ["./p.js"]`), `p.js` (writes `planted`) and `.env` (`PLANTED=yes`) at its root, then `f="$(mktemp)"; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" scripts/upstream.mjs install --channel semver --out "$(mktemp)"` (with `GH_TOKEN` from `gh auth token`) → exit 0, `env.out` is `unset`, no `planted` file, `bun.lock` unchanged. The check can fail: an install that loaded the `.env` writes `yes` (Bun gives lifecycle scripts the `.env` values). The real install downloads from api.github.com unauthenticated: a rate-limit failure there is not a code failure; retry later. Then the tests PASS.
-  Expected red: `bun run typecheck` reports exactly one error, TS2305 at `test/workflow.test.ts:10` (`lockedSchemaCommit` is gone; Task 7); `bun run test` fails `test/setup-claude.test.ts` (1, Task 8) and `test/workflow.test.ts` at import (Task 7); `bun run spec:check` fails on DATA-023 (Task 5).
+      Expected red: `bun run typecheck` reports exactly one error, TS2305 at `test/workflow.test.ts:10` (`lockedSchemaCommit` is gone; Task 7); `bun run test` fails `test/setup-claude.test.ts` (1, Task 8) and `test/workflow.test.ts` at import (Task 7); `bun run spec:check` fails on DATA-023 (Task 5).
 - [ ] **Step 5: Commit**, message "Install the schema with Bun and check bun.lock".
 
 ### Task 5: Oxlint (DATA-023)
 
 **Files:**
+
 - Create: `.oxlintrc.json` (copy sf2e-schema's; adjust the protected-file overrides), `test/lint.test.ts`
 - Modify: `package.json` (`lint: "oxlint --type-aware"`, devDependencies), `bun.lock`, flagged files (`scripts/build-site.mjs`, `scripts/cli.d.mts`, …)
 
@@ -168,7 +176,7 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 - [ ] **Step 2:** `bun --bun vitest run test/lint.test.ts` → FAIL.
 - [ ] **Step 3: Implement**: `bun add -d --exact oxlint@1.96.0 oxlint-tsgolint@7.0.2009`; copy `.oxlintrc.json`; `bun run lint`; fix (spike: 8 `no-unnecessary-type-assertion`, 5 `no-base-to-string`, 3 `require-array-sort-compare`, 3 `no-unused-vars`, `preserve-caught-error` in `scripts/build-site.mjs` (add `{ cause }`) and `scripts/cli.mjs` (override with reason), 1 `restrict-template-expressions`, 1 `no-explicit-any` in `scripts/cli.d.mts`, 1 `no-regex-spaces`, and 1 `no-implied-eval` at `test/helpers/workflow.ts:415`, the harness's GitHub-expression evaluator, which gets sf2e-schema's per-file override with its reason line). No repo-wide `off`.
 - [ ] **Step 4:** `bun run lint` exit 0; tests PASS; `bun run spec:check` exit 0; `bun run validate` and `bun run bundle` unchanged.
-  Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8) and `test/workflow.test.ts` at import (Task 7); `bun run typecheck` reports TS2305 at `test/workflow.test.ts:10` (Task 7).
+      Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8) and `test/workflow.test.ts` at import (Task 7); `bun run typecheck` reports TS2305 at `test/workflow.test.ts:10` (Task 7).
 - [ ] **Step 5: Commit**, message "Lint with type-aware Oxlint".
 
 ### Task 6: Git hooks, Claude Code hooks and settings (DATA-022)
@@ -179,7 +187,7 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 - [ ] **Step 2:** `bun --bun vitest run test/guard-git.test.ts test/toolchain.test.ts` → every new test FAILS except the allowed `BUN_OPTIONS=x git status` row (today's `SETS_ENVIRONMENT` is `GIT_*|PATH`, so the two `BUN_OPTIONS` refusal rows fail), the planted-config githook tests, the guard-git planted-config test (the old `settings.json` command runs `node`, Bun's `node` link under `bun --bun vitest`, which runs the planted preload) and the stop-spec-check behaviour test included (`planted` exists).
 - [ ] **Step 3: Implement** by copying sf2e-schema's files and diffing; keep sf2e-data's own messages and IDs.
 - [ ] **Step 4:** tests PASS; `bun run lint` exit 0. (With the precondition holding, the Step 5 commits run the new hooks.)
-  Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8) and `test/workflow.test.ts` at import (Task 7); `bun run typecheck` reports TS2305 at `test/workflow.test.ts:10` (Task 7).
+      Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8) and `test/workflow.test.ts` at import (Task 7); `bun run typecheck` reports TS2305 at `test/workflow.test.ts:10` (Task 7).
 - [ ] **Step 5: Commit, run by the user**, as sf2e-schema's Task 6 Step 5: `.githooks/` differs from `HEAD`, so stage the files after `bun scripts/repo-guard.mjs`, print the two commands (the commit, message "Run the git and Claude Code hooks on Bun without tree config"; then `git commit --allow-empty --no-gpg-sign -m t && git reset -q --soft HEAD~1`) and ask the user to run them with `! `. Don't run them yourself; afterwards check the subject and a clean `git status --porcelain`.
 
 ### Task 7: CI and publish workflows (DATA-006, RELEASE-007)
@@ -187,6 +195,7 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 **Files:** `.github/workflows/ci.yml`, `.github/workflows/publish.yml`, `test/helpers/workflow.ts` (stub `PNPM` at 316-340 → stub `bun`; skip regex at 469; `GITHUB_PATH`), `test/workflow.test.ts` (`PINNED` at 24, the publish jobs' and deploy's `not.toContain("pnpm")` at 211 and 248, the build-job tests at 356-370, 404-418 and 444-452, `dataRepo` at 374-387, `schemaRepo` at 391-397, the RELEASE-001 step at 717-724)
 
 **Interfaces:**
+
 - The `No node` step, setup-bun and cache steps exactly as sf2e-schema's Task 7.
 - Stub `bun` (replaces stub `pnpm`) and the harness's stub `gh` (`STUB` at 167) are written with `writeBunStub` (Task 4). Stub `bun` accepts and logs `--no-env-file`, `--config=…`, `--tsconfig-override=…`, `--bun`, `--linker …`, plus `ghToken` and `expected` as the pnpm stub does; for `install` it links the repository's `node_modules` entries into the working directory's `node_modules` (as the pnpm stub does at 318-339, so the real schema is installed) and, when `package.json` has `overrides["@goodmustache/sf2e-schema"]` = `github:<repo>#<40 hex>`, rewrites the schema's `packages` entry `[0]` in `bun.lock` to `@goodmustache/sf2e-schema@github:<repo>#<first 7 hex>`; logs and exits 0 for `run <script>` and `--filter … build`; hands any call whose first argument after the accepted options is a path ending `.mjs` or `.ts`, relative or absolute, to the real Bun: `spawnSync(process.execPath, ["--no-env-file", ...argv], { stdio: "inherit", env })`, with `env` its own plus `BUN_OPTIONS`, `BUN_INSPECT`, `BUN_INSPECT_PRELOAD` and `BUN_INSPECT_CONNECT_TO` restored from their four `STUB_*` copies (so a step that forgets one of the `env -u` names still shows), exiting with the child's status. That covers `bun scripts/*.mjs …`, `bun tools/*.ts …`, and the per-commit step's `bun --no-env-file --config=… --tsconfig-override=… "$copy/scripts/repo-guard.mjs"` and `"$guard"`, whose copy sits under `$RUNNER_TEMP/guard`; the step's own `--no-env-file`, `--config=` and `--tsconfig-override=` reach the real Bun in `argv`. Like real Bun, the stub exits non-zero on `install` when `--tsconfig-override` is present, printing `error: bun install has no --tsconfig-override flag.`, so an install step that passes it fails.
 - `runJob` honours `GITHUB_PATH` and skips `oven-sh/setup-bun@` and `actions/cache@`; `JobInput` gains `steps?: Step[]`; `JobRun.pnpm`/`PnpmCall` become `bun`/`BunCall`. The stub's log also keeps the `--config=` path apart from the argv (`configFile`), so the argv can be compared with `<f>` normalized.
@@ -207,7 +216,7 @@ The plan is committed first, on its own, so every later `git status --porcelain`
 - [ ] **Step 2:** `bun --bun vitest run test/workflow.test.ts` → the new and updated tests FAIL, the planted-config step test included (`planted` exists).
 - [ ] **Step 3: Implement** the workflows (plan-delta, build-delta, plan-semver, build-semver and deploy get setup-bun + No node; build jobs: setup-bun, No node, "Repo guard" (`bun run guard`), cache, then "Install the schema" and the other checks; `node scripts/X` → `bun scripts/X`; `pnpm X` → `bun run X`; publish jobs unchanged) and the harness.
 - [ ] **Step 4:** `bun --bun vitest run test/workflow.test.ts test/publish.test.ts` → PASS; `bun run typecheck` and `bun run lint` exit 0.
-  Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8).
+      Expected red: `bun run test` fails `test/setup-claude.test.ts` (1, Task 8).
 - [ ] **Step 5: Commit**, message "Run CI and publishing on Bun, guards first".
 
 ### Task 8: setup-claude.sh on Bun (DATA-022)

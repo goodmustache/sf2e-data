@@ -25,7 +25,8 @@ export interface Resolved {
   contributors: { path: string; json: Json }[];
 }
 
-const isObj = (v: unknown): v is Json => v !== null && typeof v === "object" && !Array.isArray(v);
+const isObj = (v: unknown): v is Json =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
 const LOWER_CAMEL = /^[a-z][a-zA-Z0-9]*$/;
 
 /**
@@ -33,7 +34,10 @@ const LOWER_CAMEL = /^[a-z][a-zA-Z0-9]*$/;
  * exists (every segment but the last a message field), is not `id`, and names
  * `targetBody` when it names a body member. `targetBody` undefined skips that last check.
  */
-export function fieldMaskErrors(mask: string, targetBody: string | undefined): string[] {
+export function fieldMaskErrors(
+  mask: string,
+  targetBody: string | undefined,
+): string[] {
   const errors: string[] = [];
   const entity = messageDesc("Entity");
   const bodies = new Set(BODY_MEMBERS.map((m) => m.json));
@@ -46,7 +50,9 @@ export function fieldMaskErrors(mask: string, targetBody: string | undefined): s
         problem = `segment \`${seg}\` is not lowerCamelCase`;
         break;
       }
-      const field: DescField | undefined = desc?.fields.find((f) => f.jsonName === seg);
+      const field: DescField | undefined = desc?.fields.find(
+        (f) => f.jsonName === seg,
+      );
       if (!field) {
         problem = `\`${seg}\` does not exist on ${desc?.name ?? "Entity"}`;
         break;
@@ -60,8 +66,14 @@ export function fieldMaskErrors(mask: string, targetBody: string | undefined): s
       }
     }
     const head = segs[0]!;
-    if (!problem && segs.length === 1 && head === "id") problem = "names `id`, which an override cannot change";
-    if (!problem && targetBody !== undefined && bodies.has(head) && head !== targetBody) {
+    if (!problem && segs.length === 1 && head === "id")
+      problem = "names `id`, which an override cannot change";
+    if (
+      !problem &&
+      targetBody !== undefined &&
+      bodies.has(head) &&
+      head !== targetBody
+    ) {
       problem = `names body member \`${head}\` but the target's body member is \`${targetBody}\``;
     }
     if (problem) errors.push(`fieldMask path \`${path}\` ${problem}`);
@@ -76,7 +88,8 @@ export function fieldMaskErrors(mask: string, targetBody: string | undefined): s
 export function applyPatch(target: Json, patch: Json, mask: string): Json {
   const out = structuredClone(target);
   // Own properties only: a path such as `constructor` must not reach Object.prototype.
-  const own = (o: unknown, k: string): unknown => (isObj(o) && Object.hasOwn(o, k) ? o[k] : undefined);
+  const own = (o: unknown, k: string): unknown =>
+    isObj(o) && Object.hasOwn(o, k) ? o[k] : undefined;
   for (const path of mask.split(",")) {
     const segs = path.split(".");
     const last = segs.pop()!;
@@ -109,11 +122,16 @@ export function applyPatch(target: Json, patch: Json, mask: string): Json {
  * name is its id (`<release>/entities/<prefix>/<id>.yaml`, `<release>/overrides/<targetId>.yaml`),
  * so failed paths under those directories taint their base name too.
  */
-export function taintedIds(releases: readonly LoadedRelease[], failedPaths: ReadonlySet<string> = new Set()): Set<string> {
+export function taintedIds(
+  releases: readonly LoadedRelease[],
+  failedPaths: ReadonlySet<string> = new Set(),
+): Set<string> {
   const ids = new Set<string>();
   for (const r of releases) {
-    for (const e of r.entities) if (typeof e.data.id === "string") ids.add(e.data.id);
-    for (const o of r.overrides) if (typeof o.data.targetId === "string") ids.add(o.data.targetId);
+    for (const e of r.entities)
+      if (typeof e.data.id === "string") ids.add(e.data.id);
+    for (const o of r.overrides)
+      if (typeof o.data.targetId === "string") ids.add(o.data.targetId);
     const dir = dirname(r.path);
     for (const p of failedPaths) {
       if (!p.endsWith(".yaml")) continue;
@@ -154,7 +172,9 @@ export interface AppliedPatch {
 export function foldReleases(
   order: OrderedRelease[],
   tainted: ReadonlySet<string> = new Set(),
-  relations: RelationGraph = relationGraph([...new Set(order.map((o) => o.source))]),
+  relations: RelationGraph = relationGraph([
+    ...new Set(order.map((o) => o.source)),
+  ]),
 ): {
   snapshots: Map<string, ReadonlyMap<string, Resolved>>;
   final: ReadonlyMap<string, Resolved>;
@@ -175,7 +195,11 @@ export function foldReleases(
       const owner = owners.get(e.data.id);
       // Modelling choice: sources are additive, so only the owner's own later release or a source that revises the
       // owner replaces an entity; release order alone never decides between unrelated sources (RULING-026).
-      if (owner && owner.source !== sourceId && !relations.revisesAll(sourceId).has(owner.source)) {
+      if (
+        owner &&
+        owner.source !== sourceId &&
+        !relations.revisesAll(sourceId).has(owner.source)
+      ) {
         errors.push({
           path: e.path,
           message: `\`${e.data.id}\` is already defined by \`${owner.source}\` (release \`${owner.key}\`), which \`${sourceId}\` doesn't revise; this definition is ignored`,
@@ -183,26 +207,43 @@ export function foldReleases(
         continue;
       }
       owners.set(e.data.id, { source: sourceId, key });
-      state.set(e.data.id, { json: e.data, path: e.path, contributors: [{ path: e.path, json: e.data }] });
+      state.set(e.data.id, {
+        json: e.data,
+        path: e.path,
+        contributors: [{ path: e.path, json: e.data }],
+      });
     }
     for (const o of sortedOverrides(release)) {
       const { targetId, op, entity, fieldMask } = o.data;
       if (typeof targetId !== "string") continue;
       const target = state.get(targetId);
-      const isPatch = op === "OVERRIDE_OP_PATCH" && isObj(entity) && typeof fieldMask === "string";
+      const isPatch =
+        op === "OVERRIDE_OP_PATCH" &&
+        isObj(entity) &&
+        typeof fieldMask === "string";
       if (!target) {
         if (!tainted.has(targetId)) {
-          errors.push({ path: o.path, message: `override target \`${targetId}\` is not defined as of release \`${key}\`` });
+          errors.push({
+            path: o.path,
+            message: `override target \`${targetId}\` is not defined as of release \`${key}\``,
+          });
         }
         // The target-independent fieldMask checks still apply.
-        if (isPatch) for (const message of fieldMaskErrors(fieldMask, undefined)) errors.push({ path: o.path, message });
+        if (isPatch)
+          for (const message of fieldMaskErrors(fieldMask, undefined))
+            errors.push({ path: o.path, message });
         continue;
       }
       // Modelling choice: an override corrects only its own source, the source it amends, or a source it revises, so
       // an errata and a FAQ of one book both apply, and an errata of a revised book can't overwrite the remaster
       // (RULING-026). Overrides don't change the owner.
       const owner = owners.get(targetId)?.source;
-      if (owner !== undefined && owner !== sourceId && relations.amends(sourceId) !== owner && !relations.revisesAll(sourceId).has(owner)) {
+      if (
+        owner !== undefined &&
+        owner !== sourceId &&
+        relations.amends(sourceId) !== owner &&
+        !relations.revisesAll(sourceId).has(owner)
+      ) {
         errors.push({
           path: o.path,
           message: `override of \`${targetId}\` is out of scope: \`${targetId}\` belongs to \`${owner}\`, which \`${sourceId}\` neither is, amends nor revises; it is not applied`,
@@ -212,15 +253,27 @@ export function foldReleases(
       if (op === "OVERRIDE_OP_REMOVE") {
         state.delete(targetId);
       } else if (op === "OVERRIDE_OP_REPLACE" && isObj(entity)) {
-        state.set(targetId, { json: entity, path: o.path, contributors: [{ path: o.path, json: entity }] });
+        state.set(targetId, {
+          json: entity,
+          path: o.path,
+          contributors: [{ path: o.path, json: entity }],
+        });
       } else if (isPatch) {
         const problems = fieldMaskErrors(fieldMask, bodyMemberOf(target.json));
         for (const message of problems) errors.push({ path: o.path, message });
         if (problems.length === 0) {
           const json = applyPatch(target.json, entity, fieldMask);
-          const contributors = [...target.contributors, { path: o.path, json: applyPatch({}, entity, fieldMask) }];
+          const contributors = [
+            ...target.contributors,
+            { path: o.path, json: applyPatch({}, entity, fieldMask) },
+          ];
           state.set(targetId, { json, path: o.path, contributors });
-          patches.push({ id: targetId, path: o.path, before: target.json, after: json });
+          patches.push({
+            id: targetId,
+            path: o.path,
+            before: target.json,
+            after: json,
+          });
         }
       }
     }

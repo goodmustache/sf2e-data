@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach } from "vitest";
@@ -8,7 +15,8 @@ const created: string[] = [];
 const locked: string[] = [];
 afterEach(() => {
   while (locked.length) chmodSync(locked.pop()!, 0o700);
-  while (created.length) rmSync(created.pop()!, { recursive: true, force: true });
+  while (created.length)
+    rmSync(created.pop()!, { recursive: true, force: true });
 });
 
 /** A line break and a workflow command, as a hostile file name would carry them. */
@@ -94,7 +102,14 @@ export interface EntityOptions {
   body?: string;
 }
 
-export const ENTITY = (id: string, { date = "2026-01-01", origin = "TEXT_ORIGIN_ORIGINAL", body }: EntityOptions = {}): string => {
+export const ENTITY = (
+  id: string,
+  {
+    date = "2026-01-01",
+    origin = "TEXT_ORIGIN_ORIGINAL",
+    body,
+  }: EntityOptions = {},
+): string => {
   const bodyLine = body ?? bodyFor(id);
   const traits = id.startsWith("feat.") ? "traits:\n  - name: general\n" : "";
   return `id: ${id}
@@ -109,11 +124,14 @@ provenance:
 };
 
 /** A valid one-source, one-release tree; extend or overwrite paths as needed. */
-export function validTree(extra: Record<string, string> = {}): Record<string, string> {
+export function validTree(
+  extra: Record<string, string> = {},
+): Record<string, string> {
   return {
     "demo/source.yaml": SOURCE,
     "demo/2026-01-01/release.yaml": RELEASE("2026-01-01"),
-    "demo/2026-01-01/entities/trait/trait.general.yaml": ENTITY("trait.general"),
+    "demo/2026-01-01/entities/trait/trait.general.yaml":
+      ENTITY("trait.general"),
     "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY("feat.example"),
     "../reserved-terms.yaml": "[]\n",
     ...extra,
@@ -128,15 +146,31 @@ export interface Relations {
   revises?: string[];
 }
 
-const relationLines = ({ core, requires, amends, revises }: Relations = {}): string =>
+const relationLines = ({
+  core,
+  requires,
+  amends,
+  revises,
+}: Relations = {}): string =>
   `${core ? "core: true\n" : ""}${requires?.length ? `requires: [${requires.join(", ")}]\n` : ""}${amends ? `amends: ${amends}\n` : ""}${revises?.length ? `revises: [${revises.join(", ")}]\n` : ""}`;
 
 /** A valid source.yaml with the given id, kind and relations. */
-export const SOURCE_OF = (id: string, kind = "SOURCE_KIND_RULEBOOK", relations: Relations = {}): string =>
-  SOURCE.replace("id: demo", `id: ${id}`).replace("SOURCE_KIND_RULEBOOK", kind) + relationLines(relations);
+export const SOURCE_OF = (
+  id: string,
+  kind = "SOURCE_KIND_RULEBOOK",
+  relations: Relations = {},
+): string =>
+  SOURCE.replace("id: demo", `id: ${id}`).replace(
+    "SOURCE_KIND_RULEBOOK",
+    kind,
+  ) + relationLines(relations);
 
 /** A release.yaml for `sourceId` at `date`, superseding `[sourceId, date]` pairs. */
-export const RELEASE_OF = (sourceId: string, date: string, supersedes: [string, string][] = []): string =>
+export const RELEASE_OF = (
+  sourceId: string,
+  date: string,
+  supersedes: [string, string][] = [],
+): string =>
   `sourceId: ${sourceId}
 releaseDate: "${date}"
 label: Printing ${date}
@@ -149,7 +183,10 @@ export function sourceTree(
   releases: [string, [string, string][]?][],
   relations: Relations = {},
 ): Record<string, string> {
-  const files: Record<string, string> = { [`${id}/source.yaml`]: SOURCE_OF(id, kind, relations) };
-  for (const [date, sup] of releases) files[`${id}/${date}/release.yaml`] = RELEASE_OF(id, date, sup ?? []);
+  const files: Record<string, string> = {
+    [`${id}/source.yaml`]: SOURCE_OF(id, kind, relations),
+  };
+  for (const [date, sup] of releases)
+    files[`${id}/${date}/release.yaml`] = RELEASE_OF(id, date, sup ?? []);
   return files;
 }

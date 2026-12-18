@@ -14,7 +14,16 @@
 // Output is deterministic: object keys are sorted, entities are sorted by id,
 // overrides by targetId, and no timestamps are written.
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, realpathSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  realpathSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { errorForLog, escapeForLog } from "../scripts/cli.mjs";
@@ -51,7 +60,10 @@ export function stableStringify(value: unknown): string {
 
 /** The landing page with its repository links pointing at `repository`. */
 function landingPage(repository: string): string {
-  return readFileSync(LANDING_PAGE, "utf8").replaceAll(DEFAULT_REPOSITORY, repository);
+  return readFileSync(LANDING_PAGE, "utf8").replaceAll(
+    DEFAULT_REPOSITORY,
+    repository,
+  );
 }
 
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -91,7 +103,10 @@ export interface BundleResult {
 }
 
 function checkRepository(repository: string): string {
-  if (!validRepo(repository)) throw new Error(`repository must be owner/name, got ${escapeForLog(repository)}`);
+  if (!validRepo(repository))
+    throw new Error(
+      `repository must be owner/name, got ${escapeForLog(repository)}`,
+    );
   return repository;
 }
 
@@ -102,8 +117,12 @@ function checkEmpty(outDir: string): void {
   } catch {
     return;
   }
-  if (stat.isSymbolicLink()) throw new Error(`outDir ${escapeForLog(outDir)} is a symlink`);
-  if (!stat.isDirectory() || readdirSync(outDir).length > 0) throw new Error(`outDir ${escapeForLog(outDir)} must be absent or an empty directory`);
+  if (stat.isSymbolicLink())
+    throw new Error(`outDir ${escapeForLog(outDir)} is a symlink`);
+  if (!stat.isDirectory() || readdirSync(outDir).length > 0)
+    throw new Error(
+      `outDir ${escapeForLog(outDir)} must be absent or an empty directory`,
+    );
 }
 
 /** Validates every root and the repository, and returns the bundleable sources. Throws before anything is written. */
@@ -111,15 +130,24 @@ function prepare({ roots, repository = DEFAULT_REPOSITORY }: BundleOptions) {
   checkRepository(repository);
   const loaded: LoadResult[] = roots.map((r) => loadRoot(r));
   // Fixture mode (DATA-004) is explicit: only the committed fixture root gets it.
-  const errors = loaded.flatMap((l) => validateLoaded(l, { fixtures: resolve(l.root) === FIXTURE_ROOT }));
+  const errors = loaded.flatMap((l) =>
+    validateLoaded(l, { fixtures: resolve(l.root) === FIXTURE_ROOT }),
+  );
   if (errors.length) {
-    throw new Error(`validation failed:\n${errors.map((e) => `  ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`).join("\n")}`);
+    throw new Error(
+      `validation failed:\n${errors.map((e) => `  ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`).join("\n")}`,
+    );
   }
 
   // Validation fails on any placeholder; skip them anyway so nothing is bundled from `data: {}`.
-  const sources = loaded.flatMap((l) => l.sources.filter((s) => !s.placeholder)).sort((a, b) => byString(a.folder, b.folder));
+  const sources = loaded
+    .flatMap((l) => l.sources.filter((s) => !s.placeholder))
+    .sort((a, b) => byString(a.folder, b.folder));
   for (let i = 1; i < sources.length; i++) {
-    if (sources[i]!.folder === sources[i - 1]!.folder) throw new Error(`source ${escapeForLog(sources[i]!.folder)} exists in more than one root`);
+    if (sources[i]!.folder === sources[i - 1]!.folder)
+      throw new Error(
+        `source ${escapeForLog(sources[i]!.folder)} exists in more than one root`,
+      );
   }
   return sources;
 }
@@ -136,7 +164,9 @@ function realish(path: string): string {
   const abs = resolve(path);
   if (existsSync(abs)) return realpathSync(abs);
   const parent = dirname(abs);
-  return parent === abs ? abs : join(realish(parent), abs.slice(parent.length + 1));
+  return parent === abs
+    ? abs
+    : join(realish(parent), abs.slice(parent.length + 1));
 }
 
 /** Refuses an `outDir` that is, or contains, the working directory or a root. Nothing is cleared before this passes. */
@@ -144,9 +174,12 @@ function checkClearable({ roots, outDir }: BundleOptions): void {
   const out = realish(outDir);
   for (const protectedPath of [process.cwd(), ...roots]) {
     const rest = relative(out, realish(protectedPath));
-    const outside = rest === ".." || rest.startsWith(`..${sep}`) || isAbsolute(rest);
+    const outside =
+      rest === ".." || rest.startsWith(`..${sep}`) || isAbsolute(rest);
     if (!outside) {
-      throw new Error(`outDir ${escapeForLog(outDir)} is or contains ${escapeForLog(protectedPath)} and would be cleared`);
+      throw new Error(
+        `outDir ${escapeForLog(outDir)} is or contains ${escapeForLog(protectedPath)} and would be cleared`,
+      );
     }
   }
 }
@@ -159,7 +192,10 @@ export function bundle(o: BundleOptions): BundleResult {
   return write(sources, o);
 }
 
-function write(sources: ReturnType<typeof prepare>, { outDir, repository = DEFAULT_REPOSITORY }: BundleOptions): BundleResult {
+function write(
+  sources: ReturnType<typeof prepare>,
+  { outDir, repository = DEFAULT_REPOSITORY }: BundleOptions,
+): BundleResult {
   const apiDir = join(outDir, BUNDLE_API);
   mkdirSync(apiDir, { recursive: true });
   const files: string[] = [];
@@ -173,7 +209,9 @@ function write(sources: ReturnType<typeof prepare>, { outDir, repository = DEFAU
       license: String(source.data.license),
       releases: [],
     };
-    for (const release of source.releases.filter((r) => !r.placeholder).sort((a, b) => byString(a.folder, b.folder))) {
+    for (const release of source.releases
+      .filter((r) => !r.placeholder)
+      .sort((a, b) => byString(a.folder, b.folder))) {
       const body = stableStringify(assembleBundle(source, release));
       const path = `${source.folder}/${release.folder}.json`;
       mkdirSync(join(apiDir, source.folder), { recursive: true });
@@ -200,12 +238,20 @@ function write(sources: ReturnType<typeof prepare>, { outDir, repository = DEFAU
 
 function main(argv: string[]): number {
   const outIdx = argv.indexOf("--out");
-  const outDir = outIdx >= 0 && argv[outIdx + 1] ? argv[outIdx + 1]! : join(REPO, "dist");
-  const roots = argv.includes("--include-fixtures") ? [REAL_ROOT, FIXTURE_ROOT] : [REAL_ROOT];
+  const outDir =
+    outIdx >= 0 && argv[outIdx + 1] ? argv[outIdx + 1]! : join(REPO, "dist");
+  const roots = argv.includes("--include-fixtures")
+    ? [REAL_ROOT, FIXTURE_ROOT]
+    : [REAL_ROOT];
   try {
     const { manifest } = bundle({ roots, outDir });
-    const releases = manifest.sources.reduce((n, s) => n + s.releases.length, 0);
-    console.log(`bundle: ${manifest.sources.length} source(s), ${releases} release(s) -> ${rel(outDir)}`);
+    const releases = manifest.sources.reduce(
+      (n, s) => n + s.releases.length,
+      0,
+    );
+    console.log(
+      `bundle: ${manifest.sources.length} source(s), ${releases} release(s) -> ${rel(outDir)}`,
+    );
     return 0;
   } catch (e) {
     console.error(`bundle: ${errorForLog(e)}`);

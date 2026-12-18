@@ -2,6 +2,7 @@
 status: implemented
 owner: goodmustache
 ---
+
 # PDF corpus extraction
 
 The extractor (`tools/extract/`, `bun run extract`) reads every PDF in the rulebook folder into an annotated, searchable corpus that sessions and later tools (`aon-check`, data ingestion) read instead of the PDFs. Each block carries book, heading path, printed page, PDF page, kind, entry metadata and a heuristic ORC/Reserved class, so a rule is found by heading, entry name, phrase, page or citation. The corpus never leaves `raw/` (EXTRACT-002); no book text is committed. `bun run corpus` queries it; `bun run extract:verify` spot-checks real books locally.

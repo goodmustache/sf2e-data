@@ -24,8 +24,12 @@ export function generateAttribution(root: string): string {
     .map((s) => ({
       id: typeof s.data.id === "string" ? s.data.id : "",
       title: typeof s.data.title === "string" ? s.data.title : "",
-      attribution: typeof s.data.attribution === "string" ? s.data.attribution : undefined,
-      trademarkNotice: typeof s.data.trademarkNotice === "string" ? s.data.trademarkNotice : undefined,
+      attribution:
+        typeof s.data.attribution === "string" ? s.data.attribution : undefined,
+      trademarkNotice:
+        typeof s.data.trademarkNotice === "string"
+          ? s.data.trademarkNotice
+          : undefined,
     }))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
@@ -45,12 +49,27 @@ export function generateAttribution(root: string): string {
   ];
 
   if (sources.length === 0) {
-    lines.push("No data sources have been added yet. See [LEGAL.md](LEGAL.md) for the works this project is based on.", "");
+    lines.push(
+      "No data sources have been added yet. See [LEGAL.md](LEGAL.md) for the works this project is based on.",
+      "",
+    );
   } else {
-    lines.push("This product is based on Licensed Material from the following works:", "");
-    for (const s of sources) lines.push(`- ${s.attribution?.trim() ?? `${s.title} (missing attribution)`}`);
+    lines.push(
+      "This product is based on Licensed Material from the following works:",
+      "",
+    );
+    for (const s of sources)
+      lines.push(
+        `- ${s.attribution?.trim() ?? `${s.title} (missing attribution)`}`,
+      );
     lines.push("");
-    const notices = [...new Set(sources.map((s) => s.trademarkNotice?.trim()).filter((n): n is string => !!n))];
+    const notices = [
+      ...new Set(
+        sources
+          .map((s) => s.trademarkNotice?.trim())
+          .filter((n): n is string => !!n),
+      ),
+    ];
     if (notices.length) {
       lines.push("## Trademark Notices", "");
       for (const n of notices) lines.push(n, "");
@@ -62,7 +81,9 @@ export function generateAttribution(root: string): string {
 
 /** True when `file` exists and matches what would be generated from `root`. */
 export function isAttributionCurrent(root: string, file: string): boolean {
-  return existsSync(file) && readFileSync(file, "utf8") === generateAttribution(root);
+  return (
+    existsSync(file) && readFileSync(file, "utf8") === generateAttribution(root)
+  );
 }
 
 function main(argv: string[]): number {
@@ -72,7 +93,9 @@ function main(argv: string[]): number {
         console.log("attribution: ATTRIBUTION.md is up to date");
         return 0;
       }
-      console.log("ERROR ATTRIBUTION.md is out of date. Run `bun run attribution` and commit the result.");
+      console.log(
+        "ERROR ATTRIBUTION.md is out of date. Run `bun run attribution` and commit the result.",
+      );
       return 1;
     }
     writeFileSync(ATTRIBUTION_FILE, generateAttribution(REAL_ROOT));

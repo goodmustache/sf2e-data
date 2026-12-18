@@ -15,18 +15,24 @@ function walk(dir: string): string[] {
 }
 
 /** Whether source imports a way to start a process: `child_process`, `Bun.spawn`, `Bun.$`, the `bun` module in either quote, or Bun destructured. */
-const spawnsProcess = (s: string): boolean => /child_process|Bun\.spawn|Bun\.\$|\bfrom\s+["']bun["']|\b(?:require|import)\s*\(\s*["']bun["']\s*\)|=\s*Bun\b(?!\.)/.test(s);
+const spawnsProcess = (s: string): boolean =>
+  /child_process|Bun\.spawn|Bun\.\$|\bfrom\s+["']bun["']|\b(?:require|import)\s*\(\s*["']bun["']\s*\)|=\s*Bun\b(?!\.)/.test(
+    s,
+  );
 
 describe("extract tooling runs offline and spawns only through run()", () => {
   it("[EXTRACT-025] no URL under tools/extract/", () => {
-    const hits = walk(EXTRACT).filter((f) => /https?:\/\//.test(readFileSync(f, "latin1")));
+    const hits = walk(EXTRACT).filter((f) =>
+      /https?:\/\//.test(readFileSync(f, "latin1")),
+    );
     expect(hits).toEqual([]);
   });
 
   it("[EXTRACT-026] run() passes argv as given and env from scratch", async () => {
     process.env["SF2E_LEAK"] = "1";
     try {
-      const script = "console.log(JSON.stringify([process.argv.slice(1), Object.keys(process.env).sort()]))";
+      const script =
+        "console.log(JSON.stringify([process.argv.slice(1), Object.keys(process.env).sort()]))";
       const r = await run(BUN, ["--no-env-file", "-e", script, "a b#'é"]);
       expect(r.code).toBe(0);
       const [argv, keys] = JSON.parse(r.stdout) as [string[], string[]];
@@ -38,7 +44,11 @@ describe("extract tooling runs offline and spawns only through run()", () => {
   });
 
   it("[EXTRACT-026] childEnv() is PATH, HOME and LANG=C read by name", () => {
-    expect(childEnv()).toEqual({ PATH: process.env["PATH"], HOME: process.env["HOME"], LANG: "C" });
+    expect(childEnv()).toEqual({
+      PATH: process.env["PATH"],
+      HOME: process.env["HOME"],
+      LANG: "C",
+    });
   });
 
   it("[EXTRACT-026] run() of a missing program resolves code 127", async () => {
@@ -65,12 +75,20 @@ describe("extract tooling runs offline and spawns only through run()", () => {
     expect(spawnsProcess(source)).toBe(true);
   });
 
-  it.each(['import { x } from "bunyan";', "const bundle = Bunny;", "const x = Bun.version;", "const x = Bunny", 'const y = require("bunyan");'])("[EXTRACT-026] the spawn scan allows %j", (source) => {
+  it.each([
+    'import { x } from "bunyan";',
+    "const bundle = Bunny;",
+    "const x = Bun.version;",
+    "const x = Bunny",
+    'const y = require("bunyan");',
+  ])("[EXTRACT-026] the spawn scan allows %j", (source) => {
     expect(spawnsProcess(source)).toBe(false);
   });
 
   it("[EXTRACT-026] spawn appears only in spawn.ts", () => {
-    const hits = walk(EXTRACT).filter((f) => f.endsWith(".ts") && spawnsProcess(readFileSync(f, "utf8")));
+    const hits = walk(EXTRACT).filter(
+      (f) => f.endsWith(".ts") && spawnsProcess(readFileSync(f, "utf8")),
+    );
     expect(hits.map((f) => f.slice(EXTRACT.length + 1))).toEqual(["spawn.ts"]);
   });
 });

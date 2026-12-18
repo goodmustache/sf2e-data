@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/data-pipeline.md: Oxlint with type-aware rules (DATA-023).
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -29,7 +36,9 @@ interface Config {
   jsPlugins?: unknown[];
   overrides: Override[];
 }
-const config = JSON.parse(rawLines.filter((line) => !wholeLineComment.test(line)).join("\n")) as Config;
+const config = JSON.parse(
+  rawLines.filter((line) => !wholeLineComment.test(line)).join("\n"),
+) as Config;
 
 const TYPE_AWARE = [
   "no-floating-promises",
@@ -99,7 +108,10 @@ const TOP_RULES: [string, unknown][] = [
   ["no-global-assign", "error"],
   ["no-import-assign", "error"],
   ["no-invalid-regexp", "error"],
-  ["no-irregular-whitespace", ["error", { skipJSXText: false, skipRegExps: false, skipTemplates: false }]],
+  [
+    "no-irregular-whitespace",
+    ["error", { skipJSXText: false, skipRegExps: false, skipTemplates: false }],
+  ],
   ["no-loss-of-precision", "error"],
   ["no-misleading-character-class", "error"],
   ["no-new-native-nonconstructor", "error"],
@@ -175,14 +187,20 @@ const TOP_RULES: [string, unknown][] = [
   ["valid-typeof", "error"],
 ];
 
+const bannedFormatter = (name: string): boolean =>
+  /^(?:prettier(?:-.*)?|@prettier\/.*|oxfmt)$/.test(name);
+
 const PROTECTED = ["scripts/cli.mjs", "scripts/repo-guard.mjs"];
 
-const levelOf = (setting: unknown) => (Array.isArray(setting) ? setting[0] : setting);
+const levelOf = (setting: unknown) =>
+  Array.isArray(setting) ? setting[0] : setting;
 /** The levels at which Oxlint fails the run. Everything else (0, 1, "off", "allow", "warn") lets a violation through. */
 const ENFORCING = [2, "error", "deny"];
 const offRules = (rules: Record<string, unknown>): string[] =>
   Object.entries(rules)
-    .filter(([, setting]) => !ENFORCING.includes(levelOf(setting) as string | number))
+    .filter(
+      ([, setting]) => !ENFORCING.includes(levelOf(setting) as string | number),
+    )
     .map(([name]) => name);
 const optionRules = (rules: Record<string, unknown>): string[] =>
   Object.entries(rules)
@@ -194,16 +212,21 @@ const WITH_OPTIONS = ["no-irregular-whitespace", "no-unused-vars"];
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0))
+    rmSync(dir, { recursive: true, force: true });
 });
 
 /** Oxlint through `bun run`, so the `tsrs-lint` launcher (`#!/usr/bin/env node`) gets Bun's node link first on its PATH. */
 function oxlint(cwd: string, args: string[]) {
-  return spawnSync(process.execPath, ["--no-env-file", "run", "--bun", "oxlint", ...args], {
-    cwd,
-    encoding: "utf8",
-    env: testEnv({ HOME: process.env["HOME"] }),
-  });
+  return spawnSync(
+    process.execPath,
+    ["--no-env-file", "run", "--bun", "oxlint", ...args],
+    {
+      cwd,
+      encoding: "utf8",
+      env: testEnv({ HOME: process.env["HOME"] }),
+    },
+  );
 }
 
 /** A directory holding the repository's `.oxlintrc.json`, its `node_modules` and a strict `tsconfig.json`. */
@@ -220,8 +243,8 @@ function oxlintDir(): string {
 }
 
 describe("Oxlint", () => {
-  it("[DATA-023] lint runs type-aware Oxlint", () => {
-    expect(pkg.scripts["lint"]).toBe("oxlint --type-aware");
+  it("[DATA-023] lint runs type-aware Oxlint first", () => {
+    expect(pkg.scripts["lint"]).toMatch(/^oxlint --type-aware(?: && |$)/);
   });
 
   it("[DATA-023] oxlint and tsrs are exact devDependencies, and typecheck runs tsrs", () => {
@@ -234,7 +257,8 @@ describe("Oxlint", () => {
   it("[DATA-023] the config turns on correctness, the TypeScript plugin and the type-aware rules", () => {
     expect(config.categories["correctness"]).toBe("error");
     expect(config.plugins).toEqual(["typescript"]);
-    for (const name of TYPE_AWARE) expect(config.rules[`typescript/${name}`], name).toBe("error");
+    for (const name of TYPE_AWARE)
+      expect(config.rules[`typescript/${name}`], name).toBe("error");
     expect(levelOf(config.rules["no-unused-vars"])).toBe("error");
     expect(config.rules["typescript/no-explicit-any"]).toBe("error");
     const ts = config.overrides.find((o) => o.files.includes("**/*.ts"));
@@ -243,18 +267,28 @@ describe("Oxlint", () => {
   });
 
   it("[DATA-023] the top-level rules are exactly the pinned list, with their levels", () => {
-    const enabled = Object.entries(config.rules).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    const enabled = Object.entries(config.rules).sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    );
     expect(enabled).toEqual(TOP_RULES);
   });
 
   it("[DATA-023] the config ignores generated and build output, and the guard-git subtree", () => {
-    expect(config.ignorePatterns).toEqual(["**/dist/", "**/build/", "**/.svelte-kit/", "**/node_modules/", "guard-git/"]);
+    expect(config.ignorePatterns).toEqual([
+      "**/dist/",
+      "**/build/",
+      "**/.svelte-kit/",
+      "**/node_modules/",
+      "guard-git/",
+    ]);
   });
 
   it("[DATA-023] every comment in the config is a whole line", () => {
     for (const line of rawLines) {
       if (wholeLineComment.test(line)) continue;
-      expect(line, "a trailing comment").not.toMatch(/^[^"]*(?:"[^"]*"[^"]*)*\/\//);
+      expect(line, "a trailing comment").not.toMatch(
+        /^[^"]*(?:"[^"]*"[^"]*)*\/\//,
+      );
     }
   });
 
@@ -267,16 +301,34 @@ describe("Oxlint", () => {
     const others = config.overrides.filter((o) => o !== generated);
     for (const override of others) {
       const isProtected = override.files.every((f) => PROTECTED.includes(f));
-      const isHarness = override.files.length === 1 && override.files[0] === "test/helpers/workflow.ts";
-      expect(isProtected || isHarness, `override for ${override.files.join(", ")}`).toBe(true);
-      if (isHarness) expect(override.rules).toEqual({ "typescript/no-implied-eval": "off" });
+      const isHarness =
+        override.files.length === 1 &&
+        override.files[0] === "test/helpers/workflow.ts";
+      expect(
+        isProtected || isHarness,
+        `override for ${override.files.join(", ")}`,
+      ).toBe(true);
+      if (isHarness)
+        expect(override.rules).toEqual({ "typescript/no-implied-eval": "off" });
       // A `//` line sits directly above the override's opening brace.
-      const filesLine = rawLines.findIndex((line) => line.includes(JSON.stringify(override.files[0])));
+      const filesLine = rawLines.findIndex((line) =>
+        line.includes(JSON.stringify(override.files[0])),
+      );
       expect(filesLine).toBeGreaterThan(1);
-      const open = rawLines.slice(0, filesLine).findLastIndex((line) => line.trim() === "{");
-      expect(rawLines[open - 1], `a reason above ${override.files.join(", ")}`).toMatch(wholeLineComment);
+      const open = rawLines
+        .slice(0, filesLine)
+        .findLastIndex((line) => line.trim() === "{");
+      expect(
+        rawLines[open - 1],
+        `a reason above ${override.files.join(", ")}`,
+      ).toMatch(wholeLineComment);
     }
-    expect(others.some((o) => o.files.length === 1 && o.files[0] === "test/helpers/workflow.ts")).toBe(true);
+    expect(
+      others.some(
+        (o) =>
+          o.files.length === 1 && o.files[0] === "test/helpers/workflow.ts",
+      ),
+    ).toBe(true);
   });
 
   it("[DATA-023] a rule has options only when a test pins what they do", () => {
@@ -299,50 +351,71 @@ describe("Oxlint", () => {
     ).toEqual(["a", "b", "e", "f", "g", "h", "i"]);
   });
 
-  it.each(["_x", "_b", "_e", "_y", "_first"])("[DATA-023] no-unused-vars flags the underscore name %s", (name) => {
-    const dir = oxlintDir();
-    writeFileSync(
-      join(dir, "unused.ts"),
-      [
-        "const _x = 1;",
-        "export function f(a: number, _b: number) {",
-        "  return a;",
-        "}",
-        "try {",
-        "  f(1, 2);",
-        "} catch (_e) {",
-        "  f(1, 3);",
-        "}",
-        "const { _y, ...rest } = { _y: 1, z: 2 };",
-        "const [_first, second] = [1, 2];",
-        "export { rest, second };",
-        "",
-      ].join("\n"),
-    );
-    const res = oxlint(dir, ["unused.ts"]);
-    expect(res.status, res.stdout + res.stderr).toBe(1);
-    expect(res.stdout).toContain("'" + name + "' is declared here");
-  });
+  it.each(["_x", "_b", "_e", "_y", "_first"])(
+    "[DATA-023] no-unused-vars flags the underscore name %s",
+    (name) => {
+      const dir = oxlintDir();
+      writeFileSync(
+        join(dir, "unused.ts"),
+        [
+          "const _x = 1;",
+          "export function f(a: number, _b: number) {",
+          "  return a;",
+          "}",
+          "try {",
+          "  f(1, 2);",
+          "} catch (_e) {",
+          "  f(1, 3);",
+          "}",
+          "const { _y, ...rest } = { _y: 1, z: 2 };",
+          "const [_first, second] = [1, 2];",
+          "export { rest, second };",
+          "",
+        ].join("\n"),
+      );
+      const res = oxlint(dir, ["unused.ts"]);
+      expect(res.status, res.stdout + res.stderr).toBe(1);
+      expect(res.stdout).toContain("'" + name + "' is declared here");
+    },
+  );
 
   it("[DATA-023] no-unused-vars flags a value that is only used as a type", () => {
     const dir = oxlintDir();
-    writeFileSync(join(dir, "type-only.ts"), "const x = 1;\nexport type T = typeof x;\n");
+    writeFileSync(
+      join(dir, "type-only.ts"),
+      "const x = 1;\nexport type T = typeof x;\n",
+    );
     const res = oxlint(dir, ["type-only.ts"]);
     expect(res.status, res.stdout + res.stderr).toBe(1);
     expect(res.stdout).toContain("'x' is declared here");
   });
 
   it.each([
-    ["template.ts", "a template", (nbsp: string) => "export const t = \x60a" + nbsp + "b\x60;\n"],
-    ["regex.ts", "a regex", (nbsp: string) => "export const r = /a" + nbsp + "b/;\n"],
-    ["jsx.tsx", "JSX text", (nbsp: string) => "export const j = <p>a" + nbsp + "b</p>;\n"],
-  ])("[DATA-023] no-irregular-whitespace flags a no-break space in %2$s (%1$s)", (file, _where, source) => {
-    const dir = oxlintDir();
-    writeFileSync(join(dir, file), source("\u00a0"));
-    const res = oxlint(dir, [file]);
-    expect(res.status, res.stdout + res.stderr).toBe(1);
-    expect(res.stdout).toContain("no-irregular-whitespace");
-  });
+    [
+      "template.ts",
+      "a template",
+      (nbsp: string) => "export const t = \x60a" + nbsp + "b\x60;\n",
+    ],
+    [
+      "regex.ts",
+      "a regex",
+      (nbsp: string) => "export const r = /a" + nbsp + "b/;\n",
+    ],
+    [
+      "jsx.tsx",
+      "JSX text",
+      (nbsp: string) => "export const j = <p>a" + nbsp + "b</p>;\n",
+    ],
+  ])(
+    "[DATA-023] no-irregular-whitespace flags a no-break space in %2$s (%1$s)",
+    (file, _where, source) => {
+      const dir = oxlintDir();
+      writeFileSync(join(dir, file), source("\u00a0"));
+      const res = oxlint(dir, [file]);
+      expect(res.status, res.stdout + res.stderr).toBe(1);
+      expect(res.stdout).toContain("no-irregular-whitespace");
+    },
+  );
 
   const TS_ONLY_SOURCE =
     '/// <reference path="./other.ts" />\n' +
@@ -355,19 +428,138 @@ describe("Oxlint", () => {
     expect(js.status, js.stdout + js.stderr).toBe(0);
   });
 
-  it.each(["ban-ts-comment", "no-this-alias", "triple-slash-reference"])("[DATA-023] Oxlint runs the TypeScript rule %s on TypeScript", (rule) => {
-    const dir = oxlintDir();
-    writeFileSync(join(dir, "typed.ts"), TS_ONLY_SOURCE);
-    const ts = oxlint(dir, ["typed.ts"]);
-    expect(ts.status, ts.stdout + ts.stderr).toBe(1);
-    expect(ts.stdout).toContain(rule);
-  });
+  it.each(["ban-ts-comment", "no-this-alias", "triple-slash-reference"])(
+    "[DATA-023] Oxlint runs the TypeScript rule %s on TypeScript",
+    (rule) => {
+      const dir = oxlintDir();
+      writeFileSync(join(dir, "typed.ts"), TS_ONLY_SOURCE);
+      const ts = oxlint(dir, ["typed.ts"]);
+      expect(ts.status, ts.stdout + ts.stderr).toBe(1);
+      expect(ts.stdout).toContain(rule);
+    },
+  );
 
   it("[DATA-023] type-aware Oxlint reports a floating promise", () => {
     const dir = oxlintDir();
-    writeFileSync(join(dir, "floating.ts"), "async function f(): Promise<void> {}\nf();\n");
+    writeFileSync(
+      join(dir, "floating.ts"),
+      "async function f(): Promise<void> {}\nf();\n",
+    );
     const res = oxlint(dir, ["--type-aware", "floating.ts"]);
     expect(res.status, res.stdout + res.stderr).toBe(1);
     expect(res.stdout).toContain("no-floating-promises");
+  });
+});
+
+describe("bun fmt", () => {
+  const FMT = [
+    "guard-git/",
+    "LEGAL.md",
+    "ATTRIBUTION.md",
+    "/reserved-terms.yaml",
+  ];
+  const bunfig = readFileSync(join(root, "bunfig.toml"), "utf8");
+  const bunFmt = (args: string[], input?: string) =>
+    spawnSync(process.execPath, ["--no-env-file", "fmt", ...args], {
+      cwd: root,
+      encoding: "utf8",
+      input,
+      env: testEnv({ HOME: process.env["HOME"] }),
+    });
+
+  it("[DATA-023] lint ends with bun fmt --check, and format runs bun fmt before and after oxlint --fix", () => {
+    expect(pkg.scripts["lint"]).toBe("oxlint --type-aware && bun fmt --check");
+    expect(pkg.scripts["format"]).toBe(
+      "bun fmt && oxlint --type-aware --fix && bun fmt",
+    );
+    expect(pkg.scripts["fmt"]).toBeUndefined();
+  });
+
+  it("[DATA-023] bunfig.toml's [fmt] holds only ignorePatterns, in this order", () => {
+    const section = bunfig.slice(bunfig.indexOf("[fmt]"));
+    expect(section).toBe(
+      `[fmt]\nignorePatterns = [\n${FMT.map((p) => `  ${JSON.stringify(p)},\n`).join("")}]\n`,
+    );
+  });
+
+  it("[DATA-023] no formatter configuration or dependency sets the style at any depth", () => {
+    const tracked = spawnSync("git", ["ls-files", "-z"], {
+      cwd: root,
+      encoding: "utf8",
+      env: testEnv({ HOME: process.env["HOME"] }),
+    });
+    expect(tracked.status).toBe(0);
+    const files = tracked.stdout
+      .split("\0")
+      .filter((f) => f !== "" && !f.startsWith("guard-git/"));
+    const forbidden =
+      /(?:^|\/)(?:\.prettierrc[^/]*|prettier\.config\.[^/]*|\.prettierignore|\.editorconfig|\.oxfmtrc[^/]*|oxfmt\.config\.[^/]*)$/;
+    expect(files.filter((f) => forbidden.test(f))).toEqual([]);
+    for (const file of files.filter(
+      (f) => f === "package.json" || f.endsWith("/package.json"),
+    )) {
+      const manifest = JSON.parse(
+        readFileSync(join(root, file), "utf8"),
+      ) as Record<string, unknown>;
+      expect(manifest["prettier"], `${file} prettier key`).toBeUndefined();
+      for (const field of [
+        "dependencies",
+        "devDependencies",
+        "peerDependencies",
+        "optionalDependencies",
+      ]) {
+        for (const name of Object.keys(manifest[field] ?? {}))
+          expect(name, `${file} ${field}`).not.toSatisfy(bannedFormatter);
+      }
+    }
+  });
+
+  it.each([
+    ["prettier", true],
+    ["prettier-plugin-x", true],
+    ["@prettier/plugin-x", true],
+    ["oxfmt", true],
+    ["prettierx", false],
+    ["@prettierx/y", false],
+    ["@oxfmt/x", false],
+    ["oxfmtx", false],
+  ])(
+    "[DATA-023] formatter dependency check: %s is banned: %s",
+    (name, banned) => {
+      expect(bannedFormatter(name)).toBe(banned);
+    },
+  );
+
+  it("[DATA-023] bun fmt skips guard-git/ and the generated files, and formats the fixtures' reserved-terms.yaml", () => {
+    const r = bunFmt(["--list-files", "."]);
+    expect(r.status).toBe(0);
+    const files = r.stdout.split("\n").filter((l) => l !== "");
+    expect(files.filter((f) => f.startsWith("guard-git/"))).toEqual([]);
+    for (const skipped of ["LEGAL.md", "ATTRIBUTION.md", "reserved-terms.yaml"])
+      expect(files, skipped).not.toContain(skipped);
+    expect(files).toContain("fixtures/reserved-terms.yaml");
+  });
+
+  it("[DATA-023] the site template marks the CUP paragraph with <!-- prettier-ignore --> on the line before it", () => {
+    const lines = readFileSync(join(root, "tools/site/index.html"), "utf8")
+      .split("\n")
+      .map((l) => l.trim());
+    const cup = lines.findIndex(
+      (l) => l.startsWith("<p>") && l.includes("Community Use Policy"),
+    );
+    expect(cup).toBeGreaterThan(0);
+    expect(lines[cup - 1]).toBe("<!-- prettier-ignore -->");
+    expect(lines[cup]).toMatch(/<\/p>$/);
+  });
+
+  it("[DATA-023] the package.json that the install writes with an override passes bun fmt --check", async () => {
+    const { packageJsonWithOverride } = await import("../scripts/upstream.mjs");
+    const text = packageJsonWithOverride(
+      committedPackageJson(root),
+      "github:o/r#0123456789abcdef0123456789abcdef01234567",
+    );
+    const r = bunFmt(["--stdin-filepath=package.json"], text);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(text);
   });
 });

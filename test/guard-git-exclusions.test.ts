@@ -8,14 +8,25 @@ describe("the guard-git subtree is excluded [DATA-022]", () => {
   it("[DATA-022] no source scan reads a file under guard-git/", () => {
     expect(sourceFiles(["guard-git"], [".ts"]).length).toBeGreaterThan(0);
     for (const [dirs, extensions] of [
-      [["scripts", "test", "tools/test"], [".mjs", ".ts"]],
+      [
+        ["scripts", "test", "tools/test"],
+        [".mjs", ".ts"],
+      ],
       [["test", "tools/test"], [".ts"]],
     ] as const) {
-      expect(sourceFiles([...dirs], [...extensions]).filter((f) => f.startsWith("guard-git/"))).toEqual([]);
+      expect(
+        sourceFiles([...dirs], [...extensions]).filter((f) =>
+          f.startsWith("guard-git/"),
+        ),
+      ).toEqual([]);
     }
   });
 
   it("[DATA-022] the test run excludes guard-git/", () => {
-    expect(config.test?.exclude).toEqual(["**/node_modules/**", "**/.git/**", "guard-git/**"]);
+    expect(config.test?.exclude).toEqual([
+      "**/node_modules/**",
+      "**/.git/**",
+      "guard-git/**",
+    ]);
   });
 });

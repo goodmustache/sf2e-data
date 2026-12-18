@@ -37,11 +37,13 @@
 ### Task 1: Spec first, then `pinned` in the loader
 
 **Files:**
+
 - Modify: `docs/specs/data-pipeline.md` (add DATA-032; DATA-016 mentions `pinned` and points to DATA-032 instead of "the rerun mechanics-only ORC-text sweep in `sources/README.md`")
 - Modify: `tools/reserved.ts`
 - Test: `tools/test/reserved.test.ts`
 
 **Interfaces:**
+
 - Produces: `ReservedTerm { term: string; allowAsName: boolean; pinned?: string }`; `parseReservedTerms(text: string, path: string): { terms: ReservedTerm[]; issues: LoadIssue[] }` (the body of `loadReservedTerms` after the read; `loadReservedTerms` calls it).
 
 - [ ] **Step 1: Write DATA-032** in `docs/specs/data-pipeline.md` after the last DATA requirement: inputs (`raw/corpus/manifest.json` books' `blocks.jsonl`, `reserved-terms.yaml`), pins (`pinned: "<non-empty reason>"`, never changed or dropped, take part in matching/derivation/redundancy with their value), the rules (entry detection, mechanics selection, derivation, matching, decisions, Lore, all-caps heritage — one compact list from the design's Design §1–6), output (header kept, sorted, format), report line shapes (`+ <term> <bool> <book> p<page> <block id>`, `- <term> (redundant|no hit)`, `~ <term> <old>-><new> <evidence>`, `? <term> lore lookup <book> p<page> <block id>`), exit codes 0/1/2, and that CI runs only fixture tests. Edit DATA-016 as listed above.
@@ -54,14 +56,16 @@
 ### Task 2: Corpus reader and text helpers
 
 **Files:**
+
 - Create: `tools/extract/blocks.ts` (shared `readBlocksFile(path: string): Block[]`, `[]` when missing) — `tools/extract/errata.ts` `readBlocks` and `tools/extract/cli.ts` `loadBlock` use it.
 - Create: `tools/reserved-sweep/corpus.ts`, `tools/reserved-sweep/text.ts`
 - Test: `tools/test/reserved-sweep/corpus.test.ts`, `tools/test/reserved-sweep/text.test.ts`, `tools/test/reserved-sweep/fixture.ts` (helper writing an invented corpus to a temp dir: `writeCorpus(dir, books: Record<string, Partial<Block>[]>)` → writes `manifest.json` with `sources[].id` in the given order and each `blocks.jsonl`, filling required Block fields with defaults)
 
 **Interfaces:**
+
 - Produces:
   - `interface SweepBlock { book: string /* manifest id */; id: string; kind: BlockKind; class: Class; entry: string; headings: string[]; page: string | null; text: string }`
-  - `readCorpus(root: string): SweepBlock[]` — throws `CorpusError` when `manifest.json` is missing or unparsable; books in manifest order; a missing `blocks.jsonl` is skipped; a table's text is its `cells` rows joined by ` | ` within a row and ` ; ` between rows when `text` is empty.
+  - `readCorpus(root: string): SweepBlock[]` — throws `CorpusError` when `manifest.json` is missing or unparsable; books in manifest order; a missing `blocks.jsonl` is skipped; a table's text is its `cells` rows joined by `" | "` within a row and `" ; "` between rows when `text` is empty.
   - `fold(s: string): string`; `titleCase(s: string): string` (Go `titleCase`: only all-caps words change; small words `of the and in a to for on or by with from at as an` lowercase except first; capitalise after `-`); `findWord(hay: string, needle: string, from: number): number` (next whole-word index or -1); `containsWord(hay, needle): boolean`.
 
 - [ ] **Step 1: Failing tests:** `[DATA-032] reads books in manifest order with manifest ids`; `[DATA-032] joins table cells with " | " and " ; "`; `[DATA-032] skips a book whose blocks.jsonl is missing`; `[DATA-032] missing manifest throws CorpusError`; `fold` curly→straight and whitespace; `titleCase("ZANDRITH OF THE VEY")` → `"Zandrith of the Vey"`, `"QORVEL-BORN"` → `"Qorvel-Born"`, mixed-case words unchanged; `findWord` rejects `Qorvelian` for `Qorvel`, accepts `Qorvel's` and non-ASCII boundaries (`éQorvel` no match).
@@ -70,10 +74,12 @@
 ### Task 3: Rules entries and mechanics text
 
 **Files:**
+
 - Create: `tools/reserved-sweep/entries.ts`, `tools/reserved-sweep/mechanics.ts`
 - Test: `tools/test/reserved-sweep/entries.test.ts`, `tools/test/reserved-sweep/mechanics.test.ts`
 
 **Interfaces:**
+
 - Consumes: `SweepBlock`, `fold`, `titleCase`.
 - Produces:
   - `interface EntryInfo { counted: boolean; noRules: boolean; spellList: boolean; spell: boolean; langs: boolean; hack: boolean; research: boolean; grantsLore: boolean }` — `grantsLore` when the heading ends in BACKGROUND or FEAT (with level) or the path is a heritage path.
@@ -88,10 +94,12 @@
 ### Task 4: Phrase derivation and matching
 
 **Files:**
+
 - Create: `tools/reserved-sweep/phrases.ts`, `tools/reserved-sweep/match.ts`
 - Test: `tools/test/reserved-sweep/phrases.test.ts`, `tools/test/reserved-sweep/match.test.ts`
 
 **Interfaces:**
+
 - Consumes: `MechBlock`, `fold`, `findWord`, `containsWord`.
 - Produces:
   - `derivePhrases(mech: MechBlock[], terms: string[]): string[]` — Go lines 289–367: heading/name text minus the suffix regex, listed-term casing restored, 1–6 words, `phrRe`, contains a listed term and is not one; plus each other casing of those phrases and of every listed multi-word term found whole-word in non-name mechanics text; single-word results dropped; result excludes listed terms; sorted.
@@ -104,10 +112,12 @@
 ### Task 5: Decisions, Lore and the all-caps heritage rule
 
 **Files:**
+
 - Create: `tools/reserved-sweep/decide.ts`
 - Test: `tools/test/reserved-sweep/decide.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ReservedTerm`, `EntryInfo`, `MechBlock`, `derivePhrases`, `matchTerms`, `Hits`.
 - Produces:
   - `type Change = { op: "+"; term: string; value: boolean; at: SweepBlock } | { op: "-"; term: string; why: "redundant" | "no hit" } | { op: "~"; term: string; from: boolean; to: boolean; at?: SweepBlock } | { op: "?"; term: string; at: SweepBlock }`
@@ -126,11 +136,13 @@
 ### Task 6: List writer, report and CLI
 
 **Files:**
+
 - Create: `tools/reserved-sweep/list.ts`, `tools/reserved-sweep/sweep.ts` (exports `runSweep`, and runs `main` when `import.meta.main`)
 - Modify: `package.json` (`"reserved:sweep": "bun tools/reserved-sweep/sweep.ts"`)
 - Test: `tools/test/reserved-sweep/list.test.ts`, `tools/test/reserved-sweep/sweep.test.ts`, `tools/test/reserved-sweep/no-terms.test.ts`
 
 **Interfaces:**
+
 - Consumes: `parseReservedTerms`, `readCorpus`, `CorpusError`, `decide`, `Change`.
 - Produces:
   - `readList(path: string): { header: string; terms: ReservedTerm[] }` — `header` is every leading line starting with `#`, with its newlines, byte-for-byte; throws `ListError` on parse issues.

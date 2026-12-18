@@ -2,7 +2,15 @@
 import { join } from "node:path";
 import { renderPage } from "../images.ts";
 import { ocrPage } from "../ocr.ts";
-import type { BookEntry, OutlineNode, Placed, RawDoc, RawPage, RunFn, Unit } from "../types.ts";
+import type {
+  BookEntry,
+  OutlineNode,
+  Placed,
+  RawDoc,
+  RawPage,
+  RunFn,
+  Unit,
+} from "../types.ts";
 
 /** A page's printed text, lower-cased with all whitespace removed; artifacts are not printed text. */
 function squeezed(page: RawPage): string {
@@ -16,12 +24,22 @@ function squeezed(page: RawPage): string {
 
 /** The Chronicle Sheet pages of a Society scenario: pages whose text says "Chronicle Code", ignoring case and whitespace [EXTRACT-017]. */
 export function chroniclePages(doc: RawDoc): Set<number> {
-  return new Set(doc.pages.filter((p) => squeezed(p).includes("chroniclecode")).map((p) => p.pdfPage));
+  return new Set(
+    doc.pages
+      .filter((p) => squeezed(p).includes("chroniclecode"))
+      .map((p) => p.pdfPage),
+  );
 }
 
 /** The start pages of the outline's "Chronicle Sheet" nodes, at any depth. */
 function chronicleNodePages(nodes: OutlineNode[]): number[] {
-  return nodes.flatMap((n) => [...(n.title.replace(/\s+/g, "").toLowerCase() === "chroniclesheet" && n.pdfPage !== undefined ? [n.pdfPage] : []), ...chronicleNodePages(n.children)]);
+  return nodes.flatMap((n) => [
+    ...(n.title.replace(/\s+/g, "").toLowerCase() === "chroniclesheet" &&
+    n.pdfPage !== undefined
+      ? [n.pdfPage]
+      : []),
+    ...chronicleNodePages(n.children),
+  ]);
 }
 
 /**
@@ -32,7 +50,15 @@ function chronicleNodePages(nodes: OutlineNode[]): number[] {
 export function chronicleUnits(units: Unit[], doc: RawDoc): Placed[] {
   const titled = new Set(chronicleNodePages(doc.outline));
   return units.map((u) => {
-    const out: Placed = { ...u, role: "Form", text: u.cells === undefined ? u.text : u.cells.map((r) => r.join(" ")).join("\n"), headings: titled.has(u.pdfPage) ? ["Chronicle Sheet"] : [] };
+    const out: Placed = {
+      ...u,
+      role: "Form",
+      text:
+        u.cells === undefined
+          ? u.text
+          : u.cells.map((r) => r.join(" ")).join("\n"),
+      headings: titled.has(u.pdfPage) ? ["Chronicle Sheet"] : [],
+    };
     delete out.cells;
     delete out.headerRows;
     delete out.bannerRows;
@@ -43,7 +69,13 @@ export function chronicleUnits(units: Unit[], doc: RawDoc): Placed[] {
 function paragraphs(text: string): string[] {
   return text
     .split(/\n\s*\n/)
-    .map((p) => p.split("\n").map((l) => l.trim()).filter((l) => l !== "").join(" "))
+    .map((p) =>
+      p
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l !== "")
+        .join(" "),
+    )
     .filter((p) => p !== "");
 }
 
@@ -61,15 +93,25 @@ export async function ocrPages(
   for (const page of doc.pages) {
     if (page.items.length > 0 && !listed.has(page.pdfPage)) continue;
     const bbox = [0, 0, page.width, page.height] as const;
-    const base = { pdfPage: page.pdfPage, role: "P", structPath: [], font: "ocr", size: 0, bbox };
+    const base = {
+      pdfPage: page.pdfPage,
+      role: "P",
+      structPath: [],
+      font: "ocr",
+      size: 0,
+      bbox,
+    };
     const png = join(ctx.imgDir, `p${page.pdfPage}.png`);
-    const text = (await renderPage(ctx.pdfPath, page.pdfPage, png, ctx.run)) ? await ocrPage(png, ctx.tessdata, ctx.run) : undefined;
+    const text = (await renderPage(ctx.pdfPath, page.pdfPage, png, ctx.run))
+      ? await ocrPage(png, ctx.tessdata, ctx.run)
+      : undefined;
     if (text === undefined) {
       out.push({ ...base, text: "", needsReview: ["ocr-unavailable"] });
       continue;
     }
     const paras = paragraphs(text);
-    if (paras.length === 0) out.push({ ...base, text: "", needsReview: ["ocr-empty"] });
+    if (paras.length === 0)
+      out.push({ ...base, text: "", needsReview: ["ocr-empty"] });
     for (const p of paras) out.push({ ...base, text: p, ocr: true });
   }
   return out;

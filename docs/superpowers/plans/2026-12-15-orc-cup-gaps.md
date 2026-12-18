@@ -5,6 +5,7 @@
 **Goal:** Adopt sf2e-schema v0.9.0, check each TextBlock's origin against its source licence, populate the Reserved-term list, and close sf2e-data's CUP notice gaps.
 
 **Architecture:**
+
 - The reserved-term scan reaches the retyped fields through `TextBlock.markdown` and names each hit by the field holding the block.
 - A new validator pass (DATA-030) walks every `TextBlock` in a document and checks its origin against the source's `license`.
 - `reserved-terms.yaml` is built from the corpus as terms only. An ORC-text sweep keeps it from flagging mechanics text.
@@ -21,11 +22,11 @@
 - AoN: one page at a time, names only, no bulk crawling.
 - Licence rule for DATA-030:
 
-  | Source licence | Allowed origins |
-  |---|---|
-  | `LICENSE_ORC` | any |
+  | Source licence          | Allowed origins                    |
+  | ----------------------- | ---------------------------------- |
+  | `LICENSE_ORC`           | any                                |
   | `LICENSE_CUP_REFERENCE` | any but `TEXT_ORIGIN_VERBATIM_ORC` |
-  | `LICENSE_ORIGINAL` | only `TEXT_ORIGIN_ORIGINAL` |
+  | `LICENSE_ORIGINAL`      | only `TEXT_ORIGIN_ORIGINAL`        |
 
 - Error message: ``Text origin `<ORIGIN>` in <Parent.field> is not allowed for a <LICENSE> source``, with enum names as in JSON.
 - No history breadcrumbs.
@@ -43,9 +44,11 @@
 ### Task 1: Adopt sf2e-schema v0.9.0 (#222)
 
 **Files:**
+
 - Modify: `package.json:30` (pin `#v0.9.0`), `bun.lock`, `tools/reserved.ts` (`SCANNED_FIELDS`, the `walk` in `reservedHits`), `tools/presence.ts:36`, `tools/test/reserved.test.ts`, `CLAUDE.md`, `sources/README.md` and `README.md:28` (each states the schema version the data follows: v0.9.0), `docs/specs/data-pipeline.md` (DATA-002, DATA-016)
 
 **Interfaces:**
+
 - Produces: `reservedHits(name, json, terms): { term: string; field: string }[]`. For text inside a `TextBlock`, `field` is the name of the field holding the block (`Entity.text`, `Note.text`, `FeatBody.trigger`), not `TextBlock.markdown`.
 
 - [ ] **Step 1: Bump the pin.**
@@ -71,10 +74,12 @@
 ### Task 2: Check TextBlock origin against source licence — DATA-030 (#223)
 
 **Files:**
+
 - Create: `tools/origin.ts`
 - Modify: `tools/validate.ts` (call it beside `reservedChecks`), `tools/test/validate.test.ts`, `docs/specs/data-pipeline.md` (DATA-030), `.claude/agents/data-reviewer.md` (check 3), `.claude/skills/legal-check/SKILL.md`
 
 **Interfaces:**
+
 - Produces:
   - `textOrigins(name: MessageName, json: unknown): { field: string; origin: TextOrigin }[]`: every set `TextBlock` in the document, nested and repeated ones included, with `field` named as in Task 1.
   - `originAllowed(license: License, origin: TextOrigin): boolean`: the table in Global Constraints.
@@ -103,6 +108,7 @@
 ### Task 3: Populate reserved-terms.yaml (#224)
 
 **Files:**
+
 - Modify: `reserved-terms.yaml`, `sources/README.md`, `tools/test/reserved.test.ts`
 - Workspace (gitignored `raw/`, main checkout): `raw/orc-cup/sweep.md` — candidate list, AoN results, ORC-text sweep table
 
@@ -129,6 +135,7 @@
   - or, where the bare term runs through mechanics prose, the term itself becomes `allowAsName: true`.
 
   Record each hit and its decision in the workspace sweep table.
+
 - [ ] **Step 5: Write the file.**
   - Write `reserved-terms.yaml`, sorted, one entry per term.
   - `sources/README.md`: rerun the sweep when a book or errata joins the corpus.
@@ -139,6 +146,7 @@
 ### Task 4: AoN rule and CUP notices (#222)
 
 **Files:**
+
 - Modify: `.claude/agents/data-reviewer.md:25`, `.claude/skills/legal-check/SKILL.md`, `LEGAL.md:9,23-24,38`, `CLAUDE.md:82`, `scripts/repo-guard.mjs:109`, `test/repo-guard.test.ts`, `test/site.test.ts`, `docs/specs/data-pipeline.md` (new **[DATA-031]**: "Per T REPO-002": repo-guard fails when LEGAL.md lacks any notice text T REPO-002 lists), `.github/workflows/publish.yml` (:292, :534-606), `test/helpers/` (gh stub body, as in sf2e-schema), `test/publish.test.ts`, `test/workflow.test.ts`, `docs/specs/release.md` (RELEASE-003 cross-reference)
 
 - [ ] **Step 1: Write failing tests.**

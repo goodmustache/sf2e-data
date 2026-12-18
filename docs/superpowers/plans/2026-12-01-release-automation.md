@@ -27,25 +27,25 @@
 
 Each task review gets this table and the task's mutants as its checklist. The mutants run in a clone before the review.
 
-| Found in sf2e-schema | Rule here |
-|---|---|
-| Live assets replaced; non-atomic clobber | Add-only build ids; tests for one commit rebuilt and an older run finishing late |
-| Force-push, reset fork, discarded commit, reverted bump, forgotten failed release | Copied with the real-repository tests; `0.0.0` has its own test |
-| Deletion guards on output directories | Nothing in `scripts/` deletes; outputs must be absent or empty |
-| Tag read after releases; uploading assets counted | Tag first, `state: uploaded` only, with request-order tests |
-| Ad hoc option parsing; unescaped values in logs | `parseOptions`; `escapeForLog` |
-| Structure-only workflow tests | Wiring tests run the real scripts, HEAD differs from `GITHUB_SHA`, fixtures copy whole directories |
-| A check disabled by `if` or `continue-on-error` | Tested for `release:check` and every upstream step |
-| False docs | Every changed sentence checked against the code |
-| RED shown by hiding finished code; Minors deferred | RED from the old code first; Minors fixed in their task |
+| Found in sf2e-schema                                                              | Rule here                                                                                          |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Live assets replaced; non-atomic clobber                                          | Add-only build ids; tests for one commit rebuilt and an older run finishing late                   |
+| Force-push, reset fork, discarded commit, reverted bump, forgotten failed release | Copied with the real-repository tests; `0.0.0` has its own test                                    |
+| Deletion guards on output directories                                             | Nothing in `scripts/` deletes; outputs must be absent or empty                                     |
+| Tag read after releases; uploading assets counted                                 | Tag first, `state: uploaded` only, with request-order tests                                        |
+| Ad hoc option parsing; unescaped values in logs                                   | `parseOptions`; `escapeForLog`                                                                     |
+| Structure-only workflow tests                                                     | Wiring tests run the real scripts, HEAD differs from `GITHUB_SHA`, fixtures copy whole directories |
+| A check disabled by `if` or `continue-on-error`                                   | Tested for `release:check` and every upstream step                                                 |
+| False docs                                                                        | Every changed sentence checked against the code                                                    |
+| RED shown by hiding finished code; Minors deferred                                | RED from the old code first; Minors fixed in their task                                            |
 
 ## Review Focus
 
-1. **A fork's variable with odd characters** (`a/b/c`, `../x`, `owner/.`, a newline, `%0A`): rejected before any `gh` call, printed so it can't start a workflow command. *(Task 2)*
-2. **The schema's `delta` mid-publish** (tag moved, assets for the new commit still uploading): delta resolution fails naming the repo, rather than installing a commit with no complete build. *(Task 3)*
-3. **A lockfile that resolves the schema twice** (importer at one commit, a stale `packages` entry at another): the assertion fails. *(Task 3)*
-4. **`pnpm-workspace.yaml` already holding settings** (and no `overrides:`): the override is appended, the old keys survive, and the file stays Prettier-clean. *(Task 3)*
-5. **Running the site build locally into `dist/` or the repo root**: refused, nothing deleted. *(Task 4)*
+1. **A fork's variable with odd characters** (`a/b/c`, `../x`, `owner/.`, a newline, `%0A`): rejected before any `gh` call, printed so it can't start a workflow command. _(Task 2)_
+2. **The schema's `delta` mid-publish** (tag moved, assets for the new commit still uploading): delta resolution fails naming the repo, rather than installing a commit with no complete build. _(Task 3)_
+3. **A lockfile that resolves the schema twice** (importer at one commit, a stale `packages` entry at another): the assertion fails. _(Task 3)_
+4. **`pnpm-workspace.yaml` already holding settings** (and no `overrides:`): the override is appended, the old keys survive, and the file stays Prettier-clean. _(Task 3)_
+5. **Running the site build locally into `dist/` or the repo root**: refused, nothing deleted. _(Task 4)_
 
 ---
 
@@ -62,16 +62,24 @@ Each task review gets this table and the task's mutants as its checklist. The mu
 **Files:** Copy `scripts/{cli,release}.{mjs,d.mts}`, `test/{cli,release}.test.ts`. Create `scripts/upstream-request.{mjs,d.mts}`, `test/upstream-request.test.ts`, `CHANGELOG.md` (`# Changelog` only). Modify `package.json` (`release:check`: `node scripts/release.mjs check`), `tsconfig.json` (include `scripts/*.d.mts`, `test/**/*.ts`), `.gitignore` (`_site/`, `_out/`, `notes.md`).
 
 **Produces:**
+
 ```ts
 // upstream-request.d.mts
-export interface SchemaPin { repo: string; tag: string }
-export function parsePin(spec: string): SchemaPin;          // github:<owner>/<name>#vX.Y.Z, else throws
-export function readPin(root?: string): SchemaPin;           // package.json dependencies["@goodmustache/sf2e-schema"]
-export function validRepo(text: string): boolean;            // owner/name, [A-Za-z0-9_.-]+ each, neither "." nor ".."
-export function schemaRequest(i: { channel: "delta" | "semver"; env: Record<string, string | undefined>; pin: SchemaPin }):
-  { repo: string; tag?: string; overridden: boolean };       // delta: no tag; overridden when repo or tag differs from the pin's (repo case-insensitively)
-export function escapeForLog(text: string): string;          // JSON.stringify, then % : \r \n percent-encoded
+export interface SchemaPin {
+  repo: string;
+  tag: string;
+}
+export function parsePin(spec: string): SchemaPin; // github:<owner>/<name>#vX.Y.Z, else throws
+export function readPin(root?: string): SchemaPin; // package.json dependencies["@goodmustache/sf2e-schema"]
+export function validRepo(text: string): boolean; // owner/name, [A-Za-z0-9_.-]+ each, neither "." nor ".."
+export function schemaRequest(i: {
+  channel: "delta" | "semver";
+  env: Record<string, string | undefined>;
+  pin: SchemaPin;
+}): { repo: string; tag?: string; overridden: boolean }; // delta: no tag; overridden when repo or tag differs from the pin's (repo case-insensitively)
+export function escapeForLog(text: string): string; // JSON.stringify, then % : \r \n percent-encoded
 ```
+
 - [ ] Copy the release files with the SPDX header added; `release.test.ts` drops nothing (its repos are temporary).
 - [ ] Write failing `test/upstream-request.test.ts`: `[RELEASE-006]` unset and empty variables give the pin; `acme/sf2e-schema` and `v0.1.0` override; `SF2E_SCHEMA_VERSION` is ignored for delta; `a/b/c`, `acme`, `../x`, `acme/..`, `acme/.`, `a b/c`, `acme/x\n::error::`, `0.1.0`, `v01.0.0`, `v0.1.0-rc.1` throw, and the message contains `escapeForLog(value)` and no raw newline; `parsePin` rejects `github:a/b`, `github:a/b#main`, `^0.2.0`; `overridden` is false for `GOODMUSTACHE/sf2e-schema` with the pin's tag. `[DATA-017]` `readPin()` on the repo is an exact `vX.Y.Z` tag.
 - [ ] Run `pnpm vitest run test`; save the failures. Implement. Run `pnpm test && pnpm typecheck && pnpm release:check`; expect pass.
@@ -85,20 +93,70 @@ export function escapeForLog(text: string): string;          // JSON.stringify, 
 **Consumes:** Task 2's `readPin`, `schemaRequest`, `escapeForLog`.
 
 **Produces:**
+
 ```ts
 // delta.d.mts (changes from sf2e-schema)
-export interface Build { run: number; attempt: number; id: string; site: string; version: string; bundle: string }
-export function parseAssetName(name: string, bundle?: string): { kind: "site" | "version" | "bundle"; sha?: string; run: number; attempt: number } | undefined; // bundle defaults to "sf2e-data"
-export function compareAssetNames(a: string, b: string, bundle?: string): number;
-export function latestBuild(assetNames: string[], commit: string, bundle?: string): Build | undefined;
-export function buildVersionText(repo: string, commit: string, bundle?: string): string | undefined; // version file of the commit's current build on the delta release
+export interface Build {
+  run: number;
+  attempt: number;
+  id: string;
+  site: string;
+  version: string;
+  bundle: string;
+}
+export function parseAssetName(
+  name: string,
+  bundle?: string,
+):
+  | {
+      kind: "site" | "version" | "bundle";
+      sha?: string;
+      run: number;
+      attempt: number;
+    }
+  | undefined; // bundle defaults to "sf2e-data"
+export function compareAssetNames(
+  a: string,
+  b: string,
+  bundle?: string,
+): number;
+export function latestBuild(
+  assetNames: string[],
+  commit: string,
+  bundle?: string,
+): Build | undefined;
+export function buildVersionText(
+  repo: string,
+  commit: string,
+  bundle?: string,
+): string | undefined; // version file of the commit's current build on the delta release
 // upstream.d.mts
-export interface Upstream { repo: string; ref: string; commit: string }
-export function resolveUpstream(i: { channel: "delta" | "semver"; repo: string; tag?: string }): { upstream: Upstream; version: string };
-export function workspaceWithOverride(text: string | undefined, spec: string): string; // throws if text has a top-level overrides:
-export function assertLocked(lockText: string, i: { repo: string; commit: string }): void;
-export function install(i: { channel: "delta" | "semver"; env: Record<string, string | undefined>; root: string; out: string }): { upstream: Upstream; version: string };
+export interface Upstream {
+  repo: string;
+  ref: string;
+  commit: string;
+}
+export function resolveUpstream(i: {
+  channel: "delta" | "semver";
+  repo: string;
+  tag?: string;
+}): { upstream: Upstream; version: string };
+export function workspaceWithOverride(
+  text: string | undefined,
+  spec: string,
+): string; // throws if text has a top-level overrides:
+export function assertLocked(
+  lockText: string,
+  i: { repo: string; commit: string },
+): void;
+export function install(i: {
+  channel: "delta" | "semver";
+  env: Record<string, string | undefined>;
+  root: string;
+  out: string;
+}): { upstream: Upstream; version: string };
 ```
+
 `delta.mjs plan` on a schedule reads `schemaRequest({ channel: "delta", env, pin: readPin() })`, then `deltaCommit(repo)`; an absent upstream tag plans `build=true`; otherwise it passes `{ "sf2e-schema": commit }` to `needsDelta`. `upstream.mjs install --channel --out` prints `sf2e-schema: <repo>@<ref> (<commit>)`, appends `EXPECTED_SCHEMA_VERSION=X.Y.Z` to `GITHUB_ENV` when set, and writes `{ "sf2e-schema": Upstream }` to `--out`.
 
 - [ ] Copy `delta` with the SPDX header; rename the bundle kind in tests; fix `noUncheckedIndexedAccess` at `delta.test.ts:100,140`.
@@ -117,16 +175,34 @@ export function install(i: { channel: "delta" | "semver"; env: Record<string, st
 **Files:** Modify `tools/bundle.ts`, `tools/test/bundle.test.ts`, `tools/test/schema.test.ts`. Create `scripts/build-site.{mjs,d.mts}`, `scripts/build-archive.{mjs,d.mts}`, `test/site.test.ts`, `test/archive.test.ts`.
 
 **Produces:**
+
 ```ts
 // tools/bundle.ts
-export interface BundleOptions { roots: string[]; outDir: string; repository?: string } // default "goodmustache/sf2e-data"; validated with validRepo
+export interface BundleOptions {
+  roots: string[];
+  outDir: string;
+  repository?: string;
+} // default "goodmustache/sf2e-data"; validated with validRepo
 export function writeBundle(o: BundleOptions): BundleResult; // never deletes; outDir must be absent or empty
-export function bundle(o: BundleOptions): BundleResult;      // clears outDir, then writeBundle (pnpm bundle)
+export function bundle(o: BundleOptions): BundleResult; // clears outDir, then writeBundle (pnpm bundle)
 // build-site.d.mts
-export function buildSite(i: { channel: "delta" | "semver"; commit: string; upstreams: Record<string, Upstream>; repository?: string; root?: string; out: string }): void;
+export function buildSite(i: {
+  channel: "delta" | "semver";
+  commit: string;
+  upstreams: Record<string, Upstream>;
+  repository?: string;
+  root?: string;
+  out: string;
+}): void;
 // build-archive.d.mts
-export function buildArchive(i: { site: string; prefix: string; root?: string; out: string }): void;
+export function buildArchive(i: {
+  site: string;
+  prefix: string;
+  root?: string;
+  out: string;
+}): void;
 ```
+
 CLIs: `build-site.mjs --channel --commit --upstreams <file> --out` (repository from `GITHUB_REPOSITORY`, empty = unset); `build-archive.mjs --site --prefix --out`.
 
 - [ ] Write failing tests. `[DATA-005]` landing page with a fork repository: only the three hrefs and the visible link change; with the URLs put back it equals `tools/site/index.html`; a malformed repository throws before writing. `[DATA-017]` bundle and schema tests expect `process.env.EXPECTED_SCHEMA_VERSION ?? <readPin().tag without v>`. `[RELEASE-005]` `buildSite`: real sources only (no `fixture-core` in `v1/index.json`); `version.json` shape with upstreams; non-empty `out` (the repo root, `dist`, a stale dir) refused and untouched; a symlinked `out` refused; invalid channel, commit or upstream file writes nothing. `[RELEASE-008]` `buildArchive`: `tar -tzf` lists exactly `<prefix>/v1/**`, `<prefix>/LICENSE`, `NOTICE`, `LEGAL.md`, `ATTRIBUTION.md` (no `._*`, no `index.html`, no `version.json`); a missing legal file or a symlink fails and writes nothing.

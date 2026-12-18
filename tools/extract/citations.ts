@@ -4,12 +4,26 @@ import { basename, dirname, extname, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 
 const SEP = " › ";
-const EXTENSIONS = new Set([".ts", ".mjs", ".js", ".md", ".yaml", ".yml", ".proto"]);
+const EXTENSIONS = new Set([
+  ".ts",
+  ".mjs",
+  ".js",
+  ".md",
+  ".yaml",
+  ".yml",
+  ".proto",
+]);
 const SKIP_DIRS = new Set(["node_modules", "gen", "dist", "raw"]);
 /** Dated cycle records quote example citations; they are history, not code. */
-const isCycleRecords = (parent: string, name: string): boolean => name === "superpowers" && basename(parent) === "docs";
+const isCycleRecords = (parent: string, name: string): boolean =>
+  name === "superpowers" && basename(parent) === "docs";
 
-export interface Citation { file: string; line: number; book: string; headings: string[] }
+export interface Citation {
+  file: string;
+  line: number;
+  book: string;
+  headings: string[];
+}
 export interface Problem {
   file: string;
   line: number;
@@ -20,7 +34,8 @@ export interface Problem {
 
 const MARKER = /Rules: /g;
 const LINE_RULE = /^([^›]+?) › (.+)$/;
-const PROTO_HEAD = /rules\s*:\s*\{\s*book\s*:\s*"((?:[^"\\]|\\.)*)"[\s,]*headings\s*:\s*\[/g;
+const PROTO_HEAD =
+  /rules\s*:\s*\{\s*book\s*:\s*"((?:[^"\\]|\\.)*)"[\s,]*headings\s*:\s*\[/g;
 const QUOTED = /"((?:[^"\\]|\\.)*)"/g;
 
 function unescape(s: string): string {
@@ -35,7 +50,7 @@ function cut(s: string, ch: string): string {
 /** Drops trailing comment closers, quotes, call syntax, table cells and code spans after a path. */
 function trimTail(raw: string): string {
   let t = raw;
-  for (let prev = ""; t !== prev; ) {
+  for (let prev = ""; t !== prev;) {
     prev = t;
     t = trimOnce(t);
   }
@@ -44,24 +59,29 @@ function trimTail(raw: string): string {
 
 function trimOnce(raw: string): string {
   let t = cut(cut(raw, "`"), "|").trimEnd();
-  for (const closer of ["*/", "-->"]) if (t.endsWith(closer)) t = t.slice(0, -closer.length).trimEnd();
+  for (const closer of ["*/", "-->"])
+    if (t.endsWith(closer)) t = t.slice(0, -closer.length).trimEnd();
   let end = t.length;
   while (end > 0 && " \t,;)".includes(t[end - 1]!)) end--;
-  if (end < t.length && end > 0 && `"'`.includes(t[end - 1]!)) t = t.slice(0, end - 1);
+  if (end < t.length && end > 0 && `"'`.includes(t[end - 1]!))
+    t = t.slice(0, end - 1);
   while (t.length > 0 && `"'`.includes(t[t.length - 1]!)) t = t.slice(0, -1);
   t = t.trimEnd();
   return t.endsWith(".") ? t.slice(0, -1) : t;
 }
 
 /** Matches that `.` in a regex does: any character but a line terminator. */
-const isLineTerminator = (c: string): boolean => c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
+const isLineTerminator = (c: string): boolean =>
+  c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
 
 /**
  * A proto `rules` option (a `book` string, then a `headings` list): the header is a regex and the list is scanned by hand, from the
  * `[` to the first `]` outside a quoted string. The scan state is only (position, inside a quote), so a position already
  * scanned to a dead end in that state is never scanned again and the whole text is read in linear time.
  */
-function protoRules(text: string): { index: number; book: string; list: string }[] {
+function protoRules(
+  text: string,
+): { index: number; book: string; list: string }[] {
   const out: { index: number; book: string; list: string }[] = [];
   const dead = [new Uint8Array(0), new Uint8Array(0)];
   const head = new RegExp(PROTO_HEAD.source, "g");
@@ -111,10 +131,16 @@ export function findCitations(file: string, text: string): Citation[] {
     const marks = [...raw.matchAll(MARKER)];
     marks.forEach((mark, k) => {
       const start = mark.index + mark[0].length;
-      const m = LINE_RULE.exec(raw.slice(start, marks[k + 1]?.index ?? raw.length));
+      const m = LINE_RULE.exec(
+        raw.slice(start, marks[k + 1]?.index ?? raw.length),
+      );
       if (!m || m[1]!.trim().startsWith("<")) return;
-      const headings = trimTail(m[2]!).split(SEP).map((h) => h.trim()).filter((h) => h !== "");
-      if (headings.length > 0) found.push({ file, line: i + 1, book: m[1]!.trim(), headings });
+      const headings = trimTail(m[2]!)
+        .split(SEP)
+        .map((h) => h.trim())
+        .filter((h) => h !== "");
+      if (headings.length > 0)
+        found.push({ file, line: i + 1, book: m[1]!.trim(), headings });
     });
   });
   for (const m of protoRules(text)) {
@@ -130,7 +156,8 @@ export function findCitations(file: string, text: string): Citation[] {
 function isFixtureDir(dir: string, name: string): boolean {
   if (name !== "test") return false;
   const parent = dirname(dir);
-  const own = (root: string): boolean => existsSync(join(root, "tools", "extract", "books.yaml"));
+  const own = (root: string): boolean =>
+    existsSync(join(root, "tools", "extract", "books.yaml"));
   return own(dir) || (basename(dir) === "tools" && own(parent));
 }
 
@@ -139,18 +166,32 @@ function collectFiles(path: string, out: string[]): void {
     out.push(path);
     return;
   }
-  for (const d of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const d of readdirSync(path, { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
     const child = join(path, d.name);
     if (d.isDirectory()) {
-      if (!SKIP_DIRS.has(d.name) && !d.name.startsWith(".") && !isCycleRecords(path, d.name) && !isFixtureDir(path, d.name)) collectFiles(child, out);
-    } else if (EXTENSIONS.has(extname(d.name)) && statSync(child, { throwIfNoEntry: false })?.isFile()) out.push(child);
+      if (
+        !SKIP_DIRS.has(d.name) &&
+        !d.name.startsWith(".") &&
+        !isCycleRecords(path, d.name) &&
+        !isFixtureDir(path, d.name)
+      )
+        collectFiles(child, out);
+    } else if (
+      EXTENSIONS.has(extname(d.name)) &&
+      statSync(child, { throwIfNoEntry: false })?.isFile()
+    )
+      out.push(child);
   }
 }
 
 function corpusPaths(db: DatabaseSync, bookIds: string[]): string[][] {
   const seen = new Map<string, string[]>();
   for (const table of ["entries", "blocks"]) {
-    const stmt = db.prepare(`SELECT DISTINCT headings FROM ${table} WHERE book = ?`);
+    const stmt = db.prepare(
+      `SELECT DISTINCT headings FROM ${table} WHERE book = ?`,
+    );
     for (const id of bookIds) {
       for (const row of stmt.all(id) as { headings: string }[]) {
         if (seen.has(row.headings)) continue;
@@ -165,12 +206,18 @@ function corpusPaths(db: DatabaseSync, bookIds: string[]): string[][] {
 const lower = (a: string[]): string => a.join(SEP).toLowerCase();
 
 /** Checks every citation under `paths` against the corpus database. */
-export function checkCitations(paths: string[], db: DatabaseSync): { ok: number; problems: Problem[] } {
+export function checkCitations(
+  paths: string[],
+  db: DatabaseSync,
+): { ok: number; problems: Problem[] } {
   const files: string[] = [];
   for (const p of paths) collectFiles(p, files);
   const idsByTitle = new Map<string, string[]>();
   const titleByLower = new Map<string, string>();
-  for (const row of db.prepare("SELECT id, title FROM books").all() as { id: string; title: string }[]) {
+  for (const row of db.prepare("SELECT id, title FROM books").all() as {
+    id: string;
+    title: string;
+  }[]) {
     idsByTitle.set(row.title, [...(idsByTitle.get(row.title) ?? []), row.id]);
     titleByLower.set(row.title.toLowerCase(), row.title);
   }
@@ -180,7 +227,9 @@ export function checkCitations(paths: string[], db: DatabaseSync): { ok: number;
   for (const file of files) {
     for (const c of findCitations(file, readFileSync(file, "utf8"))) {
       const citation = [c.book, ...c.headings].join(SEP);
-      const title = idsByTitle.has(c.book) ? c.book : titleByLower.get(c.book.toLowerCase());
+      const title = idsByTitle.has(c.book)
+        ? c.book
+        : titleByLower.get(c.book.toLowerCase());
       const ids = title === undefined ? undefined : idsByTitle.get(title);
       if (title === undefined || !ids) {
         problems.push({ file, line: c.line, citation, reason: "unknown-book" });
@@ -191,18 +240,37 @@ export function checkCitations(paths: string[], db: DatabaseSync): { ok: number;
       const cited = c.headings.join(SEP);
       if (all.some((p) => p.join(SEP) === cited)) {
         if (title === c.book) ok++;
-        else problems.push({ file, line: c.line, citation, reason: "case", suggestion: [title, ...c.headings].join(SEP) });
+        else
+          problems.push({
+            file,
+            line: c.line,
+            citation,
+            reason: "case",
+            suggestion: [title, ...c.headings].join(SEP),
+          });
         continue;
       }
       const same = all.filter((p) => lower(p) === cited.toLowerCase());
       if (same.length > 0) {
-        problems.push({ file, line: c.line, citation, reason: "case", suggestion: [title, ...same[0]!].join(SEP) });
+        problems.push({
+          file,
+          line: c.line,
+          citation,
+          reason: "case",
+          suggestion: [title, ...same[0]!].join(SEP),
+        });
         continue;
       }
       const last = c.headings[c.headings.length - 1]!.toLowerCase();
       const cands = all.filter((p) => p[p.length - 1]?.toLowerCase() === last);
-      const problem: Problem = { file, line: c.line, citation, reason: "no-path" };
-      if (cands.length === 1) problem.suggestion = [title, ...cands[0]!].join(SEP);
+      const problem: Problem = {
+        file,
+        line: c.line,
+        citation,
+        reason: "no-path",
+      };
+      if (cands.length === 1)
+        problem.suggestion = [title, ...cands[0]!].join(SEP);
       problems.push(problem);
     }
   }

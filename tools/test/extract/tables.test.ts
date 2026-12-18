@@ -3,7 +3,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { joinPage } from "../../extract/join.ts";
 import { readPdf } from "../../extract/pdf/reader.ts";
 import { mergeTables, pageTables, spliceTables } from "../../extract/tables.ts";
-import type { ProfileSettings, RawDoc, RawPage, StructNode, TextItem, Unit } from "../../extract/types.ts";
+import type {
+  ProfileSettings,
+  RawDoc,
+  RawPage,
+  StructNode,
+  TextItem,
+  Unit,
+} from "../../extract/types.ts";
 import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
 
 afterEach(cleanupFixtures);
@@ -16,7 +23,8 @@ const settings: ProfileSettings = {
 async function load(): Promise<RawDoc> {
   return readPdf(writeFixture(taggedBook()));
 }
-const keptOf = (doc: RawDoc, n: number) => (doc.pages[n - 1]?.items ?? []).filter((i) => !i.artifact);
+const keptOf = (doc: RawDoc, n: number) =>
+  (doc.pages[n - 1]?.items ?? []).filter((i) => !i.artifact);
 const tablesOf = (doc: RawDoc, n: number): Unit[] =>
   pageTables(doc.pages[n - 1]!, keptOf(doc, n), settings);
 
@@ -70,7 +78,9 @@ describe("tables", () => {
     const joined = joinPage(page, keptOf(doc, 3), settings);
     expect(joined.some((u) => u.role === "P" && u.text === "TOOL")).toBe(true);
     const spliced = spliceTables(joined, tablesOf(doc, 3));
-    expect(spliced.filter((u) => u.role === "TraitLine").map((u) => u.text)).toEqual(["UNCOMMON LIGHT TOOL"]);
+    expect(
+      spliced.filter((u) => u.role === "TraitLine").map((u) => u.text),
+    ).toEqual(["UNCOMMON LIGHT TOOL"]);
     expect(spliced.some((u) => u.text === "TOOL")).toBe(false);
     expect(spliced.some((u) => u.role === "Table")).toBe(false);
   });
@@ -95,7 +105,11 @@ describe("tables", () => {
     const doc = await load();
     const [a] = tablesOf(doc, 4);
     const [b] = tablesOf(doc, 5);
-    const other = { ...b!, headerRows: 1, cells: [["Lamp", "Glow", "Cost"], ...b!.cells!] };
+    const other = {
+      ...b!,
+      headerRows: 1,
+      cells: [["Lamp", "Glow", "Cost"], ...b!.cells!],
+    };
     expect(mergeTables([a!, other])).toHaveLength(2);
     const same = { ...b!, headerRows: 1, cells: [a!.cells![0]!, ...b!.cells!] };
     const merged = mergeTables([a!, same]);
@@ -107,7 +121,16 @@ describe("tables", () => {
     const doc = await load();
     const [a] = tablesOf(doc, 4);
     const [b] = tablesOf(doc, 5);
-    const loose: Unit = { pdfPage: 4, role: "P", structPath: [], text: "x", font: "", size: 1, bbox: [0, 0, 1, 1], noMcid: true };
+    const loose: Unit = {
+      pdfPage: 4,
+      role: "P",
+      structPath: [],
+      text: "x",
+      font: "",
+      size: 1,
+      bbox: [0, 0, 1, 1],
+      noMcid: true,
+    };
     const out = mergeTables([a!, loose, b!]);
     expect(out.map((u) => u.role)).toEqual(["Table", "P"]);
     expect(out[0]?.pageEnd).toBe(5);
@@ -116,26 +139,71 @@ describe("tables", () => {
 });
 
 function item(str: string, mcid: number, y: number): TextItem {
-  return { str, x: 10, y, w: 40, h: 10, font: "Body", size: 10, hasEOL: false, mcid };
+  return {
+    str,
+    x: 10,
+    y,
+    w: 40,
+    h: 10,
+    font: "Body",
+    size: 10,
+    hasEOL: false,
+    mcid,
+  };
 }
-const node = (role: string, mcids: number[], children: StructNode[] = []): StructNode => ({ role, mcids, children });
+const node = (
+  role: string,
+  mcids: number[],
+  children: StructNode[] = [],
+): StructNode => ({ role, mcids, children });
 const tbl = (...cells: [string, number][]): StructNode =>
-  node("Table", [], [node("TR", [], cells.map(([, m]) => node("TD", [m])))]);
-const pageOf = (struct: StructNode): RawPage => ({ pdfPage: 1, width: 600, height: 800, items: [], struct });
+  node(
+    "Table",
+    [],
+    [
+      node(
+        "TR",
+        [],
+        cells.map(([, m]) => node("TD", [m])),
+      ),
+    ],
+  );
+const pageOf = (struct: StructNode): RawPage => ({
+  pdfPage: 1,
+  width: 600,
+  height: 800,
+  items: [],
+  struct,
+});
 
 describe("trait lines and discovery", () => {
   it("[EXTRACT-014] prose sibling text is not absorbed into a nested trait line", () => {
     const kept = [item("UNCOMMON", 0, 700), item("the lamp hums", 1, 690)];
-    const page = pageOf(node("Document", [], [node("P", [], [tbl(["UNCOMMON", 0]), node("Span", [1])])]));
+    const page = pageOf(
+      node(
+        "Document",
+        [],
+        [node("P", [], [tbl(["UNCOMMON", 0]), node("Span", [1])])],
+      ),
+    );
     const tables = pageTables(page, kept, settings);
     expect(tables.map((t) => t.text)).toEqual(["UNCOMMON"]);
     const spliced = spliceTables(joinPage(page, kept, settings), tables);
-    expect(spliced.map((u) => [u.role, u.text])).toEqual([["P", "the lamp hums"], ["TraitLine", "UNCOMMON"]]);
+    expect(spliced.map((u) => [u.role, u.text])).toEqual([
+      ["P", "the lamp hums"],
+      ["TraitLine", "UNCOMMON"],
+    ]);
   });
 
   it("[EXTRACT-014] text under P > Div is never absorbed or doubled", () => {
     const kept = [item("UNCOMMON", 0, 700), item("WIDE", 1, 690)];
-    const page = pageOf(node("Document", [], [node("P", [], [tbl(["UNCOMMON", 0]), node("Div", [1])])]));
+    const page = pageOf(
+      node(
+        "Document",
+        [],
+        [node("P", [], [tbl(["UNCOMMON", 0]), node("Div", [1])])],
+      ),
+    );
     const tables = pageTables(page, kept, settings);
     expect(tables.map((t) => t.text)).toEqual(["UNCOMMON"]);
     const spliced = spliceTables(joinPage(page, kept, settings), tables);
@@ -143,9 +211,20 @@ describe("trait lines and discovery", () => {
   });
 
   it("[EXTRACT-014] a Table under P > Span is not a table; later tables still pair", () => {
-    const kept = [item("HIDDEN", 0, 700), item("Zed", 1, 650), item("1 cr", 2, 650)];
+    const kept = [
+      item("HIDDEN", 0, 700),
+      item("Zed", 1, 650),
+      item("1 cr", 2, 650),
+    ];
     const page = pageOf(
-      node("Document", [], [node("P", [], [node("Span", [], [tbl(["HIDDEN", 0])])]), tbl(["Zed", 1], ["1 cr", 2])]),
+      node(
+        "Document",
+        [],
+        [
+          node("P", [], [node("Span", [], [tbl(["HIDDEN", 0])])]),
+          tbl(["Zed", 1], ["1 cr", 2]),
+        ],
+      ),
     );
     const tables = pageTables(page, kept, settings);
     expect(tables).toHaveLength(1);
@@ -153,28 +232,54 @@ describe("trait lines and discovery", () => {
     expect(joined.filter((u) => u.role === "Table")).toHaveLength(1);
     const spliced = spliceTables(joined, tables);
     expect(spliced.find((u) => u.role === "P")?.text).toContain("HIDDEN");
-    expect(spliced.find((u) => u.role === "Table")?.cells).toEqual([["Zed", "1 cr"]]);
+    expect(spliced.find((u) => u.role === "Table")?.cells).toEqual([
+      ["Zed", "1 cr"],
+    ]);
   });
 
   it("[EXTRACT-014] an unnested one-row all-caps table is a trait line, mixed case is not", () => {
-    const caps = pageOf(node("Document", [], [tbl(["RARE", 0], ["MAGICAL ITEM", 1])]));
-    const t = pageTables(caps, [item("RARE", 0, 700), item("MAGICAL ITEM", 1, 700)], settings);
-    expect([t[0]?.role, t[0]?.text]).toEqual(["TraitLine", "RARE MAGICAL ITEM"]);
-    const mixed = pageOf(node("Document", [], [tbl(["Rare", 0], ["Magical item", 1])]));
-    const m = pageTables(mixed, [item("Rare", 0, 700), item("Magical item", 1, 700)], settings);
+    const caps = pageOf(
+      node("Document", [], [tbl(["RARE", 0], ["MAGICAL ITEM", 1])]),
+    );
+    const t = pageTables(
+      caps,
+      [item("RARE", 0, 700), item("MAGICAL ITEM", 1, 700)],
+      settings,
+    );
+    expect([t[0]?.role, t[0]?.text]).toEqual([
+      "TraitLine",
+      "RARE MAGICAL ITEM",
+    ]);
+    const mixed = pageOf(
+      node("Document", [], [tbl(["Rare", 0], ["Magical item", 1])]),
+    );
+    const m = pageTables(
+      mixed,
+      [item("Rare", 0, 700), item("Magical item", 1, 700)],
+      settings,
+    );
     expect(m[0]?.role).toBe("Table");
   });
 
   it("[EXTRACT-014] every kept item with an MCID on taggedBook p3 lands in at least one unit", async () => {
     const doc = await load();
     const kept = keptOf(doc, 3);
-    const spliced = spliceTables(joinPage(doc.pages[2]!, kept, settings), tablesOf(doc, 3));
-    const texts = spliced.flatMap((u) => [u.text, ...(u.role === "TraitLine" ? [] : (u.cells ?? []).flat())]);
+    const spliced = spliceTables(
+      joinPage(doc.pages[2]!, kept, settings),
+      tablesOf(doc, 3),
+    );
+    const texts = spliced.flatMap((u) => [
+      u.text,
+      ...(u.role === "TraitLine" ? [] : (u.cells ?? []).flat()),
+    ]);
     for (const i of kept) {
       if (i.mcid === undefined || i.str.trim() === "") continue;
       const needle = i.str.trim();
       if (/^[\uE000-\uF8FF]+$/u.test(needle)) continue;
-      expect(texts.filter((t) => t.includes(needle)).length, needle).toBeGreaterThanOrEqual(1);
+      expect(
+        texts.filter((t) => t.includes(needle)).length,
+        needle,
+      ).toBeGreaterThanOrEqual(1);
     }
     expect(texts.filter((t) => t.includes("UNCOMMON"))).toHaveLength(1);
     expect(texts.filter((t) => t.includes("TOOL"))).toHaveLength(1);
@@ -184,23 +289,39 @@ describe("trait lines and discovery", () => {
     const doc = await load();
     for (const n of [4, 5]) {
       const kept = keptOf(doc, n);
-      const spliced = spliceTables(joinPage(doc.pages[n - 1]!, kept, settings), tablesOf(doc, n));
+      const spliced = spliceTables(
+        joinPage(doc.pages[n - 1]!, kept, settings),
+        tablesOf(doc, n),
+      );
       const texts = spliced.flatMap((u) => [u.text, ...(u.cells ?? []).flat()]);
       for (const i of kept) {
         const needle = i.str.trim();
         if (i.mcid === undefined || needle === "") continue;
-        expect(texts.filter((t) => t.includes(needle)).length, `p${n} ${needle}`).toBeGreaterThanOrEqual(1);
+        expect(
+          texts.filter((t) => t.includes(needle)).length,
+          `p${n} ${needle}`,
+        ).toBeGreaterThanOrEqual(1);
       }
     }
   });
 
   it("[EXTRACT-014] Table > Caption and orphan MCIDs become Caption units around the table", () => {
-    const kept = [item("Lamp costs", 0, 720), item("a", 1, 700), item("b", 2, 700), item("stray ", 3, 690), item("note", 4, 650)];
-    const table = node("Table", [], [
-      node("Caption", [0]),
-      node("TR", [], [node("TD", [1]), node("TD", [2]), node("Span", [3])]),
-      node("TFoot", [4]),
-    ]);
+    const kept = [
+      item("Lamp costs", 0, 720),
+      item("a", 1, 700),
+      item("b", 2, 700),
+      item("stray ", 3, 690),
+      item("note", 4, 650),
+    ];
+    const table = node(
+      "Table",
+      [],
+      [
+        node("Caption", [0]),
+        node("TR", [], [node("TD", [1]), node("TD", [2]), node("Span", [3])]),
+        node("TFoot", [4]),
+      ],
+    );
     const page = pageOf(node("Document", [], [table]));
     const out = pageTables(page, kept, settings);
     expect(out.map((u) => [u.role, u.text])).toEqual([
@@ -214,20 +335,52 @@ describe("trait lines and discovery", () => {
   });
 
   it("[EXTRACT-014] a Table's own MCID after its rows is an after-caption, and a caption keeps /K order around an inline child", () => {
-    const kept = [item("see ", 0, 720), item("page 4", 1, 720), item(" now", 2, 720), item("a", 3, 700), item("tail", 4, 650)];
+    const kept = [
+      item("see ", 0, 720),
+      item("page 4", 1, 720),
+      item(" now", 2, 720),
+      item("a", 3, 700),
+      item("tail", 4, 650),
+    ];
     const table: StructNode = {
-      role: "Table", mcids: [4], mcidAt: [2],
-      children: [{ role: "Caption", mcids: [0, 2], mcidAt: [0, 1], children: [node("Link", [1])] }, node("TR", [], [node("TD", [3])])],
+      role: "Table",
+      mcids: [4],
+      mcidAt: [2],
+      children: [
+        {
+          role: "Caption",
+          mcids: [0, 2],
+          mcidAt: [0, 1],
+          children: [node("Link", [1])],
+        },
+        node("TR", [], [node("TD", [3])]),
+      ],
     };
-    const out = pageTables(pageOf(node("Document", [], [table])), kept, settings);
-    expect(out.map((u) => [u.role, u.text])).toEqual([["Caption", "see page 4 now"], ["Table", ""], ["Caption", "tail"]]);
+    const out = pageTables(
+      pageOf(node("Document", [], [table])),
+      kept,
+      settings,
+    );
+    expect(out.map((u) => [u.role, u.text])).toEqual([
+      ["Caption", "see page 4 now"],
+      ["Table", ""],
+      ["Caption", "tail"],
+    ]);
   });
 
   it("[EXTRACT-014] captions between split-table fragments do not block the merge", async () => {
     const doc = await load();
     const [a] = tablesOf(doc, 4);
     const [b] = tablesOf(doc, 5);
-    const cap = (where: string, pdfPage: number): Unit => ({ pdfPage, role: "Caption", structPath: ["Table", where], text: "c", font: "", size: 1, bbox: [0, 0, 1, 1] });
+    const cap = (where: string, pdfPage: number): Unit => ({
+      pdfPage,
+      role: "Caption",
+      structPath: ["Table", where],
+      text: "c",
+      font: "",
+      size: 1,
+      bbox: [0, 0, 1, 1],
+    });
     const out = mergeTables([a!, cap("after", 4), cap("before", 5), b!]);
     expect(out.map((u) => u.role)).toEqual(["Table", "Caption", "Caption"]);
     expect(out[0]?.cells).toHaveLength(7);
@@ -235,18 +388,41 @@ describe("trait lines and discovery", () => {
 
   it("[EXTRACT-014] consecutive inline children of a non-leaf node become one P unit", () => {
     const kept = [item("one ", 0, 700), item("two", 1, 700)];
-    const page = pageOf(node("Document", [], [node("Div", [], [node("Span", [0]), node("Em", [1])])]));
+    const page = pageOf(
+      node(
+        "Document",
+        [],
+        [node("Div", [], [node("Span", [0]), node("Em", [1])])],
+      ),
+    );
     const units = joinPage(page, kept, settings);
     expect(units.map((u) => [u.role, u.text])).toEqual([["P", "one two"]]);
   });
 
   it("[EXTRACT-014] a Table under Div > Span is inline text; the real table still pairs", () => {
-    const kept = [item("Inner", 0, 700), item("x", 1, 700), item("Zed", 2, 650), item("1 cr", 3, 650)];
+    const kept = [
+      item("Inner", 0, 700),
+      item("x", 1, 700),
+      item("Zed", 2, 650),
+      item("1 cr", 3, 650),
+    ];
     const page = pageOf(
-      node("Document", [], [node("Div", [], [node("Span", [], [tbl(["Inner", 0], ["x", 1])])]), tbl(["Zed", 2], ["1 cr", 3])]),
+      node(
+        "Document",
+        [],
+        [
+          node("Div", [], [node("Span", [], [tbl(["Inner", 0], ["x", 1])])]),
+          tbl(["Zed", 2], ["1 cr", 3]),
+        ],
+      ),
     );
-    const spliced = spliceTables(joinPage(page, kept, settings), pageTables(page, kept, settings));
-    expect(spliced.filter((u) => u.role === "Table").map((u) => u.cells)).toEqual([[["Zed", "1 cr"]]]);
+    const spliced = spliceTables(
+      joinPage(page, kept, settings),
+      pageTables(page, kept, settings),
+    );
+    expect(
+      spliced.filter((u) => u.role === "Table").map((u) => u.cells),
+    ).toEqual([[["Zed", "1 cr"]]]);
     const texts = spliced.flatMap((u) => [u.text, ...(u.cells ?? []).flat()]);
     expect(texts.filter((t) => t.includes("Inner"))).toHaveLength(1);
   });
@@ -255,38 +431,131 @@ describe("trait lines and discovery", () => {
     const doc = await load();
     const [a] = tablesOf(doc, 4);
     const [b] = tablesOf(doc, 5);
-    const fig: Unit = { pdfPage: 5, role: "Caption", structPath: ["Document", "Figure"], text: "fig", font: "", size: 1, bbox: [0, 0, 1, 1] };
+    const fig: Unit = {
+      pdfPage: 5,
+      role: "Caption",
+      structPath: ["Document", "Figure"],
+      text: "fig",
+      font: "",
+      size: 1,
+      bbox: [0, 0, 1, 1],
+    };
     const out = mergeTables([a!, fig, b!]);
     expect(out.map((u) => u.role)).toEqual(["Table", "Caption", "Table"]);
   });
 });
 
 describe("repeated header rows", () => {
-  const row = (role: "TH" | "TD", ...m: number[]): StructNode => node("TR", [], m.map((x) => node(role, [x])));
-  const cellsKept = (...texts: string[]): TextItem[] => texts.map((t, i) => item(t, i, 700 - i));
+  const row = (role: "TH" | "TD", ...m: number[]): StructNode =>
+    node(
+      "TR",
+      [],
+      m.map((x) => node(role, [x])),
+    );
+  const cellsKept = (...texts: string[]): TextItem[] =>
+    texts.map((t, i) => item(t, i, 700 - i));
 
   it("[EXTRACT-014] a header row reprinted at a column break inside a table is dropped", () => {
-    const kept = cellsKept("Lamp", "Cost", "Glow", "1", "Lamp", "Cost", "Dim", "2");
-    const table = node("Table", [], [row("TH", 0, 1), row("TD", 2, 3), row("TH", 4, 5), row("TD", 6, 7)]);
-    const [t] = pageTables(pageOf(node("Document", [], [table])), kept, settings);
-    expect(t?.cells).toEqual([["Lamp", "Cost"], ["Glow", "1"], ["Dim", "2"]]);
+    const kept = cellsKept(
+      "Lamp",
+      "Cost",
+      "Glow",
+      "1",
+      "Lamp",
+      "Cost",
+      "Dim",
+      "2",
+    );
+    const table = node(
+      "Table",
+      [],
+      [row("TH", 0, 1), row("TD", 2, 3), row("TH", 4, 5), row("TD", 6, 7)],
+    );
+    const [t] = pageTables(
+      pageOf(node("Document", [], [table])),
+      kept,
+      settings,
+    );
+    expect(t?.cells).toEqual([
+      ["Lamp", "Cost"],
+      ["Glow", "1"],
+      ["Dim", "2"],
+    ]);
     expect(t?.headerRows).toBe(1);
   });
 
   it("[EXTRACT-014] banner rows after a dropped repeated header keep pointing at their row", () => {
-    const kept = cellsKept("Lamp", "Cost", "Glow", "1", "Lamp", "Cost", "Small", "Dim", "2");
-    const table = node("Table", [], [row("TH", 0, 1), row("TD", 2, 3), row("TH", 4, 5), row("TD", 6), row("TD", 7, 8)]);
-    const [t] = pageTables(pageOf(node("Document", [], [table])), kept, settings);
-    expect(t?.cells).toEqual([["Lamp", "Cost"], ["Glow", "1"], ["Small"], ["Dim", "2"]]);
+    const kept = cellsKept(
+      "Lamp",
+      "Cost",
+      "Glow",
+      "1",
+      "Lamp",
+      "Cost",
+      "Small",
+      "Dim",
+      "2",
+    );
+    const table = node(
+      "Table",
+      [],
+      [
+        row("TH", 0, 1),
+        row("TD", 2, 3),
+        row("TH", 4, 5),
+        row("TD", 6),
+        row("TD", 7, 8),
+      ],
+    );
+    const [t] = pageTables(
+      pageOf(node("Document", [], [table])),
+      kept,
+      settings,
+    );
+    expect(t?.cells).toEqual([
+      ["Lamp", "Cost"],
+      ["Glow", "1"],
+      ["Small"],
+      ["Dim", "2"],
+    ]);
     expect(t?.bannerRows).toEqual([2]);
   });
 
   it("[EXTRACT-014] a continuation fragment whose first row repeats the header as TD cells loses that row", () => {
-    const base = { role: "Table", structPath: ["Document"], text: "", font: "", size: 1, bbox: [0, 0, 1, 1] as [number, number, number, number] };
-    const a: Unit = { ...base, pdfPage: 4, cells: [["Lamp", "Cost"], ["Glow", "1"]], headerRows: 1, bannerRows: [] };
-    const b: Unit = { ...base, pdfPage: 5, cells: [["Lamp", "Cost"], ["Dim", "2"]], headerRows: 0, bannerRows: [] };
+    const base = {
+      role: "Table",
+      structPath: ["Document"],
+      text: "",
+      font: "",
+      size: 1,
+      bbox: [0, 0, 1, 1] as [number, number, number, number],
+    };
+    const a: Unit = {
+      ...base,
+      pdfPage: 4,
+      cells: [
+        ["Lamp", "Cost"],
+        ["Glow", "1"],
+      ],
+      headerRows: 1,
+      bannerRows: [],
+    };
+    const b: Unit = {
+      ...base,
+      pdfPage: 5,
+      cells: [
+        ["Lamp", "Cost"],
+        ["Dim", "2"],
+      ],
+      headerRows: 0,
+      bannerRows: [],
+    };
     const out = mergeTables([a, b]);
     expect(out).toHaveLength(1);
-    expect(out[0]?.cells).toEqual([["Lamp", "Cost"], ["Glow", "1"], ["Dim", "2"]]);
+    expect(out[0]?.cells).toEqual([
+      ["Lamp", "Cost"],
+      ["Glow", "1"],
+      ["Dim", "2"],
+    ]);
   });
 });

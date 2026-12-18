@@ -12,7 +12,14 @@ expectations:
   - name: vesk-feat-with-errata
     book: player-core
     find: Battle Saint
-    headings: [Ancestries & Backgrounds, Vesk, Vesk Ancestry Feats, 17th Level, Battle Saint]
+    headings:
+      [
+        Ancestries & Backgrounds,
+        Vesk,
+        Vesk Ancestry Feats,
+        17th Level,
+        Battle Saint,
+      ]
     page: "77"
     pdfPage: 78
     kind: heading
@@ -45,7 +52,15 @@ expectations:
   - name: crystal
     book: player-core
     find: Striking
-    headings: [Equipment, Weapon Upgrades, Weapon Upgrades, Solarian Crystals, Core Solarian Crystals, Striking]
+    headings:
+      [
+        Equipment,
+        Weapon Upgrades,
+        Weapon Upgrades,
+        Solarian Crystals,
+        Core Solarian Crystals,
+        Striking,
+      ]
     page: "276"
     pdfPage: 277
     kind: heading
@@ -63,7 +78,14 @@ expectations:
   - name: feat-split
     book: player-core
     id: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/5th-level/double-draw@p72#rules-1
-    headings: [Ancestries & Backgrounds, Skittermander, Skittermander Ancestry Feats, 5th Level, Double Draw]
+    headings:
+      [
+        Ancestries & Backgrounds,
+        Skittermander,
+        Skittermander Ancestry Feats,
+        5th Level,
+        Double Draw,
+      ]
     page: "72"
     pdfPage: 73
     pageEnd: 74
@@ -95,7 +117,13 @@ expectations:
   - name: starship
     book: tech-core
     find: Sovereign Harrier
-    headings: ["GM’s Arsenal", Azlanti Star Empire, Common Actions and Features, Sovereign Harrier]
+    headings:
+      [
+        "GM’s Arsenal",
+        Azlanti Star Empire,
+        Common Actions and Features,
+        Sovereign Harrier,
+      ]
     page: "210"
     pdfPage: 211
     kind: heading
@@ -113,7 +141,13 @@ expectations:
   - name: split-gm-table
     book: gm-core
     find: Environmental Features
-    headings: [Building Games, Environment, Environmental Damage, Environmental Features]
+    headings:
+      [
+        Building Games,
+        Environment,
+        Environmental Damage,
+        Environmental Features,
+      ]
     page: "92"
     pdfPage: 93
     pageEnd: 94
@@ -134,21 +168,39 @@ expectations:
   - name: sidebar-subheading-body-dying
     book: player-core
     find: Unconscious
-    headings: [Playing the Game, "Hit Points, Healing, and Dying", Instant Death, Conditions Related to Dying, Unconscious]
+    headings:
+      [
+        Playing the Game,
+        "Hit Points, Healing, and Dying",
+        Instant Death,
+        Conditions Related to Dying,
+        Unconscious,
+      ]
     page: "404"
     pdfPage: 405
     kind: sidebar
   - name: sidebar-subheading-body-persistent-damage
     book: player-core
     find: Assisted Recovery
-    headings: [Conditions Appendix, List of Conditions, Persistent Damage Rules, Assisted Recovery]
+    headings:
+      [
+        Conditions Appendix,
+        List of Conditions,
+        Persistent Damage Rules,
+        Assisted Recovery,
+      ]
     page: "438"
     pdfPage: 439
     kind: sidebar
   - name: box-then-main-flow-step-heading
     book: player-core
     id: player-core/introduction/character-creation/step-2-start-building-attribute-modifiers#heading-1
-    headings: [Introduction, Character Creation, "Step 2: Start Building Attribute Modifiers"]
+    headings:
+      [
+        Introduction,
+        Character Creation,
+        "Step 2: Start Building Attribute Modifiers",
+      ]
     page: "18"
     pdfPage: 19
     kind: heading
@@ -169,14 +221,27 @@ expectations:
   - name: full-width-box-subheading-body
     book: player-core
     find: Attribute Boosts
-    headings: [Introduction, Character Creation, "Step 7: Record Class Details", Attribute Modifier Overview, Attribute Boosts]
+    headings:
+      [
+        Introduction,
+        Character Creation,
+        "Step 7: Record Class Details",
+        Attribute Modifier Overview,
+        Attribute Boosts,
+      ]
     page: "23"
     pdfPage: 24
     kind: sidebar
   - name: box-title-printed-again-on-page
     book: player-core
     find: Character Sheet
-    headings: [Introduction, Character Creation, "Step 8: Buy Equipment", Character Sheet]
+    headings:
+      [
+        Introduction,
+        Character Creation,
+        "Step 8: Buy Equipment",
+        Character Sheet,
+      ]
     page: "23"
     pdfPage: 24
     kind: sidebar
@@ -213,7 +278,8 @@ expectations:
   - name: absalom-mixed-size-ancestry-title
     book: absalom-station
     id: absalom-station/ancestries/nuar-uncommon/nuar-ancestry-feats/1st-level/nuar-lore@p153#heading-1
-    headings: [Ancestries, Nuar (Uncommon), Nuar Ancestry Feats, 1st Level, Nuar Lore]
+    headings:
+      [Ancestries, Nuar (Uncommon), Nuar Ancestry Feats, 1st Level, Nuar Lore]
     page: "153"
     pdfPage: 154
     kind: heading
@@ -337,7 +403,13 @@ expectations:
   - name: gm-core-name-on-art
     book: gm-core
     id: gm-core/running-the-game/running-a-session/improvisation/special-circumstances#caption-1
-    headings: [Running the Game, Running a Session, Improvisation, Special Circumstances]
+    headings:
+      [
+        Running the Game,
+        Running a Session,
+        Improvisation,
+        Special Circumstances,
+      ]
     page: "12"
     pdfPage: 13
     kind: caption
@@ -378,7 +450,8 @@ expectations:
   - name: player-core-box-between-worlds
     book: player-core
     id: player-core/introduction/exploring-the-galaxy/the-pact-worlds/starfinder-society#heading-1
-    headings: [Introduction, Exploring the Galaxy, The Pact Worlds, Starfinder Society]
+    headings:
+      [Introduction, Exploring the Galaxy, The Pact Worlds, Starfinder Society]
     page: "34"
     pdfPage: 35
     kind: heading
@@ -441,7 +514,13 @@ expectations:
   - name: alien-core-margin-box-subheading
     book: alien-core
     id: alien-core/dragon/abysium-dragon/abysium-dragon-spellcasters/ancient-abysium-dragon@p47#heading-1
-    headings: [Dragon, Abysium Dragon, Abysium Dragon Spellcasters, Ancient Abysium Dragon]
+    headings:
+      [
+        Dragon,
+        Abysium Dragon,
+        Abysium Dragon Spellcasters,
+        Ancient Abysium Dragon,
+      ]
     page: "47"
     pdfPage: 48
     kind: heading
@@ -481,7 +560,13 @@ expectations:
   - name: gm-core-box-subheading
     book: gm-core
     id: gm-core/running-the-game/exploration-activities/quick-environmental-details/aquatic@p39#heading-1
-    headings: [Running the Game, Exploration Activities, Quick Environmental Details, Aquatic]
+    headings:
+      [
+        Running the Game,
+        Exploration Activities,
+        Quick Environmental Details,
+        Aquatic,
+      ]
     page: "39"
     pdfPage: 40
     kind: heading
@@ -489,7 +574,14 @@ expectations:
   - name: gm-core-boxed-stat-block
     book: gm-core
     find: The Sihedron Cannon
-    headings: [Subsystems, Research, Building a Research Challenge, Sample Research Checks and Stat Block, The Sihedron Cannon]
+    headings:
+      [
+        Subsystems,
+        Research,
+        Building a Research Challenge,
+        Sample Research Checks and Stat Block,
+        The Sihedron Cannon,
+      ]
     page: "213"
     pdfPage: 214
     kind: heading
@@ -505,7 +597,15 @@ expectations:
   - name: player-core-box-inside-action
     book: player-core
     find: Common Starfinder Lore Subcategories
-    headings: [Skills, Skills, Medicine (Wis), Medicine Trained Actions, Treat Disease, Common Starfinder Lore Subcategories]
+    headings:
+      [
+        Skills,
+        Skills,
+        Medicine (Wis),
+        Medicine Trained Actions,
+        Treat Disease,
+        Common Starfinder Lore Subcategories,
+      ]
     page: "201"
     pdfPage: 202
     kind: heading

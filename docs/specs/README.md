@@ -2,11 +2,11 @@
 
 This folder describes how the system behaves **today**. Its files are the source of truth for behavior, and every feature and bug fix keeps them current.
 
-| Kind | Where | Describes |
-|---|---|---|
-| Living spec | `docs/specs/<capability>.md` | Current behavior, written as numbered requirements |
-| Design doc | `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` | A proposed **change** (Superpowers brainstorming output) |
-| Plan | `docs/superpowers/plans/YYYY-MM-DD-<feature>.md` | The implementation steps for a change (Superpowers writing-plans output) |
+| Kind        | Where                                                 | Describes                                                                |
+| ----------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Living spec | `docs/specs/<capability>.md`                          | Current behavior, written as numbered requirements                       |
+| Design doc  | `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` | A proposed **change** (Superpowers brainstorming output)                 |
+| Plan        | `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`      | The implementation steps for a change (Superpowers writing-plans output) |
 
 ## File format
 
@@ -15,6 +15,7 @@ This folder describes how the system behaves **today**. Its files are the source
 status: draft | implemented
 owner: <github handle or team>
 ---
+
 # <Capability name>
 
 <One paragraph: what this capability is and why it exists.>
@@ -44,7 +45,9 @@ owner: <github handle or team>
 [telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the project's single record of rulings against the official rules. Where the books are silent, ambiguous or conflicting, or where we deviate on purpose, the ruling goes there. When this repo's work makes or depends on a ruling, add or update its entry there, in a telescope PR. Data authored under a ruling links the ruling's heading, never the bare ID.
 
 ### Bug fixes
+
 Classify the bug before you fix it:
+
 - **Spec missing.** Add the requirement it reveals.
 - **Spec wrong.** Correct the requirement. Note what changed in the PR.
 - **Code violates spec.** No spec change is needed.

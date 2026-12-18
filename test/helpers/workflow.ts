@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Loads .github/workflows/*.yml, evaluates its expressions and runs a job's steps against a stub `gh` and `bun`.
 import { execFile, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { parse } from "yaml";
@@ -28,7 +38,11 @@ export interface Job {
   "continue-on-error"?: boolean;
   needs?: string | string[];
   permissions?: Record<string, string>;
-  concurrency?: { group: string; queue?: string; "cancel-in-progress"?: boolean };
+  concurrency?: {
+    group: string;
+    queue?: string;
+    "cancel-in-progress"?: boolean;
+  };
   environment?: { name: string; url: string };
   outputs?: Record<string, string>;
   env?: Record<string, string>;
@@ -46,17 +60,32 @@ export interface Workflow {
 }
 
 export function loadWorkflow(name: string): Workflow {
-  return parse(readFileSync(join(root, ".github", "workflows", name), "utf8")) as Workflow;
+  return parse(
+    readFileSync(join(root, ".github", "workflows", name), "utf8"),
+  ) as Workflow;
 }
 
-const which = (cmd: string) => spawnSync("sh", ["-c", `command -v ${cmd}`], { encoding: "utf8", env: testEnv() }).stdout.trim();
+const which = (cmd: string) =>
+  spawnSync("sh", ["-c", `command -v ${cmd}`], {
+    encoding: "utf8",
+    env: testEnv(),
+  }).stdout.trim();
 
 /** The bash on PATH, and the system bash where that is another one (3.2 on macOS). */
-export const shells = [...new Set([which("bash"), "/bin/bash"].filter((p) => p && existsSync(p)).map((p) => realpathSync(p)))];
+export const shells = [
+  ...new Set(
+    [which("bash"), "/bin/bash"]
+      .filter((p) => p && existsSync(p))
+      .map((p) => realpathSync(p)),
+  ),
+];
 
 /** Throws if jq, which the publish jobs use, isn't installed. */
 export function requireJq(): void {
-  if (!which("jq")) throw new Error("jq is not on PATH; install it to run the publish workflow tests");
+  if (!which("jq"))
+    throw new Error(
+      "jq is not on PATH; install it to run the publish workflow tests",
+    );
 }
 
 const dirs: string[] = [];
@@ -78,7 +107,13 @@ export interface StubRelease {
   /** The notes given to `release create` or `release edit`: `--notes`, else the content of `--notes-file`. Generated notes are not recorded. */
   body?: string;
   /** `updated_at` is when the asset was created or its upload finished, as GitHub writes it: ISO 8601 in UTC with no fraction. */
-  assets: { id: number; name: string; state?: string | null; text?: string; updated_at?: string | null }[];
+  assets: {
+    id: number;
+    name: string;
+    state?: string | null;
+    text?: string;
+    updated_at?: string | null;
+  }[];
 }
 
 export interface GitObject {
@@ -90,9 +125,20 @@ export interface GitObject {
  * A tag ref's object and the tag objects behind it: `levels` annotated tags nested in one another, the
  * innermost pointing at `end`. With no levels, the ref's object is `end`.
  */
-export function nestedTag(levels: number, end: GitObject): { object: GitObject; tags: Record<string, GitObject> } {
-  const shas = Array.from({ length: levels }, (_, i) => "e".repeat(38) + i.toString(16).padStart(2, "0"));
-  const tags = Object.fromEntries(shas.map((sha, i) => [sha, i + 1 < levels ? { type: "tag", sha: shas[i + 1]! } : end]));
+export function nestedTag(
+  levels: number,
+  end: GitObject,
+): { object: GitObject; tags: Record<string, GitObject> } {
+  const shas = Array.from(
+    { length: levels },
+    (_, i) => "e".repeat(38) + i.toString(16).padStart(2, "0"),
+  );
+  const tags = Object.fromEntries(
+    shas.map((sha, i) => [
+      sha,
+      i + 1 < levels ? { type: "tag", sha: shas[i + 1]! } : end,
+    ]),
+  );
   return { object: levels === 0 ? end : { type: "tag", sha: shas[0]! }, tags };
 }
 
@@ -111,13 +157,13 @@ export const BAD_SHAS: [string, string][] = [
  * but a JSON number that is a safe positive integer, as `Number.isSafeInteger` reads it after `JSON.parse`.
  */
 export const BAD_IDS: [string, string][] = [
-  ["a path", "\"1/../2\""],
+  ["a path", '"1/../2"'],
   ["a leading zero", "01"],
   ["zero", "0"],
   ["negative", "-1"],
-  ["a line break", "\"::error::pwn\\n7\""],
-  ["text", "\"latest\""],
-  ["a string of digits", "\"7\""],
+  ["a line break", '"::error::pwn\\n7"'],
+  ["text", '"latest"'],
+  ["a string of digits", '"7"'],
   ["a fraction", "1.5"],
   ["above the safe integers", "9007199254740993"],
   ["an exponent beyond the safe integers", "1e20"],
@@ -457,24 +503,38 @@ export const HASH_FILES = "0".repeat(64);
  * in Actions. Anything else, a context the context doesn't hold, another `github` or `runner` property it doesn't
  * set, and a missing job or step included, throws.
  */
-export function evaluate(expr: string, context: Record<string, unknown>): string | boolean {
+export function evaluate(
+  expr: string,
+  context: Record<string, unknown>,
+): string | boolean {
   const get = (path: string) => {
     const [head, name] = path.split(".");
     if (path === "runner.os" && context["runner"] === undefined) return "Linux";
-    if (!Object.hasOwn(context, head!)) throw new Error(`the harness has no "${head}" context`);
+    if (!Object.hasOwn(context, head!))
+      throw new Error(`the harness has no "${head}" context`);
     let v: unknown = context;
-    for (const key of path.split(".")) v = (v as Record<string, unknown> | undefined)?.[key];
-    if ((head === "needs" || head === "steps") && (context[head] as Record<string, unknown>)?.[name!] === undefined) {
-      throw new Error(`"${path}" refers to a missing ${head === "needs" ? "job" : "step"}`);
+    for (const key of path.split("."))
+      v = (v as Record<string, unknown> | undefined)?.[key];
+    if (
+      (head === "needs" || head === "steps") &&
+      (context[head] as Record<string, unknown>)?.[name!] === undefined
+    ) {
+      throw new Error(
+        `"${path}" refers to a missing ${head === "needs" ? "job" : "step"}`,
+      );
     }
-    if ((head === "needs" || head === "steps") && v === undefined) throw new Error(`"${path}" doesn't exist`);
+    if ((head === "needs" || head === "steps") && v === undefined)
+      throw new Error(`"${path}" doesn't exist`);
     const payload = head === "github" && name === "event";
-    if (v === undefined && !payload && (head === "github" || head === "runner")) throw new Error(`"${path}" isn't set in the harness`);
+    if (v === undefined && !payload && (head === "github" || head === "runner"))
+      throw new Error(`"${path}" isn't set in the harness`);
     return v ?? "";
   };
   const hashFiles = () => HASH_FILES;
-  const format = (text: string, ...args: unknown[]) => text.replace(/\{(\d)\}/g, (_, i: string) => String(args[Number(i)]));
-  const token = /\s*('[^']*'|==|!=|&&|\|\||[!(),]|[A-Za-z_][\w-]*(?:\.[\w-]+)*)/y;
+  const format = (text: string, ...args: unknown[]) =>
+    text.replace(/\{(\d)\}/g, (_, i: string) => String(args[Number(i)]));
+  const token =
+    /\s*('[^']*'|==|!=|&&|\|\||[!(),]|[A-Za-z_][\w-]*(?:\.[\w-]+)*)/y;
   let js = "";
   while (token.lastIndex < expr.trimEnd().length) {
     const t = token.exec(expr)?.[1];
@@ -483,21 +543,48 @@ export function evaluate(expr: string, context: Record<string, unknown>): string
     else if (t === "format" || t === "hashFiles" || t === "cancelled") js += t;
     else js += /^\w/.test(t) ? `get(${JSON.stringify(t)})` : t;
   }
-  return new Function("get", "format", "hashFiles", "cancelled", `return ${js};`)(get, format, hashFiles, () => false) as string | boolean;
+  return new Function(
+    "get",
+    "format",
+    "hashFiles",
+    "cancelled",
+    `return ${js};`,
+  )(get, format, hashFiles, () => false) as string | boolean;
 }
 
 /** Replaces each `${{ }}` in `text`. */
-export function interpolate(text: unknown, context: Record<string, unknown>): string {
-  return String(text).replace(/\$\{\{(.*?)\}\}/g, (_, e: string) => String(evaluate(e, context)));
+export function interpolate(
+  text: unknown,
+  context: Record<string, unknown>,
+): string {
+  return String(text).replace(/\$\{\{(.*?)\}\}/g, (_, e: string) =>
+    String(evaluate(e, context)),
+  );
 }
 
 const isWrite = (c: string[]) => c[0] === "release" || c.includes("-X");
 
 /** Runs a command without blocking, so tests can run concurrently. */
-function exec(file: string, args: string[], opts: { cwd: string; env: Record<string, string> }) {
-  return new Promise<{ status: number; stdout: string; stderr: string }>((done) => {
-    execFile(file, args, { cwd: opts.cwd, env: opts.env }, (e, stdout, stderr) => done({ status: e === null ? 0 : typeof e.code === "number" ? e.code : 1, stdout, stderr }));
-  });
+function exec(
+  file: string,
+  args: string[],
+  opts: { cwd: string; env: Record<string, string> },
+) {
+  return new Promise<{ status: number; stdout: string; stderr: string }>(
+    (done) => {
+      execFile(
+        file,
+        args,
+        { cwd: opts.cwd, env: opts.env },
+        (e, stdout, stderr) =>
+          done({
+            status: e === null ? 0 : typeof e.code === "number" ? e.code : 1,
+            stdout,
+            stderr,
+          }),
+      );
+    },
+  );
 }
 
 /** Runs a job of publish.yml as Actions would: one bash per `run` step, sharing GITHUB_OUTPUT and GITHUB_ENV. */
@@ -509,18 +596,45 @@ export async function runJob(input: JobInput): Promise<JobRun> {
   const temp = tempDir("temp-");
   writeBunStub(stub, "gh", STUB);
   writeBunStub(stub, "bun", BUN);
-  const repo = (s: Partial<RepoState> = {}): RepoState => ({ refs: {}, tags: {}, compare: {}, releases: [], ...s });
+  const repo = (s: Partial<RepoState> = {}): RepoState => ({
+    refs: {},
+    tags: {},
+    compare: {},
+    releases: [],
+    ...s,
+  });
   const { repos = {}, fail = [], ...own } = input.state ?? {};
-  const stored = { repos: { ...Object.fromEntries(Object.entries(repos).map(([k, v]) => [k, repo(v)])), "o/r": repo(own) }, fail };
+  const stored = {
+    repos: {
+      ...Object.fromEntries(
+        Object.entries(repos).map(([k, v]) => [k, repo(v)]),
+      ),
+      "o/r": repo(own),
+    },
+    fail,
+  };
   writeFileSync(join(stub, "state.json"), JSON.stringify(stored));
 
   const steps: Record<string, { outputs: Record<string, string> }> = {};
   const event = input.event ?? "push";
-  const github = { token: "t", repository: "o/r", event_name: event, sha: input.sha ?? "", event: { before: input.before ?? "" } };
-  const context = { github, vars: input.vars ?? {}, needs: input.needs ?? {}, steps };
+  const github = {
+    token: "t",
+    repository: "o/r",
+    event_name: event,
+    sha: input.sha ?? "",
+    event: { before: input.before ?? "" },
+  };
+  const context = {
+    github,
+    vars: input.vars ?? {},
+    needs: input.needs ?? {},
+    steps,
+  };
   const githubPath = join(temp, "path");
   const expand = (env: Record<string, string> = {}) =>
-    Object.fromEntries(Object.entries(env).map(([k, v]) => [k, interpolate(v, context)]));
+    Object.fromEntries(
+      Object.entries(env).map(([k, v]) => [k, interpolate(v, context)]),
+    );
   const parseFile = (file: string) =>
     Object.fromEntries(
       (existsSync(file) ? readFileSync(file, "utf8") : "")
@@ -535,14 +649,22 @@ export async function runJob(input: JobInput): Promise<JobRun> {
   const uploads: Record<string, string[]> = {};
   const githubEnv = join(temp, "env");
   /** Directories steps added to GITHUB_PATH, last written first. */
-  const pathDirs = () => (existsSync(githubPath) ? readFileSync(githubPath, "utf8").split("\n").filter(Boolean) : []);
+  const pathDirs = () =>
+    existsSync(githubPath)
+      ? readFileSync(githubPath, "utf8").split("\n").filter(Boolean)
+      : [];
   for (const [i, step] of (input.steps ?? job.steps).entries()) {
     if (step.if !== undefined && !evaluate(step.if, context)) continue;
-    if (/^(actions\/(checkout|cache)|oven-sh\/setup-bun)@/.test(step.uses ?? "")) continue;
+    if (
+      /^(actions\/(checkout|cache)|oven-sh\/setup-bun)@/.test(step.uses ?? "")
+    )
+      continue;
     if (step.uses?.startsWith("actions/upload-artifact@")) {
       const path = join(work, String(step.with?.["path"]));
       if (!existsSync(path)) throw new Error(`no files at ${path}`);
-      uploads[String(step.with?.["name"])] = statSync(path).isDirectory() ? readdirSync(path).sort() : [String(step.with?.["path"])];
+      uploads[String(step.with?.["name"])] = statSync(path).isDirectory()
+        ? readdirSync(path).sort()
+        : [String(step.with?.["path"])];
       continue;
     }
     if (step.uses?.startsWith("actions/download-artifact@")) {
@@ -550,38 +672,49 @@ export async function runJob(input: JobInput): Promise<JobRun> {
       const files = input.artifacts?.[name];
       if (!files) throw new Error(`no artifact "${name}"`);
       for (const [file, text] of Object.entries(files)) {
-        const target = join(work, typeof step.with?.["path"] === "string" ? step.with["path"] : ".", file);
+        const target = join(
+          work,
+          typeof step.with?.["path"] === "string" ? step.with["path"] : ".",
+          file,
+        );
         mkdirSync(dirname(target), { recursive: true });
         writeFileSync(target, text);
       }
       continue;
     }
-    if (step.run === undefined) throw new Error(`the test harness can't run "${step.uses}"`);
+    if (step.run === undefined)
+      throw new Error(`the test harness can't run "${step.uses}"`);
     const script = join(temp, `step-${i}.sh`);
     const outputs = join(temp, `output-${i}`);
     writeFileSync(script, step.run);
-    const r = await exec(input.shell, ["--noprofile", "--norc", "-eo", "pipefail", script], {
-      cwd: work,
-      env: testEnv({
-        PATH: [...pathDirs().reverse(), stub, process.env["PATH"]].join(delimiter),
-        HOME: work,
-        RUNNER_TEMP: temp,
-        GITHUB_ACTIONS: "true",
-        GITHUB_REPOSITORY: "o/r",
-        GITHUB_SERVER_URL: "https://github.com",
-        GITHUB_EVENT_NAME: event,
-        GITHUB_SHA: input.sha ?? "",
-        GITHUB_RUN_ID: input.runId ?? "7",
-        GITHUB_RUN_ATTEMPT: input.attempt ?? "1",
-        GITHUB_OUTPUT: outputs,
-        GITHUB_ENV: githubEnv,
-        GITHUB_PATH: githubPath,
-        ...parseFile(githubEnv),
-        ...expand(workflow.env),
-        ...expand(job.env),
-        ...expand(step.env),
-      }) as Record<string, string>,
-    });
+    const r = await exec(
+      input.shell,
+      ["--noprofile", "--norc", "-eo", "pipefail", script],
+      {
+        cwd: work,
+        env: testEnv({
+          PATH: [...pathDirs().reverse(), stub, process.env["PATH"]].join(
+            delimiter,
+          ),
+          HOME: work,
+          RUNNER_TEMP: temp,
+          GITHUB_ACTIONS: "true",
+          GITHUB_REPOSITORY: "o/r",
+          GITHUB_SERVER_URL: "https://github.com",
+          GITHUB_EVENT_NAME: event,
+          GITHUB_SHA: input.sha ?? "",
+          GITHUB_RUN_ID: input.runId ?? "7",
+          GITHUB_RUN_ATTEMPT: input.attempt ?? "1",
+          GITHUB_OUTPUT: outputs,
+          GITHUB_ENV: githubEnv,
+          GITHUB_PATH: githubPath,
+          ...parseFile(githubEnv),
+          ...expand(workflow.env),
+          ...expand(job.env),
+          ...expand(step.env),
+        }) as Record<string, string>,
+      },
+    );
     output += r.stdout + r.stderr;
     if (step.id) steps[step.id] = { outputs: parseFile(outputs) };
     if (r.status !== 0) {
@@ -594,9 +727,18 @@ export async function runJob(input: JobInput): Promise<JobRun> {
       break;
     }
   }
-  const lines = (file: string) => (existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l) as unknown) : []);
+  const lines = (file: string) =>
+    existsSync(file)
+      ? readFileSync(file, "utf8")
+          .trim()
+          .split("\n")
+          .map((l) => JSON.parse(l) as unknown)
+      : [];
   const calls = lines(join(stub, "calls.log")) as string[][];
-  const after = JSON.parse(readFileSync(join(stub, "state.json"), "utf8")) as { repos: Record<string, RepoState>; fail: State["fail"] };
+  const after = JSON.parse(readFileSync(join(stub, "state.json"), "utf8")) as {
+    repos: Record<string, RepoState>;
+    fail: State["fail"];
+  };
   const { "o/r": ownAfter, ...othersAfter } = after.repos;
   return {
     ok: failed === undefined,
