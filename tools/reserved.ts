@@ -12,6 +12,8 @@ import { type MessageName, messageDesc } from "./schema.ts";
 export interface ReservedTerm {
   term: string;
   allowAsName: boolean;
+  /** Why a maintainer fixed this entry's value; the sweep (DATA-032) never changes or drops it. */
+  pinned?: string;
 }
 
 /** String fields scanned for Reserved terms (`<Message>.<proto_field>`). */
@@ -124,11 +126,18 @@ const SCANNED = new Set(SCANNED_FIELDS);
 /** Reads the list that sits next to the data root: `<dirname(root)>/reserved-terms.yaml`. */
 export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues: LoadIssue[] } {
   const path = join(dirname(root), "reserved-terms.yaml");
+  if (!existsSync(path)) return { terms: [], issues: [{ path, message: `missing reserved-terms.yaml next to ${root}` }] };
+  return parseReservedTerms(readFileSync(path, "utf8"), path);
+}
+
+const ENTRY_KEYS: ReadonlySet<string> = new Set(["term", "allowAsName", "pinned"]);
+
+/** Parses the text of a reserved-terms list; `path` names the file in issues. */
+export function parseReservedTerms(text: string, path: string): { terms: ReservedTerm[]; issues: LoadIssue[] } {
   const fail = (message: string): { terms: ReservedTerm[]; issues: LoadIssue[] } => ({ terms: [], issues: [{ path, message }] });
-  if (!existsSync(path)) return fail(`missing reserved-terms.yaml next to ${root}`);
   let data: unknown;
   try {
-    data = parse(readFileSync(path, "utf8"));
+    data = parse(text);
   } catch (e) {
     return fail(`invalid YAML: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
   }
@@ -147,6 +156,15 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
         issues.push({ path, message: `item ${i}: term ${JSON.stringify(o.term)} contains an emphasis or code marker (\`*\`, \`_\`, \`~\`, backtick), which is not allowed in terms because scanned text is also matched with those markers stripped` });
         return;
       }
+      const unknownKey = Object.keys(o).find((k) => !ENTRY_KEYS.has(k));
+      if (unknownKey !== undefined) {
+        issues.push({ path, message: `item ${i}: unknown key ${JSON.stringify(unknownKey)}` });
+        return;
+      }
+      if ("pinned" in o && (typeof o.pinned !== "string" || o.pinned.trim() === "")) {
+        issues.push({ path, message: `item ${i}: pinned must be a non-empty string` });
+        return;
+      }
       const key = o.term.replace(/\u2019/g, "'");
       const prior = seen.get(key);
       if (prior !== undefined && prior !== o.allowAsName) {
@@ -154,7 +172,7 @@ export function loadReservedTerms(root: string): { terms: ReservedTerm[]; issues
         return;
       }
       seen.set(key, o.allowAsName);
-      terms.push({ term: o.term, allowAsName: o.allowAsName });
+      terms.push(typeof o.pinned === "string" ? { term: o.term, allowAsName: o.allowAsName, pinned: o.pinned } : { term: o.term, allowAsName: o.allowAsName });
     } else {
       issues.push({ path, message: `item ${i} must be \`{ term: <non-empty string>, allowAsName: <boolean> }\`` });
     }
