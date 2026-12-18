@@ -7,12 +7,13 @@
 # data and is not licensed under the ORC License. This project is not published,
 # endorsed, or specifically approved by Paizo. See LEGAL.md.
 # Reserved terms checked by tools/validate.ts (DATA-016): a list of
-# `{ term, allowAsName }`. Each source's author-written prose fields are scanned
-# for whole-word, case-sensitive hits. A hit on an `allowAsName: false` term fails
-# validation; `allowAsName: true` terms are known names, allowed everywhere.
-# Terms are drawn from every attributed work (names only). An `allowAsName: true`
-# entry covers a name or phrase that appears in the works' ORC text; rerun the
-# ORC-text sweep (sources/README.md) when a book or errata joins the corpus.
+# `{ term, allowAsName }`, with an optional `pinned: "<reason>"`. Each source's
+# author-written prose fields are scanned for whole-word, case-sensitive hits. A
+# hit on an `allowAsName: false` term fails validation; `allowAsName: true` terms
+# are known names, allowed everywhere. Terms are drawn from every attributed work
+# (names only). `bun run reserved:sweep` recomputes the list from the works' ORC
+# text (DATA-032) and keeps pinned entries, a maintainer's recorded judgement, as
+# written; rerun it when a book or errata joins the corpus.
 - { term: "ATech", allowAsName: false }
 - { term: "ATech Gold Bazaar", allowAsName: true }
 - { term: "ATech Gold Spacer Truck", allowAsName: true }
@@ -92,9 +93,9 @@
 - { term: "Aoqeri", allowAsName: false }
 - { term: "Apna", allowAsName: false }
 - { term: "Apocalypse Riders", allowAsName: false }
-- { term: "Apostae", allowAsName: false }
+- { term: "Apostae", allowAsName: false, pinned: "bare hits are lead-in text" }
 - { term: "Apostae Lore", allowAsName: true }
-- { term: "Apostae delver", allowAsName: true }
+- { term: "Apostae delver", allowAsName: true, pinned: "heritage name, hand call with Apostae" }
 - { term: "Apostae delver orc", allowAsName: true }
 - { term: "Apostaean", allowAsName: false }
 - { term: "Applecake", allowAsName: false }
@@ -152,7 +153,7 @@
 - { term: "Azhan", allowAsName: false }
 - { term: "Azlant-Vesk", allowAsName: false }
 - { term: "Azlanti", allowAsName: true }
-- { term: "Azlanti Star Empire", allowAsName: false }
+- { term: "Azlanti Star Empire", allowAsName: false, pinned: "hand call, #234" }
 - { term: "Azlanti-Veskarium", allowAsName: false }
 - { term: "Aznin", allowAsName: false }
 - { term: "Azrinae", allowAsName: false }
@@ -279,7 +280,7 @@
 - { term: "Cheliax", allowAsName: false }
 - { term: "Chezhek", allowAsName: false }
 - { term: "ChiwaTech", allowAsName: false }
-- { term: "Chk", allowAsName: false }
+- { term: "Chk", allowAsName: false, pinned: "iconic character" }
 - { term: "Cholm", allowAsName: false }
 - { term: "Chosen of Nchak", allowAsName: true }
 - { term: "Chronicler-03", allowAsName: false }
@@ -331,7 +332,7 @@
 - { term: "Cuvacara", allowAsName: false }
 - { term: "Cybercore", allowAsName: false }
 - { term: "Cypremacy", allowAsName: false }
-- { term: "Dae", allowAsName: false }
+- { term: "Dae", allowAsName: false, pinned: "iconic character" }
 - { term: "Daegox", allowAsName: false }
 - { term: "Daegox Convict", allowAsName: true }
 - { term: "Daegox-4", allowAsName: false }
@@ -562,8 +563,8 @@
 - { term: "Fonqonlasi", allowAsName: false }
 - { term: "Fonqonru", allowAsName: false }
 - { term: "Fordel", allowAsName: false }
-- { term: "Forever Halls", allowAsName: false }
-- { term: "Forever Queen", allowAsName: false }
+- { term: "Forever Halls", allowAsName: false, pinned: "feat lead-in" }
+- { term: "Forever Queen", allowAsName: false, pinned: "feat lead-in" }
 - { term: "Forgeworks Innovations", allowAsName: false }
 - { term: "Forina", allowAsName: false }
 - { term: "Fortune's Regatta", allowAsName: false }
@@ -764,7 +765,7 @@
 - { term: "Inphoivym", allowAsName: false }
 - { term: "Insatiable Eclipse", allowAsName: false }
 - { term: "Inthana", allowAsName: false }
-- { term: "Invasion's Edge", allowAsName: true }
+- { term: "Invasion's Edge", allowAsName: true, pinned: "hand call, #234" }
 - { term: "Invemi", allowAsName: false }
 - { term: "Invemi-1", allowAsName: false }
 - { term: "Invemi-2", allowAsName: false }
@@ -782,7 +783,7 @@
 - { term: "Ironbreeze", allowAsName: false }
 - { term: "Ironstar", allowAsName: false }
 - { term: "Ironthrone", allowAsName: false }
-- { term: "Iseph", allowAsName: false }
+- { term: "Iseph", allowAsName: false, pinned: "iconic character" }
 - { term: "Ishmerai", allowAsName: false }
 - { term: "Ismene", allowAsName: false }
 - { term: "Iwalewa", allowAsName: false }
@@ -854,7 +855,7 @@
 - { term: "Juzul", allowAsName: false }
 - { term: "K1ng", allowAsName: false }
 - { term: "Kadis", allowAsName: false }
-- { term: "Kadrical", allowAsName: false }
+- { term: "Kadrical", allowAsName: false, pinned: "lead-in sentence" }
 - { term: "Kaeon", allowAsName: false }
 - { term: "Kahan", allowAsName: false }
 - { term: "Kahore", allowAsName: false }
@@ -864,9 +865,9 @@
 - { term: "Kalistocrat", allowAsName: false }
 - { term: "Kalistocrats", allowAsName: false }
 - { term: "Kalistrade", allowAsName: false }
-- { term: "Kalistrade Lore", allowAsName: true }
+- { term: "Kalistrade Lore", allowAsName: true, pinned: "AoN: hosted" }
 - { term: "Kalix-MX", allowAsName: false }
-- { term: "Kalo-Mahoi", allowAsName: false }
+- { term: "Kalo-Mahoi", allowAsName: false, pinned: "lead-in joined to mechanics" }
 - { term: "Kalo-Mahoian", allowAsName: false }
 - { term: "Kalsarsa", allowAsName: false }
 - { term: "Kalvek", allowAsName: false }
@@ -1136,7 +1137,7 @@
 - { term: "Naspatu", allowAsName: false }
 - { term: "Natari", allowAsName: false }
 - { term: "Navaeh", allowAsName: false }
-- { term: "Navasi", allowAsName: false }
+- { term: "Navasi", allowAsName: false, pinned: "iconic character" }
 - { term: "Naz", allowAsName: false }
 - { term: "Nchak", allowAsName: false }
 - { term: "Nchaki", allowAsName: true }
@@ -1204,7 +1205,7 @@
 - { term: "Nys", allowAsName: false }
 - { term: "Nzillif", allowAsName: false }
 - { term: "Obarshi", allowAsName: false }
-- { term: "Obozaya", allowAsName: false }
+- { term: "Obozaya", allowAsName: false, pinned: "iconic character" }
 - { term: "Occhiorasoi", allowAsName: false }
 - { term: "Ocyrol", allowAsName: false }
 - { term: "Odelria", allowAsName: false }
@@ -1304,7 +1305,7 @@
 - { term: "Polytechnica", allowAsName: false }
 - { term: "Poppi", allowAsName: false }
 - { term: "Posit-Certitude", allowAsName: false }
-- { term: "Posit-Certitude's Gratitude", allowAsName: true }
+- { term: "Posit-Certitude's Gratitude", allowAsName: true, pinned: "boon name" }
 - { term: "Poskari", allowAsName: false }
 - { term: "Pradulex", allowAsName: false }
 - { term: "Preeminence", allowAsName: false }
@@ -1334,7 +1335,7 @@
 - { term: "Quarnot", allowAsName: false }
 - { term: "Queensrock", allowAsName: false }
 - { term: "Quickjump", allowAsName: false }
-- { term: "Quig", allowAsName: false }
+- { term: "Quig", allowAsName: false, pinned: "iconic character" }
 - { term: "Quoia", allowAsName: false }
 - { term: "Quonx", allowAsName: false }
 - { term: "R0bin", allowAsName: false }
@@ -1429,6 +1430,8 @@
 - { term: "Ruven", allowAsName: false }
 - { term: "Rycast", allowAsName: false }
 - { term: "S3-09-Delta", allowAsName: false }
+- { term: "STARSTONE GUARDIAN", allowAsName: true, pinned: "all-caps casing of a true name" }
+- { term: "STARSTONE SENTRY", allowAsName: true, pinned: "all-caps casing of a true name" }
 - { term: "Saadmi", allowAsName: false }
 - { term: "Saal", allowAsName: false }
 - { term: "Saaruq-5", allowAsName: false }
@@ -1454,7 +1457,7 @@
 - { term: "Sazula", allowAsName: false }
 - { term: "Schect", allowAsName: false }
 - { term: "Scoured Star", allowAsName: false }
-- { term: "Scoured Stars", allowAsName: false }
+- { term: "Scoured Stars", allowAsName: false, pinned: "glossary gloss only" }
 - { term: "Scoured Stars Izalguun", allowAsName: true }
 - { term: "Scoured Stars izalguun", allowAsName: true }
 - { term: "Seadrinker", allowAsName: false }
@@ -1506,7 +1509,7 @@
 - { term: "Signe", allowAsName: false }
 - { term: "Sihedron", allowAsName: false }
 - { term: "Sihedron Apostle", allowAsName: true }
-- { term: "Sihedron Cannon", allowAsName: true }
+- { term: "Sihedron Cannon", allowAsName: true, pinned: "research entry name" }
 - { term: "Sihedron Cloak", allowAsName: true }
 - { term: "Sihedron Guard", allowAsName: true }
 - { term: "Sihedron Guard Specialist", allowAsName: true }
@@ -1516,7 +1519,7 @@
 - { term: "Sihedron cloak", allowAsName: true }
 - { term: "Sihedron disruptor rifle", allowAsName: true }
 - { term: "Siksak", allowAsName: false }
-- { term: "Silent War", allowAsName: false }
+- { term: "Silent War", allowAsName: false, pinned: "item flavour" }
 - { term: "Silisiv", allowAsName: false }
 - { term: "Silted Sea", allowAsName: false }
 - { term: "Silverspan", allowAsName: false }
@@ -1578,8 +1581,8 @@
 - { term: "Starshield", allowAsName: false }
 - { term: "Starsplitter", allowAsName: true }
 - { term: "Starstone", allowAsName: true }
-- { term: "Starstone Reactor", allowAsName: false }
-- { term: "Starstone reactor", allowAsName: false }
+- { term: "Starstone Reactor", allowAsName: false, pinned: "stat-block flavour" }
+- { term: "Starstone reactor", allowAsName: false, pinned: "stat-block flavour" }
 - { term: "Starthief", allowAsName: false }
 - { term: "Startouched", allowAsName: false }
 - { term: "Ste", allowAsName: false }
@@ -1611,7 +1614,7 @@
 - { term: "Synthhaven", allowAsName: false }
 - { term: "Synthtown", allowAsName: false }
 - { term: "Syzon", allowAsName: false }
-- { term: "Szandite Collective", allowAsName: true }
+- { term: "Szandite Collective", allowAsName: true, pinned: "starship ability line" }
 - { term: "Szandites", allowAsName: false }
 - { term: "Szazah", allowAsName: false }
 - { term: "T'sen", allowAsName: false }
@@ -1663,6 +1666,9 @@
 - { term: "Thassilon", allowAsName: false }
 - { term: "Thast", allowAsName: false }
 - { term: "The Great Absalom Relay", allowAsName: true }
+- { term: "The Second City Settlement", allowAsName: false, pinned: "section heading" }
+- { term: "The Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
+- { term: "The Vimal Verse", allowAsName: false, pinned: "section heading" }
 - { term: "Thel-Sevai", allowAsName: false }
 - { term: "Theodrane", allowAsName: false }
 - { term: "Therseis", allowAsName: false }
@@ -1811,7 +1817,7 @@
 - { term: "Vesk War", allowAsName: false }
 - { term: "Vesk-2", allowAsName: false }
 - { term: "Vesk-3", allowAsName: false }
-- { term: "Vesk-4", allowAsName: false }
+- { term: "Vesk-4", allowAsName: false, pinned: "background description" }
 - { term: "Vesk-5", allowAsName: false }
 - { term: "Vesk-6", allowAsName: false }
 - { term: "Vesk-7", allowAsName: false }
@@ -1947,7 +1953,7 @@
 - { term: "Zedori", allowAsName: false }
 - { term: "Zeek", allowAsName: false }
 - { term: "Zeizerer", allowAsName: false }
-- { term: "Zemir", allowAsName: false }
+- { term: "Zemir", allowAsName: false, pinned: "iconic character" }
 - { term: "Zendegos", allowAsName: false }
 - { term: "Zendrior", allowAsName: false }
 - { term: "Zenka", allowAsName: false }
@@ -1989,3 +1995,5 @@
 - { term: "diaspora worm", allowAsName: true }
 - { term: "drift pulse ammunition", allowAsName: true }
 - { term: "klokworx Nexus", allowAsName: true }
+- { term: "the Great Absalom Relay", allowAsName: true }
+- { term: "the Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
