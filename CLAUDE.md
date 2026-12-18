@@ -47,7 +47,7 @@ bun install
 bun run validate              # validate sources/
 bun run validate:fixtures     # validate fixtures/sources/
 bun run test                  # vitest (tests cite [DATA-NNN] ids)
-bun run typecheck             # tsc from typescript@7 (the native compiler)
+bun run typecheck             # tsrs (type check)
 bun run lint                  # type-aware Oxlint, .oxlintrc.json
 bun run bundle                # dist/v1/ from sources/ (add --include-fixtures for a preview)
 bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
@@ -91,5 +91,5 @@ Code implementing a rule, modifier, adjustment or errata cites its book source i
 ## Tooling
 
 - Set `DO_NOT_TRACK=1` in your shell so Bun uploads no crash reports (`bunfig.toml` sets `telemetry = false`, but the guards, the Claude Code hooks, the language-server wrapper and the schema install run Bun with an empty `--config` that skips it, so they read only the variable); CI sets it at workflow level.
-- Bun 1.4.5, Oxlint 1.97.0 with oxlint-tsgolint 7.0.2009 (type-aware lint), `jq` and `bash` (the workflow tests need them), `/bin/dash` (the test stubs run under it), `git`, `gh` and `tar` (the release scripts), and TypeScript 7 (native compiler, invoked as `tsc`).
+- Bun 1.4.5, Oxlint 1.97.0 with tsrs 7.1.0-rc.5 (its `tsrs-lint` runs the type-aware lint), `jq` and `bash` (the workflow tests need them), `/bin/dash` (the test stubs run under it), `git`, `gh` and `tar` (the release scripts).
 - Run `scripts/setup-claude.sh` once per clone. It sets `core.hooksPath` to `guard-git/githooks` (the Claude Code hook blocks commits and branch moves until it is set) and installs the Claude Code plugins enabled in `.claude/settings.json` (Superpowers and the TypeScript LSP).

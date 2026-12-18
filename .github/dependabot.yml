@@ -16,7 +16,7 @@ updates:
       # exact packages; a new @bufbuild/ dependency joins protobuf-es. The lint tests and CLAUDE.md name the oxlint
       # versions, so their updates come in PRs of their own.
       oxlint:
-        patterns: [oxlint, oxlint-tsgolint]
+        patterns: [oxlint, tsrs]
         update-types: [major, minor, patch]
       protobuf-es:
         patterns: ["@bufbuild/protobuf", "@bufbuild/protovalidate"]

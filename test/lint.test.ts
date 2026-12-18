@@ -197,7 +197,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** Oxlint through `bun run`, so the third-party `tsgolint` launcher (`#!/usr/bin/env node`) gets Bun's node link first on its PATH. */
+/** Oxlint through `bun run`, so the `tsrs-lint` launcher (`#!/usr/bin/env node`) gets Bun's node link first on its PATH. */
 function oxlint(cwd: string, args: string[]) {
   return spawnSync(process.execPath, ["--no-env-file", "run", "--bun", "oxlint", ...args], {
     cwd,
@@ -224,9 +224,11 @@ describe("Oxlint", () => {
     expect(pkg.scripts["lint"]).toBe("oxlint --type-aware");
   });
 
-  it("[DATA-023] oxlint and oxlint-tsgolint are exact devDependencies", () => {
+  it("[DATA-023] oxlint and tsrs are exact devDependencies, and typecheck runs tsrs", () => {
     expect(pkg.devDependencies["oxlint"]).toBe("1.97.0");
-    expect(pkg.devDependencies["oxlint-tsgolint"]).toBe("7.0.2009");
+    expect(pkg.devDependencies["tsrs"]).toBe("7.1.0-rc.5");
+    expect(pkg.devDependencies["oxlint-tsgolint"]).toBeUndefined();
+    expect(pkg.scripts["typecheck"]).toBe("tsrs --noEmit -p tsconfig.json");
   });
 
   it("[DATA-023] the config turns on correctness, the TypeScript plugin and the type-aware rules", () => {

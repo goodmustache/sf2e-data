@@ -85,7 +85,7 @@ describe("Dependabot configuration", () => {
       "bun-minor-and-patch",
     ]);
     expect(entry("bun")?.groups).toEqual({
-      oxlint: { patterns: ["oxlint", "oxlint-tsgolint"], "update-types": ALL },
+      oxlint: { patterns: ["oxlint", "tsrs"], "update-types": ALL },
       "protobuf-es": {
         patterns: ["@bufbuild/protobuf", "@bufbuild/protovalidate"],
         "update-types": ["minor", "patch"],
