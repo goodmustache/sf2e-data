@@ -1562,7 +1562,7 @@ describe("fork independence [RELEASE-006]", () => {
       const [from, to] = binding.scope;
       for (const m of masked.slice(from, to).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*=(?![=>])`, "g"))) {
         const start = from + m.index + m[0].length;
-        out.push({ text: stripped.slice(start, expressionEnd(masked, start)), at: start });
+        out.push({ text: stripped.slice(start, expressionEnd(masked, start - 1)), at: start });
       }
       return out;
     };
@@ -1577,7 +1577,7 @@ describe("fork independence [RELEASE-006]", () => {
       // The key of a computed member is a string literal, which only the stripped text keeps.
       for (const m of stripped.slice(from, to).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}\\s*(?:(?:\\?\\.|\\.)\\s*env\\b|\\[\\s*(["'])env\\1\\s*\\])\\s*=(?![=>])`, "g"))) {
         const start = from + m.index + m[0].length;
-        if (masked.startsWith(name, from + m.index) && reaches(stripped.slice(start, expressionEnd(masked, start)), start, seen)) return true;
+        if (masked.startsWith(name, from + m.index) && reaches(stripped.slice(start, expressionEnd(masked, start - 1)), start, seen)) return true;
       }
       return valuesOf(name, binding).some(({ text, at: where }) => {
         const value = text.trim();
@@ -1742,6 +1742,16 @@ describe("fork independence [RELEASE-006]", () => {
     ['const o = { run(env) { return spawnSync("gh", [], { env }); } };\no.run?.(process.env);'],
     ['const run = (env) => spawnSync("gh", [], { env });\nrun?.(process.env);'],
     ['spawnSync?.("gh", []);'],
+    ['let e = { PATH: "x" };\ne =\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['let o = { env: {} };\no.env =\n  process.env;\nspawnSync("gh", args, { env: o.env });'],
+    ['const e =\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e =\n  a ??\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e =\n  a ?? // the caller may pass one\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e =\n  a ?? /* the caller may pass one */\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e =\n  a ?? /* one */ // and another\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e =\n  ' + "a".repeat(60) + ' ??\n  process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e = a\n  ? { PATH: "x" }\n  : process.env;\nspawnSync("gh", args, { env: e });'],
+    ['const e = base\n  .x(1)\n  .y(process.env);\nspawnSync("gh", args, { env: e });'],
   ])("[RELEASE-014] the child environment check finds %j", (source) => {
     expect(childEnvProblems(source)).not.toEqual([]);
   });

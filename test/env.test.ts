@@ -111,6 +111,10 @@ describe("child process environments in test/ and tools/test/ [RELEASE-010]", ()
     expect(violations(source)).toContain("process.execPath started without --no-env-file");
   });
 
+  it("[RELEASE-010] the scan flags a Bun child through a wrapped alias without --no-env-file", () => {
+    expect(violations("const bun =\n  process.execPath;\nspawnSync(bun, [script], { env: testEnv() });")).not.toEqual([]);
+  });
+
   it.each(["spawnSync(BUN, [script], { env: testEnv() });", 'execFileSync(BUN, ["-e", code], { env: testEnv() });'])("[RELEASE-010] the scan flags a BUN child without --no-env-file: %j", (source) => {
     expect(violations(source)).toContain("BUN started without --no-env-file");
   });

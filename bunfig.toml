@@ -6,3 +6,11 @@ linker = "isolated"
 
 [run]
 bun = true
+
+[fmt]
+ignorePatterns = [
+  "guard-git/",
+  "LEGAL.md",
+  "ATTRIBUTION.md",
+  "/reserved-terms.yaml",
+]

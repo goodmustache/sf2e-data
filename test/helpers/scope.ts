@@ -142,7 +142,11 @@ export function initializerStart(
   return skipSpace(masked, eq + 1);
 }
 
-/** The end of the expression starting at `start`: the first `;`, `,` or line break outside brackets. */
+/**
+ * The end of the expression starting at `start`: the first `;`, `,` or line break outside brackets that completes it.
+ * A line break doesn't complete an expression a formatter wrapped: one whose line ends in an operator, or whose next line
+ * starts with one.
+ */
 export function expressionEnd(masked: string, start: number): number {
   let depth = 0;
   for (let i = start; i < masked.length; i++) {
@@ -151,9 +155,23 @@ export function expressionEnd(masked: string, start: number): number {
     else if (")]}".includes(c)) {
       if (depth === 0) return i;
       depth--;
-    } else if (depth === 0 && (c === ";" || c === "," || c === "\n")) return i;
+    } else if (depth === 0 && (c === ";" || c === ",")) return i;
+    else if (depth === 0 && c === "\n" && !continues(masked, start, i)) return i;
   }
   return masked.length;
+}
+
+/** The operators that end a line before its expression's remainder, and those that start the remainder's line. */
+const TRAILING = /(?:=>|[=+\-*/%&|^<>!~?:.]|\bin|\binstanceof|\btypeof|\bawait|\bvoid|\bnew)\s*$/;
+const LEADING = /^\s*(?:\.(?!\.\.)|\?[.?]?|&&?|\|\|?|\*|%|\^|=|:|\+(?!\+)|-(?!-)|in\b|instanceof\b|as\b|satisfies\b)/;
+
+/** Whether the line break at `at` sits inside an expression that began at `start`. */
+function continues(masked: string, start: number, at: number): boolean {
+  const before = masked.slice(start, at);
+  if (/(?:\+\+|--)\s*$/.test(before)) return false;
+  let next = at;
+  while (next < masked.length && /\s/.test(masked.charAt(next))) next++;
+  return TRAILING.test(before) || LEADING.test(masked.slice(next, next + 64));
 }
 
 /** How far the backward and forward looks at a name's context reach. */

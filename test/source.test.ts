@@ -2,6 +2,7 @@
 // Tests for the tokenizer behind the scans of docs/specs/release.md (RELEASE-009, RELEASE-010).
 import { describe, expect, it } from "vitest";
 import { lex } from "./helpers/source.ts";
+import { expressionEnd } from "./helpers/scope.ts";
 
 describe("source tokenizer [RELEASE-010]", () => {
   it("[RELEASE-010] keeps offsets and lines while comments and literal contents are blanked", () => {
@@ -58,5 +59,36 @@ describe("source tokenizer [RELEASE-010]", () => {
     expect(lex('if (!/"/.test(s)) y();').masked).toContain("y();");
     expect(lex('const b = !/"/.test(s); y();').masked).toContain("y();");
     expect(lex('function f() { return !/"/.test(s); } y();').masked).toContain("y();");
+  });
+});
+
+describe("expression end [RELEASE-009]", () => {
+  // Each row is a source and the text of its first expression: a line break inside a wrapped expression doesn't end it.
+  const rows: Array<[string, string]> = [
+    ["a in\n  b\nnext", "a in\n  b"],
+    ["a\n  in b\nnext", "a\n  in b"],
+    ["a instanceof\n  B\nnext", "a instanceof\n  B"],
+    ["a\n  instanceof B\nnext", "a\n  instanceof B"],
+    ["a >\n  b\nnext", "a >\n  b"],
+    ["a\n  as T\nnext", "a\n  as T"],
+    ["a\n  satisfies T\nnext", "a\n  satisfies T"],
+    ["await\n  f()\nnext", "await\n  f()"],
+    ["new\n  Foo()\nnext", "new\n  Foo()"],
+    ["typeof\n  a\nnext", "typeof\n  a"],
+    ["a.\n  b\nnext", "a.\n  b"],
+    ["a\n  .b\nnext", "a\n  .b"],
+    ["process\n  .env\nnext", "process\n  .env"],
+    ["a ??\n  b\nnext", "a ??\n  b"],
+    [`a\n  // ${"x".repeat(100)}\n  ? b\nnext`, `a\n  // ${"x".repeat(100)}\n  ? b`],
+    ["a\n  ? b\n  : c\nnext", "a\n  ? b\n  : c"],
+    ["f(\n  a,\n  b,\n)\nnext", "f(\n  a,\n  b,\n)"],
+    ["a\nnext", "a"],
+    ["i++\nnext", "i++"],
+    ["a, b\nnext", "a"],
+    ["a;\nnext", "a"],
+  ];
+
+  it.each(rows)("[RELEASE-009] ends the expression in %j at the right place", (source, expected) => {
+    expect(source.slice(0, expressionEnd(lex(source).masked, 0))).toBe(expected);
   });
 });

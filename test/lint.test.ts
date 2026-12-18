@@ -175,6 +175,8 @@ const TOP_RULES: [string, unknown][] = [
   ["valid-typeof", "error"],
 ];
 
+const bannedFormatter = (name: string): boolean => /^(?:prettier(?:-.*)?|@prettier\/.*|oxfmt)$/.test(name);
+
 const PROTECTED = ["scripts/cli.mjs", "scripts/repo-guard.mjs"];
 
 const levelOf = (setting: unknown) => (Array.isArray(setting) ? setting[0] : setting);
@@ -220,8 +222,8 @@ function oxlintDir(): string {
 }
 
 describe("Oxlint", () => {
-  it("[DATA-023] lint runs type-aware Oxlint", () => {
-    expect(pkg.scripts["lint"]).toBe("oxlint --type-aware");
+  it("[DATA-023] lint runs type-aware Oxlint first", () => {
+    expect(pkg.scripts["lint"]).toMatch(/^oxlint --type-aware(?: && |$)/);
   });
 
   it("[DATA-023] oxlint and tsrs are exact devDependencies, and typecheck runs tsrs", () => {
@@ -369,5 +371,76 @@ describe("Oxlint", () => {
     const res = oxlint(dir, ["--type-aware", "floating.ts"]);
     expect(res.status, res.stdout + res.stderr).toBe(1);
     expect(res.stdout).toContain("no-floating-promises");
+  });
+});
+
+describe("bun fmt", () => {
+  const FMT = ["guard-git/", "LEGAL.md", "ATTRIBUTION.md", "/reserved-terms.yaml"];
+  const bunfig = readFileSync(join(root, "bunfig.toml"), "utf8");
+  const bunFmt = (args: string[], input?: string) =>
+    spawnSync(process.execPath, ["--no-env-file", "fmt", ...args], { cwd: root, encoding: "utf8", input, env: testEnv({ HOME: process.env["HOME"] }) });
+
+  it("[DATA-023] lint ends with bun fmt --check, and format runs bun fmt before and after oxlint --fix", () => {
+    expect(pkg.scripts["lint"]).toBe("oxlint --type-aware && bun fmt --check");
+    expect(pkg.scripts["format"]).toBe("bun fmt && oxlint --type-aware --fix && bun fmt");
+    expect(pkg.scripts["fmt"]).toBeUndefined();
+  });
+
+  it("[DATA-023] bunfig.toml's [fmt] holds only ignorePatterns, in this order", () => {
+    const section = bunfig.slice(bunfig.indexOf("[fmt]"));
+    expect(section).toBe(`[fmt]\nignorePatterns = [\n${FMT.map((p) => `  ${JSON.stringify(p)},\n`).join("")}]\n`);
+  });
+
+  it("[DATA-023] no formatter configuration or dependency sets the style at any depth", () => {
+    const tracked = spawnSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", env: testEnv({ HOME: process.env["HOME"] }) });
+    expect(tracked.status).toBe(0);
+    const files = tracked.stdout.split("\0").filter((f) => f !== "" && !f.startsWith("guard-git/"));
+    const forbidden = /(?:^|\/)(?:\.prettierrc[^/]*|prettier\.config\.[^/]*|\.prettierignore|\.editorconfig|\.oxfmtrc[^/]*|oxfmt\.config\.[^/]*)$/;
+    expect(files.filter((f) => forbidden.test(f))).toEqual([]);
+    for (const file of files.filter((f) => f === "package.json" || f.endsWith("/package.json"))) {
+      const manifest = JSON.parse(readFileSync(join(root, file), "utf8")) as Record<string, unknown>;
+      expect(manifest["prettier"], `${file} prettier key`).toBeUndefined();
+      for (const field of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+        for (const name of Object.keys(manifest[field] ?? {})) expect(name, `${file} ${field}`).not.toSatisfy(bannedFormatter);
+      }
+    }
+  });
+
+  it.each([
+    ["prettier", true],
+    ["prettier-plugin-x", true],
+    ["@prettier/plugin-x", true],
+    ["oxfmt", true],
+    ["prettierx", false],
+    ["@prettierx/y", false],
+    ["@oxfmt/x", false],
+    ["oxfmtx", false],
+  ])("[DATA-023] formatter dependency check: %s is banned: %s", (name, banned) => {
+    expect(bannedFormatter(name)).toBe(banned);
+  });
+
+  it("[DATA-023] bun fmt skips guard-git/ and the generated files, and formats the fixtures' reserved-terms.yaml", () => {
+    const r = bunFmt(["--list-files", "."]);
+    expect(r.status).toBe(0);
+    const files = r.stdout.split("\n").filter((l) => l !== "");
+    expect(files.filter((f) => f.startsWith("guard-git/"))).toEqual([]);
+    for (const skipped of ["LEGAL.md", "ATTRIBUTION.md", "reserved-terms.yaml"]) expect(files, skipped).not.toContain(skipped);
+    expect(files).toContain("fixtures/reserved-terms.yaml");
+  });
+
+  it("[DATA-023] the site template marks the CUP paragraph with <!-- prettier-ignore --> on the line before it", () => {
+    const lines = readFileSync(join(root, "tools/site/index.html"), "utf8").split("\n").map((l) => l.trim());
+    const cup = lines.findIndex((l) => l.startsWith("<p>") && l.includes("Community Use Policy"));
+    expect(cup).toBeGreaterThan(0);
+    expect(lines[cup - 1]).toBe("<!-- prettier-ignore -->");
+    expect(lines[cup]).toMatch(/<\/p>$/);
+  });
+
+  it("[DATA-023] the package.json that the install writes with an override passes bun fmt --check", async () => {
+    const { packageJsonWithOverride } = await import("../scripts/upstream.mjs");
+    const text = packageJsonWithOverride(committedPackageJson(root), "github:o/r#0123456789abcdef0123456789abcdef01234567");
+    const r = bunFmt(["--stdin-filepath=package.json"], text);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(text);
   });
 });

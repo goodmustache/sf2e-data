@@ -16,6 +16,7 @@ describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEA
     ["a join with the imported root", 'import { root } from "./helpers/workflow.ts";\nreadFileSync(join(root, "package.json"), "utf8");'],
     ["a renamed import of root", 'import { tempDir, root as repo } from "./helpers/workflow.js";\nexistsSync(join(repo, "bun.lock"));'],
     ["a root bound to the test's parent directory", 'const repoRoot = join(import.meta.dirname, "..");\nreadFileSync(join(repoRoot, "package.json"));'],
+    ["a wrapped root binding", "const repoRoot =\n  join(import.meta.dirname, \"..\");\nreadFileSync(join(repoRoot, \"package.json\"));"],
     ["a root from import.meta.url", 'const here = fileURLToPath(new URL("..", import.meta.url));\nconst r = here;\nreadFileSync(path.join(r, "./package.json"));'],
     ["import.meta climbed in the same call", 'readFileSync(join(import.meta.dirname, "..", "package.json"));'],
     ["import.meta climbed in the file name", 'readFileSync(new URL("../bun.lock", import.meta.url));'],

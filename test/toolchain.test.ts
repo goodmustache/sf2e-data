@@ -31,8 +31,28 @@ const BUN_SCRIPTS: Record<string, string> = {
 };
 
 describe("Bun as runtime and package manager", () => {
-  it("[RELEASE-007] [RELEASE-010] bunfig.toml turns off .env loading and crash reports, links in isolation and runs tools on Bun", () => {
-    expect(read("bunfig.toml")).toBe('env = false\ntelemetry = false\n\n[install]\nlinker = "isolated"\n\n[run]\nbun = true\n');
+  it("[RELEASE-007] [RELEASE-010] bunfig.toml turns off .env loading and crash reports, links in isolation, runs tools on Bun and sets bun fmt's ignore patterns", () => {
+    expect(read("bunfig.toml")).toBe(
+      [
+        "env = false",
+        "telemetry = false",
+        "",
+        "[install]",
+        'linker = "isolated"',
+        "",
+        "[run]",
+        "bun = true",
+        "",
+        "[fmt]",
+        "ignorePatterns = [",
+        '  "guard-git/",',
+        '  "LEGAL.md",',
+        '  "ATTRIBUTION.md",',
+        '  "/reserved-terms.yaml",',
+        "]",
+        "",
+      ].join("\n"),
+    );
   });
 
   it("[RELEASE-007] package.json names Bun 1.4.5 and no Node engine", () => {
@@ -172,6 +192,7 @@ describe("hooks on Bun without tree config", () => {
       "Bash(bun run attribution)",
       "Bash(bun run attribution:check)",
       "Bash(bun run lint)",
+      "Bash(bun run format)",
       "Bash(bun run typecheck)",
       "Bash(bun run test)",
       "Bash(bun run spec:check)",

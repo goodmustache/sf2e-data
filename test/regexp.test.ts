@@ -116,6 +116,14 @@ describe("regular expressions in scripts/, test/ and tools/test/ [RELEASE-009]",
     expect(violations('const p = "a"; s.match(p);')).toEqual([]);
   });
 
+  it.each(['const ID = "a"\n  + userText;\nnew RegExp(ID);', 'const ID = "a" +\n  userText;\nnew RegExp(ID);', 'const ID =\n  "a" + userText;\nnew RegExp(ID);'])("[RELEASE-009] a constant whose initializer continues past its first line is not a literal: %j", (source) => {
+    expect(violations(source)).not.toEqual([]);
+  });
+
+  it.each(['const ID =\n  "a";\nnew RegExp(ID);', 'const ID = "a"\n;\nnew RegExp(ID);'])("[RELEASE-009] a literal constant wrapped by the formatter stays a literal: %j", (source) => {
+    expect(violations(source)).toEqual([]);
+  });
+
   it("[RELEASE-009] the source of a constant regex literal may be interpolated", () => {
     expect(violations("const RE = /a+/;\nnew RegExp(`^${RE.source}$`);")).toEqual([]);
     expect(violations("let RE = /a+/;\nnew RegExp(`^${RE.source}$`);")).not.toEqual([]);
@@ -170,6 +178,33 @@ describe("regular expressions in scripts/, test/ and tools/test/ [RELEASE-009]",
   it("[RELEASE-009] the scan trusts the escapeRegExp of scripts/cli.mjs", () => {
     expect(violations("export const escapeRegExp = (text) => text.replace(/[.*]/g, \"\\\\$&\");", "scripts/cli.mjs")).toEqual([]);
     expect(violations('import { escapeRegExp } from "./cli.mjs";\nnew RegExp(`^${escapeRegExp(x)}$`);', "test/a.ts")).toEqual([]);
+  });
+
+  it.each([
+    "export const escapeRegExp = (text) =>\n  text.replace(/[.*]/g, \"\\\\$&\");",
+    "export const escapeRegExp = (text) => {\n  return text.replace(/[.*]/g, \"\\\\$&\");\n};",
+    "export function escapeRegExp(text) {\n  return text.replace(/[.*]/g, \"\\\\$&\");\n}",
+    "export const escapeRegExp =\n  (text) =>\n    text.replace(/[.*]/g, \"\\\\$&\");",
+    "export const escapeRegExp = (text) =>\n\n  text.replace(/[.*]/g, \"\\\\$&\");",
+  ])("[RELEASE-009] the scan trusts a wrapped escapeRegExp definition in scripts/cli.mjs: %j", (source) => {
+    expect(violations(source, "scripts/cli.mjs")).toEqual([]);
+  });
+
+  it.each([
+    "export const escapeRegExp = (text) => text;\nconst x = text.replace(/[.*]/g, \"\\\\$&\");",
+    "export const escapeRegExp = (text) =>\n  text;\nconst x = text.replace(/[.*]/g, \"\\\\$&\");",
+    "export function escapeRegExp(text) {\n  return text;\n}\nconst x = text\n  .replace(/[.*]/g, \"\\\\$&\");",
+    "export const escapeRegExp = (text) =>\n  text\nconst x = text.replace(/[.*]/g, \"\\\\$&\");",
+    "  const escapeRegExp = (text) =>\n    text\n  const x = text.replace(/[.*]/g, \"\\\\$&\");",
+  ])("[RELEASE-009] the scan flags a hand-written escape after the wrapped definition in scripts/cli.mjs: %j", (source) => {
+    expect(violations(source, "scripts/cli.mjs")).not.toEqual([]);
+  });
+
+  it.each([
+    "const escapeRegExp = (text) =>\n  text.replace(/[.*]/g, \"\\\\$&\");",
+    "function escapeRegExp(text) {\n  return text;\n}",
+  ])("[RELEASE-009] the scan flags a wrapped escapeRegExp definition outside scripts/cli.mjs: %j", (source) => {
+    expect(violations(source, "test/helpers/a.ts")).not.toEqual([]);
   });
 
   it.each([

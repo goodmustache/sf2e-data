@@ -58,7 +58,8 @@ bun run validate            # validate sources/
 bun run validate:fixtures   # validate fixtures/sources/
 bun run test                # vitest
 bun run typecheck           # tsrs (type check)
-bun run lint                # type-aware Oxlint, .oxlintrc.json
+bun run lint                # type-aware Oxlint (.oxlintrc.json), then bun fmt --check
+bun run format              # bun fmt, oxlint --fix, then bun fmt
 bun run bundle              # write dist/ (add --include-fixtures to preview with fixture data)
 bun run attribution         # regenerate ATTRIBUTION.md after changing a source.yaml
 bun run spec:check          # living-spec traceability

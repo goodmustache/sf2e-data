@@ -136,7 +136,7 @@ describe("landing page and output directory", () => {
       "https://github.com/acme/fork/blob/main/ATTRIBUTION.md",
       "https://github.com/acme/fork/blob/main/LEGAL.md",
     ]);
-    expect(html).toContain(">github.com/acme/fork</a>");
+    expect(html.replace(/\s+/g, "")).toContain(">github.com/acme/fork</a>");
     expect(html).not.toContain(DEFAULT_REPOSITORY);
     expect(html.replaceAll("acme/fork", DEFAULT_REPOSITORY)).toBe(LANDING);
   });

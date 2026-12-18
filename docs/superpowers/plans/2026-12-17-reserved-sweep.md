@@ -61,7 +61,7 @@
 **Interfaces:**
 - Produces:
   - `interface SweepBlock { book: string /* manifest id */; id: string; kind: BlockKind; class: Class; entry: string; headings: string[]; page: string | null; text: string }`
-  - `readCorpus(root: string): SweepBlock[]` — throws `CorpusError` when `manifest.json` is missing or unparsable; books in manifest order; a missing `blocks.jsonl` is skipped; a table's text is its `cells` rows joined by ` | ` within a row and ` ; ` between rows when `text` is empty.
+  - `readCorpus(root: string): SweepBlock[]` — throws `CorpusError` when `manifest.json` is missing or unparsable; books in manifest order; a missing `blocks.jsonl` is skipped; a table's text is its `cells` rows joined by `" | "` within a row and `" ; "` between rows when `text` is empty.
   - `fold(s: string): string`; `titleCase(s: string): string` (Go `titleCase`: only all-caps words change; small words `of the and in a to for on or by with from at as an` lowercase except first; capitalise after `-`); `findWord(hay: string, needle: string, from: number): number` (next whole-word index or -1); `containsWord(hay, needle): boolean`.
 
 - [ ] **Step 1: Failing tests:** `[DATA-032] reads books in manifest order with manifest ids`; `[DATA-032] joins table cells with " | " and " ; "`; `[DATA-032] skips a book whose blocks.jsonl is missing`; `[DATA-032] missing manifest throws CorpusError`; `fold` curly→straight and whitespace; `titleCase("ZANDRITH OF THE VEY")` → `"Zandrith of the Vey"`, `"QORVEL-BORN"` → `"Qorvel-Born"`, mixed-case words unchanged; `findWord` rejects `Qorvelian` for `Qorvel`, accepts `Qorvel's` and non-ASCII boundaries (`éQorvel` no match).
