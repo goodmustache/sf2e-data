@@ -2,12 +2,16 @@
 import type { MechBlock } from "./mechanics.ts";
 import { containsWord, findWord } from "./text.ts";
 
-export const TYPE_SUFFIX = /\s+(Feats?|Creature|Starships?|Items?|Spell|Hazard|Vehicle|Ritual|Disease|Computer|Research|Weapon|Armor|Cantrip|Focus|Drone|Upgrade|Rune|Companion|Ancestry|Background)(\s+\d+\+?)?$|\s+\d+\+?$|\s*\[[a-z-]+\]/gi;
+export const TYPE_SUFFIX =
+  /\s+(Feats?|Creature|Starships?|Items?|Spell|Hazard|Vehicle|Ritual|Disease|Computer|Research|Weapon|Armor|Cantrip|Focus|Drone|Upgrade|Rune|Companion|Ancestry|Background)(\s+\d+\+?)?$|\s+\d+\+?$|\s*\[[a-z-]+\]/gi;
 const PHRASE = /^[\p{L}][\p{L}\p{N}' \-!]*$/u;
 
-export interface PhraseOptions { keepListed?: boolean }
+export interface PhraseOptions {
+  keepListed?: boolean;
+}
 
-const wordCount = (s: string): number => s.split(/\s+/).filter((w) => w !== "").length;
+const wordCount = (s: string): number =>
+  s.split(/\s+/).filter((w) => w !== "").length;
 
 /** Lowercase text that keeps the original's indices: a block whose lowercase form changes length is kept as is. */
 function lowerSame(s: string): string {
@@ -16,7 +20,12 @@ function lowerSame(s: string): string {
 }
 
 /** Whole-word, case-insensitive occurrences of `phrase` in the non-name texts, as written there, other than `phrase` itself. */
-function casings(texts: string[], lowers: string[], phrase: string, into: Set<string>): void {
+function casings(
+  texts: string[],
+  lowers: string[],
+  phrase: string,
+  into: Set<string>,
+): void {
   const lp = phrase.toLowerCase();
   if (lp.length !== phrase.length) return;
   for (let k = 0; k < texts.length; k++) {
@@ -38,7 +47,11 @@ function casings(texts: string[], lowers: string[], phrase: string, into: Set<st
  * 1-6 words) plus the casings the rules text uses for those phrases and for listed multi-word terms.
  * Listed terms are left out unless `keepListed`.
  */
-export function derivePhrases(mech: MechBlock[], terms: string[], opts: PhraseOptions = {}): string[] {
+export function derivePhrases(
+  mech: MechBlock[],
+  terms: string[],
+  opts: PhraseOptions = {},
+): string[] {
   const listed = new Set(terms);
   const lterms = terms.map((t) => t.toLowerCase());
   const texts = mech.filter((m) => !m.name).map((m) => m.text);

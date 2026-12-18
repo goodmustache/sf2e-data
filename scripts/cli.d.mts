@@ -3,7 +3,10 @@
  * Parses `--flag value` pairs. Returns the values by flag. Throws on an unknown flag, a positional
  * argument, a repeated flag, a missing value, a value that is another flag, or a missing required flag.
  */
-export function parseOptions(args: string[], spec: { required?: string[]; optional?: string[] }): Record<string, string>;
+export function parseOptions(
+  args: string[],
+  spec: { required?: string[]; optional?: string[] },
+): Record<string, string>;
 
 /** Escapes every regular expression syntax character in `text`, including the backslash, so it matches literally. */
 export function escapeRegExp(text: string): string;
@@ -13,7 +16,11 @@ export function escapeRegExp(text: string): string;
  * multi-character construct can't join its neighbours into a new one. `pattern` must be global and
  * `replacement` must not grow the text.
  */
-export function replaceUntilStable(text: string, pattern: RegExp, replacement: string | ((match: string, ...rest: unknown[]) => string)): string;
+export function replaceUntilStable(
+  text: string,
+  pattern: RegExp,
+  replacement: string | ((match: string, ...rest: unknown[]) => string),
+): string;
 
 /** Parses JSON text; a syntax error is rethrown with its message quoted through escapeForLog. `what` names the text. */
 export function parseJson(text: string, what: string): unknown;

@@ -5,7 +5,8 @@ import { escapeForLog } from "../guard-git/log.mjs";
 export { errorForLog, escapeForLog } from "../guard-git/log.mjs";
 
 /** Escapes every regular expression syntax character in `text`, including the backslash, so it matches literally. */
-export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escapeRegExp = (text) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Applies `text.replace(pattern, replacement)` until the text stops changing. Removing or unwrapping a
@@ -14,7 +15,11 @@ export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"
  * grow the text, or this may not end.
  */
 export function replaceUntilStable(text, pattern, replacement) {
-  for (let previous = text, next = text.replace(pattern, replacement); ; previous = next, next = next.replace(pattern, replacement)) {
+  for (
+    let previous = text, next = text.replace(pattern, replacement);
+    ;
+    previous = next, next = next.replace(pattern, replacement)
+  ) {
     if (next === previous) return next;
   }
 }
@@ -32,7 +37,14 @@ const REPOSITORY = /^[\w.-]+\/[\w.-]+$/;
 
 /** Returns `repo` if it is `owner/name`; throws, quoting the value through escapeForLog, otherwise. */
 export function checkRepository(repo) {
-  if (typeof repo !== "string" || !REPOSITORY.test(repo) || repo.split("/").some((part) => part === "." || part === "..")) throw new Error(`repository must be owner/name, got ${escapeForLog(String(repo))}`);
+  if (
+    typeof repo !== "string" ||
+    !REPOSITORY.test(repo) ||
+    repo.split("/").some((part) => part === "." || part === "..")
+  )
+    throw new Error(
+      `repository must be owner/name, got ${escapeForLog(String(repo))}`,
+    );
   return repo;
 }
 
@@ -45,14 +57,21 @@ export function parseOptions(args, { required = [], optional = [] }) {
   const values = {};
   for (let i = 0; i < args.length; i += 2) {
     const flag = args[i];
-    if (!flag.startsWith("--")) throw new Error(`unexpected argument ${escapeForLog(flag)}`);
-    if (!known.has(flag)) throw new Error(`unknown option ${escapeForLog(flag)}`);
+    if (!flag.startsWith("--"))
+      throw new Error(`unexpected argument ${escapeForLog(flag)}`);
+    if (!known.has(flag))
+      throw new Error(`unknown option ${escapeForLog(flag)}`);
     if (flag in values) throw new Error(`${escapeForLog(flag)} given twice`);
     const value = args[i + 1];
-    if (value === undefined) throw new Error(`missing value for ${escapeForLog(flag)}`);
-    if (value.startsWith("--")) throw new Error(`missing value for ${escapeForLog(flag)}, got ${escapeForLog(value)}`);
+    if (value === undefined)
+      throw new Error(`missing value for ${escapeForLog(flag)}`);
+    if (value.startsWith("--"))
+      throw new Error(
+        `missing value for ${escapeForLog(flag)}, got ${escapeForLog(value)}`,
+      );
     values[flag] = value;
   }
-  for (const flag of required) if (!(flag in values)) throw new Error(`missing ${flag}`);
+  for (const flag of required)
+    if (!(flag in values)) throw new Error(`missing ${flag}`);
   return values;
 }

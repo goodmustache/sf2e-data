@@ -3,6 +3,7 @@
 ## Context and intent
 
 sf2e-data's tools (`tools/load.ts`, `validate.ts`, `bundle.ts`) were written against hand-written, provisional Phase-0 record shapes. sf2e-schema S1 shipped the real model as **v0.1.0**, which breaks those shapes:
+
 - body members replace `type`;
 - enum names are prefixed;
 - there is no `ADD` override;
@@ -10,6 +11,7 @@ sf2e-data's tools (`tools/load.ts`, `validate.ts`, `bundle.ts`) were written aga
 - `supersedes` is `ReleaseRef[]`.
 
 S2 moves sf2e-data onto the schema so that:
+
 - S7 (Player Core ingestion) has a validator that catches bad data and Reserved Material before it's committed;
 - S3 (Telescope ruleset resolution) can consume real `ReleaseBundle`/`Manifest` JSON that conforms to the pinned schema.
 
@@ -25,6 +27,7 @@ Most requirements come from `sf2e-schema/docs/migration/s2-sf2e-data.md` and fro
      - `@bufbuild/protovalidate`. This pass catches `override.replace_entity_body`, which is a message-level rule on `Override`.
 
      Every error names the file it came from.
+
    - **Per release:** the release is assembled into a `ReleaseBundle` and protovalidate runs on it, for `release_bundle.entity_body`. That rule is the only one tied to the container. Running protovalidate on a single `Entity` file never catches a missing body, so this pass is what does.
    - **Cross-file:** the duties below, the Phase-0 checks that survive (see DATA-002), and the Reserved-term check.
 3. **Bundler.** It emits a schema-conformant `ReleaseBundle` for each release and a `Manifest` (`v1/index.json`), both with `schemaVersion: "0.1.0"`. It serializes the same assembled bundle the validator checked, and the output stays deterministic (DATA-005).
@@ -68,6 +71,7 @@ Most requirements come from `sf2e-schema/docs/migration/s2-sf2e-data.md` and fro
   Override targets may be entities defined earlier in the same bundle (model.md:43). Checks run at two points:
   - **At each release:** override targets and reference closure, against the state as of that release. Cross-source references resolve, for example a later book using a Player Core trait.
   - **On the final state:** reference closure again, so a later REMOVE that strands an earlier reference is an error. Root-wide uniqueness of `GrantSpellcasting.id` is also checked here, counting only the latest version of each entity.
+
 - **Folders use the id-prefix spelling:** `entities/class-feature/class-feature.<slug>.yaml`. The folder equals the id prefix (the body member's proto name, with `_` changed to `-`).
 - **Dates must be quoted.** `yaml` 2.x's default core schema already returns an unquoted date as a string, so a type check can't catch it. The loader uses `parseDocument`, and the date scalars must be `QUOTE_DOUBLE` or `QUOTE_SINGLE`: `releaseDate`, `retrievedOn`, `provenance.releaseDate` and `supersedes[].releaseDate`.
 - **Reserved-term lists, one per root:**
@@ -76,6 +80,7 @@ Most requirements come from `sf2e-schema/docs/migration/s2-sf2e-data.md` and fro
   - the validator reads the list that sits next to the data root.
 
   The committed fixtures contain only `allowAsName: true` hits, so `validate:fixtures` stays green. The error path is covered by unit tests on temporary data trees.
+
 - **The Reserved-term scan covers these fields:**
   - `TextBlock.markdown`, `Note.markdown`;
   - `Effect.label`, `Modifier.label`, the body `label` fields and `ChoiceSet.prompt`;
@@ -84,6 +89,7 @@ Most requirements come from `sf2e-schema/docs/migration/s2-sf2e-data.md` and fro
   - `Override.reason`, `Override.errataRef`, `SourceRelease.label`.
 
   It doesn't scan `Entity.name`, ids, enums, `source.yaml`, or reference strings (`Selector.key`, `Term.value`, `Trait.name`, `subclassKind`, `fieldMask`). The scanned fields are an explicit list, kept up to date by a test that fails when the schema has a string field that is neither scanned nor skipped.
+
 - **Dependencies:** the schema (git tag), `@bufbuild/protobuf`, `@bufbuild/protovalidate` and `ajv`. No `ajv-formats`, because no schema uses `format`. All of them are build-time only.
 - **The fieldMask path check** uses the generated `Entity` descriptor (JSON field names and the body oneof members), not a hand-kept list.
 - Errors keep the `ERROR <path>: <message>` format.
@@ -151,4 +157,3 @@ Most requirements come from `sf2e-schema/docs/migration/s2-sf2e-data.md` and fro
 1. Run the full check suite: `pnpm typecheck && pnpm test && pnpm validate && pnpm validate:fixtures && pnpm bundle --include-fixtures && pnpm attribution:check && pnpm spec:check && pnpm guard`.
 2. Re-validate the `dist/v1/*` output with the strict `ReleaseBundle`/`Manifest` schemas plus `fromJson`.
 3. Run `spec-gap-audit`, the `data-reviewer` agent and `legal-check`.
-

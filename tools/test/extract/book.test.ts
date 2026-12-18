@@ -5,8 +5,23 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { extractBook } from "../../extract/book.ts";
 import { bookFor, loadConfig, settingsFor } from "../../extract/config.ts";
-import type { Block, BookEntry, BooksConfig, BuildContext, Override, ProfileSettings, RunFn } from "../../extract/types.ts";
-import { cleanupFixtures, scenarioDoc, taggedBook, untaggedPuaBook, webErrata, writeFixture } from "../pdf-fixture.ts";
+import type {
+  Block,
+  BookEntry,
+  BooksConfig,
+  BuildContext,
+  Override,
+  ProfileSettings,
+  RunFn,
+} from "../../extract/types.ts";
+import {
+  cleanupFixtures,
+  scenarioDoc,
+  taggedBook,
+  untaggedPuaBook,
+  webErrata,
+  writeFixture,
+} from "../pdf-fixture.ts";
 import type { FixtureDoc } from "../pdf-fixture.ts";
 
 const tmps: string[] = [];
@@ -19,53 +34,123 @@ const fixtureSettings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   footerFont: "Courier",
   styledHeadingFonts: ["FixtureHeading"],
-  glyphMap: { "U+E100": "one-action", "U+E101": "two-actions", "U+E102": "three-actions", "U+E103": "reaction", "U+E104": "free-action" },
+  glyphMap: {
+    "U+E100": "one-action",
+    "U+E101": "two-actions",
+    "U+E102": "three-actions",
+    "U+E103": "reaction",
+    "U+E104": "free-action",
+  },
 };
 const base = loadConfig();
 const config: BooksConfig = {
   ...base,
-  profiles: { ...base.profiles, tagged: fixtureSettings, scenario: fixtureSettings, web: { ...base.profiles.web, bands: fixtureSettings.bands } },
+  profiles: {
+    ...base.profiles,
+    tagged: fixtureSettings,
+    scenario: fixtureSettings,
+    web: { ...base.profiles.web, bands: fixtureSettings.bands },
+  },
 };
 
-const stubRun = (calls: string[][] = []): RunFn => async (cmd, argv) => {
-  calls.push([cmd, ...argv]);
-  if (cmd === "pdftoppm") {
-    writeFileSync(`${argv.at(-1) ?? "x"}.png`, "png");
-    return { code: 0, stdout: "", stderr: "" };
-  }
-  return { code: 0, stdout: "Recognised first paragraph.\n\nRecognised second paragraph.", stderr: "" };
-};
+const stubRun =
+  (calls: string[][] = []): RunFn =>
+  async (cmd, argv) => {
+    calls.push([cmd, ...argv]);
+    if (cmd === "pdftoppm") {
+      writeFileSync(`${argv.at(-1) ?? "x"}.png`, "png");
+      return { code: 0, stdout: "", stderr: "" };
+    }
+    return {
+      code: 0,
+      stdout: "Recognised first paragraph.\n\nRecognised second paragraph.",
+      stderr: "",
+    };
+  };
 
-function ctxFor(doc: FixtureDoc, over: Partial<BookEntry>, overrides: Override[] = [], run: RunFn = stubRun()): BuildContext {
+function ctxFor(
+  doc: FixtureDoc,
+  over: Partial<BookEntry>,
+  overrides: Override[] = [],
+  run: RunFn = stubRun(),
+): BuildContext {
   const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
   tmps.push(dir);
-  const entry: BookEntry = { sha256: "0".repeat(64), id: "fixture-manual", title: "Fixture Manual", kind: "core", profile: "tagged", ...over };
-  return { config, entry, settings: settingsFor(config, entry), pdfPath: writeFixture(doc), bookDir: join(dir, "book"), overrides, run, tessdata: "/tess" };
+  const entry: BookEntry = {
+    sha256: "0".repeat(64),
+    id: "fixture-manual",
+    title: "Fixture Manual",
+    kind: "core",
+    profile: "tagged",
+    ...over,
+  };
+  return {
+    config,
+    entry,
+    settings: settingsFor(config, entry),
+    pdfPath: writeFixture(doc),
+    bookDir: join(dir, "book"),
+    overrides,
+    run,
+    tessdata: "/tess",
+  };
 }
 
 const GLOW = ["Hazard Appendix", "List of Hazards", "Glowmoth Swarm"];
-const byKind = (blocks: Block[], kind: string): Block[] => blocks.filter((b) => b.kind === kind);
+const byKind = (blocks: Block[], kind: string): Block[] =>
+  blocks.filter((b) => b.kind === kind);
 
 describe("extractBook tagged fixture", () => {
   it("[EXTRACT-010] the fixture book end to end", async () => {
-    const { blocks, pageMap, report } = await extractBook(ctxFor(taggedBook(), {}));
-    const glow = blocks.find((b) => b.kind === "heading" && b.headings.join("/") === GLOW.join("/"));
-    expect(glow).toMatchObject({ actions: ["two-actions"], page: "2", pdfPage: 3, entryType: "CREATURE", level: "3" });
-    expect(glow?.id).toBe("fixture-manual/hazard-appendix/list-of-hazards/glowmoth-swarm@p2#heading-1");
-    expect(blocks.filter((b) => b.entry === glow?.entry && b.kind === "stat-block").length).toBeGreaterThan(0);
+    const { blocks, pageMap, report } = await extractBook(
+      ctxFor(taggedBook(), {}),
+    );
+    const glow = blocks.find(
+      (b) => b.kind === "heading" && b.headings.join("/") === GLOW.join("/"),
+    );
+    expect(glow).toMatchObject({
+      actions: ["two-actions"],
+      page: "2",
+      pdfPage: 3,
+      entryType: "CREATURE",
+      level: "3",
+    });
+    expect(glow?.id).toBe(
+      "fixture-manual/hazard-appendix/list-of-hazards/glowmoth-swarm@p2#heading-1",
+    );
+    expect(
+      blocks.filter((b) => b.entry === glow?.entry && b.kind === "stat-block")
+        .length,
+    ).toBeGreaterThan(0);
     const sidebar = blocks.find((b) => b.kind === "sidebar");
-    expect(sidebar?.headings).toEqual(["Hazard Appendix", "List of Hazards", "Lamp Safety"]);
+    expect(sidebar?.headings).toEqual([
+      "Hazard Appendix",
+      "List of Hazards",
+      "Lamp Safety",
+    ]);
     expect(pageMap.printed).toEqual([null, "1", "2", "3", "4"]);
     expect(report.unknownTypes).toEqual([]);
     const feat = blocks.filter((b) => b.entryType === "FEAT");
-    expect(feat.find((b) => b.kind === "trait-line")?.traits).toEqual(["UNCOMMON", "LIGHT", "TOOL"]);
-    expect(feat.every((b) => b.traits?.join() === "UNCOMMON,LIGHT,TOOL")).toBe(true);
+    expect(feat.find((b) => b.kind === "trait-line")?.traits).toEqual([
+      "UNCOMMON",
+      "LIGHT",
+      "TOOL",
+    ]);
+    expect(feat.every((b) => b.traits?.join() === "UNCOMMON,LIGHT,TOOL")).toBe(
+      true,
+    );
     expect(feat[0]?.actions).toEqual(["one-action"]);
   });
 
   it("[EXTRACT-020] a reserved prefix that matches no block is a warning", async () => {
-    const { report } = await extractBook(ctxFor(taggedBook(), { reserved: [["Hazard Appendix"], ["Nowhere Chapter"]] }));
-    expect(report.warnings.filter((w) => w.includes("reserved"))).toEqual(['reserved path "Nowhere Chapter" matches no block']);
+    const { report } = await extractBook(
+      ctxFor(taggedBook(), {
+        reserved: [["Hazard Appendix"], ["Nowhere Chapter"]],
+      }),
+    );
+    expect(report.warnings.filter((w) => w.includes("reserved"))).toEqual([
+      'reserved path "Nowhere Chapter" matches no block',
+    ]);
   });
 
   it("[EXTRACT-014] a split table is one block with pageEnd 5", async () => {
@@ -74,7 +159,9 @@ describe("extractBook tagged fixture", () => {
     const lamp = tables.find((t) => t.cells?.some((r) => r.includes("Beacon")));
     expect(lamp).toMatchObject({ pdfPage: 4, pageEnd: 5, class: "orc" });
     expect(lamp?.cells?.some((r) => r.includes("Glow rod"))).toBe(true);
-    expect(tables.filter((t) => t.cells?.some((r) => r.includes("Candle")))).toHaveLength(1);
+    expect(
+      tables.filter((t) => t.cells?.some((r) => r.includes("Candle"))),
+    ).toHaveLength(1);
   });
 
   it("[EXTRACT-013] no block text contains the side-tab or header strings", async () => {
@@ -90,7 +177,9 @@ describe("extractBook tagged fixture", () => {
     const { blocks } = await extractBook(ctxFor(taggedBook(), {}));
     const withRef = blocks.filter((b) => b.text?.includes("(see page 3)"));
     expect(withRef).toHaveLength(1);
-    expect(withRef[0]?.refs).toEqual(["fixture-manual/hazard-appendix/lamp-tables"]);
+    expect(withRef[0]?.refs).toEqual([
+      "fixture-manual/hazard-appendix/lamp-tables",
+    ]);
   });
 
   it("[EXTRACT-007] every block.entry and id from the fixture matches the id grammar", async () => {
@@ -119,22 +208,43 @@ describe("extractBook tagged fixture", () => {
     const target = first.blocks.find((b) => b.kind === "sidebar");
     if (target === undefined) throw new Error("no sidebar");
     const overrides: Override[] = [
-      { entry: target.entry, textSha: target.textSha.slice(0, 12), set: { class: "reserved" } },
-      { entry: "fixture-manual/nowhere", textSha: "abcdef012345", set: { kind: "rules" } },
+      {
+        entry: target.entry,
+        textSha: target.textSha.slice(0, 12),
+        set: { class: "reserved" },
+      },
+      {
+        entry: "fixture-manual/nowhere",
+        textSha: "abcdef012345",
+        set: { kind: "rules" },
+      },
     ];
-    const { blocks, report } = await extractBook(ctxFor(taggedBook(), {}, overrides));
+    const { blocks, report } = await extractBook(
+      ctxFor(taggedBook(), {}, overrides),
+    );
     expect(blocks.find((b) => b.id === target.id)?.class).toBe("reserved");
-    expect(report.staleOverrides).toEqual(["fixture-manual/nowhere abcdef012345"]);
+    expect(report.staleOverrides).toEqual([
+      "fixture-manual/nowhere abcdef012345",
+    ]);
   });
 
   it("[EXTRACT-031] OCR pages produce only OCR units, and every image is listed", async () => {
     const calls: string[][] = [];
-    const { blocks, images } = await extractBook(ctxFor(taggedBook(), { ocrPages: [3] }, [], stubRun(calls)));
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), { ocrPages: [3] }, [], stubRun(calls)),
+    );
     const p3 = blocks.filter((b) => b.pdfPage === 3);
     expect(p3.length).toBeGreaterThan(0);
     expect(p3.every((b) => b.ocr === true)).toBe(true);
-    expect(p3.map((b) => b.text)).toEqual(["Recognised first paragraph.", "Recognised second paragraph."]);
-    expect(blocks.some((b) => b.text?.includes("Glowmoth") || b.entryType === "CREATURE")).toBe(false);
+    expect(p3.map((b) => b.text)).toEqual([
+      "Recognised first paragraph.",
+      "Recognised second paragraph.",
+    ]);
+    expect(
+      blocks.some(
+        (b) => b.text?.includes("Glowmoth") || b.entryType === "CREATURE",
+      ),
+    ).toBe(false);
     expect(images).toEqual(["img/p3.png"]);
   });
 
@@ -142,14 +252,24 @@ describe("extractBook tagged fixture", () => {
     const withBlank = (): FixtureDoc => {
       const doc = taggedBook();
       const last = doc.pages.at(-1) as FixtureDoc["pages"][number];
-      return { ...doc, pages: [...doc.pages, { width: last.width, height: last.height, ops: [] }] };
+      return {
+        ...doc,
+        pages: [
+          ...doc.pages,
+          { width: last.width, height: last.height, ops: [] },
+        ],
+      };
     };
     const unlisted: string[][] = [];
-    const plain = await extractBook(ctxFor(withBlank(), {}, [], stubRun(unlisted)));
+    const plain = await extractBook(
+      ctxFor(withBlank(), {}, [], stubRun(unlisted)),
+    );
     expect(unlisted.filter((c) => c[0] === "tesseract")).toEqual([]);
     expect(plain.blocks.some((b) => b.pdfPage === 6)).toBe(false);
     const listed: string[][] = [];
-    const ocr = await extractBook(ctxFor(withBlank(), { ocrPages: [3] }, [], stubRun(listed)));
+    const ocr = await extractBook(
+      ctxFor(withBlank(), { ocrPages: [3] }, [], stubRun(listed)),
+    );
     expect(listed.filter((c) => c[0] === "tesseract")).toHaveLength(2);
     const p6 = ocr.blocks.filter((b) => b.pdfPage === 6);
     expect(p6.length).toBeGreaterThan(0);
@@ -157,10 +277,14 @@ describe("extractBook tagged fixture", () => {
   });
 
   it("[EXTRACT-019] map pages of a tagged book produce only map labels and an image", async () => {
-    const { blocks, images } = await extractBook(ctxFor(taggedBook(), { mapPages: [4] }));
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), { mapPages: [4] }),
+    );
     const p4 = blocks.filter((b) => b.pdfPage === 4 || b.pageEnd === 4);
     expect(p4.length).toBeGreaterThan(0);
-    expect(p4.every((b) => b.kind === "map-label" || b.kind === "heading")).toBe(true);
+    expect(
+      p4.every((b) => b.kind === "map-label" || b.kind === "heading"),
+    ).toBe(true);
     expect(p4.filter((b) => b.kind === "map-label").length).toBeGreaterThan(5);
     expect(byKind(blocks, "table").some((t) => t.pdfPage === 4)).toBe(false);
     const labels = p4.map((b) => `${b.text}@${JSON.stringify(b.bbox)}`);
@@ -169,7 +293,9 @@ describe("extractBook tagged fixture", () => {
   });
 
   it("[EXTRACT-019] sheet books get one page-labelled path per page and no path building", async () => {
-    const { blocks, images } = await extractBook(ctxFor(taggedBook(), { profile: "sheet" }));
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), { profile: "sheet" }),
+    );
     expect(images).toEqual([1, 2, 3, 4, 5].map((n) => `img/p${n}.png`));
     expect(blocks.every((b) => b.kind === "map-label")).toBe(true);
     const p3 = blocks.find((b) => b.pdfPage === 3);
@@ -181,74 +307,155 @@ describe("extractBook tagged fixture", () => {
 
 describe("extractBook other profiles", () => {
   it("[EXTRACT-016] untaggedPuaBook through absalom yields needsReview headings", async () => {
-    const { blocks, report } = await extractBook(ctxFor(untaggedPuaBook(), { profile: "absalom", kind: "supplement" }));
+    const { blocks, report } = await extractBook(
+      ctxFor(untaggedPuaBook(), { profile: "absalom", kind: "supplement" }),
+    );
     const heads = byKind(blocks, "heading");
     expect(heads.length).toBeGreaterThan(0);
-    expect(heads.every((h) => h.needsReview?.includes("absalom-heading"))).toBe(true);
+    expect(heads.every((h) => h.needsReview?.includes("absalom-heading"))).toBe(
+      true,
+    );
     expect(report.needsReview).toBeGreaterThan(0);
   });
 
   it("[EXTRACT-018] errata pages become errata-item blocks with no printed page", async () => {
-    const { blocks, pageMap } = await extractBook(ctxFor(webErrata(), { profile: "web", kind: "errata" }));
+    const { blocks, pageMap } = await extractBook(
+      ctxFor(webErrata(), { profile: "web", kind: "errata" }),
+    );
     expect(pageMap.source).toBe("none");
     const items = byKind(blocks, "errata-item");
     expect(items).toHaveLength(3);
-    expect(items.every((b) => b.page === null && b.class === "mixed" && b.refs === undefined)).toBe(true);
+    expect(
+      items.every(
+        (b) => b.page === null && b.class === "mixed" && b.refs === undefined,
+      ),
+    ).toBe(true);
     for (const b of blocks) expect(b.id).toMatch(/@pdf\d+#|#heading-/);
   });
 
   it("[EXTRACT-017] a scenario keeps only its Chronicle Code page; no other page is joined, OCR'd or rendered", async () => {
     const calls: string[][] = [];
-    const { blocks, images, report } = await extractBook(ctxFor(scenarioDoc(), { profile: "scenario", kind: "scenario", ocrPages: [1] }, [], stubRun(calls)));
+    const { blocks, images, report } = await extractBook(
+      ctxFor(
+        scenarioDoc(),
+        { profile: "scenario", kind: "scenario", ocrPages: [1] },
+        [],
+        stubRun(calls),
+      ),
+    );
     expect(blocks.length).toBeGreaterThan(0);
-    expect(blocks.every((b) => b.pdfPage === 2 && b.kind === "form")).toBe(true);
-    expect(blocks.some((b) => b.text?.includes("Record items gained"))).toBe(true);
+    expect(blocks.every((b) => b.pdfPage === 2 && b.kind === "form")).toBe(
+      true,
+    );
+    expect(blocks.some((b) => b.text?.includes("Record items gained"))).toBe(
+      true,
+    );
     expect(calls).toEqual([]);
     expect(images).toEqual([]);
     expect(report.warnings).toEqual([]);
   });
 
   it("[EXTRACT-017] an unregistered scenario extracts only its Chronicle page", async () => {
-    const entry = bookFor(config, "b".repeat(64), "Starfinder Society/Starfinder Society Quest #1.pdf", { pages: 4, width: 612, height: 792 });
+    const entry = bookFor(
+      config,
+      "b".repeat(64),
+      "Starfinder Society/Starfinder Society Quest #1.pdf",
+      { pages: 4, width: 612, height: 792 },
+    );
     const { blocks, images } = await extractBook(ctxFor(scenarioDoc(), entry));
     expect(entry.unregistered).toBe(true);
     expect(blocks.length).toBeGreaterThan(0);
-    expect(blocks.every((b) => b.pdfPage === 2 && b.kind === "form")).toBe(true);
+    expect(blocks.every((b) => b.pdfPage === 2 && b.kind === "form")).toBe(
+      true,
+    );
     expect(images).toEqual([]);
   });
 
   it("[EXTRACT-017] [EXTRACT-007] a kept Chronicle page keeps its page number and gets a Chronicle Sheet path", async () => {
-    const { blocks } = await extractBook(ctxFor(scenarioDoc(), { profile: "scenario", kind: "scenario" }));
-    expect(blocks.every((b) => b.page === "2" && b.headings.join("/") === "Chronicle Sheet")).toBe(true);
-    expect(blocks.map((b) => b.id)).toEqual(blocks.map((_, i) => `fixture-manual/chronicle-sheet@p2#form-${i + 1}`));
+    const { blocks } = await extractBook(
+      ctxFor(scenarioDoc(), { profile: "scenario", kind: "scenario" }),
+    );
+    expect(
+      blocks.every(
+        (b) => b.page === "2" && b.headings.join("/") === "Chronicle Sheet",
+      ),
+    ).toBe(true);
+    expect(blocks.map((b) => b.id)).toEqual(
+      blocks.map((_, i) => `fixture-manual/chronicle-sheet@p2#form-${i + 1}`),
+    );
   });
 
   // Lines of one paragraph with no marked content: the profile alone decides whether they are joined.
   const looseDoc = (): FixtureDoc => ({
     tagged: true,
-    pages: [{
-      width: 612, height: 792,
-      ops: [
-        { kind: "text", text: "Chronicle Code: LX-01", x: 60, y: 700, font: "Body", size: 10 },
-        { kind: "text", text: "A lamp hangs over", x: 60, y: 680, font: "Body", size: 10 },
-        { kind: "text", text: "the quiet door.", x: 60, y: 668, font: "Body", size: 10 },
-      ],
-    }],
+    pages: [
+      {
+        width: 612,
+        height: 792,
+        ops: [
+          {
+            kind: "text",
+            text: "Chronicle Code: LX-01",
+            x: 60,
+            y: 700,
+            font: "Body",
+            size: 10,
+          },
+          {
+            kind: "text",
+            text: "A lamp hangs over",
+            x: 60,
+            y: 680,
+            font: "Body",
+            size: 10,
+          },
+          {
+            kind: "text",
+            text: "the quiet door.",
+            x: 60,
+            y: 668,
+            font: "Body",
+            size: 10,
+          },
+        ],
+      },
+    ],
     struct: [{ role: "Document", children: [] }],
   });
 
   it("[EXTRACT-008] [EXTRACT-017] loose lines are joined in the tagged profile only: a scenario keeps one unit per line", async () => {
-    const texts = async (profile: BookEntry["profile"], kind: BookEntry["kind"]): Promise<string[]> =>
-      (await extractBook(ctxFor(looseDoc(), { profile, kind }))).blocks.map((b) => b.text ?? "");
-    expect(await texts("tagged", "core")).toEqual(["Chronicle Code: LX-01", "A lamp hangs over the quiet door."]);
-    expect(await texts("scenario", "scenario")).toEqual(["Chronicle Code: LX-01", "A lamp hangs over", "the quiet door."]);
+    const texts = async (
+      profile: BookEntry["profile"],
+      kind: BookEntry["kind"],
+    ): Promise<string[]> =>
+      (await extractBook(ctxFor(looseDoc(), { profile, kind }))).blocks.map(
+        (b) => b.text ?? "",
+      );
+    expect(await texts("tagged", "core")).toEqual([
+      "Chronicle Code: LX-01",
+      "A lamp hangs over the quiet door.",
+    ]);
+    expect(await texts("scenario", "scenario")).toEqual([
+      "Chronicle Code: LX-01",
+      "A lamp hangs over",
+      "the quiet door.",
+    ]);
   });
 
   it("[EXTRACT-017] a scenario with no Chronicle Code page yields no blocks and a warning naming the book", async () => {
     const calls: string[][] = [];
-    const { blocks, report } = await extractBook(ctxFor(scenarioDoc({ chronicle: false }), { profile: "scenario", kind: "scenario" }, [], stubRun(calls)));
+    const { blocks, report } = await extractBook(
+      ctxFor(
+        scenarioDoc({ chronicle: false }),
+        { profile: "scenario", kind: "scenario" },
+        [],
+        stubRun(calls),
+      ),
+    );
     expect(blocks).toEqual([]);
     expect(calls).toEqual([]);
-    expect(report.warnings).toEqual([expect.stringContaining("Fixture Manual")]);
+    expect(report.warnings).toEqual([
+      expect.stringContaining("Fixture Manual"),
+    ]);
   });
 });

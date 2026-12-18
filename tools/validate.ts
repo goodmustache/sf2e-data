@@ -29,13 +29,34 @@ import {
   rel,
 } from "./load.ts";
 import { originAllowed, textOrigins } from "./origin.ts";
-import { loadReservedTerms, reservedHits, type ReservedTerm } from "./reserved.ts";
+import {
+  loadReservedTerms,
+  reservedHits,
+  type ReservedTerm,
+} from "./reserved.ts";
 import { type OrderedRelease, orderReleases, releaseKey } from "./order.ts";
 import { relationErrors, relationGraph } from "./relations.ts";
 import { presenceErrors } from "./presence.ts";
-import { BODY_MEMBERS, bodyMemberOf, checkMessage, type MessageName } from "./schema.ts";
-import { closureErrors, entityLocalErrors, grantedSpellcastingIds, presetChoiceErrors, spellcastingErrors } from "./refs.ts";
-import { applyPatch, fieldMaskErrors, foldReleases, type Resolved, taintedIds } from "./state.ts";
+import {
+  BODY_MEMBERS,
+  bodyMemberOf,
+  checkMessage,
+  type MessageName,
+} from "./schema.ts";
+import {
+  closureErrors,
+  entityLocalErrors,
+  grantedSpellcastingIds,
+  presetChoiceErrors,
+  spellcastingErrors,
+} from "./refs.ts";
+import {
+  applyPatch,
+  fieldMaskErrors,
+  foldReleases,
+  type Resolved,
+  taintedIds,
+} from "./state.ts";
 
 export interface ValidationError {
   path: string;
@@ -55,10 +76,14 @@ export const ID_RE = /^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$/;
 export const SOURCE_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const isObj = (v: unknown): v is Json => v !== null && typeof v === "object" && !Array.isArray(v);
-const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+const isObj = (v: unknown): v is Json =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+const isNonEmptyString = (v: unknown): v is string =>
+  typeof v === "string" && v.trim() !== "";
 const isValidDate = (v: string): boolean =>
-  DATE_RE.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
+  DATE_RE.test(v) &&
+  !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) &&
+  new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
 const idPrefix = (id: string): string => id.split(".")[0] ?? "";
 
 type Report = (path: string, message: string) => void;
@@ -70,12 +95,21 @@ type Report = (path: string, message: string) => void;
  * consistency checks run (each skips a field that is absent). A bundle entity's
  * missing body is left to `release_bundle.entity_body` (DATA-009).
  */
-function schemaCheck(name: MessageName, doc: { path: string; data: Json }, report: Report, label: string): boolean {
+function schemaCheck(
+  name: MessageName,
+  doc: { path: string; data: Json },
+  report: Report,
+  label: string,
+): boolean {
   const problems = checkMessage(name, doc.data, label);
   for (const p of problems) report(doc.path, p);
   if (problems.length > 0) return false;
   if (name === "Entity") {
-    for (const p of presenceErrors(name, doc.data, { label, except: new Set(["Entity.body"]) })) report(doc.path, p);
+    for (const p of presenceErrors(name, doc.data, {
+      label,
+      except: new Set(["Entity.body"]),
+    }))
+      report(doc.path, p);
   }
   return true;
 }
@@ -95,14 +129,25 @@ const sourceIdOf = (source: LoadedSource): Expected => ({
   folder: source.folder,
 });
 const releaseDateOf = (release: LoadedRelease): Expected => ({
-  declared: isNonEmptyString(release.data.releaseDate) ? release.data.releaseDate : release.folder,
+  declared: isNonEmptyString(release.data.releaseDate)
+    ? release.data.releaseDate
+    : release.folder,
   folder: release.folder,
 });
-const matches = (value: string, e: Expected): boolean => value === e.declared || value === e.folder;
+const matches = (value: string, e: Expected): boolean =>
+  value === e.declared || value === e.folder;
 
 /** Provenance and id-prefix checks shared by bundle entities and REPLACE override entities. */
-function checkEntityShape(e: Json, path: string, where: string, sourceId: Expected, releaseDate: Expected, report: Report): void {
-  if (isObj(e.provenance)) checkProvenance(e.provenance, path, sourceId, releaseDate, report);
+function checkEntityShape(
+  e: Json,
+  path: string,
+  where: string,
+  sourceId: Expected,
+  releaseDate: Expected,
+  report: Report,
+): void {
+  if (isObj(e.provenance))
+    checkProvenance(e.provenance, path, sourceId, releaseDate, report);
   checkBodyPrefix(e, path, where, report);
 }
 
@@ -110,7 +155,13 @@ function checkEntityShape(e: Json, path: string, where: string, sourceId: Expect
  * DATA-019: provenance names the containing source and release. Only the fields
  * present are compared: a missing one is reported by the schema layers or the presence table (DATA-002).
  */
-function checkProvenance(p: Json, path: string, sourceId: Expected, releaseDate: Expected, report: Report): void {
+function checkProvenance(
+  p: Json,
+  path: string,
+  sourceId: Expected,
+  releaseDate: Expected,
+  report: Report,
+): void {
   const fields = [
     ["sourceId", sourceId, "source"],
     ["releaseDate", releaseDate, "release"],
@@ -118,31 +169,50 @@ function checkProvenance(p: Json, path: string, sourceId: Expected, releaseDate:
   for (const [field, expected, what] of fields) {
     const value = p[field];
     if (isNonEmptyString(value) && !matches(value, expected)) {
-      report(path, `provenance.${field} \`${value}\` does not match ${what} \`${expected.declared}\``);
+      report(
+        path,
+        `provenance.${field} \`${value}\` does not match ${what} \`${expected.declared}\``,
+      );
     }
   }
 }
 
 /** DATA-001: the id prefix is the body member name (with `_` as `-`). */
-function checkBodyPrefix(e: Json, path: string, where: string, report: Report): void {
+function checkBodyPrefix(
+  e: Json,
+  path: string,
+  where: string,
+  report: Report,
+): void {
   const body = bodyMemberOf(e);
   if (!body || !isNonEmptyString(e.id)) return;
   const member = BODY_MEMBERS.find((m) => m.json === body)!;
   if (idPrefix(e.id) !== member.prefix) {
-    report(path, `${where} id \`${e.id}\` has prefix \`${idPrefix(e.id)}\` but its body member is \`${body}\` (expected prefix \`${member.prefix}\`)`);
+    report(
+      path,
+      `${where} id \`${e.id}\` has prefix \`${idPrefix(e.id)}\` but its body member is \`${body}\` (expected prefix \`${member.prefix}\`)`,
+    );
   }
 }
 
-function checkSource(source: LoadedSource, fixtures: boolean, report: Report): void {
+function checkSource(
+  source: LoadedSource,
+  fixtures: boolean,
+  report: Report,
+): void {
   // A placeholder's load issue is already reported; its releases are skipped from the cross-file checks.
   if (source.placeholder) return;
   if (!schemaCheck("Source", source, report, "source")) return;
   const s = source.data;
   const path = source.path;
   if (isNonEmptyString(s.id) && s.id !== source.folder) {
-    report(path, `source id \`${s.id}\` does not match its folder name \`${source.folder}\``);
+    report(
+      path,
+      `source id \`${s.id}\` does not match its folder name \`${source.folder}\``,
+    );
   }
-  if (isNonEmptyString(s.id) && !SOURCE_ID_RE.test(s.id)) report(path, `source id \`${s.id}\` must be lowercase kebab-case`);
+  if (isNonEmptyString(s.id) && !SOURCE_ID_RE.test(s.id))
+    report(path, `source id \`${s.id}\` must be lowercase kebab-case`);
   // DATA-004: the verbatim attribution is required by the schema layers; the trademark notice depends on the license.
   const trademarkExempt = fixtures && s.license === "LICENSE_ORIGINAL";
   if (!trademarkExempt && !isNonEmptyString(s.trademarkNotice)) {
@@ -150,37 +220,73 @@ function checkSource(source: LoadedSource, fixtures: boolean, report: Report): v
   }
 }
 
-function checkRelease(source: LoadedSource, release: LoadedRelease, report: Report): void {
+function checkRelease(
+  source: LoadedSource,
+  release: LoadedRelease,
+  report: Report,
+): void {
   const path = release.path;
   const sourceId = sourceIdOf(source);
-  if (!isValidDate(release.folder)) report(path, `release folder \`${release.folder}\` is not a YYYY-MM-DD date`);
+  if (!isValidDate(release.folder))
+    report(
+      path,
+      `release folder \`${release.folder}\` is not a YYYY-MM-DD date`,
+    );
   if (release.placeholder) return;
   if (!schemaCheck("SourceRelease", release, report, "release")) return;
   const r = release.data;
   if (isNonEmptyString(r.releaseDate) && r.releaseDate !== release.folder) {
-    report(path, `releaseDate \`${r.releaseDate}\` does not match its folder name \`${release.folder}\``);
+    report(
+      path,
+      `releaseDate \`${r.releaseDate}\` does not match its folder name \`${release.folder}\``,
+    );
   }
   if (isNonEmptyString(r.sourceId) && !matches(r.sourceId, sourceId)) {
-    report(path, `release sourceId \`${r.sourceId}\` does not match source \`${sourceId.declared}\``);
+    report(
+      path,
+      `release sourceId \`${r.sourceId}\` does not match source \`${sourceId.declared}\``,
+    );
   }
 }
 
-function checkEntities(source: LoadedSource, release: LoadedRelease, report: Report): void {
+function checkEntities(
+  source: LoadedSource,
+  release: LoadedRelease,
+  report: Report,
+): void {
   const seen = new Map<string, LoadedEntity>();
   for (const entity of release.entities) {
     if (!schemaCheck("Entity", entity, report, "entity")) continue;
     const e = entity.data;
     const path = entity.path;
-    checkEntityShape(e, path, "entity", sourceIdOf(source), releaseDateOf(release), report);
+    checkEntityShape(
+      e,
+      path,
+      "entity",
+      sourceIdOf(source),
+      releaseDateOf(release),
+      report,
+    );
     for (const m of entityLocalErrors(e)) report(path, m);
     if (isNonEmptyString(e.id)) {
-      if (e.id !== entity.fileId) report(path, `entity id \`${e.id}\` does not match its file name \`${entity.fileId}.yaml\``);
+      if (e.id !== entity.fileId)
+        report(
+          path,
+          `entity id \`${e.id}\` does not match its file name \`${entity.fileId}.yaml\``,
+        );
       const prefix = idPrefix(e.id);
       if (prefix !== entity.typeDir) {
-        report(path, `entity folder \`entities/${entity.typeDir}/\` does not match its id prefix \`${prefix}\``);
+        report(
+          path,
+          `entity folder \`entities/${entity.typeDir}/\` does not match its id prefix \`${prefix}\``,
+        );
       }
       const prior = seen.get(e.id);
-      if (prior) report(path, `duplicate entity id \`${e.id}\` in release (also in ${rel(prior.path)})`);
+      if (prior)
+        report(
+          path,
+          `duplicate entity id \`${e.id}\` in release (also in ${rel(prior.path)})`,
+        );
       else seen.set(e.id, entity);
     }
   }
@@ -190,9 +296,15 @@ function checkEntities(source: LoadedSource, release: LoadedRelease, report: Rep
  * DATA-012: a REMOVE that carries `entity` or `fieldMask`. It gets only that error, since the schema layers
  * would ask to complete them.
  */
-const isMisshapenRemove = (o: Json): boolean => o.op === "OVERRIDE_OP_REMOVE" && (o.entity !== undefined || o.fieldMask !== undefined);
+const isMisshapenRemove = (o: Json): boolean =>
+  o.op === "OVERRIDE_OP_REMOVE" &&
+  (o.entity !== undefined || o.fieldMask !== undefined);
 
-function checkOverrides(source: LoadedSource, release: LoadedRelease, report: Report): void {
+function checkOverrides(
+  source: LoadedSource,
+  release: LoadedRelease,
+  report: Report,
+): void {
   const seenTargets = new Set<string>();
   for (const override of release.overrides) {
     const o = override.data;
@@ -204,28 +316,56 @@ function checkOverrides(source: LoadedSource, release: LoadedRelease, report: Re
     if (!schemaCheck("Override", override, report, "override")) continue;
     if (isNonEmptyString(o.targetId)) {
       if (o.targetId !== override.fileId) {
-        report(path, `override targetId \`${o.targetId}\` does not match its file name \`${override.fileId}.yaml\``);
+        report(
+          path,
+          `override targetId \`${o.targetId}\` does not match its file name \`${override.fileId}.yaml\``,
+        );
       }
-      if (seenTargets.has(o.targetId)) report(path, `duplicate override of \`${o.targetId}\` in release`);
+      if (seenTargets.has(o.targetId))
+        report(path, `duplicate override of \`${o.targetId}\` in release`);
       seenTargets.add(o.targetId);
     }
     checkOverrideShape(o, path, report);
     if (o.op === "OVERRIDE_OP_REPLACE" && isObj(o.entity)) {
-      checkEntityShape(o.entity, path, "override entity", sourceIdOf(source), releaseDateOf(release), report);
+      checkEntityShape(
+        o.entity,
+        path,
+        "override entity",
+        sourceIdOf(source),
+        releaseDateOf(release),
+        report,
+      );
       for (const m of entityLocalErrors(o.entity)) report(path, m);
     } else if (o.op === "OVERRIDE_OP_PATCH" && isObj(o.entity)) {
       checkBodyPrefix(o.entity, path, "override entity", report);
       // The target-independent mask checks run here, per file, so a bad mask is reported on its file and
       // never reaches `applyPatch` (the target-body check needs the target and runs in the fold).
-      const maskProblems = typeof o.fieldMask === "string" ? fieldMaskErrors(o.fieldMask, undefined) : [];
+      const maskProblems =
+        typeof o.fieldMask === "string"
+          ? fieldMaskErrors(o.fieldMask, undefined)
+          : [];
       for (const m of maskProblems) report(path, m);
       // A partial: the self-contained rules run on the masked subset only (the rest never reaches the
       // result); the whole-entity rules run on the patched result in `crossFileChecks`.
-      const masked = typeof o.fieldMask === "string" && maskProblems.length === 0 ? applyPatch({}, o.entity, o.fieldMask) : {};
-      for (const m of entityLocalErrors(masked, { partial: true })) report(path, m);
+      const masked =
+        typeof o.fieldMask === "string" && maskProblems.length === 0
+          ? applyPatch({}, o.entity, o.fieldMask)
+          : {};
+      for (const m of entityLocalErrors(masked, { partial: true }))
+        report(path, m);
       // Only the provenance fields the mask copies reach the result, so only those are compared.
-      const copied = typeof o.fieldMask === "string" && maskProblems.length === 0 ? applyPatch({}, o.entity, o.fieldMask).provenance : undefined;
-      if (isObj(copied)) checkProvenance(copied, path, sourceIdOf(source), releaseDateOf(release), report);
+      const copied =
+        typeof o.fieldMask === "string" && maskProblems.length === 0
+          ? applyPatch({}, o.entity, o.fieldMask).provenance
+          : undefined;
+      if (isObj(copied))
+        checkProvenance(
+          copied,
+          path,
+          sourceIdOf(source),
+          releaseDateOf(release),
+          report,
+        );
     }
   }
 }
@@ -237,14 +377,21 @@ function checkOverrideShape(o: Json, path: string, report: Report): void {
   const hasMask = isNonEmptyString(o.fieldMask);
   if (op === "OVERRIDE_OP_REPLACE" || op === "OVERRIDE_OP_PATCH") {
     if (!hasEntity) report(path, `\`${op}\` override must carry \`entity\``);
-    if (op === "OVERRIDE_OP_PATCH" && !hasMask) report(path, `\`${op}\` override must carry \`fieldMask\``);
-    if (op === "OVERRIDE_OP_REPLACE" && o.fieldMask !== undefined) report(path, `\`${op}\` override must not carry \`fieldMask\``);
+    if (op === "OVERRIDE_OP_PATCH" && !hasMask)
+      report(path, `\`${op}\` override must carry \`fieldMask\``);
+    if (op === "OVERRIDE_OP_REPLACE" && o.fieldMask !== undefined)
+      report(path, `\`${op}\` override must not carry \`fieldMask\``);
     if (hasEntity && (o.entity as Json).id !== o.targetId) {
-      report(path, `override entity.id \`${String((o.entity as Json).id)}\` does not match targetId \`${String(o.targetId)}\``);
+      report(
+        path,
+        `override entity.id \`${String((o.entity as Json).id)}\` does not match targetId \`${String(o.targetId)}\``,
+      );
     }
   } else if (op === "OVERRIDE_OP_REMOVE") {
-    if (o.entity !== undefined) report(path, `\`${op}\` override must not carry \`entity\``);
-    if (o.fieldMask !== undefined) report(path, `\`${op}\` override must not carry \`fieldMask\``);
+    if (o.entity !== undefined)
+      report(path, `\`${op}\` override must not carry \`entity\``);
+    if (o.fieldMask !== undefined)
+      report(path, `\`${op}\` override must not carry \`fieldMask\``);
   }
 }
 
@@ -253,18 +400,31 @@ function checkOverrideShape(o: Json, path: string, report: Report): void {
  * `entities[i]` or `overrides[i]` is reported against that file; the rest against
  * release.yaml.
  */
-function checkBundle(source: LoadedSource, release: LoadedRelease, report: Report): void {
+function checkBundle(
+  source: LoadedSource,
+  release: LoadedRelease,
+  report: Report,
+): void {
   const entities = sortedEntities(release);
   const overrides = sortedOverrides(release);
-  for (const problem of checkMessage("ReleaseBundle", assembleBundle(source, release))) {
+  for (const problem of checkMessage(
+    "ReleaseBundle",
+    assembleBundle(source, release),
+  )) {
     const m = /(entities|overrides)\[(\d+)\]/.exec(problem);
-    const file = m ? (m[1] === "entities" ? entities : overrides)[Number(m[2])] : undefined;
+    const file = m
+      ? (m[1] === "entities" ? entities : overrides)[Number(m[2])]
+      : undefined;
     report(file?.path ?? release.path, problem);
   }
 }
 
 /** Cross-file checks (source relations, release order, fold, closure). */
-export function crossFileChecks(result: LoadResult, errors: ValidationError[], failedPaths: ReadonlySet<string>): void {
+export function crossFileChecks(
+  result: LoadResult,
+  errors: ValidationError[],
+  failedPaths: ReadonlySet<string>,
+): void {
   // DATA-025: relation problems across sources, for the sources whose source.yaml passed.
   errors.push(...relationErrors(result.sources, failedPaths));
   // Releases with a failed file stay in the graph but are not ordered: their JSON may not be schema-valid.
@@ -289,7 +449,13 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
     }
   }
   const relations = relationGraph(result.sources);
-  const { snapshots, final, errors: foldErrors, tainted, patches } = foldReleases(order, taintedIds(skipped, failedPaths), relations);
+  const {
+    snapshots,
+    final,
+    errors: foldErrors,
+    tainted,
+    patches,
+  } = foldReleases(order, taintedIds(skipped, failedPaths), relations);
   errors.push(...foldErrors);
 
   // DATA-011: references resolve in the state of the selection their release's source implies, as of that release,
@@ -303,13 +469,21 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   const selectionFolds = new Map<string, Fold>();
   const foldOf = (subset: OrderedRelease[]): Fold => {
     const id = subset.map((o) => o.key).join("\0");
-    if (!selectionFolds.has(id)) selectionFolds.set(id, foldReleases(subset, tainted, relations));
+    if (!selectionFolds.has(id))
+      selectionFolds.set(id, foldReleases(subset, tainted, relations));
     return selectionFolds.get(id)!;
   };
   const selectionFold = (index: number): Fold => {
     const { source, release } = order[index]!;
     const implied = relations.implied(source.folder);
-    return foldOf(order.slice(0, index + 1).filter((o) => implied.has(o.source.folder) && o.release.folder <= release.folder));
+    return foldOf(
+      order
+        .slice(0, index + 1)
+        .filter(
+          (o) =>
+            implied.has(o.source.folder) && o.release.folder <= release.folder,
+        ),
+    );
   };
   const fullFoldErrors = new Set(foldErrors.map((e) => e.path));
   const seen = new Set(errors.map((e) => `${e.path}\0${e.message}`));
@@ -325,24 +499,52 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   };
   for (const [index, { source, release, key }] of order.entries()) {
     const snapshot = snapshots.get(key)!;
-    const own: Pick<Resolved, "json" | "path">[] = release.entities.map((e) => ({ json: e.data, path: e.path }));
+    const own: Pick<Resolved, "json" | "path">[] = release.entities.map(
+      (e) => ({ json: e.data, path: e.path }),
+    );
     for (const id of snapshot.keys()) everDefined.add(id);
     for (const o of sortedOverrides(release)) {
       const { op, entity, fieldMask } = o.data;
-      if (op === "OVERRIDE_OP_REPLACE" && isObj(entity)) own.push({ json: entity, path: o.path });
+      if (op === "OVERRIDE_OP_REPLACE" && isObj(entity))
+        own.push({ json: entity, path: o.path });
       // A PATCH copies only the masked fields, so only those can dangle; a bad mask is reported elsewhere.
-      if (op === "OVERRIDE_OP_PATCH" && isObj(entity) && typeof fieldMask === "string" && fieldMaskErrors(fieldMask, undefined).length === 0) {
+      if (
+        op === "OVERRIDE_OP_PATCH" &&
+        isObj(entity) &&
+        typeof fieldMask === "string" &&
+        fieldMaskErrors(fieldMask, undefined).length === 0
+      ) {
         own.push({ json: applyPatch({}, entity, fieldMask), path: o.path });
       }
     }
     const selection = selectionFold(index);
-    add(closureErrors(own, selection.final, { tainted, reported, outside: { defined: snapshot, sourceId: source.folder } }));
+    add(
+      closureErrors(own, selection.final, {
+        tainted,
+        reported,
+        outside: { defined: snapshot, sourceId: source.folder },
+      }),
+    );
     // A REPLACE or PATCH whose target the selection lacks; a target missing from the full fold is DATA-012's.
-    const targetsMissing = new Set(selection.errors.filter((e) => e.message.startsWith("override target `")).map((e) => e.path));
+    const targetsMissing = new Set(
+      selection.errors
+        .filter((e) => e.message.startsWith("override target `"))
+        .map((e) => e.path),
+    );
     for (const o of sortedOverrides(release)) {
       const { op, targetId } = o.data;
-      if ((op !== "OVERRIDE_OP_REPLACE" && op !== "OVERRIDE_OP_PATCH") || !targetsMissing.has(o.path) || fullFoldErrors.has(o.path)) continue;
-      add([{ path: o.path, message: `override target \`${String(targetId)}\` is not defined in the releases \`${source.folder}\` builds on as of release \`${key}\`` }]);
+      if (
+        (op !== "OVERRIDE_OP_REPLACE" && op !== "OVERRIDE_OP_PATCH") ||
+        !targetsMissing.has(o.path) ||
+        fullFoldErrors.has(o.path)
+      )
+        continue;
+      add([
+        {
+          path: o.path,
+          message: `override target \`${String(targetId)}\` is not defined in the releases \`${source.folder}\` builds on as of release \`${key}\``,
+        },
+      ]);
     }
   }
   add(closureErrors(final.values(), final, { tainted, everDefined, reported }));
@@ -351,8 +553,17 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   const sourceIds = [...new Set(order.map((o) => o.source.folder))].sort();
   for (const id of sourceIds) {
     const implied = relations.implied(id);
-    const { final: whole } = foldOf(order.filter((o) => implied.has(o.source.folder)));
-    add(closureErrors(whole.values(), whole, { tainted, everDefined, reported, selection: id }));
+    const { final: whole } = foldOf(
+      order.filter((o) => implied.has(o.source.folder)),
+    );
+    add(
+      closureErrors(whole.values(), whole, {
+        tainted,
+        everDefined,
+        reported,
+        selection: id,
+      }),
+    );
   }
 
   // DATA-002/009/013/015: a PATCH partial passed only the self-contained rules per file; run the schema layers,
@@ -362,8 +573,11 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   // an entity is always reported, and no later one is blamed for it.
   const wholeEntityErrors = (json: Json): string[] => {
     const label = "patched entity";
-    const schema = checkMessage("Entity", json, label).map((p) => (p.startsWith(`${label} `) ? p : `${label}: ${p}`));
-    const presence = schema.length === 0 ? presenceErrors("Entity", json, { label }) : [];
+    const schema = checkMessage("Entity", json, label).map((p) =>
+      p.startsWith(`${label} `) ? p : `${label}: ${p}`,
+    );
+    const presence =
+      schema.length === 0 ? presenceErrors("Entity", json, { label }) : [];
     return [...schema, ...presence, ...entityLocalErrors(json)];
   };
   for (const { id, path, before, after } of patches) {
@@ -374,8 +588,10 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
   // DATA-014: spellcasting ids in the final state.
   const tolerated = new Set<string>();
   for (const release of skipped) {
-    for (const e of release.entities) grantedSpellcastingIds(e.data).forEach((id) => tolerated.add(id));
-    for (const o of release.overrides) grantedSpellcastingIds(o.data.entity).forEach((id) => tolerated.add(id));
+    for (const e of release.entities)
+      grantedSpellcastingIds(e.data).forEach((id) => tolerated.add(id));
+    for (const o of release.overrides)
+      grantedSpellcastingIds(o.data.entity).forEach((id) => tolerated.add(id));
   }
   add(spellcastingErrors(final, tainted, tolerated));
   // DATA-013: preset choice ids resolve in the granted entity, in the final state.
@@ -383,23 +599,42 @@ export function crossFileChecks(result: LoadResult, errors: ValidationError[], f
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */
-function releaseFailed(source: LoadedSource, release: LoadedRelease, failedPaths: ReadonlySet<string>): boolean {
+function releaseFailed(
+  source: LoadedSource,
+  release: LoadedRelease,
+  failedPaths: ReadonlySet<string>,
+): boolean {
   const dir = `${dirname(release.path)}${sep}`;
-  const files = [source.path, release.path, ...release.entities.map((e) => e.path), ...release.overrides.map((o) => o.path)];
-  return files.some((p) => failedPaths.has(p)) || [...failedPaths].some((p) => p.startsWith(dir));
+  const files = [
+    source.path,
+    release.path,
+    ...release.entities.map((e) => e.path),
+    ...release.overrides.map((o) => o.path),
+  ];
+  return (
+    files.some((p) => failedPaths.has(p)) ||
+    [...failedPaths].some((p) => p.startsWith(dir))
+  );
 }
 
-function reservedChecks(result: LoadResult, terms: ReservedTerm[], report: Report): void {
+function reservedChecks(
+  result: LoadResult,
+  terms: ReservedTerm[],
+  report: Report,
+): void {
   const scan = (name: MessageName, doc: { path: string; data: Json }): void => {
     if (checkMessage(name, doc.data).length > 0) return;
-    for (const h of reservedHits(name, doc.data, terms)) report(doc.path, `Reserved term \`${h.term}\` in ${h.field}`);
+    for (const h of reservedHits(name, doc.data, terms))
+      report(doc.path, `Reserved term \`${h.term}\` in ${h.field}`);
   };
   if (!terms.some((t) => !t.allowAsName)) return;
   for (const source of result.sources) {
     for (const release of source.releases) {
       scan("SourceRelease", release);
       release.entities.forEach((e) => scan("Entity", e));
-      release.overrides.filter((o) => !isMisshapenRemove(o.data)).forEach((o) => scan("Override", o));
+      release.overrides
+        .filter((o) => !isMisshapenRemove(o.data))
+        .forEach((o) => scan("Override", o));
     }
   }
 }
@@ -407,22 +642,35 @@ function reservedChecks(result: LoadResult, terms: ReservedTerm[], report: Repor
 /** DATA-030: each TextBlock's origin fits the license of the source that holds the file; documents that fail the schema are not walked. */
 function originChecks(result: LoadResult, report: Report): void {
   for (const source of result.sources) {
-    if (source.placeholder || checkMessage("Source", source.data).length > 0) continue;
+    if (source.placeholder || checkMessage("Source", source.data).length > 0)
+      continue;
     const license = String(source.data.license);
-    const scan = (name: MessageName, doc: { path: string; data: Json }): void => {
+    const scan = (
+      name: MessageName,
+      doc: { path: string; data: Json },
+    ): void => {
       if (checkMessage(name, doc.data).length > 0) return;
       for (const { field, origin } of textOrigins(name, doc.data)) {
-        if (!originAllowed(license, origin)) report(doc.path, `Text origin \`${origin}\` in ${field} is not allowed for a ${license} source`);
+        if (!originAllowed(license, origin))
+          report(
+            doc.path,
+            `Text origin \`${origin}\` in ${field} is not allowed for a ${license} source`,
+          );
       }
     };
     for (const release of source.releases) {
       release.entities.forEach((e) => scan("Entity", e));
-      release.overrides.filter((o) => !isMisshapenRemove(o.data)).forEach((o) => scan("Override", o));
+      release.overrides
+        .filter((o) => !isMisshapenRemove(o.data))
+        .forEach((o) => scan("Override", o));
     }
   }
 }
 
-export function validateLoaded(result: LoadResult, options: ValidateOptions = {}): ValidationError[] {
+export function validateLoaded(
+  result: LoadResult,
+  options: ValidateOptions = {},
+): ValidationError[] {
   const fixtures = options.fixtures ?? false;
   const errors: ValidationError[] = result.issues.map((i) => ({ ...i }));
   const report: Report = (path, message) => errors.push({ path, message });
@@ -441,7 +689,8 @@ export function validateLoaded(result: LoadResult, options: ValidateOptions = {}
   const perFileFailed = new Set(errors.map((e) => e.path));
   for (const source of result.sources) {
     for (const release of source.releases) {
-      if (!releaseFailed(source, release, perFileFailed)) checkBundle(source, release, report);
+      if (!releaseFailed(source, release, perFileFailed))
+        checkBundle(source, release, report);
     }
   }
 
@@ -461,7 +710,10 @@ export function validateLoaded(result: LoadResult, options: ValidateOptions = {}
   return errors;
 }
 
-export function validateRoot(root: string, options: ValidateOptions = {}): ValidationError[] {
+export function validateRoot(
+  root: string,
+  options: ValidateOptions = {},
+): ValidationError[] {
   return validateLoaded(loadRoot(root), options);
 }
 
@@ -472,13 +724,21 @@ function main(argv: string[]): number {
     console.error("usage: bun tools/validate.ts <root> [--fixtures]");
     return 2;
   }
-  const options: ValidateOptions = argv.includes("--fixtures") ? { fixtures: true } : {};
+  const options: ValidateOptions = argv.includes("--fixtures")
+    ? { fixtures: true }
+    : {};
   try {
     const result = loadRoot(root);
     const errors = validateLoaded(result, options);
-    for (const e of errors) console.log(`ERROR ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`);
+    for (const e of errors)
+      console.log(
+        `ERROR ${escapeForLog(rel(e.path))}: ${escapeForLog(e.message)}`,
+      );
     const releases = result.sources.reduce((n, s) => n + s.releases.length, 0);
-    const entities = result.sources.reduce((n, s) => n + s.releases.reduce((m, r) => m + r.entities.length, 0), 0);
+    const entities = result.sources.reduce(
+      (n, s) => n + s.releases.reduce((m, r) => m + r.entities.length, 0),
+      0,
+    );
     console.log(
       `validate ${root}: ${result.sources.length} source(s), ${releases} release(s), ${entities} entit${entities === 1 ? "y" : "ies"}, ${errors.length} error(s)`,
     );

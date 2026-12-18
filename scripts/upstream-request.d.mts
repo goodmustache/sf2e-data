@@ -29,4 +29,8 @@ export function schemaRequest(i: {
  * object key repeated at any depth, and `<what> is not valid JSON: <escaped message>` on a syntax error.
  * With `trailingCommas`, a comma before `}` or `]` is allowed.
  */
-export function parseJsonText(text: string, what: string, options?: { trailingCommas?: boolean }): unknown;
+export function parseJsonText(
+  text: string,
+  what: string,
+  options?: { trailingCommas?: boolean },
+): unknown;

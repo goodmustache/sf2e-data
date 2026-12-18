@@ -13,10 +13,17 @@ export interface GitCall {
   values: Record<string, string>;
 }
 
-const realGit = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8", env: testEnv() }).stdout.trim();
+const realGit = spawnSync("sh", ["-c", "command -v git"], {
+  encoding: "utf8",
+  env: testEnv(),
+}).stdout.trim();
 
 /** Writes the wrapper into a new directory (added to `dirs` for cleanup). `path` is that directory, then this process's PATH. */
-export function gitWrapper(dirs: string[]): { bin: string; path: string; calls: () => GitCall[] } {
+export function gitWrapper(dirs: string[]): {
+  bin: string;
+  path: string;
+  calls: () => GitCall[];
+} {
   if (realGit === "") throw new Error("no git on PATH");
   const bin = mkdtempSync(join(tmpdir(), "git-wrapper-"));
   dirs.push(bin);

@@ -1,73 +1,255 @@
 // SPDX-License-Identifier: Apache-2.0
-export type Glyph = "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
+export type Glyph =
+  "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
 export type Bbox = readonly [x0: number, y0: number, x1: number, y1: number]; // PDF user space, origin bottom-left
-export type Profile = "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
-export type SourceKind = "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
-export type BlockKind = "heading" | "rules" | "trait-line" | "outcome" | "stat-block" | "table" | "sidebar" | "flavor"
-  | "list" | "errata-item" | "faq-item" | "form" | "map-label" | "boilerplate" | "caption";
+export type Profile =
+  "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
+export type SourceKind =
+  "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
+export type BlockKind =
+  | "heading"
+  | "rules"
+  | "trait-line"
+  | "outcome"
+  | "stat-block"
+  | "table"
+  | "sidebar"
+  | "flavor"
+  | "list"
+  | "errata-item"
+  | "faq-item"
+  | "form"
+  | "map-label"
+  | "boilerplate"
+  | "caption";
 export type Class = "orc" | "reserved" | "mixed" | "unknown";
 
-export interface TextItem { str: string; x: number; y: number; w: number; h: number; font: string; size: number;
-  hasEOL: boolean; mcid?: number; artifact?: boolean }
+export interface TextItem {
+  str: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  font: string;
+  size: number;
+  hasEOL: boolean;
+  mcid?: number;
+  artifact?: boolean;
+}
 /**
  * One tree per page. `mcidAt[i]` is how many of `children` precede `mcids[i]` in the node's /K
  * order; when present it has the same length as `mcids`; absent means every own MCID comes before every child. Use `kidsInOrder` to read both lists in /K order.
  */
-export interface StructNode { role: string; mcids: number[]; children: StructNode[]; mcidAt?: number[] }
-export interface OutlineNode { title: string; pdfPage?: number; children: OutlineNode[] }
-export interface RawPage { pdfPage: number; width: number; height: number; items: TextItem[]; struct?: StructNode }
-export interface RawDoc { file: string; sha256: string; pdfPages: number; pageLabels?: (string | null)[];
-  outline: OutlineNode[]; pages: RawPage[] }
+export interface StructNode {
+  role: string;
+  mcids: number[];
+  children: StructNode[];
+  mcidAt?: number[];
+}
+export interface OutlineNode {
+  title: string;
+  pdfPage?: number;
+  children: OutlineNode[];
+}
+export interface RawPage {
+  pdfPage: number;
+  width: number;
+  height: number;
+  items: TextItem[];
+  struct?: StructNode;
+}
+export interface RawDoc {
+  file: string;
+  sha256: string;
+  pdfPages: number;
+  pageLabels?: (string | null)[];
+  outline: OutlineNode[];
+  pages: RawPage[];
+}
 
-export interface PageMap { printed: (string | null)[]; source: "labels" | "footer" | "none"; mismatches: number[] }
+export interface PageMap {
+  printed: (string | null)[];
+  source: "labels" | "footer" | "none";
+  mismatches: number[];
+}
 
 /** A joined paragraph-level piece of a page, before placement. */
-export interface Unit { pdfPage: number; pageEnd?: number; role: string; structPath: string[]; text: string;
-  cells?: string[][]; headerRows?: number; bannerRows?: number[]; font: string; size: number; bbox: Bbox;
-  sidebar?: string; /** Ordinal of the nearest enclosing `Sect` on its page. */ sect?: number; ocr?: boolean; needsReview?: string[]; noMcid?: boolean;
-  /** A minor heading of an untagged book: `section` (letter-spaced) holds `sub`. */ minor?: "section" | "sub";
+export interface Unit {
+  pdfPage: number;
+  pageEnd?: number;
+  role: string;
+  structPath: string[];
+  text: string;
+  cells?: string[][];
+  headerRows?: number;
+  bannerRows?: number[];
+  font: string;
+  size: number;
+  bbox: Bbox;
+  sidebar?: string;
+  /** Ordinal of the nearest enclosing `Sect` on its page. */ sect?: number;
+  ocr?: boolean;
+  needsReview?: string[];
+  noMcid?: boolean;
+  /** A minor heading of an untagged book: `section` (letter-spaced) holds `sub`. */ minor?:
+    "section" | "sub";
   /** A unit of an ancestry stat box set beside a section of an untagged book. */ statBox?: boolean;
   /** The largest item size of a heading set in mixed sizes ("NUAR" over "(UNCOMMON)"), when larger than `size`. */ peakSize?: number;
-  /** An art caption, number label or diagram key line: printed beside the text, never a path level. */ caption?: true }
+  /** An art caption, number label or diagram key line: printed beside the text, never a path level. */ caption?: true;
+}
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */
-export interface Placed extends Unit { headings: string[]; /** Glyph tokens printed in a path level's heading. */ actions?: Glyph[]; heading?: { level: number; source: "outline" | "struct" | "styled" | "sidebar" } }
-export interface EntryHead { name: string; type: string; level?: string; actions?: Glyph[]; needsReview?: string[] }
-export interface EntryUnit extends Placed { entry?: EntryHead; entryPath: string[]; level?: string;
-  /** A paragraph of prose inside a stat-block entry (a description or a box beside the stat lines), not a stat line. */ prose?: true } // entryPath = headings incl. entry level
+export interface Placed extends Unit {
+  headings: string[];
+  /** Glyph tokens printed in a path level's heading. */ actions?: Glyph[];
+  heading?: {
+    level: number;
+    source: "outline" | "struct" | "styled" | "sidebar";
+  };
+}
+export interface EntryHead {
+  name: string;
+  type: string;
+  level?: string;
+  actions?: Glyph[];
+  needsReview?: string[];
+}
+export interface EntryUnit extends Placed {
+  entry?: EntryHead;
+  entryPath: string[];
+  level?: string;
+  /** A paragraph of prose inside a stat-block entry (a description or a box beside the stat lines), not a stat line. */ prose?: true;
+} // entryPath = headings incl. entry level
 
-export interface Block { id: string; book: string; headings: string[]; entry: string; kind: BlockKind;
-  entryType?: string; level?: string; actions?: Glyph[]; traits?: string[]; variants?: string[];
-  page: string | null; pdfPage: number; pageEnd?: number; bbox?: Bbox; text?: string; cells?: string[][];
-  class: Class; conf: number; basis: string; refs?: string[]; ocr?: boolean; needsReview?: string[];
-  textSha: string; stage: string }
+export interface Block {
+  id: string;
+  book: string;
+  headings: string[];
+  entry: string;
+  kind: BlockKind;
+  entryType?: string;
+  level?: string;
+  actions?: Glyph[];
+  traits?: string[];
+  variants?: string[];
+  page: string | null;
+  pdfPage: number;
+  pageEnd?: number;
+  bbox?: Bbox;
+  text?: string;
+  cells?: string[][];
+  class: Class;
+  conf: number;
+  basis: string;
+  refs?: string[];
+  ocr?: boolean;
+  needsReview?: string[];
+  textSha: string;
+  stage: string;
+}
 
-export interface ProfileSettings { bands: { sideTabX: number; headerY: number; chapterTabY: number; footerY: number };
-  footerFont?: string; sidebarTitleFont?: string; styledHeadingFonts?: string[]; glyphFont?: string;
+export interface ProfileSettings {
+  bands: {
+    sideTabX: number;
+    headerY: number;
+    chapterTabY: number;
+    footerY: number;
+  };
+  footerFont?: string;
+  sidebarTitleFont?: string;
+  styledHeadingFonts?: string[];
+  glyphFont?: string;
   /** Fonts in which a paragraph inside a stat-block entry is prose, never a stat line [EXTRACT-007]. */ proseFonts?: string[];
-// oxlint-disable-next-line typescript/no-redundant-type-constituents
-  glyphMap: Record<string, Glyph | string> } // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
-export interface BookEntry { sha256: string; id: string; title: string; kind: SourceKind; profile: Profile;
-  errataFor?: string[]; reserved?: string[][]; mapPages?: number[]; sheetPages?: number[]; ocrPages?: number[];
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents
+  glyphMap: Record<string, Glyph | string>;
+} // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
+export interface BookEntry {
+  sha256: string;
+  id: string;
+  title: string;
+  kind: SourceKind;
+  profile: Profile;
+  errataFor?: string[];
+  reserved?: string[][];
+  mapPages?: number[];
+  sheetPages?: number[];
+  ocrPages?: number[];
   /** Per-book values merged over the profile's (measured fonts, glyph map, bands). */
-  settings?: Partial<ProfileSettings>; unregistered?: boolean }
-export interface BooksConfig { books: BookEntry[]; profiles: Record<Profile, ProfileSettings>;
-  entryTypes: string[]; keepCaps: string[]; reservedHeadings: string[];
-  /** Folders under `--pdfs`, relative to it, that are never listed, hashed or read. */ skipDirs?: string[] }
+  settings?: Partial<ProfileSettings>;
+  unregistered?: boolean;
+}
+export interface BooksConfig {
+  books: BookEntry[];
+  profiles: Record<Profile, ProfileSettings>;
+  entryTypes: string[];
+  keepCaps: string[];
+  reservedHeadings: string[];
+  /** Folders under `--pdfs`, relative to it, that are never listed, hashed or read. */ skipDirs?: string[];
+}
 
-export interface Override { entry: string; textSha: string; set: Partial<Pick<Block, "kind" | "class" | "entryType" | "level" | "page">>
-  & { headings?: string[]; drop?: boolean } }
-export interface BookReport { unknownTypes: string[]; needsReview: number; staleOverrides: string[]; warnings: string[] }
-export interface BookResult { blocks: Block[]; pageMap: PageMap; images: string[]; report: BookReport }
-export interface BuildContext { config: BooksConfig; entry: BookEntry; settings: ProfileSettings; pdfPath: string; bookDir: string;
-  overrides: Override[]; run: RunFn; tessdata: string }
+export interface Override {
+  entry: string;
+  textSha: string;
+  set: Partial<
+    Pick<Block, "kind" | "class" | "entryType" | "level" | "page">
+  > & { headings?: string[]; drop?: boolean };
+}
+export interface BookReport {
+  unknownTypes: string[];
+  needsReview: number;
+  staleOverrides: string[];
+  warnings: string[];
+}
+export interface BookResult {
+  blocks: Block[];
+  pageMap: PageMap;
+  images: string[];
+  report: BookReport;
+}
+export interface BuildContext {
+  config: BooksConfig;
+  entry: BookEntry;
+  settings: ProfileSettings;
+  pdfPath: string;
+  bookDir: string;
+  overrides: Override[];
+  run: RunFn;
+  tessdata: string;
+}
 export type ExtractBook = (ctx: BuildContext) => Promise<BookResult>;
 
-export interface ManifestSource { id: string; title: string; kind: SourceKind; profile: Profile; errataFor?: string[];
-  file: string; sha256: string; pdfPages: number;
-  pageMap: PageMap; buildKey: string; stages: Record<string, number>; counts: Record<string, number>;
-  needsReview: number; unregistered?: boolean; unknownTypes: string[]; staleOverrides: string[] }
-export interface Manifest { generated: string; sources: ManifestSource[]; duplicates: { file: string; sameAs: string }[];
-  unlinked: string[]; errors: { file: string; message: string }[] }
-export interface ErrataLink { errata: string; target: string; primary: boolean; fuzzy: boolean }
+export interface ManifestSource {
+  id: string;
+  title: string;
+  kind: SourceKind;
+  profile: Profile;
+  errataFor?: string[];
+  file: string;
+  sha256: string;
+  pdfPages: number;
+  pageMap: PageMap;
+  buildKey: string;
+  stages: Record<string, number>;
+  counts: Record<string, number>;
+  needsReview: number;
+  unregistered?: boolean;
+  unknownTypes: string[];
+  staleOverrides: string[];
+}
+export interface Manifest {
+  generated: string;
+  sources: ManifestSource[];
+  duplicates: { file: string; sameAs: string }[];
+  unlinked: string[];
+  errors: { file: string; message: string }[];
+}
+export interface ErrataLink {
+  errata: string;
+  target: string;
+  primary: boolean;
+  fuzzy: boolean;
+}
 
-export type RunFn = (cmd: string, argv: string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
+export type RunFn = (
+  cmd: string,
+  argv: string[],
+) => Promise<{ code: number; stdout: string; stderr: string }>;

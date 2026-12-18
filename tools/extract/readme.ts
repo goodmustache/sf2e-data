@@ -3,7 +3,10 @@ import type { Manifest } from "./types.ts";
 
 /** The README of the corpus root: usage, the books, and the handling rule. */
 export function renderReadme(manifest: Manifest): string {
-  const rows = manifest.sources.map((s) => `| ${s.id} | ${s.title} | ${s.kind} | ${s.pdfPages} | ${s.counts["blocks"] ?? 0} |`);
+  const rows = manifest.sources.map(
+    (s) =>
+      `| ${s.id} | ${s.title} | ${s.kind} | ${s.pdfPages} | ${s.counts["blocks"] ?? 0} |`,
+  );
   return [
     "# Starfinder corpus",
     "",

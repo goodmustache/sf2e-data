@@ -1,9 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unionBbox } from "./geometry.ts";
 import { isGlyph } from "./glyphs.ts";
-import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
+import type {
+  ProfileSettings,
+  RawPage,
+  StructNode,
+  TextItem,
+  Unit,
+} from "./types.ts";
 
-const LEAF_ROLES = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "Lbl", "LBody", "Caption", "TOCI"]);
+const LEAF_ROLES = new Set([
+  "P",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "LI",
+  "Lbl",
+  "LBody",
+  "Caption",
+  "TOCI",
+]);
 const INLINE_ROLES = new Set(["Span", "Em", "Strong", "Link", "NonStruct"]);
 
 function charMap(settings: ProfileSettings): Map<string, string> {
@@ -12,7 +31,10 @@ function charMap(settings: ProfileSettings): Map<string, string> {
     const hex = cp.startsWith("U+") ? cp.slice(2) : cp;
     const code = Number.parseInt(hex, 16);
     if (Number.isNaN(code)) continue;
-    map.set(String.fromCodePoint(code), isGlyph(value) ? ` [${value}] ` : value);
+    map.set(
+      String.fromCodePoint(code),
+      isGlyph(value) ? ` [${value}] ` : value,
+    );
   }
   return map;
 }
@@ -37,7 +59,8 @@ function dropGlyphResidue(items: TextItem[], glyphFont: string): TextItem[] {
 }
 
 /** The separator a line end adds after `text` [EXTRACT-009]: one space, or none after a hyphen or dash. */
-export const eolSeparator = (text: string): string => (/[-–—]$/.test(text) ? "" : " ");
+export const eolSeparator = (text: string): string =>
+  /[-–—]$/.test(text) ? "" : " ";
 
 /**
  * Joins items in order [EXTRACT-009]: no separator between items; `" "` items are kept;
@@ -46,18 +69,34 @@ export const eolSeparator = (text: string): string => (/[-–—]$/.test(text) ?
  * `settings.glyphMap` become `[glyph]` tokens and replacement entries are inserted verbatim;
  * runs of spaces collapse and the result is trimmed.
  */
-export function joinItems(items: TextItem[], settings: ProfileSettings): string {
+export function joinItems(
+  items: TextItem[],
+  settings: ProfileSettings,
+): string {
   const glyphs = charMap(settings);
   let text = "";
-  for (const item of settings.glyphFont === undefined ? items : dropGlyphResidue(items, settings.glyphFont)) {
+  for (const item of settings.glyphFont === undefined
+    ? items
+    : dropGlyphResidue(items, settings.glyphFont)) {
     text += item.str;
     if (item.hasEOL) text += eolSeparator(text);
   }
-  text = text.replace(/\p{Cc}/gu, "").replace(/[\uFB00-\uFB06]/g, (c) => c.normalize("NFKC"));
+  text = text
+    .replace(/\p{Cc}/gu, "")
+    .replace(/[\uFB00-\uFB06]/g, (c) => c.normalize("NFKC"));
   let out = "";
   for (const ch of text) out += glyphs.get(ch) ?? ch;
-  out = out.replace(/\[(?:one-action|two-actions|three-actions|reaction|free-action)\]/gi, (t) => t.toLowerCase());
-  return out.replace(/([\p{L}\p{N}])(\[(?:one-action|two-actions|three-actions|reaction|free-action)\])/gu, "$1 $2").replace(/ {2,}/g, " ").trim();
+  out = out.replace(
+    /\[(?:one-action|two-actions|three-actions|reaction|free-action)\]/gi,
+    (t) => t.toLowerCase(),
+  );
+  return out
+    .replace(
+      /([\p{L}\p{N}])(\[(?:one-action|two-actions|three-actions|reaction|free-action)\])/gu,
+      "$1 $2",
+    )
+    .replace(/ {2,}/g, " ")
+    .trim();
 }
 
 function firstVisible(items: TextItem[]): TextItem | undefined {
@@ -80,12 +119,16 @@ export function isStructChild(child: StructNode): boolean {
 }
 
 /** A node's own MCIDs and child elements in /K order. */
-export function kidsInOrder(node: StructNode): ({ mcid: number } | { child: StructNode })[] {
+export function kidsInOrder(
+  node: StructNode,
+): ({ mcid: number } | { child: StructNode })[] {
   const out: ({ mcid: number } | { child: StructNode })[] = [];
   let m = 0;
   for (let c = 0; c <= node.children.length; c++) {
-    while (m < node.mcids.length && (node.mcidAt?.[m] ?? 0) <= c) out.push({ mcid: node.mcids[m++] as number });
-    if (c < node.children.length) out.push({ child: node.children[c] as StructNode });
+    while (m < node.mcids.length && (node.mcidAt?.[m] ?? 0) <= c)
+      out.push({ mcid: node.mcids[m++] as number });
+    if (c < node.children.length)
+      out.push({ child: node.children[c] as StructNode });
   }
   return out;
 }
@@ -99,7 +142,11 @@ export function walkChildren(node: StructNode): StructNode[] {
  * MCIDs of `node` and of its inline descendants, in document order. A Table under an inline child
  * is inline content: its cells' MCIDs are included (and it gets no placeholder).
  */
-export function inlineMcids(node: StructNode, into: number[], inInline = false): void {
+export function inlineMcids(
+  node: StructNode,
+  into: number[],
+  inInline = false,
+): void {
   for (const k of kidsInOrder(node)) {
     if ("mcid" in k) into.push(k.mcid);
     else if (!isStructChild(k.child)) inlineMcids(k.child, into, true);
@@ -125,7 +172,10 @@ const isBlank = (i: TextItem): boolean => i.str.trim() === "";
  * and this run's first visible item sit on one line (|dy| <= 2) with a gap under 0.15 x the font
  * size (a mid-word split such as "tink|ered").
  */
-function itemsOfMcids(mcids: number[], byMcid: Map<number, TextItem[]>): TextItem[] {
+function itemsOfMcids(
+  mcids: number[],
+  byMcid: Map<number, TextItem[]>,
+): TextItem[] {
   const out: TextItem[] = [];
   for (const m of mcids) {
     const run = byMcid.get(m) ?? [];
@@ -134,7 +184,12 @@ function itemsOfMcids(mcids: number[], byMcid: Map<number, TextItem[]>): TextIte
     const next = run[start];
     const last = out[out.length - 1];
     const prev = [...out].reverse().find((i) => !isBlank(i));
-    let drop = start > 0 && (last === undefined || prev === undefined || last.hasEOL || last.str.endsWith(" "));
+    let drop =
+      start > 0 &&
+      (last === undefined ||
+        prev === undefined ||
+        last.hasEOL ||
+        last.str.endsWith(" "));
     if (!drop && start > 0 && prev && next) {
       const gap = next.x - (prev.x + prev.w);
       drop = Math.abs(next.y - prev.y) <= 2 && gap < 0.15 * next.size;
@@ -150,16 +205,24 @@ export interface JoinOptions {
 }
 
 /** A style suffix after `-` or `,`: a weight (Regular, Roman, Semibold, Bold), a slant (Italic, It, Oblique), or a weight then a slant. */
-const STYLE = /[-,](?:Regular|Roman|Semibold|Bold|Italic|It|Oblique|(?:Semibold|Bold)(?:Italic|It|Oblique))$/i;
+const STYLE =
+  /[-,](?:Regular|Roman|Semibold|Bold|Italic|It|Oblique|(?:Semibold|Bold)(?:Italic|It|Oblique))$/i;
 /** A font name without its subset prefix. */
 const unprefixed = (font: string): string => font.replace(/^[A-Z]{6}\+/, "");
 /** A font name without its subset prefix and its style suffix: the face's family. */
 const family = (font: string): string => unprefixed(font).replace(STYLE, "");
 /** Whether a font's style suffix is a bold weight (Semibold or Bold, with or without a slant). */
-const isBold = (font: string): boolean => /bold/i.test(STYLE.exec(unprefixed(font))?.[0] ?? "");
+const isBold = (font: string): boolean =>
+  /bold/i.test(STYLE.exec(unprefixed(font))?.[0] ?? "");
 
 /** Whether a line ends a sentence (closing quotes and brackets after the stop count). */
-const endsSentence = (line: TextItem[]): boolean => /[.!?:]["'”’)\]]*$/.test(line.map((i) => i.str).join("").trimEnd());
+const endsSentence = (line: TextItem[]): boolean =>
+  /[.!?:]["'”’)\]]*$/.test(
+    line
+      .map((i) => i.str)
+      .join("")
+      .trimEnd(),
+  );
 
 /** The widest line pitch, in sizes, between two untagged lines of one paragraph. */
 const LOOSE_PITCH = 1.5;
@@ -170,7 +233,12 @@ const LOOSE_PITCH = 1.5;
  * order. A non-leaf node with its own MCIDs emits one Unit with its role before its children's; a run of consecutive inline children (Span, Em, Strong, Link) under a non-leaf node is one `P` Unit. Kept items whose MCID is absent from the struct tree become `noMcid` Units, one per line,
  * appended after the struct Units; their role is "P" and their `structPath` is empty.
  */
-export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSettings, options: JoinOptions = {}): Unit[] {
+export function joinPage(
+  page: RawPage,
+  kept: TextItem[],
+  settings: ProfileSettings,
+  options: JoinOptions = {},
+): Unit[] {
   const byMcid = new Map<number, TextItem[]>();
   const loose: TextItem[] = [];
   const claimed = new Set<number>();
@@ -184,7 +252,12 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
   }
 
   const units: Unit[] = [];
-  const make = (role: string, structPath: string[], items: TextItem[], sect?: number): Unit => {
+  const make = (
+    role: string,
+    structPath: string[],
+    items: TextItem[],
+    sect?: number,
+  ): Unit => {
     const first = firstVisible(items);
     return {
       ...(sect === undefined ? {} : { sect }),
@@ -204,7 +277,10 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
     if (node.role === "Table") {
       const m = new Set<number>();
       allMcids(node, m);
-      units.push({ ...make("Table", path, itemsOfMcids([...m], byMcid), enclosing), text: "" });
+      units.push({
+        ...make("Table", path, itemsOfMcids([...m], byMcid), enclosing),
+        text: "",
+      });
       return;
     }
     const childPath = [...path, node.role];
@@ -223,7 +299,9 @@ export function joinPage(page: RawPage, kept: TextItem[], settings: ProfileSetti
     let ownRun = false;
     const flush = (): void => {
       if (run.length === 0) return;
-      const unit = ownRun ? make(node.role, path, itemsOfMcids(run, byMcid), sect) : make("P", childPath, itemsOfMcids(run, byMcid), sect);
+      const unit = ownRun
+        ? make(node.role, path, itemsOfMcids(run, byMcid), sect)
+        : make("P", childPath, itemsOfMcids(run, byMcid), sect);
       if (unit.text !== "") units.push(unit);
       run = [];
       ownRun = false;
@@ -263,7 +341,12 @@ function withGaps(line: TextItem[]): TextItem[] {
   const out: TextItem[] = [];
   for (const i of line) {
     const prev = out[out.length - 1];
-    if (prev && !prev.str.endsWith(" ") && !i.str.startsWith(" ") && i.x - (prev.x + prev.w) >= 0.15 * i.size) {
+    if (
+      prev &&
+      !prev.str.endsWith(" ") &&
+      !i.str.startsWith(" ") &&
+      i.x - (prev.x + prev.w) >= 0.15 * i.size
+    ) {
       out.push({ ...i, str: " ", w: 0, hasEOL: false });
     }
     out.push(i);
@@ -299,10 +382,19 @@ function looseUnits(
       const head = firstVisible(line) as TextItem;
       const before = prev === undefined ? undefined : firstVisible(prev);
       // A paragraph set wholly in a bold weight so far is a heading on its own lines: it takes no line of another style.
-      const boldLead = para.length > 0 && para.every((i) => i.str.trim() === "" || isBold(i.font));
-      const joins = joinLoose && prev !== undefined && before !== undefined &&
-        (head.font === before.font || (family(head.font) === family(before.font) && !endsSentence(prev) && !boldLead)) &&
-        head.size === before.size && before.y - head.y <= LOOSE_PITCH * head.size;
+      const boldLead =
+        para.length > 0 &&
+        para.every((i) => i.str.trim() === "" || isBold(i.font));
+      const joins =
+        joinLoose &&
+        prev !== undefined &&
+        before !== undefined &&
+        (head.font === before.font ||
+          (family(head.font) === family(before.font) &&
+            !endsSentence(prev) &&
+            !boldLead)) &&
+        head.size === before.size &&
+        before.y - head.y <= LOOSE_PITCH * head.size;
       if (!joins && para.length > 0) {
         emit(para);
         para = [];

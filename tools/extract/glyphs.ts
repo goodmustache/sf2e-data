@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Glyph } from "./types.ts";
 
-export const GLYPHS: readonly Glyph[] = ["one-action", "two-actions", "three-actions", "reaction", "free-action"];
+export const GLYPHS: readonly Glyph[] = [
+  "one-action",
+  "two-actions",
+  "three-actions",
+  "reaction",
+  "free-action",
+];
 
 /** Whether a glyph-map value is a glyph token (as opposed to replacement text such as "fi"). */
 export function isGlyph(value: string): value is Glyph {

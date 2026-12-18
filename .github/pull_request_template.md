@@ -6,7 +6,7 @@
 
 <!-- List the requirement IDs this PR adds, changes, or removes, e.g. RULESET-004 (new), CHAR-BUILD-002 (changed). -->
 
-**Bug fixes only.** Classify the bug: [ ] spec missing  [ ] spec wrong  [ ] code violates spec
+**Bug fixes only.** Classify the bug: [ ] spec missing [ ] spec wrong [ ] code violates spec
 
 ## Checklist
 

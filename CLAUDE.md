@@ -4,19 +4,19 @@ Versioned, machine-readable Starfinder Second Edition game data. It is authored 
 
 ## Layout
 
-| Path | Contents |
-|---|---|
-| `sources/<sourceId>/source.yaml` | A source (book, scenario, errata document) |
-| `sources/<sourceId>/<YYYY-MM-DD>/release.yaml` | One release of that source |
-| `sources/<sourceId>/<YYYY-MM-DD>/entities/<id-prefix>/<id>.yaml` | One entity per file; `<id-prefix>` is the body member name with `_` as `-` (e.g. `entities/class-feature/class-feature.<slug>.yaml`) |
-| `sources/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml` | Overrides of entities from earlier releases |
-| `fixtures/sources/` | Invented ORIGINAL test data, same layout, never published |
-| `reserved-terms.yaml`, `fixtures/reserved-terms.yaml` | Reserved terms for `sources/` and `fixtures/sources/` (must sit next to the data root) |
-| `tools/` | TypeScript tooling (load, validate, bundle, attribution), run directly by Bun |
-| `scripts/`, `test/` | Scripts and their tests (Apache-2.0); `.github/workflows/publish.yml` runs the release scripts |
-| `docs/specs/` | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy |
-| `raw/corpus/` | Generated rules corpus (`<book>/blocks.jsonl`, `toc.md`, per-section pages), built by `bun run extract`. Gitignored and never committed |
-| `raw/` | Local extraction output. Gitignored and never committed |
+| Path                                                             | Contents                                                                                                                                |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources/<sourceId>/source.yaml`                                 | A source (book, scenario, errata document)                                                                                              |
+| `sources/<sourceId>/<YYYY-MM-DD>/release.yaml`                   | One release of that source                                                                                                              |
+| `sources/<sourceId>/<YYYY-MM-DD>/entities/<id-prefix>/<id>.yaml` | One entity per file; `<id-prefix>` is the body member name with `_` as `-` (e.g. `entities/class-feature/class-feature.<slug>.yaml`)    |
+| `sources/<sourceId>/<YYYY-MM-DD>/overrides/<targetId>.yaml`      | Overrides of entities from earlier releases                                                                                             |
+| `fixtures/sources/`                                              | Invented ORIGINAL test data, same layout, never published                                                                               |
+| `reserved-terms.yaml`, `fixtures/reserved-terms.yaml`            | Reserved terms for `sources/` and `fixtures/sources/` (must sit next to the data root)                                                  |
+| `tools/`                                                         | TypeScript tooling (load, validate, bundle, attribution), run directly by Bun                                                           |
+| `scripts/`, `test/`                                              | Scripts and their tests (Apache-2.0); `.github/workflows/publish.yml` runs the release scripts                                          |
+| `docs/specs/`                                                    | Living specs (`data-pipeline.md`, `release.md`); `docs/versioning.md` is the semver policy                                              |
+| `raw/corpus/`                                                    | Generated rules corpus (`<book>/blocks.jsonl`, `toc.md`, per-section pages), built by `bun run extract`. Gitignored and never committed |
+| `raw/`                                                           | Local extraction output. Gitignored and never committed                                                                                 |
 
 Record shapes follow sf2e-schema v0.9.0; see `sources/README.md`.
 
@@ -73,7 +73,7 @@ Two channels, both published by `.github/workflows/publish.yml`: delta on every 
 
 ## How work is done: Spec-Driven Development (mandatory)
 
-Brainstorm, update the living spec first, plan, TDD, then verify, as in [docs/specs/README.md](docs/specs/README.md) with the Superpowers skills. Design docs go in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/`; a plan's last task is "update living specs and run spec-gap-audit". Tests cite requirement IDs as `[AREA-NNN]`. Verify with `bun run spec:check`, the `spec-gap-audit` skill (or the `spec-auditor` agent), `bun scripts/repo-guard.mjs` and CodeQL (`.github/workflows/codeql.yml`; no open alert in the PR's diff); run `legal-check` when game data, UI text, branding, network calls or dependencies change. Classify each bug as *spec missing*, *spec wrong* or *code violates spec* before fixing it. A schema change starts as an sf2e-schema spec and gets a semver tag; each consumer treats a pin bump as its own spec.
+Brainstorm, update the living spec first, plan, TDD, then verify, as in [docs/specs/README.md](docs/specs/README.md) with the Superpowers skills. Design docs go in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/`; a plan's last task is "update living specs and run spec-gap-audit". Tests cite requirement IDs as `[AREA-NNN]`. Verify with `bun run spec:check`, the `spec-gap-audit` skill (or the `spec-auditor` agent), `bun scripts/repo-guard.mjs` and CodeQL (`.github/workflows/codeql.yml`; no open alert in the PR's diff); run `legal-check` when game data, UI text, branding, network calls or dependencies change. Classify each bug as _spec missing_, _spec wrong_ or _code violates spec_ before fixing it. A schema change starts as an sf2e-schema spec and gets a semver tag; each consumer treats a pin bump as its own spec.
 
 Code implementing a rule, modifier, adjustment or errata cites its book source in a comment or doc-string, one line per source: `Rules: <book title> › <level> › … › <entry>` (e.g. `Rules: Starfinder Player Core › Conditions Appendix › List of Conditions › Off-Guard`; `bun run corpus cite <id>` prints the line). Every printed level, in title case; a heading printed again below a same-named level is its own level; no level comes from the PDF bookmarks or table of contents alone (Chronicle Sheet is the one named exception); parentheses kept; boxed sidebars count as levels; chapter numbers and side tabs are omitted; never page or line; no glosses beside the line. The book title comes from `tools/extract/books.yaml`. Check each new proper-noun level against `reserved-terms.yaml` (DATA-016). Rule-shaped code with no book source says `Modelling choice: <why>`. Errata and Society rulings cite their document and section instead of a book.
 

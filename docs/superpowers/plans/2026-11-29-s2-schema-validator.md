@@ -5,6 +5,7 @@
 **Goal:** Move sf2e-data's loader, validator and bundler onto sf2e-schema v0.1.0, using its generated types, strict JSON Schema, `fromJson` and protovalidate, plus the S2 semantic checks and a Reserved-term check.
 
 **Architecture:** The validator runs three passes:
+
 - **Per file:** each YAML document is validated as its own message.
 - **Per release:** each release is assembled into a `ReleaseBundle` and protovalidated.
 - **Cross-file:** release order, a JSON-level fold of entities and overrides, the reference closure (at each release and on the final state), entity-local rules and Reserved terms.
@@ -29,17 +30,18 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 
 ## Review Focus
 
-1. **Override then redefinition in a later release.** Suppose release A defines `feat.x`, B PATCHes it, and C redefines it. The final state is C's entity, and the closure check runs against C's references. *(Pinned in Task 5.)*
-2. **Unquoted dates nested in an override entity** (`entity.provenance.releaseDate: 2026-01-01`) are reported, not only the top-level ones. *(Task 2.)*
-3. **A YAML file whose content passes the strict schema but makes `fromJson` throw** (a double-set oneof, e.g. both `feat:` and `item:`). It produces one readable error naming the file, and the validator keeps going with the other files. *(Task 1 and Task 3.)*
-4. **A trait name with a value** (`traits: [{name: tech}]` versus a term value `tech`). Both resolve to `trait.tech`, and `Trait.value` is scanned for Reserved terms but never treated as an id. *(Tasks 6 and 8.)*
-5. **A multi-word body member** (`classFeature` in JSON, `class_feature` in proto, `class-feature` as the id prefix and folder). It is accepted in every place, and the mismatched spellings `classFeature/` and `class_feature/` are rejected as folders. *(Task 3.)*
+1. **Override then redefinition in a later release.** Suppose release A defines `feat.x`, B PATCHes it, and C redefines it. The final state is C's entity, and the closure check runs against C's references. _(Pinned in Task 5.)_
+2. **Unquoted dates nested in an override entity** (`entity.provenance.releaseDate: 2026-01-01`) are reported, not only the top-level ones. _(Task 2.)_
+3. **A YAML file whose content passes the strict schema but makes `fromJson` throw** (a double-set oneof, e.g. both `feat:` and `item:`). It produces one readable error naming the file, and the validator keeps going with the other files. _(Task 1 and Task 3.)_
+4. **A trait name with a value** (`traits: [{name: tech}]` versus a term value `tech`). Both resolve to `trait.tech`, and `Trait.value` is scanned for Reserved terms but never treated as an id. _(Tasks 6 and 8.)_
+5. **A multi-word body member** (`classFeature` in JSON, `class_feature` in proto, `class-feature` as the id prefix and folder). It is accepted in every place, and the mismatched spellings `classFeature/` and `class_feature/` are rejected as folders. _(Task 3.)_
 
 ---
 
 ### Task 0: Living spec first
 
 **Files:**
+
 - Modify: `docs/specs/data-pipeline.md`
 
 - [ ] **Step 1:** Set `status: draft`. Rewrite DATA-001…005 per the design's "Requirement IDs → Changes", and add DATA-007…019 with one sentence each, taken from the design's duties list (the mapping is in the design's "Requirement IDs" section). Drop the "provisional until S1" sentence.
@@ -49,11 +51,13 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 1: Schema dependency and per-file schema layers
 
 **Files:**
+
 - Modify: `package.json`, `pnpm-lock.yaml`
 - Create: `tools/schema.ts`
 - Test: `tools/test/schema.test.ts`
 
 **Interfaces:**
+
 - Produces (`tools/schema.ts`):
   - `type MessageName = "Source" | "SourceRelease" | "Entity" | "Override" | "ReleaseBundle" | "Manifest"`
   - `schemaVersion(): string`: the `version` field of `@goodmustache/sf2e-schema/package.json` (`"0.1.0"`).
@@ -79,16 +83,18 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 2: Loader on the schema, with quoted dates
 
 **Files:**
+
 - Modify: `tools/load.ts`
 - Modify: `tools/test/helpers.ts`
 - Test: `tools/test/load.test.ts` (move the loader tests out of `pipeline.test.ts`)
 
 **Interfaces:**
+
 - Consumes: nothing from Task 1.
 - Produces (`tools/load.ts`):
   - `type Json = Record<string, unknown>`. The loader no longer exports the hand-written record interfaces or `TEXT_ORIGINS` / `OVERRIDE_OPS`.
   - `Doc` becomes `{ path: string; data: Json }`. `LoadedEntity` keeps `typeDir` and `fileId`. `LoadedOverride`, `LoadedRelease`, `LoadedSource`, `LoadResult` and `rel` keep their names.
-  - `loadRoot(root)` records each unquoted date as an issue: `` date `<jsonPath>` must be quoted ``.
+  - `loadRoot(root)` records each unquoted date as an issue: ``date `<jsonPath>` must be quoted``.
 - Produces (`tools/test/helpers.ts`):
   - `tempRoot(files): string`: writes `files` under `<tmp>/sources/` and returns that path. A top-level `"../reserved-terms.yaml"` key writes next to the root.
   - New-format constants `SOURCE`, `RELEASE(date)` and `ENTITY(id, { date?, origin?, body? })`. `ENTITY` derives the body member from the id prefix (`feat` → `feat: { level: 1, category: FEAT_CATEGORY_GENERAL }`, `trait` → `trait: {}`) and quotes every date.
@@ -107,6 +113,7 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 3: Validator: per-file layers, Phase-0 checks, entity shape, and fixture migration
 
 **Files:**
+
 - Modify: `tools/validate.ts` (rewrite)
 - Modify: `tools/attribution.ts` (only if it references removed exports)
 - Modify: `fixtures/sources/fixture-core/**`
@@ -116,6 +123,7 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 - Test: `tools/test/validate.test.ts` (move the `[DATA-002/003/004]` tests here and rewrite them)
 
 **Interfaces:**
+
 - Consumes: `checkMessage`, `BODY_MEMBERS` and `bodyMemberOf` (Task 1); `loadRoot` and `Json` (Task 2).
 - Produces:
   - `validateLoaded(result: LoadResult, options?: ValidateOptions): ValidationError[]`, with the same name and shape as today.
@@ -150,17 +158,20 @@ The bundler serializes the same `assembleBundle` output the validator checked.
   - **New vocabulary:** add `trait.general` and `trait.tech` (`trait: {}`, ORIGINAL text).
 
   Update `sources/README.md`: remove the "Provisional shape" note, replace the Records table with a pointer to sf2e-schema `model.md` plus the layout rules above, and document both `reserved-terms.yaml` files.
+
 - [ ] **Step 5:** Run `pnpm test && pnpm typecheck && pnpm validate && pnpm validate:fixtures`. Expected: PASS, 0 errors.
 - [ ] **Step 6:** Commit (this includes Task 2): `feat(tools): validate data against sf2e-schema v0.1.0 per file and per release`.
 
 ### Task 4: Release order and `supersedes`
 
 **Files:**
+
 - Create: `tools/order.ts`
 - Modify: `tools/validate.ts`
 - Test: `tools/test/order.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `interface OrderedRelease { source: LoadedSource; release: LoadedRelease; key: string }`, where `key` is `` `${sourceId}@${releaseDate}` ``.
   - `orderReleases(sources: LoadedSource[]): { order: OrderedRelease[]; errors: ValidationError[] }`. Releases caught in a cycle are reported once, as one error that lists every key in the cycle, and are left out of `order`.
@@ -180,11 +191,13 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 5: Resolved state, override shape and fieldMask
 
 **Files:**
+
 - Create: `tools/state.ts`
 - Modify: `tools/validate.ts`
 - Test: `tools/test/state.test.ts`
 
 **Interfaces:**
+
 - Consumes: `OrderedRelease` (Task 4), `BODY_MEMBERS` / `bodyMemberOf` / `messageDesc` (Task 1).
 - Produces:
   - `interface Resolved { json: Json; path: string }`, where `path` is the file that last set the entity.
@@ -219,11 +232,13 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 6: Reference closure
 
 **Files:**
+
 - Create: `tools/refs.ts`
 - Modify: `tools/validate.ts`
 - Test: `tools/test/refs.test.ts`
 
 **Interfaces:**
+
 - Consumes: `foldReleases` (Task 5).
 - Produces:
   - `collectRefs(node: unknown): { refs: Set<string>; stray: string[] }`, ported from `../sf2e-schema/test/model.test.ts:268-327` (same `CLOSURE_KEYS`, `LOCAL_ID_KEYS`, `ENTITY_KEY_TARGETS`, `ENTITY_VALUE_TERMS` and `TRAIT_VALUE_TERMS`).
@@ -233,7 +248,7 @@ The bundler serializes the same `assembleBundle` output the validator checked.
   - A trait name with no `trait.<name>` entity fails (Review Focus 4: `traits: [{name: tech, value: "x"}]` resolves `trait.tech`, never `x`).
   - A `grantLanguage.fixed` id with no entity fails.
   - A reference to an entity in an earlier release of another source passes.
-  - A reference to an entity in a *later* release fails at the referencing release.
+  - A reference to an entity in a _later_ release fails at the referencing release.
   - A REMOVE in a later release that strands an earlier reference fails on the final state, and the error names the referencing file.
   - A `TERM_KIND_HAS_ENTITY` value and a `SELECTOR_TARGET_SKILL` key are both checked.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
@@ -244,10 +259,12 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 7: Entity-local rules, conventions and spellcasting
 
 **Files:**
+
 - Modify: `tools/refs.ts`, `tools/validate.ts`
 - Test: `tools/test/refs.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `entityLocalErrors(entity: Json): string[]`, covering DATA-013 and DATA-015.
   - `spellcastingErrors(final: ReadonlyMap<string, Resolved>): ValidationError[]`, covering DATA-014.
@@ -283,11 +300,13 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 8: Reserved terms
 
 **Files:**
+
 - Create: `tools/reserved.ts`
 - Modify: `tools/validate.ts`, `fixtures/reserved-terms.yaml`, one fixture text block
 - Test: `tools/test/reserved.test.ts`
 
 **Interfaces:**
+
 - Consumes: `messageDesc`, `enumDesc` and the registry (Task 1).
 - Produces:
   - `interface ReservedTerm { term: string; allowAsName: boolean }`.
@@ -320,10 +339,12 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 9: Bundler and manifest on the schema
 
 **Files:**
+
 - Modify: `tools/bundle.ts`, `tools/assemble.ts`
 - Test: `tools/test/bundle.test.ts` (move the `[DATA-005]` tests here)
 
 **Interfaces:**
+
 - Consumes: `assembleBundle` (Task 3), `checkMessage` and `schemaVersion` (Task 1).
 - Produces: `bundle({ roots, outDir }): BundleResult` (unchanged signature). `SCHEMA_VERSION` is removed in favour of `schemaVersion()`. The manifest is `{ schemaVersion, sources: [{ id, title, kind, license, releases: [{ releaseDate, label, path, sha256, entityCount, overrideCount }] }] }`, which matches `sf2e.v1.Manifest`.
 
@@ -340,6 +361,7 @@ The bundler serializes the same `assembleBundle` output the validator checked.
 ### Task 10: Living spec, docs and audit
 
 **Files:**
+
 - Modify: `docs/specs/data-pipeline.md`, `CLAUDE.md` (data rules: `TEXT_ORIGIN_*` names, `<id-prefix>` folders, the reserved-terms lists), `README.md` if it shows record shapes
 
 - [ ] **Step 1:** Set `docs/specs/data-pipeline.md` to `status: implemented`. Confirm DATA-001…019 describe the behavior as built (DATA-006 is unchanged).

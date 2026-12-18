@@ -11,4 +11,7 @@ export interface Site {
   asset: string;
 }
 /** Picks the site archives for the Pages root and `/delta/`. Throws if neither exists. */
-export function chooseSites(i: { releases: Release[]; deltaCommit?: string }): { root: Site; delta?: Site };
+export function chooseSites(i: { releases: Release[]; deltaCommit?: string }): {
+  root: Site;
+  delta?: Site;
+};

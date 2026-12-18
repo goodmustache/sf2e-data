@@ -43,129 +43,305 @@
 
 ## Requirement IDs (Task 1 writes them; later tasks cite them)
 
-| ID | Covers |
-|---|---|
-| EXTRACT-001 | Inputs (`--pdfs`, default `../Starfinder PDFs` beside the repo, recursive `*.pdf`, own output folder skipped) and `--out` default via `git rev-parse --git-common-dir` → main worktree `raw/corpus` |
+| ID          | Covers                                                                                                                                                                                                                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EXTRACT-001 | Inputs (`--pdfs`, default `../Starfinder PDFs` beside the repo, recursive `*.pdf`, own output folder skipped) and `--out` default via `git rev-parse --git-common-dir` → main worktree `raw/corpus`                                                                                       |
 | EXTRACT-002 | Output guard: realpath of nearest existing ancestor + rest; a `raw/` segment; `git -C <ancestor> check-ignore -q <path>/` exit 0; any other exit or git error refuses; no escape hatch; corpus root `.gitignore` `*`; `raw/corpus/x.jsonl` ignored in this repo (ties DATA-006, DATA-022) |
-| EXTRACT-003 | Layout and manifest fields (design "Corpus layout"); generated README text incl. "class is a heuristic, not legal clearance; never paste corpus text into repos, issues, PRs"; temp-and-rename writes |
-| EXTRACT-004 | Build key (PDF sha256, stage versions, hash of the book's `books.yaml` settings, overrides hash); skip when unchanged; `--force`; per-book temp folder + rename; leftover temp folders removed; a book whose PDF is gone is pruned; corpus-wide passes run every build |
-| EXTRACT-005 | Unregistered PDF (id and title from filename, `unregistered: true`, built with the default profile for its page size) and duplicate sha256 (skipped, `manifest.duplicates`); a failing book goes to `manifest.errors`, keeps its old output, exit 1 |
-| EXTRACT-006 | `books.yaml` shape: keyed by sha256 → id, title, kind, profile, `errataFor`, per-book reserved paths and page ranges; profile settings; `entryTypes`; `keepCaps`; `reservedHeadings`; header comment |
-| EXTRACT-007 | Block fields and id scheme (`<bookId>/<slug path>[@p<printed>\|@pdf<n>][-k]#<kind>-<n>`) |
-| EXTRACT-008 | Rule 1 text: struct tree + marked content stack, nearest-ancestor MCID, no-MCID items placed by position, fonts after `getOperatorList`, no MarkInfo branch, artifacts dropped |
-| EXTRACT-009 | Rule 2 joining: no separator, spaces from `" "` items and `hasEOL` (not after hyphen/dash), no dehyphenation, control chars stripped, NFKC on ligatures only, glyph tokens, drop caps |
-| EXTRACT-010 | Rule 3 path stack: outline for structure only (prefixes stripped), struct H1–H3 placed by outline match on page, styled-P headings, structural sidebars, top-level rule, carry over pages, TOC/index pages excluded |
-| EXTRACT-011 | Rule 3 entry headings: regex, TYPE list from `books.yaml`, unknown-TYPE report, scenario forms, glyphs → `actions`, stray `[` → `needsReview`, exclusions, stat-block dedupe |
-| EXTRACT-012 | Rule 3 case: outline casing when letters match, else title case with the small-word list, kept tokens |
-| EXTRACT-013 | Rule 4 drop: geometry bands per profile as page fractions, backstop for all tagged books, footer read before drop, map pages exempt |
-| EXTRACT-014 | Rule 5 tables: TR/TH/TD, de-ghosting by page MCIDs, cross-page merge, banner rows, trait lines incl. nested in P |
-| EXTRACT-015 | Rule 6 printed page: `/PageLabels` else footer number, cross-check, per-kind offsets, none for web; `page` and `pdfPage` on every block |
-| EXTRACT-016 | Profile `absalom` |
-| EXTRACT-017 | Profile `scenario` and OCR (tesseract, local `--tessdata-dir`, `ocr: true`) |
-| EXTRACT-018 | Profile `web` (errata `L>LI>Lbl+P`, FAQ Q+A by font) |
-| EXTRACT-019 | Profiles `sheet`/`map`: page images via `pdftoppm`, de-duplicated labels, chosen by page size or outline `Map:`/`Chart:` marks or `books.yaml` page lists; two-icons-in-a-row `needsReview` |
-| EXTRACT-020 | Rule 8 classification with `conf`/`basis` |
-| EXTRACT-021 | Rule 10 overrides: file per book, keyed by entry id + `textSha` prefix, allowed fields, string limits, stale overrides reported |
-| EXTRACT-022 | Writers: `blocks.jsonl`, section Markdown (one paragraph per line, entry comment line, Markdown tables, glyph tokens), `toc.md`, `corpus.sqlite` tables |
-| EXTRACT-023 | Rule 9 errata/FAQ linking, corpus-wide, `errata.jsonl` + sqlite table, never in `blocks.jsonl` |
-| EXTRACT-024 | `corpus` CLI: `find`, `grep`, `show`, `page`, `cite`, `errata`; compact default, `--json`; class shown; warning line for reserved/mixed/unknown |
-| EXTRACT-025 | No network: no URL under `tools/extract/`; local pdfjs data paths |
-| EXTRACT-026 | External programs via `run()` with argv arrays and env from scratch; missing `pdftoppm`/`tesseract` → pages flagged `needsReview` (`ocr-unavailable`/`image-unavailable`), build continues |
-| EXTRACT-027 | `check-citations`: `Rules:` lines and proto `rules: { book: … headings: [ … ] }` options checked against corpus heading paths |
-| EXTRACT-028 | `extract:verify`: committed expectations format (ids, paths, pages, kinds, glyph tokens, `textSha` prefixes only), optional `raw/verify/` text expectations, exit 1 on any miss |
-| EXTRACT-029 | Fixtures: invented ORIGINAL, temp dir only, abstract icon shapes |
+| EXTRACT-003 | Layout and manifest fields (design "Corpus layout"); generated README text incl. "class is a heuristic, not legal clearance; never paste corpus text into repos, issues, PRs"; temp-and-rename writes                                                                                     |
+| EXTRACT-004 | Build key (PDF sha256, stage versions, hash of the book's `books.yaml` settings, overrides hash); skip when unchanged; `--force`; per-book temp folder + rename; leftover temp folders removed; a book whose PDF is gone is pruned; corpus-wide passes run every build                    |
+| EXTRACT-005 | Unregistered PDF (id and title from filename, `unregistered: true`, built with the default profile for its page size) and duplicate sha256 (skipped, `manifest.duplicates`); a failing book goes to `manifest.errors`, keeps its old output, exit 1                                       |
+| EXTRACT-006 | `books.yaml` shape: keyed by sha256 → id, title, kind, profile, `errataFor`, per-book reserved paths and page ranges; profile settings; `entryTypes`; `keepCaps`; `reservedHeadings`; header comment                                                                                      |
+| EXTRACT-007 | Block fields and id scheme (`<bookId>/<slug path>[@p<printed>\|@pdf<n>][-k]#<kind>-<n>`)                                                                                                                                                                                                  |
+| EXTRACT-008 | Rule 1 text: struct tree + marked content stack, nearest-ancestor MCID, no-MCID items placed by position, fonts after `getOperatorList`, no MarkInfo branch, artifacts dropped                                                                                                            |
+| EXTRACT-009 | Rule 2 joining: no separator, spaces from `" "` items and `hasEOL` (not after hyphen/dash), no dehyphenation, control chars stripped, NFKC on ligatures only, glyph tokens, drop caps                                                                                                     |
+| EXTRACT-010 | Rule 3 path stack: outline for structure only (prefixes stripped), struct H1–H3 placed by outline match on page, styled-P headings, structural sidebars, top-level rule, carry over pages, TOC/index pages excluded                                                                       |
+| EXTRACT-011 | Rule 3 entry headings: regex, TYPE list from `books.yaml`, unknown-TYPE report, scenario forms, glyphs → `actions`, stray `[` → `needsReview`, exclusions, stat-block dedupe                                                                                                              |
+| EXTRACT-012 | Rule 3 case: outline casing when letters match, else title case with the small-word list, kept tokens                                                                                                                                                                                     |
+| EXTRACT-013 | Rule 4 drop: geometry bands per profile as page fractions, backstop for all tagged books, footer read before drop, map pages exempt                                                                                                                                                       |
+| EXTRACT-014 | Rule 5 tables: TR/TH/TD, de-ghosting by page MCIDs, cross-page merge, banner rows, trait lines incl. nested in P                                                                                                                                                                          |
+| EXTRACT-015 | Rule 6 printed page: `/PageLabels` else footer number, cross-check, per-kind offsets, none for web; `page` and `pdfPage` on every block                                                                                                                                                   |
+| EXTRACT-016 | Profile `absalom`                                                                                                                                                                                                                                                                         |
+| EXTRACT-017 | Profile `scenario` and OCR (tesseract, local `--tessdata-dir`, `ocr: true`)                                                                                                                                                                                                               |
+| EXTRACT-018 | Profile `web` (errata `L>LI>Lbl+P`, FAQ Q+A by font)                                                                                                                                                                                                                                      |
+| EXTRACT-019 | Profiles `sheet`/`map`: page images via `pdftoppm`, de-duplicated labels, chosen by page size or outline `Map:`/`Chart:` marks or `books.yaml` page lists; two-icons-in-a-row `needsReview`                                                                                               |
+| EXTRACT-020 | Rule 8 classification with `conf`/`basis`                                                                                                                                                                                                                                                 |
+| EXTRACT-021 | Rule 10 overrides: file per book, keyed by entry id + `textSha` prefix, allowed fields, string limits, stale overrides reported                                                                                                                                                           |
+| EXTRACT-022 | Writers: `blocks.jsonl`, section Markdown (one paragraph per line, entry comment line, Markdown tables, glyph tokens), `toc.md`, `corpus.sqlite` tables                                                                                                                                   |
+| EXTRACT-023 | Rule 9 errata/FAQ linking, corpus-wide, `errata.jsonl` + sqlite table, never in `blocks.jsonl`                                                                                                                                                                                            |
+| EXTRACT-024 | `corpus` CLI: `find`, `grep`, `show`, `page`, `cite`, `errata`; compact default, `--json`; class shown; warning line for reserved/mixed/unknown                                                                                                                                           |
+| EXTRACT-025 | No network: no URL under `tools/extract/`; local pdfjs data paths                                                                                                                                                                                                                         |
+| EXTRACT-026 | External programs via `run()` with argv arrays and env from scratch; missing `pdftoppm`/`tesseract` → pages flagged `needsReview` (`ocr-unavailable`/`image-unavailable`), build continues                                                                                                |
+| EXTRACT-027 | `check-citations`: `Rules:` lines and proto `rules: { book: … headings: [ … ] }` options checked against corpus heading paths                                                                                                                                                             |
+| EXTRACT-028 | `extract:verify`: committed expectations format (ids, paths, pages, kinds, glyph tokens, `textSha` prefixes only), optional `raw/verify/` text expectations, exit 1 on any miss                                                                                                           |
+| EXTRACT-029 | Fixtures: invented ORIGINAL, temp dir only, abstract icon shapes                                                                                                                                                                                                                          |
 
 ## Module map
 
 All under `sf2e-data/tools/extract/`; tests under `sf2e-data/tools/test/extract/`.
 
-| File | Owner task | Responsibility |
-|---|---|---|
-| `types.ts`, `stages.ts`, `stubs` in each module | 2 | Contract types; `STAGE_VERSIONS` |
-| `spawn.ts` | 2 | `run()` and `childEnv()` |
-| `../test/pdf-fixture.ts` | A | PDF object writer + canned fixture docs |
-| `config.ts`, `books.yaml` | C | Load/validate `books.yaml`; per-book settings hash |
-| `outdir.ts` | C | Default out, output guard |
-| `runner.ts`, `manifest.ts`, `readme.ts`, `extract.ts` (entry) | C | Build orchestration |
-| `pdf/reader.ts` | B | pdfjs adapter → `RawDoc` |
-| `pages.ts`, `geometry.ts` | D | Page map; geometry drop + footer number |
-| `join.ts`, `glyphs.ts` | E | Joining, normalisation, glyph tokens, drop caps |
-| `outline.ts`, `paths.ts`, `case.ts` | F | Outline normalisation, path stack, title case |
-| `entries.ts` | G | Entry headings, exclusions, dedupe, unknown-TYPE report |
-| `tables.ts` | H | Tables, de-ghosting, trait lines |
-| `profiles/absalom.ts`, `profiles/web.ts` | I1 | Untagged and web profiles |
-| `profiles/scenario.ts`, `profiles/sheet.ts`, `images.ts`, `ocr.ts` | I2 | Scenario, sheet/map, page images, OCR |
-| `book.ts`, `assemble.ts`, `classify.ts` | J1 | Per-book pipeline, block assembly, classification |
-| `write/jsonl.ts`, `write/markdown.ts`, `write/toc.ts`, `write/sqlite.ts`, `normalize.ts` | J2 | Writers and FTS normalisation |
-| `overrides.ts`, `overrides/README.md` | K | Overrides |
-| `errata.ts` | L1 | Corpus-wide linking |
-| `cli.ts` (entry `corpus`) | L2 | Query CLI |
-| `citations.ts` | L3 | `check-citations` |
-| `verify.ts`, `verify.yaml` | M | `extract:verify` |
+| File                                                                                     | Owner task | Responsibility                                          |
+| ---------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------- |
+| `types.ts`, `stages.ts`, `stubs` in each module                                          | 2          | Contract types; `STAGE_VERSIONS`                        |
+| `spawn.ts`                                                                               | 2          | `run()` and `childEnv()`                                |
+| `../test/pdf-fixture.ts`                                                                 | A          | PDF object writer + canned fixture docs                 |
+| `config.ts`, `books.yaml`                                                                | C          | Load/validate `books.yaml`; per-book settings hash      |
+| `outdir.ts`                                                                              | C          | Default out, output guard                               |
+| `runner.ts`, `manifest.ts`, `readme.ts`, `extract.ts` (entry)                            | C          | Build orchestration                                     |
+| `pdf/reader.ts`                                                                          | B          | pdfjs adapter → `RawDoc`                                |
+| `pages.ts`, `geometry.ts`                                                                | D          | Page map; geometry drop + footer number                 |
+| `join.ts`, `glyphs.ts`                                                                   | E          | Joining, normalisation, glyph tokens, drop caps         |
+| `outline.ts`, `paths.ts`, `case.ts`                                                      | F          | Outline normalisation, path stack, title case           |
+| `entries.ts`                                                                             | G          | Entry headings, exclusions, dedupe, unknown-TYPE report |
+| `tables.ts`                                                                              | H          | Tables, de-ghosting, trait lines                        |
+| `profiles/absalom.ts`, `profiles/web.ts`                                                 | I1         | Untagged and web profiles                               |
+| `profiles/scenario.ts`, `profiles/sheet.ts`, `images.ts`, `ocr.ts`                       | I2         | Scenario, sheet/map, page images, OCR                   |
+| `book.ts`, `assemble.ts`, `classify.ts`                                                  | J1         | Per-book pipeline, block assembly, classification       |
+| `write/jsonl.ts`, `write/markdown.ts`, `write/toc.ts`, `write/sqlite.ts`, `normalize.ts` | J2         | Writers and FTS normalisation                           |
+| `overrides.ts`, `overrides/README.md`                                                    | K          | Overrides                                               |
+| `errata.ts`                                                                              | L1         | Corpus-wide linking                                     |
+| `cli.ts` (entry `corpus`)                                                                | L2         | Query CLI                                               |
+| `citations.ts`                                                                           | L3         | `check-citations`                                       |
+| `verify.ts`, `verify.yaml`                                                               | M          | `extract:verify`                                        |
 
 ## Contracts (Task 2 writes `types.ts` verbatim from here)
 
 ```ts
-export type Glyph = "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
+export type Glyph =
+  "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
 export type Bbox = readonly [x0: number, y0: number, x1: number, y1: number]; // PDF user space, origin bottom-left
-export type Profile = "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
-export type SourceKind = "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
-export type BlockKind = "heading" | "rules" | "trait-line" | "outcome" | "stat-block" | "table" | "sidebar" | "flavor"
-  | "list" | "errata-item" | "faq-item" | "form" | "map-label" | "boilerplate";
+export type Profile =
+  "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
+export type SourceKind =
+  "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
+export type BlockKind =
+  | "heading"
+  | "rules"
+  | "trait-line"
+  | "outcome"
+  | "stat-block"
+  | "table"
+  | "sidebar"
+  | "flavor"
+  | "list"
+  | "errata-item"
+  | "faq-item"
+  | "form"
+  | "map-label"
+  | "boilerplate";
 export type Class = "orc" | "reserved" | "mixed" | "unknown";
 
-export interface TextItem { str: string; x: number; y: number; w: number; h: number; font: string; size: number;
-  hasEOL: boolean; mcid?: number; artifact?: boolean }
-export interface StructNode { role: string; mcids: number[]; children: StructNode[] } // one tree per page
-export interface OutlineNode { title: string; pdfPage?: number; children: OutlineNode[] }
-export interface RawPage { pdfPage: number; width: number; height: number; items: TextItem[]; struct?: StructNode }
-export interface RawDoc { file: string; sha256: string; pdfPages: number; pageLabels?: (string | null)[];
-  outline: OutlineNode[]; pages: RawPage[] }
+export interface TextItem {
+  str: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  font: string;
+  size: number;
+  hasEOL: boolean;
+  mcid?: number;
+  artifact?: boolean;
+}
+export interface StructNode {
+  role: string;
+  mcids: number[];
+  children: StructNode[];
+} // one tree per page
+export interface OutlineNode {
+  title: string;
+  pdfPage?: number;
+  children: OutlineNode[];
+}
+export interface RawPage {
+  pdfPage: number;
+  width: number;
+  height: number;
+  items: TextItem[];
+  struct?: StructNode;
+}
+export interface RawDoc {
+  file: string;
+  sha256: string;
+  pdfPages: number;
+  pageLabels?: (string | null)[];
+  outline: OutlineNode[];
+  pages: RawPage[];
+}
 
-export interface PageMap { printed: (string | null)[]; source: "labels" | "footer" | "none"; mismatches: number[] }
+export interface PageMap {
+  printed: (string | null)[];
+  source: "labels" | "footer" | "none";
+  mismatches: number[];
+}
 
 /** A joined paragraph-level piece of a page, before placement. */
-export interface Unit { pdfPage: number; pageEnd?: number; role: string; structPath: string[]; text: string;
-  cells?: string[][]; headerRows?: number; bannerRows?: number[]; font: string; size: number; bbox: Bbox;
-  sidebar?: string; ocr?: boolean; needsReview?: string[]; noMcid?: boolean }
+export interface Unit {
+  pdfPage: number;
+  pageEnd?: number;
+  role: string;
+  structPath: string[];
+  text: string;
+  cells?: string[][];
+  headerRows?: number;
+  bannerRows?: number[];
+  font: string;
+  size: number;
+  bbox: Bbox;
+  sidebar?: string;
+  ocr?: boolean;
+  needsReview?: string[];
+  noMcid?: boolean;
+}
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */
-export interface Placed extends Unit { headings: string[]; heading?: { level: number; source: "outline" | "struct" | "styled" | "sidebar" } }
-export interface EntryHead { name: string; type: string; level?: string; actions?: Glyph[]; needsReview?: string[] }
-export interface EntryUnit extends Placed { entry?: EntryHead; entryPath: string[] } // entryPath = headings incl. entry level
+export interface Placed extends Unit {
+  headings: string[];
+  heading?: {
+    level: number;
+    source: "outline" | "struct" | "styled" | "sidebar";
+  };
+}
+export interface EntryHead {
+  name: string;
+  type: string;
+  level?: string;
+  actions?: Glyph[];
+  needsReview?: string[];
+}
+export interface EntryUnit extends Placed {
+  entry?: EntryHead;
+  entryPath: string[];
+} // entryPath = headings incl. entry level
 
-export interface Block { id: string; book: string; headings: string[]; entry: string; kind: BlockKind;
-  entryType?: string; level?: string; actions?: Glyph[]; traits?: string[]; variants?: string[];
-  page: string | null; pdfPage: number; pageEnd?: number; bbox?: Bbox; text?: string; cells?: string[][];
-  class: Class; conf: number; basis: string; refs?: string[]; ocr?: boolean; needsReview?: string[];
-  textSha: string; stage: string }
+export interface Block {
+  id: string;
+  book: string;
+  headings: string[];
+  entry: string;
+  kind: BlockKind;
+  entryType?: string;
+  level?: string;
+  actions?: Glyph[];
+  traits?: string[];
+  variants?: string[];
+  page: string | null;
+  pdfPage: number;
+  pageEnd?: number;
+  bbox?: Bbox;
+  text?: string;
+  cells?: string[][];
+  class: Class;
+  conf: number;
+  basis: string;
+  refs?: string[];
+  ocr?: boolean;
+  needsReview?: string[];
+  textSha: string;
+  stage: string;
+}
 
-export interface ProfileSettings { bands: { sideTabX: number; headerY: number; chapterTabY: number; footerY: number };
-  footerFont?: string; sidebarTitleFont?: string; styledHeadingFonts?: string[]; glyphFont?: string;
-  glyphMap: Record<string, Glyph | string> } // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
-export interface BookEntry { sha256: string; id: string; title: string; kind: SourceKind; profile: Profile;
-  errataFor?: string[]; reserved?: string[][]; mapPages?: number[]; sheetPages?: number[]; ocrPages?: number[];
+export interface ProfileSettings {
+  bands: {
+    sideTabX: number;
+    headerY: number;
+    chapterTabY: number;
+    footerY: number;
+  };
+  footerFont?: string;
+  sidebarTitleFont?: string;
+  styledHeadingFonts?: string[];
+  glyphFont?: string;
+  glyphMap: Record<string, Glyph | string>;
+} // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
+export interface BookEntry {
+  sha256: string;
+  id: string;
+  title: string;
+  kind: SourceKind;
+  profile: Profile;
+  errataFor?: string[];
+  reserved?: string[][];
+  mapPages?: number[];
+  sheetPages?: number[];
+  ocrPages?: number[];
   /** Per-book values merged over the profile's (measured fonts, glyph map, bands). */
-  settings?: Partial<ProfileSettings>; unregistered?: boolean }
-export interface BooksConfig { books: BookEntry[]; profiles: Record<Profile, ProfileSettings>;
-  entryTypes: string[]; keepCaps: string[]; reservedHeadings: string[] }
+  settings?: Partial<ProfileSettings>;
+  unregistered?: boolean;
+}
+export interface BooksConfig {
+  books: BookEntry[];
+  profiles: Record<Profile, ProfileSettings>;
+  entryTypes: string[];
+  keepCaps: string[];
+  reservedHeadings: string[];
+}
 
-export interface Override { entry: string; textSha: string; set: Partial<Pick<Block, "kind" | "class" | "entryType" | "level" | "page">>
-  & { headings?: string[]; drop?: boolean } }
-export interface BookReport { unknownTypes: string[]; needsReview: number; staleOverrides: string[]; warnings: string[] }
-export interface BookResult { blocks: Block[]; pageMap: PageMap; images: string[]; report: BookReport }
-export interface BuildContext { config: BooksConfig; entry: BookEntry; settings: ProfileSettings; pdfPath: string; bookDir: string;
-  overrides: Override[]; run: RunFn; tessdata: string }
+export interface Override {
+  entry: string;
+  textSha: string;
+  set: Partial<
+    Pick<Block, "kind" | "class" | "entryType" | "level" | "page">
+  > & { headings?: string[]; drop?: boolean };
+}
+export interface BookReport {
+  unknownTypes: string[];
+  needsReview: number;
+  staleOverrides: string[];
+  warnings: string[];
+}
+export interface BookResult {
+  blocks: Block[];
+  pageMap: PageMap;
+  images: string[];
+  report: BookReport;
+}
+export interface BuildContext {
+  config: BooksConfig;
+  entry: BookEntry;
+  settings: ProfileSettings;
+  pdfPath: string;
+  bookDir: string;
+  overrides: Override[];
+  run: RunFn;
+  tessdata: string;
+}
 export type ExtractBook = (ctx: BuildContext) => Promise<BookResult>;
 
-export interface ManifestSource { id: string; title: string; kind: SourceKind; profile: Profile; errataFor?: string[];
-  file: string; sha256: string; pdfPages: number;
-  pageMap: PageMap; buildKey: string; stages: Record<string, number>; counts: Record<string, number>;
-  needsReview: number; unregistered?: boolean; unknownTypes: string[]; staleOverrides: string[] }
-export interface Manifest { generated: string; sources: ManifestSource[]; duplicates: { file: string; sameAs: string }[];
-  unlinked: string[]; errors: { file: string; message: string }[] }
-export interface ErrataLink { errata: string; target: string; primary: boolean; fuzzy: boolean }
+export interface ManifestSource {
+  id: string;
+  title: string;
+  kind: SourceKind;
+  profile: Profile;
+  errataFor?: string[];
+  file: string;
+  sha256: string;
+  pdfPages: number;
+  pageMap: PageMap;
+  buildKey: string;
+  stages: Record<string, number>;
+  counts: Record<string, number>;
+  needsReview: number;
+  unregistered?: boolean;
+  unknownTypes: string[];
+  staleOverrides: string[];
+}
+export interface Manifest {
+  generated: string;
+  sources: ManifestSource[];
+  duplicates: { file: string; sameAs: string }[];
+  unlinked: string[];
+  errors: { file: string; message: string }[];
+}
+export interface ErrataLink {
+  errata: string;
+  target: string;
+  primary: boolean;
+  fuzzy: boolean;
+}
 
-export type RunFn = (cmd: string, argv: string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
+export type RunFn = (
+  cmd: string,
+  argv: string[],
+) => Promise<{ code: number; stdout: string; stderr: string }>;
 ```
 
 `stages.ts`: `export const STAGE_VERSIONS: Record<string, number> = { reader: 1, pages: 1, join: 1, paths: 1, entries: 1, tables: 1, profiles: 1, assemble: 1, classify: 1, overrides: 1, write: 1 }` and `export const STAGE = <first 8 hex of sha256 of JSON.stringify(STAGE_VERSIONS)>` (computed at load). A task that changes a stage's output bumps its number.
@@ -174,18 +350,18 @@ export type RunFn = (cmd: string, argv: string[]) => Promise<{ code: number; std
 
 Each task runs in its own worktree from the wave's base commit, test-first, and commits once. The main session applies the commits in task order (`git cherry-pick`, or `git apply -3` for patches), then runs the full suite once (serialised). Task 2 commits a throwing stub per module so every task compiles; a task replaces only its own modules' stubs. **No task's tests call a function whose implementation is in its own or a later wave:** such dependencies are parameters (`build`'s `deps`) that tests fill with fakes, or the test uses synthetic inputs instead of upstream stages. End-to-end checks across stages live in J1 (`book.test.ts`), L2 (`cli.test.ts`) and M.
 
-| Wave | Tasks (owned files) | Depends on |
-|---|---|---|
-| W0 | 1 living spec (`docs/specs/extraction.md`); 2 scaffold (`types.ts`, `stages.ts`, `spawn.ts`, stubs, `package.json`, `bun.lock`, network test) — main session, in order | design |
-| W1 | A fixture writer (`tools/test/pdf-fixture.ts`); C runner (`config.ts`, `books.yaml`, `outdir.ts`, `runner.ts`, `manifest.ts`, `readme.ts`, `extract.ts`) | W0 |
-| W2 | B reader (`pdf/reader.ts`) | A |
-| W3 | D (`pages.ts`, `geometry.ts`); E (`join.ts`, `glyphs.ts`); F (`outline.ts`, `paths.ts`, `case.ts`) | B |
-| W4 | G (`entries.ts`); H (`tables.ts`); I1 (`profiles/absalom.ts`, `profiles/web.ts`); I2 (`profiles/scenario.ts`, `profiles/sheet.ts`, `images.ts`, `ocr.ts`); K (`overrides.ts`, `overrides/`) | G: E,F · H: E · I1: D,E · I2: D,E,C · K: W0 |
-| W5 | J1 (`book.ts`, `assemble.ts`, `classify.ts`); J2 (`write/*`, `normalize.ts`) | W4 |
-| W6a | L1 (`errata.ts`); L2 (`cli.ts`); L3 (`citations.ts`); M-code (`verify.ts`, `verify.yaml` schema test) | W5 (L2's tests inject a fake `linkErrata` writing a fixed `errata.jsonl`) |
-| W6b | M-run: full real run, `books.yaml` measured values, overrides, `verify.yaml` expectations | W6a |
-| W7 | N Claude docs: sf2e-data, telescope, sf2e-schema (docs-only), standard-prompt, memories | M-run passes |
-| W8 | 99 living spec → implemented, spec-gap-audit, compaction; 100 pre-PR loop | W7 |
+| Wave | Tasks (owned files)                                                                                                                                                                         | Depends on                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| W0   | 1 living spec (`docs/specs/extraction.md`); 2 scaffold (`types.ts`, `stages.ts`, `spawn.ts`, stubs, `package.json`, `bun.lock`, network test) — main session, in order                      | design                                                                    |
+| W1   | A fixture writer (`tools/test/pdf-fixture.ts`); C runner (`config.ts`, `books.yaml`, `outdir.ts`, `runner.ts`, `manifest.ts`, `readme.ts`, `extract.ts`)                                    | W0                                                                        |
+| W2   | B reader (`pdf/reader.ts`)                                                                                                                                                                  | A                                                                         |
+| W3   | D (`pages.ts`, `geometry.ts`); E (`join.ts`, `glyphs.ts`); F (`outline.ts`, `paths.ts`, `case.ts`)                                                                                          | B                                                                         |
+| W4   | G (`entries.ts`); H (`tables.ts`); I1 (`profiles/absalom.ts`, `profiles/web.ts`); I2 (`profiles/scenario.ts`, `profiles/sheet.ts`, `images.ts`, `ocr.ts`); K (`overrides.ts`, `overrides/`) | G: E,F · H: E · I1: D,E · I2: D,E,C · K: W0                               |
+| W5   | J1 (`book.ts`, `assemble.ts`, `classify.ts`); J2 (`write/*`, `normalize.ts`)                                                                                                                | W4                                                                        |
+| W6a  | L1 (`errata.ts`); L2 (`cli.ts`); L3 (`citations.ts`); M-code (`verify.ts`, `verify.yaml` schema test)                                                                                       | W5 (L2's tests inject a fake `linkErrata` writing a fixed `errata.jsonl`) |
+| W6b  | M-run: full real run, `books.yaml` measured values, overrides, `verify.yaml` expectations                                                                                                   | W6a                                                                       |
+| W7   | N Claude docs: sf2e-data, telescope, sf2e-schema (docs-only), standard-prompt, memories                                                                                                     | M-run passes                                                              |
+| W8   | 99 living spec → implemented, spec-gap-audit, compaction; 100 pre-PR loop                                                                                                                   | W7                                                                        |
 
 Sub-issues (parent #143), Status Ready, Step S7a, Repos as listed: A, B, C, D, E, F, G, H, I1, I2, J1, J2, K, L1, L2, L3, M (sf2e-data); N (sf2e-data, telescope, sf2e-schema); O follow-up (all three, below). Blocked-by as the "Depends on" column.
 
@@ -220,23 +396,54 @@ Sub-issues (parent #143), Status Ready, Step S7a, Repos as listed: A, B, C, D, E
 **Files:** Create `tools/test/pdf-fixture.ts`, `tools/test/extract/pdf-fixture.test.ts`.
 
 **Interfaces — Produces:**
+
 ```ts
 export type FixtureOp =
-  | { kind: "text"; text: string; x: number; y: number; font: "Body" | "Bold" | "Heading" | "Footer" | "Icon"; size: number; mcid?: number; eol?: boolean }
-  | { kind: "artifact"; text: string; x: number; y: number; font: "Body"; size: number }
+  | {
+      kind: "text";
+      text: string;
+      x: number;
+      y: number;
+      font: "Body" | "Bold" | "Heading" | "Footer" | "Icon";
+      size: number;
+      mcid?: number;
+      eol?: boolean;
+    }
+  | {
+      kind: "artifact";
+      text: string;
+      x: number;
+      y: number;
+      font: "Body";
+      size: number;
+    }
   | { kind: "rect"; x: number; y: number; w: number; h: number };
-export interface FixtureStruct { role: string; mcids?: { page: number; mcid: number }[]; children?: FixtureStruct[] }
-export interface FixtureOutline { title: string; page: number; children?: FixtureOutline[] }
-export interface FixtureDoc { tagged: boolean; pages: { width: number; height: number; ops: FixtureOp[] }[];
-  struct?: FixtureStruct[]; outline?: FixtureOutline[]; pageLabels?: { startPage: number; first: number; prefix?: string }[];
-  puaFont?: boolean }
+export interface FixtureStruct {
+  role: string;
+  mcids?: { page: number; mcid: number }[];
+  children?: FixtureStruct[];
+}
+export interface FixtureOutline {
+  title: string;
+  page: number;
+  children?: FixtureOutline[];
+}
+export interface FixtureDoc {
+  tagged: boolean;
+  pages: { width: number; height: number; ops: FixtureOp[] }[];
+  struct?: FixtureStruct[];
+  outline?: FixtureOutline[];
+  pageLabels?: { startPage: number; first: number; prefix?: string }[];
+  puaFont?: boolean;
+}
 export function writePdf(doc: FixtureDoc): Uint8Array;
 export function writeFixture(doc: FixtureDoc, name?: string): string; // absolute path in a temp dir removed afterEach
-export function taggedBook(): FixtureDoc;   // canned book, below
+export function taggedBook(): FixtureDoc; // canned book, below
 export function untaggedPuaBook(): FixtureDoc;
 export function webErrata(): FixtureDoc;
 export function scenarioDoc(): FixtureDoc;
 ```
+
 - Fonts: `Body`=Helvetica, `Bold`=Helvetica-Bold, `Heading`=Helvetica-Bold with BaseFont renamed `FixtureHeading`, `Footer`=Courier (stands in for the footer font), `Icon`=a Type3 font `FixtureIcons` whose five glyphs are filled abstract shapes, codes 1–5 with a ToUnicode CMap to U+E100–U+E104. `puaFont: true` maps Body text through a ToUnicode CMap that emits U+F0041… for ASCII (the absalom shape) and uses U+E000–U+E004/U+0230 for the five icons.
 - Writes a correct xref, `/StructTreeRoot` with `/ParentTree`, `/MarkInfo` absent (rule 1 must not depend on it), marked content `/P <</MCID n>> BDC … EMC`, `/Artifact BMC … EMC`, `/Outlines`, `/PageLabels` number tree.
 - `taggedBook()` — title "Fixture Manual", id `fixture-manual`; 5 pages of 603×783; invented content; `/PageLabels` printed = PDF − 1 (p1 unlabelled, p2 "1" … p5 "4"); every page from p2 has its footer number (= its label) at y=19 in Footer 10, a running header at y=755 and side-tab text at x=560:
@@ -259,6 +466,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/config.ts`, `tools/extract/books.yaml`, `tools/extract/outdir.ts`, `tools/extract/runner.ts`, `tools/extract/manifest.ts`, `tools/extract/readme.ts`, `tools/extract/extract.ts`; tests `tools/test/extract/{config,outdir,runner}.test.ts`.
 
 **Interfaces:**
+
 - Consumes: `types.ts`, `run`, `ExtractBook` (fake in tests; real `extractBook` from J1 via stub `book.ts`), `writeBook(dir: string, result: BookResult, entry: BookEntry): Promise<void>` (stub `write/index.ts`, J2), `buildCorpusDb(out: string, manifest: Manifest): Promise<void>` (J2), `linkErrata(out: string, manifest: Manifest): Promise<{ unlinked: string[] }>` (L1), `readOverrides(bookId: string): Override[]` (K).
 - Produces:
   - `loadConfig(path?: string): BooksConfig` — throws with the YAML path of the first invalid field; `bookFor(config, sha256, file, pageSize): BookEntry` (registered entry, or unregistered: `id` = slug of filename without extension and without a ` - PZO…` suffix, `title` = filename stem, kind and profile, first match wins: filename contains `Blog` → kind `"blog"`, profile `"web"`; `FAQ` → `"faq"`, `"web"`; `Errata` → `"errata"`, `"web"` (case-insensitive; these get `errataFor` = every registered `core` id, and L1 links an unregistered source by name only, as for FAQ and blog); else `kind` `"supplement"` if path contains `/Supplement/` else `"scenario"` if `/Starfinder Society/` else `"core"`, with profile by page size: `"sheet"` when the PDF has ≤ 4 pages or its first page's area is ≥ 1.5× 603×783, else `"scenario"` for kind scenario, else `"tagged"`; `unregistered: true`); `pageSize` comes from `deps.probe`; `bookSettingsHash(config, entry): string` (sha256 of canonical JSON of entry + its profile settings + `entryTypes` + `keepCaps` + `reservedHeadings`); `slug(text: string): string` (NFKD, strip marks, lowercase, `[^a-z0-9]+`→`-`, trim `-`).
@@ -280,6 +488,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/pdf/reader.ts`; test `tools/test/extract/reader.test.ts`.
 
 **Interfaces:** Consumes `writeFixture`, `taggedBook`, `untaggedPuaBook` (A). Produces `readPdf(path: string, opts?: { pages?: number[] }): Promise<RawDoc>`.
+
 - Per page: `getOperatorList()` first (fonts load), then `getTextContent({ includeMarkedContent: true })`, walking `beginMarkedContentProps`/`beginMarkedContent`/`endMarkedContent` as a stack; an item's `mcid` is the nearest enclosing MCID; items inside an `Artifact` tag get `artifact: true`. `font` = `commonObjs.get(fontName).name` (real BaseFont, subset prefix `ABCDEF+` stripped); `size` = `hypot(transform[2], transform[3])`; `x,y` = `transform[4], transform[5]`.
 - `struct` = `getStructTree()` mapped to `StructNode` (`role`; `mcids` from content children `id` `p<ref>R_mc<n>` → n, only for `type: "content"`); no branch on MarkInfo.
 - `outline` from `getOutline()` with `dest` resolved to 1-based `pdfPage` via `getPageIndex`. `pageLabels` from `getPageLabels()`.
@@ -293,6 +502,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/pages.ts`, `tools/extract/geometry.ts`; tests `tools/test/extract/{pages,geometry}.test.ts`.
 
 **Interfaces:** Consumes `RawDoc`, `RawPage`, `ProfileSettings`, `BookEntry`. Produces:
+
 - `dropGeometry(page: RawPage, settings: ProfileSettings, opts: { map: boolean }): { kept: TextItem[]; footer?: string }` — drops `artifact`, then (unless `map`) items with `x > sideTabX·width`, `y > headerY·height`, `y > chapterTabY·height` (tab text), `y < footerY·height`; before dropping, `footer` = digits-only text of footer-band items in `settings.footerFont` (or any font if unset).
 - `pageMap(doc: RawDoc, entry: BookEntry, footers: (string | undefined)[]): PageMap` — `labels` when `pageLabels` has any non-null; else `footer`; `none` for kinds errata/faq/blog. `mismatches` lists PDF pages where label and footer both exist and differ.
 - `printedToPdf(map: PageMap, printed: string): number[]` (all PDF pages with that label).
@@ -305,6 +515,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/join.ts`, `tools/extract/glyphs.ts`; test `tools/test/extract/join.test.ts`.
 
 **Interfaces:** Produces:
+
 - `joinItems(items: TextItem[], settings: ProfileSettings): string` — concatenation with no separator; `" "` items kept; `hasEOL` adds one space unless the text so far ends in `-`, `–`, `—`; control chars (`\p{Cc}` except none) stripped; NFKC applied to codepoints U+FB00–U+FB06 only; glyph codepoints per `settings.glyphMap` become `[<glyph>]` (with one space either side collapsed); replacement-text entries (e.g. `"fi"`) inserted verbatim; runs of spaces collapsed; trimmed.
 - `joinPage(page: RawPage, kept: TextItem[], settings: ProfileSettings): Unit[]` — walks `page.struct` in order; each leaf-text role (`P`, `H1`–`H6`, `LI`, `Lbl`, `LBody`, `Caption`, `TOCI`) with MCIDs becomes one Unit whose text joins every kept item with those MCIDs and its inline `Span`/`Em`/`Strong`/`Link` descendants; skips `Table` subtrees (H owns them) but records them as a placeholder Unit `{ role: "Table", text: "" }` in order so H can splice; `structPath` = ancestor roles; `font`/`size` = the first non-space item's; bbox = union. Kept items with no MCID become `noMcid` Units grouped by line (y within 2 pt) in reading order (column by x, then y descending), appended after struct units.
 - `mergeDropCaps(units: Unit[]): Unit[]` — a P whose text is 1–2 capitals followed by a P starting lowercase merge into one (`"T" + "he lamp"` → `"The lamp"`).
@@ -318,6 +529,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/outline.ts`, `tools/extract/paths.ts`, `tools/extract/case.ts`; tests `tools/test/extract/{outline,paths,case}.test.ts`.
 
 **Interfaces:** Produces:
+
 - `normalizeOutline(nodes: OutlineNode[]): OutlineNode[]` — strips `^(Chapter|Appendix)\s+\d+:\s*` and `^(Sidebar|Map|Handout|Chart):\s*` from titles, recording the mark: returns nodes with an added `mark?: "sidebar" | "map" | "handout" | "chart"` (extend via local type `Outlined`); `skipPages(nodes): Set<number>` — PDF pages of nodes titled `Contents`, `Table of Contents`, `Index` through the next sibling's page − 1.
 - `titleCase(printed: string, outlineTitle: string | undefined, keepCaps: string[]): string` — outline title if `outlineTitle.replace(/\s+/g,"").toLowerCase() === printed.replace(/\s+/g,"").toLowerCase()` and its letters equal the printed letters case-insensitively; else title case: words lowercased then capitalised; `a an the and but or nor for of to in on at by as` lowercase unless first or last; tokens with a digit or `!`, with no vowel (`[aeiouy]`, case-insensitive), or in `keepCaps` (case-insensitive match, emitted in the list's casing) kept as printed; hyphenated parts each cased; parentheses kept.
 - `buildPaths(units: Unit[], outline: OutlineNode[], config: BooksConfig, entry: BookEntry): Placed[]` — walks units across pages keeping a stack:
@@ -327,7 +539,7 @@ export function scenarioDoc(): FixtureDoc;
   4. Sidebars: an outline `sidebar` node, or a unit with `structPath` containing `Sect` placed after the page's main flow, or first unit in `sidebarTitleFont` → `sidebar` title becomes a level under the current section; following units in that Sect carry `sidebar`.
   5. Units on `skipPages` are dropped.
   6. Stack carries across page breaks.
-  Heading units get `heading`, all units get `headings` (cased path).
+     Heading units get `heading`, all units get `headings` (cased path).
 
 - [ ] **Step 1: Failing tests:** `case.test.ts`: `[EXTRACT-012] outline casing used when letters match` (`"LIST OF HAZARDS"`, outline `"List of Hazards"` → `"List of Hazards"`); `[EXTRACT-012] typo outline ignored` (`"HAZARD APPENDIX"`, `"Hazzard Appendix"` → `"Hazard Appendix"`); `[EXTRACT-012] small words` (`"THE LAMP OF THE NIGHT"` → `"The Lamp of the Night"`, `"WHAT IT IS FOR"` → `"What It Is For"`); `[EXTRACT-012] kept tokens` (`"SRO REPAIR"` with keepCaps → `"SRO Repair"`, `"ZO! HOUR"` → `"ZO! Hour"`, `"VESK-8 UNIT"` → `"VESK-8 Unit"`, `"MK 2 RIG"` → `"MK 2 Rig"` (no vowel `MK`, digit `2`)); `[EXTRACT-012] parentheses kept` (`"GLOWMOTH (SWARM FORM)"` → `"Glowmoth (Swarm Form)"`). `outline.test.ts`: `[EXTRACT-010] prefixes stripped and marks recorded`; `[EXTRACT-010] TOC and index pages are skipped`. `paths.test.ts` (synthetic `Unit[]` and outline mirroring `taggedBook()`: p2 a lone Heading-24 unit "HAZARD APPENDIX"; p3 `H1` "LIST OF HAZARDS", body units, a `Sect` sidebar with title "LAMP SAFETY"; p4 `H2` "LAMP TABLES"; outline as in Task A): `[EXTRACT-010] an H1 placed by outline match, not by its level` (unit with role `H1` matching a depth-2 node gets depth 2); `[EXTRACT-010] the appendix with its own title page is a new top level` → body under `["Hazard Appendix", "List of Hazards"]`; `[EXTRACT-010] sidebar title becomes a level under the current section` → `["Hazard Appendix","List of Hazards","Lamp Safety"]` for sidebar body; `[EXTRACT-010] structural sidebar without outline node` (same fixture with the `Sidebar:` outline node removed → same path); `[EXTRACT-010] path carries over a page break`; `[EXTRACT-010] outline wording is never used` (no path level equals `"Hazzard Appendix"`).
 - [ ] **Steps 2–5:** FAIL → implement → PASS → commit `feat(extract): outline and heading path stack`.
@@ -337,6 +549,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/entries.ts`; test `tools/test/extract/entries.test.ts`.
 
 **Interfaces:** Consumes `Placed[]` (F), `glyphTokens` (E), `titleCase` (F). Produces:
+
 - `parseEntryHeading(text: string, types: string[]): EntryHead | undefined` — a literal pattern `^(?<head>.+?)\s*(?<level>[–−-]?\d+\+?)$`, then: strip trailing glyph tokens (and an optional `TO [glyph]`) from `head` after finding TYPE; TYPE = the longest member of `types` that is a suffix of the glyph-free `head` (so the name may run into TYPE with no space: `GLOWMOTHMACHINECREATURE` → name `GLOWMOTHMACHINE`, type `CREATURE`); glyph tokens between name and TYPE → `actions`; no TYPE suffix → not an entry; `level` keeps `n+` and normalises `–`/`−` to `-`; glyphs → `actions`; a stray `[` before a glyph token adds `needsReview: ["stray-bracket"]`; scenario forms `^EVENT\s+(\d+):\s*(.+?)\s+(?:DC\s*\d+\s+)?DIFFICULTY…` → type `EVENT`, and `^(.+?)\s+OBSTACLE\s+(\d+)$` → type `OBSTACLE`.
 - `unknownTypeHeading(text: string, types: string[]): string | undefined` — styled text `^…\s+([A-Z]{3,})\s+\d+\+?$` whose WORD is not in `types` and not a level band.
 - `assignEntries(units: Placed[], config: BooksConfig): { units: EntryUnit[]; unknownTypes: string[] }` — heading-styled units (struct H or styled P) that parse become entries; the entry name, title-cased, is appended to `headings` as `entryPath`; following units until the next heading at the same or higher level or next entry belong to it; exclusions: level bands `^\d+(ST|ND|RD|TH) LEVEL$`; class-feature suffix `^(.+?)\s+(\d+)(ST|ND|RD|TH)$` → heading level stays a section heading with `level` set and suffix stripped; inline bold runs inside a P are never entries; captions (`role: "Caption"`) never; dedupe for types `CREATURE, STARSHIP, HAZARD, VEHICLE`: if the last section level and the entry name (case-insensitive, whitespace-collapsed) are prefix-related, replace that level with the entry name; an intervening H3 blocks the merge.
@@ -349,6 +562,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/tables.ts`; test `tools/test/extract/tables.test.ts`.
 
 **Interfaces:** Consumes `joinItems` (E). Produces:
+
 - `pageTables(page: RawPage, kept: TextItem[], settings: ProfileSettings): Unit[]` — each `Table` struct node in order → Unit `{ role: "Table", cells, headerRows, bannerRows }`; rows from `TR` with `TH`/`TD` children (cell text via `joinItems` over that cell's MCIDs); a row is kept only if at least one of its MCIDs has a kept item on this page (de-ghost); a row whose single cell spans the table (one cell where others have >1) is a banner (index in `bannerRows`); a one-row table whose cells are all uppercase words ≤3 tokens, or nested under a `P`, becomes `{ role: "TraitLine", text: cells.join(" ") }`.
 - `mergeTables(units: Unit[]): Unit[]` — a Table at the end of a page's flow followed by a Table at the start of the next page's flow with the same column count and (if present) equal header row merges; `pageEnd` set.
 - `spliceTables(joined: Unit[], tables: Unit[]): Unit[]` — replaces E's `Table` placeholders in order.
@@ -361,6 +575,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/profiles/absalom.ts`, `tools/extract/profiles/web.ts`; tests `tools/test/extract/{absalom,web}.test.ts`.
 
 **Interfaces:** Consumes `RawDoc`, `dropGeometry`, `joinItems`. Produces:
+
 - `absalomUnits(doc: RawDoc, settings: ProfileSettings): Unit[]` — U+F0020–U+F007E → ASCII (code − 0xF0000) before joining; the absalom glyph map `{ "U+0230": "one-action", "U+E002": "two-actions", "U+E001": "three-actions", "U+E003": "free-action", "U+E004": "reaction", "U+E000": "fi" }` (lives in `books.yaml` profile `absalom`); lines grouped by y (2 pt), paragraphs by gap > 1.5× line height or column change (x jump > 25% of width); per page, body size = mode of item sizes weighted by character count; a line with size ≥ 1.25× body is a heading, levels by size rank on the page (largest = 1), every heading unit `role: "H<n>"` and `needsReview: ["absalom-heading"]`; "AG" date tokens like `4722 ag` upper-cased to `AG`.
 - `webUnits(doc: RawDoc, entry: BookEntry, settings: ProfileSettings): Unit[]` — H1/H2 struct headings as headings; errata kind: each `LI` with `Lbl`+`LBody`/`P` → one Unit `role: "ErrataItem"`; faq kind: a paragraph in the question font (`settings.styledHeadingFonts[0]`) starts a `FaqItem` that absorbs the following answer paragraphs until the next question or heading.
 
@@ -372,6 +587,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/profiles/scenario.ts`, `tools/extract/profiles/sheet.ts`, `tools/extract/images.ts`, `tools/extract/ocr.ts`; tests `tools/test/extract/{scenario,sheet,ocr}.test.ts`.
 
 **Interfaces:** Consumes `run` (stubbed in tests), `RawDoc`, `Unit`. Produces:
+
 - `renderPage(pdfPath: string, pdfPage: number, outPng: string, run: RunFn): Promise<boolean>` — `pdftoppm -r 150 -png -f N -l N -singlefile <pdf> <outPng without .png>`; false (not throw) on non-zero code.
 - `ocrPage(png: string, tessdata: string, run: RunFn): Promise<string | undefined>` — `tesseract <png> stdout --tessdata-dir <tessdata> -l eng`; undefined on failure. `tessdata` default `/opt/homebrew/share/tessdata`, overridable by `--tessdata` on `extract`.
 - `scenarioAdjust(units: Unit[], doc: RawDoc): Unit[]` — pages whose units contain `CHRONICLE SHEET` (case-insensitive) become `role: "Form"`; the page whose first heading is `ORC Notice` (case-insensitive) → `role: "Boilerplate"`; units following an `Read-Aloud`-styled box (boxed `Sect` in the scenario's read-aloud font, profile setting) → `role: "Flavor"`.
@@ -387,6 +603,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/book.ts`, `tools/extract/assemble.ts`, `tools/extract/classify.ts`; tests `tools/test/extract/{book,assemble,classify}.test.ts`.
 
 **Interfaces:** Consumes everything in W1–W4 (incl. K's `applyOverrides`) and `ctx.settings` (from C's `settingsFor`). Produces:
+
 - `extractBook: ExtractBook` — `readPdf` → per page `dropGeometry` (map pages exempt) → profile branch: `tagged`/`scenario`: `joinPage` + `pageTables` + `spliceTables` → `mergeDropCaps` → `mergeTables` → (`scenario`: `scenarioAdjust`, `ocrPages`) ; `absalom`: `absalomUnits`; `web`: `webUnits`; `sheet`/`map`: `sheetUnits` → `buildPaths` (skipped for `sheet`/`map`, whose units get `[<page label or "Page N">]`) → `assignEntries` → `iconRunFlag` → `assemble` → `classify` each → `applyOverrides` → `BookResult` with `pageMap` and report.
 - `assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap): Block[]` — kind: heading units → `heading`; `TraitLine` → `trait-line` (fills the entry's `traits` from its text, split on whitespace runs between cells); `Table` → `table`; `LI` → `list`; `sidebar` set → `sidebar`; text starting `Critical Success`, `Success`, `Failure`, `Critical Failure` followed by space → `outcome`; body units of a stat-block type entry → `stat-block`; `ErrataItem` → `errata-item`; `FaqItem` → `faq-item`; `Form` → `form`; `MapLabel` → `map-label`; `Boilerplate` → `boilerplate`; `Flavor` → `flavor`; else `rules`. Entry id: `bookId + "/" + slugs(entryPath).join("/")`; for a path whose last level did not come from the outline, append `@p<printed>` (or `@pdf<n>` when printed is null), and on a same-page clash `-<k>` by reading order (k from 2). Block id: `<entry>#<kind>-<n>`, n = 1-based ordinal of that kind within the entry. `variants`: lines inside an ITEM/UPGRADE/AUGMENTATION entry matching `^(TYPE|GRADE)\b|^[A-Z][a-z]+ (?:item|grade) \d+` (heuristic). `refs`: for each `page N` / `pages N–M` / `(page N)` in a block's text, the entry (or section) ids of every `heading` block on that printed page of the same book, entries and section headings alike (none on web kinds). `textSha`: hex sha256 of `text` or `JSON.stringify(cells)`. `stage`: `STAGE`. `page`: `pageMap.printed[pdfPage-1]`.
 - `classify(block: Block, ctx: { entry: BookEntry; config: BooksConfig; inEntry: boolean; scenario: boolean }): Pick<Block, "class" | "conf" | "basis">` — in order: `stat-block|trait-line|table` (outside scenario outcome rule) → orc 0.9 `kind`; `outcome` → scenario and not in a stat block: mixed 0.5 `scenario-outcome`, else orc 0.9; block in a TYPE-n entry → orc 0.8 `entry` (overrides reserved); `boilerplate` → unknown 0.3 `boilerplate`; heading path under a `entry.reserved` prefix or containing a `reservedHeadings` level → reserved 0.7 `reserved-section`; scenario `flavor` or scenario non-entry rules → reserved 0.6 `scenario-narrative`; `errata-item|faq-item` → mixed 0.5 `errata`; else unknown 0.3 `default`. Never reads italics.
@@ -399,6 +616,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/write/index.ts`, `write/jsonl.ts`, `write/markdown.ts`, `write/toc.ts`, `write/sqlite.ts`, `tools/extract/normalize.ts`; tests `tools/test/extract/{writers,sqlite}.test.ts`.
 
 **Interfaces:** Consumes `Block`, `BookResult`, `Manifest`, `ErrataLink`. Produces:
+
 - `writeBook(dir: string, result: BookResult, entry: BookEntry): Promise<void>` — `blocks.jsonl` (one JSON object per line, field order as in the `Block` type), section `.md` files, `toc.md`; returns nothing; also records each block's `file:line` in `dir/lines.json` (`{ [blockId]: [file, line] }`) for sqlite.
 - Markdown: files split at the top path level; a file over 32 000 characters splits at the second level. File name `NN-<slug>.md` (NN two-digit order). Per entry: `### <entry name>` then `<!-- id=<entry> p=<page> pdf=<pdfPage> type=<entryType> traits=<a,b> class=<class> -->`; headings above entry level as `#`/`##`; each block one line (paragraph text unchanged; glyph tokens already `[…]`); tables as Markdown tables (`|` in a cell written as `\|` via `cell.split("|").join(PIPE_ESCAPE)` with a module constant, per DATA-021, banner rows as a row with the label in the first cell and empty others).
 - `toc.md`: indented list `- <heading> — p<page> (pdf <n>) <entry id> <file>`.
@@ -413,6 +631,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/overrides.ts`, `tools/extract/overrides/README.md` (format, the header comment rule); test `tools/test/extract/overrides.test.ts`.
 
 **Interfaces:** Produces:
+
 - `readOverrides(bookId: string, dir?: string): Override[]` — reads `overrides/<bookId>.yaml` (absent → `[]`); validates: top-level header comment present; each item has `entry` (id), `textSha` (4–64 hex), `set` with only `kind` (BlockKind), `class` (Class), `entryType` (one of `entryTypes`), `level` (`^-?\d+\+?$`), `page` (`^\d+$` or null), `headings` (strings), `drop` (boolean); every string ≤80 chars and not matching `/[.;!?](\s|$)/`; throws with file and index.
 - `overridesHash(bookId: string, dir?: string): string` (sha256 of file bytes, `""` when absent).
 - `applyOverrides(blocks: Block[], overrides: Override[]): { blocks: Block[]; stale: string[] }` — match by `block.entry === o.entry && block.textSha.startsWith(o.textSha)`; `headings` replaces the path (and regenerates nothing else); `drop` removes; unmatched overrides → `stale` as `"<entry> <textSha>"`.
@@ -425,6 +644,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/errata.ts`; test `tools/test/extract/errata.test.ts`.
 
 **Interfaces:** Produces:
+
 - `firstPageRef(text: string): { from: number; to: number } | undefined` — first `\(page (\d+)\)` or `pages? (\d+)(?:[–-](\d+))?`.
 - `linkItems(items: Block[], targets: Map<string, { entry: BookEntry; blocks: Block[]; pageMap: PageMap }>, errataFor: string[]): { links: ErrataLink[]; unlinked: string[] }` — for errata kind: candidate targets = heading-bearing blocks (`kind: "heading"` and entry first blocks) on the PDF pages `printedToPdf` gives for the page range in each `errataFor` book; candidate name = last path level with any class-feature level suffix stripped; normalise item and names (lowercase, curly → straight quotes, collapse whitespace); exact match = name occurs in item; if none, fuzzy: names ≥6 letters where each word of the name matches an item word within edit distance 1 → `fuzzy: true` and the errata block gets `needsReview: ["fuzzy-link"]` recorded in the link only; several matches → earliest position in the item is `primary`, rest secondary; none → `unlinked` (errata block id). FAQ/blog kind, and any unregistered source: no page filter, candidates = every entry name in `errataFor` books, name ≥4 letters, exact only.
 - `linkErrata(out: string, manifest: Manifest): Promise<{ unlinked: string[] }>` — reads each book's `blocks.jsonl`, writes `errata.jsonl` (temp + rename).
@@ -437,6 +657,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/cli.ts`; test `tools/test/extract/cli.test.ts`.
 
 **Interfaces:** Consumes `corpus.sqlite` (J2 schema), `errata.jsonl`, `defaultOut`. Produces `main(argv: string[], io: { out: (s: string) => void; corpus?: string }): Promise<number>` and the bin.
+
 - `find <name>`: entries by name/alias (case-insensitive exact, then prefix, then FTS on name), each printed as: `Rules: <title> › <headings joined " › ">`, then `p<page> (pdf <n>) <file>:<line> class=<class>`, then the warning line `Reserved or unclassified: read, never paste` when class ∈ {reserved, mixed, unknown}, then the entry's block texts, then `errata: <id> [primary|secondary][ fuzzy]` lines.
 - `grep <phrase>`: FTS `MATCH` with the phrase quoted after `normalizeForSearch`; prints `<id> p<page> class=<class>` + the warning when applicable + text, max 20 (`--limit`).
 - `show <id>` (block or entry id), `page <book> <printed>` (all blocks on that printed page), `cite <id>` (only the `Rules:` line and `p<page>`), `errata <id>` (links for an entry or errata item, both directions). `--json` prints the rows as JSON. Missing corpus → `corpus not built: run bun run extract` exit 1.
@@ -449,6 +670,7 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/citations.ts`; wire as `corpus check-citations` in `cli.ts` via a one-line dispatch the main session merges (L2 owns `cli.ts`; L3 exports `checkCitations` and its test calls it directly); test `tools/test/extract/citations.test.ts`.
 
 **Interfaces:** Produces `findCitations(file: string, text: string): { file: string; line: number; book: string; headings: string[] }[]` and `checkCitations(paths: string[], db: DatabaseSync): { ok: number; problems: { file: string; line: number; citation: string; reason: "unknown-book" | "no-path" | "case"; suggestion?: string }[] }`.
+
 - `Rules: <book> › <h> › …` anywhere in a line (comments in any language, Markdown, YAML); proto options `rules: { book: "<b>" headings: [ "<h>", … ] }` across lines (whitespace and commas tolerant). Directories recurse over `*.{ts,mjs,js,md,yaml,yml,proto}`, skipping `node_modules`, `gen`, `dist`, `raw`.
 - A citation is OK when some entries/blocks row of a book with that title has `headings` equal to the cited headings; `case` when equal ignoring case; `no-path` otherwise, with `suggestion` = the corpus path whose last level equals the cited last level (case-insensitive), if unique. CLI prints `<file>:<line> <reason> <citation>[ → <suggestion>]`, exit 1 if any problem.
 
@@ -460,10 +682,28 @@ export function scenarioDoc(): FixtureDoc;
 **Files:** Create `tools/extract/verify.ts`, `tools/extract/verify.yaml`, test `tools/test/extract/verify.test.ts`; Modify (W6b) `tools/extract/books.yaml` (measured profile values, glyph maps, page lists, reserved prefixes), `tools/extract/overrides/*.yaml`; gitignored `raw/verify/text.yaml`.
 
 **Interfaces:** Produces `verify(corpus: string, expectations: Expectation[], text?: TextExpectation[]): { passed: number; failures: string[] }` with
+
 ```ts
-interface Expectation { name: string; book: string; find?: string; id?: string; headings?: string[]; page?: string; pdfPage?: number;
-  kind?: BlockKind; actions?: Glyph[]; textSha?: string /* prefix */; erratum?: string /* errata entry id linked */; ocr?: true; image?: true }
-interface TextExpectation { name: string; id: string; contains: string[] } // raw/verify only
+interface Expectation {
+  name: string;
+  book: string;
+  find?: string;
+  id?: string;
+  headings?: string[];
+  page?: string;
+  pdfPage?: number;
+  kind?: BlockKind;
+  actions?: Glyph[];
+  textSha?: string /* prefix */;
+  erratum?: string /* errata entry id linked */;
+  ocr?: true;
+  image?: true;
+}
+interface TextExpectation {
+  name: string;
+  id: string;
+  contains: string[];
+} // raw/verify only
 ```
 
 - [ ] **Step 1 (W6a): failing tests:** `[EXTRACT-028] verify.yaml holds only allowed keys` (schema: keys above; no `text`/`contains` keys; every string ≤120 chars and no sentence punctuation outside heading strings); `[EXTRACT-028] verify reports a wrong page as a failure`; `[EXTRACT-028] text expectations are read only from raw/verify/`; `[EXTRACT-028] exit code 1 on any failure` (fixture corpus).
@@ -505,6 +745,7 @@ Run `bun run corpus check-citations` over telescope, sf2e-schema protos and sf2e
 ### Task 100: Pre-PR review loop (last)
 
 Per `standard-prompt.md` "Pre-PR review loop":
+
 - [ ] **Step 1:** Full checks, each repo: sf2e-data `bun run spec:check && bun run release:check && bun run lint && bun run typecheck && bun run test && bun run validate && bun run validate:fixtures && bun run attribution:check && bun run bundle && node scripts/repo-guard.mjs`; telescope and sf2e-schema their CLAUDE.md check lists. `legal-check` skill on sf2e-data (new dependency `pdfjs-dist` and its optional deps from Task 2; network: none).
 - [ ] **Step 2:** In parallel, fresh Opus reviewers: one per repo branch (sf2e-data base `3a7ee27`; telescope and sf2e-schema base `origin/main`) plus one cross-repo contracts reviewer (citation wording consistent across the three CLAUDE.md files, standard-prompt and `annotation.proto`). Inputs: repo path, base/head, spec paths, PDF path, findings file in `.superpowers/sdd/2026-12-13-s7a-extraction-corpus/review-<repo>.md`. Reviewers also run `bun run extract:verify` and spot-check corpus pages against page images.
 - [ ] **Step 3–5:** Findings → plan mode, verify, group by cause, waive the rest; after approval one `fix-wave` agent per group, one at a time per repo; rerun Step 1; resume each reviewer with `SendMessage` and the fix commits; repeat until every cycle ends.

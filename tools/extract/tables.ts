@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unionBbox } from "./geometry.ts";
 import { inlineMcids, joinItems, kidsInOrder, walkChildren } from "./join.ts";
-import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "./types.ts";
+import type {
+  ProfileSettings,
+  RawPage,
+  StructNode,
+  TextItem,
+  Unit,
+} from "./types.ts";
 
 function allMcids(node: StructNode, into: number[]): void {
   for (const k of kidsInOrder(node)) {
@@ -16,15 +22,27 @@ const TRAIT_TOKEN = /^[\p{Lu}\p{N}'’-]+$/u;
 
 /** Text of a paragraph's inline siblings that reads as trait cells: every token is uppercase. */
 function isTraitText(text: string): boolean {
-  return text !== "" && text.trim().split(/ +/).every((t) => TRAIT_TOKEN.test(t) && /\p{Lu}/u.test(t));
+  return (
+    text !== "" &&
+    text
+      .trim()
+      .split(/ +/)
+      .every((t) => TRAIT_TOKEN.test(t) && /\p{Lu}/u.test(t))
+  );
 }
 
 function isTraitRow(cells: string[]): boolean {
-  return cells.length > 0 && cells.every((c) => TRAIT_CELL.test(c) && /\p{Lu}/u.test(c));
+  return (
+    cells.length > 0 &&
+    cells.every((c) => TRAIT_CELL.test(c) && /\p{Lu}/u.test(c))
+  );
 }
 
 const sameRow = (a: string[] | undefined, b: string[] | undefined): boolean =>
-  a !== undefined && b !== undefined && a.length === b.length && a.every((c, i) => c === b[i]);
+  a !== undefined &&
+  b !== undefined &&
+  a.length === b.length &&
+  a.every((c, i) => c === b[i]);
 
 interface Row {
   cells: string[];
@@ -46,7 +64,11 @@ interface Row {
  * before the table unit when it precedes the first TR and after it otherwise; their `structPath`
  * is the table's path plus `"Table"` and `"before"` or `"after"`.
  */
-export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSettings): Unit[] {
+export function pageTables(
+  page: RawPage,
+  kept: TextItem[],
+  settings: ProfileSettings,
+): Unit[] {
   const byMcid = new Map<number, TextItem[]>();
   for (const item of kept) {
     if (item.mcid === undefined) continue;
@@ -54,11 +76,16 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
     list.push(item);
     byMcid.set(item.mcid, list);
   }
-  const itemsOf = (mcids: number[]): TextItem[] => mcids.flatMap((m) => byMcid.get(m) ?? []);
+  const itemsOf = (mcids: number[]): TextItem[] =>
+    mcids.flatMap((m) => byMcid.get(m) ?? []);
   const out: Unit[] = [];
   const absorbed = new Set<StructNode>();
 
-  const build = (table: StructNode, path: string[], para: StructNode | undefined): Unit[] => {
+  const build = (
+    table: StructNode,
+    path: string[],
+    para: StructNode | undefined,
+  ): Unit[] => {
     const rows: Row[] = [];
     const used: TextItem[] = [];
     const collectRows = (node: StructNode): void => {
@@ -67,7 +94,9 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
           const m: number[] = [];
           allMcids(c, m);
           if (itemsOf(m).length === 0) continue;
-          const cellNodes = c.children.filter((x) => x.role === "TH" || x.role === "TD");
+          const cellNodes = c.children.filter(
+            (x) => x.role === "TH" || x.role === "TD",
+          );
           const cells = cellNodes.map((cn) => {
             const cm: number[] = [];
             allMcids(cn, cm);
@@ -75,7 +104,11 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
             used.push(...items);
             return joinItems(items, settings);
           });
-          rows.push({ cells, allTh: cellNodes.length > 0 && cellNodes.every((x) => x.role === "TH") });
+          rows.push({
+            cells,
+            allTh:
+              cellNodes.length > 0 && cellNodes.every((x) => x.role === "TH"),
+          });
         } else if (c.role !== "Table") collectRows(c);
       }
     };
@@ -90,7 +123,12 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
       if (node.role === "TR") seenRow = true;
       for (const k of kidsInOrder(node)) {
         if ("mcid" in k) (seenRow ? after : before).push(k.mcid);
-        else if (k.child.role === "Table" || (node.role === "TR" && (k.child.role === "TH" || k.child.role === "TD"))) continue;
+        else if (
+          k.child.role === "Table" ||
+          (node.role === "TR" &&
+            (k.child.role === "TH" || k.child.role === "TD"))
+        )
+          continue;
         else orphans(k.child);
       }
     };
@@ -101,10 +139,22 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
       if (text === "") return [];
       const f = items.find((i) => i.str.trim() !== "") ?? items[0];
       return [
-        { pdfPage: page.pdfPage, role: "Caption", structPath: [...path, "Table", where], text, font: f?.font ?? "", size: f?.size ?? 0, bbox: unionBbox(items) },
+        {
+          pdfPage: page.pdfPage,
+          role: "Caption",
+          structPath: [...path, "Table", where],
+          text,
+          font: f?.font ?? "",
+          size: f?.size ?? 0,
+          bbox: unionBbox(items),
+        },
       ];
     };
-    const wrap = (u: Unit): Unit[] => [...caption(before, "before"), u, ...caption(after, "after")];
+    const wrap = (u: Unit): Unit[] => [
+      ...caption(before, "before"),
+      u,
+      ...caption(after, "after"),
+    ];
 
     const first = used.find((i) => i.str.trim() !== "") ?? used[0];
     const base = {
@@ -128,17 +178,32 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
         else extra.length = 0;
       }
       const traits = cells.map((c) => c.trim()).filter((c) => c !== "");
-      return wrap({ ...base, role: "TraitLine", text: traits.join(" "), cells: [traits], bbox: unionBbox([...used, ...extra]) });
+      return wrap({
+        ...base,
+        role: "TraitLine",
+        text: traits.join(" "),
+        cells: [traits],
+        bbox: unionBbox([...used, ...extra]),
+      });
     }
 
     const width = Math.max(0, ...rows.map((r) => r.cells.length));
     const isBanner = (r: Row): boolean => r.cells.length === 1 && width > 1;
     let headerRows = 0;
-    while (headerRows < rows.length && rows[headerRows]?.allTh === true && !isBanner(rows[headerRows] as Row)) headerRows++;
+    while (
+      headerRows < rows.length &&
+      rows[headerRows]?.allTh === true &&
+      !isBanner(rows[headerRows] as Row)
+    )
+      headerRows++;
     const header = rows.slice(0, headerRows).map((r) => r.cells);
     const kept = rows.slice(0, headerRows);
     for (let i = headerRows; i < rows.length; i++) {
-      if (headerRows > 0 && header.every((h, k) => sameRow(h, rows[i + k]?.cells))) i += headerRows - 1;
+      if (
+        headerRows > 0 &&
+        header.every((h, k) => sameRow(h, rows[i + k]?.cells))
+      )
+        i += headerRows - 1;
       else kept.push(rows[i] as Row);
     }
     const bannerRows = kept.flatMap((r, i) => (isBanner(r) ? [i] : []));
@@ -153,30 +218,45 @@ export function pageTables(page: RawPage, kept: TextItem[], settings: ProfileSet
     });
   };
 
-  const walk = (node: StructNode, path: string[], para: StructNode | undefined): void => {
+  const walk = (
+    node: StructNode,
+    path: string[],
+    para: StructNode | undefined,
+  ): void => {
     if (node.role === "Table") {
       out.push(...build(node, path, para));
       return;
     }
     const childPath = [...path, node.role];
-    const nextPara = node.role === "P" ? node : node.role === "Sect" ? undefined : para;
+    const nextPara =
+      node.role === "P" ? node : node.role === "Sect" ? undefined : para;
     for (const c of walkChildren(node)) walk(c, childPath, nextPara);
   };
   if (page.struct) walk(page.struct, [], undefined);
   return out;
 }
 
-const isTable = (u: Unit): boolean => u.role === "Table" && u.cells !== undefined;
+const isTable = (u: Unit): boolean =>
+  u.role === "Table" && u.cells !== undefined;
 
 /** A table's own caption from `pageTables`: its structPath ends in "Table" then "before" or "after". */
 function isTableCaption(u: Unit): boolean {
   const n = u.structPath.length;
   const where = u.structPath[n - 1];
-  return u.role === "Caption" && u.structPath[n - 2] === "Table" && (where === "before" || where === "after");
+  return (
+    u.role === "Caption" &&
+    u.structPath[n - 2] === "Table" &&
+    (where === "before" || where === "after")
+  );
 }
 
 function columns(u: Unit): number {
-  return Math.max(0, ...(u.cells ?? []).map((r, i) => (u.bannerRows?.includes(i) ? 0 : r.length)));
+  return Math.max(
+    0,
+    ...(u.cells ?? []).map((r, i) =>
+      u.bannerRows?.includes(i) ? 0 : r.length,
+    ),
+  );
 }
 
 /**
@@ -190,9 +270,19 @@ export function mergeTables(units: Unit[]): Unit[] {
   const out: Unit[] = [];
   for (const u of units) {
     let at = out.length - 1;
-    while (at >= 0 && ((out[at] as Unit).noMcid || isTableCaption(out[at] as Unit))) at--;
+    while (
+      at >= 0 &&
+      ((out[at] as Unit).noMcid || isTableCaption(out[at] as Unit))
+    )
+      at--;
     const prev = out[at];
-    if (prev && isTable(prev) && isTable(u) && u.pdfPage === (prev.pageEnd ?? prev.pdfPage) + 1 && canMerge(prev, u)) {
+    if (
+      prev &&
+      isTable(prev) &&
+      isTable(u) &&
+      u.pdfPage === (prev.pageEnd ?? prev.pdfPage) + 1 &&
+      canMerge(prev, u)
+    ) {
       const skip = repeatedHeader(prev, u);
       const offset = (prev.cells ?? []).length - skip;
       out[at] = {
@@ -201,7 +291,9 @@ export function mergeTables(units: Unit[]): Unit[] {
         cells: [...(prev.cells ?? []), ...(u.cells ?? []).slice(skip)],
         bannerRows: [
           ...(prev.bannerRows ?? []),
-          ...(u.bannerRows ?? []).filter((i) => i >= skip).map((i) => i + offset),
+          ...(u.bannerRows ?? [])
+            .filter((i) => i >= skip)
+            .map((i) => i + offset),
         ],
         bbox: [
           Math.min(prev.bbox[0], u.bbox[0]),
@@ -221,7 +313,8 @@ function repeatedHeader(a: Unit, b: Unit): number {
   if (hb > 0) return hb;
   const ha = a.headerRows ?? 0;
   if (ha === 0) return 0;
-  for (let i = 0; i < ha; i++) if (!sameRow(a.cells?.[i], b.cells?.[i])) return 0;
+  for (let i = 0; i < ha; i++)
+    if (!sameRow(a.cells?.[i], b.cells?.[i])) return 0;
   return ha;
 }
 
@@ -231,7 +324,8 @@ function canMerge(a: Unit, b: Unit): boolean {
   const hb = b.headerRows ?? 0;
   if (hb === 0) return true;
   if (hb !== (a.headerRows ?? 0)) return false;
-  for (let i = 0; i < hb; i++) if (!sameRow(a.cells?.[i], b.cells?.[i])) return false;
+  for (let i = 0; i < hb; i++)
+    if (!sameRow(a.cells?.[i], b.cells?.[i])) return false;
   return true;
 }
 
@@ -246,13 +340,17 @@ export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
   const queue = [...tables];
   const out: Unit[] = [];
   const side = (u: Unit | undefined, where: string): boolean =>
-    u !== undefined && u.role === "Caption" && u.structPath[u.structPath.length - 1] === where;
+    u !== undefined &&
+    u.role === "Caption" &&
+    u.structPath[u.structPath.length - 1] === where;
   for (const u of joined) {
     if (u.role !== "Table" || u.cells !== undefined) {
       out.push(u);
       continue;
     }
-    const idx = queue.findIndex((t) => t.role !== "Caption" && t.pdfPage === u.pdfPage);
+    const idx = queue.findIndex(
+      (t) => t.role !== "Caption" && t.pdfPage === u.pdfPage,
+    );
     if (idx < 0) continue;
     let start = idx;
     while (start > 0 && side(queue[start - 1], "before")) start--;
@@ -262,7 +360,10 @@ export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
     const t = group[idx - start] as Unit;
     const before = group.slice(0, idx - start);
     const after = group.slice(idx - start + 1);
-    if (t.role === "TraitLine" && u.structPath[u.structPath.length - 1] === "P") {
+    if (
+      t.role === "TraitLine" &&
+      u.structPath[u.structPath.length - 1] === "P"
+    ) {
       const prev = out[out.length - 1];
       if (
         prev &&
@@ -271,7 +372,8 @@ export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
         prev.text !== "" &&
         prev.structPath.join("/") === u.structPath.slice(0, -1).join("/") &&
         t.text.endsWith(` ${prev.text}`)
-      ) out.pop();
+      )
+        out.pop();
     }
     out.push(...before);
     if (!(t.role === "Table" && (t.cells ?? []).length === 0)) out.push(t);

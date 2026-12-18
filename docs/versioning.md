@@ -15,10 +15,10 @@ A refused tag, a force-push to `main`, a failed release, and going back to an al
 
 ## Channels
 
-| Channel | Published when | Release | Pages |
-|---|---|---|---|
-| delta | Every push to `main`, a manual run, and every 6 hours only if something changed or the published build is missing or incomplete | Prerelease and moving tag `delta` | `/delta/` |
-| semver | A push that changes `version` (a version below the highest merged release tag fails unless it is already released, which releases nothing), or a manual run | Tag and release `vX.Y.Z` | The root |
+| Channel | Published when                                                                                                                                              | Release                           | Pages     |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------- |
+| delta   | Every push to `main`, a manual run, and every 6 hours only if something changed or the published build is missing or incomplete                             | Prerelease and moving tag `delta` | `/delta/` |
+| semver  | A push that changes `version` (a version below the highest merged release tag fails unless it is already released, which releases nothing), or a manual run | Tag and release `vX.Y.Z`          | The root  |
 
 Delta is built with the schema's `delta`, semver with the schema pinned in `package.json` (RELEASE-011); a change to the schema's `delta` makes the next scheduled run rebuild delta (RELEASE-004). Every scheduled run also redeploys Pages, so a failed deploy is retried. Until a first semver release with a site exists, the root serves delta. Because `delta` moves, `git fetch --tags` refuses to update an existing local `delta` unless you pass `--force`.
 
@@ -32,10 +32,10 @@ The schedule compares the delta commit of the configured schema repository with 
 
 ## What each part of the version means
 
-| Bump | When | Examples |
-|---|---|---|
-| **MAJOR** | A new bundle path (`v2`) or an incompatible manifest change | Moving the bundles from `v1/` to `v2/`, renaming or removing a manifest field |
-| **MINOR** | New sources, releases or entities, or a schema pin change | A new source, a new release of a source, new entities, `@goodmustache/sf2e-schema` moving to a new tag |
-| **PATCH** | Corrections | Fixing a typo or an incorrect value in existing data |
+| Bump      | When                                                        | Examples                                                                                               |
+| --------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **MAJOR** | A new bundle path (`v2`) or an incompatible manifest change | Moving the bundles from `v1/` to `v2/`, renaming or removing a manifest field                          |
+| **MINOR** | New sources, releases or entities, or a schema pin change   | A new source, a new release of a source, new entities, `@goodmustache/sf2e-schema` moving to a new tag |
+| **PATCH** | Corrections                                                 | Fixing a typo or an incorrect value in existing data                                                   |
 
 While the version is `0.x`, a MINOR release may break compatibility. From `1.0.0` the rules above are strict.

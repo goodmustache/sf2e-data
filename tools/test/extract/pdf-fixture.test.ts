@@ -15,7 +15,14 @@ import {
   type FixtureDoc,
 } from "../pdf-fixture.ts";
 
-const PDFJS = join(import.meta.dirname, "..", "..", "..", "node_modules", "pdfjs-dist");
+const PDFJS = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "node_modules",
+  "pdfjs-dist",
+);
 
 afterEach(cleanupFixtures);
 
@@ -39,7 +46,11 @@ async function items(path: string, pageNo: number) {
   return tc.items.flatMap((i) => ("str" in i ? [i] : []));
 }
 
-interface StructJson { role?: string; id?: string; children?: (StructJson | { type: string; id: string })[] }
+interface StructJson {
+  role?: string;
+  id?: string;
+  children?: (StructJson | { type: string; id: string })[];
+}
 function roles(node: StructJson | { type: string; id: string }): string[] {
   if (!("role" in node) || node.role === undefined) return [];
   return [node.role, ...(node.children ?? []).flatMap((c) => roles(c))];
@@ -47,7 +58,9 @@ function roles(node: StructJson | { type: string; id: string }): string[] {
 
 function mcids(node: StructJson | { type: string; id: string }): string[] {
   if ("type" in node && node.type === "content") return [node.id];
-  return "children" in node ? (node.children ?? []).flatMap((c) => mcids(c)) : [];
+  return "children" in node
+    ? (node.children ?? []).flatMap((c) => mcids(c))
+    : [];
 }
 
 describe("fixture PDF writer", () => {
@@ -69,7 +82,9 @@ describe("fixture PDF writer", () => {
     expect(count).toBeGreaterThan(20);
     for (let n = 1; n < count; n += 1) {
       const offset = Number(table[2 + n]?.slice(0, 10));
-      expect(text.slice(offset, offset + `${n} 0 obj`.length)).toBe(`${n} 0 obj`);
+      expect(text.slice(offset, offset + `${n} 0 obj`.length)).toBe(
+        `${n} 0 obj`,
+      );
     }
   });
 
@@ -81,7 +96,9 @@ describe("fixture PDF writer", () => {
     const tree = await page.getStructTree();
     expect(tree).not.toBeNull();
     const all = roles(tree);
-    expect(all).toEqual(expect.arrayContaining(["H1", "P", "Table", "TR", "TD", "Span", "Sect"]));
+    expect(all).toEqual(
+      expect.arrayContaining(["H1", "P", "Table", "TR", "TD", "Span", "Sect"]),
+    );
     const outline = await pdf.getOutline();
     const titles: string[] = [];
     const walk = (nodes: { title: string; items: unknown[] }[]): void => {
@@ -92,7 +109,14 @@ describe("fixture PDF writer", () => {
     };
     walk(outline ?? []);
     expect(titles).toEqual(
-      expect.arrayContaining(["Contents", "Chapter 2: Playing Along", "Hazzard Appendix", "List of Hazards", "Sidebar: Lamp Safety", "Lamp Tables"]),
+      expect.arrayContaining([
+        "Contents",
+        "Chapter 2: Playing Along",
+        "Hazzard Appendix",
+        "List of Hazards",
+        "Sidebar: Lamp Safety",
+        "Lamp Tables",
+      ]),
     );
   });
 
@@ -105,8 +129,11 @@ describe("fixture PDF writer", () => {
   });
 
   it("[EXTRACT-029] icon glyphs decode to U+E100-U+E104", async () => {
-    const got = (await items(writeFixture(taggedBook()), 3)).filter((i) => i.str.trim() !== "");
-    const after = (head: string): string => got[got.findIndex((i) => i.str === head) + 1]?.str ?? "";
+    const got = (await items(writeFixture(taggedBook()), 3)).filter(
+      (i) => i.str.trim() !== "",
+    );
+    const after = (head: string): string =>
+      got[got.findIndex((i) => i.str === head) + 1]?.str ?? "";
     expect(after("GLOWMOTH SWARM")).toBe("\u{E101}");
     expect(after("QUICK TINKER")).toBe("\u{E100}");
     const doc: FixtureDoc = {
@@ -115,15 +142,26 @@ describe("fixture PDF writer", () => {
         {
           width: 200,
           height: 200,
-          ops: [1, 2, 3, 4, 5].map((c) => ({ kind: "text", text: String.fromCharCode(c), x: 10 + c * 20, y: 100, font: "Icon", size: 12 })),
+          ops: [1, 2, 3, 4, 5].map((c) => ({
+            kind: "text",
+            text: String.fromCharCode(c),
+            x: 10 + c * 20,
+            y: 100,
+            font: "Icon",
+            size: 12,
+          })),
         },
       ],
     };
-    const str = (await items(writeFixture(doc), 1)).map((i) => i.str.trim()).join("");
-    expect(Array.from({ length: str.length }, (_, i) => str.charCodeAt(i))).toEqual([0xe100, 0xe101, 0xe102, 0xe103, 0xe104]);
+    const str = (await items(writeFixture(doc), 1))
+      .map((i) => i.str.trim())
+      .join("");
+    expect(
+      Array.from({ length: str.length }, (_, i) => str.charCodeAt(i)),
+    ).toEqual([0xe100, 0xe101, 0xe102, 0xe103, 0xe104]);
   });
 
-  it("[EXTRACT-029] untagged PUA book has no struct tree and decodes to U+F0041 for \"A\"", async () => {
+  it('[EXTRACT-029] untagged PUA book has no struct tree and decodes to U+F0041 for "A"', async () => {
     const path = writeFixture(untaggedPuaBook());
     const pdf = await open(path);
     expect(pdf.numPages).toBe(2);
@@ -145,14 +183,21 @@ describe("fixture PDF writer", () => {
         const m = /(\d+) 0 obj\n([\s\S]*)/.exec(chunk);
         if (m) objs.set(Number(m[1]), m[2] ?? "");
       }
-      const procs = [...text.matchAll(/\/CharProcs << ([^>]*)>>/g)][0]?.[1] ?? "";
-      const ids = [...procs.matchAll(/\/g\d+ (\d+) 0 R/g)].map((m) => Number(m[1]));
+      const procs =
+        [...text.matchAll(/\/CharProcs << ([^>]*)>>/g)][0]?.[1] ?? "";
+      const ids = [...procs.matchAll(/\/g\d+ (\d+) 0 R/g)].map((m) =>
+        Number(m[1]),
+      );
       expect(ids.length).toBeGreaterThanOrEqual(5);
       for (const id of ids) {
-        const body = /stream\n([\s\S]*)\nendstream/.exec(objs.get(id) ?? "")?.[1] ?? "";
-        const ops = body.split(/\s+/).filter((t) => t !== "" && Number.isNaN(Number(t)));
+        const body =
+          /stream\n([\s\S]*)\nendstream/.exec(objs.get(id) ?? "")?.[1] ?? "";
+        const ops = body
+          .split(/\s+/)
+          .filter((t) => t !== "" && Number.isNaN(Number(t)));
         expect(["d0", "d1"]).toContain(ops[0]);
-        for (const op of ops) expect(["d0", "d1", "re", "m", "l", "h", "f"]).toContain(op);
+        for (const op of ops)
+          expect(["d0", "d1", "re", "m", "l", "h", "f"]).toContain(op);
       }
     }
   });
@@ -166,7 +211,9 @@ describe("fixture PDF writer", () => {
     expect(strs).toContain("Once you tink");
     expect(strs.some((s) => s.startsWith("ered with it"))).toBe(true);
     expect(strs.join("")).toContain("(see page 3)");
-    expect(got.find((i) => i.str.startsWith("ered with it"))?.hasEOL).toBe(true);
+    expect(got.find((i) => i.str.startsWith("ered with it"))?.hasEOL).toBe(
+      true,
+    );
     const pdf = await open(path);
     const tree = (await (await pdf.getPage(3)).getStructTree()) as StructJson;
     expect(mcids(tree).length).toBeGreaterThan(15);
@@ -174,7 +221,16 @@ describe("fixture PDF writer", () => {
 
   it("[EXTRACT-029] page 3 content stream is in reading order", async () => {
     const strs = (await items(writeFixture(taggedBook()), 3)).map((i) => i.str);
-    const order = ["LIST OF HAZARDS", "GLOWMOTH SWARM", "QUICK TINKER", "UNCOMMON", "LIGHT", "TOOL", "Once you tink", "LAMP SAFETY"];
+    const order = [
+      "LIST OF HAZARDS",
+      "GLOWMOTH SWARM",
+      "QUICK TINKER",
+      "UNCOMMON",
+      "LIGHT",
+      "TOOL",
+      "Once you tink",
+      "LAMP SAFETY",
+    ];
     const at = order.map((o) => strs.indexOf(o));
     expect(at.every((n) => n >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
@@ -182,9 +238,13 @@ describe("fixture PDF writer", () => {
 
   it("[EXTRACT-029] web errata content stream is in reading order", async () => {
     const strs = (await items(writeFixture(webErrata()), 1)).map((i) => i.str);
-    const at = ["Fixture Manual Errata", "•", "Lamp Tables: change", "Glowmoth Swarm: the", "Quick Tinker: add"].map((o) =>
-      strs.findIndex((x) => x.startsWith(o)),
-    );
+    const at = [
+      "Fixture Manual Errata",
+      "•",
+      "Lamp Tables: change",
+      "Glowmoth Swarm: the",
+      "Quick Tinker: add",
+    ].map((o) => strs.findIndex((x) => x.startsWith(o)));
     expect(at.every((n) => n >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
@@ -202,7 +262,9 @@ describe("fixture PDF writer", () => {
     const pdf = await open(path);
     expect(await pdf.getPageLabels()).toBeNull();
     const tree = (await (await pdf.getPage(1)).getStructTree()) as StructJson;
-    expect(roles(tree)).toEqual(expect.arrayContaining(["H1", "L", "LI", "Lbl", "P"]));
+    expect(roles(tree)).toEqual(
+      expect.arrayContaining(["H1", "L", "LI", "Lbl", "P"]),
+    );
     expect(roles(tree).filter((r) => r === "LI")).toHaveLength(3);
     const text = (await items(path, 1)).map((i) => i.str).join(" ");
     for (const n of ["page 4", "page 3"]) expect(text).toContain(n);
@@ -219,7 +281,8 @@ describe("fixture PDF writer", () => {
     const pdf = await open(path);
     expect(pdf.numPages).toBe(4);
     const texts = [];
-    for (let n = 1; n <= 4; n += 1) texts.push((await items(path, n)).map((i) => i.str).join(" "));
+    for (let n = 1; n <= 4; n += 1)
+      texts.push((await items(path, n)).map((i) => i.str).join(" "));
     expect(texts[0]).toMatch(/EVENT 1: /);
     expect(texts[0]).toMatch(/ OBSTACLE 2/);
     expect(texts[1]).toContain("CHRONICLE SHEET");

@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Assembles the schema `ReleaseBundle` for one source release. The validator
 // checks this exact object, and the bundler serializes it (DATA-005, DATA-009).
-import type { Json, LoadedEntity, LoadedOverride, LoadedRelease, LoadedSource } from "./load.ts";
+import type {
+  Json,
+  LoadedEntity,
+  LoadedOverride,
+  LoadedRelease,
+  LoadedSource,
+} from "./load.ts";
 import { schemaVersion } from "./schema.ts";
 
 const byString = (a: unknown, b: unknown): number => {
@@ -16,10 +22,15 @@ export const sortedEntities = (release: LoadedRelease): LoadedEntity[] =>
 
 /** The release's overrides in bundle order (by targetId). */
 export const sortedOverrides = (release: LoadedRelease): LoadedOverride[] =>
-  [...release.overrides].sort((a, b) => byString(a.data.targetId, b.data.targetId));
+  [...release.overrides].sort((a, b) =>
+    byString(a.data.targetId, b.data.targetId),
+  );
 
 /** `{ schemaVersion, source, release, entities, overrides }`, sorted for determinism. */
-export function assembleBundle(source: LoadedSource, release: LoadedRelease): Json {
+export function assembleBundle(
+  source: LoadedSource,
+  release: LoadedRelease,
+): Json {
   return {
     schemaVersion: schemaVersion(),
     source: source.data,

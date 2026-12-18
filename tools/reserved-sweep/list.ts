@@ -14,23 +14,39 @@ function mergeTwins(terms: ReservedTerm[]): ReservedTerm[] {
   for (const t of terms) {
     const term = straight(t.term);
     const prior = seen.get(term);
-    if (prior && (prior.allowAsName !== t.allowAsName || prior.pinned !== t.pinned)) {
-      throw new ListError(`term ${JSON.stringify(term)} is listed twice (apostrophe twins) with a different allowAsName or pinned`);
+    if (
+      prior &&
+      (prior.allowAsName !== t.allowAsName || prior.pinned !== t.pinned)
+    ) {
+      throw new ListError(
+        `term ${JSON.stringify(term)} is listed twice (apostrophe twins) with a different allowAsName or pinned`,
+      );
     }
-    if (!prior) seen.set(term, { term, allowAsName: t.allowAsName, ...(t.pinned !== undefined ? { pinned: t.pinned } : {}) });
+    if (!prior)
+      seen.set(term, {
+        term,
+        allowAsName: t.allowAsName,
+        ...(t.pinned !== undefined ? { pinned: t.pinned } : {}),
+      });
   }
   return [...seen.values()];
 }
 
-export function readList(path: string): { header: string; terms: ReservedTerm[] } {
+export function readList(path: string): {
+  header: string;
+  terms: ReservedTerm[];
+} {
   let text: string;
   try {
     text = readFileSync(path, "utf8");
   } catch (e) {
-    throw new ListError(`cannot read ${path}: ${e instanceof Error ? e.message : String(e)}`);
+    throw new ListError(
+      `cannot read ${path}: ${e instanceof Error ? e.message : String(e)}`,
+    );
   }
   const { terms, issues } = parseReservedTerms(text, path);
-  if (issues.length) throw new ListError(issues.map((i) => i.message).join("; "));
+  if (issues.length)
+    throw new ListError(issues.map((i) => i.message).join("; "));
   let header = "";
   for (const line of text.split(/(?<=\n)/)) {
     if (!line.startsWith("#")) break;
@@ -46,20 +62,28 @@ export function formatList(header: string, terms: ReservedTerm[]): string {
     .sort((a, b) => cmp(a.term, b.term))
     .map((t) => {
       const line = `- { term: ${JSON.stringify(t.term)}, allowAsName: ${t.allowAsName}${t.pinned !== undefined ? `, pinned: ${JSON.stringify(t.pinned)}` : ""} }`;
-      if (!/^[\x20-\x7e]*$/.test(line)) throw new ListError(`term ${JSON.stringify(t.term)} is not printable ASCII`);
+      if (!/^[\x20-\x7e]*$/.test(line))
+        throw new ListError(
+          `term ${JSON.stringify(t.term)} is not printable ASCII`,
+        );
       return `${line}\n`;
     });
   return header + lines.join("");
 }
 
-const where = (b: { book: string; page: string | null; id: string }): string => `${b.book} p${b.page ?? "?"} ${b.id}`;
+const where = (b: { book: string; page: string | null; id: string }): string =>
+  `${b.book} p${b.page ?? "?"} ${b.id}`;
 
 /** One report line: ids only, never corpus text. */
 export function formatChange(c: Change): string {
   switch (c.op) {
-    case "+": return `+ ${c.term} ${c.value} ${where(c.at)}`;
-    case "-": return `- ${c.term} (${c.why})`;
-    case "~": return `~ ${c.term} ${c.from}->${c.to}${c.at ? ` ${where(c.at)}` : ""}`;
-    case "?": return `? ${c.term} lore lookup ${where(c.at)}`;
+    case "+":
+      return `+ ${c.term} ${c.value} ${where(c.at)}`;
+    case "-":
+      return `- ${c.term} (${c.why})`;
+    case "~":
+      return `~ ${c.term} ${c.from}->${c.to}${c.at ? ` ${where(c.at)}` : ""}`;
+    case "?":
+      return `? ${c.term} lore lookup ${where(c.at)}`;
   }
 }

@@ -5,8 +5,30 @@ import type { Block } from "../types.ts";
 
 /** The `Block` fields in contract order; the written object follows it. */
 const FIELD_ORDER: (keyof Block)[] = [
-  "id", "book", "headings", "entry", "kind", "entryType", "level", "actions", "traits", "variants",
-  "page", "pdfPage", "pageEnd", "bbox", "text", "cells", "class", "conf", "basis", "refs", "ocr", "needsReview", "textSha", "stage",
+  "id",
+  "book",
+  "headings",
+  "entry",
+  "kind",
+  "entryType",
+  "level",
+  "actions",
+  "traits",
+  "variants",
+  "page",
+  "pdfPage",
+  "pageEnd",
+  "bbox",
+  "text",
+  "cells",
+  "class",
+  "conf",
+  "basis",
+  "refs",
+  "ocr",
+  "needsReview",
+  "textSha",
+  "stage",
 ];
 
 export function blockLine(block: Block): string {
@@ -18,5 +40,8 @@ export function blockLine(block: Block): string {
 }
 
 export function writeJsonl(dir: string, blocks: Block[]): void {
-  writeFileSync(join(dir, "blocks.jsonl"), blocks.map((b) => `${blockLine(b)}\n`).join(""));
+  writeFileSync(
+    join(dir, "blocks.jsonl"),
+    blocks.map((b) => `${blockLine(b)}\n`).join(""),
+  );
 }

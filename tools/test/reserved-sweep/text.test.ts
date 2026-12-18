@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { containsWord, findWord, fold, titleCase } from "../../reserved-sweep/text.ts";
+import {
+  containsWord,
+  findWord,
+  fold,
+  titleCase,
+} from "../../reserved-sweep/text.ts";
 
 describe("[DATA-032] text helpers", () => {
   it("[DATA-032] fold turns curly quotes straight and collapses whitespace", () => {
-    expect(fold("Qorvel\u2019s  \u201Cgate\u201D\n\u2018x\u2018")).toBe("Qorvel's \"gate\" 'x'");
+    expect(fold("Qorvel\u2019s  \u201Cgate\u201D\n\u2018x\u2018")).toBe(
+      "Qorvel's \"gate\" 'x'",
+    );
   });
   it("[DATA-032] titleCase changes only all-caps words", () => {
     expect(titleCase("ZANDRITH OF THE VEY")).toBe("Zandrith of the Vey");

@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { buildPaths } from "../../extract/paths.ts";
-import type { BookEntry, BooksConfig, OutlineNode, Placed, ProfileSettings, Unit } from "../../extract/types.ts";
+import type {
+  BookEntry,
+  BooksConfig,
+  OutlineNode,
+  Placed,
+  ProfileSettings,
+  Unit,
+} from "../../extract/types.ts";
 
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
@@ -11,23 +18,62 @@ const settings: ProfileSettings = {
 };
 const config = {
   books: [],
-  profiles: { tagged: settings, absalom: settings, scenario: settings, web: settings, sheet: settings, map: settings },
+  profiles: {
+    tagged: settings,
+    absalom: settings,
+    scenario: settings,
+    web: settings,
+    sheet: settings,
+    map: settings,
+  },
   entryTypes: ["FEAT", "CREATURE", "HAZARD"],
   keepCaps: ["SRO", "ZO!", "VESK-8", "AbadarCorp"],
   reservedHeadings: [],
 } as BooksConfig;
-const entry = { sha256: "0".repeat(64), id: "t", title: "T", kind: "core", profile: "tagged" } as BookEntry;
+const entry = {
+  sha256: "0".repeat(64),
+  id: "t",
+  title: "T",
+  kind: "core",
+  profile: "tagged",
+} as BookEntry;
 
-const unit = (pdfPage: number, role: string, text: string, extra: Partial<Unit> = {}): Unit => ({
-  pdfPage, role, structPath: ["Document"], text, font: "FixtureBody", size: 10, bbox: [0, 0, 1, 1], ...extra,
+const unit = (
+  pdfPage: number,
+  role: string,
+  text: string,
+  extra: Partial<Unit> = {},
+): Unit => ({
+  pdfPage,
+  role,
+  structPath: ["Document"],
+  text,
+  font: "FixtureBody",
+  size: 10,
+  bbox: [0, 0, 1, 1],
+  ...extra,
 });
-const heading = (pdfPage: number, role: string, text: string, extra: Partial<Unit> = {}): Unit =>
-  unit(pdfPage, role, text, { font: "FixtureHeading", size: role === "P" ? 24 : 16, ...extra });
+const heading = (
+  pdfPage: number,
+  role: string,
+  text: string,
+  extra: Partial<Unit> = {},
+): Unit =>
+  unit(pdfPage, role, text, {
+    font: "FixtureHeading",
+    size: role === "P" ? 24 : 16,
+    ...extra,
+  });
 const BODY = "This lamp glows when it is dark outside.";
-const sidebarUnit = (pdfPage: number, text: string, extra: Partial<Unit> = {}): Unit =>
+const sidebarUnit = (
+  pdfPage: number,
+  text: string,
+  extra: Partial<Unit> = {},
+): Unit =>
   unit(pdfPage, "P", text, { structPath: ["Document", "Sect"], ...extra });
 /** The placed unit with this text (the nth such, in the order placed), since boxes are placed in printed order, not tag order. */
-const find = (placed: Placed[], text: string, nth = 0): Placed | undefined => placed.filter((p) => p.text === text)[nth];
+const find = (placed: Placed[], text: string, nth = 0): Placed | undefined =>
+  placed.filter((p) => p.text === text)[nth];
 
 const outline = (sidebarNode = true): OutlineNode[] => [
   { title: "Contents", pdfPage: 1, children: [] },
@@ -42,7 +88,9 @@ const outline = (sidebarNode = true): OutlineNode[] => [
           {
             title: "List of Hazards",
             pdfPage: 3,
-            children: sidebarNode ? [{ title: "Sidebar: Lamp Safety", pdfPage: 3, children: [] }] : [],
+            children: sidebarNode
+              ? [{ title: "Sidebar: Lamp Safety", pdfPage: 3, children: [] }]
+              : [],
           },
           { title: "Lamp Tables", pdfPage: 4, children: [] },
         ],
@@ -75,8 +123,12 @@ describe("buildPaths", () => {
 
   it("[EXTRACT-010] [EXTRACT-030] the appendix with its own title page is a new top level", () => {
     const placed = buildPaths(units(), outline(), config, entry);
-    expect(placed.find((p) => p.text === "HAZARD APPENDIX")?.headings).toEqual(["Hazard Appendix"]);
-    expect(placed.find((p) => p.pdfPage === 3 && p.text === BODY)?.headings).toEqual(["Hazard Appendix", "List of Hazards"]);
+    expect(placed.find((p) => p.text === "HAZARD APPENDIX")?.headings).toEqual([
+      "Hazard Appendix",
+    ]);
+    expect(
+      placed.find((p) => p.pdfPage === 3 && p.text === BODY)?.headings,
+    ).toEqual(["Hazard Appendix", "List of Hazards"]);
   });
 
   it("[EXTRACT-032] sidebar title becomes a level under the current section", () => {
@@ -84,21 +136,36 @@ describe("buildPaths", () => {
     const title = placed.find((p) => p.text === "LAMP SAFETY");
     expect(title?.heading).toEqual({ level: 3, source: "outline" });
     const body = placed.find((p) => p.text.startsWith("Never leave"));
-    expect(body?.headings).toEqual(["Hazard Appendix", "List of Hazards", "Lamp Safety"]);
+    expect(body?.headings).toEqual([
+      "Hazard Appendix",
+      "List of Hazards",
+      "Lamp Safety",
+    ]);
     expect(body?.sidebar).toBe("Lamp Safety");
   });
 
   it("[EXTRACT-032] structural sidebar without outline node", () => {
-    const noFont = units().map((u) => (u.font === "FixtureSidebar" ? { ...u, font: "FixtureBody" } : u));
+    const noFont = units().map((u) =>
+      u.font === "FixtureSidebar" ? { ...u, font: "FixtureBody" } : u,
+    );
     const placed = buildPaths(noFont, outline(false), config, entry);
     const body = placed.find((p) => p.text.startsWith("Never leave"));
-    expect(body?.headings).toEqual(["Hazard Appendix", "List of Hazards", "Lamp Safety"]);
-    expect(placed.find((p) => p.text === "LAMP SAFETY")?.heading?.source).toBe("sidebar");
+    expect(body?.headings).toEqual([
+      "Hazard Appendix",
+      "List of Hazards",
+      "Lamp Safety",
+    ]);
+    expect(placed.find((p) => p.text === "LAMP SAFETY")?.heading?.source).toBe(
+      "sidebar",
+    );
   });
 
   it("[EXTRACT-030] path carries over a page break", () => {
     const placed = buildPaths(units(), outline(), config, entry);
-    expect(placed.find((p) => p.pdfPage === 5)?.headings).toEqual(["Hazard Appendix", "Lamp Tables"]);
+    expect(placed.find((p) => p.pdfPage === 5)?.headings).toEqual([
+      "Hazard Appendix",
+      "Lamp Tables",
+    ]);
   });
 
   it("[EXTRACT-010] outline wording is never used", () => {
@@ -113,7 +180,10 @@ describe("buildPaths", () => {
   });
 
   it("[EXTRACT-010] entry headings are not path levels", () => {
-    const us = [...units().slice(0, 4), heading(3, "P", "GLOWMOTH [two-actions] CREATURE 3")];
+    const us = [
+      ...units().slice(0, 4),
+      heading(3, "P", "GLOWMOTH [two-actions] CREATURE 3"),
+    ];
     const placed = buildPaths(us, outline(false), config, entry);
     expect(placed.at(-1)?.heading).toBeUndefined();
   });
@@ -122,103 +192,247 @@ describe("buildPaths", () => {
 describe("buildPaths review fixes", () => {
   it("[EXTRACT-010] outline match is exact: a near-miss heading does not take the node", () => {
     const ol: OutlineNode[] = [
-      { title: "Ch", pdfPage: 2, children: [{ title: "Spells", pdfPage: 2, children: [{ title: "Spell Lists", pdfPage: 2, children: [] }] }] },
+      {
+        title: "Ch",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Spells",
+            pdfPage: 2,
+            children: [{ title: "Spell Lists", pdfPage: 2, children: [] }],
+          },
+        ],
+      },
     ];
-    const us = [heading(2, "H1", "CH"), heading(2, "H1", "SKILLS"), unit(2, "P", BODY), heading(2, "H1", "SPELLS"), heading(2, "H2", "SPELL LISTS"), unit(2, "P", BODY)];
+    const us = [
+      heading(2, "H1", "CH"),
+      heading(2, "H1", "SKILLS"),
+      unit(2, "P", BODY),
+      heading(2, "H1", "SPELLS"),
+      heading(2, "H2", "SPELL LISTS"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "SKILLS")?.heading?.source).not.toBe("outline");
-    expect(placed.find((p) => p.text === "SPELLS")?.heading?.source).toBe("outline");
-    expect(placed.find((p) => p.text === "SPELL LISTS")?.heading?.source).toBe("outline");
-    expect(placed.find((p) => p.text === "SPELL LISTS")?.headings).toEqual(["Ch", "Spells", "Spell Lists"]);
+    expect(placed.find((p) => p.text === "SKILLS")?.heading?.source).not.toBe(
+      "outline",
+    );
+    expect(placed.find((p) => p.text === "SPELLS")?.heading?.source).toBe(
+      "outline",
+    );
+    expect(placed.find((p) => p.text === "SPELL LISTS")?.heading?.source).toBe(
+      "outline",
+    );
+    expect(placed.find((p) => p.text === "SPELL LISTS")?.headings).toEqual([
+      "Ch",
+      "Spells",
+      "Spell Lists",
+    ]);
   });
 
-  it("[EXTRACT-010] an ampersand matches the word \"and\" in the outline, and the printed wording stays", () => {
-    const ol: OutlineNode[] = [{ title: "Ch", pdfPage: 2, children: [{ title: "Lamps and Wicks", pdfPage: 2, children: [] }] }];
-    const us = [heading(2, "H1", "CH"), heading(2, "H1", "LAMPS & WICKS"), unit(2, "P", BODY)];
+  it('[EXTRACT-010] an ampersand matches the word "and" in the outline, and the printed wording stays', () => {
+    const ol: OutlineNode[] = [
+      {
+        title: "Ch",
+        pdfPage: 2,
+        children: [{ title: "Lamps and Wicks", pdfPage: 2, children: [] }],
+      },
+    ];
+    const us = [
+      heading(2, "H1", "CH"),
+      heading(2, "H1", "LAMPS & WICKS"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "LAMPS & WICKS")?.heading?.source).toBe("outline");
+    expect(
+      placed.find((p) => p.text === "LAMPS & WICKS")?.heading?.source,
+    ).toBe("outline");
     expect(placed.at(-1)?.headings).toEqual(["Ch", "Lamps & Wicks"]);
   });
 
   it("[EXTRACT-032] a sidebar ends at the page break; its continuation is main flow and adds no level", () => {
-    const us = [...units().slice(0, 6), sidebarUnit(4, "The lamp must be trimmed weekly."), unit(4, "P", BODY)];
+    const us = [
+      ...units().slice(0, 6),
+      sidebarUnit(4, "The lamp must be trimmed weekly."),
+      unit(4, "P", BODY),
+    ];
     const placed = buildPaths(us, outline(), config, entry);
-    expect(placed.find((p) => p.text.startsWith("The lamp must"))?.headings).toEqual(["Hazard Appendix", "List of Hazards"]);
-    expect(placed.find((p) => p.pdfPage === 4 && p.text === BODY)?.headings).toEqual(["Hazard Appendix", "List of Hazards"]);
+    expect(
+      placed.find((p) => p.text.startsWith("The lamp must"))?.headings,
+    ).toEqual(["Hazard Appendix", "List of Hazards"]);
+    expect(
+      placed.find((p) => p.pdfPage === 4 && p.text === BODY)?.headings,
+    ).toEqual(["Hazard Appendix", "List of Hazards"]);
   });
 
   it("[EXTRACT-032] a Sect title must follow the page's main flow and be short", () => {
     const us = [
       unit(2, "P", BODY),
-      sidebarUnit(3, "A whole page inside one Sect is not a sidebar title at all, it is long text."),
+      sidebarUnit(
+        3,
+        "A whole page inside one Sect is not a sidebar title at all, it is long text.",
+      ),
       sidebarUnit(3, "More text in the same Sect."),
     ];
     const placed = buildPaths(us, [], config, entry);
-    expect(placed.every((p) => p.sidebar === undefined && p.heading === undefined)).toBe(true);
+    expect(
+      placed.every((p) => p.sidebar === undefined && p.heading === undefined),
+    ).toBe(true);
     const mixed = [unit(3, "P", BODY), sidebarUnit(3, "x".repeat(200))];
-    expect(buildPaths(mixed, [], config, entry).every((p) => p.sidebar === undefined)).toBe(true);
+    expect(
+      buildPaths(mixed, [], config, entry).every(
+        (p) => p.sidebar === undefined,
+      ),
+    ).toBe(true);
   });
 
   it("[EXTRACT-010] unmatched headings are children of the current outline node", () => {
     const ol: OutlineNode[] = [{ title: "Senses", pdfPage: 2, children: [] }];
-    const us = [heading(2, "H1", "SENSES"), heading(2, "H3", "DARKVISION"), heading(2, "H1", "LOW-LIGHT VISION"), heading(2, "H3", "SCENT")];
+    const us = [
+      heading(2, "H1", "SENSES"),
+      heading(2, "H3", "DARKVISION"),
+      heading(2, "H1", "LOW-LIGHT VISION"),
+      heading(2, "H3", "SCENT"),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.slice(1).map((p) => p.headings)).toEqual([["Senses", "Darkvision"], ["Senses", "Low-Light Vision"], ["Senses", "Scent"]]);
+    expect(placed.slice(1).map((p) => p.headings)).toEqual([
+      ["Senses", "Darkvision"],
+      ["Senses", "Low-Light Vision"],
+      ["Senses", "Scent"],
+    ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] only a chapter or appendix title page starts a new top level", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Glowmoths", pdfPage: 3, children: [] }, { title: "Oil", pdfPage: 4, children: [] }] },
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [
+          { title: "Glowmoths", pdfPage: 3, children: [] },
+          { title: "Oil", pdfPage: 4, children: [] },
+        ],
+      },
     ];
-    const us = [heading(2, "P", "LAMPS"), heading(3, "P", "GLOWMOTHS"), unit(3, "P", "x"), heading(4, "H1", "OIL")];
+    const us = [
+      heading(2, "P", "LAMPS"),
+      heading(3, "P", "GLOWMOTHS"),
+      unit(3, "P", "x"),
+      heading(4, "H1", "OIL"),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "OIL")?.headings).toEqual(["Lamps", "Oil"]);
-    expect(placed.find((p) => p.text === "GLOWMOTHS")?.headings).toEqual(["Lamps", "Glowmoths"]);
+    expect(placed.find((p) => p.text === "OIL")?.headings).toEqual([
+      "Lamps",
+      "Oil",
+    ]);
+    expect(placed.find((p) => p.text === "GLOWMOTHS")?.headings).toEqual([
+      "Lamps",
+      "Glowmoths",
+    ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a lone title matching a prefixed outline node roots", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: Lamps", pdfPage: 1, children: [{ title: "Chapter 2: Oil", pdfPage: 2, children: [] }] },
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 1,
+        children: [{ title: "Chapter 2: Oil", pdfPage: 2, children: [] }],
+      },
     ];
-    const placed = buildPaths([heading(1, "P", "LAMPS"), heading(2, "P", "OIL")], ol, config, entry);
+    const placed = buildPaths(
+      [heading(1, "P", "LAMPS"), heading(2, "P", "OIL")],
+      ol,
+      config,
+      entry,
+    );
     expect(placed[1]?.headings).toEqual(["Oil"]);
   });
 
   it("[EXTRACT-010] body-size helpers are exported", async () => {
     const m = await import("../../extract/headings.ts");
     expect(m.sizeMode([unit(1, "P", BODY)])).toBe(10);
-    expect(m.isStyledHeading(heading(1, "P", "X"), 10, new Set(["FixtureHeading"]))).toBe(true);
-    expect(m.isStyledHeading(unit(1, "P", "X"), 10, new Set(["FixtureHeading"]))).toBe(false);
+    expect(
+      m.isStyledHeading(heading(1, "P", "X"), 10, new Set(["FixtureHeading"])),
+    ).toBe(true);
+    expect(
+      m.isStyledHeading(unit(1, "P", "X"), 10, new Set(["FixtureHeading"])),
+    ).toBe(false);
   });
 });
 
 describe("buildPaths unmatched headings and sidebars", () => {
   it("[EXTRACT-010] an unmatched heading does not nest under the previous chapter's deepest heading", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: One", pdfPage: 1, children: [{ title: "A", pdfPage: 1, children: [{ title: "Deep", pdfPage: 1, children: [] }] }] },
+      {
+        title: "Chapter 1: One",
+        pdfPage: 1,
+        children: [
+          {
+            title: "A",
+            pdfPage: 1,
+            children: [{ title: "Deep", pdfPage: 1, children: [] }],
+          },
+        ],
+      },
       { title: "Chapter 2: Two", pdfPage: 2, children: [] },
     ];
-    const us = [heading(1, "H1", "ONE"), heading(1, "H2", "A"), heading(1, "H3", "DEEP"), unit(1, "P", BODY), heading(2, "H1", "PREFACE"), unit(2, "P", BODY)];
+    const us = [
+      heading(1, "H1", "ONE"),
+      heading(1, "H2", "A"),
+      heading(1, "H3", "DEEP"),
+      unit(1, "P", BODY),
+      heading(2, "H1", "PREFACE"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "PREFACE")?.headings).toEqual(["Preface"]);
+    expect(placed.find((p) => p.text === "PREFACE")?.headings).toEqual([
+      "Preface",
+    ]);
     expect(placed.at(-1)?.headings).toEqual(["Preface"]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a typo'd chapter title page roots via its chapter outline node", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: One", pdfPage: 1, children: [{ title: "A", pdfPage: 1, children: [] }] },
-      { title: "Chapter 2: Charater Creation", pdfPage: 2, children: [{ title: "Names", pdfPage: 3, children: [] }] },
+      {
+        title: "Chapter 1: One",
+        pdfPage: 1,
+        children: [{ title: "A", pdfPage: 1, children: [] }],
+      },
+      {
+        title: "Chapter 2: Charater Creation",
+        pdfPage: 2,
+        children: [{ title: "Names", pdfPage: 3, children: [] }],
+      },
     ];
-    const us = [heading(1, "P", "ONE"), heading(1, "H1", "A"), heading(2, "P", "CHARACTER CREATION"), unit(3, "P", BODY), heading(3, "H1", "NAMES"), unit(3, "P", BODY)];
+    const us = [
+      heading(1, "P", "ONE"),
+      heading(1, "H1", "A"),
+      heading(2, "P", "CHARACTER CREATION"),
+      unit(3, "P", BODY),
+      heading(3, "H1", "NAMES"),
+      unit(3, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "CHARACTER CREATION")?.headings).toEqual(["Character Creation"]);
+    expect(
+      placed.find((p) => p.text === "CHARACTER CREATION")?.headings,
+    ).toEqual(["Character Creation"]);
     expect(placed.at(-1)?.headings).toEqual(["Character Creation", "Names"]);
   });
 
   it("[EXTRACT-032] a too-long first Sect unit leaves the sidebar untitled and flagged", () => {
-    const us = [unit(3, "P", BODY), sidebarUnit(3, "x".repeat(200)), sidebarUnit(3, "tail")];
+    const us = [
+      unit(3, "P", BODY),
+      sidebarUnit(3, "x".repeat(200)),
+      sidebarUnit(3, "tail"),
+    ];
     const placed = buildPaths(us, [], config, entry);
-    expect(placed.slice(1).every((p) => p.heading === undefined && p.needsReview?.includes("sidebar-untitled"))).toBe(true);
+    expect(
+      placed
+        .slice(1)
+        .every(
+          (p) =>
+            p.heading === undefined &&
+            p.needsReview?.includes("sidebar-untitled"),
+        ),
+    ).toBe(true);
   });
 
   it("[EXTRACT-032] a titled Sect sidebar on the page after a sidebar starts a new sidebar", () => {
@@ -229,8 +443,12 @@ describe("buildPaths unmatched headings and sidebars", () => {
       sidebarUnit(4, "Use sharp shears."),
     ];
     const placed = buildPaths(us, outline(), config, entry);
-    expect(placed.find((p) => p.text === "Trim the wick weekly.")?.headings.at(-1)).toBe("List of Hazards");
-    expect(placed.find((p) => p.text === "Use sharp shears.")?.headings.at(-1)).toBe("Wick Care");
+    expect(
+      placed.find((p) => p.text === "Trim the wick weekly.")?.headings.at(-1),
+    ).toBe("List of Hazards");
+    expect(
+      placed.find((p) => p.text === "Use sharp shears.")?.headings.at(-1),
+    ).toBe("Wick Care");
   });
 });
 
@@ -240,7 +458,15 @@ describe("buildPaths typo'd outline nodes", () => {
       {
         title: "Playing the Game",
         pdfPage: 2,
-        children: [{ title: "Conditons Appendix", pdfPage: 2, children: [{ title: "List of Conditions", pdfPage: 3, children: [] }] }],
+        children: [
+          {
+            title: "Conditons Appendix",
+            pdfPage: 2,
+            children: [
+              { title: "List of Conditions", pdfPage: 3, children: [] },
+            ],
+          },
+        ],
       },
     ];
     const us = [
@@ -250,8 +476,16 @@ describe("buildPaths typo'd outline nodes", () => {
       unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "OFF-GUARD")?.headings).toEqual(["Conditions Appendix", "List of Conditions", "Off-Guard"]);
-    expect(placed.at(-1)?.headings).toEqual(["Conditions Appendix", "List of Conditions", "Off-Guard"]);
+    expect(placed.find((p) => p.text === "OFF-GUARD")?.headings).toEqual([
+      "Conditions Appendix",
+      "List of Conditions",
+      "Off-Guard",
+    ]);
+    expect(placed.at(-1)?.headings).toEqual([
+      "Conditions Appendix",
+      "List of Conditions",
+      "Off-Guard",
+    ]);
   });
 });
 
@@ -265,7 +499,12 @@ describe("buildPaths class features", () => {
 });
 
 describe("buildPaths numbered Sects", () => {
-  const sect = (pdfPage: number, n: number, text: string, extra: Partial<Unit> = {}): Unit => sidebarUnit(pdfPage, text, { sect: n, ...extra });
+  const sect = (
+    pdfPage: number,
+    n: number,
+    text: string,
+    extra: Partial<Unit> = {},
+  ): Unit => sidebarUnit(pdfPage, text, { sect: n, ...extra });
 
   it("[EXTRACT-032] a Sect sidebar ends where its Sect ends, when the main flow is itself in Sects", () => {
     const us = [
@@ -281,20 +520,43 @@ describe("buildPaths numbered Sects", () => {
   });
 
   it("[EXTRACT-032] a numbered Sect sidebar does not carry onto the next page", () => {
-    const us = [sect(3, 1, BODY), sect(3, 2, "LAMP SAFETY", { font: "FixtureSidebar" }), sect(3, 2, "Never leave a lamp burning."), sect(4, 1, "Body of the next page.")];
+    const us = [
+      sect(3, 1, BODY),
+      sect(3, 2, "LAMP SAFETY", { font: "FixtureSidebar" }),
+      sect(3, 2, "Never leave a lamp burning."),
+      sect(4, 1, "Body of the next page."),
+    ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(placed[3]?.sidebar).toBeUndefined();
   });
 
-  const boxed = (pdfPage: number, n: number, text: string, bbox: [number, number, number, number], extra: Partial<Unit> = {}): Unit => sect(pdfPage, n, text, { bbox, ...extra });
-  const sub = (n: number, text: string, bbox: [number, number, number, number]): Unit => boxed(3, n, text, bbox, { size: 12 });
+  const boxed = (
+    pdfPage: number,
+    n: number,
+    text: string,
+    bbox: [number, number, number, number],
+    extra: Partial<Unit> = {},
+  ): Unit => sect(pdfPage, n, text, { bbox, ...extra });
+  const sub = (
+    n: number,
+    text: string,
+    bbox: [number, number, number, number],
+  ): Unit => boxed(3, n, text, bbox, { size: 12 });
 
   it("[EXTRACT-032] a subheading in a boxed sidebar is a level under the sidebar title, and its text keeps the sidebar", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [85, 500, 538, 560]),
-      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], { font: "FixtureSidebar", size: 12 }),
-      boxed(3, 2, "Read these notes before you light a lamp.", [97, 400, 526, 440]),
+      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], {
+        font: "FixtureSidebar",
+        size: 12,
+      }),
+      boxed(
+        3,
+        2,
+        "Read these notes before you light a lamp.",
+        [97, 400, 526, 440],
+      ),
       sub(3, "Oil", [97, 380, 140, 392]),
       boxed(3, 3, "Use only clean oil.", [97, 300, 303, 370]),
       sub(3, "Wicks", [321, 380, 370, 392]),
@@ -319,36 +581,72 @@ describe("buildPaths numbered Sects", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [85, 500, 538, 560]),
-      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], { font: "FixtureSidebar" }),
-      boxed(3, 2, "Read these notes before you light a lamp.", [97, 400, 526, 440]),
-      boxed(3, 3, "Step Two: Trim the Wick", [97, 300, 300, 314], { font: "FixtureHeading", size: 14 }),
+      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], {
+        font: "FixtureSidebar",
+      }),
+      boxed(
+        3,
+        2,
+        "Read these notes before you light a lamp.",
+        [97, 400, 526, 440],
+      ),
+      boxed(3, 3, "Step Two: Trim the Wick", [97, 300, 300, 314], {
+        font: "FixtureHeading",
+        size: 14,
+      }),
       boxed(3, 3, "Cut the wick short.", [97, 200, 526, 290]),
       boxed(3, 3, "Light it again.", [97, 100, 526, 190]),
     ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(placed[2]?.sidebar).toBe("Lamp Safety");
     expect(placed[3]?.sidebar).toBe("Lamp Safety");
-    expect(placed[4]?.headings).toEqual(["List of Hazards", "Step Two: Trim the Wick"]);
+    expect(placed[4]?.headings).toEqual([
+      "List of Hazards",
+      "Step Two: Trim the Wick",
+    ]);
     expect(placed[4]?.sidebar).not.toBe("Lamp Safety");
-    expect(placed[5]?.headings).toEqual(["List of Hazards", "Step Two: Trim the Wick"]);
+    expect(placed[5]?.headings).toEqual([
+      "List of Hazards",
+      "Step Two: Trim the Wick",
+    ]);
     expect(placed[5]?.sidebar).not.toBe("Lamp Safety");
-    expect(placed[6]?.headings).toEqual(["List of Hazards", "Step Two: Trim the Wick"]);
+    expect(placed[6]?.headings).toEqual([
+      "List of Hazards",
+      "Step Two: Trim the Wick",
+    ]);
   });
 
   it("[EXTRACT-032] a heading below a box in the same Sect as the box (a column set as one Sect) is the main flow", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [85, 500, 538, 560]),
-      boxed(3, 1, "LAMP SAFETY", [97, 450, 526, 462], { font: "FixtureSidebar" }),
-      boxed(3, 1, "Read these notes before you light a lamp.", [97, 400, 526, 440]),
-      boxed(3, 1, "STEP TWO: TRIM THE WICK", [97, 300, 300, 314], { role: "H2", font: "FixtureHeading", size: 14 }),
+      boxed(3, 1, "LAMP SAFETY", [97, 450, 526, 462], {
+        font: "FixtureSidebar",
+      }),
+      boxed(
+        3,
+        1,
+        "Read these notes before you light a lamp.",
+        [97, 400, 526, 440],
+      ),
+      boxed(3, 1, "STEP TWO: TRIM THE WICK", [97, 300, 300, 314], {
+        role: "H2",
+        font: "FixtureHeading",
+        size: 14,
+      }),
       boxed(3, 1, "Cut the wick short.", [97, 200, 526, 290]),
     ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(placed[3]?.sidebar).toBe("Lamp Safety");
-    expect(placed[4]?.headings).toEqual(["List of Hazards", "Step Two: Trim the Wick"]);
+    expect(placed[4]?.headings).toEqual([
+      "List of Hazards",
+      "Step Two: Trim the Wick",
+    ]);
     expect(placed[4]?.sidebar).toBeUndefined();
-    expect(placed[5]?.headings).toEqual(["List of Hazards", "Step Two: Trim the Wick"]);
+    expect(placed[5]?.headings).toEqual([
+      "List of Hazards",
+      "Step Two: Trim the Wick",
+    ]);
     expect(placed[5]?.sidebar).toBeUndefined();
   });
 
@@ -360,11 +658,23 @@ describe("buildPaths numbered Sects", () => {
       const us = [
         heading(3, "H1", "LIST OF HAZARDS"),
         boxed(3, 1, BODY, [321, 480, 538, 560]),
-        boxed(3, 1, "LAMP SAFETY", [391, 455, 468, 467], { font: "FixtureSidebar", size: 12 }),
-        boxed(3, 1, "Read these notes before you light a lamp.", [333, 400, 526, 452]),
+        boxed(3, 1, "LAMP SAFETY", [391, 455, 468, 467], {
+          font: "FixtureSidebar",
+          size: 12,
+        }),
+        boxed(
+          3,
+          1,
+          "Read these notes before you light a lamp.",
+          [333, 400, 526, 452],
+        ),
         boxed(3, 1, "STEP TWO: TRIM THE WICK", [331, 374, 470, 388], step),
         boxed(3, 1, "Cut the wick short.", [321, 330, 538, 364]),
-        boxed(3, 1, "WICK STORAGE", [321, 312, 400, 323], { role: "H2", font: "FixtureHeading", size: 11 }),
+        boxed(3, 1, "WICK STORAGE", [321, 312, 400, 323], {
+          role: "H2",
+          font: "FixtureHeading",
+          size: 11,
+        }),
         boxed(3, 1, "Keep spare wicks dry.", [321, 260, 538, 309]),
       ];
       const placed = buildPaths(us, outline(), config, entry);
@@ -385,8 +695,16 @@ describe("buildPaths numbered Sects", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [321, 480, 538, 560]),
-      boxed(3, 1, "LAMP SAFETY", [391, 455, 468, 467], { font: "FixtureSidebar", size: 12 }),
-      boxed(3, 1, "Read these notes before you light a lamp.", [333, 400, 526, 452]),
+      boxed(3, 1, "LAMP SAFETY", [391, 455, 468, 467], {
+        font: "FixtureSidebar",
+        size: 12,
+      }),
+      boxed(
+        3,
+        1,
+        "Read these notes before you light a lamp.",
+        [333, 400, 526, 452],
+      ),
       boxed(3, 1, "Wicks", [333, 384, 370, 396], { size: 12 }),
       boxed(3, 1, "Trim a wick before each use.", [333, 330, 526, 381]),
     ];
@@ -400,17 +718,34 @@ describe("buildPaths numbered Sects", () => {
 
   it("[EXTRACT-032] a structural heading printed with a box's name is a main-flow level, and the box's title is the plain unit", () => {
     const us = [
-      boxed(3, 1, "LIST OF HAZARDS", [65, 600, 283, 620], { role: "H1", font: "FixtureHeading", size: 16 }),
-      boxed(3, 1, "LAMP SAFETY", [75, 395, 159, 409], { role: "H1", font: "FixtureHeading", size: 14 }),
+      boxed(3, 1, "LIST OF HAZARDS", [65, 600, 283, 620], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
+      boxed(3, 1, "LAMP SAFETY", [75, 395, 159, 409], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 14,
+      }),
       boxed(3, 1, "Keep a lamp away from curtains.", [65, 339, 283, 384]),
       boxed(3, 2, "LAMP SAFETY", [116, 711, 158, 723], { size: 12 }),
       boxed(3, 2, "1. Check the oil.", [77, 627, 197, 708]),
     ];
     const placed = buildPaths(us, outline(), config, entry);
-    expect(placed.find((p) => p.text === "LAMP SAFETY" && p.role === "H1")?.sidebar).toBeUndefined();
-    expect(find(placed, "Keep a lamp away from curtains.")?.sidebar).toBeUndefined();
-    expect(find(placed, "Keep a lamp away from curtains.")?.headings).toEqual(["List of Hazards", "Lamp Safety"]);
-    expect(placed.find((p) => p.text === "LAMP SAFETY" && p.role === "P")?.sidebar).toBe("Lamp Safety");
+    expect(
+      placed.find((p) => p.text === "LAMP SAFETY" && p.role === "H1")?.sidebar,
+    ).toBeUndefined();
+    expect(
+      find(placed, "Keep a lamp away from curtains.")?.sidebar,
+    ).toBeUndefined();
+    expect(find(placed, "Keep a lamp away from curtains.")?.headings).toEqual([
+      "List of Hazards",
+      "Lamp Safety",
+    ]);
+    expect(
+      placed.find((p) => p.text === "LAMP SAFETY" && p.role === "P")?.sidebar,
+    ).toBe("Lamp Safety");
     expect(find(placed, "1. Check the oil.")?.sidebar).toBe("Lamp Safety");
   });
 
@@ -418,7 +753,10 @@ describe("buildPaths numbered Sects", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [321, 480, 538, 560]),
-      boxed(3, 1, "LAMP SAFETY", [391, 455, 468, 467], { font: "FixtureSidebar", size: 12 }),
+      boxed(3, 1, "LAMP SAFETY", [391, 455, 468, 467], {
+        font: "FixtureSidebar",
+        size: 12,
+      }),
       boxed(3, 1, "Wicks", [333, 420, 370, 432], { size: 12 }),
       boxed(3, 1, "Trim a wick before each use.", [333, 370, 526, 417]),
     ];
@@ -431,11 +769,24 @@ describe("buildPaths numbered Sects", () => {
   });
 
   // A page whose text is all in Sects, with the box titles set in the styled heading font at 12 points.
-  const titled = (n: number, text: string, bbox: [number, number, number, number]): Unit => boxed(3, n, text, bbox, { font: "FixtureHeading", size: 12 });
+  const titled = (
+    n: number,
+    text: string,
+    bbox: [number, number, number, number],
+  ): Unit => boxed(3, n, text, bbox, { font: "FixtureHeading", size: 12 });
   const stepPage = (): Unit[] => [
     titled(1, "LAMP SAFETY", [135, 291, 212, 303]),
-    boxed(3, 1, "Read these notes before you light a lamp.", [77, 111, 271, 288]),
-    boxed(3, 1, "STEP TWO: TRIM THE WICK", [75, 71, 206, 97], { role: "H1", font: "FixtureHeading", size: 14 }),
+    boxed(
+      3,
+      1,
+      "Read these notes before you light a lamp.",
+      [77, 111, 271, 288],
+    ),
+    boxed(3, 1, "STEP TWO: TRIM THE WICK", [75, 71, 206, 97], {
+      role: "H1",
+      font: "FixtureHeading",
+      size: 14,
+    }),
     boxed(3, 1, "Cut the wick short.", [301, 135, 518, 228]),
     titled(1, "LAMP SAFETY", [371, 111, 448, 123]),
     boxed(3, 1, "Turn the lamp down before you trim it.", [313, 51, 506, 108]),
@@ -455,7 +806,12 @@ describe("buildPaths numbered Sects", () => {
     const us = [
       ...stepPage(),
       titled(2, "WICK OVERVIEW", [224, 711, 359, 723]),
-      boxed(3, 2, "Every lamp has a wick and a reservoir.", [77, 579, 506, 708]),
+      boxed(
+        3,
+        2,
+        "Every lamp has a wick and a reservoir.",
+        [77, 579, 506, 708],
+      ),
       sub(3, "Oil", [137, 555, 210, 566]),
       boxed(3, 3, "Use only clean oil.", [77, 459, 283, 552]),
       sub(3, "Wicks", [375, 483, 444, 494]),
@@ -463,19 +819,36 @@ describe("buildPaths numbered Sects", () => {
     ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(find(placed, "WICK OVERVIEW")?.sidebar).toBe("Wick Overview");
-    expect(find(placed, "WICK OVERVIEW")?.headings.at(-1)).toBe("Wick Overview");
-    expect(find(placed, "Every lamp has a wick and a reservoir.")?.sidebar).toBe("Wick Overview");
-    expect(find(placed, "Oil")?.headings.slice(-2)).toEqual(["Wick Overview", "Oil"]);
+    expect(find(placed, "WICK OVERVIEW")?.headings.at(-1)).toBe(
+      "Wick Overview",
+    );
+    expect(
+      find(placed, "Every lamp has a wick and a reservoir.")?.sidebar,
+    ).toBe("Wick Overview");
+    expect(find(placed, "Oil")?.headings.slice(-2)).toEqual([
+      "Wick Overview",
+      "Oil",
+    ]);
     expect(find(placed, "Use only clean oil.")?.sidebar).toBe("Wick Overview");
-    expect(find(placed, "Wicks")?.headings.slice(-2)).toEqual(["Wick Overview", "Wicks"]);
-    expect(find(placed, "Trim a wick before each use.")?.sidebar).toBe("Wick Overview");
-    expect(find(placed, "Trim a wick before each use.")?.headings.slice(-2)).toEqual(["Wick Overview", "Wicks"]);
+    expect(find(placed, "Wicks")?.headings.slice(-2)).toEqual([
+      "Wick Overview",
+      "Wicks",
+    ]);
+    expect(find(placed, "Trim a wick before each use.")?.sidebar).toBe(
+      "Wick Overview",
+    );
+    expect(
+      find(placed, "Trim a wick before each use.")?.headings.slice(-2),
+    ).toEqual(["Wick Overview", "Wicks"]);
   });
 
   it("[EXTRACT-032] on a page all in Sects, a later Sect that opens with a heading in another face than the page's box titles is the main flow", () => {
     const us = [
       ...stepPage(),
-      boxed(3, 2, "STEP THREE: LIGHT THE LAMP", [224, 711, 359, 725], { font: "FixtureHeading", size: 14 }),
+      boxed(3, 2, "STEP THREE: LIGHT THE LAMP", [224, 711, 359, 725], {
+        font: "FixtureHeading",
+        size: 14,
+      }),
       boxed(3, 2, "Strike a match.", [77, 663, 506, 708]),
     ];
     const placed = buildPaths(us, outline(), config, entry);
@@ -486,39 +859,77 @@ describe("buildPaths numbered Sects", () => {
   it("[EXTRACT-032] a box found by its face sits under the printed level that holds its outline node, not the level open where it is read", () => {
     const nodes = outline();
     const hazards = nodes[1]?.children[0]?.children[0];
-    hazards?.children.push({ title: "Wick Overview", pdfPage: 3, children: [] }, { title: "Step Two: Trim the Wick", pdfPage: 3, children: [] });
+    hazards?.children.push(
+      { title: "Wick Overview", pdfPage: 3, children: [] },
+      { title: "Step Two: Trim the Wick", pdfPage: 3, children: [] },
+    );
     const us = [
-      boxed(3, 1, "LIST OF HAZARDS", [75, 740, 206, 760], { role: "H1", font: "FixtureHeading", size: 16 }),
+      boxed(3, 1, "LIST OF HAZARDS", [75, 740, 206, 760], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       ...stepPage(),
       titled(2, "WICK OVERVIEW", [224, 711, 359, 723]),
-      boxed(3, 2, "Every lamp has a wick and a reservoir.", [77, 579, 506, 708]),
+      boxed(
+        3,
+        2,
+        "Every lamp has a wick and a reservoir.",
+        [77, 579, 506, 708],
+      ),
     ];
     const placed = buildPaths(us, nodes, config, entry);
-    expect(find(placed, "STEP TWO: TRIM THE WICK")?.headings).toEqual(["List of Hazards", "Step Two: Trim the Wick"]);
-    expect(find(placed, "WICK OVERVIEW")?.headings).toEqual(["List of Hazards", "Wick Overview"]);
+    expect(find(placed, "STEP TWO: TRIM THE WICK")?.headings).toEqual([
+      "List of Hazards",
+      "Step Two: Trim the Wick",
+    ]);
+    expect(find(placed, "WICK OVERVIEW")?.headings).toEqual([
+      "List of Hazards",
+      "Wick Overview",
+    ]);
     expect(find(placed, "WICK OVERVIEW")?.heading?.level).toBe(2);
-    expect(find(placed, "Every lamp has a wick and a reservoir.")?.headings).toEqual(["List of Hazards", "Wick Overview"]);
-    expect(find(placed, "Every lamp has a wick and a reservoir.")?.sidebar).toBe("Wick Overview");
+    expect(
+      find(placed, "Every lamp has a wick and a reservoir.")?.headings,
+    ).toEqual(["List of Hazards", "Wick Overview"]);
+    expect(
+      find(placed, "Every lamp has a wick and a reservoir.")?.sidebar,
+    ).toBe("Wick Overview");
   });
 
   it("[EXTRACT-032] on a page all in Sects, a title in a box title's font and size that is alone in its Sect is a heading, not a box", () => {
     const us = [
       ...stepPage(),
       titled(2, "WICK OVERVIEW", [77, 711, 506, 723]),
-      boxed(3, 3, "Every lamp has a wick and a reservoir.", [77, 579, 506, 708]),
+      boxed(
+        3,
+        3,
+        "Every lamp has a wick and a reservoir.",
+        [77, 579, 506, 708],
+      ),
     ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(find(placed, "WICK OVERVIEW")?.sidebar).toBeUndefined();
-    expect(find(placed, "Every lamp has a wick and a reservoir.")?.sidebar).toBeUndefined();
-    expect(find(placed, "Every lamp has a wick and a reservoir.")?.headings.at(-1)).toBe("Wick Overview");
+    expect(
+      find(placed, "Every lamp has a wick and a reservoir.")?.sidebar,
+    ).toBeUndefined();
+    expect(
+      find(placed, "Every lamp has a wick and a reservoir.")?.headings.at(-1),
+    ).toBe("Wick Overview");
   });
 
   it("[EXTRACT-032] a caption at the foot of the page below a box is not nested under the box", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [85, 500, 538, 560]),
-      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], { font: "FixtureSidebar" }),
-      boxed(3, 2, "Read these notes before you light a lamp.", [97, 400, 526, 440]),
+      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], {
+        font: "FixtureSidebar",
+      }),
+      boxed(
+        3,
+        2,
+        "Read these notes before you light a lamp.",
+        [97, 400, 526, 440],
+      ),
       boxed(3, 3, "Lamp In A Cellar", [97, 40, 200, 52], { size: 12 }),
     ];
     const placed = buildPaths(us, outline(), config, entry);
@@ -530,19 +941,50 @@ describe("buildPaths numbered Sects", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
       boxed(3, 1, BODY, [85, 500, 538, 560]),
-      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], { font: "FixtureSidebar" }),
-      boxed(3, 2, "Read these notes before you light a lamp.", [97, 400, 526, 440]),
-      boxed(3, 3, "WICK CARE", [97, 300, 200, 312], { role: "H2", font: "FixtureHeading", size: 14 }),
+      boxed(3, 2, "LAMP SAFETY", [97, 450, 526, 462], {
+        font: "FixtureSidebar",
+      }),
+      boxed(
+        3,
+        2,
+        "Read these notes before you light a lamp.",
+        [97, 400, 526, 440],
+      ),
+      boxed(3, 3, "WICK CARE", [97, 300, 200, 312], {
+        role: "H2",
+        font: "FixtureHeading",
+        size: 14,
+      }),
     ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(placed[4]?.headings).toEqual(["List of Hazards", "Wick Care"]);
   });
 
   const wickOutline: OutlineNode[] = [
-    { title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Wick Care", pdfPage: 3, children: [{ title: "Soot Lore", pdfPage: 3, children: [] }] }] },
+    {
+      title: "Chapter 1: Lamps",
+      pdfPage: 2,
+      children: [
+        {
+          title: "Wick Care",
+          pdfPage: 3,
+          children: [{ title: "Soot Lore", pdfPage: 3, children: [] }],
+        },
+      ],
+    },
   ];
-  const wide = (pdfPage: number, n: number, text: string, extra: Partial<Unit> = {}): Unit => sect(pdfPage, n, text, { bbox: [240, 400, 540, 460], ...extra });
-  const narrow = (pdfPage: number, n: number, text: string, extra: Partial<Unit> = {}): Unit => sect(pdfPage, n, text, { bbox: [85, 300, 224, 380], ...extra });
+  const wide = (
+    pdfPage: number,
+    n: number,
+    text: string,
+    extra: Partial<Unit> = {},
+  ): Unit => sect(pdfPage, n, text, { bbox: [240, 400, 540, 460], ...extra });
+  const narrow = (
+    pdfPage: number,
+    n: number,
+    text: string,
+    extra: Partial<Unit> = {},
+  ): Unit => sect(pdfPage, n, text, { bbox: [85, 300, 224, 380], ...extra });
 
   it("[EXTRACT-032] a heading in a narrow margin Sect beside a main flow in Sects is a level that ends with its Sect and at the page break", () => {
     const us = [
@@ -554,11 +996,24 @@ describe("buildPaths numbered Sects", () => {
       wide(4, 1, "The wick care text goes on over the page."),
     ];
     const placed = buildPaths(us, wickOutline, config, entry);
-    expect(placed.map((u) => u.headings)).toEqual([["Wick Care"], ["Wick Care"], ["Wick Care"], ["Wick Care", "Soot Lore"], ["Wick Care", "Soot Lore"], ["Wick Care"]]);
+    expect(placed.map((u) => u.headings)).toEqual([
+      ["Wick Care"],
+      ["Wick Care"],
+      ["Wick Care"],
+      ["Wick Care", "Soot Lore"],
+      ["Wick Care", "Soot Lore"],
+      ["Wick Care"],
+    ]);
   });
 
   it("[EXTRACT-032] a heading in a margin Sect set smaller than the Sect's open heading, with no outline node, is a level under it", () => {
-    const lampOutline: OutlineNode[] = [{ title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Wick Care", pdfPage: 3, children: [] }] }];
+    const lampOutline: OutlineNode[] = [
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [{ title: "Wick Care", pdfPage: 3, children: [] }],
+      },
+    ];
     const sub = { role: "H3", font: "FixtureSub", size: 10 };
     const us = [
       wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }),
@@ -576,35 +1031,86 @@ describe("buildPaths numbered Sects", () => {
     ];
     const placed = buildPaths(us, lampOutline, config, entry);
     expect(placed.map((u) => u.headings)).toEqual([
-      ["Wick Care"], ["Wick Care"], ["Wick Care"], ["Wick Care"], ["Wick Care"],
-      ["Wick Care", "Trimming Notes"], ["Wick Care", "Trimming Notes"],
-      ["Wick Care", "Trimming Notes", "Short Wick"], ["Wick Care", "Trimming Notes", "Short Wick"],
-      ["Wick Care", "Trimming Notes", "Long Wick"], ["Wick Care", "Trimming Notes", "Long Wick"],
+      ["Wick Care"],
+      ["Wick Care"],
+      ["Wick Care"],
+      ["Wick Care"],
+      ["Wick Care"],
+      ["Wick Care", "Trimming Notes"],
+      ["Wick Care", "Trimming Notes"],
+      ["Wick Care", "Trimming Notes", "Short Wick"],
+      ["Wick Care", "Trimming Notes", "Short Wick"],
+      ["Wick Care", "Trimming Notes", "Long Wick"],
+      ["Wick Care", "Trimming Notes", "Long Wick"],
       ["Wick Care"],
     ]);
   });
 
   describe("a margin heading is not a subheading of the margin Sect's open heading", () => {
-    const lampOutline = (children: OutlineNode[] = []): OutlineNode[] => [{ title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Wick Care", pdfPage: 3, children }] }];
+    const lampOutline = (children: OutlineNode[] = []): OutlineNode[] => [
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [{ title: "Wick Care", pdfPage: 3, children }],
+      },
+    ];
     const sub = { role: "H3", font: "FixtureSub" };
     const lead = (): Unit[] => [
-      wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }), wide(3, 1, BODY), wide(3, 1, BODY), wide(3, 1, BODY), wide(3, 1, BODY),
-      narrow(3, 2, "TRIMMING NOTES", { font: "FixtureHeading", size: 12 }), narrow(3, 2, "Each wick is trimmed to its own length."),
+      wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }),
+      wide(3, 1, BODY),
+      wide(3, 1, BODY),
+      wide(3, 1, BODY),
+      wide(3, 1, BODY),
+      narrow(3, 2, "TRIMMING NOTES", { font: "FixtureHeading", size: 12 }),
+      narrow(3, 2, "Each wick is trimmed to its own length."),
     ];
 
     it("[EXTRACT-032] one with an outline node is placed at that node", () => {
-      const us = [...lead(), narrow(3, 2, "Short Wick", { ...sub, size: 10 }), narrow(3, 2, "Trim it to a finger's width.")];
-      const placed = buildPaths(us, lampOutline([{ title: "Short Wick", pdfPage: 3, children: [] }]), config, entry);
-      expect(find(placed, "Short Wick")?.heading).toEqual({ level: 2, source: "outline" });
-      expect(find(placed, "Short Wick")?.headings).toEqual(["Wick Care", "Short Wick"]);
-      expect(find(placed, "Trim it to a finger's width.")?.headings).toEqual(["Wick Care", "Short Wick"]);
+      const us = [
+        ...lead(),
+        narrow(3, 2, "Short Wick", { ...sub, size: 10 }),
+        narrow(3, 2, "Trim it to a finger's width."),
+      ];
+      const placed = buildPaths(
+        us,
+        lampOutline([{ title: "Short Wick", pdfPage: 3, children: [] }]),
+        config,
+        entry,
+      );
+      expect(find(placed, "Short Wick")?.heading).toEqual({
+        level: 2,
+        source: "outline",
+      });
+      expect(find(placed, "Short Wick")?.headings).toEqual([
+        "Wick Care",
+        "Short Wick",
+      ]);
+      expect(find(placed, "Trim it to a finger's width.")?.headings).toEqual([
+        "Wick Care",
+        "Short Wick",
+      ]);
     });
 
     it("[EXTRACT-032] one set as large as, or larger than, the open margin heading is its sibling", () => {
       for (const size of [12, 14]) {
-        const placed = buildPaths([...lead(), narrow(3, 2, "Short Wick", { ...sub, size }), narrow(3, 2, "Trim it to a finger's width.")], lampOutline(), config, entry);
-        expect(find(placed, "Short Wick")?.headings).toEqual(["Wick Care", "Short Wick"]);
-        expect(find(placed, "Trim it to a finger's width.")?.headings).toEqual(["Wick Care", "Short Wick"]);
+        const placed = buildPaths(
+          [
+            ...lead(),
+            narrow(3, 2, "Short Wick", { ...sub, size }),
+            narrow(3, 2, "Trim it to a finger's width."),
+          ],
+          lampOutline(),
+          config,
+          entry,
+        );
+        expect(find(placed, "Short Wick")?.headings).toEqual([
+          "Wick Care",
+          "Short Wick",
+        ]);
+        expect(find(placed, "Trim it to a finger's width.")?.headings).toEqual([
+          "Wick Care",
+          "Short Wick",
+        ]);
       }
     });
   });
@@ -624,7 +1130,12 @@ describe("buildPaths numbered Sects", () => {
 
 describe("buildPaths unnumbered Sects", () => {
   it("[EXTRACT-032] a Sect sidebar whose Sects carry no ordinal still ends at the page break", () => {
-    const us = [unit(3, "P", BODY), sidebarUnit(3, "LAMP SAFETY", { font: "FixtureSidebar" }), sidebarUnit(3, "Never leave a lamp burning."), sidebarUnit(4, "Body of the next page.")];
+    const us = [
+      unit(3, "P", BODY),
+      sidebarUnit(3, "LAMP SAFETY", { font: "FixtureSidebar" }),
+      sidebarUnit(3, "Never leave a lamp burning."),
+      sidebarUnit(4, "Body of the next page."),
+    ];
     const placed = buildPaths(us, outline(), config, entry);
     expect(placed[2]?.sidebar).toBe("Lamp Safety");
     expect(placed[3]?.sidebar).toBeUndefined();
@@ -632,45 +1143,90 @@ describe("buildPaths unnumbered Sects", () => {
 });
 
 describe("buildPaths printed order", () => {
-  const at = (n: number, text: string, bbox: [number, number, number, number], extra: Partial<Unit> = {}): Unit => sidebarUnit(3, text, { sect: n, bbox, ...extra });
+  const at = (
+    n: number,
+    text: string,
+    bbox: [number, number, number, number],
+    extra: Partial<Unit> = {},
+  ): Unit => sidebarUnit(3, text, { sect: n, bbox, ...extra });
   const LONG = "The wick care text runs down both columns of the page.";
 
   it("[EXTRACT-034] a box read after the main flow is placed before the first main-flow unit printed below it in its column, and the main flow resumes its levels after it", () => {
     const us = [
-      at(1, "WICK CARE", [77, 700, 283, 716], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK CARE", [77, 700, 283, 716], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       at(1, LONG, [77, 300, 283, 690]),
       at(1, LONG + " It goes on here.", [301, 300, 506, 560]),
-      at(2, "LAMP SAFETY", [301, 670, 506, 682], { font: "FixtureSidebar", size: 12 }),
+      at(2, "LAMP SAFETY", [301, 670, 506, 682], {
+        font: "FixtureSidebar",
+        size: 12,
+      }),
       at(2, "Never leave a lamp burning.", [301, 600, 506, 665]),
     ];
     const placed = buildPaths(us, outline(false), config, entry);
-    expect(placed.map((p) => p.text)).toEqual(["WICK CARE", LONG, "LAMP SAFETY", "Never leave a lamp burning.", LONG + " It goes on here."]);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Wick Care", "Lamp Safety"]);
-    expect(find(placed, LONG + " It goes on here.")?.headings).toEqual(["Wick Care"]);
+    expect(placed.map((p) => p.text)).toEqual([
+      "WICK CARE",
+      LONG,
+      "LAMP SAFETY",
+      "Never leave a lamp burning.",
+      LONG + " It goes on here.",
+    ]);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+      "Wick Care",
+      "Lamp Safety",
+    ]);
+    expect(find(placed, LONG + " It goes on here.")?.headings).toEqual([
+      "Wick Care",
+    ]);
     expect(find(placed, LONG + " It goes on here.")?.sidebar).toBeUndefined();
   });
 
   it("[EXTRACT-034] a box never moves later than it is read, and a box printed beside the main flow's last units stays where it is read", () => {
     const early = [
-      at(2, "LAMP SAFETY", [77, 60, 283, 72], { font: "FixtureSidebar", size: 12 }),
+      at(2, "LAMP SAFETY", [77, 60, 283, 72], {
+        font: "FixtureSidebar",
+        size: 12,
+      }),
       at(2, "Never leave a lamp burning.", [77, 20, 283, 55]),
-      at(1, "WICK CARE", [77, 700, 283, 716], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK CARE", [77, 700, 283, 716], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       at(1, LONG, [77, 300, 506, 690]),
     ];
-    expect(buildPaths(early, outline(), config, entry).map((p) => p.text)).toEqual(early.map((u) => u.text));
+    expect(
+      buildPaths(early, outline(), config, entry).map((p) => p.text),
+    ).toEqual(early.map((u) => u.text));
     const beside = [
-      at(1, "WICK CARE", [301, 700, 506, 716], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK CARE", [301, 700, 506, 716], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       at(1, LONG, [301, 300, 506, 690]),
-      at(2, "LAMP SAFETY", [77, 670, 283, 682], { font: "FixtureSidebar", size: 12 }),
+      at(2, "LAMP SAFETY", [77, 670, 283, 682], {
+        font: "FixtureSidebar",
+        size: 12,
+      }),
       at(2, "Never leave a lamp burning.", [77, 600, 283, 665]),
     ];
-    expect(buildPaths(beside, outline(), config, entry).map((p) => p.text)).toEqual(beside.map((u) => u.text));
+    expect(
+      buildPaths(beside, outline(), config, entry).map((p) => p.text),
+    ).toEqual(beside.map((u) => u.text));
   });
 
   it("[EXTRACT-034] a box moved before every main-flow unit is still told apart by where it is read: it opens a later Sect, in a box title's face", () => {
     const title = { font: "FixtureHeading", size: 12 };
     const us = [
-      at(1, "WICK CARE", [77, 500, 283, 516], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK CARE", [77, 500, 283, 516], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       at(1, LONG, [77, 300, 506, 490]),
       at(1, LONG, [77, 100, 506, 290]),
       at(2, "WICK OVERVIEW", [77, 700, 283, 712], title),
@@ -681,149 +1237,392 @@ describe("buildPaths printed order", () => {
     const placed = buildPaths(us, outline(), config, entry);
     expect(placed[0]?.text).toBe("WICK OVERVIEW");
     expect(find(placed, "WICK OVERVIEW")?.sidebar).toBe("Wick Overview");
-    expect(find(placed, "Every lamp has a wick.")?.sidebar).toBe("Wick Overview");
+    expect(find(placed, "Every lamp has a wick.")?.sidebar).toBe(
+      "Wick Overview",
+    );
     expect(find(placed, "WICK CARE")?.headings).toEqual(["Wick Care"]);
     expect(find(placed, "WICK CARE")?.sidebar).toBeUndefined();
   });
 
   const box = (n: number, page = 3): Unit[] => [
-    sidebarUnit(page, "LAMP LORE", { sect: n, bbox: [86, 680, 224, 692], font: "FixtureSidebar", size: 12 }),
-    sidebarUnit(page, "Lamps were once lit by hand.", { sect: n, bbox: [86, 560, 224, 675] }),
+    sidebarUnit(page, "LAMP LORE", {
+      sect: n,
+      bbox: [86, 680, 224, 692],
+      font: "FixtureSidebar",
+      size: 12,
+    }),
+    sidebarUnit(page, "Lamps were once lit by hand.", {
+      sect: n,
+      bbox: [86, 560, 224, 675],
+    }),
   ];
-  const stat = (page: number, text: string, top: number): Unit => sidebarUnit(page, `${text} ${LONG}`, { sect: 1, bbox: [242, top - 9, 538, top] });
-  const texts = (us: Unit[]): string[] => buildPaths(us, outline(false), config, entry).map((p) => p.text.split(" ").slice(0, 2).join(" "));
+  const stat = (page: number, text: string, top: number): Unit =>
+    sidebarUnit(page, `${text} ${LONG}`, {
+      sect: 1,
+      bbox: [242, top - 9, 538, top],
+    });
+  const texts = (us: Unit[]): string[] =>
+    buildPaths(us, outline(false), config, entry).map((p) =>
+      p.text.split(" ").slice(0, 2).join(" "),
+    );
 
   it("[EXTRACT-034] a box printed beside a stat block moves to the end of the stat block's run, never between its lines, and stops at a level band", () => {
     const us = [
-      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 700, 538, 712], size: 12 }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 700, 538, 712],
+        size: 12,
+      }),
       stat(3, "Perception +9", 690),
       stat(3, "Languages none", 670),
       stat(3, "AC 18", 650),
-      sidebarUnit(3, "2ND LEVEL", { sect: 1, bbox: [242, 500, 300, 512], size: 12 }),
+      sidebarUnit(3, "2ND LEVEL", {
+        sect: 1,
+        bbox: [242, 500, 300, 512],
+        size: 12,
+      }),
       stat(3, "After the band", 480),
       ...box(2),
     ];
-    expect(texts(us)).toEqual(["WICK GOLEM", "Perception +9", "Languages none", "AC 18", "LAMP LORE", "Lamps were", "2ND LEVEL", "After the"]);
+    expect(texts(us)).toEqual([
+      "WICK GOLEM",
+      "Perception +9",
+      "Languages none",
+      "AC 18",
+      "LAMP LORE",
+      "Lamps were",
+      "2ND LEVEL",
+      "After the",
+    ]);
   });
 
   it("[EXTRACT-034] a box printed beside an entry's intro moves past every entry the intro leads into, as a family's stat blocks", () => {
     const us = [
-      at(1, "WICK GOLEM", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK GOLEM", [242, 720, 330, 734], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       stat(3, "Golems first", 700),
       stat(3, "Golems later", 660),
-      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 600, 538, 612], size: 12 }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 600, 538, 612],
+        size: 12,
+      }),
       stat(3, "Perception +9", 590),
-      sidebarUnit(3, "ELDER WICK GOLEM CREATURE 6", { sect: 1, bbox: [242, 560, 538, 572], size: 12 }),
+      sidebarUnit(3, "ELDER WICK GOLEM CREATURE 6", {
+        sect: 1,
+        bbox: [242, 560, 538, 572],
+        size: 12,
+      }),
       stat(3, "Perception +14", 550),
-      at(1, "OIL GOLEM", [242, 400, 330, 414], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "OIL GOLEM", [242, 400, 330, 414], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       ...box(2),
     ];
-    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "Golems later", "WICK GOLEM", "Perception +9", "ELDER WICK", "Perception +14", "LAMP LORE", "Lamps were", "OIL GOLEM"]);
+    expect(texts(us)).toEqual([
+      "WICK GOLEM",
+      "Golems first",
+      "Golems later",
+      "WICK GOLEM",
+      "Perception +9",
+      "ELDER WICK",
+      "Perception +14",
+      "LAMP LORE",
+      "Lamps were",
+      "OIL GOLEM",
+    ]);
   });
 
   it("[EXTRACT-034] a box placed right before an entry heading that ends an intro moves past the entry too", () => {
     const us = [
-      at(1, "WICK GOLEM", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK GOLEM", [242, 720, 330, 734], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       stat(3, "Golems first", 708),
-      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 600, 538, 612], size: 12 }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 600, 538, 612],
+        size: 12,
+      }),
       stat(3, "Perception +9", 590),
       ...box(2),
     ];
-    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "WICK GOLEM", "Perception +9", "LAMP LORE", "Lamps were"]);
+    expect(texts(us)).toEqual([
+      "WICK GOLEM",
+      "Golems first",
+      "WICK GOLEM",
+      "Perception +9",
+      "LAMP LORE",
+      "Lamps were",
+    ]);
   });
 
   it("[EXTRACT-034] a stat block's run goes on across the page break: a box beside its continuation moves past it and the entries that follow", () => {
     const us = [
-      sidebarUnit(2, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 100, 538, 112], size: 12 }),
+      sidebarUnit(2, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 100, 538, 112],
+        size: 12,
+      }),
       stat(2, "Perception +9", 90),
       stat(3, "Melee jaws", 730),
       stat(3, "Critical Success", 690),
       stat(3, "Failure the", 670),
-      sidebarUnit(3, "OIL GOLEM CREATURE 5", { sect: 1, bbox: [242, 500, 538, 512], size: 12 }),
+      sidebarUnit(3, "OIL GOLEM CREATURE 5", {
+        sect: 1,
+        bbox: [242, 500, 538, 512],
+        size: 12,
+      }),
       stat(3, "Perception +12", 490),
       ...box(2),
     ];
-    expect(texts(us)).toEqual(["WICK GOLEM", "Perception +9", "Melee jaws", "Critical Success", "Failure the", "OIL GOLEM", "Perception +12", "LAMP LORE", "Lamps were"]);
+    expect(texts(us)).toEqual([
+      "WICK GOLEM",
+      "Perception +9",
+      "Melee jaws",
+      "Critical Success",
+      "Failure the",
+      "OIL GOLEM",
+      "Perception +12",
+      "LAMP LORE",
+      "Lamps were",
+    ]);
   });
 
   it("[EXTRACT-034] a box in the first column whose title and body are tagged as two Sects keeps them together, apart from the entries of the next column", () => {
     const feat = (name: string, top: number): Unit[] => [
-      sidebarUnit(3, `${name} FEAT 4`, { sect: 1, bbox: [319, top - 12, 538, top], size: 12 }),
-      sidebarUnit(3, "LAMP", { sect: 1, bbox: [322, top - 24, 360, top - 17], role: "TraitLine", size: 7 }),
-      sidebarUnit(3, `${name} body. ${LONG}`, { sect: 1, bbox: [319, top - 100, 538, top - 27] }),
+      sidebarUnit(3, `${name} FEAT 4`, {
+        sect: 1,
+        bbox: [319, top - 12, 538, top],
+        size: 12,
+      }),
+      sidebarUnit(3, "LAMP", {
+        sect: 1,
+        bbox: [322, top - 24, 360, top - 17],
+        role: "TraitLine",
+        size: 7,
+      }),
+      sidebarUnit(3, `${name} body. ${LONG}`, {
+        sect: 1,
+        bbox: [319, top - 100, 538, top - 27],
+      }),
     ];
     const us = [
       ...feat("BRIGHT WICK", 735),
-      sidebarUnit(3, "Sample Lamplighter", { sect: 2, bbox: [146, 711, 241, 724], font: "FixtureSidebar", size: 13 }),
-      sidebarUnit(3, "Lamps were once lit by hand.", { sect: 3, bbox: [97, 560, 291, 698] }),
+      sidebarUnit(3, "Sample Lamplighter", {
+        sect: 2,
+        bbox: [146, 711, 241, 724],
+        font: "FixtureSidebar",
+        size: 13,
+      }),
+      sidebarUnit(3, "Lamps were once lit by hand.", {
+        sect: 3,
+        bbox: [97, 560, 291, 698],
+      }),
       ...feat("DIM WICK", 600),
     ];
-    expect(texts(us)).toEqual(["BRIGHT WICK", "LAMP", "BRIGHT WICK", "Sample Lamplighter", "Lamps were", "DIM WICK", "LAMP", "DIM WICK"]);
+    expect(texts(us)).toEqual([
+      "BRIGHT WICK",
+      "LAMP",
+      "BRIGHT WICK",
+      "Sample Lamplighter",
+      "Lamps were",
+      "DIM WICK",
+      "LAMP",
+      "DIM WICK",
+    ]);
   });
 
   it("[EXTRACT-034] a box moved to the end of its page ends at the page break, even when the next page opens with a box", () => {
     const us = [
-      at(1, "WICK CARE", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
-      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 700, 538, 712], size: 12 }),
+      at(1, "WICK CARE", [242, 720, 330, 734], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 700, 538, 712],
+        size: 12,
+      }),
       stat(3, "Perception +9", 690),
       stat(3, "Languages none", 670),
       ...box(2),
-      sidebarUnit(4, "OIL NOTES", { sect: 2, bbox: [86, 700, 224, 712], font: "FixtureSidebar", size: 12 }),
-      sidebarUnit(4, "Oil is kept cool.", { sect: 2, bbox: [86, 600, 224, 695] }),
-      sidebarUnit(4, "LAMP TABLES", { sect: 1, bbox: [242, 720, 330, 734], role: "H2", font: "FixtureHeading", size: 16 }),
+      sidebarUnit(4, "OIL NOTES", {
+        sect: 2,
+        bbox: [86, 700, 224, 712],
+        font: "FixtureSidebar",
+        size: 12,
+      }),
+      sidebarUnit(4, "Oil is kept cool.", {
+        sect: 2,
+        bbox: [86, 600, 224, 695],
+      }),
+      sidebarUnit(4, "LAMP TABLES", {
+        sect: 1,
+        bbox: [242, 720, 330, 734],
+        role: "H2",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       stat(4, "Tables first", 700),
       stat(4, "Tables later", 400),
-      sidebarUnit(4, "WICK NOTES", { sect: 3, bbox: [86, 500, 224, 512], font: "FixtureSidebar", size: 12 }),
-      sidebarUnit(4, "Wicks are trimmed.", { sect: 3, bbox: [86, 450, 224, 495] }),
+      sidebarUnit(4, "WICK NOTES", {
+        sect: 3,
+        bbox: [86, 500, 224, 512],
+        font: "FixtureSidebar",
+        size: 12,
+      }),
+      sidebarUnit(4, "Wicks are trimmed.", {
+        sect: 3,
+        bbox: [86, 450, 224, 495],
+      }),
     ];
     const placed = buildPaths(us, outline(false), config, entry);
-    expect(find(placed, "WICK NOTES")?.headings).toEqual(["Lamp Tables", "Wick Notes"]);
-    expect(find(placed, `Tables later ${LONG}`)?.headings).toEqual(["Lamp Tables"]);
+    expect(find(placed, "WICK NOTES")?.headings).toEqual([
+      "Lamp Tables",
+      "Wick Notes",
+    ]);
+    expect(find(placed, `Tables later ${LONG}`)?.headings).toEqual([
+      "Lamp Tables",
+    ]);
   });
   it("[EXTRACT-034] boxes placed at the end of a page whose last entry runs onto the next page go before that entry's heading, a later box's Sect-less line included", () => {
     const feat = (page: number, name: string, top: number): Unit[] => [
-      sidebarUnit(page, `${name} FEAT 4`, { sect: 1, bbox: [319, top - 12, 538, top], size: 12 }),
-      sidebarUnit(page, "LAMP", { sect: 1, bbox: [322, top - 24, 360, top - 17], role: "TraitLine", size: 7 }),
-      sidebarUnit(page, `${name} body. ${LONG}`, { sect: 1, bbox: [319, top - 100, 538, top - 27] }),
+      sidebarUnit(page, `${name} FEAT 4`, {
+        sect: 1,
+        bbox: [319, top - 12, 538, top],
+        size: 12,
+      }),
+      sidebarUnit(page, "LAMP", {
+        sect: 1,
+        bbox: [322, top - 24, 360, top - 17],
+        role: "TraitLine",
+        size: 7,
+      }),
+      sidebarUnit(page, `${name} body. ${LONG}`, {
+        sect: 1,
+        bbox: [319, top - 100, 538, top - 27],
+      }),
     ];
     const us = [
       ...feat(3, "BRIGHT WICK", 735),
       ...feat(3, "DIM WICK", 200),
       ...box(2),
-      sidebarUnit(3, "LAMP NOTES", { sect: 3, bbox: [86, 500, 224, 512], font: "FixtureSidebar", size: 12 }),
-      sidebarUnit(3, "OIL", { bbox: [86, 490, 120, 497], role: "TraitLine", size: 7 }),
+      sidebarUnit(3, "LAMP NOTES", {
+        sect: 3,
+        bbox: [86, 500, 224, 512],
+        font: "FixtureSidebar",
+        size: 12,
+      }),
+      sidebarUnit(3, "OIL", {
+        bbox: [86, 490, 120, 497],
+        role: "TraitLine",
+        size: 7,
+      }),
       stat(4, "Dim wick goes on", 730),
       ...feat(4, "GLOW WICK", 600),
     ];
-    expect(texts(us)).toEqual(["BRIGHT WICK", "LAMP", "BRIGHT WICK", "LAMP LORE", "Lamps were", "LAMP NOTES", "OIL", "DIM WICK", "LAMP", "DIM WICK", "Dim wick", "GLOW WICK", "LAMP", "GLOW WICK"]);
+    expect(texts(us)).toEqual([
+      "BRIGHT WICK",
+      "LAMP",
+      "BRIGHT WICK",
+      "LAMP LORE",
+      "Lamps were",
+      "LAMP NOTES",
+      "OIL",
+      "DIM WICK",
+      "LAMP",
+      "DIM WICK",
+      "Dim wick",
+      "GLOW WICK",
+      "LAMP",
+      "GLOW WICK",
+    ]);
   });
 
   it("[EXTRACT-034] a box placed at the end of a page whose stat block runs onto the next page goes before the stat block, after its intro", () => {
     const us = [
-      at(1, "WICK GOLEM", [242, 720, 330, 734], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK GOLEM", [242, 720, 330, 734], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       stat(3, "Golems first", 700),
       stat(3, "Golems later", 660),
-      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 100, 538, 112], size: 12 }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 100, 538, 112],
+        size: 12,
+      }),
       stat(3, "Perception +9", 90),
       ...box(2),
       stat(4, "Melee jaws", 730),
       stat(4, "Speed 25", 700),
     ];
-    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "Golems later", "LAMP LORE", "Lamps were", "WICK GOLEM", "Perception +9", "Melee jaws", "Speed 25"]);
+    expect(texts(us)).toEqual([
+      "WICK GOLEM",
+      "Golems first",
+      "Golems later",
+      "LAMP LORE",
+      "Lamps were",
+      "WICK GOLEM",
+      "Perception +9",
+      "Melee jaws",
+      "Speed 25",
+    ]);
   });
   it("[EXTRACT-034] before a stat block that runs onto the next page, a box title tagged as its own Sect goes with its box, and an art caption stays at the page's end", () => {
     const us = [
-      at(1, "WICK GOLEM", [242, 760, 330, 774], { role: "H1", font: "FixtureHeading", size: 16 }),
+      at(1, "WICK GOLEM", [242, 760, 330, 774], {
+        role: "H1",
+        font: "FixtureHeading",
+        size: 16,
+      }),
       stat(3, "Golems first", 745),
       stat(3, "Golems later", 730),
-      sidebarUnit(3, "WICK GOLEM CREATURE 3", { sect: 1, bbox: [242, 100, 538, 112], size: 12 }),
+      sidebarUnit(3, "WICK GOLEM CREATURE 3", {
+        sect: 1,
+        bbox: [242, 100, 538, 112],
+        size: 12,
+      }),
       stat(3, "Perception +9", 90),
-      sidebarUnit(3, "Sample Golem", { sect: 2, bbox: [146, 711, 241, 724], font: "FixtureSidebar", size: 13 }),
-      sidebarUnit(3, "Lamps were once lit by hand.", { sect: 3, bbox: [97, 560, 291, 698] }),
-      sidebarUnit(3, "WICK STATUE", { sect: 4, bbox: [86, 60, 160, 72], font: "FixtureSidebar", size: 12 }),
+      sidebarUnit(3, "Sample Golem", {
+        sect: 2,
+        bbox: [146, 711, 241, 724],
+        font: "FixtureSidebar",
+        size: 13,
+      }),
+      sidebarUnit(3, "Lamps were once lit by hand.", {
+        sect: 3,
+        bbox: [97, 560, 291, 698],
+      }),
+      sidebarUnit(3, "WICK STATUE", {
+        sect: 4,
+        bbox: [86, 60, 160, 72],
+        font: "FixtureSidebar",
+        size: 12,
+      }),
       stat(4, "Melee jaws", 730),
     ];
-    expect(texts(us)).toEqual(["WICK GOLEM", "Golems first", "Golems later", "Sample Golem", "Lamps were", "WICK GOLEM", "Perception +9", "WICK STATUE", "Melee jaws"]);
+    expect(texts(us)).toEqual([
+      "WICK GOLEM",
+      "Golems first",
+      "Golems later",
+      "Sample Golem",
+      "Lamps were",
+      "WICK GOLEM",
+      "Perception +9",
+      "WICK STATUE",
+      "Melee jaws",
+    ]);
   });
 });
 
@@ -832,15 +1631,42 @@ describe("buildPaths outline sidebar depth", () => {
    * A chain of printed levels, each an outline node under the last, opened on page 3, with an outline sidebar on page 4
    * either beside the last level (its sibling) or under it (its child).
    */
-  const chainOutline = (chain: string[], box: string, as: "sibling" | "child", lastPage = 3): OutlineNode[] => {
-    const nodes = chain.map((title, i): OutlineNode => ({ title, pdfPage: i === chain.length - 1 ? lastPage : 3, children: [] }));
-    for (let i = 0; i + 1 < nodes.length; i++) nodes[i]?.children.push(nodes[i + 1] as OutlineNode);
-    const sidebar: OutlineNode = { title: `Sidebar: ${box}`, pdfPage: 4, children: [] };
+  const chainOutline = (
+    chain: string[],
+    box: string,
+    as: "sibling" | "child",
+    lastPage = 3,
+  ): OutlineNode[] => {
+    const nodes = chain.map((title, i): OutlineNode => ({
+      title,
+      pdfPage: i === chain.length - 1 ? lastPage : 3,
+      children: [],
+    }));
+    for (let i = 0; i + 1 < nodes.length; i++)
+      nodes[i]?.children.push(nodes[i + 1] as OutlineNode);
+    const sidebar: OutlineNode = {
+      title: `Sidebar: ${box}`,
+      pdfPage: 4,
+      children: [],
+    };
     (as === "child" ? nodes.at(-1) : nodes.at(-2))?.children.push(sidebar);
-    return [{ title: "Chapter 1: Lamps", pdfPage: 2, children: [nodes[0] as OutlineNode] }];
+    return [
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [nodes[0] as OutlineNode],
+      },
+    ];
   };
   const chainUnits = (chain: string[], box: string, lastPage = 3): Unit[] => [
-    ...chain.flatMap((title, i) => [heading(i === chain.length - 1 ? lastPage : 3, `H${String(i + 1)}`, title.toUpperCase()), unit(i === chain.length - 1 ? lastPage : 3, "P", BODY)]),
+    ...chain.flatMap((title, i) => [
+      heading(
+        i === chain.length - 1 ? lastPage : 3,
+        `H${String(i + 1)}`,
+        title.toUpperCase(),
+      ),
+      unit(i === chain.length - 1 ? lastPage : 3, "P", BODY),
+    ]),
     unit(4, "P", "The text of the last level goes on over the page."),
     sidebarUnit(4, box.toUpperCase(), { font: "FixtureSidebar" }),
     sidebarUnit(4, "Never leave a lamp burning."),
@@ -848,61 +1674,168 @@ describe("buildPaths outline sidebar depth", () => {
 
   // Shaped like Player Core's Magical Traditions and Alternate Ancestry Boosts boxes: no outline sibling of the box starts on its page.
   it.each([
-    { shape: "a sibling of a level two deep", chain: ["Lamp Spells", "Wick Spells", "Casters with Wick Spells"], as: "sibling" as const },
-    { shape: "a sibling of a level one deep", chain: ["Lamp Gear", "Lamps", "Improvised Lamps"], as: "sibling" as const },
-    { shape: "a sibling of a level three deep", chain: ["Lamp Gear", "Lamps", "Lamp Descriptions", "Martial Lamps"], as: "sibling" as const },
-    { shape: "a child of the open level", chain: ["Lamp Intro", "Lamp Creation", "Step 8: Buy Oil"], as: "child" as const },
-  ])("[EXTRACT-033] an outline sidebar read in a level printed on an earlier page stays under that level ($shape)", ({ chain, as }) => {
-    const placed = buildPaths(chainUnits(chain, "Wick Grades"), chainOutline(chain, "Wick Grades", as), config, entry);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Wick Grades"]);
-  });
+    {
+      shape: "a sibling of a level two deep",
+      chain: ["Lamp Spells", "Wick Spells", "Casters with Wick Spells"],
+      as: "sibling" as const,
+    },
+    {
+      shape: "a sibling of a level one deep",
+      chain: ["Lamp Gear", "Lamps", "Improvised Lamps"],
+      as: "sibling" as const,
+    },
+    {
+      shape: "a sibling of a level three deep",
+      chain: ["Lamp Gear", "Lamps", "Lamp Descriptions", "Martial Lamps"],
+      as: "sibling" as const,
+    },
+    {
+      shape: "a child of the open level",
+      chain: ["Lamp Intro", "Lamp Creation", "Step 8: Buy Oil"],
+      as: "child" as const,
+    },
+  ])(
+    "[EXTRACT-033] an outline sidebar read in a level printed on an earlier page stays under that level ($shape)",
+    ({ chain, as }) => {
+      const placed = buildPaths(
+        chainUnits(chain, "Wick Grades"),
+        chainOutline(chain, "Wick Grades", as),
+        config,
+        entry,
+      );
+      expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+        ...chain,
+        "Wick Grades",
+      ]);
+    },
+  );
 
   // Shaped like Player Core's Future Clerics box between two deities and Tech Core's Explorer box between two sections.
   it("[EXTRACT-033] an outline sidebar read in a level printed on an earlier page sits beside it when the box's next outline sibling starts on the box's page", () => {
     const chain = ["Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
     const outline = chainOutline(chain, "Wick Grades", "sibling");
-    outline[0]?.children[0]?.children[0]?.children.push({ title: "The Oil Cycle", pdfPage: 4, children: [] });
-    const units = [...chainUnits(chain, "Wick Grades"), heading(4, "H3", "THE OIL CYCLE"), unit(4, "P", "Oil burns slower than tallow.")];
+    outline[0]?.children[0]?.children[0]?.children.push({
+      title: "The Oil Cycle",
+      pdfPage: 4,
+      children: [],
+    });
+    const units = [
+      ...chainUnits(chain, "Wick Grades"),
+      heading(4, "H3", "THE OIL CYCLE"),
+      unit(4, "P", "Oil burns slower than tallow."),
+    ];
     const placed = buildPaths(units, outline, config, entry);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Faiths", "Lamp Saints", "Wick Grades"]);
-    expect(find(placed, "The text of the last level goes on over the page.")?.headings).toEqual(chain);
-    expect(find(placed, "Oil burns slower than tallow.")?.headings).toEqual(["Lamp Faiths", "Lamp Saints", "The Oil Cycle"]);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+      "Lamp Faiths",
+      "Lamp Saints",
+      "Wick Grades",
+    ]);
+    expect(
+      find(placed, "The text of the last level goes on over the page.")
+        ?.headings,
+    ).toEqual(chain);
+    expect(find(placed, "Oil burns slower than tallow.")?.headings).toEqual([
+      "Lamp Faiths",
+      "Lamp Saints",
+      "The Oil Cycle",
+    ]);
   });
 
   it("[EXTRACT-033] a sidebar node between a box and its next sibling does not count as that sibling: the box stays under the level read on an earlier page", () => {
     const chain = ["Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
     const outline = chainOutline(chain, "Wick Grades", "sibling");
-    outline[0]?.children[0]?.children[0]?.children.push({ title: "Sidebar: Oil Notes", pdfPage: 4, children: [] });
-    const placed = buildPaths(chainUnits(chain, "Wick Grades"), outline, config, entry);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Wick Grades"]);
+    outline[0]?.children[0]?.children[0]?.children.push({
+      title: "Sidebar: Oil Notes",
+      pdfPage: 4,
+      children: [],
+    });
+    const placed = buildPaths(
+      chainUnits(chain, "Wick Grades"),
+      outline,
+      config,
+      entry,
+    );
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+      ...chain,
+      "Wick Grades",
+    ]);
   });
 
   it("[EXTRACT-033] a box whose next sibling starts on its page stays under an open level that is not its own sibling", () => {
-    const outline: OutlineNode[] = [{
-      title: "Chapter 1: Lamps", pdfPage: 2,
-      children: [{
-        title: "Lamp Top", pdfPage: 3,
+    const outline: OutlineNode[] = [
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
         children: [
-          { title: "Lamp Alpha", pdfPage: 3, children: [{ title: "Lamp Deep", pdfPage: 3, children: [] }] },
-          { title: "Lamp Beta", pdfPage: 4, children: [{ title: "Sidebar: Wick Grades", pdfPage: 4, children: [] }, { title: "Lamp Gamma", pdfPage: 4, children: [] }] },
+          {
+            title: "Lamp Top",
+            pdfPage: 3,
+            children: [
+              {
+                title: "Lamp Alpha",
+                pdfPage: 3,
+                children: [{ title: "Lamp Deep", pdfPage: 3, children: [] }],
+              },
+              {
+                title: "Lamp Beta",
+                pdfPage: 4,
+                children: [
+                  { title: "Sidebar: Wick Grades", pdfPage: 4, children: [] },
+                  { title: "Lamp Gamma", pdfPage: 4, children: [] },
+                ],
+              },
+            ],
+          },
         ],
-      }],
-    }];
+      },
+    ];
     const units = [
-      heading(3, "H1", "LAMP TOP"), heading(3, "H2", "LAMP ALPHA"), heading(3, "H3", "LAMP DEEP"), unit(3, "P", BODY),
+      heading(3, "H1", "LAMP TOP"),
+      heading(3, "H2", "LAMP ALPHA"),
+      heading(3, "H3", "LAMP DEEP"),
+      unit(3, "P", BODY),
       unit(4, "P", "The text of the open level goes on over the page."),
-      sidebarUnit(4, "WICK GRADES", { font: "FixtureSidebar" }), sidebarUnit(4, "Never leave a lamp burning."),
+      sidebarUnit(4, "WICK GRADES", { font: "FixtureSidebar" }),
+      sidebarUnit(4, "Never leave a lamp burning."),
     ];
     const placed = buildPaths(units, outline, config, entry);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Top", "Lamp Alpha", "Lamp Deep", "Wick Grades"]);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+      "Lamp Top",
+      "Lamp Alpha",
+      "Lamp Deep",
+      "Wick Grades",
+    ]);
   });
 
   it("[EXTRACT-033] an outline sidebar beside a level printed on the box's own page sits under the levels above its outline node", () => {
-    const chain = ["Lamp Intro", "Lamp Faiths", "Lamp Saints", "The Wick Cycle"];
-    const placed = buildPaths(chainUnits(chain, "Wick Grades", 4), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
-    expect(find(placed, "WICK GRADES")?.headings).toEqual(["Lamp Intro", "Lamp Faiths", "Lamp Saints", "Wick Grades"]);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Intro", "Lamp Faiths", "Lamp Saints", "Wick Grades"]);
-    expect(find(placed, "The text of the last level goes on over the page.")?.headings).toEqual(chain);
+    const chain = [
+      "Lamp Intro",
+      "Lamp Faiths",
+      "Lamp Saints",
+      "The Wick Cycle",
+    ];
+    const placed = buildPaths(
+      chainUnits(chain, "Wick Grades", 4),
+      chainOutline(chain, "Wick Grades", "sibling", 4),
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK GRADES")?.headings).toEqual([
+      "Lamp Intro",
+      "Lamp Faiths",
+      "Lamp Saints",
+      "Wick Grades",
+    ]);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+      "Lamp Intro",
+      "Lamp Faiths",
+      "Lamp Saints",
+      "Wick Grades",
+    ]);
+    expect(
+      find(placed, "The text of the last level goes on over the page.")
+        ?.headings,
+    ).toEqual(chain);
   });
 
   // Shaped like Player Core's Damage Types: a box that is its own page, under a page-title section in the outline.
@@ -915,7 +1848,21 @@ describe("buildPaths outline sidebar depth", () => {
           title: "Lamp Care",
           pdfPage: 3,
           children: [
-            { title: "Oil Care", pdfPage: 3, children: [{ title: "Refilling", pdfPage: 3, children: [] }, { title: "Sidebar: Wick Grades", pdfPage: 4, children: [{ title: "Cotton", pdfPage: 4, children: [] }, { title: "Linen", pdfPage: 4, children: [] }] }] },
+            {
+              title: "Oil Care",
+              pdfPage: 3,
+              children: [
+                { title: "Refilling", pdfPage: 3, children: [] },
+                {
+                  title: "Sidebar: Wick Grades",
+                  pdfPage: 4,
+                  children: [
+                    { title: "Cotton", pdfPage: 4, children: [] },
+                    { title: "Linen", pdfPage: 4, children: [] },
+                  ],
+                },
+              ],
+            },
             { title: "Wick Trimming", pdfPage: 5, children: [] },
           ],
         },
@@ -923,41 +1870,107 @@ describe("buildPaths outline sidebar depth", () => {
     },
   ];
   /** The box's page, then a next page that opens a new section ("ended") or runs on with the section's text. */
-  const fillPage = (title: [number, number, number, number], next: "ended" | "runs on" = "ended"): Unit[] => [
+  const fillPage = (
+    title: [number, number, number, number],
+    next: "ended" | "runs on" = "ended",
+  ): Unit[] => [
     heading(3, "H1", "LAMP CARE"),
     heading(3, "H2", "OIL CARE"),
     heading(3, "H3", "REFILLING"),
     unit(3, "P", BODY),
     sidebarUnit(4, "WICK GRADES", { sect: 1, size: 12, bbox: title }),
-    sidebarUnit(4, "Wicks come in grades.", { sect: 1, bbox: [142, 699, 441, 708] }),
+    sidebarUnit(4, "Wicks come in grades.", {
+      sect: 1,
+      bbox: [142, 699, 441, 708],
+    }),
     sidebarUnit(4, "Cotton", { sect: 2, size: 12, bbox: [136, 675, 212, 686] }),
-    sidebarUnit(4, "Cotton wicks burn slowly and evenly all night.", { sect: 2, bbox: [77, 555, 283, 672] }),
+    sidebarUnit(4, "Cotton wicks burn slowly and evenly all night.", {
+      sect: 2,
+      bbox: [77, 555, 283, 672],
+    }),
     sidebarUnit(4, "Linen", { sect: 2, size: 12, bbox: [369, 639, 438, 650] }),
-    sidebarUnit(4, "Linen wicks burn brightly but need trimming often.", { sect: 2, bbox: [301, 579, 506, 636] }),
-    ...(next === "ended" ? [heading(5, "H2", "WICK TRIMMING"), unit(5, "P", BODY)] : [unit(5, "P", "the refilling text goes on, mid-sentence, after the box.")]),
+    sidebarUnit(4, "Linen wicks burn brightly but need trimming often.", {
+      sect: 2,
+      bbox: [301, 579, 506, 636],
+    }),
+    ...(next === "ended"
+      ? [heading(5, "H2", "WICK TRIMMING"), unit(5, "P", BODY)]
+      : [
+          unit(
+            5,
+            "P",
+            "the refilling text goes on, mid-sentence, after the box.",
+          ),
+        ]),
   ];
 
   it("[EXTRACT-033] a box that opens its page, titled over the page's middle, and holds every outline node of its page fills the page beside its outline parent", () => {
-    const placed = buildPaths(fillPage([260, 711, 323, 723]), fillOutline, config, entry);
-    expect(find(placed, "WICK GRADES")?.headings).toEqual(["Lamp Care", "Wick Grades"]);
-    expect(find(placed, "Cotton wicks burn slowly and evenly all night.")?.headings).toEqual(["Lamp Care", "Wick Grades", "Cotton"]);
-    expect(find(placed, "Linen wicks burn brightly but need trimming often.")?.headings).toEqual(["Lamp Care", "Wick Grades", "Linen"]);
-    expect(find(placed, "Linen wicks burn brightly but need trimming often.")?.sidebar).toBe("Wick Grades");
+    const placed = buildPaths(
+      fillPage([260, 711, 323, 723]),
+      fillOutline,
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK GRADES")?.headings).toEqual([
+      "Lamp Care",
+      "Wick Grades",
+    ]);
+    expect(
+      find(placed, "Cotton wicks burn slowly and evenly all night.")?.headings,
+    ).toEqual(["Lamp Care", "Wick Grades", "Cotton"]);
+    expect(
+      find(placed, "Linen wicks burn brightly but need trimming often.")
+        ?.headings,
+    ).toEqual(["Lamp Care", "Wick Grades", "Linen"]);
+    expect(
+      find(placed, "Linen wicks burn brightly but need trimming often.")
+        ?.sidebar,
+    ).toBe("Wick Grades");
   });
 
   it("[EXTRACT-033] a box titled in one column of its page does not fill the page", () => {
-    const placed = buildPaths(fillPage([100, 711, 200, 723]), fillOutline, config, entry);
-    expect(find(placed, "WICK GRADES")?.headings).toEqual(["Lamp Care", "Oil Care", "Refilling", "Wick Grades"]);
-    expect(find(placed, "Linen wicks burn brightly but need trimming often.")?.headings).not.toEqual(["Lamp Care", "Wick Grades", "Linen"]);
+    const placed = buildPaths(
+      fillPage([100, 711, 200, 723]),
+      fillOutline,
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK GRADES")?.headings).toEqual([
+      "Lamp Care",
+      "Oil Care",
+      "Refilling",
+      "Wick Grades",
+    ]);
+    expect(
+      find(placed, "Linen wicks burn brightly but need trimming often.")
+        ?.headings,
+    ).not.toEqual(["Lamp Care", "Wick Grades", "Linen"]);
   });
 
   it("[EXTRACT-033] a page-filling box whose section runs on over the next page stays in that section, and still fills its page", () => {
-    const placed = buildPaths(fillPage([260, 711, 323, 723], "runs on"), fillOutline, config, entry);
+    const placed = buildPaths(
+      fillPage([260, 711, 323, 723], "runs on"),
+      fillOutline,
+      config,
+      entry,
+    );
     const section = ["Lamp Care", "Oil Care", "Refilling"];
-    expect(find(placed, "WICK GRADES")?.headings).toEqual([...section, "Wick Grades"]);
-    expect(find(placed, "Linen wicks burn brightly but need trimming often.")?.headings).toEqual([...section, "Wick Grades", "Linen"]);
-    expect(find(placed, "Linen wicks burn brightly but need trimming often.")?.sidebar).toBe("Wick Grades");
-    expect(find(placed, "the refilling text goes on, mid-sentence, after the box.")?.headings).toEqual(section);
+    expect(find(placed, "WICK GRADES")?.headings).toEqual([
+      ...section,
+      "Wick Grades",
+    ]);
+    expect(
+      find(placed, "Linen wicks burn brightly but need trimming often.")
+        ?.headings,
+    ).toEqual([...section, "Wick Grades", "Linen"]);
+    expect(
+      find(placed, "Linen wicks burn brightly but need trimming often.")
+        ?.sidebar,
+    ).toBe("Wick Grades");
+    expect(
+      find(placed, "the refilling text goes on, mid-sentence, after the box.")
+        ?.headings,
+    ).toEqual(section);
   });
 
   it("[EXTRACT-033] a box is never lifted out of the level placed at its outline parent, even when the printed nesting set that level deeper than the box's node", () => {
@@ -975,7 +1988,17 @@ describe("buildPaths outline sidebar depth", () => {
                 pdfPage: 3,
                 children: [
                   { title: "Step 1: Concept", pdfPage: 3, children: [] },
-                  { title: "Step 3: Oil", pdfPage: 4, children: [{ title: "Sidebar: Wick Sheet", pdfPage: 4, children: [] }] },
+                  {
+                    title: "Step 3: Oil",
+                    pdfPage: 4,
+                    children: [
+                      {
+                        title: "Sidebar: Wick Sheet",
+                        pdfPage: 4,
+                        children: [],
+                      },
+                    ],
+                  },
                 ],
               },
             ],
@@ -996,7 +2019,9 @@ describe("buildPaths outline sidebar depth", () => {
     const placed = buildPaths(us, nodes, config, entry);
     const step = ["Lamp Intro", "Lamp Creation", "Step 3: Select a Lamp Oil"];
     expect(find(placed, BODY, 1)?.headings).toEqual(step);
-    expect(find(placed, "Write the wick down on your sheet.")?.headings).toEqual([...step, "Wick Sheet"]);
+    expect(
+      find(placed, "Write the wick down on your sheet.")?.headings,
+    ).toEqual([...step, "Wick Sheet"]);
   });
 
   // Shaped like Player Core's Lore subcategories box, read inside an action printed under a skill's trained actions.
@@ -1004,54 +2029,130 @@ describe("buildPaths outline sidebar depth", () => {
   /** The chain with a heading the outline does not list printed under its last level, then the box, then `after`. */
   const interrupted = (after: Unit[]): Unit[] => {
     const us = chainUnits(chain, "Wick Grades", 4);
-    const at = us.findIndex((u) => u.text === "The text of the last level goes on over the page.");
-    us.splice(at, 0, heading(4, "P", "TEND THE WICK", { size: 14 }), unit(4, "P", "Trim the wick before you light it."));
+    const at = us.findIndex(
+      (u) => u.text === "The text of the last level goes on over the page.",
+    );
+    us.splice(
+      at,
+      0,
+      heading(4, "P", "TEND THE WICK", { size: 14 }),
+      unit(4, "P", "Trim the wick before you light it."),
+    );
     return [...us, ...after];
   };
 
   // Shaped like Player Core's Lore subcategories box, which interrupts an action printed under a skill's trained actions.
   it("[EXTRACT-033] an outline sidebar that interrupts the text of a heading the outline does not list, under a level printed on the box's own page, stays in that heading", () => {
-    const placed = buildPaths(interrupted([unit(4, "P", "Then light the trimmed wick.")]), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
-    expect(find(placed, "WICK GRADES")?.headings).toEqual([...chain, "Tend the Wick", "Wick Grades"]);
-    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Tend the Wick", "Wick Grades"]);
-    expect(find(placed, "Then light the trimmed wick.")?.headings).toEqual([...chain, "Tend the Wick"]);
+    const placed = buildPaths(
+      interrupted([unit(4, "P", "Then light the trimmed wick.")]),
+      chainOutline(chain, "Wick Grades", "sibling", 4),
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK GRADES")?.headings).toEqual([
+      ...chain,
+      "Tend the Wick",
+      "Wick Grades",
+    ]);
+    expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+      ...chain,
+      "Tend the Wick",
+      "Wick Grades",
+    ]);
+    expect(find(placed, "Then light the trimmed wick.")?.headings).toEqual([
+      ...chain,
+      "Tend the Wick",
+    ]);
   });
 
   it("[EXTRACT-033] a box whose title has no Sect has no end to find: the line after the title is text after the box, so it stays in the heading", () => {
-    const plain = (us: Unit[]): Unit[] => us.map((u) => ({ ...u, structPath: ["Document"] }));
-    for (const after of [[], [heading(4, "P", "SNUFF THE WICK", { size: 14 })]]) {
-      const placed = buildPaths(plain(interrupted(after)), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
-      expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([...chain, "Tend the Wick", "Wick Grades"]);
+    const plain = (us: Unit[]): Unit[] =>
+      us.map((u) => ({ ...u, structPath: ["Document"] }));
+    for (const after of [
+      [],
+      [heading(4, "P", "SNUFF THE WICK", { size: 14 })],
+    ]) {
+      const placed = buildPaths(
+        plain(interrupted(after)),
+        chainOutline(chain, "Wick Grades", "sibling", 4),
+        config,
+        entry,
+      );
+      expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+        ...chain,
+        "Tend the Wick",
+        "Wick Grades",
+      ]);
     }
   });
 
   it("[EXTRACT-033] an outline sidebar after the end of such a heading's text on its page sits beside the open level", () => {
-    for (const after of [[], [heading(4, "P", "SNUFF THE WICK", { size: 14 }), unit(4, "P", "Then light the trimmed wick.")]]) {
-      const placed = buildPaths(interrupted(after), chainOutline(chain, "Wick Grades", "sibling", 4), config, entry);
-      expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual(["Lamp Intro", "Lamp Faiths", "Lamp Saints", "Wick Grades"]);
+    for (const after of [
+      [],
+      [
+        heading(4, "P", "SNUFF THE WICK", { size: 14 }),
+        unit(4, "P", "Then light the trimmed wick."),
+      ],
+    ]) {
+      const placed = buildPaths(
+        interrupted(after),
+        chainOutline(chain, "Wick Grades", "sibling", 4),
+        config,
+        entry,
+      );
+      expect(find(placed, "Never leave a lamp burning.")?.headings).toEqual([
+        "Lamp Intro",
+        "Lamp Faiths",
+        "Lamp Saints",
+        "Wick Grades",
+      ]);
     }
   });
 });
 
 describe("buildPaths table-only headings", () => {
-  const ol: OutlineNode[] = [{ title: "Chapter 1: Lamp Feats", pdfPage: 2, children: [] }];
-  const table = (pdfPage: number): Unit => unit(pdfPage, "Table", "", { cells: [["Feat", "Level"], ["Bright Flame", "1"]] });
-  const feat = (pdfPage: number, text: string): Unit => unit(pdfPage, "P", text, { font: "FixtureHeading", size: 12 });
+  const ol: OutlineNode[] = [
+    { title: "Chapter 1: Lamp Feats", pdfPage: 2, children: [] },
+  ];
+  const table = (pdfPage: number): Unit =>
+    unit(pdfPage, "Table", "", {
+      cells: [
+        ["Feat", "Level"],
+        ["Bright Flame", "1"],
+      ],
+    });
+  const feat = (pdfPage: number, text: string): Unit =>
+    unit(pdfPage, "P", text, { font: "FixtureHeading", size: 12 });
 
   // Shaped like Player Core's general and skill feat tables, whose headings title only the tables before the feats.
   it("[EXTRACT-035] a heading whose section holds only tables does not hold the entries printed after the tables", () => {
     const us = [
-      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
-      heading(2, "H2", "GENERAL LAMP FEATS"), table(2),
-      heading(2, "H2", "LAMP SKILL FEATS"), table(2), table(3),
-      feat(3, "BRIGHT FLAME FEAT 1"), unit(3, "P", "You light a lamp with a brighter flame."),
-      feat(3, "WICK TRIMMER FEAT 2"), unit(3, "P", "You trim wicks quickly."),
+      heading(2, "P", "LAMP FEATS"),
+      unit(2, "P", BODY),
+      heading(2, "H2", "GENERAL LAMP FEATS"),
+      table(2),
+      heading(2, "H2", "LAMP SKILL FEATS"),
+      table(2),
+      table(3),
+      feat(3, "BRIGHT FLAME FEAT 1"),
+      unit(3, "P", "You light a lamp with a brighter flame."),
+      feat(3, "WICK TRIMMER FEAT 2"),
+      unit(3, "P", "You trim wicks quickly."),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.filter((p) => p.cells !== undefined).map((p) => p.headings)).toEqual([
-      ["Lamp Feats", "General Lamp Feats"], ["Lamp Feats", "Lamp Skill Feats"], ["Lamp Feats", "Lamp Skill Feats"],
+    expect(
+      placed.filter((p) => p.cells !== undefined).map((p) => p.headings),
+    ).toEqual([
+      ["Lamp Feats", "General Lamp Feats"],
+      ["Lamp Feats", "Lamp Skill Feats"],
+      ["Lamp Feats", "Lamp Skill Feats"],
     ]);
-    for (const text of ["BRIGHT FLAME FEAT 1", "You light a lamp with a brighter flame.", "WICK TRIMMER FEAT 2", "You trim wicks quickly."]) {
+    for (const text of [
+      "BRIGHT FLAME FEAT 1",
+      "You light a lamp with a brighter flame.",
+      "WICK TRIMMER FEAT 2",
+      "You trim wicks quickly.",
+    ]) {
       expect(find(placed, text)?.headings).toEqual(["Lamp Feats"]);
     }
   });
@@ -1059,55 +2160,130 @@ describe("buildPaths table-only headings", () => {
   // Shaped like Galactic Ancestries' feat table printed among the 1st-level feats.
   it("[EXTRACT-035] the entries after a table-only heading take the path open where that heading was read, with the levels it closed", () => {
     const us = [
-      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY), unit(2, "P", "1ST LEVEL", { font: "FixtureLevel" }),
-      feat(2, "BRIGHT FLAME FEAT 1"), unit(2, "P", "You light a lamp with a brighter flame."),
-      heading(2, "H2", "LAMP FEAT SUMMARY"), table(2),
-      feat(3, "WICK TRIMMER FEAT 1"), unit(3, "P", "You trim wicks quickly."),
+      heading(2, "P", "LAMP FEATS"),
+      unit(2, "P", BODY),
+      unit(2, "P", "1ST LEVEL", { font: "FixtureLevel" }),
+      feat(2, "BRIGHT FLAME FEAT 1"),
+      unit(2, "P", "You light a lamp with a brighter flame."),
+      heading(2, "H2", "LAMP FEAT SUMMARY"),
+      table(2),
+      feat(3, "WICK TRIMMER FEAT 1"),
+      unit(3, "P", "You trim wicks quickly."),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.cells !== undefined)?.headings).toEqual(["Lamp Feats", "Lamp Feat Summary"]);
-    expect(find(placed, "WICK TRIMMER FEAT 1")?.headings).toEqual(["Lamp Feats", "1st Level"]);
-    expect(find(placed, "You trim wicks quickly.")?.headings).toEqual(["Lamp Feats", "1st Level"]);
+    expect(placed.find((p) => p.cells !== undefined)?.headings).toEqual([
+      "Lamp Feats",
+      "Lamp Feat Summary",
+    ]);
+    expect(find(placed, "WICK TRIMMER FEAT 1")?.headings).toEqual([
+      "Lamp Feats",
+      "1st Level",
+    ]);
+    expect(find(placed, "You trim wicks quickly.")?.headings).toEqual([
+      "Lamp Feats",
+      "1st Level",
+    ]);
   });
 
   it("[EXTRACT-035] a table-only level under a table-only level closes with it, and the level holding text stays", () => {
     const us = [
-      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
-      heading(2, "H2", "LAMP KINDS"), table(2),
-      heading(2, "H3", "WICK KINDS", { size: 12 }), table(2),
-      feat(3, "BRIGHT FLAME FEAT 1"), unit(3, "P", "You light a lamp with a brighter flame."),
+      heading(2, "P", "LAMP FEATS"),
+      unit(2, "P", BODY),
+      heading(2, "H2", "LAMP KINDS"),
+      table(2),
+      heading(2, "H3", "WICK KINDS", { size: 12 }),
+      table(2),
+      feat(3, "BRIGHT FLAME FEAT 1"),
+      unit(3, "P", "You light a lamp with a brighter flame."),
     ];
-    const nested: OutlineNode[] = [{ title: "Chapter 1: Lamp Feats", pdfPage: 2, children: [{ title: "Lamp Kinds", pdfPage: 2, children: [{ title: "Wick Kinds", pdfPage: 2, children: [] }] }] }];
+    const nested: OutlineNode[] = [
+      {
+        title: "Chapter 1: Lamp Feats",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Lamp Kinds",
+            pdfPage: 2,
+            children: [{ title: "Wick Kinds", pdfPage: 2, children: [] }],
+          },
+        ],
+      },
+    ];
     const placed = buildPaths(us, nested, config, entry);
-    expect(placed.filter((p) => p.cells !== undefined).map((p) => p.headings)).toEqual([["Lamp Feats", "Lamp Kinds"], ["Lamp Feats", "Lamp Kinds", "Wick Kinds"]]);
-    expect(find(placed, "BRIGHT FLAME FEAT 1")?.headings).toEqual(["Lamp Feats"]);
-    expect(find(placed, "You light a lamp with a brighter flame.")?.headings).toEqual(["Lamp Feats"]);
+    expect(
+      placed.filter((p) => p.cells !== undefined).map((p) => p.headings),
+    ).toEqual([
+      ["Lamp Feats", "Lamp Kinds"],
+      ["Lamp Feats", "Lamp Kinds", "Wick Kinds"],
+    ]);
+    expect(find(placed, "BRIGHT FLAME FEAT 1")?.headings).toEqual([
+      "Lamp Feats",
+    ]);
+    expect(
+      find(placed, "You light a lamp with a brighter flame.")?.headings,
+    ).toEqual(["Lamp Feats"]);
   });
 
   it("[EXTRACT-035] a chapter level holding only tables is never closed by the entries after them", () => {
-    const placed = buildPaths([heading(2, "P", "LAMP FEATS"), table(2), feat(3, "BRIGHT FLAME FEAT 1"), unit(3, "P", "You light a lamp with a brighter flame.")], ol, config, entry);
-    expect(find(placed, "BRIGHT FLAME FEAT 1")?.headings).toEqual(["Lamp Feats"]);
-    expect(find(placed, "You light a lamp with a brighter flame.")?.headings).toEqual(["Lamp Feats"]);
+    const placed = buildPaths(
+      [
+        heading(2, "P", "LAMP FEATS"),
+        table(2),
+        feat(3, "BRIGHT FLAME FEAT 1"),
+        unit(3, "P", "You light a lamp with a brighter flame."),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "BRIGHT FLAME FEAT 1")?.headings).toEqual([
+      "Lamp Feats",
+    ]);
+    expect(
+      find(placed, "You light a lamp with a brighter flame.")?.headings,
+    ).toEqual(["Lamp Feats"]);
   });
 
   it("[EXTRACT-035] a heading whose section holds text as well as tables holds the entries after them, and a heading over tables still holds text printed after them", () => {
     const withText = [
-      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
-      heading(2, "H2", "LAMP SKILL FEATS"), unit(2, "P", "These feats need a lit lamp."), table(2),
-      feat(3, "BRIGHT FLAME FEAT 1"), unit(3, "P", "You light a lamp with a brighter flame."),
+      heading(2, "P", "LAMP FEATS"),
+      unit(2, "P", BODY),
+      heading(2, "H2", "LAMP SKILL FEATS"),
+      unit(2, "P", "These feats need a lit lamp."),
+      table(2),
+      feat(3, "BRIGHT FLAME FEAT 1"),
+      unit(3, "P", "You light a lamp with a brighter flame."),
     ];
-    expect(find(buildPaths(withText, ol, config, entry), "BRIGHT FLAME FEAT 1")?.headings).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
+    expect(
+      find(buildPaths(withText, ol, config, entry), "BRIGHT FLAME FEAT 1")
+        ?.headings,
+    ).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
     const textAfter = [
-      heading(2, "P", "LAMP FEATS"), unit(2, "P", BODY),
-      heading(2, "H2", "LAMP SKILL FEATS"), table(2), unit(2, "P", "Each feat in the table is described below."),
+      heading(2, "P", "LAMP FEATS"),
+      unit(2, "P", BODY),
+      heading(2, "H2", "LAMP SKILL FEATS"),
+      table(2),
+      unit(2, "P", "Each feat in the table is described below."),
     ];
-    expect(find(buildPaths(textAfter, ol, config, entry), "Each feat in the table is described below.")?.headings).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
+    expect(
+      find(
+        buildPaths(textAfter, ol, config, entry),
+        "Each feat in the table is described below.",
+      )?.headings,
+    ).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
   });
 });
 
 describe("buildPaths derived roles", () => {
   it("[EXTRACT-018] a FAQ item set in a heading font is not a path level", () => {
-    const us = [heading(2, "H1", "FAQ"), unit(2, "FaqItem", "Can a lamp glow?\nYes it can.", { font: "FixtureHeading", size: 10 }), unit(2, "P", BODY)];
+    const us = [
+      heading(2, "H1", "FAQ"),
+      unit(2, "FaqItem", "Can a lamp glow?\nYes it can.", {
+        font: "FixtureHeading",
+        size: 10,
+      }),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, [], config, entry);
     expect(placed[1]?.heading).toBeUndefined();
     expect(placed[1]?.headings).toEqual(["Faq"]);
@@ -1116,7 +2292,12 @@ describe("buildPaths derived roles", () => {
 
 describe("buildPaths letter-spaced headings", () => {
   it("[EXTRACT-030] a heading printed with a space between every letter is one word; other headings keep their spaces", () => {
-    const us = [heading(2, "P", "L A N T E R N"), unit(2, "P", BODY), heading(2, "P", "A B"), unit(2, "P", BODY)];
+    const us = [
+      heading(2, "P", "L A N T E R N"),
+      unit(2, "P", BODY),
+      heading(2, "P", "A B"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, [], config, entry);
     expect(placed[0]?.text).toBe("LANTERN");
     expect(placed[1]?.headings).toEqual(["Lantern"]);
@@ -1148,38 +2329,120 @@ describe("buildPaths glyph tokens in headings", () => {
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a title wrapped over stacked lines is one path level", () => {
-    const line = (text: string, y: number, x0 = 200): Unit => heading(2, "P", text, { size: 22, bbox: [x0, y, x0 + 150, y + 22] });
-    const us = [line("Quiet", 432), line("Lanterns", 408, 180), unit(2, "P", BODY), line("Glow", 300)];
+    const line = (text: string, y: number, x0 = 200): Unit =>
+      heading(2, "P", text, { size: 22, bbox: [x0, y, x0 + 150, y + 22] });
+    const us = [
+      line("Quiet", 432),
+      line("Lanterns", 408, 180),
+      unit(2, "P", BODY),
+      line("Glow", 300),
+    ];
     const placed = buildPaths(us, [], config, entry);
-    expect(placed.map((p) => p.headings)).toEqual([["Quiet Lanterns"], ["Quiet Lanterns"], ["Glow"]]);
+    expect(placed.map((p) => p.headings)).toEqual([
+      ["Quiet Lanterns"],
+      ["Quiet Lanterns"],
+      ["Glow"],
+    ]);
     expect(placed[0]?.text).toBe("Quiet Lanterns");
     expect(placed[0]?.bbox).toEqual([180, 408, 350, 454]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] lines 0.6 sizes apart are one title", () => {
-    const line = (text: string, y: number): Unit => heading(2, "P", text, { size: 20, bbox: [200, y, 500, y + 20] });
-    const placed = buildPaths([line("Greetings From", 533), line("Quiet Harbor", 509), unit(2, "P", BODY)], [], config, entry);
-    expect(placed.map((p) => p.headings)).toEqual([["Greetings From Quiet Harbor"], ["Greetings From Quiet Harbor"]]);
+    const line = (text: string, y: number): Unit =>
+      heading(2, "P", text, { size: 20, bbox: [200, y, 500, y + 20] });
+    const placed = buildPaths(
+      [
+        line("Greetings From", 533),
+        line("Quiet Harbor", 509),
+        unit(2, "P", BODY),
+      ],
+      [],
+      config,
+      entry,
+    );
+    expect(placed.map((p) => p.headings)).toEqual([
+      ["Greetings From Quiet Harbor"],
+      ["Greetings From Quiet Harbor"],
+    ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a heading followed by a smaller heading, by body text or by a distant heading is not merged", () => {
-    const h = (text: string, y: number, size = 22): Unit => heading(2, "P", text, { size, bbox: [100, y, 250, y + size] });
-    const sizes = buildPaths([h("Lamp Rooms", 500), h("Wick Care", 480, 16)], [], config, entry);
+    const h = (text: string, y: number, size = 22): Unit =>
+      heading(2, "P", text, { size, bbox: [100, y, 250, y + size] });
+    const sizes = buildPaths(
+      [h("Lamp Rooms", 500), h("Wick Care", 480, 16)],
+      [],
+      config,
+      entry,
+    );
     expect(sizes.map((p) => p.text)).toEqual(["Lamp Rooms", "Wick Care"]);
-    const body = buildPaths([h("Lamp Rooms", 500), unit(2, "P", BODY, { bbox: [100, 480, 250, 490] }), h("Wick Care", 456)], [], config, entry);
-    expect(body.map((p) => p.headings)).toEqual([["Lamp Rooms"], ["Lamp Rooms"], ["Wick Care"]]);
-    const far = buildPaths([h("Lamp Rooms", 500), h("Wick Care", 400)], [], config, entry);
+    const body = buildPaths(
+      [
+        h("Lamp Rooms", 500),
+        unit(2, "P", BODY, { bbox: [100, 480, 250, 490] }),
+        h("Wick Care", 456),
+      ],
+      [],
+      config,
+      entry,
+    );
+    expect(body.map((p) => p.headings)).toEqual([
+      ["Lamp Rooms"],
+      ["Lamp Rooms"],
+      ["Wick Care"],
+    ]);
+    const far = buildPaths(
+      [h("Lamp Rooms", 500), h("Wick Care", 400)],
+      [],
+      config,
+      entry,
+    );
     expect(far.map((p) => p.headings)).toEqual([["Lamp Rooms"], ["Wick Care"]]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] stacked headings that are not titles are not merged: body size, label: value lines, no letters", () => {
-    const at = (text: string, y: number, extra: Partial<Unit>): Unit => unit(2, "P", text, { bbox: [100, y, 250, y + (extra.size ?? 10)], ...extra });
-    const sub = buildPaths([at("Lamp Tongues", 500, { role: "H2" }), at("Wick Signs", 487, { role: "H2" }), unit(2, "P", BODY)], [], config, entry);
-    expect(sub.map((p) => p.text)).toEqual(["Lamp Tongues", "Wick Signs", BODY]);
+    const at = (text: string, y: number, extra: Partial<Unit>): Unit =>
+      unit(2, "P", text, {
+        bbox: [100, y, 250, y + (extra.size ?? 10)],
+        ...extra,
+      });
+    const sub = buildPaths(
+      [
+        at("Lamp Tongues", 500, { role: "H2" }),
+        at("Wick Signs", 487, { role: "H2" }),
+        unit(2, "P", BODY),
+      ],
+      [],
+      config,
+      entry,
+    );
+    expect(sub.map((p) => p.text)).toEqual([
+      "Lamp Tongues",
+      "Wick Signs",
+      BODY,
+    ]);
     const title = { font: "FixtureHeading", size: 16 };
-    const labels = buildPaths([at("Lamp Keeper: Ada", 500, title), at("Wicks: Four", 480, title), unit(2, "P", BODY)], [], config, entry);
-    expect(labels.map((p) => p.text)).toEqual(["Lamp Keeper: Ada", "Wicks: Four", BODY]);
-    const callouts = buildPaths([at("3 4", 500, title), at("5 6", 480, title), unit(2, "P", BODY)], [], config, entry);
+    const labels = buildPaths(
+      [
+        at("Lamp Keeper: Ada", 500, title),
+        at("Wicks: Four", 480, title),
+        unit(2, "P", BODY),
+      ],
+      [],
+      config,
+      entry,
+    );
+    expect(labels.map((p) => p.text)).toEqual([
+      "Lamp Keeper: Ada",
+      "Wicks: Four",
+      BODY,
+    ]);
+    const callouts = buildPaths(
+      [at("3 4", 500, title), at("5 6", 480, title), unit(2, "P", BODY)],
+      [],
+      config,
+      entry,
+    );
     expect(callouts.map((p) => p.text)).toEqual(["3 4", "5 6", BODY]);
   });
 });
@@ -1187,104 +2450,218 @@ describe("buildPaths glyph tokens in headings", () => {
 describe("buildPaths chapter levels", () => {
   it("[EXTRACT-010] [EXTRACT-030] a chapter title page printed with its label is the chapter level, and every section under it keeps that level", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Glowmoths", pdfPage: 2, children: [] }, { title: "Oil", pdfPage: 3, children: [] }] },
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [
+          { title: "Glowmoths", pdfPage: 2, children: [] },
+          { title: "Oil", pdfPage: 3, children: [] },
+        ],
+      },
       { title: "Chapter 2: Wicks", pdfPage: 4, children: [] },
     ];
     const us = [
-      heading(2, "P", "LAMPS CHAPTER 1:"), heading(2, "H1", "GLOWMOTHS"), unit(2, "P", BODY),
-      heading(3, "P", "OIL"), unit(3, "P", BODY), heading(3, "H1", "SNUFFERS"), unit(3, "P", BODY),
-      heading(4, "P", "WICKSCHAPTER 2:"), unit(4, "P", BODY),
+      heading(2, "P", "LAMPS CHAPTER 1:"),
+      heading(2, "H1", "GLOWMOTHS"),
+      unit(2, "P", BODY),
+      heading(3, "P", "OIL"),
+      unit(3, "P", BODY),
+      heading(3, "H1", "SNUFFERS"),
+      unit(3, "P", BODY),
+      heading(4, "P", "WICKSCHAPTER 2:"),
+      unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Lamps"], ["Lamps", "Glowmoths"], ["Lamps", "Glowmoths"],
-      ["Lamps", "Oil"], ["Lamps", "Oil"], ["Lamps", "Oil", "Snuffers"], ["Lamps", "Oil", "Snuffers"],
-      ["Wicks"], ["Wicks"],
+      ["Lamps"],
+      ["Lamps", "Glowmoths"],
+      ["Lamps", "Glowmoths"],
+      ["Lamps", "Oil"],
+      ["Lamps", "Oil"],
+      ["Lamps", "Oil", "Snuffers"],
+      ["Lamps", "Oil", "Snuffers"],
+      ["Wicks"],
+      ["Wicks"],
     ]);
     expect(placed[0]?.text).toBe("LAMPS CHAPTER 1:");
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a chapter whose title is not printed has no chapter level; front and back matter have none", () => {
     const ol: OutlineNode[] = [
-      { title: "Frontmatter", pdfPage: 1, children: [{ title: "Credits", pdfPage: 1, children: [] }] },
-      { title: "Lamp Ports", pdfPage: 2, children: [{ title: "Harbor", pdfPage: 2, children: [] }, { title: "Quay", pdfPage: 3, children: [] }] },
+      {
+        title: "Frontmatter",
+        pdfPage: 1,
+        children: [{ title: "Credits", pdfPage: 1, children: [] }],
+      },
+      {
+        title: "Lamp Ports",
+        pdfPage: 2,
+        children: [
+          { title: "Harbor", pdfPage: 2, children: [] },
+          { title: "Quay", pdfPage: 3, children: [] },
+        ],
+      },
       { title: "Backmatter", pdfPage: 4, children: [] },
     ];
     const us = [
-      heading(1, "H1", "CREDITS"), unit(1, "P", BODY),
-      heading(2, "H1", "HARBOR"), unit(2, "P", BODY), heading(3, "H1", "QUAY"), heading(3, "H2", "PIER"), unit(3, "P", BODY),
+      heading(1, "H1", "CREDITS"),
+      unit(1, "P", BODY),
+      heading(2, "H1", "HARBOR"),
+      unit(2, "P", BODY),
+      heading(3, "H1", "QUAY"),
+      heading(3, "H2", "PIER"),
+      unit(3, "P", BODY),
       unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Credits"], ["Credits"],
-      ["Harbor"], ["Harbor"], ["Quay"], ["Quay", "Pier"], ["Quay", "Pier"],
+      ["Credits"],
+      ["Credits"],
+      ["Harbor"],
+      ["Harbor"],
+      ["Quay"],
+      ["Quay", "Pier"],
+      ["Quay", "Pier"],
       [],
     ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a chapter's title printed after its first pages, as its own outline child, is the chapter level from there on", () => {
     const ol: OutlineNode[] = [
-      { title: "Lamps", pdfPage: 2, children: [
-        { title: "Preface", pdfPage: 2, children: [] }, { title: "Lamps", pdfPage: 4, children: [] }, { title: "Lamplighter", pdfPage: 5, children: [] },
-      ] },
+      {
+        title: "Lamps",
+        pdfPage: 2,
+        children: [
+          { title: "Preface", pdfPage: 2, children: [] },
+          { title: "Lamps", pdfPage: 4, children: [] },
+          { title: "Lamplighter", pdfPage: 5, children: [] },
+        ],
+      },
     ];
-    const us = [heading(2, "H1", "PREFACE"), unit(2, "P", BODY), heading(4, "P", "LAMPS"), heading(5, "P", "LAMPLIGHTER"), unit(5, "P", BODY)];
+    const us = [
+      heading(2, "H1", "PREFACE"),
+      unit(2, "P", BODY),
+      heading(4, "P", "LAMPS"),
+      heading(5, "P", "LAMPLIGHTER"),
+      unit(5, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.map((p) => p.headings)).toEqual([["Preface"], ["Preface"], ["Lamps"], ["Lamps", "Lamplighter"], ["Lamps", "Lamplighter"]]);
+    expect(placed.map((p) => p.headings)).toEqual([
+      ["Preface"],
+      ["Preface"],
+      ["Lamps"],
+      ["Lamps", "Lamplighter"],
+      ["Lamps", "Lamplighter"],
+    ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] a labelled outline node inside a chapter that repeats another chapter's name, as a list of the book's chapters does, is not a chapter", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: Lamps", pdfPage: 2, children: [
-        { title: "Using the Book", pdfPage: 3, children: [{ title: "Chapter 1: Lamps", pdfPage: 3, children: [] }, { title: "Chapter 2: Wicks", pdfPage: 3, children: [] }] },
-        { title: "Snuffers", pdfPage: 4, children: [] },
-      ] },
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Using the Book",
+            pdfPage: 3,
+            children: [
+              { title: "Chapter 1: Lamps", pdfPage: 3, children: [] },
+              { title: "Chapter 2: Wicks", pdfPage: 3, children: [] },
+            ],
+          },
+          { title: "Snuffers", pdfPage: 4, children: [] },
+        ],
+      },
       { title: "Chapter 2: Wicks", pdfPage: 5, children: [] },
     ];
     const us = [
       heading(2, "P", "LAMPS CHAPTER 1:"),
-      heading(3, "H1", "USING THE BOOK"), heading(3, "H2", "CHAPTER 2: WICKS"), unit(3, "P", BODY),
-      heading(4, "H1", "SNUFFERS"), unit(4, "P", BODY),
+      heading(3, "H1", "USING THE BOOK"),
+      heading(3, "H2", "CHAPTER 2: WICKS"),
+      unit(3, "P", BODY),
+      heading(4, "H1", "SNUFFERS"),
+      unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.slice(2).map((p) => p.headings)).toEqual([
-      ["Lamps", "Using the Book", "Wicks"], ["Lamps", "Using the Book", "Wicks"], ["Lamps", "Snuffers"], ["Lamps", "Snuffers"],
+      ["Lamps", "Using the Book", "Wicks"],
+      ["Lamps", "Using the Book", "Wicks"],
+      ["Lamps", "Snuffers"],
+      ["Lamps", "Snuffers"],
     ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] where the outline labels chapters, an unlabelled top-level node is not a chapter and a title page that is not a chapter nests under its chapter", () => {
     const ol: OutlineNode[] = [
-      { title: "Lamp Book", pdfPage: 2, children: [
-        { title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Glowmoths", pdfPage: 3, children: [{ title: "Moth Lore", pdfPage: 3, children: [] }] }] },
-      ] },
+      {
+        title: "Lamp Book",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Chapter 1: Lamps",
+            pdfPage: 2,
+            children: [
+              {
+                title: "Glowmoths",
+                pdfPage: 3,
+                children: [{ title: "Moth Lore", pdfPage: 3, children: [] }],
+              },
+            ],
+          },
+        ],
+      },
       { title: "Glossary", pdfPage: 4, children: [] },
     ];
     const us = [
       heading(2, "P", "LAMPS CHAPTER 1:"),
-      heading(3, "P", "GLOWMOTHS"), heading(3, "H1", "MOTH LORE"), unit(3, "P", BODY),
-      heading(4, "H1", "GLOSSARY"), unit(4, "P", BODY),
+      heading(3, "P", "GLOWMOTHS"),
+      heading(3, "H1", "MOTH LORE"),
+      unit(3, "P", BODY),
+      heading(4, "H1", "GLOSSARY"),
+      unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Lamps"], ["Lamps", "Glowmoths"], ["Lamps", "Glowmoths", "Moth Lore"], ["Lamps", "Glowmoths", "Moth Lore"],
-      ["Glossary"], ["Glossary"],
+      ["Lamps"],
+      ["Lamps", "Glowmoths"],
+      ["Lamps", "Glowmoths", "Moth Lore"],
+      ["Lamps", "Glowmoths", "Moth Lore"],
+      ["Glossary"],
+      ["Glossary"],
     ]);
   });
 
   it("[EXTRACT-030] an appendix title printed as a styled title starts a new top level even with section headings on its page", () => {
     const ol: OutlineNode[] = [
-      { title: "Chapter 1: Lamps", pdfPage: 2, children: [{ title: "Hazard Appendix", pdfPage: 3, children: [{ title: "List of Hazards", pdfPage: 3, children: [] }] }] },
+      {
+        title: "Chapter 1: Lamps",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Hazard Appendix",
+            pdfPage: 3,
+            children: [{ title: "List of Hazards", pdfPage: 3, children: [] }],
+          },
+        ],
+      },
       { title: "Chapter 2: Wicks", pdfPage: 5, children: [] },
     ];
     const us = [
-      heading(3, "P", "HAZARD APPENDIX"), heading(3, "H1", "LIST OF HAZARDS"), heading(4, "H2", "SMOKE"), unit(4, "P", BODY),
-      heading(5, "P", "WICKS CHAPTER 2:"), unit(5, "P", BODY),
+      heading(3, "P", "HAZARD APPENDIX"),
+      heading(3, "H1", "LIST OF HAZARDS"),
+      heading(4, "H2", "SMOKE"),
+      unit(4, "P", BODY),
+      heading(5, "P", "WICKS CHAPTER 2:"),
+      unit(5, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Hazard Appendix"], ["Hazard Appendix", "List of Hazards"], ["Hazard Appendix", "List of Hazards", "Smoke"], ["Hazard Appendix", "List of Hazards", "Smoke"],
-      ["Wicks"], ["Wicks"],
+      ["Hazard Appendix"],
+      ["Hazard Appendix", "List of Hazards"],
+      ["Hazard Appendix", "List of Hazards", "Smoke"],
+      ["Hazard Appendix", "List of Hazards", "Smoke"],
+      ["Wicks"],
+      ["Wicks"],
     ]);
   });
 });
@@ -1292,101 +2669,280 @@ describe("buildPaths chapter levels", () => {
 describe("buildPaths printed nesting", () => {
   it("[EXTRACT-010] a heading printed like a level on the path is that level's sibling, whatever the outline nests", () => {
     const ol: OutlineNode[] = [
-      { title: "Lamplighter", pdfPage: 2, children: [{ title: "Class Features", pdfPage: 2, children: [
-        { title: "Lamplighter Feats", pdfPage: 2, children: [{ title: "Bright Tongue (19th)", pdfPage: 3, children: [] }] },
-      ] }] },
+      {
+        title: "Lamplighter",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Class Features",
+            pdfPage: 2,
+            children: [
+              {
+                title: "Lamplighter Feats",
+                pdfPage: 2,
+                children: [
+                  { title: "Bright Tongue (19th)", pdfPage: 3, children: [] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
     ];
     const us = [
-      heading(2, "H1", "CLASS FEATURES"), heading(2, "H2", "LAMPLIGHTER FEATS"), unit(2, "P", BODY),
-      heading(3, "H2", "BRIGHT TONGUE 19TH"), unit(3, "P", BODY), heading(3, "H3", "GLEAM"), unit(3, "P", BODY),
+      heading(2, "H1", "CLASS FEATURES"),
+      heading(2, "H2", "LAMPLIGHTER FEATS"),
+      unit(2, "P", BODY),
+      heading(3, "H2", "BRIGHT TONGUE 19TH"),
+      unit(3, "P", BODY),
+      heading(3, "H3", "GLEAM"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.slice(3).map((p) => p.headings)).toEqual([
-      ["Class Features", "Bright Tongue"], ["Class Features", "Bright Tongue"],
-      ["Class Features", "Bright Tongue", "Gleam"], ["Class Features", "Bright Tongue", "Gleam"],
+      ["Class Features", "Bright Tongue"],
+      ["Class Features", "Bright Tongue"],
+      ["Class Features", "Bright Tongue", "Gleam"],
+      ["Class Features", "Bright Tongue", "Gleam"],
     ]);
   });
 
   it("[EXTRACT-010] a heading printed much larger than a level on the path closes that level", () => {
     const ol: OutlineNode[] = [
-      { title: "Guide", pdfPage: 2, children: [{ title: "Reading Entries", pdfPage: 2, children: [{ title: "Lamplighter", pdfPage: 3, children: [] }] }] },
+      {
+        title: "Guide",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Reading Entries",
+            pdfPage: 2,
+            children: [{ title: "Lamplighter", pdfPage: 3, children: [] }],
+          },
+        ],
+      },
     ];
     const us = [
-      heading(2, "H1", "READING ENTRIES"), unit(2, "P", BODY),
-      heading(3, "P", "LAMPLIGHTER"), heading(3, "H1", "CLASS FEATURES"), unit(3, "P", BODY),
+      heading(2, "H1", "READING ENTRIES"),
+      unit(2, "P", BODY),
+      heading(3, "P", "LAMPLIGHTER"),
+      heading(3, "H1", "CLASS FEATURES"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.slice(2).map((p) => p.headings)).toEqual([["Lamplighter"], ["Lamplighter", "Class Features"], ["Lamplighter", "Class Features"]]);
+    expect(placed.slice(2).map((p) => p.headings)).toEqual([
+      ["Lamplighter"],
+      ["Lamplighter", "Class Features"],
+      ["Lamplighter", "Class Features"],
+    ]);
   });
 
   it("[EXTRACT-010] a heading printed again below a level of the same name is its own level", () => {
     const ol: OutlineNode[] = [
-      { title: "Lamps", pdfPage: 2, children: [{ title: "Lamps", pdfPage: 3, children: [{ title: "Oil", pdfPage: 3, children: [] }] }] },
+      {
+        title: "Lamps",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Lamps",
+            pdfPage: 3,
+            children: [{ title: "Oil", pdfPage: 3, children: [] }],
+          },
+        ],
+      },
     ];
     const us = [
-      heading(2, "P", "LAMPS"), unit(2, "P", BODY),
-      heading(3, "H1", "LAMPS"), unit(3, "P", BODY), heading(3, "H1", "OIL"), heading(3, "H2", "OIL"), unit(3, "P", BODY),
+      heading(2, "P", "LAMPS"),
+      unit(2, "P", BODY),
+      heading(3, "H1", "LAMPS"),
+      unit(3, "P", BODY),
+      heading(3, "H1", "OIL"),
+      heading(3, "H2", "OIL"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Lamps"], ["Lamps"], ["Lamps", "Lamps"], ["Lamps", "Lamps"], ["Lamps", "Oil"], ["Lamps", "Oil", "Oil"], ["Lamps", "Oil", "Oil"],
+      ["Lamps"],
+      ["Lamps"],
+      ["Lamps", "Lamps"],
+      ["Lamps", "Lamps"],
+      ["Lamps", "Oil"],
+      ["Lamps", "Oil", "Oil"],
+      ["Lamps", "Oil", "Oil"],
     ]);
   });
 
   it("[EXTRACT-010] an outline ancestor's printed heading reached again after its descendant takes the ancestor's level", () => {
-    const ol: OutlineNode[] = [{ title: "Lamps", pdfPage: 1, children: [{ title: "Wick Lore", pdfPage: 2, children: [{ title: "Wick Shapes", pdfPage: 2, children: [] }] }] }];
-    const us = [heading(1, "P", "LAMPS"), heading(2, "H2", "WICK SHAPES"), unit(2, "P", BODY), heading(2, "H1", "WICK LORE"), unit(2, "P", BODY)];
+    const ol: OutlineNode[] = [
+      {
+        title: "Lamps",
+        pdfPage: 1,
+        children: [
+          {
+            title: "Wick Lore",
+            pdfPage: 2,
+            children: [{ title: "Wick Shapes", pdfPage: 2, children: [] }],
+          },
+        ],
+      },
+    ];
+    const us = [
+      heading(1, "P", "LAMPS"),
+      heading(2, "H2", "WICK SHAPES"),
+      unit(2, "P", BODY),
+      heading(2, "H1", "WICK LORE"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.map((p) => p.headings)).toEqual([["Lamps"], ["Lamps", "Wick Lore", "Wick Shapes"], ["Lamps", "Wick Lore", "Wick Shapes"], ["Lamps", "Wick Lore"], ["Lamps", "Wick Lore"]]);
+    expect(placed.map((p) => p.headings)).toEqual([
+      ["Lamps"],
+      ["Lamps", "Wick Lore", "Wick Shapes"],
+      ["Lamps", "Wick Lore", "Wick Shapes"],
+      ["Lamps", "Wick Lore"],
+      ["Lamps", "Wick Lore"],
+    ]);
   });
 
   it("[EXTRACT-010] a level closed by a heading of its own style or a larger one is not reopened as a later heading's outline ancestor", () => {
     const ol: OutlineNode[] = [
-      { title: "Lamps", pdfPage: 1, children: [{ title: "Reading Entries", pdfPage: 2, children: [{ title: "Kinds", pdfPage: 3, children: [
-        { title: "Lamplighter", pdfPage: 3, children: [{ title: "Class Features", pdfPage: 3, children: [
-          { title: "Lamplighter Feats", pdfPage: 3, children: [{ title: "Skill Boosts (2nd)", pdfPage: 4, children: [] }] },
-        ] }] },
-        { title: "Glowsmith", pdfPage: 5, children: [] },
-      ] }] }] },
+      {
+        title: "Lamps",
+        pdfPage: 1,
+        children: [
+          {
+            title: "Reading Entries",
+            pdfPage: 2,
+            children: [
+              {
+                title: "Kinds",
+                pdfPage: 3,
+                children: [
+                  {
+                    title: "Lamplighter",
+                    pdfPage: 3,
+                    children: [
+                      {
+                        title: "Class Features",
+                        pdfPage: 3,
+                        children: [
+                          {
+                            title: "Lamplighter Feats",
+                            pdfPage: 3,
+                            children: [
+                              {
+                                title: "Skill Boosts (2nd)",
+                                pdfPage: 4,
+                                children: [],
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  { title: "Glowsmith", pdfPage: 5, children: [] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
     ];
     const us = [
       heading(1, "P", "LAMPS"),
-      heading(2, "H1", "READING ENTRIES"), unit(2, "P", BODY),
-      heading(3, "P", "LAMPLIGHTER"), heading(3, "H1", "CLASS FEATURES"), heading(3, "H2", "LAMPLIGHTER FEATS"), unit(3, "P", BODY),
-      heading(4, "H2", "WICK FEATS 2ND"), unit(4, "P", BODY), heading(4, "H2", "SKILL BOOSTS 2ND"), unit(4, "P", BODY),
-      heading(5, "P", "GLOWSMITH"), unit(5, "P", BODY),
+      heading(2, "H1", "READING ENTRIES"),
+      unit(2, "P", BODY),
+      heading(3, "P", "LAMPLIGHTER"),
+      heading(3, "H1", "CLASS FEATURES"),
+      heading(3, "H2", "LAMPLIGHTER FEATS"),
+      unit(3, "P", BODY),
+      heading(4, "H2", "WICK FEATS 2ND"),
+      unit(4, "P", BODY),
+      heading(4, "H2", "SKILL BOOSTS 2ND"),
+      unit(4, "P", BODY),
+      heading(5, "P", "GLOWSMITH"),
+      unit(5, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.slice(7).map((p) => p.headings)).toEqual([
-      ["Lamps", "Lamplighter", "Class Features", "Wick Feats"], ["Lamps", "Lamplighter", "Class Features", "Wick Feats"],
-      ["Lamps", "Lamplighter", "Class Features", "Skill Boosts"], ["Lamps", "Lamplighter", "Class Features", "Skill Boosts"],
-      ["Lamps", "Glowsmith"], ["Lamps", "Glowsmith"],
+      ["Lamps", "Lamplighter", "Class Features", "Wick Feats"],
+      ["Lamps", "Lamplighter", "Class Features", "Wick Feats"],
+      ["Lamps", "Lamplighter", "Class Features", "Skill Boosts"],
+      ["Lamps", "Lamplighter", "Class Features", "Skill Boosts"],
+      ["Lamps", "Glowsmith"],
+      ["Lamps", "Glowsmith"],
     ]);
   });
 
   it("[EXTRACT-010] a heading that repeats a level's name is its own level in its own style, so a later heading in that style is its sibling", () => {
     const ol: OutlineNode[] = [
-      { title: "Guide", pdfPage: 2, children: [{ title: "Wick Care", pdfPage: 3, children: [{ title: "Soot Damage", pdfPage: 3, children: [] }] }] },
+      {
+        title: "Guide",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Wick Care",
+            pdfPage: 3,
+            children: [{ title: "Soot Damage", pdfPage: 3, children: [] }],
+          },
+        ],
+      },
     ];
-    const caption = (text: string): Unit => heading(3, "P", text, { font: "FixtureCaption", size: 11, structPath: ["Document"] });
+    const caption = (text: string): Unit =>
+      heading(3, "P", text, {
+        font: "FixtureCaption",
+        size: 11,
+        structPath: ["Document"],
+      });
     const us = [
-      unit(2, "P", BODY), heading(3, "H1", "WICK CARE"), heading(3, "H2", "SOOT DAMAGE"), unit(3, "P", BODY),
-      caption("SOOT DAMAGE"), unit(3, "Table", "", { cells: [["a", "b"]] }), caption("WICK FEATURES"), unit(3, "Table", "", { cells: [["c", "d"]] }),
+      unit(2, "P", BODY),
+      heading(3, "H1", "WICK CARE"),
+      heading(3, "H2", "SOOT DAMAGE"),
+      unit(3, "P", BODY),
+      caption("SOOT DAMAGE"),
+      unit(3, "Table", "", { cells: [["a", "b"]] }),
+      caption("WICK FEATURES"),
+      unit(3, "Table", "", { cells: [["c", "d"]] }),
     ];
-    const placed = buildPaths(us, ol, { ...config, profiles: { ...config.profiles, tagged: { ...settings, styledHeadingFonts: ["FixtureHeading", "FixtureCaption"] } } }, entry);
+    const placed = buildPaths(
+      us,
+      ol,
+      {
+        ...config,
+        profiles: {
+          ...config.profiles,
+          tagged: {
+            ...settings,
+            styledHeadingFonts: ["FixtureHeading", "FixtureCaption"],
+          },
+        },
+      },
+      entry,
+    );
     expect(placed.slice(4).map((p) => p.headings)).toEqual([
-      ["Wick Care", "Soot Damage", "Soot Damage"], ["Wick Care", "Soot Damage", "Soot Damage"],
-      ["Wick Care", "Soot Damage", "Wick Features"], ["Wick Care", "Soot Damage", "Wick Features"],
+      ["Wick Care", "Soot Damage", "Soot Damage"],
+      ["Wick Care", "Soot Damage", "Soot Damage"],
+      ["Wick Care", "Soot Damage", "Wick Features"],
+      ["Wick Care", "Soot Damage", "Wick Features"],
     ]);
   });
 });
 describe("buildPaths outline ancestors", () => {
   const ol = (): OutlineNode[] => [
     {
-      title: "Guide", pdfPage: 2, children: [
-        { title: "Wick Lore", pdfPage: 2, children: [
-          { title: "Wick Shapes", pdfPage: 3, children: [{ title: "Braided Wicks", pdfPage: 4, children: [] }] },
-        ] },
+      title: "Guide",
+      pdfPage: 2,
+      children: [
+        {
+          title: "Wick Lore",
+          pdfPage: 2,
+          children: [
+            {
+              title: "Wick Shapes",
+              pdfPage: 3,
+              children: [{ title: "Braided Wicks", pdfPage: 4, children: [] }],
+            },
+          ],
+        },
         { title: "Oil Lore", pdfPage: 5, children: [] },
       ],
     },
@@ -1394,89 +2950,219 @@ describe("buildPaths outline ancestors", () => {
 
   it("[EXTRACT-010] a heading matched to a deep outline node gets every ancestor level printed as a heading, in its printed wording", () => {
     const us = [
-      heading(2, "H1", "WICK LORE"), unit(2, "P", BODY),
-      unit(3, "P", "WICK SHAPES"), unit(3, "P", BODY),
-      heading(4, "H3", "BRAIDED WICKS"), unit(4, "P", BODY),
+      heading(2, "H1", "WICK LORE"),
+      unit(2, "P", BODY),
+      unit(3, "P", "WICK SHAPES"),
+      unit(3, "P", BODY),
+      heading(4, "H3", "BRAIDED WICKS"),
+      unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol(), config, entry);
-    expect(placed.at(-1)?.headings).toEqual(["Wick Lore", "Wick Shapes", "Braided Wicks"]);
+    expect(placed.at(-1)?.headings).toEqual([
+      "Wick Lore",
+      "Wick Shapes",
+      "Braided Wicks",
+    ]);
   });
 
   it("[EXTRACT-010] an outline ancestor with no printed heading is left out of the path", () => {
-    const us = [heading(2, "H1", "WICK LORE"), unit(2, "P", BODY), unit(3, "P", BODY), heading(4, "H3", "BRAIDED WICKS"), unit(4, "P", BODY)];
+    const us = [
+      heading(2, "H1", "WICK LORE"),
+      unit(2, "P", BODY),
+      unit(3, "P", BODY),
+      heading(4, "H3", "BRAIDED WICKS"),
+      unit(4, "P", BODY),
+    ];
     const placed = buildPaths(us, ol(), config, entry);
     expect(placed.at(-1)?.headings).toEqual(["Wick Lore", "Braided Wicks"]);
   });
 
   it("[EXTRACT-010] a level outside a matched heading's outline branch is not kept above it", () => {
     const us = [
-      heading(2, "H1", "OIL LORE"), heading(2, "H2", "OIL KINDS"), unit(2, "P", BODY),
-      unit(3, "P", "WICK LORE"), unit(3, "P", "WICK SHAPES"), heading(4, "H3", "BRAIDED WICKS"), unit(4, "P", BODY),
+      heading(2, "H1", "OIL LORE"),
+      heading(2, "H2", "OIL KINDS"),
+      unit(2, "P", BODY),
+      unit(3, "P", "WICK LORE"),
+      unit(3, "P", "WICK SHAPES"),
+      heading(4, "H3", "BRAIDED WICKS"),
+      unit(4, "P", BODY),
     ];
-    const ol2: OutlineNode[] = [{ title: "Guide", pdfPage: 2, children: [
-      { title: "Oil Lore", pdfPage: 2, children: [{ title: "Oil Kinds", pdfPage: 2, children: [] }] },
-      { title: "Wick Lore", pdfPage: 3, children: [{ title: "Wick Shapes", pdfPage: 3, children: [{ title: "Braided Wicks", pdfPage: 4, children: [] }] }] },
-    ] }];
+    const ol2: OutlineNode[] = [
+      {
+        title: "Guide",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Oil Lore",
+            pdfPage: 2,
+            children: [{ title: "Oil Kinds", pdfPage: 2, children: [] }],
+          },
+          {
+            title: "Wick Lore",
+            pdfPage: 3,
+            children: [
+              {
+                title: "Wick Shapes",
+                pdfPage: 3,
+                children: [
+                  { title: "Braided Wicks", pdfPage: 4, children: [] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
     const placed = buildPaths(us, ol2, config, entry);
-    expect(placed.at(-1)?.headings).toEqual(["Wick Lore", "Wick Shapes", "Braided Wicks"]);
+    expect(placed.at(-1)?.headings).toEqual([
+      "Wick Lore",
+      "Wick Shapes",
+      "Braided Wicks",
+    ]);
   });
 
   it("[EXTRACT-010] an unmatched heading gets the printed levels of the outline node it follows and that node's ancestors", () => {
     const us = [
-      heading(2, "H1", "WICK LORE"), unit(2, "P", BODY),
-      unit(3, "P", "WICK SHAPES"), unit(3, "P", BODY),
-      heading(4, "H3", "THREAD COUNTS"), unit(4, "P", BODY),
+      heading(2, "H1", "WICK LORE"),
+      unit(2, "P", BODY),
+      unit(3, "P", "WICK SHAPES"),
+      unit(3, "P", BODY),
+      heading(4, "H3", "THREAD COUNTS"),
+      unit(4, "P", BODY),
     ];
     const noDeep = ol();
-    ((((noDeep[0] as OutlineNode).children[0] as OutlineNode).children[0] as OutlineNode).children = []);
+    (
+      ((noDeep[0] as OutlineNode).children[0] as OutlineNode)
+        .children[0] as OutlineNode
+    ).children = [];
     const placed = buildPaths(us, noDeep, config, entry);
-    expect(placed.at(-1)?.headings).toEqual(["Wick Lore", "Wick Shapes", "Thread Counts"]);
+    expect(placed.at(-1)?.headings).toEqual([
+      "Wick Lore",
+      "Wick Shapes",
+      "Thread Counts",
+    ]);
   });
 
   it("[EXTRACT-012] a chapter level printed in capitals only is title case", () => {
-    const caps: OutlineNode[] = [{ title: "LAMP CARE", pdfPage: 2, children: [{ title: "Oil Types", pdfPage: 3, children: [] }] }];
-    const placed = buildPaths([heading(2, "P", "LAMP CARE"), heading(3, "H1", "OIL TYPES"), unit(3, "P", BODY)], caps, config, entry);
-    expect(placed.map((p) => p.headings)).toEqual([["Lamp Care"], ["Lamp Care", "Oil Types"], ["Lamp Care", "Oil Types"]]);
+    const caps: OutlineNode[] = [
+      {
+        title: "LAMP CARE",
+        pdfPage: 2,
+        children: [{ title: "Oil Types", pdfPage: 3, children: [] }],
+      },
+    ];
+    const placed = buildPaths(
+      [
+        heading(2, "P", "LAMP CARE"),
+        heading(3, "H1", "OIL TYPES"),
+        unit(3, "P", BODY),
+      ],
+      caps,
+      config,
+      entry,
+    );
+    expect(placed.map((p) => p.headings)).toEqual([
+      ["Lamp Care"],
+      ["Lamp Care", "Oil Types"],
+      ["Lamp Care", "Oil Types"],
+    ]);
   });
 });
 describe("buildPaths outline typos", () => {
   const ol: OutlineNode[] = [
-    { title: "Guide", pdfPage: 2, children: [{ title: "Lanterrn Care", pdfPage: 3, children: [{ title: "Trimming", pdfPage: 3, children: [] }] }] },
+    {
+      title: "Guide",
+      pdfPage: 2,
+      children: [
+        {
+          title: "Lanterrn Care",
+          pdfPage: 3,
+          children: [{ title: "Trimming", pdfPage: 3, children: [] }],
+        },
+      ],
+    },
   ];
 
   it("[EXTRACT-010] an outline node whose name is one letter off the printed heading on its page still matches it", () => {
     const us = [
-      heading(2, "H1", "GUIDE"), unit(2, "P", BODY),
-      heading(3, "H1", "LANTERN CARE"), unit(3, "P", BODY), heading(3, "H2", "TRIMMING"), unit(3, "P", BODY),
+      heading(2, "H1", "GUIDE"),
+      unit(2, "P", BODY),
+      heading(3, "H1", "LANTERN CARE"),
+      unit(3, "P", BODY),
+      heading(3, "H2", "TRIMMING"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.at(-1)?.headings).toEqual(["Guide", "Lantern Care", "Trimming"]);
+    expect(placed.at(-1)?.headings).toEqual([
+      "Guide",
+      "Lantern Care",
+      "Trimming",
+    ]);
   });
 
   it("[EXTRACT-010] a name one digit off is not a match", () => {
-    const rooms: OutlineNode[] = [{ title: "Guide", pdfPage: 2, children: [{ title: "Lamp Room 1", pdfPage: 3, children: [] }] }];
-    const us = [heading(2, "H1", "GUIDE"), unit(2, "P", BODY), heading(3, "H1", "LAMP ROOM 2"), unit(3, "P", BODY)];
+    const rooms: OutlineNode[] = [
+      {
+        title: "Guide",
+        pdfPage: 2,
+        children: [{ title: "Lamp Room 1", pdfPage: 3, children: [] }],
+      },
+    ];
+    const us = [
+      heading(2, "H1", "GUIDE"),
+      unit(2, "P", BODY),
+      heading(3, "H1", "LAMP ROOM 2"),
+      unit(3, "P", BODY),
+    ];
     const placed = buildPaths(us, rooms, config, entry);
-    expect(placed.find((p) => p.text === "LAMP ROOM 2")?.heading?.source).not.toBe("outline");
+    expect(
+      placed.find((p) => p.text === "LAMP ROOM 2")?.heading?.source,
+    ).not.toBe("outline");
   });
 
   it("[EXTRACT-010] a short name one letter off is not a match", () => {
-    const short: OutlineNode[] = [{ title: "Guide", pdfPage: 2, children: [{ title: "Oils", pdfPage: 3, children: [] }] }];
-    const us = [heading(2, "H1", "GUIDE"), unit(2, "P", BODY), heading(3, "H1", "OIL"), unit(3, "P", BODY)];
+    const short: OutlineNode[] = [
+      {
+        title: "Guide",
+        pdfPage: 2,
+        children: [{ title: "Oils", pdfPage: 3, children: [] }],
+      },
+    ];
+    const us = [
+      heading(2, "H1", "GUIDE"),
+      unit(2, "P", BODY),
+      heading(3, "H1", "OIL"),
+      unit(3, "P", BODY),
+    ];
     const placed = buildPaths(us, short, config, entry);
-    expect(placed.find((p) => p.text === "OIL")?.heading?.source).not.toBe("outline");
+    expect(placed.find((p) => p.text === "OIL")?.heading?.source).not.toBe(
+      "outline",
+    );
   });
 });
 
 describe("buildPaths transposed letters and appendix siblings", () => {
   const one = (name: string, printed: string): Placed | undefined => {
-    const ol: OutlineNode[] = [{ title: "Guide", pdfPage: 2, children: [{ title: name, pdfPage: 3, children: [] }] }];
-    const us = [heading(2, "H1", "GUIDE"), unit(2, "P", BODY), heading(3, "H1", printed), unit(3, "P", BODY)];
+    const ol: OutlineNode[] = [
+      {
+        title: "Guide",
+        pdfPage: 2,
+        children: [{ title: name, pdfPage: 3, children: [] }],
+      },
+    ];
+    const us = [
+      heading(2, "H1", "GUIDE"),
+      unit(2, "P", BODY),
+      heading(3, "H1", printed),
+      unit(3, "P", BODY),
+    ];
     return find(buildPaths(us, ol, config, entry), printed);
   };
 
   it("[EXTRACT-010] two swapped adjacent letters in a name of six letters or more still match the outline node", () => {
-    expect(one("Lantren Care", "LANTERN CARE")?.heading?.source).toBe("outline");
+    expect(one("Lantren Care", "LANTERN CARE")?.heading?.source).toBe(
+      "outline",
+    );
   });
 
   it("[EXTRACT-010] a swap in a key of under six letters is not a match", () => {
@@ -1484,16 +3170,24 @@ describe("buildPaths transposed letters and appendix siblings", () => {
   });
 
   it("[EXTRACT-010] a swap in a key with a digit is not a match", () => {
-    expect(one("Lamp Rooms 12", "LAMP ROOMS 21")?.heading?.source).not.toBe("outline");
+    expect(one("Lamp Rooms 12", "LAMP ROOMS 21")?.heading?.source).not.toBe(
+      "outline",
+    );
   });
 
   it("[EXTRACT-010] two swaps are not a match", () => {
-    expect(one("Lantren Crae", "LANTERN CARE")?.heading?.source).not.toBe("outline");
+    expect(one("Lantren Crae", "LANTERN CARE")?.heading?.source).not.toBe(
+      "outline",
+    );
   });
 
   it("[EXTRACT-010] a swap of letters that are not adjacent is not a match", () => {
-    expect(one("Lenternn Cara", "LANTERN CARE")?.heading?.source).not.toBe("outline");
-    expect(one("Larnten Care", "LANTERN CARE")?.heading?.source).not.toBe("outline");
+    expect(one("Lenternn Cara", "LANTERN CARE")?.heading?.source).not.toBe(
+      "outline",
+    );
+    expect(one("Larnten Care", "LANTERN CARE")?.heading?.source).not.toBe(
+      "outline",
+    );
   });
 
   const appendices = (sibling: string): OutlineNode[] => [
@@ -1501,7 +3195,11 @@ describe("buildPaths transposed letters and appendix siblings", () => {
       title: "Playing the Game",
       pdfPage: 2,
       children: [
-        { title: "Hazard Appendix", pdfPage: 2, children: [{ title: "List of Hazards", pdfPage: 3, children: [] }] },
+        {
+          title: "Hazard Appendix",
+          pdfPage: 2,
+          children: [{ title: "List of Hazards", pdfPage: 3, children: [] }],
+        },
         { title: sibling, pdfPage: 4, children: [] },
       ],
     },
@@ -1511,229 +3209,445 @@ describe("buildPaths transposed letters and appendix siblings", () => {
     "[EXTRACT-030] a styled title at an outline node (%s) beside a rooted appendix opens its own top level",
     (sibling) => {
       const us = [
-        heading(2, "P", "HAZARD APPENDIX"), heading(3, "H1", "LIST OF HAZARDS"), unit(3, "P", BODY),
-        heading(4, "P", "GLOSSARY & INDEX"), unit(4, "P", BODY),
+        heading(2, "P", "HAZARD APPENDIX"),
+        heading(3, "H1", "LIST OF HAZARDS"),
+        unit(3, "P", BODY),
+        heading(4, "P", "GLOSSARY & INDEX"),
+        unit(4, "P", BODY),
       ];
       const placed = buildPaths(us, appendices(sibling), config, entry);
-      expect(find(placed, "LIST OF HAZARDS")?.headings).toEqual(["Hazard Appendix", "List of Hazards"]);
-      expect(find(placed, "GLOSSARY & INDEX")?.headings).toEqual(["Glossary & Index"]);
+      expect(find(placed, "LIST OF HAZARDS")?.headings).toEqual([
+        "Hazard Appendix",
+        "List of Hazards",
+      ]);
+      expect(find(placed, "GLOSSARY & INDEX")?.headings).toEqual([
+        "Glossary & Index",
+      ]);
       expect(placed.at(-1)?.headings).toEqual(["Glossary & Index"]);
     },
   );
 
   it("[EXTRACT-030] a struct heading at a sibling node of a rooted appendix stays inside it", () => {
     const us = [
-      heading(2, "P", "HAZARD APPENDIX"), heading(3, "H1", "LIST OF HAZARDS"), unit(3, "P", BODY),
-      heading(4, "H1", "GLOSSARY & INDEX"), unit(4, "P", BODY),
+      heading(2, "P", "HAZARD APPENDIX"),
+      heading(3, "H1", "LIST OF HAZARDS"),
+      unit(3, "P", BODY),
+      heading(4, "H1", "GLOSSARY & INDEX"),
+      unit(4, "P", BODY),
     ];
-    expect(find(buildPaths(us, appendices("Glossary & Index"), config, entry), "GLOSSARY & INDEX")?.headings[0]).toBe("Hazard Appendix");
+    expect(
+      find(
+        buildPaths(us, appendices("Glossary & Index"), config, entry),
+        "GLOSSARY & INDEX",
+      )?.headings[0],
+    ).toBe("Hazard Appendix");
   });
 });
 
 describe("buildPaths printed chapter titles", () => {
   it("[EXTRACT-030] a chapter title printed alone on the page before its outline node is the chapter level from that page", () => {
     const ol: OutlineNode[] = [
-      { title: "Frontmatter", pdfPage: 1, children: [{ title: "Credits", pdfPage: 1, children: [] }] },
-      { title: "Lanterns", pdfPage: 3, children: [{ title: "Glass Lanterns", pdfPage: 3, children: [] }] },
+      {
+        title: "Frontmatter",
+        pdfPage: 1,
+        children: [{ title: "Credits", pdfPage: 1, children: [] }],
+      },
+      {
+        title: "Lanterns",
+        pdfPage: 3,
+        children: [{ title: "Glass Lanterns", pdfPage: 3, children: [] }],
+      },
     ];
     const us = [
-      heading(1, "H1", "CREDITS"), unit(1, "P", BODY),
-      heading(2, "P", "LANTERNS"), unit(2, "P", BODY),
-      heading(3, "H1", "GLASS LANTERNS"), unit(3, "P", BODY),
+      heading(1, "H1", "CREDITS"),
+      unit(1, "P", BODY),
+      heading(2, "P", "LANTERNS"),
+      unit(2, "P", BODY),
+      heading(3, "H1", "GLASS LANTERNS"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Credits"], ["Credits"], ["Lanterns"], ["Lanterns"], ["Lanterns", "Glass Lanterns"], ["Lanterns", "Glass Lanterns"],
+      ["Credits"],
+      ["Credits"],
+      ["Lanterns"],
+      ["Lanterns"],
+      ["Lanterns", "Glass Lanterns"],
+      ["Lanterns", "Glass Lanterns"],
     ]);
     expect(placed[2]?.heading).toEqual({ level: 1, source: "outline" });
   });
 
   it("[EXTRACT-030] a chapter title printed as the last words of its outline name, two pages early, is the chapter level", () => {
     const ol: OutlineNode[] = [
-      { title: "Wicks", pdfPage: 1, children: [{ title: "Snuffers", pdfPage: 1, children: [] }] },
-      { title: "Old Lanterns", pdfPage: 4, children: [{ title: "Brass", pdfPage: 4, children: [] }] },
+      {
+        title: "Wicks",
+        pdfPage: 1,
+        children: [{ title: "Snuffers", pdfPage: 1, children: [] }],
+      },
+      {
+        title: "Old Lanterns",
+        pdfPage: 4,
+        children: [{ title: "Brass", pdfPage: 4, children: [] }],
+      },
     ];
     const us = [
-      heading(1, "P", "WICKS"), heading(1, "H1", "SNUFFERS"), unit(1, "P", BODY),
-      heading(2, "H1", "LANTERNS"), unit(2, "P", BODY), unit(3, "P", BODY),
-      heading(4, "H1", "BRASS"), unit(4, "P", BODY),
+      heading(1, "P", "WICKS"),
+      heading(1, "H1", "SNUFFERS"),
+      unit(1, "P", BODY),
+      heading(2, "H1", "LANTERNS"),
+      unit(2, "P", BODY),
+      unit(3, "P", BODY),
+      heading(4, "H1", "BRASS"),
+      unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Wicks"], ["Wicks", "Snuffers"], ["Wicks", "Snuffers"],
-      ["Lanterns"], ["Lanterns"], ["Lanterns"], ["Lanterns", "Brass"], ["Lanterns", "Brass"],
+      ["Wicks"],
+      ["Wicks", "Snuffers"],
+      ["Wicks", "Snuffers"],
+      ["Lanterns"],
+      ["Lanterns"],
+      ["Lanterns"],
+      ["Lanterns", "Brass"],
+      ["Lanterns", "Brass"],
     ]);
   });
 
   it("[EXTRACT-030] a chapter's name printed more than two pages early, or beside other headings, is no chapter level", () => {
     const ol: OutlineNode[] = [
-      { title: "Wicks", pdfPage: 1, children: [{ title: "Snuffers", pdfPage: 1, children: [] }] },
+      {
+        title: "Wicks",
+        pdfPage: 1,
+        children: [{ title: "Snuffers", pdfPage: 1, children: [] }],
+      },
       { title: "Lanterns", pdfPage: 5, children: [] },
     ];
     const us = [
-      heading(1, "P", "WICKS"), heading(1, "H1", "SNUFFERS"), unit(1, "P", BODY),
-      heading(2, "P", "LANTERNS"), unit(2, "P", BODY), unit(3, "P", BODY),
-      heading(4, "P", "LANTERNS"), heading(4, "H1", "WICK CARE"), unit(4, "P", BODY),
+      heading(1, "P", "WICKS"),
+      heading(1, "H1", "SNUFFERS"),
+      unit(1, "P", BODY),
+      heading(2, "P", "LANTERNS"),
+      unit(2, "P", BODY),
+      unit(3, "P", BODY),
+      heading(4, "P", "LANTERNS"),
+      heading(4, "H1", "WICK CARE"),
+      unit(4, "P", BODY),
       unit(5, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    for (const p of placed.filter((x) => x.pdfPage < 5)) expect(p.headings[0]).toBe("Wicks");
+    for (const p of placed.filter((x) => x.pdfPage < 5))
+      expect(p.headings[0]).toBe("Wicks");
     expect(placed.at(-1)?.headings).toEqual([]);
   });
 
   it("[EXTRACT-030] a title piece set on the same line as a wrapped title's last line, after body text in reading order, joins that title", () => {
     const ol: OutlineNode[] = [
       { title: "Frontmatter", pdfPage: 1, children: [] },
-      { title: "Welcome to Lamp Hall!", pdfPage: 2, children: [{ title: "Getting Lit", pdfPage: 3, children: [] }] },
+      {
+        title: "Welcome to Lamp Hall!",
+        pdfPage: 2,
+        children: [{ title: "Getting Lit", pdfPage: 3, children: [] }],
+      },
     ];
     const us = [
       unit(1, "P", BODY),
       heading(2, "H1", "WELCOME TO", { size: 20, bbox: [200, 550, 560, 570] }),
       heading(2, "H1", "LAMP", { size: 20, bbox: [120, 516, 390, 537] }),
-      unit(2, "P", BODY, { bbox: [40, 300, 280, 500] }), unit(2, "P", BODY, { bbox: [300, 300, 560, 500] }),
+      unit(2, "P", BODY, { bbox: [40, 300, 280, 500] }),
+      unit(2, "P", BODY, { bbox: [300, 300, 560, 500] }),
       heading(2, "H1", "HALL!", { size: 20, bbox: [395, 516, 650, 537] }),
-      heading(3, "H1", "GETTING LIT", { size: 20 }), unit(3, "P", BODY),
+      heading(3, "H1", "GETTING LIT", { size: 20 }),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => [p.text, p.headings])).toEqual([
       [BODY, []],
       ["WELCOME TO LAMP HALL!", ["Welcome to Lamp Hall!"]],
-      [BODY, ["Welcome to Lamp Hall!"]], [BODY, ["Welcome to Lamp Hall!"]],
-      ["GETTING LIT", ["Welcome to Lamp Hall!", "Getting Lit"]], [BODY, ["Welcome to Lamp Hall!", "Getting Lit"]],
+      [BODY, ["Welcome to Lamp Hall!"]],
+      [BODY, ["Welcome to Lamp Hall!"]],
+      ["GETTING LIT", ["Welcome to Lamp Hall!", "Getting Lit"]],
+      [BODY, ["Welcome to Lamp Hall!", "Getting Lit"]],
     ]);
     expect(placed[1]?.bbox).toEqual([120, 516, 650, 570]);
   });
 
   it("[EXTRACT-030] a title piece on another line, or not just after the title's last line, stays apart", () => {
     const us = [
-      heading(2, "H1", "LAMP", { size: 20, bbox: [120, 516, 390, 537] }), unit(2, "P", BODY),
-      heading(2, "H1", "HALL", { size: 20, bbox: [500, 516, 650, 537] }), unit(2, "P", BODY),
-      heading(2, "H1", "OIL", { size: 20, bbox: [120, 200, 390, 221] }), unit(2, "P", BODY),
+      heading(2, "H1", "LAMP", { size: 20, bbox: [120, 516, 390, 537] }),
+      unit(2, "P", BODY),
+      heading(2, "H1", "HALL", { size: 20, bbox: [500, 516, 650, 537] }),
+      unit(2, "P", BODY),
+      heading(2, "H1", "OIL", { size: 20, bbox: [120, 200, 390, 221] }),
+      unit(2, "P", BODY),
       heading(2, "H1", "WICK", { size: 20, bbox: [395, 100, 650, 121] }),
     ];
     const placed = buildPaths(us, [], config, entry);
-    expect(placed.filter((p) => p.role === "H1").map((p) => p.text)).toEqual(["LAMP", "HALL", "OIL", "WICK"]);
+    expect(placed.filter((p) => p.role === "H1").map((p) => p.text)).toEqual([
+      "LAMP",
+      "HALL",
+      "OIL",
+      "WICK",
+    ]);
   });
 });
 
 describe("buildPaths sheet pages", () => {
-  const label = (pdfPage: number, text: string, size = 8): Unit => unit(pdfPage, "MapLabel", text, { structPath: [], size });
+  const label = (pdfPage: number, text: string, size = 8): Unit =>
+    unit(pdfPage, "MapLabel", text, { structPath: [], size });
 
   it("[EXTRACT-019] a sheet page that is its own chapter takes its printed title as the chapter level", () => {
     const ol: OutlineNode[] = [
-      { title: "Lamps", pdfPage: 1, children: [{ title: "Oil", pdfPage: 1, children: [] }] },
+      {
+        title: "Lamps",
+        pdfPage: 1,
+        children: [{ title: "Oil", pdfPage: 1, children: [] }],
+      },
       { title: "Lamp Sheet", pdfPage: 2, children: [] },
       { title: "Backmatter", pdfPage: 4, children: [] },
     ];
     const us = [
-      heading(1, "P", "LAMPS"), heading(1, "H1", "OIL"), unit(1, "P", BODY),
-      label(2, "Lamp Name"), label(2, "Lamp Sheet", 14), label(2, "Wick Length"),
-      label(3, "Lamp Name"), label(3, "Lamp Sheet", 14),
+      heading(1, "P", "LAMPS"),
+      heading(1, "H1", "OIL"),
+      unit(1, "P", BODY),
+      label(2, "Lamp Name"),
+      label(2, "Lamp Sheet", 14),
+      label(2, "Wick Length"),
+      label(3, "Lamp Name"),
+      label(3, "Lamp Sheet", 14),
       unit(4, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
-      ["Lamps"], ["Lamps", "Oil"], ["Lamps", "Oil"],
-      ["Lamp Sheet"], ["Lamp Sheet"], ["Lamp Sheet"], ["Lamp Sheet"], ["Lamp Sheet"],
+      ["Lamps"],
+      ["Lamps", "Oil"],
+      ["Lamps", "Oil"],
+      ["Lamp Sheet"],
+      ["Lamp Sheet"],
+      ["Lamp Sheet"],
+      ["Lamp Sheet"],
+      ["Lamp Sheet"],
       [],
     ]);
-    expect(placed.filter((p) => p.role === "MapLabel").every((p) => p.heading === undefined)).toBe(true);
+    expect(
+      placed
+        .filter((p) => p.role === "MapLabel")
+        .every((p) => p.heading === undefined),
+    ).toBe(true);
   });
 
   it("[EXTRACT-019] map labels on a page of a chapter that has a level keep that path", () => {
-    const ol: OutlineNode[] = [{ title: "Lamps", pdfPage: 1, children: [{ title: "Oil", pdfPage: 1, children: [] }] }];
-    const us = [heading(1, "P", "LAMPS"), heading(1, "H1", "OIL"), unit(1, "P", BODY), label(2, "Lamps"), label(2, "Wick")];
-    const placed = buildPaths(us, ol, config, entry);
-    expect(placed.slice(3).map((p) => p.headings)).toEqual([["Lamps", "Oil"], ["Lamps", "Oil"]]);
-  });
-  it("[EXTRACT-030] [EXTRACT-019] a map label is never a sidebar title or a path level, whatever its outline node or font", () => {
-    const ol: OutlineNode[] = [{ title: "Lamps", pdfPage: 1, children: [{ title: "Oil", pdfPage: 1, children: [] }, { title: "Sidebar: Wick Room", pdfPage: 2, children: [] }] }];
+    const ol: OutlineNode[] = [
+      {
+        title: "Lamps",
+        pdfPage: 1,
+        children: [{ title: "Oil", pdfPage: 1, children: [] }],
+      },
+    ];
     const us = [
-      heading(1, "P", "LAMPS"), heading(1, "H1", "OIL"), unit(1, "P", BODY),
-      label(2, "Wick Room"), unit(2, "MapLabel", "Lamp Hall", { structPath: [], font: "FixtureSidebar", size: 8 }), label(2, "Oil Store"),
+      heading(1, "P", "LAMPS"),
+      heading(1, "H1", "OIL"),
+      unit(1, "P", BODY),
+      label(2, "Lamps"),
+      label(2, "Wick"),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.slice(3).map((p) => [p.headings, p.heading, p.sidebar])).toEqual([
-      [["Lamps", "Oil"], undefined, undefined], [["Lamps", "Oil"], undefined, undefined], [["Lamps", "Oil"], undefined, undefined],
+    expect(placed.slice(3).map((p) => p.headings)).toEqual([
+      ["Lamps", "Oil"],
+      ["Lamps", "Oil"],
+    ]);
+  });
+  it("[EXTRACT-030] [EXTRACT-019] a map label is never a sidebar title or a path level, whatever its outline node or font", () => {
+    const ol: OutlineNode[] = [
+      {
+        title: "Lamps",
+        pdfPage: 1,
+        children: [
+          { title: "Oil", pdfPage: 1, children: [] },
+          { title: "Sidebar: Wick Room", pdfPage: 2, children: [] },
+        ],
+      },
+    ];
+    const us = [
+      heading(1, "P", "LAMPS"),
+      heading(1, "H1", "OIL"),
+      unit(1, "P", BODY),
+      label(2, "Wick Room"),
+      unit(2, "MapLabel", "Lamp Hall", {
+        structPath: [],
+        font: "FixtureSidebar",
+        size: 8,
+      }),
+      label(2, "Oil Store"),
+    ];
+    const placed = buildPaths(us, ol, config, entry);
+    expect(
+      placed.slice(3).map((p) => [p.headings, p.heading, p.sidebar]),
+    ).toEqual([
+      [["Lamps", "Oil"], undefined, undefined],
+      [["Lamps", "Oil"], undefined, undefined],
+      [["Lamps", "Oil"], undefined, undefined],
     ]);
   });
 });
 
 describe("buildPaths art captions", () => {
-  const ol: OutlineNode[] = [{ title: "Bestiary", pdfPage: 2, children: [{ title: "Lamp Moths", pdfPage: 2, children: [] }] }];
-  const statHead = (pdfPage: number, text: string): Unit => unit(pdfPage, "P", text, { font: "FixtureHeading", size: 24 });
+  const ol: OutlineNode[] = [
+    {
+      title: "Bestiary",
+      pdfPage: 2,
+      children: [{ title: "Lamp Moths", pdfPage: 2, children: [] }],
+    },
+  ];
+  const statHead = (pdfPage: number, text: string): Unit =>
+    unit(pdfPage, "P", text, { font: "FixtureHeading", size: 24 });
 
   it("[EXTRACT-039] a styled line repeating a stat block's name on its page or the next is an art caption, not a path level", () => {
     const us = [
-      heading(2, "H1", "LAMP MOTHS"), unit(2, "P", BODY), statHead(2, "GLOW MOTH CREATURE 2"), unit(2, "P", BODY),
-      statHead(2, "DIM MOTH CREATURE 3"), unit(2, "P", BODY), statHead(3, "GLOW MOTH"), unit(3, "P", BODY),
+      heading(2, "H1", "LAMP MOTHS"),
+      unit(2, "P", BODY),
+      statHead(2, "GLOW MOTH CREATURE 2"),
+      unit(2, "P", BODY),
+      statHead(2, "DIM MOTH CREATURE 3"),
+      unit(2, "P", BODY),
+      statHead(3, "GLOW MOTH"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    const caption = placed.find((p) => p.pdfPage === 3 && p.text === "GLOW MOTH");
+    const caption = placed.find(
+      (p) => p.pdfPage === 3 && p.text === "GLOW MOTH",
+    );
     expect(caption?.heading).toBeUndefined();
     expect(caption?.role).toBe("Caption");
     expect(placed.at(-1)?.headings).toEqual(["Lamp Moths"]);
   });
 
   it("[EXTRACT-039] a structural heading repeating a stat block's name stays a heading", () => {
-    const us = [heading(2, "H1", "LAMP MOTHS"), heading(2, "H2", "GLOW MOTH"), statHead(2, "GLOW MOTH CREATURE 2"), unit(2, "P", BODY)];
+    const us = [
+      heading(2, "H1", "LAMP MOTHS"),
+      heading(2, "H2", "GLOW MOTH"),
+      statHead(2, "GLOW MOTH CREATURE 2"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
     expect(placed.find((p) => p.text === "GLOW MOTH")?.heading).toBeDefined();
   });
 
   it("[EXTRACT-039] a styled line whose next heading is its own stat block is the block's title, not a caption", () => {
-    const us = [heading(2, "H1", "LAMP MOTHS"), statHead(2, "GLOW MOTH"), unit(2, "P", BODY), statHead(2, "GLOW MOTH CREATURE 2"), unit(2, "P", BODY)];
+    const us = [
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "GLOW MOTH"),
+      unit(2, "P", BODY),
+      statHead(2, "GLOW MOTH CREATURE 2"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
     const title = placed.find((p) => p.text === "GLOW MOTH");
     expect(title?.heading).toBeDefined();
-    expect(placed.find((p) => p.text === BODY)?.headings.at(-1)).toBe("Glow Moth");
+    expect(placed.find((p) => p.text === BODY)?.headings.at(-1)).toBe(
+      "Glow Moth",
+    );
   });
 
   it("[EXTRACT-039] a styled line repeating a feat's name is not taken for a caption", () => {
-    const us = [heading(2, "H1", "LAMP MOTHS"), statHead(2, "WICK TRIMMING"), statHead(2, "WICK TRIMMING FEAT 1"), unit(2, "P", BODY)];
+    const us = [
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "WICK TRIMMING"),
+      statHead(2, "WICK TRIMMING FEAT 1"),
+      unit(2, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "WICK TRIMMING")?.heading).toBeDefined();
+    expect(
+      placed.find((p) => p.text === "WICK TRIMMING")?.heading,
+    ).toBeDefined();
   });
 
   it("[EXTRACT-039] styled lines ending a page with no text after them, naming entries printed up to two pages before, are art captions", () => {
     const us = [
-      heading(2, "H1", "LAMP MOTHS"), statHead(2, "WICK TRIMMING FEAT 1"), unit(2, "P", BODY), statHead(2, "SNUFFING FEAT 1"), unit(2, "P", BODY),
-      statHead(2, "GLASS CHIMNEY FEAT 2"), unit(2, "P", BODY), heading(4, "H2", "TALLOW"), unit(4, "P", BODY),
-      statHead(4, "WICK TRIMMING"), statHead(4, "SNUFFING/GLASS CHIMNEY"), statHead(5, "BEESWAX FEAT 3"), unit(5, "P", BODY),
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "WICK TRIMMING FEAT 1"),
+      unit(2, "P", BODY),
+      statHead(2, "SNUFFING FEAT 1"),
+      unit(2, "P", BODY),
+      statHead(2, "GLASS CHIMNEY FEAT 2"),
+      unit(2, "P", BODY),
+      heading(4, "H2", "TALLOW"),
+      unit(4, "P", BODY),
+      statHead(4, "WICK TRIMMING"),
+      statHead(4, "SNUFFING/GLASS CHIMNEY"),
+      statHead(5, "BEESWAX FEAT 3"),
+      unit(5, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    for (const text of ["WICK TRIMMING", "SNUFFING/GLASS CHIMNEY"]) expect(placed.find((p) => p.text === text)?.role).toBe("Caption");
-    expect(placed.find((p) => p.text === "BEESWAX FEAT 3")?.headings).toEqual(["Lamp Moths", "Tallow"]);
+    for (const text of ["WICK TRIMMING", "SNUFFING/GLASS CHIMNEY"])
+      expect(placed.find((p) => p.text === text)?.role).toBe("Caption");
+    expect(placed.find((p) => p.text === "BEESWAX FEAT 3")?.headings).toEqual([
+      "Lamp Moths",
+      "Tallow",
+    ]);
   });
 
   it("[EXTRACT-039] a styled line naming an earlier entry stays a heading when text follows it on its page", () => {
-    const us = [heading(2, "H1", "LAMP MOTHS"), statHead(2, "WICK TRIMMING FEAT 1"), unit(2, "P", BODY), statHead(3, "WICK TRIMMING"), unit(3, "P", "Invented body text under the repeated name.")];
+    const us = [
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "WICK TRIMMING FEAT 1"),
+      unit(2, "P", BODY),
+      statHead(3, "WICK TRIMMING"),
+      unit(3, "P", "Invented body text under the repeated name."),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "WICK TRIMMING")?.heading).toBeDefined();
+    expect(
+      placed.find((p) => p.text === "WICK TRIMMING")?.heading,
+    ).toBeDefined();
   });
 
   it("[EXTRACT-039] a styled line ending a page is not a caption when the next entry is its own", () => {
-    const us = [heading(2, "H1", "LAMP MOTHS"), statHead(2, "WICK TRIMMING FEAT 1"), unit(2, "P", BODY), statHead(3, "SNUFFING FEAT 1"), unit(3, "P", BODY), statHead(3, "WICK TRIMMING"), statHead(4, "WICK TRIMMING FEAT 2"), unit(4, "P", BODY)];
+    const us = [
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "WICK TRIMMING FEAT 1"),
+      unit(2, "P", BODY),
+      statHead(3, "SNUFFING FEAT 1"),
+      unit(3, "P", BODY),
+      statHead(3, "WICK TRIMMING"),
+      statHead(4, "WICK TRIMMING FEAT 2"),
+      unit(4, "P", BODY),
+    ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.find((p) => p.text === "WICK TRIMMING")?.role).not.toBe("Caption");
+    expect(placed.find((p) => p.text === "WICK TRIMMING")?.role).not.toBe(
+      "Caption",
+    );
   });
 
   it("[EXTRACT-039] every line of a page-ending caption run is a caption when one of them names an entry printed within two pages after", () => {
     const us = [
-      heading(2, "H1", "LAMP MOTHS"), statHead(2, "WICK TRIMMING FEAT 1"), unit(2, "P", BODY),
-      statHead(2, "CANDLE SNUFFER"), statHead(2, "BEESWAX"), statHead(3, "HONEYCOMB FEAT 3"), unit(3, "P", BODY), statHead(3, "BEESWAX FEAT 4"), unit(3, "P", BODY),
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "WICK TRIMMING FEAT 1"),
+      unit(2, "P", BODY),
+      statHead(2, "CANDLE SNUFFER"),
+      statHead(2, "BEESWAX"),
+      statHead(3, "HONEYCOMB FEAT 3"),
+      unit(3, "P", BODY),
+      statHead(3, "BEESWAX FEAT 4"),
+      unit(3, "P", BODY),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    for (const text of ["CANDLE SNUFFER", "BEESWAX"]) expect(placed.find((p) => p.text === text)?.role).toBe("Caption");
+    for (const text of ["CANDLE SNUFFER", "BEESWAX"])
+      expect(placed.find((p) => p.text === text)?.role).toBe("Caption");
   });
   it("[EXTRACT-039] a non-heading line set larger than the body that repeats a stat block's name on a facing page is an art caption", () => {
     const us = [
-      heading(2, "H1", "LAMP MOTHS"), statHead(2, "GLOW MOTH CREATURE 2"), unit(2, "P", BODY),
-      unit(3, "P", BODY), unit(3, "P", "GLOW MOTH", { font: "FixtureCaption", size: 12 }), unit(3, "P", "DIM MOTH", { font: "FixtureCaption", size: 12 }),
+      heading(2, "H1", "LAMP MOTHS"),
+      statHead(2, "GLOW MOTH CREATURE 2"),
+      unit(2, "P", BODY),
+      unit(3, "P", BODY),
+      unit(3, "P", "GLOW MOTH", { font: "FixtureCaption", size: 12 }),
+      unit(3, "P", "DIM MOTH", { font: "FixtureCaption", size: 12 }),
       unit(3, "P", "GLOW MOTH"),
     ];
     const placed = buildPaths(us, ol, config, entry);
-    expect(placed.filter((p) => p.text === "GLOW MOTH").map((p) => p.role)).toEqual(["Caption", "P"]);
+    expect(
+      placed.filter((p) => p.text === "GLOW MOTH").map((p) => p.role),
+    ).toEqual(["Caption", "P"]);
     expect(placed.find((p) => p.text === "DIM MOTH")?.role).toBe("P");
   });
 });
@@ -1757,7 +3671,8 @@ describe("buildPaths outline-matched terms", () => {
       ],
     },
   ];
-  const term = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { size: 12, ...extra });
+  const term = (text: string, extra: Partial<Unit> = {}): Unit =>
+    unit(2, "P", text, { size: 12, ...extra });
   const base = (): Unit[] => [
     heading(2, "P", "LAMP BASICS"),
     heading(2, "H1", "KEY WORDS"),
@@ -1766,13 +3681,40 @@ describe("buildPaths outline-matched terms", () => {
   ];
 
   it("[EXTRACT-037] a plain larger P that exactly matches an unused outline node is a heading at that node", () => {
-    const placed = buildPaths([...base(), term("Glow"), unit(2, "P", BODY), term("Dim"), unit(2, "P", BODY)], ol, config, entry);
-    expect(find(placed, "Glow")?.headings).toEqual(["Lamp Basics", "Key Words", "Glow"]);
-    expect(find(placed, "Glow")?.heading).toEqual({ level: 3, source: "outline" });
-    expect(find(placed, "Dim")?.headings).toEqual(["Lamp Basics", "Key Words", "Dim"]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        term("Glow"),
+        unit(2, "P", BODY),
+        term("Dim"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "Glow")?.headings).toEqual([
+      "Lamp Basics",
+      "Key Words",
+      "Glow",
+    ]);
+    expect(find(placed, "Glow")?.heading).toEqual({
+      level: 3,
+      source: "outline",
+    });
+    expect(find(placed, "Dim")?.headings).toEqual([
+      "Lamp Basics",
+      "Key Words",
+      "Dim",
+    ]);
   });
   it("[EXTRACT-037] a term at body size is not promoted", () => {
-    const placed = buildPaths([...base(), unit(2, "P", "Glow")], ol, config, entry);
+    const placed = buildPaths(
+      [...base(), unit(2, "P", "Glow")],
+      ol,
+      config,
+      entry,
+    );
     expect(find(placed, "Glow")?.heading).toBeUndefined();
   });
   it("[EXTRACT-037] a sentence-like P is not promoted", () => {
@@ -1786,55 +3728,190 @@ describe("buildPaths outline-matched terms", () => {
   it("[EXTRACT-037] a term matching a sidebar node is not promoted", () => {
     const placed = buildPaths([...base(), term("Burn")], ol, config, entry);
     expect(find(placed, "Burn")?.sidebar).toBe("Burn");
-    expect(find(placed, "Burn")?.headings).toEqual(["Lamp Basics", "Key Words", "Burn"]);
-    expect(placed.some((p) => p.heading?.source === "outline" && p.text === "Burn" && p.sidebar === undefined)).toBe(false);
+    expect(find(placed, "Burn")?.headings).toEqual([
+      "Lamp Basics",
+      "Key Words",
+      "Burn",
+    ]);
+    expect(
+      placed.some(
+        (p) =>
+          p.heading?.source === "outline" &&
+          p.text === "Burn" &&
+          p.sidebar === undefined,
+      ),
+    ).toBe(false);
   });
   it("[EXTRACT-037] a node already used by an earlier heading does not promote a repeat", () => {
-    const placed = buildPaths([...base(), term("Glow"), unit(2, "P", BODY), term("Glow")], ol, config, entry);
-    expect(placed.filter((p) => p.text === "Glow").map((p) => p.heading !== undefined)).toEqual([true, false]);
+    const placed = buildPaths(
+      [...base(), term("Glow"), unit(2, "P", BODY), term("Glow")],
+      ol,
+      config,
+      entry,
+    );
+    expect(
+      placed
+        .filter((p) => p.text === "Glow")
+        .map((p) => p.heading !== undefined),
+    ).toEqual([true, false]);
   });
   it("[EXTRACT-037] a term naming a top-level outline node is not promoted", () => {
-    const top: OutlineNode[] = [...ol, { title: "Legal Notes", pdfPage: 3, children: [] }];
-    const us = [...base(), unit(3, "P", BODY), unit(3, "P", BODY), term("Legal Notes", { pdfPage: 3 })];
+    const top: OutlineNode[] = [
+      ...ol,
+      { title: "Legal Notes", pdfPage: 3, children: [] },
+    ];
+    const us = [
+      ...base(),
+      unit(3, "P", BODY),
+      unit(3, "P", BODY),
+      term("Legal Notes", { pdfPage: 3 }),
+    ];
     const placed = buildPaths(us, top, config, entry);
     expect(find(placed, "Legal Notes")?.headings).not.toEqual(["Legal Notes"]);
   });
   it("[EXTRACT-037] a term naming a node inside back matter is not promoted", () => {
-    const back: OutlineNode[] = [...ol, { title: "Backmatter", pdfPage: 3, children: [{ title: "Legal Notes", pdfPage: 3, children: [] }] }];
-    const us = [...base(), unit(3, "P", BODY), unit(3, "P", BODY), term("Legal Notes", { pdfPage: 3 })];
+    const back: OutlineNode[] = [
+      ...ol,
+      {
+        title: "Backmatter",
+        pdfPage: 3,
+        children: [{ title: "Legal Notes", pdfPage: 3, children: [] }],
+      },
+    ];
+    const us = [
+      ...base(),
+      unit(3, "P", BODY),
+      unit(3, "P", BODY),
+      term("Legal Notes", { pdfPage: 3 }),
+    ];
     const placed = buildPaths(us, back, config, entry);
     expect(find(placed, "Legal Notes")?.heading?.source).not.toBe("outline");
   });
   // The outline nodes carry the ending, so the printed text matches exactly and only the endings rule can refuse it.
   it("[EXTRACT-037] a term ending in . ! ? : ; or , is not promoted, whatever its outline node says", () => {
     const names = ["Wow!", "Why?", "Note:", "Pair;", "Then,", "Done."];
-    const endings: OutlineNode[] = [{ ...(ol[0] as OutlineNode), children: [{ title: "Key Words", pdfPage: 2, children: [...names, "Wow"].map((title) => ({ title, pdfPage: 2, children: [] })) }] }];
-    const placed = buildPaths([...base(), ...names.flatMap((n) => [term(n), unit(2, "P", BODY)]), term("Wow"), unit(2, "P", BODY)], endings, config, entry);
+    const endings: OutlineNode[] = [
+      {
+        ...(ol[0] as OutlineNode),
+        children: [
+          {
+            title: "Key Words",
+            pdfPage: 2,
+            children: [...names, "Wow"].map((title) => ({
+              title,
+              pdfPage: 2,
+              children: [],
+            })),
+          },
+        ],
+      },
+    ];
+    const placed = buildPaths(
+      [
+        ...base(),
+        ...names.flatMap((n) => [term(n), unit(2, "P", BODY)]),
+        term("Wow"),
+        unit(2, "P", BODY),
+      ],
+      endings,
+      config,
+      entry,
+    );
     for (const n of names) expect(find(placed, n)?.heading).toBeUndefined();
-    expect(find(placed, "Wow")?.headings).toEqual(["Lamp Basics", "Key Words", "Wow"]);
+    expect(find(placed, "Wow")?.headings).toEqual([
+      "Lamp Basics",
+      "Key Words",
+      "Wow",
+    ]);
   });
   it("[EXTRACT-037] a term of 60 characters is promoted, one of 61 is not", () => {
     const at60 = `Lamp ${"o".repeat(55)}`;
     const at61 = `Lamp ${"o".repeat(56)}`;
-    const long: OutlineNode[] = [{ ...(ol[0] as OutlineNode), children: [{ title: "Key Words", pdfPage: 2, children: [at60, at61].map((title) => ({ title, pdfPage: 2, children: [] })) }] }];
-    const placed = buildPaths([...base(), term(at61), unit(2, "P", BODY), term(at60), unit(2, "P", BODY)], long, config, entry);
+    const long: OutlineNode[] = [
+      {
+        ...(ol[0] as OutlineNode),
+        children: [
+          {
+            title: "Key Words",
+            pdfPage: 2,
+            children: [at60, at61].map((title) => ({
+              title,
+              pdfPage: 2,
+              children: [],
+            })),
+          },
+        ],
+      },
+    ];
+    const placed = buildPaths(
+      [
+        ...base(),
+        term(at61),
+        unit(2, "P", BODY),
+        term(at60),
+        unit(2, "P", BODY),
+      ],
+      long,
+      config,
+      entry,
+    );
     expect(at60).toHaveLength(60);
-    expect(find(placed, at60)?.headings).toEqual(["Lamp Basics", "Key Words", at60]);
+    expect(find(placed, at60)?.headings).toEqual([
+      "Lamp Basics",
+      "Key Words",
+      at60,
+    ]);
     expect(find(placed, at61)?.heading).toBeUndefined();
   });
   it("[EXTRACT-037] a table, a unit of a derived role and an entry heading line are never promoted", () => {
-    const named: OutlineNode[] = [{ ...(ol[0] as OutlineNode), children: [{ title: "Key Words", pdfPage: 2, children: ["Glow", "Dim", "Wick Notes", "Bright Flame Feat 1"].map((title) => ({ title, pdfPage: 2, children: [] })) }] }];
+    const named: OutlineNode[] = [
+      {
+        ...(ol[0] as OutlineNode),
+        children: [
+          {
+            title: "Key Words",
+            pdfPage: 2,
+            children: ["Glow", "Dim", "Wick Notes", "Bright Flame Feat 1"].map(
+              (title) => ({ title, pdfPage: 2, children: [] }),
+            ),
+          },
+        ],
+      },
+    ];
     const us = [
-      ...base(), term("Glow", { cells: [["Glow", "Level"]] }), term("Dim", { role: "TraitLine" }), term("BRIGHT FLAME FEAT 1"), unit(2, "P", BODY),
+      ...base(),
+      term("Glow", { cells: [["Glow", "Level"]] }),
+      term("Dim", { role: "TraitLine" }),
+      term("BRIGHT FLAME FEAT 1"),
+      unit(2, "P", BODY),
     ];
     const placed = buildPaths(us, named, config, entry);
-    for (const p of placed.filter((x) => ["Glow", "Dim"].includes(x.text) || x.text === "BRIGHT FLAME FEAT 1")) expect(p.heading).toBeUndefined();
+    for (const p of placed.filter(
+      (x) =>
+        ["Glow", "Dim"].includes(x.text) || x.text === "BRIGHT FLAME FEAT 1",
+    ))
+      expect(p.heading).toBeUndefined();
     expect(placed.at(-1)?.headings).toEqual(["Lamp Basics", "Key Words"]);
     // The same node is still free for the plain P that follows.
-    expect(find(buildPaths([...us, term("Wick Notes")], named, config, entry), "Wick Notes")?.heading?.source).toBe("outline");
+    expect(
+      find(
+        buildPaths([...us, term("Wick Notes")], named, config, entry),
+        "Wick Notes",
+      )?.heading?.source,
+    ).toBe("outline");
   });
   it("[EXTRACT-037] a term on another page than its outline node is not promoted", () => {
-    const placed = buildPaths([...base(), unit(3, "P", BODY), unit(3, "P", BODY), unit(3, "P", "Glow", { size: 12 })], ol, config, entry);
+    const placed = buildPaths(
+      [
+        ...base(),
+        unit(3, "P", BODY),
+        unit(3, "P", BODY),
+        unit(3, "P", "Glow", { size: 12 }),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(find(placed, "Glow")?.heading).toBeUndefined();
   });
 });
@@ -1850,64 +3927,249 @@ describe("buildPaths printed level lines", () => {
       ],
     },
   ];
-  const level = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { font: "FixtureLevel", ...extra });
-  const base = (): Unit[] => [heading(2, "P", "LAMP BASICS"), heading(2, "H1", "LAMP FEATS"), unit(2, "P", BODY), unit(2, "P", BODY)];
+  const level = (text: string, extra: Partial<Unit> = {}): Unit =>
+    unit(2, "P", text, { font: "FixtureLevel", ...extra });
+  const base = (): Unit[] => [
+    heading(2, "P", "LAMP BASICS"),
+    heading(2, "H1", "LAMP FEATS"),
+    unit(2, "P", BODY),
+    unit(2, "P", BODY),
+  ];
 
   it("[EXTRACT-036] a level line between feats is a path level the following feats nest under", () => {
-    const placed = buildPaths([...base(), level("1ST LEVEL"), unit(2, "P", "Glow Brightly FEAT 1"), unit(2, "P", BODY)], ol, config, entry);
-    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
-    expect(find(placed, "1ST LEVEL")?.heading).toEqual({ level: 3, source: "styled" });
-    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
-    expect(placed.filter((p) => p.text === BODY).at(-1)?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        level("1ST LEVEL"),
+        unit(2, "P", "Glow Brightly FEAT 1"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
+    expect(find(placed, "1ST LEVEL")?.heading).toEqual({
+      level: 3,
+      source: "styled",
+    });
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
+    expect(placed.filter((p) => p.text === BODY).at(-1)?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
   });
   it("[EXTRACT-036] a second level line closes the first, at the same depth", () => {
-    const placed = buildPaths([...base(), level("1ST LEVEL"), unit(2, "P", BODY), level("5TH LEVEL"), unit(2, "P", BODY), level("20th Level"), unit(2, "P", BODY)], ol, config, entry);
-    expect(find(placed, "5TH LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
-    expect(placed.filter((p) => p.text === BODY).at(-2)?.headings).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
-    expect(find(placed, "20th Level")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "20th Level"]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        level("1ST LEVEL"),
+        unit(2, "P", BODY),
+        level("5TH LEVEL"),
+        unit(2, "P", BODY),
+        level("20th Level"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "5TH LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "5th Level",
+    ]);
+    expect(placed.filter((p) => p.text === BODY).at(-2)?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "5th Level",
+    ]);
+    expect(find(placed, "20th Level")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "20th Level",
+    ]);
   });
   it("[EXTRACT-036] the next section heading closes the level", () => {
-    const placed = buildPaths([...base(), level("1ST LEVEL"), unit(2, "P", BODY), heading(3, "H1", "WICK FEATS"), unit(3, "P", BODY)], ol, config, entry);
-    expect(find(placed, "WICK FEATS")?.headings).toEqual(["Lamp Basics", "Wick Feats"]);
-    expect(placed.filter((p) => p.text === BODY).at(-1)?.headings).toEqual(["Lamp Basics", "Wick Feats"]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        level("1ST LEVEL"),
+        unit(2, "P", BODY),
+        heading(3, "H1", "WICK FEATS"),
+        unit(3, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK FEATS")?.headings).toEqual([
+      "Lamp Basics",
+      "Wick Feats",
+    ]);
+    expect(placed.filter((p) => p.text === BODY).at(-1)?.headings).toEqual([
+      "Lamp Basics",
+      "Wick Feats",
+    ]);
   });
   it("[EXTRACT-036] a level line in the body face is not a level", () => {
-    const placed = buildPaths([...base(), unit(2, "P", "1ST LEVEL")], ol, config, entry);
+    const placed = buildPaths(
+      [...base(), unit(2, "P", "1ST LEVEL")],
+      ol,
+      config,
+      entry,
+    );
     expect(find(placed, "1ST LEVEL")?.heading).toBeUndefined();
-    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats"]);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+    ]);
   });
   it("[EXTRACT-036] '1st level' inside a sentence is not a level", () => {
-    const placed = buildPaths([...base(), level("Take this at 1st level"), level("1st level or higher")], ol, config, entry);
-    expect(placed.filter((p) => p.heading !== undefined && p.text !== "LAMP FEATS" && p.text !== "LAMP BASICS")).toEqual([]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        level("Take this at 1st level"),
+        level("1st level or higher"),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(
+      placed.filter(
+        (p) =>
+          p.heading !== undefined &&
+          p.text !== "LAMP FEATS" &&
+          p.text !== "LAMP BASICS",
+      ),
+    ).toEqual([]);
   });
   it("[EXTRACT-036] a level line is a sibling of a printed subheading under the section, not inside it", () => {
-    const placed = buildPaths([...base(), heading(2, "H2", "LINEAGES", { font: "FixtureLevel", size: 11 }), unit(2, "P", BODY), level("1ST LEVEL"), unit(2, "P", "Glow Brightly FEAT 1"), level("5TH LEVEL")], ol, config, entry);
-    expect(find(placed, "LINEAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lineages"]);
-    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
-    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
-    expect(find(placed, "5TH LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "5th Level"]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        heading(2, "H2", "LINEAGES", { font: "FixtureLevel", size: 11 }),
+        unit(2, "P", BODY),
+        level("1ST LEVEL"),
+        unit(2, "P", "Glow Brightly FEAT 1"),
+        level("5TH LEVEL"),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "LINEAGES")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Lineages",
+    ]);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
+    expect(find(placed, "5TH LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "5th Level",
+    ]);
   });
   it("[EXTRACT-036] directly under the book's title level, a level line nests in the subheading instead of closing it", () => {
-    const band = heading(2, "H2", "LINEAGES", { font: "FixtureLevel", size: 11 });
+    const band = heading(2, "H2", "LINEAGES", {
+      font: "FixtureLevel",
+      size: 11,
+    });
     // A labelled chapter elsewhere makes "Lamp Basics" an ordinary level: the book's title, with a printed size.
     const titled: OutlineNode[] = [
       { title: "Chapter 9: Wicks", pdfPage: 9, children: [] },
-      { title: "Lamp Basics", pdfPage: 2, children: [{ title: "Lineages", pdfPage: 2, children: [] }] },
+      {
+        title: "Lamp Basics",
+        pdfPage: 2,
+        children: [{ title: "Lineages", pdfPage: 2, children: [] }],
+      },
     ];
-    const placed = buildPaths([heading(2, "P", "LAMP BASICS"), band, unit(2, "P", BODY), level("1ST LEVEL"), unit(2, "P", "Glow Brightly FEAT 1")], titled, config, entry);
-    expect(find(placed, "LINEAGES")?.headings).toEqual(["Lamp Basics", "Lineages"]);
-    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lineages", "1st Level"]);
-    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lineages", "1st Level"]);
+    const placed = buildPaths(
+      [
+        heading(2, "P", "LAMP BASICS"),
+        band,
+        unit(2, "P", BODY),
+        level("1ST LEVEL"),
+        unit(2, "P", "Glow Brightly FEAT 1"),
+      ],
+      titled,
+      config,
+      entry,
+    );
+    expect(find(placed, "LINEAGES")?.headings).toEqual([
+      "Lamp Basics",
+      "Lineages",
+    ]);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lineages",
+      "1st Level",
+    ]);
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual([
+      "Lamp Basics",
+      "Lineages",
+      "1st Level",
+    ]);
     // One level deeper the same subheading is closed (the sibling case above).
-    const deeper = buildPaths([...base(), band, unit(2, "P", BODY), level("1ST LEVEL")], ol, config, entry);
-    expect(find(deeper, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    const deeper = buildPaths(
+      [...base(), band, unit(2, "P", BODY), level("1ST LEVEL")],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(deeper, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
   });
   it("[EXTRACT-036] a level line already made a heading by an outline node is not promoted twice", () => {
-    const withNode: OutlineNode[] = [{ ...(ol[0] as OutlineNode), children: [{ title: "Lamp Feats", pdfPage: 2, children: [{ title: "1st Level", pdfPage: 2, children: [] }] }] }];
-    const placed = buildPaths([...base(), level("1ST LEVEL", { size: 12 }), unit(2, "P", BODY)], withNode, config, entry);
-    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "1st Level"]);
+    const withNode: OutlineNode[] = [
+      {
+        ...(ol[0] as OutlineNode),
+        children: [
+          {
+            title: "Lamp Feats",
+            pdfPage: 2,
+            children: [{ title: "1st Level", pdfPage: 2, children: [] }],
+          },
+        ],
+      },
+    ];
+    const placed = buildPaths(
+      [...base(), level("1ST LEVEL", { size: 12 }), unit(2, "P", BODY)],
+      withNode,
+      config,
+      entry,
+    );
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "1st Level",
+    ]);
     expect(find(placed, "1ST LEVEL")?.heading?.source).toBe("outline");
-    expect(placed.filter((p) => p.heading !== undefined && p.text === "1ST LEVEL")).toHaveLength(1);
+    expect(
+      placed.filter((p) => p.heading !== undefined && p.text === "1ST LEVEL"),
+    ).toHaveLength(1);
   });
 });
 
@@ -1922,143 +4184,461 @@ describe("buildPaths minor headings", () => {
       ],
     },
   ];
-  const minor = (text: string, tier: "section" | "sub", pdfPage = 2): Unit => unit(pdfPage, "H3", text, { font: "FixtureMinor", minor: tier, needsReview: ["absalom-heading"] });
-  const base = (): Unit[] => [heading(2, "P", "LAMP BASICS"), heading(2, "H1", "LAMP FEATS"), unit(2, "P", BODY)];
-  const body = (placed: Placed[], nth: number): string[] | undefined => placed.filter((p) => p.text === BODY)[nth]?.headings;
+  const minor = (text: string, tier: "section" | "sub", pdfPage = 2): Unit =>
+    unit(pdfPage, "H3", text, {
+      font: "FixtureMinor",
+      minor: tier,
+      needsReview: ["absalom-heading"],
+    });
+  const base = (): Unit[] => [
+    heading(2, "P", "LAMP BASICS"),
+    heading(2, "H1", "LAMP FEATS"),
+    unit(2, "P", BODY),
+  ];
+  const body = (placed: Placed[], nth: number): string[] | undefined =>
+    placed.filter((p) => p.text === BODY)[nth]?.headings;
 
   it("[EXTRACT-040] a minor heading with no outline node nests under the open level, and its text under it", () => {
-    const placed = buildPaths([...base(), minor("WICK LORE", "section"), unit(2, "P", BODY)], ol, config, entry);
-    expect(find(placed, "WICK LORE")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore"]);
-    expect(find(placed, "WICK LORE")?.heading).toEqual({ level: 3, source: "styled" });
+    const placed = buildPaths(
+      [...base(), minor("WICK LORE", "section"), unit(2, "P", BODY)],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK LORE")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Wick Lore",
+    ]);
+    expect(find(placed, "WICK LORE")?.heading).toEqual({
+      level: 3,
+      source: "styled",
+    });
     expect(body(placed, 1)).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore"]);
   });
 
   it("[EXTRACT-040] a sub closes an open sub but not a section; a section closes both", () => {
     const placed = buildPaths(
-      [...base(), minor("WICK LORE", "section"), minor("TRIMMING", "sub"), unit(2, "P", BODY), minor("SNUFFING", "sub"), unit(2, "P", BODY), minor("OIL LORE", "section"), unit(2, "P", BODY)],
-      ol, config, entry,
+      [
+        ...base(),
+        minor("WICK LORE", "section"),
+        minor("TRIMMING", "sub"),
+        unit(2, "P", BODY),
+        minor("SNUFFING", "sub"),
+        unit(2, "P", BODY),
+        minor("OIL LORE", "section"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
     );
-    expect(find(placed, "TRIMMING")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore", "Trimming"]);
-    expect(find(placed, "SNUFFING")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore", "Snuffing"]);
-    expect(body(placed, 2)).toEqual(["Lamp Basics", "Lamp Feats", "Wick Lore", "Snuffing"]);
-    expect(find(placed, "OIL LORE")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Oil Lore"]);
+    expect(find(placed, "TRIMMING")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Wick Lore",
+      "Trimming",
+    ]);
+    expect(find(placed, "SNUFFING")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Wick Lore",
+      "Snuffing",
+    ]);
+    expect(body(placed, 2)).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Wick Lore",
+      "Snuffing",
+    ]);
+    expect(find(placed, "OIL LORE")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Oil Lore",
+    ]);
     expect(body(placed, 3)).toEqual(["Lamp Basics", "Lamp Feats", "Oil Lore"]);
   });
 
   it("[EXTRACT-040] a minor heading never closes a regular heading; a regular heading closes minor headings", () => {
     const placed = buildPaths(
-      [...base(), heading(2, "H2", "READING"), unit(2, "P", BODY), minor("WICK LORE", "section"), unit(2, "P", BODY), heading(2, "H2", "WRITING"), unit(2, "P", BODY)],
-      ol, config, entry,
+      [
+        ...base(),
+        heading(2, "H2", "READING"),
+        unit(2, "P", BODY),
+        minor("WICK LORE", "section"),
+        unit(2, "P", BODY),
+        heading(2, "H2", "WRITING"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
     );
-    expect(find(placed, "WICK LORE")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Reading", "Wick Lore"]);
-    expect(find(placed, "WRITING")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Writing"]);
+    expect(find(placed, "WICK LORE")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Reading",
+      "Wick Lore",
+    ]);
+    expect(find(placed, "WRITING")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Writing",
+    ]);
     expect(body(placed, 3)).toEqual(["Lamp Basics", "Lamp Feats", "Writing"]);
   });
 
   it("[EXTRACT-040] level lines and entries nest under a minor heading", () => {
     const placed = buildPaths(
-      [...base(), minor("LAMP ANCESTRY FEATS", "section"), unit(2, "P", "1ST LEVEL", { font: "FixtureLevel" }), unit(2, "P", "Glow Brightly FEAT 1"), unit(2, "P", BODY)],
-      ol, config, entry,
+      [
+        ...base(),
+        minor("LAMP ANCESTRY FEATS", "section"),
+        unit(2, "P", "1ST LEVEL", { font: "FixtureLevel" }),
+        unit(2, "P", "Glow Brightly FEAT 1"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
     );
-    expect(find(placed, "1ST LEVEL")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Ancestry Feats", "1st Level"]);
-    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Ancestry Feats", "1st Level"]);
+    expect(find(placed, "1ST LEVEL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Lamp Ancestry Feats",
+      "1st Level",
+    ]);
+    expect(find(placed, "Glow Brightly FEAT 1")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Lamp Ancestry Feats",
+      "1st Level",
+    ]);
   });
 
   it("[EXTRACT-040] a section minor heading closes a smaller regular heading placed by position, printed under 1.5 x its size", () => {
     const after = (size: number): Placed[] =>
-      buildPaths([...base(), heading(2, "H2", "NOTABLE MEMBERS", { size }), unit(2, "P", BODY), minor("LAMP KEEPER", "section"), unit(2, "P", BODY)], ol, config, entry);
-    expect(find(after(14.9), "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Keeper"]);
-    expect(find(after(15), "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Notable Members", "Lamp Keeper"]);
-    const sub = buildPaths([...base(), heading(2, "H2", "NOTABLE MEMBERS", { size: 12 }), minor("LAMP KEEPER", "sub")], ol, config, entry);
-    expect(find(sub, "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Notable Members", "Lamp Keeper"]);
+      buildPaths(
+        [
+          ...base(),
+          heading(2, "H2", "NOTABLE MEMBERS", { size }),
+          unit(2, "P", BODY),
+          minor("LAMP KEEPER", "section"),
+          unit(2, "P", BODY),
+        ],
+        ol,
+        config,
+        entry,
+      );
+    expect(find(after(14.9), "LAMP KEEPER")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Lamp Keeper",
+    ]);
+    expect(find(after(15), "LAMP KEEPER")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Notable Members",
+      "Lamp Keeper",
+    ]);
+    const sub = buildPaths(
+      [
+        ...base(),
+        heading(2, "H2", "NOTABLE MEMBERS", { size: 12 }),
+        minor("LAMP KEEPER", "sub"),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(sub, "LAMP KEEPER")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Notable Members",
+      "Lamp Keeper",
+    ]);
   });
 
   it("[EXTRACT-040] a title set in mixed sizes counts at its largest item when a section minor heading would close it", () => {
     const titled = (extra: Partial<Unit>): Placed[] =>
-      buildPaths([...base(), heading(2, "H2", "WICK (UNCOMMON)", { size: 12, ...extra }), unit(2, "P", BODY), minor("WICK HERITAGES", "section")], ol, config, entry);
-    expect(find(titled({ peakSize: 20 }), "WICK HERITAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick (Uncommon)", "Wick Heritages"]);
-    expect(find(titled({}), "WICK HERITAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Wick Heritages"]);
+      buildPaths(
+        [
+          ...base(),
+          heading(2, "H2", "WICK (UNCOMMON)", { size: 12, ...extra }),
+          unit(2, "P", BODY),
+          minor("WICK HERITAGES", "section"),
+        ],
+        ol,
+        config,
+        entry,
+      );
+    expect(find(titled({ peakSize: 20 }), "WICK HERITAGES")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Wick (Uncommon)",
+      "Wick Heritages",
+    ]);
+    expect(find(titled({}), "WICK HERITAGES")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Wick Heritages",
+    ]);
   });
 
   it("[EXTRACT-040] a section minor heading never closes a chapter level or an outline level, whatever their size", () => {
-    const small = [heading(2, "P", "LAMP BASICS", { size: 12 }), heading(2, "H1", "LAMP FEATS", { size: 12 }), unit(2, "P", BODY), unit(2, "P", BODY)];
-    const placed = buildPaths([...small, minor("LAMP KEEPER", "section")], ol, config, entry);
-    expect(find(placed, "LAMP KEEPER")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Lamp Keeper"]);
+    const small = [
+      heading(2, "P", "LAMP BASICS", { size: 12 }),
+      heading(2, "H1", "LAMP FEATS", { size: 12 }),
+      unit(2, "P", BODY),
+      unit(2, "P", BODY),
+    ];
+    const placed = buildPaths(
+      [...small, minor("LAMP KEEPER", "section")],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "LAMP KEEPER")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Lamp Keeper",
+    ]);
   });
 
   it("[EXTRACT-040] an ancestry stat box sits under the open regular levels, and the minor section beside it resumes after it", () => {
     const box = (u: Unit): Unit => ({ ...u, statBox: true });
     const placed = buildPaths(
       [
-        ...base(), minor("SOCIETY", "sub"), unit(2, "P", BODY),
-        box(unit(2, "P", "SIZE: SMALL")), box(minor("LANGUAGES", "sub")), box(unit(2, "P", "Common and one more")),
-        unit(2, "P", "Society text resumes"), minor("BELIEFS", "sub"),
+        ...base(),
+        minor("SOCIETY", "sub"),
+        unit(2, "P", BODY),
+        box(unit(2, "P", "SIZE: SMALL")),
+        box(minor("LANGUAGES", "sub")),
+        box(unit(2, "P", "Common and one more")),
+        unit(2, "P", "Society text resumes"),
+        minor("BELIEFS", "sub"),
       ],
-      ol, config, entry,
+      ol,
+      config,
+      entry,
     );
-    expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["Lamp Basics", "Lamp Feats"]);
-    expect(find(placed, "LANGUAGES")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Languages"]);
-    expect(find(placed, "Common and one more")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Languages"]);
-    expect(find(placed, "Society text resumes")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Society"]);
-    expect(find(placed, "BELIEFS")?.headings).toEqual(["Lamp Basics", "Lamp Feats", "Beliefs"]);
+    expect(find(placed, "SIZE: SMALL")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+    ]);
+    expect(find(placed, "LANGUAGES")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Languages",
+    ]);
+    expect(find(placed, "Common and one more")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Languages",
+    ]);
+    expect(find(placed, "Society text resumes")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Society",
+    ]);
+    expect(find(placed, "BELIEFS")?.headings).toEqual([
+      "Lamp Basics",
+      "Lamp Feats",
+      "Beliefs",
+    ]);
   });
 
   it("[EXTRACT-040] a minor heading with an outline node is placed at that node", () => {
-    const placed = buildPaths([...base(), minor("WICK LORE", "section"), minor("WICK FEATS", "sub", 3), unit(3, "P", BODY)], ol, config, entry);
-    expect(find(placed, "WICK FEATS")?.headings).toEqual(["Lamp Basics", "Wick Feats"]);
+    const placed = buildPaths(
+      [
+        ...base(),
+        minor("WICK LORE", "section"),
+        minor("WICK FEATS", "sub", 3),
+        unit(3, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(find(placed, "WICK FEATS")?.headings).toEqual([
+      "Lamp Basics",
+      "Wick Feats",
+    ]);
     expect(find(placed, "WICK FEATS")?.heading?.source).toBe("outline");
   });
 });
 
 describe("buildPaths number labels and diagram keys", () => {
-  const ol: OutlineNode[] = [{ title: "Lamps", pdfPage: 2, children: [{ title: "Wicks", pdfPage: 2, children: [] }] }];
-  const main = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { structPath: ["Document", "Sect"], sect: 1, ...extra });
-  const label = (text: string): Unit => unit(2, "P", text, { font: "FixtureLabel", size: 20 });
-  const box = (text: string, extra: Partial<Unit> = {}): Unit => sidebarUnit(2, text, { sect: 2, ...extra });
-  const captions = (placed: Placed[]): string[] => placed.filter((p) => p.caption === true).map((p) => p.text);
+  const ol: OutlineNode[] = [
+    {
+      title: "Lamps",
+      pdfPage: 2,
+      children: [{ title: "Wicks", pdfPage: 2, children: [] }],
+    },
+  ];
+  const main = (text: string, extra: Partial<Unit> = {}): Unit =>
+    unit(2, "P", text, { structPath: ["Document", "Sect"], sect: 1, ...extra });
+  const label = (text: string): Unit =>
+    unit(2, "P", text, { font: "FixtureLabel", size: 20 });
+  const box = (text: string, extra: Partial<Unit> = {}): Unit =>
+    sidebarUnit(2, text, { sect: 2, ...extra });
+  const captions = (placed: Placed[]): string[] =>
+    placed.filter((p) => p.caption === true).map((p) => p.text);
 
   it("[EXTRACT-030] a line of digits alone is never a heading", () => {
-    const placed = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), heading(2, "P", "7"), heading(2, "H2", "12"), unit(2, "P", BODY)], ol, config, entry);
-    for (const text of ["7", "12"]) expect(find(placed, text)?.heading).toBeUndefined();
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        heading(2, "P", "7"),
+        heading(2, "H2", "12"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    for (const text of ["7", "12"])
+      expect(find(placed, text)?.heading).toBeUndefined();
     expect(placed.at(-1)?.headings).toEqual(["Wicks"]);
     expect(captions(placed)).toEqual([]);
   });
 
   it("[EXTRACT-039] three or more number labels on a page are captions, two are not", () => {
-    const three = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), label("1"), label("3 4 5"), label("10 feet"), label("15-foot cone"), unit(2, "P", BODY)], ol, config, entry);
+    const three = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        label("1"),
+        label("3 4 5"),
+        label("10 feet"),
+        label("15-foot cone"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(three)).toEqual(["1", "3 4 5", "10 feet", "15-foot cone"]);
-    for (const text of captions(three)) expect([find(three, text)?.role, find(three, text)?.heading, find(three, text)?.headings]).toEqual(["Caption", undefined, ["Wicks"]]);
-    const two = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), label("1"), label("10 feet"), unit(2, "P", BODY)], ol, config, entry);
+    for (const text of captions(three))
+      expect([
+        find(three, text)?.role,
+        find(three, text)?.heading,
+        find(three, text)?.headings,
+      ]).toEqual(["Caption", undefined, ["Wicks"]]);
+    const two = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        label("1"),
+        label("10 feet"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(two)).toEqual([]);
     expect(find(two, "1")?.role).toBe("P");
   });
 
   it("[EXTRACT-039] on a page of number labels, a short line alone in its Sect in a label's font is a name label: a caption", () => {
-    const tag = (text: string, sect: number, size = 20): Unit => unit(2, "P", text, { font: "FixtureLabel", size, structPath: ["Document", "Sect"], sect });
-    const placed = buildPaths([
-      heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here."),
-      tag("1", 3), tag("Old Keeper", 4, 8), tag("2", 5), tag("Lamp Imp", 6, 8), tag("3", 7),
-      unit(2, "P", "Wick Notes", { font: "FixtureLabel", size: 8, structPath: ["Document", "Sect"], sect: 8 }), sidebarUnit(2, "Notes on wicks follow here.", { sect: 8 }),
-    ], ol, config, entry);
+    const tag = (text: string, sect: number, size = 20): Unit =>
+      unit(2, "P", text, {
+        font: "FixtureLabel",
+        size,
+        structPath: ["Document", "Sect"],
+        sect,
+      });
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        main("More lamp text here."),
+        tag("1", 3),
+        tag("Old Keeper", 4, 8),
+        tag("2", 5),
+        tag("Lamp Imp", 6, 8),
+        tag("3", 7),
+        unit(2, "P", "Wick Notes", {
+          font: "FixtureLabel",
+          size: 8,
+          structPath: ["Document", "Sect"],
+          sect: 8,
+        }),
+        sidebarUnit(2, "Notes on wicks follow here.", { sect: 8 }),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(placed)).toEqual(["1", "Old Keeper", "2", "Lamp Imp", "3"]);
-    for (const text of ["Old Keeper", "Lamp Imp"]) expect(find(placed, text)?.headings).toEqual(["Wicks"]);
+    for (const text of ["Old Keeper", "Lamp Imp"])
+      expect(find(placed, text)?.headings).toEqual(["Wicks"]);
     expect(find(placed, "Wick Notes")?.caption).toBeUndefined();
   });
 
   describe("name labels", () => {
-    const tag = (text: string, sect: number, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { font: "FixtureLabel", size: 8, structPath: ["Document", "Sect"], sect, ...extra });
-    const numbers = (): Unit[] => [tag("1", 3, { size: 20 }), tag("2", 5, { size: 20 }), tag("3", 7, { size: 20 })];
-    const page = (...rest: Unit[]): Unit[] => [heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here."), ...rest];
-    const named = (name: Unit, nums: Unit[] = numbers()): string[] => captions(buildPaths(page(nums[0] as Unit, name, ...nums.slice(1)), ol, config, entry));
+    const tag = (text: string, sect: number, extra: Partial<Unit> = {}): Unit =>
+      unit(2, "P", text, {
+        font: "FixtureLabel",
+        size: 8,
+        structPath: ["Document", "Sect"],
+        sect,
+        ...extra,
+      });
+    const numbers = (): Unit[] => [
+      tag("1", 3, { size: 20 }),
+      tag("2", 5, { size: 20 }),
+      tag("3", 7, { size: 20 }),
+    ];
+    const page = (...rest: Unit[]): Unit[] => [
+      heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }),
+      main(BODY),
+      main("More lamp text here."),
+      ...rest,
+    ];
+    const named = (name: Unit, nums: Unit[] = numbers()): string[] =>
+      captions(
+        buildPaths(
+          page(nums[0] as Unit, name, ...nums.slice(1)),
+          ol,
+          config,
+          entry,
+        ),
+      );
 
     it("[EXTRACT-039] a name in the body face and size is text, not a label", () => {
-      expect(named(tag("Old Keeper", 4, { font: "FixtureBody", size: 10 }), numbers().map((n) => ({ ...n, font: "FixtureBody" })))).toEqual(["1", "2", "3"]);
-      expect(named(tag("Old Keeper", 4, { font: "FixtureBody", size: 10 }))).toEqual(["1", "2", "3"]);
+      expect(
+        named(
+          tag("Old Keeper", 4, { font: "FixtureBody", size: 10 }),
+          numbers().map((n) => ({ ...n, font: "FixtureBody" })),
+        ),
+      ).toEqual(["1", "2", "3"]);
+      expect(
+        named(tag("Old Keeper", 4, { font: "FixtureBody", size: 10 })),
+      ).toEqual(["1", "2", "3"]);
     });
 
     it("[EXTRACT-039] a name with closing punctuation, or of more than three words, is not a label", () => {
-      for (const name of ["Old Keeper.", "Old Keeper!", "Old Keeper?", "Old Keeper:", "Old Keeper;", "Old Keeper,", "The Old Lamp Keeper"]) expect(named(tag(name, 4))).toEqual(["1", "2", "3"]);
-      expect(named(tag("The Lamp Keeper", 4))).toEqual(["1", "The Lamp Keeper", "2", "3"]);
+      for (const name of [
+        "Old Keeper.",
+        "Old Keeper!",
+        "Old Keeper?",
+        "Old Keeper:",
+        "Old Keeper;",
+        "Old Keeper,",
+        "The Old Lamp Keeper",
+      ])
+        expect(named(tag(name, 4))).toEqual(["1", "2", "3"]);
+      expect(named(tag("The Lamp Keeper", 4))).toEqual([
+        "1",
+        "The Lamp Keeper",
+        "2",
+        "3",
+      ]);
     });
 
     it("[EXTRACT-039] an entry heading line in a label's font is not a label", () => {
@@ -2066,177 +4646,522 @@ describe("buildPaths number labels and diagram keys", () => {
     });
 
     it("[EXTRACT-039] on a page with fewer than three number labels, a name in a label's font is not a label", () => {
-      const placed = buildPaths(page(tag("1", 3, { size: 20 }), tag("Old Keeper", 4), tag("2", 5, { size: 20 })), ol, config, entry);
+      const placed = buildPaths(
+        page(
+          tag("1", 3, { size: 20 }),
+          tag("Old Keeper", 4),
+          tag("2", 5, { size: 20 }),
+        ),
+        ol,
+        config,
+        entry,
+      );
       expect(captions(placed)).toEqual([]);
     });
 
     it("[EXTRACT-039] a name alone in its Sect is a label, one sharing its Sect with other lines is not", () => {
-      const shared = buildPaths(page(...numbers(), tag("Old Keeper", 4), tag("Wick Notes follow here.", 4)), ol, config, entry);
+      const shared = buildPaths(
+        page(
+          ...numbers(),
+          tag("Old Keeper", 4),
+          tag("Wick Notes follow here.", 4),
+        ),
+        ol,
+        config,
+        entry,
+      );
       expect(captions(shared)).toEqual(["1", "2", "3"]);
     });
 
     it("[EXTRACT-039] a styled heading of up to three words in the numbers' face, alone in its Sect, stays a heading", () => {
-      const heads = (): Unit[] => numbers().map((n) => ({ ...n, font: "FixtureHeading", size: 24 }));
-      const placed = buildPaths(page(...heads(), heading(2, "P", "WICK NOTES", { structPath: ["Document", "Sect"], sect: 4 }), main("Wick notes follow here.")), ol, config, entry);
+      const heads = (): Unit[] =>
+        numbers().map((n) => ({ ...n, font: "FixtureHeading", size: 24 }));
+      const placed = buildPaths(
+        page(
+          ...heads(),
+          heading(2, "P", "WICK NOTES", {
+            structPath: ["Document", "Sect"],
+            sect: 4,
+          }),
+          main("Wick notes follow here."),
+        ),
+        ol,
+        config,
+        entry,
+      );
       expect(captions(placed)).toEqual(["1", "2", "3"]);
       expect(find(placed, "WICK NOTES")?.heading).toBeDefined();
     });
   });
 
   it("[EXTRACT-039] a mixed-case line set larger than the body, alone in a Sect beside the main flow, is an art caption", () => {
-    const solo = (text: string, sect: number, font = "FixtureArt"): Unit => unit(2, "P", text, { font, size: 12, structPath: ["Document", "Sect"], sect });
-    const art = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here."), solo("Old Lamp Keeper", 3)], ol, config, entry);
+    const solo = (text: string, sect: number, font = "FixtureArt"): Unit =>
+      unit(2, "P", text, {
+        font,
+        size: 12,
+        structPath: ["Document", "Sect"],
+        sect,
+      });
+    const art = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        main("More lamp text here."),
+        solo("Old Lamp Keeper", 3),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(art)).toEqual(["Old Lamp Keeper"]);
     expect(find(art, "Old Lamp Keeper")?.headings).toEqual(["Wicks"]);
     // Lines in a row in one face are a legend, and a line before a box of more lines is its title: neither is a caption.
-    const legend = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here."), solo("Lamp Oils", 3), solo("Lamp Wicks", 4)], ol, config, entry);
+    const legend = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        main("More lamp text here."),
+        solo("Lamp Oils", 3),
+        solo("Lamp Wicks", 4),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(legend)).toEqual([]);
-    const titled = buildPaths([
-      heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here."), solo("Lamp Oils", 3),
-      sidebarUnit(2, "Oil burns slowly.", { sect: 4 }), sidebarUnit(2, "Keep it sealed.", { sect: 4 }),
-    ], ol, config, entry);
+    const titled = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        main("More lamp text here."),
+        solo("Lamp Oils", 3),
+        sidebarUnit(2, "Oil burns slowly.", { sect: 4 }),
+        sidebarUnit(2, "Keep it sealed.", { sect: 4 }),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(titled)).toEqual([]);
   });
 
   describe("names on art refusals", () => {
-    const art = (text: string, extra: Partial<Unit> = {}): Unit => unit(2, "P", text, { font: "FixtureArt", size: 12, structPath: ["Document", "Sect"], sect: 3, ...extra });
-    const lead = (): Unit[] => [heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main(`More lamp text here. ${"A lamp glows. ".repeat(20)}`)];
-    const isArt = (u: Unit): boolean => captions(buildPaths([...lead(), u], ol, config, entry)).includes(u.text);
+    const art = (text: string, extra: Partial<Unit> = {}): Unit =>
+      unit(2, "P", text, {
+        font: "FixtureArt",
+        size: 12,
+        structPath: ["Document", "Sect"],
+        sect: 3,
+        ...extra,
+      });
+    const lead = (): Unit[] => [
+      heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }),
+      main(BODY),
+      main(`More lamp text here. ${"A lamp glows. ".repeat(20)}`),
+    ];
+    const isArt = (u: Unit): boolean =>
+      captions(buildPaths([...lead(), u], ol, config, entry)).includes(u.text);
 
     it("[EXTRACT-039] the unit the refusals vary is a caption", () => {
       expect(isArt(art("Old Lamp Keeper"))).toBe(true);
     });
 
     it.each([
-      { why: "a line longer than a heading", unit: art(`Old ${"lamp ".repeat(31)}keeper`) },
+      {
+        why: "a line longer than a heading",
+        unit: art(`Old ${"lamp ".repeat(31)}keeper`),
+      },
       { why: "closing punctuation", unit: art("Old Lamp Keeper.") },
       { why: "a struct heading", unit: art("Old Lamp Keeper", { role: "H3" }) },
-      { why: "a derived role", unit: art("Old Lamp Keeper", { role: "Flavor" }) },
+      {
+        why: "a derived role",
+        unit: art("Old Lamp Keeper", { role: "Flavor" }),
+      },
       { why: "an entry heading", unit: art("Glowmoth CREATURE 3") },
-      { why: "a table cell", unit: art("Old Lamp Keeper", { cells: [["Old Lamp Keeper"]] } as Partial<Unit>) },
-      { why: "capitals only", unit: art("OLD LAMP KEEPER", { font: "FixtureArt" }) },
+      {
+        why: "a table cell",
+        unit: art("Old Lamp Keeper", {
+          cells: [["Old Lamp Keeper"]],
+        } as Partial<Unit>),
+      },
+      {
+        why: "capitals only",
+        unit: art("OLD LAMP KEEPER", { font: "FixtureArt" }),
+      },
       { why: "body size", unit: art("Old Lamp Keeper", { size: 10 }) },
     ])("[EXTRACT-039] a name on art is refused for $why", ({ unit: u }) => {
       expect(isArt(u)).toBe(false);
     });
 
     it("[EXTRACT-039] a line alone in the page's main Sect is not a name on art", () => {
-      const page = [heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main("Ok"), art("Old Lamp Keeper")];
+      const page = [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main("Ok"),
+        art("Old Lamp Keeper"),
+      ];
       expect(captions(buildPaths(page, ol, config, entry))).toEqual([]);
-      expect(captions(buildPaths([...page, main(BODY.repeat(3))], ol, config, entry))).toEqual(["Old Lamp Keeper"]);
+      expect(
+        captions(
+          buildPaths([...page, main(BODY.repeat(3))], ol, config, entry),
+        ),
+      ).toEqual(["Old Lamp Keeper"]);
     });
   });
 
   // Known limits: nothing in a name's type sets it apart from a heading, or the outline names it a heading.
   it("[EXTRACT-039] an all-capitals name on art in the heading face and size stays a heading", () => {
-    const art = heading(2, "P", "OLD LAMP KEEPER", { structPath: ["Document", "Sect"], sect: 3 });
-    const placed = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here."), art], ol, config, entry);
+    const art = heading(2, "P", "OLD LAMP KEEPER", {
+      structPath: ["Document", "Sect"],
+      sect: 3,
+    });
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        main("More lamp text here."),
+        art,
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(placed)).toEqual([]);
     expect(find(placed, "OLD LAMP KEEPER")?.heading?.source).toBe("styled");
-    expect(find(placed, "OLD LAMP KEEPER")?.headings.at(-1)).toBe("Old Lamp Keeper");
+    expect(find(placed, "OLD LAMP KEEPER")?.headings.at(-1)).toBe(
+      "Old Lamp Keeper",
+    );
   });
 
   it("[EXTRACT-039] a name on art that names an outline node on its page stays a heading, also once the node is used", () => {
-    const named: OutlineNode[] = [{ title: "Lamps", pdfPage: 2, children: [{ title: "Wicks", pdfPage: 2, children: [{ title: "Old Lamp Keeper", pdfPage: 2, children: [] }] }] }];
-    const solo = (sect: number): Unit => unit(2, "P", "Old Lamp Keeper", { font: "FixtureArt", size: 12, structPath: ["Document", "Sect"], sect });
-    const lead = [heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), main("More lamp text here.")];
+    const named: OutlineNode[] = [
+      {
+        title: "Lamps",
+        pdfPage: 2,
+        children: [
+          {
+            title: "Wicks",
+            pdfPage: 2,
+            children: [{ title: "Old Lamp Keeper", pdfPage: 2, children: [] }],
+          },
+        ],
+      },
+    ];
+    const solo = (sect: number): Unit =>
+      unit(2, "P", "Old Lamp Keeper", {
+        font: "FixtureArt",
+        size: 12,
+        structPath: ["Document", "Sect"],
+        sect,
+      });
+    const lead = [
+      heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }),
+      main(BODY),
+      main("More lamp text here."),
+    ];
     const first = buildPaths([...lead, solo(3)], named, config, entry);
     expect(captions(first)).toEqual([]);
     expect(find(first, "Old Lamp Keeper")?.heading?.source).toBe("outline");
-    const again = buildPaths([...lead, solo(3), main("Text under the keeper."), solo(4)], named, config, entry);
+    const again = buildPaths(
+      [...lead, solo(3), main("Text under the keeper."), solo(4)],
+      named,
+      config,
+      entry,
+    );
     expect(captions(again)).toEqual([]);
   });
 
   it("[EXTRACT-039] stat values beside a number are not number labels", () => {
-    const placed = buildPaths([
-      heading(2, "H1", "WICKS"), unit(2, "P", BODY), heading(2, "H3", "10"), heading(2, "H3", "HP"), unit(2, "P", "SPEED: 20 FEET"),
-      unit(2, "P", "8 + Constitution modifier"), unit(2, "P", "5 AG: Lamps were lit"), unit(2, "P", "1st glow, flicker"), unit(2, "P", BODY),
-    ], ol, config, entry);
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        heading(2, "H3", "10"),
+        heading(2, "H3", "HP"),
+        unit(2, "P", "SPEED: 20 FEET"),
+        unit(2, "P", "8 + Constitution modifier"),
+        unit(2, "P", "5 AG: Lamps were lit"),
+        unit(2, "P", "1st glow, flicker"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(placed)).toEqual([]);
     expect(find(placed, "10")?.heading).toBeUndefined();
   });
 
   it("[EXTRACT-030] a struct heading of digits opens no level but closes the levels it is set larger than", () => {
-    const placed = buildPaths([
-      heading(2, "H1", "WICKS", { size: 13 }), unit(2, "P", BODY), heading(2, "H3", "10", { size: 16 }), heading(2, "H3", "HP", { size: 8 }), unit(2, "P", "SIZE: SMALL"),
-    ], ol, config, entry);
-    expect([find(placed, "10")?.heading, find(placed, "10")?.headings]).toEqual([undefined, []]);
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS", { size: 13 }),
+        unit(2, "P", BODY),
+        heading(2, "H3", "10", { size: 16 }),
+        heading(2, "H3", "HP", { size: 8 }),
+        unit(2, "P", "SIZE: SMALL"),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect([find(placed, "10")?.heading, find(placed, "10")?.headings]).toEqual(
+      [undefined, []],
+    );
     expect(find(placed, "HP")?.headings).toEqual(["HP"]);
     expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["HP"]);
   });
 
   it("[EXTRACT-039] numbers in the body type, or each the only text under its own heading, are not number labels", () => {
-    const body = buildPaths([heading(2, "H1", "WICKS"), unit(2, "P", BODY), unit(2, "P", "1 hour"), unit(2, "P", "3 actions"), unit(2, "P", "2 rounds"), unit(2, "P", BODY)], ol, config, entry);
+    const body = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        unit(2, "P", "1 hour"),
+        unit(2, "P", "3 actions"),
+        unit(2, "P", "2 rounds"),
+        unit(2, "P", BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(body)).toEqual([]);
-    const stats = buildPaths([
-      heading(2, "H1", "WICKS"), unit(2, "P", BODY), heading(2, "H2", "HP"), label("8"), heading(2, "H2", "SPEED"), label("25 feet"), heading(2, "H2", "REACH"), label("5 feet"),
-    ], ol, config, entry);
+    const stats = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        heading(2, "H2", "HP"),
+        label("8"),
+        heading(2, "H2", "SPEED"),
+        label("25 feet"),
+        heading(2, "H2", "REACH"),
+        label("5 feet"),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(stats)).toEqual([]);
   });
 
-  const key = (title: string, items: string[], sect = 2): Unit[] => [box(title, { font: "FixtureSidebar", sect }), ...items.map((t) => box(t, { sect }))];
-  const numbered = ["1. The left wick is lit.", "2. The right wick is not.", "3. Neither is the third."];
+  const key = (title: string, items: string[], sect = 2): Unit[] => [
+    box(title, { font: "FixtureSidebar", sect }),
+    ...items.map((t) => box(t, { sect })),
+  ];
+  const numbered = [
+    "1. The left wick is lit.",
+    "2. The right wick is not.",
+    "3. Neither is the third.",
+  ];
 
   it("[EXTRACT-039] a box titled like a level on the path, holding a numbered key, is a diagram key: no level, all captions", () => {
-    const placed = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICKS", numbered), main("More lamp text after the key.")], ol, config, entry);
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        ...key("WICKS", numbered),
+        main("More lamp text after the key."),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(placed)).toEqual(["WICKS", ...numbered]);
-    for (const p of placed.filter((x) => x.caption === true)) expect([p.heading, p.sidebar, p.headings]).toEqual([undefined, undefined, ["Wicks"]]);
-    expect(find(placed, "More lamp text after the key.")?.headings).toEqual(["Wicks"]);
+    for (const p of placed.filter((x) => x.caption === true))
+      expect([p.heading, p.sidebar, p.headings]).toEqual([
+        undefined,
+        undefined,
+        ["Wicks"],
+      ]);
+    expect(find(placed, "More lamp text after the key.")?.headings).toEqual([
+      "Wicks",
+    ]);
   });
 
   it("[EXTRACT-039] a diagram key read before its page's heading of the same name is a key", () => {
-    const placed = buildPaths([...key("WICKS", numbered), heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY)], ol, config, entry);
+    const placed = buildPaths(
+      [
+        ...key("WICKS", numbered),
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(placed)).toEqual(["WICKS", ...numbered]);
     expect(find(placed, "WICKS", 0)?.heading).toBeDefined();
   });
 
   it("[EXTRACT-039] a diagram key read before its page's heading of the same name goes under that heading, after it", () => {
-    const placed = buildPaths([
-      heading(2, "H1", "LAMPS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICKS", numbered),
-      heading(2, "H2", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main("Wick text."),
-    ], ol, config, entry);
-    expect(placed.map((p) => p.text)).toEqual(["LAMPS", BODY, "WICKS", "WICKS", ...numbered, "Wick text."]);
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "LAMPS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        ...key("WICKS", numbered),
+        heading(2, "H2", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main("Wick text."),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(placed.map((p) => p.text)).toEqual([
+      "LAMPS",
+      BODY,
+      "WICKS",
+      "WICKS",
+      ...numbered,
+      "Wick text.",
+    ]);
     expect(find(placed, "WICKS")?.heading).toBeDefined();
-    for (const p of placed.filter((x) => x.caption === true)) expect(p.headings).toEqual(["Lamps", "Wicks"]);
+    for (const p of placed.filter((x) => x.caption === true))
+      expect(p.headings).toEqual(["Lamps", "Wicks"]);
     expect(find(placed, "Wick text.")?.headings).toEqual(["Lamps", "Wicks"]);
   });
 
   it("[EXTRACT-039] two diagram keys read before the heading they both name both go under it, none lost", () => {
     const second = ["1. The wax is soft.", "2. The wax is hard."];
-    const placed = buildPaths([
-      heading(2, "H1", "LAMPS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICKS", numbered), ...key("WICKS", second, 3),
-      heading(2, "H2", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main("Wick text."),
-    ], ol, config, entry);
-    expect(captions(placed)).toEqual(["WICKS", ...numbered, "WICKS", ...second]);
-    for (const p of placed.filter((x) => x.caption === true)) expect(p.headings).toEqual(["Lamps", "Wicks"]);
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "LAMPS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        ...key("WICKS", numbered),
+        ...key("WICKS", second, 3),
+        heading(2, "H2", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main("Wick text."),
+      ],
+      ol,
+      config,
+      entry,
+    );
+    expect(captions(placed)).toEqual([
+      "WICKS",
+      ...numbered,
+      "WICKS",
+      ...second,
+    ]);
+    for (const p of placed.filter((x) => x.caption === true))
+      expect(p.headings).toEqual(["Lamps", "Wicks"]);
   });
 
   it("[EXTRACT-039] a held key's line read after its heading's section was placed still comes out, where it is read", () => {
     const [title, ...items] = key("WICKS", numbered);
-    const placed = buildPaths([
-      heading(2, "H1", "LAMPS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), title as Unit,
-      heading(2, "H2", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), ...items, main("Wick text."),
-    ], ol, config, entry);
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "LAMPS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        title as Unit,
+        heading(2, "H2", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        ...items,
+        main("Wick text."),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(placed)).toEqual(["WICKS", ...numbered]);
-    expect(placed.map((p) => p.text)).toEqual(["LAMPS", BODY, "WICKS", "WICKS", ...numbered, "Wick text."]);
+    expect(placed.map((p) => p.text)).toEqual([
+      "LAMPS",
+      BODY,
+      "WICKS",
+      "WICKS",
+      ...numbered,
+      "Wick text.",
+    ]);
   });
 
   it("[EXTRACT-039] a numbered box whose items are out of order, or that holds one item, is a normal box", () => {
-    const head = heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 });
-    for (const items of [[numbered[0] as string, numbered[2] as string, numbered[1] as string], ["2. The right wick is not.", "3. Neither is the third."], [numbered[0] as string]]) {
-      const placed = buildPaths([head, main(BODY), ...key("WICKS", items)], ol, config, entry);
+    const head = heading(2, "H1", "WICKS", {
+      structPath: ["Document", "Sect"],
+      sect: 1,
+    });
+    for (const items of [
+      [numbered[0] as string, numbered[2] as string, numbered[1] as string],
+      ["2. The right wick is not.", "3. Neither is the third."],
+      [numbered[0] as string],
+    ]) {
+      const placed = buildPaths(
+        [head, main(BODY), ...key("WICKS", items)],
+        ol,
+        config,
+        entry,
+      );
       expect(captions(placed)).toEqual([]);
       expect(find(placed, items[0] as string)?.sidebar).toBe("Wicks");
     }
   });
 
   it("[EXTRACT-039] a box with another title, or with paragraphs that are not a numbered key, is a normal box", () => {
-    const other = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICK CARE", numbered)], ol, config, entry);
+    const other = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        ...key("WICK CARE", numbered),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(other)).toEqual([]);
     expect(find(other, "WICK CARE")?.heading).toBeDefined();
     expect(find(other, numbered[0] as string)?.sidebar).toBe("Wick Care");
     const plain = ["Trim the wick often.", "Keep the glass clean."];
-    const unnumbered = buildPaths([heading(2, "H1", "WICKS", { structPath: ["Document", "Sect"], sect: 1 }), main(BODY), ...key("WICKS", plain)], ol, config, entry);
+    const unnumbered = buildPaths(
+      [
+        heading(2, "H1", "WICKS", {
+          structPath: ["Document", "Sect"],
+          sect: 1,
+        }),
+        main(BODY),
+        ...key("WICKS", plain),
+      ],
+      ol,
+      config,
+      entry,
+    );
     expect(captions(unnumbered)).toEqual([]);
     expect(find(unnumbered, "WICKS", 1)?.heading).toBeDefined();
     expect(find(unnumbered, plain[0] as string)?.sidebar).toBe("Wicks");

@@ -13,13 +13,21 @@ export interface SourceRelations {
   revises: string[];
 }
 
-const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x !== "") : []);
-const isErrataOrFaq = (data: Json): boolean => data.kind === "SOURCE_KIND_ERRATA" || data.kind === "SOURCE_KIND_FAQ";
+const strings = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.filter((x): x is string => typeof x === "string" && x !== "")
+    : [];
+const isErrataOrFaq = (data: Json): boolean =>
+  data.kind === "SOURCE_KIND_ERRATA" || data.kind === "SOURCE_KIND_FAQ";
 
 /** The relation fields of a source, read defensively: a field that is absent or of the wrong type counts as unset. */
 export function sourceRelations(source: LoadedSource): SourceRelations {
   const d = source.data;
-  const out: SourceRelations = { core: d.core === true, requires: strings(d.requires), revises: strings(d.revises) };
+  const out: SourceRelations = {
+    core: d.core === true,
+    requires: strings(d.requires),
+    revises: strings(d.revises),
+  };
   if (typeof d.amends === "string" && d.amends !== "") out.amends = d.amends;
   return out;
 }
@@ -49,7 +57,9 @@ export interface RelationGraph {
 type Field = "requires" | "amends" | "revises";
 
 /** The declared relation edges of each source, with unknown and self ids dropped. */
-function declaredEdges(sources: readonly LoadedSource[]): Map<string, { field: Field; to: string }[]> {
+function declaredEdges(
+  sources: readonly LoadedSource[],
+): Map<string, { field: Field; to: string }[]> {
   const known = new Set(sources.map((s) => s.folder));
   const edges = new Map<string, { field: Field; to: string }[]>();
   for (const s of sources) {
@@ -67,7 +77,10 @@ function declaredEdges(sources: readonly LoadedSource[]): Map<string, { field: F
 }
 
 /** Strongly connected components of `edges` (Tarjan), each sorted, in discovery order. */
-export function components(nodes: readonly string[], edges: ReadonlyMap<string, readonly string[]>): string[][] {
+export function components(
+  nodes: readonly string[],
+  edges: ReadonlyMap<string, readonly string[]>,
+): string[][] {
   const index = new Map<string, number>();
   const low = new Map<string, number>();
   const stack: string[] = [];
@@ -84,7 +97,8 @@ export function components(nodes: readonly string[], edges: ReadonlyMap<string, 
       if (!index.has(w)) {
         visit(w);
         low.set(v, Math.min(low.get(v)!, low.get(w)!));
-      } else if (onStack.has(w)) low.set(v, Math.min(low.get(v)!, index.get(w)!));
+      } else if (onStack.has(w))
+        low.set(v, Math.min(low.get(v)!, index.get(w)!));
     }
     if (low.get(v) === index.get(v)) {
       const scc: string[] = [];
@@ -102,13 +116,22 @@ export function components(nodes: readonly string[], edges: ReadonlyMap<string, 
 }
 
 const coresOf = (sources: readonly LoadedSource[]): string[] =>
-  [...new Set(sources.filter((s) => sourceRelations(s).core).map((s) => s.folder))].sort();
+  [
+    ...new Set(
+      sources.filter((s) => sourceRelations(s).core).map((s) => s.folder),
+    ),
+  ].sort();
 
 /** The relation cycles: components of more than one source over the declared edges of the non-core sources. */
 function relationCycles(sources: readonly LoadedSource[]): string[][] {
   const cores = new Set(coresOf(sources));
   const declared = declaredEdges(sources);
-  const adj = new Map([...declared].map(([id, list]) => [id, cores.has(id) ? [] : list.map((e) => e.to)]));
+  const adj = new Map(
+    [...declared].map(([id, list]) => [
+      id,
+      cores.has(id) ? [] : list.map((e) => e.to),
+    ]),
+  );
   return components([...adj.keys()], adj).filter((c) => c.length > 1);
 }
 
@@ -117,11 +140,18 @@ export function relationGraph(sources: readonly LoadedSource[]): RelationGraph {
   const core = cores.length === 1 ? cores[0] : undefined;
   const declared = declaredEdges(sources);
   const inCycle = new Map<string, number>();
-  relationCycles(sources).forEach((c, i) => c.forEach((id) => inCycle.set(id, i)));
-  const sameCycle = (a: string, b: string): boolean => inCycle.has(a) && inCycle.get(a) === inCycle.get(b);
+  relationCycles(sources).forEach((c, i) =>
+    c.forEach((id) => inCycle.set(id, i)),
+  );
+  const sameCycle = (a: string, b: string): boolean =>
+    inCycle.has(a) && inCycle.get(a) === inCycle.get(b);
   // With no single core source, `cores` holds every core source, and their relations are ignored as well.
   const edges = (id: string, fields: readonly Field[]): string[] =>
-    cores.includes(id) ? [] : (declared.get(id) ?? []).filter((e) => fields.includes(e.field) && !sameCycle(id, e.to)).map((e) => e.to);
+    cores.includes(id)
+      ? []
+      : (declared.get(id) ?? [])
+          .filter((e) => fields.includes(e.field) && !sameCycle(id, e.to))
+          .map((e) => e.to);
   const closure = (id: string, step: (x: string) => string[]): Set<string> => {
     const seen = new Set<string>();
     const todo = step(id);
@@ -134,7 +164,8 @@ export function relationGraph(sources: readonly LoadedSource[]): RelationGraph {
     seen.delete(id);
     return seen;
   };
-  const withCore = (id: string, list: string[]): string[] => (core !== undefined && id !== core ? [...list, core] : list);
+  const withCore = (id: string, list: string[]): string[] =>
+    core !== undefined && id !== core ? [...list, core] : list;
   const cache = <T>(fn: (id: string) => T): ((id: string) => T) => {
     const memo = new Map<string, T>();
     return (id) => {
@@ -146,8 +177,21 @@ export function relationGraph(sources: readonly LoadedSource[]): RelationGraph {
     core,
     // Every declared edge orders releases, as in telescope's engine: release order drops only the relation edges of a
     // release-level cycle (DATA-010).
-    orderDeps: cache((id) => closure(id, (x) => withCore(x, (declared.get(x) ?? []).map((e) => e.to)))),
-    implied: cache((id) => new Set([id, ...closure(id, (x) => withCore(x, edges(x, ["requires", "amends"])))])),
+    orderDeps: cache((id) =>
+      closure(id, (x) =>
+        withCore(
+          x,
+          (declared.get(x) ?? []).map((e) => e.to),
+        ),
+      ),
+    ),
+    implied: cache(
+      (id) =>
+        new Set([
+          id,
+          ...closure(id, (x) => withCore(x, edges(x, ["requires", "amends"]))),
+        ]),
+    ),
     amends: (id) => edges(id, ["amends"])[0],
     revisesAll: cache((id) => closure(id, (x) => edges(x, ["revises"]))),
   };
@@ -159,7 +203,10 @@ export function relationGraph(sources: readonly LoadedSource[]): RelationGraph {
  * their ids still count as known. Every release of a source shares its one
  * `source.yaml`, so the releases can't disagree on relations.
  */
-export function relationErrors(sources: readonly LoadedSource[], skip: ReadonlySet<string> = new Set()): ValidationError[] {
+export function relationErrors(
+  sources: readonly LoadedSource[],
+  skip: ReadonlySet<string> = new Set(),
+): ValidationError[] {
   const errors: ValidationError[] = [];
   const known = new Set(sources.map((s) => s.folder));
   const checked = sources.filter((s) => !s.placeholder && !skip.has(s.path));
@@ -169,36 +216,63 @@ export function relationErrors(sources: readonly LoadedSource[], skip: ReadonlyS
   const cores = coresOf(checked);
   if (cores.length > 1) {
     const list = cores.map((c) => `\`${c}\``).join(", ");
-    for (const c of cores) errors.push({ path: byId.get(c)!.path, message: `more than one core source: ${list}` });
+    for (const c of cores)
+      errors.push({
+        path: byId.get(c)!.path,
+        message: `more than one core source: ${list}`,
+      });
   }
 
   for (const s of checked) {
     const r = sourceRelations(s);
-    const named: [Field, string][] = [...r.requires.map((to): [Field, string] => ["requires", to])];
+    const named: [Field, string][] = [
+      ...r.requires.map((to): [Field, string] => ["requires", to]),
+    ];
     if (r.amends !== undefined) named.push(["amends", r.amends]);
     named.push(...r.revises.map((to): [Field, string] => ["revises", to]));
     // Modelling choice: the core source is the root every other source depends on, so it depends on none (RULING-026).
     if (r.core) {
       for (const field of ["requires", "amends", "revises"] as const) {
-        if (named.some(([f]) => f === field)) errors.push({ path: s.path, message: `the core source declares \`${field}\`; it must declare no relation` });
+        if (named.some(([f]) => f === field))
+          errors.push({
+            path: s.path,
+            message: `the core source declares \`${field}\`; it must declare no relation`,
+          });
       }
       continue;
     }
     for (const [field, to] of named) {
-      if (to === s.folder) errors.push({ path: s.path, message: `\`${field}\` names the source itself` });
-      else if (!known.has(to)) errors.push({ path: s.path, message: `\`${field}\` names unknown source \`${to}\`` });
+      if (to === s.folder)
+        errors.push({
+          path: s.path,
+          message: `\`${field}\` names the source itself`,
+        });
+      else if (!known.has(to))
+        errors.push({
+          path: s.path,
+          message: `\`${field}\` names unknown source \`${to}\``,
+        });
     }
   }
 
   // Modelling choice: a source can't depend on, correct or replace itself through others (RULING-026).
   for (const cycle of relationCycles(checked)) {
-    errors.push({ path: byId.get(cycle[0]!)!.path, message: `relation cycle among sources: ${cycle.map((c) => `\`${c}\``).join(", ")}` });
+    errors.push({
+      path: byId.get(cycle[0]!)!.path,
+      message: `relation cycle among sources: ${cycle.map((c) => `\`${c}\``).join(", ")}`,
+    });
   }
 
   // Modelling choice: a release supersedes only its own source's releases or those of the errata and FAQs that
   // amend it, so a later printing applies after the errata it incorporates and never replaces another book (RULING-026).
   const amenders = (id: string): Set<string> =>
-    new Set(sources.filter((t) => isErrataOrFaq(t.data) && sourceRelations(t).amends === id).map((t) => t.folder));
+    new Set(
+      sources
+        .filter(
+          (t) => isErrataOrFaq(t.data) && sourceRelations(t).amends === id,
+        )
+        .map((t) => t.folder),
+    );
   for (const s of checked) {
     const allowed = amenders(s.folder);
     for (const release of s.releases) {
@@ -209,7 +283,14 @@ export function relationErrors(sources: readonly LoadedSource[], skip: ReadonlyS
         const id = typeof r?.sourceId === "string" ? r.sourceId : "";
         const date = typeof r?.releaseDate === "string" ? r.releaseDate : "";
         // An incomplete ref is the schema layers' to report, and an unknown source is release order's (DATA-010).
-        if (!id || !date || !known.has(id) || id === s.folder || allowed.has(id)) continue;
+        if (
+          !id ||
+          !date ||
+          !known.has(id) ||
+          id === s.folder ||
+          allowed.has(id)
+        )
+          continue;
         errors.push({
           path: release.path,
           message: `supersedes \`${id}@${date}\`, which is neither a release of \`${s.folder}\` nor of an errata or FAQ amending it`,

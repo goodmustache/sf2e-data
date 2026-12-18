@@ -2,6 +2,7 @@
 status: implemented
 owner: goodmustache
 ---
+
 # Data pipeline
 
 The data pipeline turns the YAML under `sources/` (and, for tests and previews, `fixtures/sources/`) into validated, deterministic JSON bundles that are published to GitHub Pages at `https://goodmustache.github.io/sf2e-data/v1/`. It is implemented by `tools/load.ts`, `tools/validate.ts` (with `schema.ts`, `presence.ts`, `relations.ts`, `order.ts`, `state.ts`, `refs.ts` and `reserved.ts`), `tools/bundle.ts` and `tools/attribution.ts`. It also enforces the licensing rules that let this repository store game data under the ORC License. Records follow the installed sf2e-schema's model, and every file is checked against the schema's generated layers before the pipeline's own cross-file checks run. A release with a failed file is skipped from the cross-file checks, and the ids it defines or targets are tolerated ("tainted"), so one mistake yields one error rather than a cascade.
@@ -45,11 +46,11 @@ The data pipeline turns the YAML under `sources/` (and, for tests and previews, 
 - **[DATA-029]** Per [T REPO-014](https://github.com/goodmustache/telescope/blob/main/docs/specs/repo-hygiene.md); here: `.github/workflows/codeql.yml` is the workflow and `test/codeql.test.ts` tests it. It runs no Bun, so the Bun-workflow rules of RELEASE-006 and RELEASE-007 (the upstreams file, the action allow-list, `setup-bun`, the cache) don't apply to it.
 - **[DATA-030]** Every `TextBlock` in an entity or override (a PATCH partial and a REPLACE entity included) has an `origin` that the `license` of the source whose release holds its file allows (an override is checked against its own source, not its target's), checked on the documents that passed the schema layers (a misshapen REMOVE override gets only its shape error, DATA-012). A block is named by the field that holds it, as in DATA-016 (`Entity.text`, `Note.text`, `FeatBody.trigger`). A source whose `source.yaml` is missing or invalid is skipped, because the loader already reports it (DATA-001). A violation reads ``Text origin `<ORIGIN>` in <Parent.field> is not allowed for a <LICENSE> source`` with the enum names as in JSON.
 
-  | Source license | Allowed origins |
-  |---|---|
-  | `LICENSE_ORC` | any |
+  | Source license          | Allowed origins                    |
+  | ----------------------- | ---------------------------------- |
+  | `LICENSE_ORC`           | any                                |
   | `LICENSE_CUP_REFERENCE` | any but `TEXT_ORIGIN_VERBATIM_ORC` |
-  | `LICENSE_ORIGINAL` | only `TEXT_ORIGIN_ORIGINAL` |
+  | `LICENSE_ORIGINAL`      | only `TEXT_ORIGIN_ORIGINAL`        |
 
 - **[DATA-031]** Per [T REPO-002](https://github.com/goodmustache/telescope/blob/main/docs/specs/repo-hygiene.md); here: `scripts/repo-guard.mjs` fails when `LEGAL.md` lacks any notice text the linked rule lists, including the trade-dress sentence ("is an unofficial, free, non-commercial community project. It is not affiliated with Paizo Inc. It does not use Paizo's trade dress, logos, or artwork."), the `**Free.**` bullet and the game-mechanics sentence ("Game mechanics in this repository, whether reproduced, paraphrased or summarized"). The ERROR line names the missing text, printed through `escapeForLog` like every other value `repo-guard` prints.
 - **[DATA-032]** `bun run reserved:sweep [--check]` recomputes `reserved-terms.yaml` from the local corpus: the books listed in `raw/corpus/manifest.json`, each `raw/corpus/<book>/blocks.jsonl` (a book without the file, and a block with neither `text` nor `cells`, are skipped; table text is cells joined by `" | "` in a row and `" ; "` between rows). CI has no corpus and runs only the fixture tests.

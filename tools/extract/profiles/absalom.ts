@@ -2,7 +2,14 @@
 import { dropGeometry, unionBbox } from "../geometry.ts";
 import { parseEntryHeading } from "../entries.ts";
 import { joinItems } from "../join.ts";
-import type { OutlineNode, ProfileSettings, RawDoc, RawPage, TextItem, Unit } from "../types.ts";
+import type {
+  OutlineNode,
+  ProfileSettings,
+  RawDoc,
+  RawPage,
+  TextItem,
+  Unit,
+} from "../types.ts";
 
 const PUA_BASE = 0xf0000;
 const PUA_FIRST = 0xf0020;
@@ -20,7 +27,10 @@ function puaToAscii(text: string): string {
   let out = "";
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
-    out += cp >= PUA_FIRST && cp <= PUA_LAST ? String.fromCharCode(cp - PUA_BASE) : ch;
+    out +=
+      cp >= PUA_FIRST && cp <= PUA_LAST
+        ? String.fromCharCode(cp - PUA_BASE)
+        : ch;
   }
   return out;
 }
@@ -125,14 +135,24 @@ function rowsOf(items: TextItem[]): TextItem[][] {
  * have text left of the run start an item. Text that wraps an illustration pushes most lines right, so the run
  * runs on past the column's real edge; a one-off wide line starting inside the run does not move it.
  */
-function rightEdge(lines: TextItem[][], runStart: number, runEnd: number): number {
+function rightEdge(
+  lines: TextItem[][],
+  runStart: number,
+  runEnd: number,
+): number {
   const starts = new Map<number, number>();
   for (const r of lines) {
     if (!r.some((i) => i.x + i.w <= runStart)) continue;
     const first = r.find((i) => i.x >= runStart);
-    if (first && first.x < runEnd) starts.set(Math.round(first.x), (starts.get(Math.round(first.x)) ?? 0) + 1);
+    if (first && first.x < runEnd)
+      starts.set(
+        Math.round(first.x),
+        (starts.get(Math.round(first.x)) ?? 0) + 1,
+      );
   }
-  const hits = [...starts].filter(([, n]) => n >= MIN_GUTTER_ROWS).map(([x]) => x);
+  const hits = [...starts]
+    .filter(([, n]) => n >= MIN_GUTTER_ROWS)
+    .map(([x]) => x);
   return hits.length > 0 ? Math.min(...hits) : runEnd;
 }
 
@@ -174,9 +194,18 @@ function guttersOf(rows: TextItem[][], body: number, width: number): Gutter[] {
   }
   const kept: (Gutter & { share: number })[] = [];
   for (const g of [...runs].sort((a, b) => b.share - a.share)) {
-    if (kept.every((k) => (g.mid > k.mid ? g.mid - k.end : k.mid - g.end) >= MIN_COLUMN_WIDTH * body)) kept.push(g);
+    if (
+      kept.every(
+        (k) =>
+          (g.mid > k.mid ? g.mid - k.end : k.mid - g.end) >=
+          MIN_COLUMN_WIDTH * body,
+      )
+    )
+      kept.push(g);
   }
-  return kept.sort((a, b) => a.mid - b.mid).map(({ mid, end }) => ({ mid, end }));
+  return kept
+    .sort((a, b) => a.mid - b.mid)
+    .map(({ mid, end }) => ({ mid, end }));
 }
 
 /** Of a heading's pieces, those on either side of a gutter, uncovered less than this many sizes apart, are one line. */
@@ -186,34 +215,65 @@ const HEADING_ABUT = 0.3;
  * A heading set across a gutter: the last text item before the gutter's midpoint and the first after it share a
  * heading size and font, and less than 0.3 x size between them is covered by no item (space items cover).
  */
-function headingAcross(row: TextItem[], g: Gutter, body: number): TextItem | undefined {
+function headingAcross(
+  row: TextItem[],
+  g: Gutter,
+  body: number,
+): TextItem | undefined {
   const before = row.filter((i) => i.x < g.mid - 1);
   const a = before.filter(isText).at(-1);
   const b = row.find((i) => isText(i) && i.x >= g.mid - 1);
-  if (!a || !b || a.size < HEADING_RATIO * body || Math.abs(a.size - b.size) >= LABEL_SIZE_STEP || a.font !== b.font) return undefined;
+  if (
+    !a ||
+    !b ||
+    a.size < HEADING_RATIO * body ||
+    Math.abs(a.size - b.size) >= LABEL_SIZE_STEP ||
+    a.font !== b.font
+  )
+    return undefined;
   const covered = Math.max(...before.map((i) => i.x + i.w));
   return b.x - covered < HEADING_ABUT * a.size ? a : undefined;
 }
 
 /** Of a heading joined across a gutter, the first text item past the gutter in another size or font: the next column's text starts there. */
 const offHeading = (i: TextItem, heading: TextItem, g: Gutter): boolean =>
-  isText(i) && i.x >= g.end - 1 && (Math.abs(i.size - heading.size) >= LABEL_SIZE_STEP || i.font !== heading.font);
+  isText(i) &&
+  i.x >= g.end - 1 &&
+  (Math.abs(i.size - heading.size) >= LABEL_SIZE_STEP ||
+    i.font !== heading.font);
 
 /**
  * Each y-line cut at the gutters no item crosses, nor a heading abuts across; a line with an item across a gutter stays one
  * full-width segment. Past a heading joined across a gutter, text in another size or font is the next column's own segment.
  */
-function segmentsOf(rows: TextItem[][], gutters: Gutter[], body: number): Segment[] {
+function segmentsOf(
+  rows: TextItem[][],
+  gutters: Gutter[],
+  body: number,
+): Segment[] {
   const out: Segment[] = [];
   for (const row of rows) {
-    const cellOf = (i: TextItem): number => gutters.filter((g) => i.x >= g.mid - 1).length;
+    const cellOf = (i: TextItem): number =>
+      gutters.filter((g) => i.x >= g.mid - 1).length;
     const joined = new Set<number>();
-    const crosses = (i: TextItem, g: Gutter): boolean => isText(i) && i.x < g.mid - 1 && i.x + i.w > g.end;
+    const crosses = (i: TextItem, g: Gutter): boolean =>
+      isText(i) && i.x < g.mid - 1 && i.x + i.w > g.end;
     const labels = row.filter((i) => {
-      if (!gutters.some((g) => crosses(i, g)) || i.w > LABEL_MAX_WIDTH * body || i.size >= HEADING_RATIO * body) return false;
+      if (
+        !gutters.some((g) => crosses(i, g)) ||
+        i.w > LABEL_MAX_WIDTH * body ||
+        i.size >= HEADING_RATIO * body
+      )
+        return false;
       const before = row.filter((o) => isText(o) && o.x + o.w <= i.x).at(-1);
       const after = row.find((o) => isText(o) && o.x >= i.x + i.w);
-      return before !== undefined && after !== undefined && [before, after].every((o) => Math.abs(o.size - i.size) >= LABEL_SIZE_STEP);
+      return (
+        before !== undefined &&
+        after !== undefined &&
+        [before, after].every(
+          (o) => Math.abs(o.size - i.size) >= LABEL_SIZE_STEP,
+        )
+      );
     });
     const split = new Set<number>();
     const own = new Set<number>();
@@ -225,13 +285,23 @@ function segmentsOf(rows: TextItem[][], gutters: Gutter[], body: number): Segmen
       const heading = headingAcross(row, g, body);
       if (!heading) continue;
       joined.add(k);
-      const cut = row.findIndex((i) => cellOf(i) === k + 1 && offHeading(i, heading, g));
+      const cut = row.findIndex(
+        (i) => cellOf(i) === k + 1 && offHeading(i, heading, g),
+      );
       if (cut < 0) continue;
       split.add(cut);
       if (!joined.has(k - 1)) own.add(k);
     }
     for (const i of labels) {
-      out.push({ items: [i], y: i.y, size: i.size, heading: 0, x0: i.x, x1: i.x + i.w, col: LABEL });
+      out.push({
+        items: [i],
+        y: i.y,
+        size: i.size,
+        heading: 0,
+        x0: i.x,
+        x1: i.x + i.w,
+        col: LABEL,
+      });
     }
     const groups = new Map<number, TextItem[]>();
     let from = -1;
@@ -249,7 +319,9 @@ function segmentsOf(rows: TextItem[][], gutters: Gutter[], body: number): Segmen
     for (const [cell, items] of [...groups].sort((a, b) => a[0] - b[0])) {
       const vis = items.filter(isText);
       const ext = vis.length > 0 ? vis : items;
-      const wide = !own.has(cell) && (joined.has(cell) || (cell > 0 && joined.has(cell - 1)));
+      const wide =
+        !own.has(cell) &&
+        (joined.has(cell) || (cell > 0 && joined.has(cell - 1)));
       out.push({
         items,
         y: (items[0] as TextItem).y,
@@ -264,7 +336,8 @@ function segmentsOf(rows: TextItem[][], gutters: Gutter[], body: number): Segmen
   return out;
 }
 
-const isShort = (i: TextItem): boolean => i.str.trim().length >= 1 && i.str.trim().length <= 2;
+const isShort = (i: TextItem): boolean =>
+  i.str.trim().length >= 1 && i.str.trim().length <= 2;
 
 const median = (xs: number[]): number => {
   const sorted = [...xs].sort((a, b) => a - b);
@@ -292,7 +365,8 @@ function gapLimits(items: TextItem[]): number[] {
         gaps.push((items[m] as TextItem).x - (prev.x + prev.w));
       }
       const tracking = median(gaps);
-      for (let m = k + 1; m <= end; m++) limits[m] = Math.max(limits[m] ?? 0, 2 * tracking);
+      for (let m = k + 1; m <= end; m++)
+        limits[m] = Math.max(limits[m] ?? 0, 2 * tracking);
     }
     k = end + 1;
   }
@@ -300,7 +374,8 @@ function gapLimits(items: TextItem[]): number[] {
 }
 
 const TRACKED_GAP = 0.3;
-const isTrackedPiece = (i: TextItem): boolean => /^[\p{L}\p{N}]( [\p{L}\p{N}])*$/u.test(i.str);
+const isTrackedPiece = (i: TextItem): boolean =>
+  /^[\p{L}\p{N}]( [\p{L}\p{N}])*$/u.test(i.str);
 
 /**
  * pdfjs splits letter-spaced text into items like "U N", "C O" (its own space between the letters) that
@@ -317,7 +392,8 @@ function untrack(items: TextItem[]): TextItem[] {
       isTrackedPiece(items[end] as TextItem) &&
       end + 1 < items.length &&
       isTrackedPiece(items[end + 1] as TextItem) &&
-      (items[end + 1] as TextItem).x - ((items[end] as TextItem).x + (items[end] as TextItem).w) <=
+      (items[end + 1] as TextItem).x -
+        ((items[end] as TextItem).x + (items[end] as TextItem).w) <=
         TRACKED_GAP * (items[end] as TextItem).size
     ) {
       end++;
@@ -339,7 +415,8 @@ const TRACKED_PIECE = 3;
 const TRACKED_ADVANCE = 1.1;
 const LETTER_SPACED = /^\p{L}( \p{L}){5,}$/u;
 
-const visible = (i: TextItem | undefined): i is TextItem => i !== undefined && i.str.trim() !== "";
+const visible = (i: TextItem | undefined): i is TextItem =>
+  i !== undefined && i.str.trim() !== "";
 
 /** How far the visible items advance per character, in sizes. */
 function advance(items: TextItem[]): number {
@@ -350,7 +427,10 @@ function advance(items: TextItem[]): number {
 
 /** A display line letter-spaced wide: its items mostly one to three characters, or advancing 1.1 x size or more per character. */
 function isTrackedDisplay(items: TextItem[]): boolean {
-  return median(items.filter(visible).map((i) => i.str.trim().length)) <= TRACKED_PIECE || advance(items) >= TRACKED_ADVANCE;
+  return (
+    median(items.filter(visible).map((i) => i.str.trim().length)) <=
+      TRACKED_PIECE || advance(items) >= TRACKED_ADVANCE
+  );
 }
 
 /**
@@ -367,9 +447,12 @@ function untrackDisplay(items: TextItem[]): TextItem[] {
     if (tracked && i.str.length > 0 && i.str.trim() === "") {
       const prev = items.slice(0, k).reverse().find(visible);
       const next = items.slice(k + 1).find(visible);
-      if (prev && next && next.x - (prev.x + prev.w) < TRACKED_GAP * next.size) continue;
+      if (prev && next && next.x - (prev.x + prev.w) < TRACKED_GAP * next.size)
+        continue;
     }
-    out.push(LETTER_SPACED.test(i.str) ? { ...i, str: i.str.replace(/ /g, "") } : i);
+    out.push(
+      LETTER_SPACED.test(i.str) ? { ...i, str: i.str.replace(/ /g, "") } : i,
+    );
   }
   return out;
 }
@@ -383,10 +466,17 @@ function lineItems(line: Line, last: boolean): TextItem[] {
   const asHeading = line.heading > 0 || line.kind === "minor";
   const display = asHeading && isTrackedDisplay(line.items);
   const items = untrack(asHeading ? untrackDisplay(line.items) : line.items);
-  const limits = gapLimits(items).map((g, k) => (display ? Math.max(g, TRACKED_GAP * (items[k] as TextItem).size) : g));
+  const limits = gapLimits(items).map((g, k) =>
+    display ? Math.max(g, TRACKED_GAP * (items[k] as TextItem).size) : g,
+  );
   for (const [k, i] of items.entries()) {
     const prev = out[out.length - 1];
-    if (prev && !prev.str.endsWith(" ") && !i.str.startsWith(" ") && i.x - (prev.x + prev.w) >= (limits[k] ?? 0)) {
+    if (
+      prev &&
+      !prev.str.endsWith(" ") &&
+      !i.str.startsWith(" ") &&
+      i.x - (prev.x + prev.w) >= (limits[k] ?? 0)
+    ) {
       out.push({ ...i, str: " ", w: 0, hasEOL: false });
     }
     out.push({ ...i, hasEOL: false });
@@ -397,15 +487,18 @@ function lineItems(line: Line, last: boolean): TextItem[] {
 }
 
 /** Uppercase words only: a trait line. */
-const isTraitText = (text: string): boolean => /^[\p{Lu}\d][\p{Lu}\d'’-]*(?: [\p{Lu}\d][\p{Lu}\d'’-]*)*$/u.test(text);
+const isTraitText = (text: string): boolean =>
+  /^[\p{Lu}\d][\p{Lu}\d'’-]*(?: [\p{Lu}\d][\p{Lu}\d'’-]*)*$/u.test(text);
 
-const lineText = (line: Line, settings: ProfileSettings): string => joinItems(lineItems(line, true), settings);
+const lineText = (line: Line, settings: ProfileSettings): string =>
+  joinItems(lineItems(line, true), settings);
 
 /** The font of most body-size characters on a page. */
 function bodyFont(items: TextItem[], body: number): string {
   const chars = new Map<string, number>();
   for (const i of items) {
-    if (Math.abs(i.size - body) < LABEL_SIZE_STEP) chars.set(i.font, (chars.get(i.font) ?? 0) + i.str.trim().length);
+    if (Math.abs(i.size - body) < LABEL_SIZE_STEP)
+      chars.set(i.font, (chars.get(i.font) ?? 0) + i.str.trim().length);
   }
   return [...chars].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
 }
@@ -453,18 +546,35 @@ const leadOf = (line: Line): TextItem | undefined => line.items.find(isText);
  * heading's left edge (a label set on art has text beside it, not under it). Its tier is `section` when its
  * letters are tracked (1.3 x size or more per character), else `sub`.
  */
-function markMinor(segments: Segment[], body: number, font: string, settings: ProfileSettings): void {
+function markMinor(
+  segments: Segment[],
+  body: number,
+  font: string,
+  settings: ProfileSettings,
+): void {
   const candidate = (line: Segment): boolean => {
     const shown = line.items.filter(isText);
     const lead = shown[0];
-    if (line.heading > 0 || line.kind !== undefined || line.col === LABEL || lead === undefined) return false;
-    if (lead.size < body - MINOR_BELOW || lead.size >= ENTRY_RATIO * body) return false;
-    if (shown.some((i) => i.font !== lead.font) || lead.font === font) return false;
+    if (
+      line.heading > 0 ||
+      line.kind !== undefined ||
+      line.col === LABEL ||
+      lead === undefined
+    )
+      return false;
+    if (lead.size < body - MINOR_BELOW || lead.size >= ENTRY_RATIO * body)
+      return false;
+    if (shown.some((i) => i.font !== lead.font) || lead.font === font)
+      return false;
     const text = lineText(line, settings);
-    return (text.match(/\p{L}/gu)?.length ?? 0) >= MINOR_LETTERS && !/\p{Ll}/u.test(text);
+    return (
+      (text.match(/\p{L}/gu)?.length ?? 0) >= MINOR_LETTERS &&
+      !/\p{Ll}/u.test(text)
+    );
   };
   const columns = new Map<number, Segment[]>();
-  for (const s of segments) columns.set(s.col, [...(columns.get(s.col) ?? []), s]);
+  for (const s of segments)
+    columns.set(s.col, [...(columns.get(s.col) ?? []), s]);
   let id = 0;
   for (const lines of columns.values()) {
     let k = 0;
@@ -479,19 +589,37 @@ function markMinor(segments: Segment[], body: number, font: string, settings: Pr
       while (end + 1 < lines.length) {
         const prev = lines[end] as Segment;
         const next = lines[end + 1] as Segment;
-        if (!candidate(next) || leadOf(next)?.font !== lead.font || prev.y - next.y > MINOR_JOIN * lead.size) break;
+        if (
+          !candidate(next) ||
+          leadOf(next)?.font !== lead.font ||
+          prev.y - next.y > MINOR_JOIN * lead.size
+        )
+          break;
         end++;
       }
       const last = lines[end] as Segment;
       const after = lines[end + 1];
       const gap = after === undefined ? Infinity : last.y - after.y;
       const afterLead = after === undefined ? undefined : leadOf(after);
-      const bodyNext = after !== undefined && after.heading === 0 && after.kind === undefined && afterLead?.font === font && gap <= MINOR_BODY_REACH * lead.size;
-      const largeNext = afterLead !== undefined && afterLead.size >= ENTRY_RATIO * body && gap <= MINOR_HEADING_REACH * lead.size;
-      const aligned = after !== undefined && Math.abs(after.x0 - first.x0) <= MINOR_ALIGN * lead.size;
+      const bodyNext =
+        after !== undefined &&
+        after.heading === 0 &&
+        after.kind === undefined &&
+        afterLead?.font === font &&
+        gap <= MINOR_BODY_REACH * lead.size;
+      const largeNext =
+        afterLead !== undefined &&
+        afterLead.size >= ENTRY_RATIO * body &&
+        gap <= MINOR_HEADING_REACH * lead.size;
+      const aligned =
+        after !== undefined &&
+        Math.abs(after.x0 - first.x0) <= MINOR_ALIGN * lead.size;
       if (aligned && (bodyNext || largeNext)) {
         const group = lines.slice(k, end + 1);
-        const tier = advance(group.flatMap((l) => l.items)) >= MINOR_TRACKED ? "section" : "sub";
+        const tier =
+          advance(group.flatMap((l) => l.items)) >= MINOR_TRACKED
+            ? "section"
+            : "sub";
         id++;
         for (const l of group) {
           l.kind = "minor";
@@ -513,16 +641,25 @@ const STAT_BOX_OUTDENT = 0.5;
  * the ancestry's sections. It opens at a line beginning `SIZE:` and runs down its column until a line in the page's body font
  * starts more than 0.5 x body left of the box's leftmost line so far, where the section text beside it resumes.
  */
-function markStatBox(segments: Segment[], body: number, font: string, settings: ProfileSettings): void {
+function markStatBox(
+  segments: Segment[],
+  body: number,
+  font: string,
+  settings: ProfileSettings,
+): void {
   const columns = new Map<number, Segment[]>();
-  for (const s of segments) columns.set(s.col, [...(columns.get(s.col) ?? []), s]);
+  for (const s of segments)
+    columns.set(s.col, [...(columns.get(s.col) ?? []), s]);
   for (const lines of columns.values()) {
     let left: number | undefined;
     for (const line of lines) {
       if (left === undefined) {
         if (!STAT_BOX_START.test(lineText(line, settings))) continue;
         left = line.x0;
-      } else if (leadOf(line)?.font === font && line.x0 < left - STAT_BOX_OUTDENT * body) {
+      } else if (
+        leadOf(line)?.font === font &&
+        line.x0 < left - STAT_BOX_OUTDENT * body
+      ) {
         left = undefined;
         continue;
       }
@@ -532,18 +669,36 @@ function markStatBox(segments: Segment[], body: number, font: string, settings: 
   }
 }
 
-function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): Unit[] {
-  const kept = dropGeometry(page, settings, { map: false }).kept.map((i) => ({ ...i, str: puaToAscii(i.str) }));
+function pageUnits(
+  page: RawPage,
+  settings: ProfileSettings,
+  types: string[],
+): Unit[] {
+  const kept = dropGeometry(page, settings, { map: false }).kept.map((i) => ({
+    ...i,
+    str: puaToAscii(i.str),
+  }));
   const body = bodySize(kept);
   if (body === 0) return [];
   const rows = rowsOf(seatDropCaps(kept, body));
   const gutters = guttersOf(rows, body, page.width);
   const segments = segmentsOf(rows, gutters, body);
-  const isHeading = (l: Line): boolean => l.size >= HEADING_RATIO * body && l.items.some((i) => /\p{L}/u.test(i.str));
-  const headingSizes = [...new Set(segments.filter(isHeading).map((l) => Math.round(l.size * 2) / 2))].sort((a, b) => b - a);
+  const isHeading = (l: Line): boolean =>
+    l.size >= HEADING_RATIO * body && l.items.some((i) => /\p{L}/u.test(i.str));
+  const headingSizes = [
+    ...new Set(
+      segments.filter(isHeading).map((l) => Math.round(l.size * 2) / 2),
+    ),
+  ].sort((a, b) => b - a);
   for (const line of segments) {
-    line.heading = isHeading(line) ? headingSizes.indexOf(Math.round(line.size * 2) / 2) + 1 : 0;
-    if (line.heading === 0 && line.size >= ENTRY_RATIO * body && parseEntryHeading(lineText(line, settings), types) !== undefined) {
+    line.heading = isHeading(line)
+      ? headingSizes.indexOf(Math.round(line.size * 2) / 2) + 1
+      : 0;
+    if (
+      line.heading === 0 &&
+      line.size >= ENTRY_RATIO * body &&
+      parseEntryHeading(lineText(line, settings), types) !== undefined
+    ) {
       line.kind = "entry";
     }
   }
@@ -553,12 +708,19 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
   const units: Unit[] = [];
   const emit = (group: Line[]): void => {
     const items = group.flatMap((l, k) => lineItems(l, k === group.length - 1));
-    const text = joinItems(items, settings).replace(/\b(\d{3,4}) ag\b/gi, "$1 AG");
+    const text = joinItems(items, settings).replace(
+      /\b(\d{3,4}) ag\b/gi,
+      "$1 AG",
+    );
     const lead = (group[0] as Line).size;
-    const first = items.find((i) => isText(i) && Math.abs(i.size - lead) < 1) ?? items.find(isText) ?? items[0];
+    const first =
+      items.find((i) => isText(i) && Math.abs(i.size - lead) < 1) ??
+      items.find(isText) ??
+      items[0];
     const kind = (group[0] as Line).kind;
     const minor = (group[0] as Line).minor?.tier;
-    const level = kind === "entry" || kind === "minor" ? 3 : (group[0] as Line).heading;
+    const level =
+      kind === "entry" || kind === "minor" ? 3 : (group[0] as Line).heading;
     if (text === "") return;
     const peak = Math.max(...items.filter(isText).map((i) => i.size));
     units.push({
@@ -572,7 +734,9 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
       ...(level > 0 ? { needsReview: ["absalom-heading"] } : {}),
       ...(minor === undefined ? {} : { minor }),
       ...((group[0] as Line).box === true ? { statBox: true } : {}),
-      ...(level > 0 && first !== undefined && peak > first.size ? { peakSize: peak } : {}),
+      ...(level > 0 && first !== undefined && peak > first.size
+        ? { peakSize: peak }
+        : {}),
     });
   };
   let stat = false;
@@ -580,16 +744,37 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
     let group: Segment[] = [];
     for (const line of lines) {
       const prev = group[group.length - 1];
-      if (prev?.kind === "entry" && line.heading === 0 && line.size <= TRAIT_RATIO * body && isTraitText(lineText(line, settings))) {
+      if (
+        prev?.kind === "entry" &&
+        line.heading === 0 &&
+        line.size <= TRAIT_RATIO * body &&
+        isTraitText(lineText(line, settings))
+      ) {
         line.kind = "trait";
       }
-      if (line.heading > 0 || line.kind === "entry" || line.kind === "minor") stat = false;
-      const labelled = (l: Segment): boolean => l.items.find(isText)?.font !== font;
-      const statLine = stat && group[0] !== undefined && line.x0 <= group[0].x0 + 1 && (labelled(line) || labelled(group[0]));
+      if (line.heading > 0 || line.kind === "entry" || line.kind === "minor")
+        stat = false;
+      const labelled = (l: Segment): boolean =>
+        l.items.find(isText)?.font !== font;
+      const statLine =
+        stat &&
+        group[0] !== undefined &&
+        line.x0 <= group[0].x0 + 1 &&
+        (labelled(line) || labelled(group[0]));
       // The lines of one minor heading stay one unit whatever their gap or stat context.
-      const sameMinor = line.minor !== undefined && prev?.minor?.id === line.minor.id;
-      const apart = prev !== undefined && (prev.heading !== line.heading || prev.kind !== line.kind || prev.box !== line.box || prev.y - line.y > PARAGRAPH_GAP * prev.size);
-      if (prev && !sameMinor && (statLine || apart || prev.minor?.id !== line.minor?.id)) {
+      const sameMinor =
+        line.minor !== undefined && prev?.minor?.id === line.minor.id;
+      const apart =
+        prev !== undefined &&
+        (prev.heading !== line.heading ||
+          prev.kind !== line.kind ||
+          prev.box !== line.box ||
+          prev.y - line.y > PARAGRAPH_GAP * prev.size);
+      if (
+        prev &&
+        !sameMinor &&
+        (statLine || apart || prev.minor?.id !== line.minor?.id)
+      ) {
         emit(group);
         group = [];
       }
@@ -636,7 +821,11 @@ function pageUnits(page: RawPage, settings: ProfileSettings, types: string[]): U
  * first line starts a new unit when it or that first line begins in a font other than the page's body font.
  * Letter-spaced text that pdfjs reads as "U N", "C O" is joined back into words. "AG" in dates is upper-cased.
  */
-export function absalomUnits(doc: RawDoc, settings: ProfileSettings, types: string[] = []): Unit[] {
+export function absalomUnits(
+  doc: RawDoc,
+  settings: ProfileSettings,
+  types: string[] = [],
+): Unit[] {
   return doc.pages.flatMap((p) => pageUnits(p, settings, types));
 }
 
@@ -651,7 +840,12 @@ const GROUP_RATIO = 0.85;
 /** A run starting left of this share of the page width is in the left column (the right column starts just short of the middle). */
 const LEFT_COLUMN = 0.45;
 
-interface Run { text: string; size: number; y: number; col: number }
+interface Run {
+  text: string;
+  size: number;
+  y: number;
+  col: number;
+}
 
 /**
  * The page's rows split into runs of text, in column then reading order: a run ends at a gap over twice the size or
@@ -668,7 +862,13 @@ function runsOf(page: RawPage, settings: ProfileSettings): Run[] {
     let start: TextItem | undefined;
     let prev: TextItem | undefined;
     const flush = (): void => {
-      if (start) runs.push({ text: text.replace(/\s+/g, " ").trim(), size: start.size, y: start.y, col: start.x < LEFT_COLUMN * page.width ? 0 : 1 });
+      if (start)
+        runs.push({
+          text: text.replace(/\s+/g, " ").trim(),
+          size: start.size,
+          y: start.y,
+          col: start.x < LEFT_COLUMN * page.width ? 0 : 1,
+        });
       text = "";
     };
     for (const i of items) {
@@ -677,12 +877,20 @@ function runsOf(page: RawPage, settings: ProfileSettings): Run[] {
         continue;
       }
       const gap = prev ? i.x - (prev.x + prev.w) : 0;
-      if (prev && (gap > RUN_GAP * i.size || (LEADER.test(text) && !/^\d/.test(i.str)))) {
+      if (
+        prev &&
+        (gap > RUN_GAP * i.size || (LEADER.test(text) && !/^\d/.test(i.str)))
+      ) {
         flush();
         start = undefined;
       }
       if (start === undefined) start = i;
-      else if (gap >= 0.2 * i.size && !text.endsWith(" ") && !i.str.startsWith(" ")) text += " ";
+      else if (
+        gap >= 0.2 * i.size &&
+        !text.endsWith(" ") &&
+        !i.str.startsWith(" ")
+      )
+        text += " ";
       text += i.str;
       prev = i;
     }
@@ -691,7 +899,8 @@ function runsOf(page: RawPage, settings: ProfileSettings): Run[] {
   return runs.sort((a, b) => a.col - b.col || b.y - a.y);
 }
 
-const sameKey = (a: string, b: string): boolean => a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();
+const sameKey = (a: string, b: string): boolean =>
+  a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();
 
 /**
  * The outline of an untagged book with no PDF outline, read from its contents pages [EXTRACT-038]: a page with three or more
@@ -701,16 +910,27 @@ const sameKey = (a: string, b: string): boolean => a.replace(/\s+/g, "").toLower
  * last heading unit printed with its title on or before its first entry's page, else at that page. A Contents node at the first
  * contents page comes first, so the contents pages are skipped up to the first group's page.
  */
-export function absalomOutline(doc: RawDoc, units: Unit[], settings: ProfileSettings, printed: (string | null)[]): OutlineNode[] {
+export function absalomOutline(
+  doc: RawDoc,
+  units: Unit[],
+  settings: ProfileSettings,
+  printed: (string | null)[],
+): OutlineNode[] {
   const pdfOf = (label: string): number | undefined => {
     const k = printed.indexOf(label);
     return k < 0 ? undefined : k + 1;
   };
-  const groups: { node: OutlineNode; open: boolean; lastY: number; col: number }[] = [];
+  const groups: {
+    node: OutlineNode;
+    open: boolean;
+    lastY: number;
+    col: number;
+  }[] = [];
   const top: OutlineNode[] = [];
   let current: (typeof groups)[number] | undefined;
   let contentsAt: number | undefined;
-  const continues = (group: (typeof groups)[number], r: Run): boolean => group.col === r.col && group.lastY - r.y <= PARAGRAPH_GAP * r.size;
+  const continues = (group: (typeof groups)[number], r: Run): boolean =>
+    group.col === r.col && group.lastY - r.y <= PARAGRAPH_GAP * r.size;
   for (const page of doc.pages) {
     const runs = runsOf(page, settings);
     const leaders = runs.filter((r) => LEADER.test(r.text));
@@ -723,7 +943,11 @@ export function absalomOutline(doc: RawDoc, units: Unit[], settings: ProfileSett
       if (m?.[1] !== undefined) {
         const title = r.text.slice(0, m.index).trim();
         const pdfPage = pdfOf(m[1]);
-        const node: OutlineNode = { title, ...(pdfPage === undefined ? {} : { pdfPage }), children: [] };
+        const node: OutlineNode = {
+          title,
+          ...(pdfPage === undefined ? {} : { pdfPage }),
+          children: [],
+        };
         if (upper && current?.open && continues(current, r)) {
           current.node.title = `${current.node.title} ${title}`;
           if (pdfPage !== undefined) current.node.pdfPage = pdfPage;
@@ -744,7 +968,12 @@ export function absalomOutline(doc: RawDoc, units: Unit[], settings: ProfileSett
           current.lastY = r.y;
           continue;
         }
-        current = { node: { title: r.text, children: [] }, open: true, lastY: r.y, col: r.col };
+        current = {
+          node: { title: r.text, children: [] },
+          open: true,
+          lastY: r.y,
+          col: r.col,
+        };
         groups.push(current);
         top.push(current.node);
       }
@@ -754,9 +983,20 @@ export function absalomOutline(doc: RawDoc, units: Unit[], settings: ProfileSett
     if (node.pdfPage !== undefined) continue;
     const first = node.children.find((c) => c.pdfPage !== undefined)?.pdfPage;
     if (first === undefined) continue;
-    const printedAt = units.filter((u) => /^H\d$/.test(u.role) && u.pdfPage <= first && sameKey(u.text, node.title)).at(-1)?.pdfPage;
+    const printedAt = units
+      .filter(
+        (u) =>
+          /^H\d$/.test(u.role) &&
+          u.pdfPage <= first &&
+          sameKey(u.text, node.title),
+      )
+      .at(-1)?.pdfPage;
     node.pdfPage = printedAt ?? first;
   }
-  const nodes = top.filter((n) => n.pdfPage !== undefined || n.children.length > 0);
-  return contentsAt === undefined ? nodes : [{ title: "Contents", pdfPage: contentsAt, children: [] }, ...nodes];
+  const nodes = top.filter(
+    (n) => n.pdfPage !== undefined || n.children.length > 0,
+  );
+  return contentsAt === undefined
+    ? nodes
+    : [{ title: "Contents", pdfPage: contentsAt, children: [] }, ...nodes];
 }

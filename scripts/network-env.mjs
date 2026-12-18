@@ -5,11 +5,24 @@
 // ALL_PROXY and all_proxy and takes its CA from GIT_SSL_CAINFO and GIT_SSL_CAPATH, and gh on a GitHub Enterprise Server
 // host (GH_HOST) takes its token from GH_ENTERPRISE_TOKEN.
 
-const PROXY = ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy"];
+const PROXY = [
+  "HTTP_PROXY",
+  "HTTPS_PROXY",
+  "NO_PROXY",
+  "http_proxy",
+  "https_proxy",
+  "no_proxy",
+];
 
 /** The names each tool gets, when set. */
 export const NETWORK_NAMES = {
-  gh: [...PROXY, "SSL_CERT_FILE", "SSL_CERT_DIR", "GH_HOST", "GH_ENTERPRISE_TOKEN"],
+  gh: [
+    ...PROXY,
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+    "GH_HOST",
+    "GH_ENTERPRISE_TOKEN",
+  ],
   git: [...PROXY, "ALL_PROXY", "all_proxy", "GIT_SSL_CAINFO", "GIT_SSL_CAPATH"],
   bun: [...PROXY, "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS"],
 };

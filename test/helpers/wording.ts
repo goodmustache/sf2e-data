@@ -14,11 +14,27 @@ const REST_OF_LINE = `[^\\n]*`;
  * backslash of the tool's own only matches escaped. The output ends with a newline, as a script's stderr does; with
  * `line: false` it ends without one, as a thrown error's message does.
  */
-export function wording(prefix: string, suffix = "", { line = true }: { line?: boolean } = {}): RegExp {
+export function wording(
+  prefix: string,
+  suffix = "",
+  { line = true }: { line?: boolean } = {},
+): RegExp {
   if (prefix.endsWith('"') && suffix.endsWith('"')) {
-    return line ? new RegExp(`^${escapeRegExp(prefix)}${STRING_BODY}${escapeRegExp(suffix)}\\n$`) : new RegExp(`^${escapeRegExp(prefix)}${STRING_BODY}${escapeRegExp(suffix)}$`);
+    return line
+      ? new RegExp(
+          `^${escapeRegExp(prefix)}${STRING_BODY}${escapeRegExp(suffix)}\\n$`,
+        )
+      : new RegExp(
+          `^${escapeRegExp(prefix)}${STRING_BODY}${escapeRegExp(suffix)}$`,
+        );
   }
-  return line ? new RegExp(`^${escapeRegExp(prefix)}${REST_OF_LINE}${escapeRegExp(suffix)}\\n$`) : new RegExp(`^${escapeRegExp(prefix)}${REST_OF_LINE}${escapeRegExp(suffix)}$`);
+  return line
+    ? new RegExp(
+        `^${escapeRegExp(prefix)}${REST_OF_LINE}${escapeRegExp(suffix)}\\n$`,
+      )
+    : new RegExp(
+        `^${escapeRegExp(prefix)}${REST_OF_LINE}${escapeRegExp(suffix)}$`,
+      );
 }
 
 /** `text` as `escapeForLog` writes it inside its quotes, to put in the `prefix` or `suffix` of `wording`. */

@@ -48,8 +48,23 @@ import { join } from "node:path";
 
 export type FixtureFont = "Body" | "Bold" | "Heading" | "Footer" | "Icon";
 export type FixtureOp =
-  | { kind: "text"; text: string; x: number; y: number; font: FixtureFont; size: number; mcid?: number }
-  | { kind: "artifact"; text: string; x: number; y: number; font: "Body"; size: number }
+  | {
+      kind: "text";
+      text: string;
+      x: number;
+      y: number;
+      font: FixtureFont;
+      size: number;
+      mcid?: number;
+    }
+  | {
+      kind: "artifact";
+      text: string;
+      x: number;
+      y: number;
+      font: "Body";
+      size: number;
+    }
   | { kind: "rect"; x: number; y: number; w: number; h: number };
 /** `kids` is one /K array mixing marked content and child elements; when set it replaces `mcids` and `children`. */
 export interface FixtureStruct {
@@ -58,7 +73,11 @@ export interface FixtureStruct {
   children?: FixtureStruct[];
   kids?: ({ page: number; mcid: number } | FixtureStruct)[];
 }
-export interface FixtureOutline { title: string; page: number; children?: FixtureOutline[] }
+export interface FixtureOutline {
+  title: string;
+  page: number;
+  children?: FixtureOutline[];
+}
 export interface FixtureDoc {
   tagged: boolean;
   pages: { width: number; height: number; ops: FixtureOp[] }[];
@@ -70,24 +89,45 @@ export interface FixtureDoc {
 
 // ---- low-level writer -------------------------------------------------------------
 
-const FONT_NAME: Record<FixtureFont, string> = { Body: "F1", Bold: "F2", Heading: "F3", Footer: "F4", Icon: "F5" };
-const WIN_ANSI: Record<string, number> = { "•": 0x95, "’": 0x92, "—": 0x97, "é": 0xe9 };
+const FONT_NAME: Record<FixtureFont, string> = {
+  Body: "F1",
+  Bold: "F2",
+  Heading: "F3",
+  Footer: "F4",
+  Icon: "F5",
+};
+const WIN_ANSI: Record<string, number> = {
+  "•": 0x95,
+  "’": 0x92,
+  "—": 0x97,
+  é: 0xe9,
+};
 
 const REG_WIDTHS = [
-  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556,
-  556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
-  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556,
-  556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
+  278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
+  584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556,
+  833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278,
+  278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222,
+  500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500,
+  500, 334, 260, 334, 584,
 ];
 const BOLD_WIDTHS = [
-  278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556,
-  556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778,
-  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611,
-  611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
+  278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278,
+  278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584,
+  584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611,
+  833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333,
+  278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278,
+  556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556,
+  500, 389, 280, 389, 584,
 ];
 
 /** Advance width in points of `text` set in `font` at `size` (for laying out canned pages). */
-export function textWidth(text: string, font: FixtureFont, size: number): number {
+export function textWidth(
+  text: string,
+  font: FixtureFont,
+  size: number,
+): number {
   let w = 0;
   for (const ch of text) {
     const c = ch.codePointAt(0) ?? 32;
@@ -105,7 +145,8 @@ function esc(s: string): string {
   let out = "";
   for (const ch of s) {
     const c = WIN_ANSI[ch] ?? ch.codePointAt(0) ?? 63;
-    if (c === 0x28 || c === 0x29 || c === 0x5c) out += `\\${String.fromCharCode(c)}`;
+    if (c === 0x28 || c === 0x29 || c === 0x5c)
+      out += `\\${String.fromCharCode(c)}`;
     else if (c < 32 || c > 126) out += `\\${c.toString(8).padStart(3, "0")}`;
     else out += String.fromCharCode(c);
   }
@@ -135,7 +176,9 @@ class Objects {
     return id;
   }
   stream(dict: string, data: string): number {
-    return this.add(`<< ${dict} /Length ${data.length} >>\nstream\n${data}\nendstream`);
+    return this.add(
+      `<< ${dict} /Length ${data.length} >>\nstream\n${data}\nendstream`,
+    );
   }
   serialize(rootId: number): string {
     let out = "%PDF-1.7\n%âãÏÓ\n";
@@ -152,7 +195,10 @@ class Objects {
   }
 }
 
-function cmap(chars: [number, number][], ranges: [number, number, string][] = []): string {
+function cmap(
+  chars: [number, number][],
+  ranges: [number, number, string][] = [],
+): string {
   const lines = [
     "/CIDInit /ProcSet findresource begin",
     "12 dict begin",
@@ -166,15 +212,24 @@ function cmap(chars: [number, number][], ranges: [number, number, string][] = []
   ];
   if (ranges.length > 0) {
     lines.push(`${ranges.length} beginbfrange`);
-    for (const [a, b, dst] of ranges) lines.push(`<${a.toString(16).padStart(2, "0")}> <${b.toString(16).padStart(2, "0")}> <${dst}>`);
+    for (const [a, b, dst] of ranges)
+      lines.push(
+        `<${a.toString(16).padStart(2, "0")}> <${b.toString(16).padStart(2, "0")}> <${dst}>`,
+      );
     lines.push("endbfrange");
   }
   if (chars.length > 0) {
     lines.push(`${chars.length} beginbfchar`);
-    for (const [c, u] of chars) lines.push(`<${c.toString(16).padStart(2, "0")}> <${hex4(u)}>`);
+    for (const [c, u] of chars)
+      lines.push(`<${c.toString(16).padStart(2, "0")}> <${hex4(u)}>`);
     lines.push("endbfchar");
   }
-  lines.push("endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end");
+  lines.push(
+    "endcmap",
+    "CMapName currentdict /CMap defineresource pop",
+    "end",
+    "end",
+  );
   return lines.join("\n");
 }
 
@@ -201,13 +256,29 @@ function fontsAndResources(o: Objects, pua: boolean): number {
   const f1 = o.add(std("Helvetica", "Helvetica"));
   const f2 = o.add(std("Helvetica-Bold", "Helvetica-Bold"));
   const f3 = o.add(std("FixtureHeading", "FixtureHeading", BOLD_WIDTHS));
-  const f4 = o.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
+  const f4 = o.add(
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
+  );
   const procCount = pua ? 6 : 5;
   const procs: number[] = [];
-  for (let i = 0; i < procCount; i += 1) procs.push(o.stream("", ICON_PROCS[i] ?? ""));
+  for (let i = 0; i < procCount; i += 1)
+    procs.push(o.stream("", ICON_PROCS[i] ?? ""));
   const iconMap: [number, number][] = pua
-    ? [[1, 0x230], [2, 0xe002], [3, 0xe001], [4, 0xe004], [5, 0xe003], [6, 0xe000]]
-    : [[1, 0xe100], [2, 0xe101], [3, 0xe102], [4, 0xe103], [5, 0xe104]];
+    ? [
+        [1, 0x230],
+        [2, 0xe002],
+        [3, 0xe001],
+        [4, 0xe004],
+        [5, 0xe003],
+        [6, 0xe000],
+      ]
+    : [
+        [1, 0xe100],
+        [2, 0xe101],
+        [3, 0xe102],
+        [4, 0xe103],
+        [5, 0xe104],
+      ];
   const tu = o.stream("", cmap(iconMap));
   const names = procs.map((_, i) => `/g${i + 1}`).join(" ");
   const f5 = o.add(
@@ -216,12 +287,20 @@ function fontsAndResources(o: Objects, pua: boolean): number {
       `/Encoding << /Type /Encoding /Differences [1 ${names}] >> /FirstChar 1 /LastChar ${procCount} ` +
       `/Widths [${procs.map(() => "1000").join(" ")}] /Resources << >> /ToUnicode ${tu} 0 R >>`,
   );
-  return o.add(`<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R /F4 ${f4} 0 R /F5 ${f5} 0 R >> >>`);
+  return o.add(
+    `<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R /F4 ${f4} 0 R /F5 ${f5} 0 R >> >>`,
+  );
 }
 
 function contentStream(ops: FixtureOp[]): string {
   const chunks: string[] = [];
-  const show = (text: string, x: number, y: number, font: FixtureFont, size: number): string =>
+  const show = (
+    text: string,
+    x: number,
+    y: number,
+    font: FixtureFont,
+    size: number,
+  ): string =>
     `BT /${FONT_NAME[font]} ${num(size)} Tf 1 0 0 1 ${num(x)} ${num(y)} Tm (${esc(text)}) Tj ET`;
   let open: number | null = null;
   const close = (): void => {
@@ -243,10 +322,14 @@ function contentStream(ops: FixtureOp[]): string {
       }
     } else if (op.kind === "artifact") {
       close();
-      chunks.push(`/Artifact BMC ${show(op.text, op.x, op.y, op.font, op.size)} EMC`);
+      chunks.push(
+        `/Artifact BMC ${show(op.text, op.x, op.y, op.font, op.size)} EMC`,
+      );
     } else {
       close();
-      chunks.push(`/Artifact BMC 0.9 g ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f 0 g EMC`);
+      chunks.push(
+        `/Artifact BMC 0.9 g ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f 0 g EMC`,
+      );
     }
   }
   close();
@@ -270,24 +353,37 @@ export function writePdf(doc: FixtureDoc): Uint8Array {
       const kids: string[] = [];
       const mark = (m: { page: number; mcid: number }): void => {
         const pageId = pageIds[m.page - 1];
-        if (pageId === undefined) throw new Error(`struct references page ${m.page}`);
+        if (pageId === undefined)
+          throw new Error(`struct references page ${m.page}`);
         kids.push(`<< /Type /MCR /Pg ${pageId} 0 R /MCID ${m.mcid} >>`);
         const arr = parentArrays[m.page - 1];
         if (arr && arr[m.mcid] === undefined) arr[m.mcid] = id;
       };
-      const ordered = node.kids ?? [...(node.mcids ?? []), ...(node.children ?? [])];
+      const ordered = node.kids ?? [
+        ...(node.mcids ?? []),
+        ...(node.children ?? []),
+      ];
       for (const k of ordered) {
         if ("mcid" in k) mark(k);
         else kids.push(`${build(k, id)} 0 R`);
       }
-      const first = (node.kids ?? node.mcids ?? []).find((k): k is { page: number; mcid: number } => "mcid" in k);
+      const first = (node.kids ?? node.mcids ?? []).find(
+        (k): k is { page: number; mcid: number } => "mcid" in k,
+      );
       const pg = first ? ` /Pg ${pageIds[first.page - 1]} 0 R` : "";
-      o.set(id, `<< /Type /StructElem /S /${node.role} /P ${parent} 0 R${pg} /K [${kids.join(" ")}] >>`);
+      o.set(
+        id,
+        `<< /Type /StructElem /S /${node.role} /P ${parent} 0 R${pg} /K [${kids.join(" ")}] >>`,
+      );
       return id;
     };
     const tops = doc.struct.map((n) => build(n, structRoot as number));
     const nums = parentArrays
-      .map((arr, i) => (arr.length === 0 ? "" : `${i} [${Array.from(arr, (v) => (v === undefined || v === null ? "null" : `${v} 0 R`)).join(" ")}]`))
+      .map((arr, i) =>
+        arr.length === 0
+          ? ""
+          : `${i} [${Array.from(arr, (v) => (v === undefined || v === null ? "null" : `${v} 0 R`)).join(" ")}]`,
+      )
       .filter((s) => s !== "")
       .join(" ");
     const parentTree = o.add(`<< /Nums [${nums}] >>`);
@@ -305,7 +401,10 @@ export function writePdf(doc: FixtureDoc): Uint8Array {
       `<< /Type /Page /Parent ${pagesRoot} 0 R /MediaBox [0 0 ${num(p.width)} ${num(p.height)}] /Resources ${resources} 0 R /Contents ${content} 0 R${sp} >>`,
     );
   });
-  o.set(pagesRoot, `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((p) => `${p} 0 R`).join(" ")}] >>`);
+  o.set(
+    pagesRoot,
+    `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((p) => `${p} 0 R`).join(" ")}] >>`,
+  );
 
   let outlines = "";
   if (doc.outline && doc.outline.length > 0) {
@@ -317,7 +416,9 @@ export function writePdf(doc: FixtureDoc): Uint8Array {
         const links =
           (i > 0 ? ` /Prev ${ids[i - 1]} 0 R` : "") +
           (i < ids.length - 1 ? ` /Next ${ids[i + 1]} 0 R` : "") +
-          (kids.length > 0 ? ` /First ${kids[0]} 0 R /Last ${kids[kids.length - 1]} 0 R /Count ${kids.length}` : "");
+          (kids.length > 0
+            ? ` /First ${kids[0]} 0 R /Last ${kids[kids.length - 1]} 0 R /Count ${kids.length}`
+            : "");
         o.set(
           ids[i] as number,
           `<< /Title (${esc(it.title)}) /Parent ${parent} 0 R /Dest [${pageIds[it.page - 1]} 0 R /Fit]${links} >>`,
@@ -326,13 +427,19 @@ export function writePdf(doc: FixtureDoc): Uint8Array {
       return ids;
     };
     const tops = level(doc.outline, root);
-    o.set(root, `<< /Type /Outlines /First ${tops[0]} 0 R /Last ${tops[tops.length - 1]} 0 R /Count ${tops.length} >>`);
+    o.set(
+      root,
+      `<< /Type /Outlines /First ${tops[0]} 0 R /Last ${tops[tops.length - 1]} 0 R /Count ${tops.length} >>`,
+    );
     outlines = ` /Outlines ${root} 0 R`;
   }
 
   const labels = doc.pageLabels
     ? ` /PageLabels << /Nums [${doc.pageLabels
-        .map((l) => `${l.startPage - 1} << /S /D /St ${l.first}${l.prefix === undefined ? "" : ` /P (${esc(l.prefix)})`} >>`)
+        .map(
+          (l) =>
+            `${l.startPage - 1} << /S /D /St ${l.first}${l.prefix === undefined ? "" : ` /P (${esc(l.prefix)})`} >>`,
+        )
         .join(" ")}] >>`
     : "";
   o.set(
@@ -371,23 +478,55 @@ class PageB {
     this.n += 1;
     return m;
   }
-  text(text: string, x: number, y: number, font: FixtureFont, size: number, mcid?: number): void {
-    this.ops.push(mcid === undefined ? { kind: "text", text, x, y, font, size } : { kind: "text", text, x, y, font, size, mcid });
+  text(
+    text: string,
+    x: number,
+    y: number,
+    font: FixtureFont,
+    size: number,
+    mcid?: number,
+  ): void {
+    this.ops.push(
+      mcid === undefined
+        ? { kind: "text", text, x, y, font, size }
+        : { kind: "text", text, x, y, font, size, mcid },
+    );
   }
   /** One text op as its own marked-content paragraph. */
-  leaf(role: string, text: string, x: number, y: number, font: FixtureFont, size: number): FixtureStruct {
+  leaf(
+    role: string,
+    text: string,
+    x: number,
+    y: number,
+    font: FixtureFont,
+    size: number,
+  ): FixtureStruct {
     const m = this.mc();
     this.text(text, x, y, font, size, m);
     return { role, mcids: [{ page: this.page, mcid: m }] };
   }
   /** Several text ops sharing one MCID. */
-  multi(role: string, parts: { text: string; x: number; y: number; font: FixtureFont; size: number }[]): FixtureStruct {
+  multi(
+    role: string,
+    parts: {
+      text: string;
+      x: number;
+      y: number;
+      font: FixtureFont;
+      size: number;
+    }[],
+  ): FixtureStruct {
     const m = this.mc();
     for (const p of parts) this.text(p.text, p.x, p.y, p.font, p.size, m);
     return { role, mcids: [{ page: this.page, mcid: m }] };
   }
   /** A line of consecutive runs starting at x, each placed at the previous run's end. */
-  run(role: string, x: number, y: number, runs: { text: string; font: FixtureFont; size: number }[]): FixtureStruct {
+  run(
+    role: string,
+    x: number,
+    y: number,
+    runs: { text: string; font: FixtureFont; size: number }[],
+  ): FixtureStruct {
     let cx = x;
     const parts = runs.map((r) => {
       const part = { ...r, x: cx, y };
@@ -409,7 +548,10 @@ const TWO = "\u0002";
 
 /** Footer number (Footer 10, y=19) and side tab (x=560) of a book page; the running header artifact is drawn by the caller. */
 function chrome(pb: PageB, footer: string): FixtureStruct[] {
-  return [pb.leaf("P", footer, 300, 19, "Footer", 10), pb.leaf("P", "HAZARDS", 560, 600, "Bold", 9)];
+  return [
+    pb.leaf("P", footer, 300, 19, "Footer", 10),
+    pb.leaf("P", "HAZARDS", 560, 600, "Bold", 9),
+  ];
 }
 
 export function taggedBook(): FixtureDoc {
@@ -429,9 +571,18 @@ export function taggedBook(): FixtureDoc {
   ];
 
   p2.artifact("FIXTURE MANUAL", 60, 755);
-  const s2 = [p2.leaf("P", "HAZARD APPENDIX", 60, 400, "Heading", 24), ...chrome(p2, "1")];
+  const s2 = [
+    p2.leaf("P", "HAZARD APPENDIX", 60, 400, "Heading", 24),
+    ...chrome(p2, "1"),
+  ];
 
-  const heading = (pb: PageB, name: string, glyph: string, tail: string, y: number): FixtureStruct => {
+  const heading = (
+    pb: PageB,
+    name: string,
+    glyph: string,
+    tail: string,
+    y: number,
+  ): FixtureStruct => {
     const nameW = textWidth(name, "Heading", 12);
     return pb.multi("P", [
       { text: name, x: 60, y, font: "Heading", size: 12 },
@@ -444,8 +595,22 @@ export function taggedBook(): FixtureDoc {
   p3.artifact("FIXTURE MANUAL", 60, 755);
   const h1 = p3.leaf("H1", "LIST OF HAZARDS", 60, 700, "Heading", 20);
   const glow = heading(p3, "GLOWMOTH SWARM", TWO, " CREATURE 3", 670);
-  const glowA = p3.leaf("P", "A cloud of drifting lights clings to lanterns.", 60, 650, "Body", 10);
-  const glowB = p3.leaf("P", "It dims when the oil runs low.", 60, 635, "Body", 10);
+  const glowA = p3.leaf(
+    "P",
+    "A cloud of drifting lights clings to lanterns.",
+    60,
+    650,
+    "Body",
+    10,
+  );
+  const glowB = p3.leaf(
+    "P",
+    "It dims when the oil runs low.",
+    60,
+    635,
+    "Body",
+    10,
+  );
   const tinker = heading(p3, "QUICK TINKER", ONE, " FEAT 2", 605);
   const uncommon = p3.mc();
   p3.text("UNCOMMON", 60, 585, "Bold", 9, uncommon);
@@ -456,25 +621,73 @@ export function taggedBook(): FixtureDoc {
   const traitLine: FixtureStruct = {
     role: "P",
     children: [
-      { role: "Table", children: [{ role: "TR", children: [{ role: "TD", mcids: at(uncommon) }, { role: "TD", mcids: at(light) }] }] },
+      {
+        role: "Table",
+        children: [
+          {
+            role: "TR",
+            children: [
+              { role: "TD", mcids: at(uncommon) },
+              { role: "TD", mcids: at(light) },
+            ],
+          },
+        ],
+      },
       { role: "Span", mcids: at(tool) },
     ],
   };
   const tinkM = p3.mc();
   p3.text("Once you tink", 60, 565, "Body", 10, tinkM);
   const restM = p3.mc();
-  p3.text("ered with it, a lamp works well-", 60 + textWidth("Once you tink", "Body", 10), 565, "Body", 10, restM);
+  p3.text(
+    "ered with it, a lamp works well-",
+    60 + textWidth("Once you tink", "Body", 10),
+    565,
+    "Body",
+    10,
+    restM,
+  );
   p3.text("made and hums softly. A lamp", 60, 553, "Body", 10, restM);
   p3.text("glows brightly for one hour.", 60, 541, "Body", 10, restM);
-  const bodyA: FixtureStruct = { role: "P", mcids: [{ page: 3, mcid: tinkM }, { page: 3, mcid: restM }] };
+  const bodyA: FixtureStruct = {
+    role: "P",
+    mcids: [
+      { page: 3, mcid: tinkM },
+      { page: 3, mcid: restM },
+    ],
+  };
   const bodyB = p3.multi("P", [
-    { text: "A swarm lingers near every lit lamp.", x: 310, y: 565, font: "Body", size: 10 },
-    { text: "Learn more about lamps (see page 3).", x: 310, y: 553, font: "Body", size: 10 },
+    {
+      text: "A swarm lingers near every lit lamp.",
+      x: 310,
+      y: 565,
+      font: "Body",
+      size: 10,
+    },
+    {
+      text: "Learn more about lamps (see page 3).",
+      x: 310,
+      y: 553,
+      font: "Body",
+      size: 10,
+    },
   ]);
   const dropCap = p3.leaf("P", "T", 60, 440, "Heading", 30);
   const dropBody = p3.multi("P", [
-    { text: "he lamp hums softly when a glowmoth", x: 84, y: 457, font: "Body", size: 10 },
-    { text: "settles on its brass rim.", x: 84, y: 445, font: "Body", size: 10 },
+    {
+      text: "he lamp hums softly when a glowmoth",
+      x: 84,
+      y: 457,
+      font: "Body",
+      size: 10,
+    },
+    {
+      text: "settles on its brass rim.",
+      x: 84,
+      y: 445,
+      font: "Body",
+      size: 10,
+    },
   ]);
   p3.rect(60, 250, 240, 110);
   const sidebar: FixtureStruct = { role: "Sect", children: [] };
@@ -483,18 +696,40 @@ export function taggedBook(): FixtureDoc {
     p3.leaf("P", "Keep a lamp away from damp rope.", 70, 325, "Body", 9),
     p3.leaf("P", "Shade it before opening the hatch.", 70, 305, "Body", 9),
   );
-  const s3 = [h1, glow, glowA, glowB, tinker, traitLine, bodyA, bodyB, dropCap, dropBody, sidebar, ...chrome(p3, "2")];
+  const s3 = [
+    h1,
+    glow,
+    glowA,
+    glowB,
+    tinker,
+    traitLine,
+    bodyA,
+    bodyB,
+    dropCap,
+    dropBody,
+    sidebar,
+    ...chrome(p3, "2"),
+  ];
 
   // Page 4/5: H2 first, then the table row by row.
   p4.artifact("FIXTURE MANUAL", 60, 755);
   const h2 = p4.leaf("H2", "LAMP TABLES", 60, 700, "Heading", 16);
-  const row = (pb: PageB, y: number, cells: string[], role: string, font: FixtureFont): FixtureStruct => ({
+  const row = (
+    pb: PageB,
+    y: number,
+    cells: string[],
+    role: string,
+    font: FixtureFont,
+  ): FixtureStruct => ({
     role: "TR",
     children: cells.map((c, i) => pb.leaf(role, c, 60 + i * 140, y, font, 10)),
   });
   const rows: FixtureStruct[] = [];
   rows.push(row(p4, 670, ["Lamp", "Brightness", "Cost"], "TH", "Bold"));
-  rows.push({ role: "TR", children: [p4.leaf("TD", "Small Lamps", 60, 650, "Bold", 10)] });
+  rows.push({
+    role: "TR",
+    children: [p4.leaf("TD", "Small Lamps", 60, 650, "Bold", 10)],
+  });
   rows.push(row(p4, 630, ["Candle", "dim", "1 cr"], "TD", "Body"));
   rows.push(row(p4, 615, ["Hand lamp", "bright", "3 cr"], "TD", "Body"));
   rows.push(row(p4, 600, ["Lantern", "bright", "5 cr"], "TD", "Body"));
@@ -508,7 +743,9 @@ export function taggedBook(): FixtureDoc {
   return {
     tagged: true,
     pages: [page(p1), page(p2), page(p3), page(p4), page(p5)],
-    struct: [{ role: "Document", children: [...s1, ...s2, ...s3, ...s4, ...s5] }],
+    struct: [
+      { role: "Document", children: [...s1, ...s2, ...s3, ...s4, ...s5] },
+    ],
     outline: [
       { title: "Contents", page: 1 },
       {
@@ -519,7 +756,11 @@ export function taggedBook(): FixtureDoc {
             title: "Hazzard Appendix",
             page: 2,
             children: [
-              { title: "List of Hazards", page: 3, children: [{ title: "Sidebar: Lamp Safety", page: 3 }] },
+              {
+                title: "List of Hazards",
+                page: 3,
+                children: [{ title: "Sidebar: Lamp Safety", page: 3 }],
+              },
               { title: "Lamp Tables", page: 4 },
             ],
           },
@@ -536,16 +777,33 @@ export function untaggedPuaBook(): FixtureDoc {
   const p1 = new PageB(1);
   const p2 = new PageB(2);
   p1.text("FIXTURE ALMANAC", 60, 880, "Heading", 15);
-  const col1 = ["Lanterns hang over the quiet", "harbor and sway in the wind.", "Each keeper trims a wick by hand", "before the evening tide."];
-  const col2 = ["Travelers read the signal flags", "and plan a route past the reef.", "A careful pilot never rushes", "through the narrow channel."];
+  const col1 = [
+    "Lanterns hang over the quiet",
+    "harbor and sway in the wind.",
+    "Each keeper trims a wick by hand",
+    "before the evening tide.",
+  ];
+  const col2 = [
+    "Travelers read the signal flags",
+    "and plan a route past the reef.",
+    "A careful pilot never rushes",
+    "through the narrow channel.",
+  ];
   col1.forEach((t, i) => p1.text(t, 60, 850 - i * 14, "Body", 10));
   col2.forEach((t, i) => p1.text(t, 400, 850 - i * 14, "Body", 10));
   const lead = "The bonfire is la";
   p1.text(lead, 60, 780, "Body", 10);
   p1.text("\u0006", 60 + textWidth(lead, "Body", 10), 780, "Icon", 10);
-  p1.text("t and bright.", 60 + textWidth(lead, "Body", 10) + 10, 780, "Body", 10);
+  p1.text(
+    "t and bright.",
+    60 + textWidth(lead, "Body", 10) + 10,
+    780,
+    "Body",
+    10,
+  );
   p2.text("Actions:", 60, 880, "Body", 10);
-  for (let i = 1; i <= 5; i += 1) p2.text(String.fromCharCode(i), 120 + i * 16, 880, "Icon", 10);
+  for (let i = 1; i <= 5; i += 1)
+    p2.text(String.fromCharCode(i), 120 + i * 16, 880, "Icon", 10);
   return {
     tagged: false,
     puaFont: true,
@@ -569,14 +827,31 @@ export function webErrata(): FixtureDoc {
     role: "L",
     children: items.map((t, i) => ({
       role: "LI",
-      children: [p1.leaf("Lbl", "•", 60, 660 - i * 20, "Body", 10), p1.leaf("P", t, 75, 660 - i * 20, "Body", 10)],
+      children: [
+        p1.leaf("Lbl", "•", 60, 660 - i * 20, "Body", 10),
+        p1.leaf("P", t, 75, 660 - i * 20, "Body", 10),
+      ],
     })),
   };
   const s1 = [h1, list];
   const s2 = [
     p2.leaf("P", "Can a glowmoth swarm light a lamp?", 60, 700, "Bold", 11),
-    p2.leaf("P", "Yes, when it settles on the lamp for a full round.", 60, 680, "Body", 10),
-    p2.leaf("P", "A swarm that is driven off cannot do so.", 60, 660, "Body", 10),
+    p2.leaf(
+      "P",
+      "Yes, when it settles on the lamp for a full round.",
+      60,
+      680,
+      "Body",
+      10,
+    ),
+    p2.leaf(
+      "P",
+      "A swarm that is driven off cannot do so.",
+      60,
+      660,
+      "Body",
+      10,
+    ),
   ];
   return {
     tagged: true,
@@ -593,14 +868,44 @@ export function scenarioDoc(opts: { chronicle?: boolean } = {}): FixtureDoc {
   const [p1, p2, p3, p4] = pages as [PageB, PageB, PageB, PageB];
   const s = [
     p1.leaf("H1", "EVENT 1: THE LANTERN CROSSING", 60, 700, "Heading", 18),
-    p1.leaf("P", "The party meets the ferry keeper at dusk.", 60, 670, "Body", 10),
+    p1.leaf(
+      "P",
+      "The party meets the ferry keeper at dusk.",
+      60,
+      670,
+      "Body",
+      10,
+    ),
     p1.leaf("H2", "SOUTH GATE OBSTACLE 2", 60, 620, "Heading", 14),
-    p1.leaf("P", "A rusted gate bars the road past the pier.", 60, 595, "Body", 10),
+    p1.leaf(
+      "P",
+      "A rusted gate bars the road past the pier.",
+      60,
+      595,
+      "Body",
+      10,
+    ),
     p2.leaf("H1", "CHRONICLE SHEET", 60, 700, "Heading", 18),
-    p2.leaf("P", "Record items gained and fame earned here.", 60, 670, "Body", 10),
-    ...(opts.chronicle === false ? [] : [p2.leaf("P", "Chronicle   Code: LX-01", 60, 640, "Body", 10)]),
+    p2.leaf(
+      "P",
+      "Record items gained and fame earned here.",
+      60,
+      670,
+      "Body",
+      10,
+    ),
+    ...(opts.chronicle === false
+      ? []
+      : [p2.leaf("P", "Chronicle   Code: LX-01", 60, 640, "Body", 10)]),
     p3.leaf("H1", "ORC Notice", 60, 700, "Heading", 18),
-    p3.leaf("P", "This invented notice stands in for a license page.", 60, 670, "Body", 10),
+    p3.leaf(
+      "P",
+      "This invented notice stands in for a license page.",
+      60,
+      670,
+      "Body",
+      10,
+    ),
   ];
   p3.artifact("CHRONICLE CODE", 60, 755);
   p4.rect(100, 100, 400, 500);
@@ -608,6 +913,9 @@ export function scenarioDoc(opts: { chronicle?: boolean } = {}): FixtureDoc {
     tagged: true,
     pages: pages.map((p) => ({ width: 612, height: 792, ops: p.ops })),
     struct: [{ role: "Document", children: s }],
-    outline: [{ title: "Event 1", page: 1 }, { title: "Chronicle Sheet", page: 2 }],
+    outline: [
+      { title: "Event 1", page: 1 },
+      { title: "Chronicle Sheet", page: 2 },
+    ],
   };
 }

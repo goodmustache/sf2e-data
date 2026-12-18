@@ -73,7 +73,15 @@ books:
     profile: web
     settings:
       styledHeadingFonts: [HelveticaNeue-Bold]
-    errataFor: [player-core, gm-core, alien-core, galaxy-guide, galactic-ancestries, tech-core]
+    errataFor:
+      [
+        player-core,
+        gm-core,
+        alien-core,
+        galaxy-guide,
+        galactic-ancestries,
+        tech-core,
+      ]
   6b3e3ee732c2c45b73508b67e506e174c243238135a70c4ff463d3f8274e8857:
     id: galaxy-guide-errata
     title: Starfinder Galaxy Guide Errata
@@ -85,7 +93,15 @@ books:
     title: Starfinder Winter Errata Updates 2025
     kind: blog
     profile: web
-    errataFor: [player-core, gm-core, alien-core, galaxy-guide, galactic-ancestries, tech-core]
+    errataFor:
+      [
+        player-core,
+        gm-core,
+        alien-core,
+        galaxy-guide,
+        galactic-ancestries,
+        tech-core,
+      ]
   3c7e96b409d83a196635a7cd5e8df79d4b8b5c4794fd021d22ab788427889799:
     id: sfs-1-01
     title: "Starfinder Society Scenario #1-01: Invasion's Edge"
@@ -122,14 +138,34 @@ books:
 # profiles are placeholders until a measurement run replaces them with the values their pages need.
 profiles:
   tagged:
-    bands: { sideTabX: 0.89, headerY: 0.95785, chapterTabY: 0.94508, footerY: 0.05109 }
+    bands:
+      {
+        sideTabX: 0.89,
+        headerY: 0.95785,
+        chapterTabY: 0.94508,
+        footerY: 0.05109,
+      }
     glyphMap: {}
     glyphFont: Pathfinder-Icons
     footerFont: Audiowide-Regular
     styledHeadingFonts: [GoodOT-CondBold]
   absalom:
-    bands: { sideTabX: 0.8925, headerY: 0.9468, chapterTabY: 0.9468, footerY: 0.05109 }
-    glyphMap: { "U+0230": one-action, "U+E002": two-actions, "U+E001": three-actions, "U+E003": free-action, "U+E004": reaction, "U+E000": fi }
+    bands:
+      {
+        sideTabX: 0.8925,
+        headerY: 0.9468,
+        chapterTabY: 0.9468,
+        footerY: 0.05109,
+      }
+    glyphMap:
+      {
+        "U+0230": one-action,
+        "U+E002": two-actions,
+        "U+E001": three-actions,
+        "U+E003": free-action,
+        "U+E004": reaction,
+        "U+E000": fi,
+      }
   scenario:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
     glyphMap: {}
@@ -145,7 +181,29 @@ profiles:
     glyphMap: {}
 
 # The TYPE of an entry heading such as "NAME FEAT 5".
-entryTypes: [FEAT, SPELL, CANTRIP, FOCUS, CREATURE, ITEM, UPGRADE, AUGMENTATION, HAZARD, CURSE, DISEASE, VEHICLE, STARSHIP, COMPUTER, SCENE, RESEARCH, SETTLEMENT, RITUAL, CRYSTAL, LEVEL]
+entryTypes:
+  [
+    FEAT,
+    SPELL,
+    CANTRIP,
+    FOCUS,
+    CREATURE,
+    ITEM,
+    UPGRADE,
+    AUGMENTATION,
+    HAZARD,
+    CURSE,
+    DISEASE,
+    VEHICLE,
+    STARSHIP,
+    COMPUTER,
+    SCENE,
+    RESEARCH,
+    SETTLEMENT,
+    RITUAL,
+    CRYSTAL,
+    LEVEL,
+  ]
 
 # Tokens whose printed capitalisation heading case keeps.
 keepCaps: [SRO, "ZO!", VESK-8, AbadarCorp, AI, HUD, FAQ, UPB]

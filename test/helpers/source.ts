@@ -16,19 +16,41 @@ export interface Arg {
   start: number;
 }
 
-const KEYWORDS_BEFORE_REGEX = new Set(["return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "else", "do", "instanceof", "yield", "await", "default"]);
+const KEYWORDS_BEFORE_REGEX = new Set([
+  "return",
+  "typeof",
+  "case",
+  "in",
+  "of",
+  "delete",
+  "void",
+  "throw",
+  "new",
+  "else",
+  "do",
+  "instanceof",
+  "yield",
+  "await",
+  "default",
+]);
 const KEYWORDS_BEFORE_PAREN = new Set(["if", "while", "for", "with"]);
 const CHARS_BEFORE_REGEX = "(,=:[!&|?{};+-*%<>~^";
 
 const blank = (c: string): string => (c === "\n" || c === "\r" ? c : " ");
 
 /** The word that ends at `end` in `code`, and whether a `.` precedes it. */
-function wordBefore(code: string[], end: number): { word: string; member: boolean } {
+function wordBefore(
+  code: string[],
+  end: number,
+): { word: string; member: boolean } {
   let start = end;
   while (start > 0 && /[\w$]/.test(code[start - 1]!)) start--;
   let before = start;
   while (before > 0 && /\s/.test(code[before - 1]!)) before--;
-  return { word: code.slice(start, end).join(""), member: code[before - 1] === "." };
+  return {
+    word: code.slice(start, end).join(""),
+    member: code[before - 1] === ".",
+  };
 }
 
 /** True if a `/` after `code` (the masked text so far) opens a regex literal, not a division. `closedStatementParen` is true when the last `)` closed the parenthesis of `if`, `while`, `for` or `with`. */
@@ -44,7 +66,8 @@ function regexAllowed(code: string[], closedStatementParen: boolean): boolean {
     while (before > 0 && /\s/.test(code[before - 1]!)) before--;
     const p = code[before - 1];
     if (p === ")" || p === "]") return false;
-    if (p !== undefined && /[\w$]/.test(p)) return KEYWORDS_BEFORE_REGEX.has(wordBefore(code, before).word);
+    if (p !== undefined && /[\w$]/.test(p))
+      return KEYWORDS_BEFORE_REGEX.has(wordBefore(code, before).word);
   }
   if ((c === "+" || c === "-") && code[end - 2] === c) return false;
   if (CHARS_BEFORE_REGEX.includes(c)) return true;
@@ -97,7 +120,7 @@ export function lex(source: string): Lexed {
     }
     return n;
   };
-  for (let i = 0; i < n; ) {
+  for (let i = 0; i < n;) {
     const c = source[i]!;
     const d = source[i + 1];
     if (c === "/" && d === "/") {
@@ -112,7 +135,8 @@ export function lex(source: string): Lexed {
       i = stop;
     } else if (c === '"' || c === "'") {
       let j = i + 1;
-      while (j < n && source[j] !== c && source[j] !== "\n") j += source[j] === "\\" ? 2 : 1;
+      while (j < n && source[j] !== c && source[j] !== "\n")
+        j += source[j] === "\\" ? 2 : 1;
       const stop = source[j] === c ? j + 1 : Math.min(j, n);
       emit(source[i]!, false);
       emit(source.slice(i + 1, stop - (source[j] === c ? 1 : 0)), true);
@@ -124,7 +148,11 @@ export function lex(source: string): Lexed {
     } else if (c === "/" && regexAllowed(masked, closedStatementParen)) {
       let j = i + 1;
       let inClass = false;
-      for (; j < n && source[j] !== "\n" && (inClass || source[j] !== "/"); j++) {
+      for (
+        ;
+        j < n && source[j] !== "\n" && (inClass || source[j] !== "/");
+        j++
+      ) {
         if (source[j] === "\\") j++;
         else if (source[j] === "[") inClass = true;
         else if (source[j] === "]") inClass = false;
@@ -138,7 +166,11 @@ export function lex(source: string): Lexed {
         emit(c, false);
         i++;
       }
-    } else if (c === "}" && braces.length > 0 && braces[braces.length - 1] === 0) {
+    } else if (
+      c === "}" &&
+      braces.length > 0 &&
+      braces[braces.length - 1] === 0
+    ) {
       braces.pop();
       emit(c, false);
       i = templateText(i + 1);
@@ -167,7 +199,12 @@ export function callArgs(lexed: Lexed, open: number): Arg[] {
   const push = (end: number): void => {
     const raw = masked.slice(start, end);
     const lead = raw.length - raw.trimStart().length;
-    if (raw.trim() !== "") args.push({ text: stripped.slice(start + lead, end).trimEnd(), masked: raw.trim(), start: start + lead });
+    if (raw.trim() !== "")
+      args.push({
+        text: stripped.slice(start + lead, end).trimEnd(),
+        masked: raw.trim(),
+        start: start + lead,
+      });
   };
   for (let i = open; i < masked.length; i++) {
     const c = masked[i]!;

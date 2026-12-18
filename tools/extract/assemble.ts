@@ -4,13 +4,26 @@ import { slug } from "./config.ts";
 import { STAT_BLOCK_TYPES } from "./entries.ts";
 import { eolSeparator } from "./join.ts";
 import { STAGE } from "./stages.ts";
-import type { Block, BlockKind, BookEntry, EntryUnit, Glyph, PageMap } from "./types.ts";
+import type {
+  Block,
+  BlockKind,
+  BookEntry,
+  EntryUnit,
+  Glyph,
+  PageMap,
+} from "./types.ts";
 
 const WEB_KINDS: ReadonlySet<string> = new Set(["errata", "faq", "blog"]);
-const VARIANT_TYPES: ReadonlySet<string> = new Set(["ITEM", "UPGRADE", "AUGMENTATION", "CRYSTAL"]);
+const VARIANT_TYPES: ReadonlySet<string> = new Set([
+  "ITEM",
+  "UPGRADE",
+  "AUGMENTATION",
+  "CRYSTAL",
+]);
 const MAX_REF_RANGE = 50;
 
-const sha256 = (s: string): string => createHash("sha256").update(s).digest("hex");
+const sha256 = (s: string): string =>
+  createHash("sha256").update(s).digest("hex");
 
 /** One heading level (an entry or a section) and the fields its blocks share. */
 interface Occurrence {
@@ -26,8 +39,10 @@ const SENTENCE_END = /[.!?:]["'”’)\]]*$/;
 const MIN_BROKEN_WORDS = 8;
 /** A name or number set on art ("Glow Moth", "7"): at most three words, starting with a capital or digit, with no closing punctuation. */
 const SHORT_LABEL = /^[\p{Lu}\d]\S*(?:\s+\S+){0,2}$/u;
-const isShortLabel = (text: string): boolean => SHORT_LABEL.test(text.trim()) && !/[.!?:;,]$/.test(text.trim());
-const CLAUSE_END = /(?:^|[\s(])(?:a|an|the|and|or|nor|but|of|to|in|on|at|by|for|with|from|into|onto|your|their|its|his|her|as|than|that|which|who|against|per|is|are|be|any|each|this|these|those|if|when|while)$|[,;]$|['’]s$/i;
+const isShortLabel = (text: string): boolean =>
+  SHORT_LABEL.test(text.trim()) && !/[.!?:;,]$/.test(text.trim());
+const CLAUSE_END =
+  /(?:^|[\s(])(?:a|an|the|and|or|nor|but|of|to|in|on|at|by|for|with|from|into|onto|your|their|its|his|her|as|than|that|which|who|against|per|is|are|be|any|each|this|these|those|if|when|while)$|[,;]$|['’]s$/i;
 
 /**
  * Whether `next`, the first body block of its path on the page after `prev`, continues the sentence `prev` leaves
@@ -38,13 +53,23 @@ const CLAUSE_END = /(?:^|[\s(])(?:a|an|the|and|or|nor|but|of|to|in|on|at|by|for|
  */
 function continuesAcrossPage(prev: string, next: string): boolean {
   const p = prev.trimEnd();
-  if (SENTENCE_END.test(p) || p.split(/\s+/).length < MIN_BROKEN_WORDS) return false;
+  if (SENTENCE_END.test(p) || p.split(/\s+/).length < MIN_BROKEN_WORDS)
+    return false;
   const n = next.trimStart().replace(/^[([“"‘']+/, "");
   if (/^\p{Ll}/u.test(n) || /^\d[\d,]*(?!\p{Lu})/u.test(n)) return true;
-  return /^\p{Lu}/u.test(n) && CLAUSE_END.test(p) && !/^\p{Lu}{4,}\b/u.test(n) && /[.!?]/.test(n);
+  return (
+    /^\p{Lu}/u.test(n) &&
+    CLAUSE_END.test(p) &&
+    !/^\p{Lu}{4,}\b/u.test(n) &&
+    /[.!?]/.test(n)
+  );
 }
 
-function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind {
+function kindOf(
+  u: EntryUnit,
+  isHeading: boolean,
+  statBlock: boolean,
+): BlockKind {
   if (isHeading) return "heading";
   // A Chronicle Sheet unit is a form and a map label a map label, whatever their text, cells or sidebar.
   if (u.role === "Form") return "form";
@@ -56,14 +81,20 @@ function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind
   if (u.role === "LI") return "list";
   // A boxed stat block is a stat block; the box's other text, and prose beside the stat lines, is sidebar text.
   if (u.sidebar !== undefined && !statBlock) return "sidebar";
-  if (/^(?:Critical Success|Critical Failure|Success|Failure) /.test(u.text)) return "outcome";
+  if (/^(?:Critical Success|Critical Failure|Success|Failure) /.test(u.text))
+    return "outcome";
   if (statBlock) return "stat-block";
   switch (u.role) {
-    case "ErrataItem": return "errata-item";
-    case "FaqItem": return "faq-item";
-    case "Boilerplate": return "boilerplate";
-    case "Flavor": return "flavor";
-    default: return "rules";
+    case "ErrataItem":
+      return "errata-item";
+    case "FaqItem":
+      return "faq-item";
+    case "Boilerplate":
+      return "boilerplate";
+    case "Flavor":
+      return "flavor";
+    default:
+      return "rules";
   }
 }
 
@@ -71,8 +102,13 @@ function kindOf(u: EntryUnit, isHeading: boolean, statBlock: boolean): BlockKind
  * Turns placed units into blocks with ids, kinds, entry metadata and refs [EXTRACT-007]. `class`, `conf` and
  * `basis` are filled by `classify`.
  */
-export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap): Block[] {
-  const printed = (pdfPage: number): string | null => pageMap.printed[pdfPage - 1] ?? null;
+export function assemble(
+  units: EntryUnit[],
+  entry: BookEntry,
+  pageMap: PageMap,
+): Block[] {
+  const printed = (pdfPage: number): string | null =>
+    pageMap.printed[pdfPage - 1] ?? null;
   const web = WEB_KINDS.has(entry.kind);
 
   const latest = new Map<string, Occurrence>();
@@ -85,12 +121,24 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
   const headed = new Set<Occurrence>();
   // A block with no heading path is front matter before the book's first pathed block and back matter after it.
   let pathed = false;
-  const keyOf = (path: string[]): string => (path.length === 0 && pathed ? "back matter" : JSON.stringify(path));
-  const open = (path: string[], pdfPage: number, fromOutline: boolean, byHeading = false, inBox = false): Occurrence => {
-    const levels = (path.length === 0 ? [pathed ? "back matter" : "front matter"] : path).map((l) => slug(l) || "untitled");
+  const keyOf = (path: string[]): string =>
+    path.length === 0 && pathed ? "back matter" : JSON.stringify(path);
+  const open = (
+    path: string[],
+    pdfPage: number,
+    fromOutline: boolean,
+    byHeading = false,
+    inBox = false,
+  ): Occurrence => {
+    const levels = (
+      path.length === 0 ? [pathed ? "back matter" : "front matter"] : path
+    ).map((l) => slug(l) || "untitled");
     let id = `${entry.id}/${levels.join("/")}`;
     if (!fromOutline) {
-      const label = (printed(pdfPage) ?? "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
+      const label = (printed(pdfPage) ?? "")
+        .toLowerCase()
+        .replace(/[^a-z0-9.]+/g, "-")
+        .replace(/^-+|-+$/g, "");
       id += label === "" ? `@pdf${pdfPage}` : `@p${label}`;
     }
     const n = (clashes.get(id) ?? 0) + 1;
@@ -105,7 +153,11 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     return occ;
   };
 
-  interface Pending { unit: EntryUnit; occ: Occurrence; kind: BlockKind }
+  interface Pending {
+    unit: EntryUnit;
+    occ: Occurrence;
+    kind: BlockKind;
+  }
   const pending: Pending[] = [];
   const lastBody = new Map<Occurrence, Pending>();
   const bodyPages = new Set<string>();
@@ -115,15 +167,40 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
    * outcome, otherwise the same kind) when the sentence continues; art captions between them are skipped. The block keeps its first page, `pdfPage` and
    * `bbox`, and gets `pageEnd`.
    */
-  const joinBroken = (u: EntryUnit, occ: Occurrence, kind: BlockKind): boolean => {
+  const joinBroken = (
+    u: EntryUnit,
+    occ: Occurrence,
+    kind: BlockKind,
+  ): boolean => {
     const firstOnPage = !bodyPages.has(`${occ.id}@${u.pdfPage}`);
     bodyPages.add(`${occ.id}@${u.pdfPage}`);
     const prev = lastBody.get(occ);
-    if (!firstOnPage || prev === undefined || u.text === "" || prev.unit.cells !== undefined || u.cells !== undefined) return false;
+    if (
+      !firstOnPage ||
+      prev === undefined ||
+      u.text === "" ||
+      prev.unit.cells !== undefined ||
+      u.cells !== undefined
+    )
+      return false;
     const want = prev.kind === "outcome" ? "rules" : prev.kind;
-    if (!(prev.kind === "rules" || prev.kind === "sidebar" || prev.kind === "outcome") || kind !== want) return false;
-    if (u.pdfPage !== (prev.unit.pageEnd ?? prev.unit.pdfPage) + 1 || !continuesAcrossPage(prev.unit.text, u.text)) return false;
-    const review = [...new Set([...(prev.unit.needsReview ?? []), ...(u.needsReview ?? [])])];
+    if (
+      !(
+        prev.kind === "rules" ||
+        prev.kind === "sidebar" ||
+        prev.kind === "outcome"
+      ) ||
+      kind !== want
+    )
+      return false;
+    if (
+      u.pdfPage !== (prev.unit.pageEnd ?? prev.unit.pdfPage) + 1 ||
+      !continuesAcrossPage(prev.unit.text, u.text)
+    )
+      return false;
+    const review = [
+      ...new Set([...(prev.unit.needsReview ?? []), ...(u.needsReview ?? [])]),
+    ];
     prev.unit = {
       ...prev.unit,
       text: `${prev.unit.text}${eolSeparator(prev.unit.text)}${u.text}`,
@@ -139,7 +216,13 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     let isHeading = false;
     if (u.heading !== undefined) {
       isHeading = true;
-      occ = open(u.entryPath, u.pdfPage, u.heading.source === "outline", true, u.sidebar !== undefined);
+      occ = open(
+        u.entryPath,
+        u.pdfPage,
+        u.heading.source === "outline",
+        true,
+        u.sidebar !== undefined,
+      );
       if (u.level !== undefined) occ.level = u.level;
       if (u.actions !== undefined) occ.actions = u.actions;
     } else if (u.entry !== undefined && !seenHeads.has(u.entry)) {
@@ -151,28 +234,64 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
       // sit between an intro and its stat block (EXTRACT-007, EXTRACT-034).
       const boxed = u.sidebar !== undefined;
       const last = boxed ? lastOpened : lastMain;
-      const under = last !== undefined && u.entryPath.length > 0 && last.path.length > u.entryPath.length && u.entryPath.every((l, i) => last.path[i] === l);
-      const own = last?.key === key ? last.occ : under && !boxed ? latest.get(key) : undefined;
-      const merged = own !== undefined && headed.has(own) && STAT_BLOCK_TYPES.has(u.entry.type);
+      const under =
+        last !== undefined &&
+        u.entryPath.length > 0 &&
+        last.path.length > u.entryPath.length &&
+        u.entryPath.every((l, i) => last.path[i] === l);
+      const own =
+        last?.key === key
+          ? last.occ
+          : under && !boxed
+            ? latest.get(key)
+            : undefined;
+      const merged =
+        own !== undefined &&
+        headed.has(own) &&
+        STAT_BLOCK_TYPES.has(u.entry.type);
       occ = merged ? own : open(u.entryPath, u.pdfPage, false, false, boxed);
       occ.type = u.entry.type;
       if (u.entry.level !== undefined) occ.level = u.entry.level;
       if (u.entry.actions !== undefined) occ.actions = u.entry.actions;
     }
-    occ ??= latest.get(keyOf(u.entryPath)) ?? open(u.entryPath, u.pdfPage, false, false, u.sidebar !== undefined);
-    const kind = kindOf(u, isHeading, u.entry !== undefined && u.prose !== true && STAT_BLOCK_TYPES.has(u.entry.type));
+    occ ??=
+      latest.get(keyOf(u.entryPath)) ??
+      open(u.entryPath, u.pdfPage, false, false, u.sidebar !== undefined);
+    const kind = kindOf(
+      u,
+      isHeading,
+      u.entry !== undefined &&
+        u.prose !== true &&
+        STAT_BLOCK_TYPES.has(u.entry.type),
+    );
     if (kind === "trait-line") {
-      const cells = (u.cells ?? []).flat().map((c) => c.trim()).filter((c) => c !== "");
-      occ.traits.push(...(cells.length > 0 ? cells : u.text.split(/\s+/).filter((t) => t !== "")));
+      const cells = (u.cells ?? [])
+        .flat()
+        .map((c) => c.trim())
+        .filter((c) => c !== "");
+      occ.traits.push(
+        ...(cells.length > 0
+          ? cells
+          : u.text.split(/\s+/).filter((t) => t !== "")),
+      );
     }
     if (!isHeading && occ.type !== undefined && VARIANT_TYPES.has(occ.type)) {
       for (const line of u.text.split("\n")) {
         const t = line.trim();
-        if (/^(?:TYPE|GRADE)\b|^Type [^;]+; Level \S|^[A-Z][a-z]+ (?:item|grade) \d+/.test(t)) occ.variants.push(t);
+        if (
+          /^(?:TYPE|GRADE)\b|^Type [^;]+; Level \S|^[A-Z][a-z]+ (?:item|grade) \d+/.test(
+            t,
+          )
+        )
+          occ.variants.push(t);
       }
     }
     // An art caption, or a short label set on art, sits beside the text, so it neither ends nor starts a paragraph broken at a page break.
-    if (isHeading || u.role === "Caption" || ((kind === "rules" || kind === "sidebar") && isShortLabel(u.text))) {
+    if (
+      isHeading ||
+      u.role === "Caption" ||
+      ((kind === "rules" || kind === "sidebar") && isShortLabel(u.text))
+    ) {
       pending.push({ unit: u, occ, kind });
       continue;
     }
@@ -187,7 +306,10 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     const key = `${occ.id}#${kind}`;
     const n = (ordinals.get(key) ?? 0) + 1;
     ordinals.set(key, n);
-    const review = [...(u.needsReview ?? []), ...(kind === "heading" ? (u.entry?.needsReview ?? []) : [])];
+    const review = [
+      ...(u.needsReview ?? []),
+      ...(kind === "heading" ? (u.entry?.needsReview ?? []) : []),
+    ];
     const block: Block = {
       id: `${key}-${n}`,
       book: entry.title,
@@ -200,7 +322,11 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
       class: "unknown",
       conf: 0,
       basis: "",
-      textSha: sha256(u.cells !== undefined && kind !== "trait-line" ? JSON.stringify(u.cells) : u.text),
+      textSha: sha256(
+        u.cells !== undefined && kind !== "trait-line"
+          ? JSON.stringify(u.cells)
+          : u.text,
+      ),
       stage: STAGE,
     };
     if (occ.type !== undefined) block.entryType = occ.type;
@@ -227,10 +353,17 @@ export function assemble(units: EntryUnit[], entry: BookEntry, pageMap: PageMap)
     for (const b of blocks) {
       if (b.text === undefined) continue;
       const refs: string[] = [];
-      for (const m of b.text.matchAll(/\bpages?\s+(\d+)(?:\s*[–−-]\s*(\d+))?/gi)) {
+      for (const m of b.text.matchAll(
+        /\bpages?\s+(\d+)(?:\s*[–−-]\s*(\d+))?/gi,
+      )) {
         const from = Number(m[1]);
-        const to = m[2] === undefined ? from : Math.min(Number(m[2]), from + MAX_REF_RANGE);
-        for (let p = from; p <= to; p++) for (const id of onPage.get(String(p)) ?? []) if (!refs.includes(id)) refs.push(id);
+        const to =
+          m[2] === undefined
+            ? from
+            : Math.min(Number(m[2]), from + MAX_REF_RANGE);
+        for (let p = from; p <= to; p++)
+          for (const id of onPage.get(String(p)) ?? [])
+            if (!refs.includes(id)) refs.push(id);
       }
       if (refs.length > 0) b.refs = refs;
     }

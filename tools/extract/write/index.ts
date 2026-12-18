@@ -9,7 +9,11 @@ import { writeToc } from "./toc.ts";
 export { buildCorpusDb } from "./sqlite.ts";
 
 /** Writes `blocks.jsonl`, section Markdown, `toc.md` and `lines.json` (block id to file and line, paths relative to `dir`). */
-export const writeBook: (dir: string, result: BookResult, entry: BookEntry) => Promise<void> = async (dir, result) => {
+export const writeBook: (
+  dir: string,
+  result: BookResult,
+  entry: BookEntry,
+) => Promise<void> = async (dir, result) => {
   const placement: Placement = {};
   writeJsonl(dir, result.blocks);
   writeMarkdown(dir, result.blocks, placement);

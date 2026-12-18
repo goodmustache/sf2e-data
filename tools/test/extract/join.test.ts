@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { glyphTokens } from "../../extract/glyphs.ts";
 import { joinItems, joinPage, mergeDropCaps } from "../../extract/join.ts";
 import { readPdf } from "../../extract/pdf/reader.ts";
-import type { ProfileSettings, RawPage, StructNode, TextItem, Unit } from "../../extract/types.ts";
+import type {
+  ProfileSettings,
+  RawPage,
+  StructNode,
+  TextItem,
+  Unit,
+} from "../../extract/types.ts";
 import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
 
 afterEach(cleanupFixtures);
@@ -21,10 +27,28 @@ const settings: ProfileSettings = {
 };
 
 function it_(str: string, o: Partial<TextItem> = {}): TextItem {
-  return { str, x: 0, y: 100, w: 10, h: 10, font: "Body", size: 10, hasEOL: false, ...o };
+  return {
+    str,
+    x: 0,
+    y: 100,
+    w: 10,
+    h: 10,
+    font: "Body",
+    size: 10,
+    hasEOL: false,
+    ...o,
+  };
 }
 function unit(text: string, role = "P"): Unit {
-  return { pdfPage: 1, role, structPath: [], text, font: "Body", size: 10, bbox: [0, 0, 1, 1] };
+  return {
+    pdfPage: 1,
+    role,
+    structPath: [],
+    text,
+    font: "Body",
+    size: 10,
+    bbox: [0, 0, 1, 1],
+  };
 }
 
 describe("joinItems", () => {
@@ -32,57 +56,121 @@ describe("joinItems", () => {
     expect(joinItems([it_("tink"), it_("ered")], settings)).toBe("tinkered");
   });
   it("[EXTRACT-009] hasEOL adds a space", () => {
-    expect(joinItems([it_("lamp", { hasEOL: true }), it_("glows")], settings)).toBe("lamp glows");
+    expect(
+      joinItems([it_("lamp", { hasEOL: true }), it_("glows")], settings),
+    ).toBe("lamp glows");
   });
   it("[EXTRACT-009] no space after a line-end hyphen and no dehyphenation", () => {
-    expect(joinItems([it_("well-", { hasEOL: true }), it_("lit")], settings)).toBe("well-lit");
-    expect(joinItems([it_("a–", { hasEOL: true }), it_("b")], settings)).toBe("a–b");
+    expect(
+      joinItems([it_("well-", { hasEOL: true }), it_("lit")], settings),
+    ).toBe("well-lit");
+    expect(joinItems([it_("a–", { hasEOL: true }), it_("b")], settings)).toBe(
+      "a–b",
+    );
   });
   it("[EXTRACT-009] control chars are stripped and only ligatures get NFKC", () => {
     expect(joinItems([it_("ﬁre\u0007")], settings)).toBe("fire");
     expect(joinItems([it_("①")], settings)).toBe("①");
   });
   it("[EXTRACT-009] glyph codepoints become tokens", () => {
-    expect(joinItems([it_("STEPFEAT 2")], settings)).toBe("STEP [two-actions] FEAT 2");
-    expect(joinItems([it_("STEP "), it_(""), it_(" FEAT 2")], settings)).toBe("STEP [two-actions] FEAT 2");
+    expect(joinItems([it_("STEPFEAT 2")], settings)).toBe(
+      "STEP [two-actions] FEAT 2",
+    );
+    expect(joinItems([it_("STEP "), it_(""), it_(" FEAT 2")], settings)).toBe(
+      "STEP [two-actions] FEAT 2",
+    );
     expect(joinItems([it_("re")], settings)).toBe("fire");
   });
   it("[EXTRACT-009] glyphTokens lists tokens in order", () => {
-    expect(glyphTokens("A [one-action] b [reaction] [bogus] [three-actions]")).toEqual([
-      "one-action",
-      "reaction",
-      "three-actions",
-    ]);
+    expect(
+      glyphTokens("A [one-action] b [reaction] [bogus] [three-actions]"),
+    ).toEqual(["one-action", "reaction", "three-actions"]);
   });
 });
 
 describe("joinItems icon font residue", () => {
   const gs: ProfileSettings = { ...settings, glyphFont: "Icons" };
-  const icon = (str: string, w = 9): TextItem => it_(str, { font: "Icons", hasEOL: false, w });
-  const residue = "[one-action".split("").flatMap((c) => [icon(c, 0), icon(" ", 0.1)]);
+  const icon = (str: string, w = 9): TextItem =>
+    it_(str, { font: "Icons", hasEOL: false, w });
+  const residue = "[one-action"
+    .split("")
+    .flatMap((c) => [icon(c, 0), icon(" ", 0.1)]);
   it("[EXTRACT-009] zero-width glyph-font items and the spaces between them are dropped, not joined into a token", () => {
-    const items = [it_("NAME", { hasEOL: false }), it_(" ", { hasEOL: false }), ...residue, icon("[two-actions]"), icon(" ", 0.6), it_("SPELL 1", { hasEOL: false })];
+    const items = [
+      it_("NAME", { hasEOL: false }),
+      it_(" ", { hasEOL: false }),
+      ...residue,
+      icon("[two-actions]"),
+      icon(" ", 0.6),
+      it_("SPELL 1", { hasEOL: false }),
+    ];
     expect(joinItems(items, gs)).toBe("NAME [two-actions] SPELL 1");
     expect(glyphTokens(joinItems(items, gs))).toEqual(["two-actions"]);
   });
   it("[EXTRACT-009] a glyph-font item keeps its whole tokens and loses a trailing partial one", () => {
-    expect(joinItems([it_("Aid ", { hasEOL: false }), icon("[reaction][free-actio", 3.1), it_("(basic)", { hasEOL: false })], gs)).toBe("Aid [reaction](basic)");
+    expect(
+      joinItems(
+        [
+          it_("Aid ", { hasEOL: false }),
+          icon("[reaction][free-actio", 3.1),
+          it_("(basic)", { hasEOL: false }),
+        ],
+        gs,
+      ),
+    ).toBe("Aid [reaction](basic)");
   });
   it("[EXTRACT-009] a whole-token icon, and text with no glyph font set, are left alone", () => {
-    const items = [it_("Strike", { hasEOL: false }), it_(" ", { hasEOL: false }), icon("[one-action]"), icon(" ", 0.6), it_("Melee", { hasEOL: false })];
+    const items = [
+      it_("Strike", { hasEOL: false }),
+      it_(" ", { hasEOL: false }),
+      icon("[one-action]"),
+      icon(" ", 0.6),
+      it_("Melee", { hasEOL: false }),
+    ];
     expect(joinItems(items, gs)).toBe("Strike [one-action] Melee");
-    expect(joinItems([...residue, it_("x")], settings)).toBe("[ o n e - a c t i o n x");
+    expect(joinItems([...residue, it_("x")], settings)).toBe(
+      "[ o n e - a c t i o n x",
+    );
   });
 });
 
 describe("joinItems space before a glyph token", () => {
   it("[EXTRACT-009] a glyph token directly after a letter or digit gets a space before it", () => {
-    expect(joinItems([it_("SURGE", { hasEOL: false }), it_("[reaction]", { hasEOL: false })], settings)).toBe("SURGE [reaction]");
-    expect(joinItems([it_("Strike ", { hasEOL: false }), it_("[one-action]", { hasEOL: false })], settings)).toBe("Strike [one-action]");
-    expect(joinItems([it_("[one-action]", { hasEOL: false }), it_("[two-actions]", { hasEOL: false })], settings)).toBe("[one-action][two-actions]");
+    expect(
+      joinItems(
+        [it_("SURGE", { hasEOL: false }), it_("[reaction]", { hasEOL: false })],
+        settings,
+      ),
+    ).toBe("SURGE [reaction]");
+    expect(
+      joinItems(
+        [
+          it_("Strike ", { hasEOL: false }),
+          it_("[one-action]", { hasEOL: false }),
+        ],
+        settings,
+      ),
+    ).toBe("Strike [one-action]");
+    expect(
+      joinItems(
+        [
+          it_("[one-action]", { hasEOL: false }),
+          it_("[two-actions]", { hasEOL: false }),
+        ],
+        settings,
+      ),
+    ).toBe("[one-action][two-actions]");
   });
   it("[EXTRACT-009] a glyph token set in capitals is the canonical lowercase token", () => {
-    expect(joinItems([it_("SURGE[REACTION] ", { hasEOL: false }), it_("[Free-Action]", { hasEOL: false })], settings)).toBe("SURGE [reaction] [free-action]");
+    expect(
+      joinItems(
+        [
+          it_("SURGE[REACTION] ", { hasEOL: false }),
+          it_("[Free-Action]", { hasEOL: false }),
+        ],
+        settings,
+      ),
+    ).toBe("SURGE [reaction] [free-action]");
   });
 });
 
@@ -92,54 +180,163 @@ describe("mergeDropCaps", () => {
     expect(out.map((u) => u.text)).toEqual(["The lamp glows"]);
   });
   it("[EXTRACT-009] a lone capital before a capital-start P does not merge", () => {
-    expect(mergeDropCaps([unit("A"), unit("Lamp")]).map((u) => u.text)).toEqual(["A", "Lamp"]);
+    expect(mergeDropCaps([unit("A"), unit("Lamp")]).map((u) => u.text)).toEqual(
+      ["A", "Lamp"],
+    );
   });
 });
 
-function node(role: string, mcids: number[], children: StructNode[] = [], mcidAt?: number[]): StructNode {
+function node(
+  role: string,
+  mcids: number[],
+  children: StructNode[] = [],
+  mcidAt?: number[],
+): StructNode {
   return mcidAt ? { role, mcids, children, mcidAt } : { role, mcids, children };
 }
 
 describe("joinPage", () => {
   it("[EXTRACT-009] a leaf's own MCIDs and inline children join in /K order", () => {
     const page: RawPage = {
-      pdfPage: 1, width: 600, height: 800, items: [],
-      struct: node("Root", [], [node("P", [0, 2], [node("Link", [1])], [0, 1])]),
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node(
+        "Root",
+        [],
+        [node("P", [0, 2], [node("Link", [1])], [0, 1])],
+      ),
     };
-    const kept = [it_("see ", { mcid: 0 }), it_("page 4", { mcid: 1 }), it_(" now", { mcid: 2 })];
-    expect(joinPage(page, kept, settings).map((u) => u.text)).toEqual(["see page 4 now"]);
+    const kept = [
+      it_("see ", { mcid: 0 }),
+      it_("page 4", { mcid: 1 }),
+      it_(" now", { mcid: 2 }),
+    ];
+    expect(joinPage(page, kept, settings).map((u) => u.text)).toEqual([
+      "see page 4 now",
+    ]);
   });
   it("[EXTRACT-009] a non-leaf node's own MCIDs and inline children join in /K order around a block child", () => {
     const page: RawPage = {
-      pdfPage: 1, width: 600, height: 800, items: [],
-      struct: node("Root", [], [node("Sect", [0, 3], [node("Link", [1]), node("H1", [2])], [0, 2])]),
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node(
+        "Root",
+        [],
+        [node("Sect", [0, 3], [node("Link", [1]), node("H1", [2])], [0, 2])],
+      ),
     };
-    const kept = [it_("a ", { mcid: 0 }), it_("b ", { mcid: 1 }), it_("Head", { mcid: 2 }), it_("c", { mcid: 3 })];
-    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["Sect", "a b"], ["H1", "Head"], ["Sect", "c"]]);
+    const kept = [
+      it_("a ", { mcid: 0 }),
+      it_("b ", { mcid: 1 }),
+      it_("Head", { mcid: 2 }),
+      it_("c", { mcid: 3 }),
+    ];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual(
+      [
+        ["Sect", "a b"],
+        ["H1", "Head"],
+        ["Sect", "c"],
+      ],
+    );
   });
   it("[EXTRACT-018] a NonStruct wrapper under a P is part of the P's text, not a unit of its own role", () => {
     const page: RawPage = {
-      pdfPage: 1, width: 600, height: 800, items: [],
-      struct: node("Root", [], [node("P", [], [node("NonStruct", [0])]), node("P", [], [node("NonStruct", [1]), node("Link", [], [node("NonStruct", [2])])])]),
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node(
+        "Root",
+        [],
+        [
+          node("P", [], [node("NonStruct", [0])]),
+          node(
+            "P",
+            [],
+            [
+              node("NonStruct", [1]),
+              node("Link", [], [node("NonStruct", [2])]),
+            ],
+          ),
+        ],
+      ),
     };
-    const kept = [it_("Question", { mcid: 0 }), it_("Answer ", { mcid: 1 }), it_("here", { mcid: 2 })];
-    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["P", "Question"], ["P", "Answer here"]]);
+    const kept = [
+      it_("Question", { mcid: 0 }),
+      it_("Answer ", { mcid: 1 }),
+      it_("here", { mcid: 2 }),
+    ];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual(
+      [
+        ["P", "Question"],
+        ["P", "Answer here"],
+      ],
+    );
   });
   it("[EXTRACT-018] a NonStruct wrapper around block children stays a container", () => {
     const page: RawPage = {
-      pdfPage: 1, width: 600, height: 800, items: [],
-      struct: node("Root", [], [node("NonStruct", [0], [node("H1", [1]), node("P", [], [node("NonStruct", [2])])])]),
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node(
+        "Root",
+        [],
+        [
+          node(
+            "NonStruct",
+            [0],
+            [node("H1", [1]), node("P", [], [node("NonStruct", [2])])],
+          ),
+        ],
+      ),
     };
-    const kept = [it_("", { mcid: 0 }), it_("Title", { mcid: 1 }), it_("Body", { mcid: 2 })];
-    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([["H1", "Title"], ["P", "Body"]]);
+    const kept = [
+      it_("", { mcid: 0 }),
+      it_("Title", { mcid: 1 }),
+      it_("Body", { mcid: 2 }),
+    ];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual(
+      [
+        ["H1", "Title"],
+        ["P", "Body"],
+      ],
+    );
   });
   it("[EXTRACT-032] units carry the ordinal of their enclosing Sect, per page", () => {
     const page: RawPage = {
-      pdfPage: 1, width: 600, height: 800, items: [],
-      struct: node("Root", [], [node("P", [0]), node("Sect", [], [node("P", [1]), node("Table", [])]), node("Sect", [], [node("P", [2], [node("Span", [3])])])]),
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node(
+        "Root",
+        [],
+        [
+          node("P", [0]),
+          node("Sect", [], [node("P", [1]), node("Table", [])]),
+          node("Sect", [], [node("P", [2], [node("Span", [3])])]),
+        ],
+      ),
     };
-    const kept = [it_("a", { mcid: 0 }), it_("b", { mcid: 1 }), it_("c", { mcid: 2 }), it_("d", { mcid: 3 })];
-    expect(joinPage(page, kept, settings).map((u) => [u.text, u.sect])).toEqual([["a", undefined], ["b", 1], ["", 1], ["cd", 2]]);
+    const kept = [
+      it_("a", { mcid: 0 }),
+      it_("b", { mcid: 1 }),
+      it_("c", { mcid: 2 }),
+      it_("d", { mcid: 3 }),
+    ];
+    expect(joinPage(page, kept, settings).map((u) => [u.text, u.sect])).toEqual(
+      [
+        ["a", undefined],
+        ["b", 1],
+        ["", 1],
+        ["cd", 2],
+      ],
+    );
   });
   it("[EXTRACT-009] inline Span children join without padding", () => {
     const page: RawPage = {
@@ -157,7 +354,10 @@ describe("joinPage", () => {
   });
   it("[EXTRACT-009] a word-boundary MCID split keeps the leading space item", () => {
     const page: RawPage = {
-      pdfPage: 1, width: 600, height: 800, items: [],
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
       struct: node("Root", [], [node("P", [0, 1])]),
     };
     const kept = [
@@ -169,7 +369,13 @@ describe("joinPage", () => {
   });
   it("[EXTRACT-009] a word-boundary split without a space item but with a gap joins with no space only when the gap is small", () => {
     const mk = (gap: number) => {
-      const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [], struct: node("Root", [], [node("P", [0, 1])]) };
+      const page: RawPage = {
+        pdfPage: 1,
+        width: 600,
+        height: 800,
+        items: [],
+        struct: node("Root", [], [node("P", [0, 1])]),
+      };
       const kept = [
         it_("a", { mcid: 0, x: 0, w: 10 }),
         it_(" ", { mcid: 1, x: 10, w: 0 }),
@@ -181,7 +387,13 @@ describe("joinPage", () => {
     expect(mk(2)).toBe("a b");
   });
   it("[EXTRACT-009] a leading space item after a hasEOL or a trailing space is dropped", () => {
-    const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [], struct: node("Root", [], [node("P", [0, 1])]) };
+    const page: RawPage = {
+      pdfPage: 1,
+      width: 600,
+      height: 800,
+      items: [],
+      struct: node("Root", [], [node("P", [0, 1])]),
+    };
     const kept = [
       it_("end", { mcid: 0, hasEOL: true }),
       it_(" ", { mcid: 1, y: 88 }),
@@ -198,7 +410,11 @@ describe("joinPage", () => {
       it_("left top A", { x: 50, y: 700 }),
     ];
     const units = joinPage(page, kept, settings);
-    expect(units.map((u) => u.text)).toEqual(["left top A left top B", "left low", "right"]);
+    expect(units.map((u) => u.text)).toEqual([
+      "left top A left top B",
+      "left low",
+      "right",
+    ]);
     expect(units.every((u) => u.noMcid === true)).toBe(true);
   });
   it("[EXTRACT-008] Table subtrees are placeholders in order", () => {
@@ -207,14 +423,28 @@ describe("joinPage", () => {
       width: 600,
       height: 800,
       items: [],
-      struct: node("Root", [], [node("P", [0]), node("Table", [], [node("TR", [], [node("TD", [1])])]), node("P", [2])]),
+      struct: node(
+        "Root",
+        [],
+        [
+          node("P", [0]),
+          node("Table", [], [node("TR", [], [node("TD", [1])])]),
+          node("P", [2]),
+        ],
+      ),
     };
-    const kept = [it_("a", { mcid: 0 }), it_("cell", { mcid: 1 }), it_("b", { mcid: 2 })];
-    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual([
-      ["P", "a"],
-      ["Table", ""],
-      ["P", "b"],
-    ]);
+    const kept = [
+      it_("a", { mcid: 0 }),
+      it_("cell", { mcid: 1 }),
+      it_("b", { mcid: 2 }),
+    ];
+    expect(joinPage(page, kept, settings).map((u) => [u.role, u.text])).toEqual(
+      [
+        ["P", "a"],
+        ["Table", ""],
+        ["P", "b"],
+      ],
+    );
   });
 
   it("[EXTRACT-009] fixture page 3 joins MCID runs and drop caps", async () => {
@@ -245,114 +475,268 @@ describe("joinPage loose lines", () => {
   const loose = (...lines: Array<[string, Partial<TextItem>]>): TextItem[] =>
     lines.map(([str, o]) => it_(str, { hasEOL: true, ...o }));
   const page: RawPage = { pdfPage: 1, width: 600, height: 800, items: [] };
-  const texts = (kept: TextItem[], joinLoose: boolean): string[] => joinPage(page, kept, settings, { joinLoose }).map((u) => u.text);
+  const texts = (kept: TextItem[], joinLoose: boolean): string[] =>
+    joinPage(page, kept, settings, { joinLoose }).map((u) => u.text);
 
   it("[EXTRACT-008] untitled lines of one column, font and size at a tight pitch join into one paragraph", () => {
-    const kept = loose(["a lamp", { y: 100 }], ["glows on", { y: 88 }], ["a shelf", { y: 76 }]);
+    const kept = loose(
+      ["a lamp", { y: 100 }],
+      ["glows on", { y: 88 }],
+      ["a shelf", { y: 76 }],
+    );
     expect(texts(kept, true)).toEqual(["a lamp glows on a shelf"]);
   });
   it("[EXTRACT-008] a line-end hyphen joins with no space", () => {
-    expect(texts(loose(["well-", { y: 100 }], ["lit", { y: 88 }]), true)).toEqual(["well-lit"]);
+    expect(
+      texts(loose(["well-", { y: 100 }], ["lit", { y: 88 }]), true),
+    ).toEqual(["well-lit"]);
   });
   it("[EXTRACT-008] a font change splits the paragraph", () => {
-    expect(texts(loose(["Glow", { y: 100, font: "Bold" }], ["text", { y: 88 }]), true)).toEqual(["Glow", "text"]);
+    expect(
+      texts(
+        loose(["Glow", { y: 100, font: "Bold" }], ["text", { y: 88 }]),
+        true,
+      ),
+    ).toEqual(["Glow", "text"]);
   });
   describe("a style variant of the paragraph's face", () => {
     const body = { font: "LampSerif" };
-    const two = (first: Partial<TextItem>, text1: string, second: Partial<TextItem>, text2 = "Lamp Manual"): string[] =>
-      texts(loose([text1, { y: 100, ...first }], [text2, { y: 88, ...second }]), true);
+    const two = (
+      first: Partial<TextItem>,
+      text1: string,
+      second: Partial<TextItem>,
+      text2 = "Lamp Manual",
+    ): string[] =>
+      texts(
+        loose([text1, { y: 100, ...first }], [text2, { y: 88, ...second }]),
+        true,
+      );
 
     it("[EXTRACT-008] an italic variant continues the paragraph unless the line before ends a sentence", () => {
-      expect(two(body, "A lamp is listed in", { font: "ABCDEF+LampSerif-Italic" }, "Lamp Manual.")).toEqual(["A lamp is listed in Lamp Manual."]);
+      expect(
+        two(
+          body,
+          "A lamp is listed in",
+          { font: "ABCDEF+LampSerif-Italic" },
+          "Lamp Manual.",
+        ),
+      ).toEqual(["A lamp is listed in Lamp Manual."]);
     });
     it("[EXTRACT-008] a variant line between two lines of the body face joins both", () => {
-      const lines = loose(["Read the", { y: 100, ...body }], ["Lamp Manual", { y: 88, font: "ABCDEF+LampSerif-Italic" }], ["for more.", { y: 76, ...body }]);
+      const lines = loose(
+        ["Read the", { y: 100, ...body }],
+        ["Lamp Manual", { y: 88, font: "ABCDEF+LampSerif-Italic" }],
+        ["for more.", { y: 76, ...body }],
+      );
       expect(texts(lines, true)).toEqual(["Read the Lamp Manual for more."]);
     });
-    it.each(["Bold", "Italic", "Oblique", "BoldItalic", "BoldOblique"])("[EXTRACT-008] a %s variant joins", (style) => {
-      expect(two(body, "A lamp glows in", { font: `LampSerif-${style}` })).toEqual(["A lamp glows in Lamp Manual"]);
-    });
+    it.each(["Bold", "Italic", "Oblique", "BoldItalic", "BoldOblique"])(
+      "[EXTRACT-008] a %s variant joins",
+      (style) => {
+        expect(
+          two(body, "A lamp glows in", { font: `LampSerif-${style}` }),
+        ).toEqual(["A lamp glows in Lamp Manual"]);
+      },
+    );
     it("[EXTRACT-008] a comma before the style joins as a hyphen does", () => {
-      expect(two(body, "A lamp glows in", { font: "LampSerif,Italic" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", { font: "LampSerif,Italic" }),
+      ).toEqual(["A lamp glows in Lamp Manual"]);
     });
     it("[EXTRACT-008] the style suffix is matched case-insensitively", () => {
-      expect(two(body, "A lamp glows in", { font: "LampSerif-ITALIC" })).toEqual(["A lamp glows in Lamp Manual"]);
-      expect(two(body, "A lamp glows in", { font: "LampSerif-boldoblique" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", { font: "LampSerif-ITALIC" }),
+      ).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", { font: "LampSerif-boldoblique" }),
+      ).toEqual(["A lamp glows in Lamp Manual"]);
     });
     it("[EXTRACT-008] a subset prefix of six capitals on either line is ignored", () => {
-      expect(two({ font: "ABCDEF+LampSerif" }, "A lamp glows in", { font: "LampSerif-Bold" })).toEqual(["A lamp glows in Lamp Manual"]);
-      expect(two({ font: "ABCDEF+LampSerif" }, "A lamp glows in", { font: "UVWXYZ+LampSerif-Bold" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(
+        two({ font: "ABCDEF+LampSerif" }, "A lamp glows in", {
+          font: "LampSerif-Bold",
+        }),
+      ).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(
+        two({ font: "ABCDEF+LampSerif" }, "A lamp glows in", {
+          font: "UVWXYZ+LampSerif-Bold",
+        }),
+      ).toEqual(["A lamp glows in Lamp Manual"]);
     });
     it("[EXTRACT-008] a prefix of other than six capitals is part of the family name", () => {
-      expect(two(body, "A lamp glows in", { font: "ABCDE+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
-      expect(two(body, "A lamp glows in", { font: "abcdef+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", { font: "ABCDE+LampSerif-Italic" }),
+      ).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", { font: "abcdef+LampSerif-Italic" }),
+      ).toEqual(["A lamp glows in", "Lamp Manual"]);
     });
     it("[EXTRACT-008] a variant of another family does not join", () => {
-      expect(two(body, "A lamp glows in", { font: "LampSans-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSans-Italic" })).toEqual(
+        ["A lamp glows in", "Lamp Manual"],
+      );
     });
-    it.each(["Semibold", "SemiboldItalic", "SemiboldIt", "It", "BoldIt"])("[EXTRACT-008] a %s variant joins", (style) => {
-      expect(two(body, "A lamp glows in", { font: `LampSerif-${style}` })).toEqual(["A lamp glows in Lamp Manual"]);
-    });
-    it.each(["Regular", "Roman"])("[EXTRACT-008] a body face named %s joins its variants", (plain) => {
-      expect(two({ font: `LampSerif-${plain}` }, "A lamp glows in", { font: "LampSerif-It" })).toEqual(["A lamp glows in Lamp Manual"]);
-      expect(two({ font: `ABCDEF+LampSerif-${plain}` }, "A lamp glows in", { font: "LampSerif" })).toEqual(["A lamp glows in Lamp Manual"]);
-    });
+    it.each(["Semibold", "SemiboldItalic", "SemiboldIt", "It", "BoldIt"])(
+      "[EXTRACT-008] a %s variant joins",
+      (style) => {
+        expect(
+          two(body, "A lamp glows in", { font: `LampSerif-${style}` }),
+        ).toEqual(["A lamp glows in Lamp Manual"]);
+      },
+    );
+    it.each(["Regular", "Roman"])(
+      "[EXTRACT-008] a body face named %s joins its variants",
+      (plain) => {
+        expect(
+          two({ font: `LampSerif-${plain}` }, "A lamp glows in", {
+            font: "LampSerif-It",
+          }),
+        ).toEqual(["A lamp glows in Lamp Manual"]);
+        expect(
+          two({ font: `ABCDEF+LampSerif-${plain}` }, "A lamp glows in", {
+            font: "LampSerif",
+          }),
+        ).toEqual(["A lamp glows in Lamp Manual"]);
+      },
+    );
     it("[EXTRACT-008] a style that is not in the list does not join", () => {
-      expect(two(body, "A lamp glows in", { font: "LampSerif-Condensed" })).toEqual(["A lamp glows in", "Lamp Manual"]);
-      expect(two(body, "A lamp glows in", { font: "LampSerifIt" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", { font: "LampSerif-Condensed" }),
+      ).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSerifIt" })).toEqual([
+        "A lamp glows in",
+        "Lamp Manual",
+      ]);
     });
-    it.each(["Bold", "Semibold", "BoldIt"])("[EXTRACT-008] a paragraph's first line set wholly in a %s variant stays apart from a line of another style", (style) => {
-      expect(two({ font: `LampSerif-${style}` }, "Lamp Care", body, "A lamp glows in")).toEqual(["Lamp Care", "A lamp glows in"]);
-    });
+    it.each(["Bold", "Semibold", "BoldIt"])(
+      "[EXTRACT-008] a paragraph's first line set wholly in a %s variant stays apart from a line of another style",
+      (style) => {
+        expect(
+          two(
+            { font: `LampSerif-${style}` },
+            "Lamp Care",
+            body,
+            "A lamp glows in",
+          ),
+        ).toEqual(["Lamp Care", "A lamp glows in"]);
+      },
+    );
     it("[EXTRACT-008] a heading wrapped over two bold lines stays apart from a line of another style", () => {
-      const lines = loose(["Lamp Care and", { y: 100, font: "LampSerif-Bold" }], ["Upkeep", { y: 88, font: "LampSerif-Bold" }], ["A lamp glows in", { y: 76, ...body }]);
-      expect(texts(lines, true)).toEqual(["Lamp Care and Upkeep", "A lamp glows in"]);
+      const lines = loose(
+        ["Lamp Care and", { y: 100, font: "LampSerif-Bold" }],
+        ["Upkeep", { y: 88, font: "LampSerif-Bold" }],
+        ["A lamp glows in", { y: 76, ...body }],
+      );
+      expect(texts(lines, true)).toEqual([
+        "Lamp Care and Upkeep",
+        "A lamp glows in",
+      ]);
     });
     it("[EXTRACT-008] a comma before a bold style and a SemiboldOblique style are variants", () => {
-      expect(two(body, "A lamp glows in", { font: "LampSerif,Bold" })).toEqual(["A lamp glows in Lamp Manual"]);
-      expect(two(body, "A lamp glows in", { font: "LampSerif-SemiboldOblique" })).toEqual(["A lamp glows in Lamp Manual"]);
+      expect(two(body, "A lamp glows in", { font: "LampSerif,Bold" })).toEqual([
+        "A lamp glows in Lamp Manual",
+      ]);
+      expect(
+        two(body, "A lamp glows in", { font: "LampSerif-SemiboldOblique" }),
+      ).toEqual(["A lamp glows in Lamp Manual"]);
     });
     it("[EXTRACT-008] a bold line joins a bold line, and a bold line inside a paragraph joins the line after it", () => {
-      expect(two({ font: "LampSerif-Bold" }, "Lamp Care and", { font: "LampSerif-Bold" }, "Upkeep")).toEqual(["Lamp Care and Upkeep"]);
-      const lines = loose(["Read the", { y: 100, ...body }], ["Lamp Manual", { y: 88, font: "LampSerif-Bold" }], ["for more.", { y: 76, ...body }]);
+      expect(
+        two(
+          { font: "LampSerif-Bold" },
+          "Lamp Care and",
+          { font: "LampSerif-Bold" },
+          "Upkeep",
+        ),
+      ).toEqual(["Lamp Care and Upkeep"]);
+      const lines = loose(
+        ["Read the", { y: 100, ...body }],
+        ["Lamp Manual", { y: 88, font: "LampSerif-Bold" }],
+        ["for more.", { y: 76, ...body }],
+      );
       expect(texts(lines, true)).toEqual(["Read the Lamp Manual for more."]);
     });
     it("[EXTRACT-008] a first line that only starts bold joins the line after it", () => {
-      const lines = loose(["Lamp Care", { y: 100, x: 10, hasEOL: false, font: "LampSerif-Bold" }], [" A lamp glows in", { y: 100, x: 80, ...body }], ["the dark.", { y: 88, ...body }]);
-      expect(texts(lines, true)).toEqual(["Lamp Care A lamp glows in the dark."]);
+      const lines = loose(
+        ["Lamp Care", { y: 100, x: 10, hasEOL: false, font: "LampSerif-Bold" }],
+        [" A lamp glows in", { y: 100, x: 80, ...body }],
+        ["the dark.", { y: 88, ...body }],
+      );
+      expect(texts(lines, true)).toEqual([
+        "Lamp Care A lamp glows in the dark.",
+      ]);
     });
     it("[EXTRACT-008] a variant in another size does not join", () => {
-      expect(two(body, "A lamp glows in", { y: 86, size: 12, font: "ABCDEF+LampSerif-Italic" })).toEqual(["A lamp glows in", "Lamp Manual"]);
+      expect(
+        two(body, "A lamp glows in", {
+          y: 86,
+          size: 12,
+          font: "ABCDEF+LampSerif-Italic",
+        }),
+      ).toEqual(["A lamp glows in", "Lamp Manual"]);
     });
-    it.each([".", "!", "?", ":", ".\u201d", ".)", "!\"", ".]", ".\u2019", ".'"])("[EXTRACT-008] a line ending %j ends a sentence, so a variant starts a paragraph", (end) => {
-      expect(two(body, `A lamp glows${end}`, { font: "LampSerif-Italic" })).toEqual([`A lamp glows${end}`, "Lamp Manual"]);
-    });
-    it.each([",", ";", ")", "\u201d"])("[EXTRACT-008] a line ending %j alone does not end a sentence", (end) => {
-      expect(two(body, `A lamp glows${end}`, { font: "LampSerif-Italic" })).toEqual([`A lamp glows${end} Lamp Manual`]);
-    });
+    it.each([".", "!", "?", ":", ".\u201d", ".)", '!"', ".]", ".\u2019", ".'"])(
+      "[EXTRACT-008] a line ending %j ends a sentence, so a variant starts a paragraph",
+      (end) => {
+        expect(
+          two(body, `A lamp glows${end}`, { font: "LampSerif-Italic" }),
+        ).toEqual([`A lamp glows${end}`, "Lamp Manual"]);
+      },
+    );
+    it.each([",", ";", ")", "\u201d"])(
+      "[EXTRACT-008] a line ending %j alone does not end a sentence",
+      (end) => {
+        expect(
+          two(body, `A lamp glows${end}`, { font: "LampSerif-Italic" }),
+        ).toEqual([`A lamp glows${end} Lamp Manual`]);
+      },
+    );
     it("[EXTRACT-008] trailing space after the stop does not hide the sentence end", () => {
-      expect(two(body, "A lamp glows. ", { font: "LampSerif-Italic" })).toHaveLength(2);
+      expect(
+        two(body, "A lamp glows. ", { font: "LampSerif-Italic" }),
+      ).toHaveLength(2);
     });
   });
   it("[EXTRACT-008] a size change splits the paragraph", () => {
-    expect(texts(loose(["Glow", { y: 100, size: 12 }], ["text", { y: 86 }]), true)).toEqual(["Glow", "text"]);
+    expect(
+      texts(loose(["Glow", { y: 100, size: 12 }], ["text", { y: 86 }]), true),
+    ).toEqual(["Glow", "text"]);
   });
   it("[EXTRACT-008] a pitch over 1.5 x the size splits the paragraph", () => {
-    expect(texts(loose(["one", { y: 100 }], ["two", { y: 85 }]), true)).toEqual(["one two"]);
-    expect(texts(loose(["one", { y: 100 }], ["two", { y: 84.9 }]), true)).toEqual(["one", "two"]);
+    expect(texts(loose(["one", { y: 100 }], ["two", { y: 85 }]), true)).toEqual(
+      ["one two"],
+    );
+    expect(
+      texts(loose(["one", { y: 100 }], ["two", { y: 84.9 }]), true),
+    ).toEqual(["one", "two"]);
   });
   it("[EXTRACT-008] a column change splits the paragraph", () => {
-    const kept = loose(["left", { y: 100, x: 0 }], ["right", { y: 88, x: 400 }]);
+    const kept = loose(
+      ["left", { y: 100, x: 0 }],
+      ["right", { y: 88, x: 400 }],
+    );
     expect(texts(kept, true).sort()).toEqual(["left", "right"]);
   });
   it("[EXTRACT-008] with the option off every line is its own unit", () => {
-    expect(texts(loose(["a", { y: 100 }], ["b", { y: 88 }]), false)).toEqual(["a", "b"]);
+    expect(texts(loose(["a", { y: 100 }], ["b", { y: 88 }]), false)).toEqual([
+      "a",
+      "b",
+    ]);
   });
   it("[EXTRACT-008] the option defaults to off", () => {
-    expect(joinPage(page, loose(["a", { y: 100 }], ["b", { y: 88 }]), settings).map((u) => u.text)).toEqual(["a", "b"]);
+    expect(
+      joinPage(page, loose(["a", { y: 100 }], ["b", { y: 88 }]), settings).map(
+        (u) => u.text,
+      ),
+    ).toEqual(["a", "b"]);
   });
   it("[EXTRACT-008] a joined paragraph's box is the union of its lines", () => {
-    const u = joinPage(page, loose(["a", { y: 100, x: 0, w: 10 }], ["b", { y: 88, x: 5, w: 30 }]), settings, { joinLoose: true })[0];
+    const u = joinPage(
+      page,
+      loose(["a", { y: 100, x: 0, w: 10 }], ["b", { y: 88, x: 5, w: 30 }]),
+      settings,
+      { joinLoose: true },
+    )[0];
     expect(u?.bbox[0]).toBe(0);
     expect(u?.bbox[2]).toBe(35);
   });

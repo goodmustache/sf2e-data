@@ -4,13 +4,23 @@ import { isGlyph } from "../glyphs.ts";
 import { renderPage } from "../images.ts";
 import { normalizeOutline, type Outlined } from "../outline.ts";
 import { joinItems } from "../join.ts";
-import type { Bbox, BookEntry, ProfileSettings, RawDoc, RawPage, RunFn, TextItem, Unit } from "../types.ts";
+import type {
+  Bbox,
+  BookEntry,
+  ProfileSettings,
+  RawDoc,
+  RawPage,
+  RunFn,
+  TextItem,
+  Unit,
+} from "../types.ts";
 
 const AREA_FACTOR = 1.5;
 
 function markedPages(nodes: Outlined[], into: Set<number>): void {
   for (const n of nodes) {
-    if ((n.mark === "map" || n.mark === "chart") && n.pdfPage !== undefined) into.add(n.pdfPage);
+    if ((n.mark === "map" || n.mark === "chart") && n.pdfPage !== undefined)
+      into.add(n.pdfPage);
     markedPages(n.children, into);
   }
 }
@@ -18,16 +28,22 @@ function markedPages(nodes: Outlined[], into: Set<number>): void {
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+  return sorted.length % 2 === 1
+    ? (sorted[mid] ?? 0)
+    : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
 /** Pages shown as images: every page of a `sheet`/`map` book, else listed pages, outline Map:/Chart: marks and oversize pages [EXTRACT-019]. */
 export function imagePages(doc: RawDoc, entry: BookEntry): RawPage[] {
   if (entry.profile === "sheet" || entry.profile === "map") return doc.pages;
-  const chosen = new Set<number>([...(entry.mapPages ?? []), ...(entry.sheetPages ?? [])]);
+  const chosen = new Set<number>([
+    ...(entry.mapPages ?? []),
+    ...(entry.sheetPages ?? []),
+  ]);
   markedPages(normalizeOutline(doc.outline), chosen);
   const med = median(doc.pages.map((p) => p.width * p.height));
-  for (const p of doc.pages) if (p.width * p.height >= AREA_FACTOR * med) chosen.add(p.pdfPage);
+  for (const p of doc.pages)
+    if (p.width * p.height >= AREA_FACTOR * med) chosen.add(p.pdfPage);
   return doc.pages.filter((p) => chosen.has(p.pdfPage));
 }
 
@@ -49,7 +65,9 @@ const SPACE_FACTOR = 0.15;
 function runs(items: TextItem[]): TextItem[][] {
   const lines: TextItem[][] = [];
   for (const it of [...items].sort((a, b) => b.y - a.y)) {
-    const line = lines.find((l) => Math.abs((l[0] as TextItem).y - it.y) <= LINE_TOLERANCE);
+    const line = lines.find(
+      (l) => Math.abs((l[0] as TextItem).y - it.y) <= LINE_TOLERANCE,
+    );
     if (line) line.push(it);
     else lines.push([it]);
   }
@@ -71,7 +89,10 @@ function runs(items: TextItem[]): TextItem[][] {
 }
 
 /** Labels: items grouped into runs, joined, doubled strings collapsed, repeats at one position dropped. */
-function labels(page: RawPage, settings: ProfileSettings): { text: string; first: TextItem; bbox: Bbox }[] {
+function labels(
+  page: RawPage,
+  settings: ProfileSettings,
+): { text: string; first: TextItem; bbox: Bbox }[] {
   const seenItem = new Set<string>();
   const items = page.items.filter((it) => {
     const key = `${it.str}\u0000${Math.round(it.x)}\u0000${Math.round(it.y)}`;
@@ -87,7 +108,8 @@ function labels(page: RawPage, settings: ProfileSettings): { text: string; first
     for (const it of run) {
       if (prev !== undefined) {
         if (it.x < prev.x + prev.w && it.str === prev.str) continue;
-        if (it.x - (prev.x + prev.w) > SPACE_FACTOR * it.size) spaced.push({ ...it, str: " ", w: 0 });
+        if (it.x - (prev.x + prev.w) > SPACE_FACTOR * it.size)
+          spaced.push({ ...it, str: " ", w: 0 });
       }
       spaced.push(it);
       prev = it;
@@ -100,7 +122,12 @@ function labels(page: RawPage, settings: ProfileSettings): { text: string; first
     out.push({
       text,
       first,
-      bbox: [Math.min(...run.map((i) => i.x)), Math.min(...run.map((i) => i.y)), Math.max(...run.map((i) => i.x + i.w)), Math.max(...run.map((i) => i.y + i.h))],
+      bbox: [
+        Math.min(...run.map((i) => i.x)),
+        Math.min(...run.map((i) => i.y)),
+        Math.max(...run.map((i) => i.x + i.w)),
+        Math.max(...run.map((i) => i.y + i.h)),
+      ],
     });
   }
   return out;
@@ -113,7 +140,13 @@ function labels(page: RawPage, settings: ProfileSettings): { text: string; first
 export async function sheetUnits(
   doc: RawDoc,
   entry: BookEntry,
-  ctx: { pdfPath: string; imgDir: string; tessdata: string; run: RunFn; settings: ProfileSettings },
+  ctx: {
+    pdfPath: string;
+    imgDir: string;
+    tessdata: string;
+    run: RunFn;
+    settings: ProfileSettings;
+  },
 ): Promise<{ units: Unit[]; images: string[] }> {
   const units: Unit[] = [];
   const images: string[] = [];
@@ -131,7 +164,16 @@ export async function sheetUnits(
       bbox: l.bbox,
     }));
     if (!rendered) {
-      if (pageUnits.length === 0) pageUnits.push({ pdfPage: page.pdfPage, role: "MapLabel", structPath: [], text: "", font: "", size: 0, bbox: [0, 0, page.width, page.height] });
+      if (pageUnits.length === 0)
+        pageUnits.push({
+          pdfPage: page.pdfPage,
+          role: "MapLabel",
+          structPath: [],
+          text: "",
+          font: "",
+          size: 0,
+          bbox: [0, 0, page.width, page.height],
+        });
       for (const u of pageUnits) u.needsReview = ["image-unavailable"];
     }
     units.push(...pageUnits);
@@ -154,5 +196,9 @@ function hasIconRun(text: string): boolean {
 
 /** Flags a unit whose text has two adjacent glyph tokens `icon-run`, in every profile [EXTRACT-009]. */
 export function iconRunFlag(units: Unit[]): Unit[] {
-  return units.map((u) => (hasIconRun(u.text) ? { ...u, needsReview: [...(u.needsReview ?? []), "icon-run"] } : u));
+  return units.map((u) =>
+    hasIconRun(u.text)
+      ? { ...u, needsReview: [...(u.needsReview ?? []), "icon-run"] }
+      : u,
+  );
 }

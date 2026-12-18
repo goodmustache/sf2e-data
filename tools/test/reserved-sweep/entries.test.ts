@@ -4,17 +4,48 @@ import type { SweepBlock } from "../../reserved-sweep/corpus.ts";
 import { entryInfo } from "../../reserved-sweep/entries.ts";
 
 let n = 0;
-function blk(kind: SweepBlock["kind"], text: string, o: Partial<SweepBlock> = {}): SweepBlock {
+function blk(
+  kind: SweepBlock["kind"],
+  text: string,
+  o: Partial<SweepBlock> = {},
+): SweepBlock {
   n += 1;
-  return { book: "bk", id: `b${n}`, kind, class: "orc", entry: "/x/qorvel", headings: ["Qorvel"], page: "1", text, ...o };
+  return {
+    book: "bk",
+    id: `b${n}`,
+    kind,
+    class: "orc",
+    entry: "/x/qorvel",
+    headings: ["Qorvel"],
+    page: "1",
+    text,
+    ...o,
+  };
 }
-const info = (bs: SweepBlock[], entry = "/x/qorvel") => entryInfo(bs).get(entry)!;
+const info = (bs: SweepBlock[], entry = "/x/qorvel") =>
+  entryInfo(bs).get(entry)!;
 
 describe("[DATA-032] entryInfo", () => {
-  it.each(["ZANDRITH FEAT 3+", "ZANDRITH ITEM 12", "ZANDRITH SPELL 1", "ZANDRITH CANTRIP 1", "ZANDRITH CREATURE 4", "ZANDRITH HAZARD 2", "ZANDRITH STARSHIP 3", "ZANDRITH VEHICLE 1", "ZANDRITH BACKGROUND", "ZANDRITH RITUAL 5", "ZANDRITH DISEASE 2", "ZANDRITH COMPUTER 1", "ZANDRITH RESEARCH 2", "ZANDRITH ARMOR 1", "ZANDRITH WEAPON 1", "ZANDRITH DRONE 1"])(
-    "[DATA-032] heading suffix %s counts", (h) => {
-      expect(info([blk("heading", h)]).counted).toBe(true);
-    });
+  it.each([
+    "ZANDRITH FEAT 3+",
+    "ZANDRITH ITEM 12",
+    "ZANDRITH SPELL 1",
+    "ZANDRITH CANTRIP 1",
+    "ZANDRITH CREATURE 4",
+    "ZANDRITH HAZARD 2",
+    "ZANDRITH STARSHIP 3",
+    "ZANDRITH VEHICLE 1",
+    "ZANDRITH BACKGROUND",
+    "ZANDRITH RITUAL 5",
+    "ZANDRITH DISEASE 2",
+    "ZANDRITH COMPUTER 1",
+    "ZANDRITH RESEARCH 2",
+    "ZANDRITH ARMOR 1",
+    "ZANDRITH WEAPON 1",
+    "ZANDRITH DRONE 1",
+  ])("[DATA-032] heading suffix %s counts", (h) => {
+    expect(info([blk("heading", h)]).counted).toBe(true);
+  });
   it("[DATA-032] plain heading does not count", () => {
     expect(info([blk("heading", "Zandrith")]).counted).toBe(false);
   });
@@ -26,7 +57,10 @@ describe("[DATA-032] entryInfo", () => {
     }
   });
   it("[DATA-032] a DEDICATION heading counts its sibling entries", () => {
-    const m = entryInfo([blk("heading", "QORVEL DEDICATION", { entry: "/a/arch/dedication" }), blk("rules", "x", { entry: "/a/arch@1" })]);
+    const m = entryInfo([
+      blk("heading", "QORVEL DEDICATION", { entry: "/a/arch/dedication" }),
+      blk("rules", "x", { entry: "/a/arch@1" }),
+    ]);
     expect(m.get("/a/arch@1")!.counted).toBe(true);
   });
   it("[DATA-032] trait line counts", () => {
@@ -35,7 +69,9 @@ describe("[DATA-032] entryInfo", () => {
   it("[DATA-032] label-led rules and stat blocks count unless class reserved", () => {
     expect(info([blk("rules", "Trigger You fall")]).counted).toBe(true);
     expect(info([blk("stat-block", "Speed 30 feet")]).counted).toBe(true);
-    expect(info([blk("rules", "Trigger You fall", { class: "reserved" })]).counted).toBe(false);
+    expect(
+      info([blk("rules", "Trigger You fall", { class: "reserved" })]).counted,
+    ).toBe(false);
     expect(info([blk("rules", "Nothing here")]).counted).toBe(false);
   });
   it("[DATA-032] LANGUAGES headings count and set langs", () => {
@@ -48,8 +84,18 @@ describe("[DATA-032] entryInfo", () => {
     expect(info([blk("heading", "Q SPELL 3")]).spell).toBe(true);
     expect(info([blk("heading", "Q CREATURE 3")]).noRules).toBe(true);
     expect(info([blk("heading", "Q RESEARCH 3+")]).research).toBe(true);
-    expect(info([blk("rules", "x", { entry: "/a/spell-lists/q" })], "/a/spell-lists/q").spellList).toBe(true);
-    expect(info([blk("rules", "x", { entry: "/a/hacking/sample-stat-blocks/q" })], "/a/hacking/sample-stat-blocks/q").hack).toBe(true);
+    expect(
+      info(
+        [blk("rules", "x", { entry: "/a/spell-lists/q" })],
+        "/a/spell-lists/q",
+      ).spellList,
+    ).toBe(true);
+    expect(
+      info(
+        [blk("rules", "x", { entry: "/a/hacking/sample-stat-blocks/q" })],
+        "/a/hacking/sample-stat-blocks/q",
+      ).hack,
+    ).toBe(true);
   });
   it("[DATA-032] grantsLore for BACKGROUND and FEAT headings only", () => {
     expect(info([blk("heading", "Q BACKGROUND")]).grantsLore).toBe(true);

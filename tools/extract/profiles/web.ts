@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { dropGeometry } from "../geometry.ts";
 import { joinPage, kidsInOrder } from "../join.ts";
-import type { Bbox, BookEntry, ProfileSettings, RawDoc, RawPage, StructNode, Unit } from "../types.ts";
+import type {
+  Bbox,
+  BookEntry,
+  ProfileSettings,
+  RawDoc,
+  RawPage,
+  StructNode,
+  Unit,
+} from "../types.ts";
 
 function mcidsOf(node: StructNode, into: number[]): number[] {
   for (const k of kidsInOrder(node)) {
@@ -31,18 +39,32 @@ function flattenItems(node: StructNode): StructNode {
 }
 
 function unionBox(a: Bbox, b: Bbox): Bbox {
-  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+  return [
+    Math.min(a[0], b[0]),
+    Math.min(a[1], b[1]),
+    Math.max(a[2], b[2]),
+    Math.max(a[3], b[3]),
+  ];
 }
 
-function pageUnits(page: RawPage, kind: BookEntry["kind"], settings: ProfileSettings): Unit[] {
+function pageUnits(
+  page: RawPage,
+  kind: BookEntry["kind"],
+  settings: ProfileSettings,
+): Unit[] {
   let kept = dropGeometry(page, settings, { map: false }).kept;
   if (kind === "errata" && page.struct) {
     const labels = labelMcids(page.struct, new Set());
     kept = kept.filter((i) => i.mcid === undefined || !labels.has(i.mcid));
   }
-  const source = kind === "errata" && page.struct ? { ...page, struct: flattenItems(page.struct) } : page;
+  const source =
+    kind === "errata" && page.struct
+      ? { ...page, struct: flattenItems(page.struct) }
+      : page;
   const units = joinPage(source, kept, settings);
-  return kind === "errata" ? units.map((u) => (u.role === "LI" ? { ...u, role: "ErrataItem" } : u)) : units;
+  return kind === "errata"
+    ? units.map((u) => (u.role === "LI" ? { ...u, role: "ErrataItem" } : u))
+    : units;
 }
 
 const isHeading = (u: Unit): boolean => /^H\d$/.test(u.role);
@@ -67,8 +89,12 @@ function groupFaq(units: Unit[], questionFont: string | undefined): Unit[] {
     } else if (open && !isHeading(u)) {
       if (u.text !== "") open.text += `\n${u.text}`;
       open.bbox = unionBox(open.bbox, u.bbox);
-      if (u.pdfPage > open.pdfPage) open.pageEnd = Math.max(open.pageEnd ?? 0, u.pageEnd ?? u.pdfPage);
-      if (u.needsReview) open.needsReview = [...new Set([...(open.needsReview ?? []), ...u.needsReview])];
+      if (u.pdfPage > open.pdfPage)
+        open.pageEnd = Math.max(open.pageEnd ?? 0, u.pageEnd ?? u.pdfPage);
+      if (u.needsReview)
+        open.needsReview = [
+          ...new Set([...(open.needsReview ?? []), ...u.needsReview]),
+        ];
       if (u.noMcid) open.noMcid = true;
     } else {
       close();
@@ -85,7 +111,13 @@ function groupFaq(units: Unit[], questionFont: string | undefined): Unit[] {
  * (`settings.styledHeadingFonts[0]`) opens a `FaqItem` that absorbs every following unit, one per line,
  * until the next question or a heading (`H1`-`H6`); a `Table` is kept as its own unit right after the item; without a question font nothing is grouped.
  */
-export function webUnits(doc: RawDoc, entry: BookEntry, settings: ProfileSettings): Unit[] {
+export function webUnits(
+  doc: RawDoc,
+  entry: BookEntry,
+  settings: ProfileSettings,
+): Unit[] {
   const units = doc.pages.flatMap((p) => pageUnits(p, entry.kind, settings));
-  return entry.kind === "faq" ? groupFaq(units, settings.styledHeadingFonts?.[0]) : units;
+  return entry.kind === "faq"
+    ? groupFaq(units, settings.styledHeadingFonts?.[0])
+    : units;
 }

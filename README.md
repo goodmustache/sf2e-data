@@ -41,10 +41,10 @@ It lists every source, and each release of that source with its release date, bu
 
 Two channels are published, each with a GitHub Release and a place on the Pages site. See [docs/versioning.md](docs/versioning.md) for when each builds and what a version means.
 
-| Channel | URL | Release |
-|---|---|---|
-| semver | `https://goodmustache.github.io/sf2e-data/v1/index.json` (the root) | Tag and release `vX.Y.Z` |
-| delta | `https://goodmustache.github.io/sf2e-data/delta/v1/index.json` | Prerelease and moving tag `delta` |
+| Channel | URL                                                                 | Release                           |
+| ------- | ------------------------------------------------------------------- | --------------------------------- |
+| semver  | `https://goodmustache.github.io/sf2e-data/v1/index.json` (the root) | Tag and release `vX.Y.Z`          |
+| delta   | `https://goodmustache.github.io/sf2e-data/delta/v1/index.json`      | Prerelease and moving tag `delta` |
 
 The root serves delta until a semver release has a site. Each site has a `version.json` (`channel`, `version`, `commit` and `upstreams`, which records the schema repository, ref and commit it was built with). Each release also carries the bundle archive: `sf2e-data-vX.Y.Z.tar.gz` for semver, and `sf2e-data-<sha>-<run>-<attempt>.tar.gz` for delta. It holds `v1/`, `LICENSE`, `NOTICE`, `LEGAL.md` and `ATTRIBUTION.md`.
 
@@ -80,10 +80,10 @@ A fork publishes both channels under its own name with no code change. Once:
 
 A fork builds with the schema pinned in `package.json` (semver) and the schema's `delta` (delta). Builds run the full checks against the configured schema, so an incompatible schema fails publishing. To use another schema, set these repository variables (Settings, Secrets and variables, Actions, Variables). An empty variable counts as unset.
 
-| Variable | Meaning | Default |
-|---|---|---|
-| `SF2E_SCHEMA_REPO` | The schema repository, `owner/name` | The repository in the `package.json` pin |
-| `SF2E_SCHEMA_VERSION` | A schema tag, `vX.Y.Z`; semver builds only, delta ignores it | The tag in the `package.json` pin |
+| Variable              | Meaning                                                      | Default                                  |
+| --------------------- | ------------------------------------------------------------ | ---------------------------------------- |
+| `SF2E_SCHEMA_REPO`    | The schema repository, `owner/name`                          | The repository in the `package.json` pin |
+| `SF2E_SCHEMA_VERSION` | A schema tag, `vX.Y.Z`; semver builds only, delta ignores it | The tag in the `package.json` pin        |
 
 Only the schema install steps and the delta plan read them, and a fork's own variables never apply to the pull requests it opens here. A schema repository set in `SF2E_SCHEMA_REPO` must publish its own delta channel (Actions enabled there); semver builds need only its tags. After changing a variable, run `publish.yml` by hand for each channel: the schedule compares the delta commit of the configured schema repository with the recorded one, so it misses a changed `SF2E_SCHEMA_VERSION` and a changed repository whose delta commit is the same. See [docs/versioning.md](docs/versioning.md).
 
