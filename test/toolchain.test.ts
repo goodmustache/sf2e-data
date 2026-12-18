@@ -226,3 +226,77 @@ describe("spec tooling in a host project", () => {
     expect(run(command, dir).status).toBe(0);
   });
 });
+
+type Manifest = Record<string, unknown>;
+const DEPENDENCY_SECTIONS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "overrides", "resolutions", "catalog", "catalogs"];
+
+const FORBIDDEN_KEY = /(^|[/>])(typescript|oxlint-tsgolint)(@.*)?$/;
+const FORBIDDEN_ALIAS = /^npm:(typescript|oxlint-tsgolint)(@|$)/;
+const namesForbidden = (key: string): boolean => FORBIDDEN_KEY.test(key);
+const aliasForbidden = (value: string): boolean => FORBIDDEN_ALIAS.test(value);
+
+const walk = (path: string, node: unknown, out: string[]): void => {
+  if (typeof node === "string") {
+    if (aliasForbidden(node)) out.push(`${path}: ${node}`);
+    return;
+  }
+  if (node === null || typeof node !== "object") return;
+  for (const [key, value] of Object.entries(node)) {
+    if (namesForbidden(key)) out.push(`${path}.${key}`);
+    walk(`${path}.${key}`, value, out);
+  }
+};
+
+const forbiddenEntries = (manifest: Manifest): string[] => {
+  const out: string[] = [];
+  const roots: [string, Manifest][] = [["", manifest]];
+  const workspaces = manifest["workspaces"];
+  if (workspaces !== null && typeof workspaces === "object" && !Array.isArray(workspaces)) roots.push(["workspaces", workspaces as Manifest]);
+  for (const [prefix, root] of roots) {
+    for (const section of DEPENDENCY_SECTIONS) {
+      if (section in root) walk(prefix === "" ? section : `${prefix}.${section}`, root[section], out);
+    }
+  }
+  return out;
+};
+
+describe("No TypeScript or tsgolint dependency", () => {
+  const manifests = (): string[] => {
+    const r = spawnSync("git", ["ls-files", "-z", "--", "*package.json"], { cwd: root, encoding: "utf8", env: testEnv() });
+    expect(r.status, r.stderr).toBe(0);
+    return r.stdout.split("\0").filter((f) => f !== "" && !f.startsWith("guard-git/"));
+  };
+  it("[DATA-023] no tracked package.json outside guard-git names typescript or oxlint-tsgolint in any dependency section, override, resolution or catalog", () => {
+    const files = manifests();
+    expect(files).toContain("package.json");
+    const offenders: string[] = [];
+    for (const file of files) {
+      const manifest = JSON.parse(readFileSync(join(root, file), "utf8")) as Manifest;
+      for (const hit of forbiddenEntries(manifest)) offenders.push(`${file} ${hit}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("[DATA-023] the manifest predicate rejects every forbidden form", () => {
+    const forms: Manifest[] = [
+      { dependencies: { typescript: "^6.0.0" } },
+      { devDependencies: { typescript: "*" } },
+      { peerDependencies: { typescript: ">=6" } },
+      { optionalDependencies: { "oxlint-tsgolint": "1.0.0" } },
+      { devDependencies: { ts7: "npm:typescript@7.0.2" } },
+      { overrides: { typescript: "7.0.2" } },
+      { overrides: { foo: { typescript: "7.0.2" } } },
+      { resolutions: { "foo/typescript": "7.0.2" } },
+      { catalog: { typescript: "7.0.2" } },
+      { catalogs: { tools: { "oxlint-tsgolint": "1.0.0" } } },
+      { workspaces: { catalog: { typescript: "7.0.2" } } },
+      { workspaces: { catalogs: { tools: { ts: "npm:typescript@7.0.2" } } } },
+      { overrides: { typescript: { ".": "7.0.2" } } },
+      { devDependencies: { foo: "npm:typescript" } },
+      { devDependencies: { foo: "npm:oxlint-tsgolint" } },
+      { overrides: { "foo>typescript": "7.0.2" } },
+    ];
+    for (const form of forms) expect(forbiddenEntries(form), JSON.stringify(form)).not.toEqual([]);
+    expect(forbiddenEntries({ devDependencies: { oxlint: "1.0.0", tsrs: "7.1.0-rc.5" }, workspaces: ["a"] })).toEqual([]);
+  });
+});
