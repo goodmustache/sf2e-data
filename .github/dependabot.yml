@@ -10,6 +10,7 @@ updates:
       default-days: 7
     commit-message:
       prefix: deps
+    assignees: [XenoPhex]
     groups:
       # Groups run in file order, and a dependency handled by one is skipped by the later ones. A wildcard group would
       # never apply: the pattern-less catch-all counts as more specific and takes its dependencies, so groups name
@@ -39,6 +40,7 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+    assignees: [XenoPhex]
     groups:
       # Actions are pinned to a major, so their updates are mostly majors, each its own PR, and each needs the
       # action references in the workflow tests updated in that PR.

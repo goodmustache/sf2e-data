@@ -1,0 +1,3 @@
+# XenoPhex owns every file, so GitHub asks XenoPhex to review each pull request someone else opens (DATA-033).
+# The main-branch ruleset doesn't require code-owner review, so this requests a review and blocks no merge.
+* @XenoPhex

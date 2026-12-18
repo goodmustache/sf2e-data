@@ -18,6 +18,7 @@ interface Update {
   schedule: { interval: string };
   cooldown?: { "default-days"?: number };
   "commit-message"?: { prefix?: string };
+  assignees?: string[];
   groups?: Record<string, Group>;
   ignore?: { "dependency-name": string; "update-types"?: string[] }[];
 }
@@ -161,6 +162,13 @@ describe("Dependabot configuration", () => {
       );
     expect(bad).toEqual([]);
   });
+
+  it.each(["bun", "github-actions"])(
+    "[DATA-028] assigns %s update PRs to XenoPhex",
+    (ecosystem) => {
+      expect(entry(ecosystem)?.assignees).toEqual(["XenoPhex"]);
+    },
+  );
 
   it("[DATA-028] labels Bun updates deps and Actions updates ci in commit messages", () => {
     expect(entry("bun")?.["commit-message"]).toEqual({ prefix: "deps" });
