@@ -94,4 +94,11 @@ describe("runSweep", () => {
     const r = spawnSync("bun", ["tools/reserved-sweep/sweep.ts", "--bogus"], { encoding: "utf8", env: { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "", LANG: "C" } });
     expect(r.status).toBe(2);
   });
+  it("[DATA-032] a default corpus that cannot be found is exit 2", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "sweep-nogit-"));
+    const script = join(import.meta.dirname, "..", "..", "reserved-sweep", "sweep.ts");
+    const r = spawnSync("bun", [script, "--check"], { cwd, encoding: "utf8", env: { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "", LANG: "C", GIT_CEILING_DIRECTORIES: tmpdir() } });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/^error: /);
+  });
 });

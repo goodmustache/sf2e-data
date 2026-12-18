@@ -55,6 +55,7 @@ bun run spec:check            # spec traceability
 bun run extract [--pdfs <dir>] [--out <dir>] [--force]   # build raw/corpus/ from the PDFs
 bun run corpus find|grep|show|page|cite|errata|check-citations   # read the corpus; cite prints the Rules: line
 bun run extract:verify        # check the built corpus
+bun run reserved:sweep [--check]   # recompute reserved-terms.yaml from raw/corpus (pins kept); --check only reports
 bun run guard                 # no PDFs/raw tracked, legal notices present
 bun run release:check         # package.json version vs. tags and CHANGELOG.md (CI runs it)
 ```
