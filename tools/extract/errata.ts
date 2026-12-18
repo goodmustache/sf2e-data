@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { readBlocksFile } from "./blocks.ts";
 import { classFeature } from "./entries.ts";
 import { writeAtomic } from "./manifest.ts";
 import { printedToPdf } from "./pages.ts";
@@ -141,9 +141,7 @@ export function linkItems(items: Block[], targets: Targets, errataFor: string[],
 }
 
 function readBlocks(out: string, id: string): Block[] {
-  const path = join(out, id, "blocks.jsonl");
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf8").split("\n").filter((l) => l !== "").map((l) => JSON.parse(l) as Block);
+  return readBlocksFile(join(out, id, "blocks.jsonl"));
 }
 
 /** Reads every book's `blocks.jsonl`, links each errata, FAQ and blog source to its `errataFor` books, writes `errata.jsonl` [EXTRACT-023]. */
