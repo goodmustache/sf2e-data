@@ -1,0 +1,34 @@
+# Dependabot version updates (GUARD-030). Hosts take them with a subtree pull; Dependabot reads only a repository's
+# own top-level .github, so this file does nothing inside a host's guard-git/.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+    groups:
+      # Groups run in file order and a dependency handled by one is skipped by the later ones, so oxlint and tsrs,
+      # which supplies the type checker and the type-aware linter oxlint runs and moves with it, come before the
+      # catch-all. A wildcard group would never apply: the pattern-less catch-all counts as more specific and takes
+      # its dependencies, so groups name exact packages.
+      oxlint:
+        patterns: [oxlint, tsrs]
+        update-types: [major, minor, patch]
+      bun-minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      # Actions are pinned to a major, so their updates are mostly majors, each its own PR.
+      actions-minor-and-patch:
+        update-types: [minor, patch]
