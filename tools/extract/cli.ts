@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { readBlocksFile } from "./blocks.ts";
 import { checkCitations, formatProblem } from "./citations.ts";
 import { defaultOut } from "./outdir.ts";
 import { normalizeForSearch } from "./normalize.ts";
@@ -55,15 +56,7 @@ function loadBlock(ctx: Ctx, id: string): Block | undefined {
   let blocks = ctx.books.get(book);
   if (blocks === undefined) {
     blocks = new Map();
-    const path = join(ctx.root, book, "blocks.jsonl");
-    if (existsSync(path)) {
-      for (const l of readFileSync(path, "utf8").split("\n")) {
-        if (l !== "") {
-          const b = JSON.parse(l) as Block;
-          blocks.set(b.id, b);
-        }
-      }
-    }
+    for (const b of readBlocksFile(join(ctx.root, book, "blocks.jsonl"))) blocks.set(b.id, b);
     ctx.books.set(book, blocks);
   }
   return blocks.get(id);

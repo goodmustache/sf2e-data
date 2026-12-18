@@ -132,6 +132,25 @@ describe("Reserved-term check", () => {
     expect(loadReservedTerms(join(dir, "sources"))).toEqual({ terms: [], issues: [{ path: join(dir, "reserved-terms.yaml"), message }] });
   });
 
+  it("[DATA-016] [DATA-032] accepts a non-empty pinned reason", () => {
+    const dir = tempTree({ "reserved-terms.yaml": '- { term: "Qorvel", allowAsName: false, pinned: "hand call" }\n' });
+    expect(loadReservedTerms(join(dir, "sources"))).toEqual({ terms: [{ term: "Qorvel", allowAsName: false, pinned: "hand call" }], issues: [] });
+  });
+
+  it.each(['""', "3", '"  "'])("[DATA-016] [DATA-032] rejects an empty or non-string pinned: %s", (bad) => {
+    const dir = tempTree({ "reserved-terms.yaml": `- { term: "Qorvel", allowAsName: false, pinned: ${bad} }\n` });
+    const { terms, issues } = loadReservedTerms(join(dir, "sources"));
+    expect(terms).toEqual([]);
+    expect(issues).toEqual([{ path: join(dir, "reserved-terms.yaml"), message: "item 0: pinned must be a non-empty string" }]);
+  });
+
+  it("[DATA-016] rejects unknown keys", () => {
+    const dir = tempTree({ "reserved-terms.yaml": '- { term: "Qorvel", allowAsName: false, note: "x" }\n' });
+    const { terms, issues } = loadReservedTerms(join(dir, "sources"));
+    expect(terms).toEqual([]);
+    expect(issues).toEqual([{ path: join(dir, "reserved-terms.yaml"), message: 'item 0: unknown key "note"' }]);
+  });
+
   it("[DATA-016] a document that fails the schema layers is not scanned", () => {
     const root = tempRoot(tree(TERMS(["Zed", false]), withText("About Zed.").replace("TEXT_ORIGIN_ORIGINAL", "NONE")));
     expect(errorsOf(root).some((e) => e.message.includes("Reserved term"))).toBe(false);
