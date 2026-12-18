@@ -22,6 +22,7 @@
     "release:check": "bun scripts/release.mjs check",
     "extract": "bun tools/extract/extract.ts",
     "corpus": "bun tools/extract/cli.ts",
+    "reserved:sweep": "bun tools/reserved-sweep/sweep.ts",
     "extract:verify": "bun tools/extract/verify.ts"
   },
   "dependencies": {
