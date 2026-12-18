@@ -13,7 +13,7 @@ const RESEARCH = /\bRESEARCH \d+\+?$/;
 const LORE_HEADING = /\b(BACKGROUND|FEAT)( \d+\+?)?$/i;
 export const LABEL = /^(Prerequisites?|Trigger|Requirements?|Frequency|Usage|Price|Traditions|Range|Area|Duration|Defense|Heightened|Activate|Saving Throw|Cast|Access|Bulk|Hands|Damage|Critical Success|Success|Failure|Critical Failure|Effect|Languages|Skills|Choose|Additional|Hit Points|Size|Speed|Attribute|Traits|Senses|Targets?|Type|Special|Vulnerabilities|Countermeasures)\b/;
 
-const heritagePath = (e: string): boolean => e.includes("/heritages/") || e.includes("-heritages/");
+export const heritagePath = (e: string): boolean => e.includes("/heritages/") || e.includes("-heritages/");
 
 export function entryInfo(blocks: SweepBlock[]): Map<string, EntryInfo> {
   const dedication = new Set<string>();

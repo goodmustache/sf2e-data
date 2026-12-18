@@ -2,7 +2,7 @@
 import type { MechBlock } from "./mechanics.ts";
 import { containsWord, findWord } from "./text.ts";
 
-const SUFFIX = /\s+(Feats?|Creature|Starships?|Items?|Spell|Hazard|Vehicle|Ritual|Disease|Computer|Research|Weapon|Armor|Cantrip|Focus|Drone|Upgrade|Rune|Companion|Ancestry|Background)(\s+\d+\+?)?$|\s+\d+\+?$|\s*\[[a-z-]+\]/gi;
+export const TYPE_SUFFIX = /\s+(Feats?|Creature|Starships?|Items?|Spell|Hazard|Vehicle|Ritual|Disease|Computer|Research|Weapon|Armor|Cantrip|Focus|Drone|Upgrade|Rune|Companion|Ancestry|Background)(\s+\d+\+?)?$|\s+\d+\+?$|\s*\[[a-z-]+\]/gi;
 const PHRASE = /^[\p{L}][\p{L}\p{N}' \-!]*$/u;
 
 export interface PhraseOptions { keepListed?: boolean }
@@ -47,7 +47,7 @@ export function derivePhrases(mech: MechBlock[], terms: string[], opts: PhraseOp
   const headings = new Set<string>();
   for (const m of mech) {
     if (!m.name) continue;
-    let h = m.text.replace(SUFFIX, "").trim();
+    let h = m.text.replace(TYPE_SUFFIX, "").trim();
     let lh = lowerSame(h);
     for (let k = 0; k < terms.length; k++) {
       const lt = lterms[k] as string;
