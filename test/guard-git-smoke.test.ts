@@ -5,6 +5,7 @@ import {
   copyFileSync,
   cpSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -113,7 +114,9 @@ describe("the host runs guard-git from the subtree", () => {
       "Edit(NOTICE)",
       "Edit(guard-git/**)",
       "Edit(.claude/skills/spec-gap-audit/**)",
-      "Edit(.claude/agents/spec-auditor.md)",
+      ...readdirSync(join(root, "guard-git/agents"))
+        .sort()
+        .map((agent) => `Edit(.claude/agents/${agent})`),
       "Edit(scripts/cli.mjs)",
       "Edit(scripts/repo-guard.mjs)",
     ]);

@@ -242,10 +242,16 @@ describe("hooks on Bun without tree config", () => {
         !f.startsWith("guard-git/"),
     );
     expect(tooling).toEqual([]);
+    const agents = readdirSync(join(root, "guard-git/agents"));
+    expect(agents).toContain("spec-auditor.md");
     const links = {
       ".claude/skills/spec-gap-audit": "../../guard-git/skills/spec-gap-audit",
-      ".claude/agents/spec-auditor.md":
-        "../../guard-git/agents/spec-auditor.md",
+      ...Object.fromEntries(
+        agents.map((a) => [
+          `.claude/agents/${a}`,
+          `../../guard-git/agents/${a}`,
+        ]),
+      ),
     };
     for (const [link, target] of Object.entries(links)) {
       expect(lstatSync(join(root, link)).isSymbolicLink(), link).toBe(true);

@@ -47,7 +47,13 @@
       "Edit(NOTICE)",
       "Edit(guard-git/**)",
       "Edit(.claude/skills/spec-gap-audit/**)",
+      "Edit(.claude/agents/corpus-runner.md)",
+      "Edit(.claude/agents/fix-wave.md)",
+      "Edit(.claude/agents/implementer.md)",
+      "Edit(.claude/agents/reviewer.md)",
+      "Edit(.claude/agents/rules-reviewer.md)",
       "Edit(.claude/agents/spec-auditor.md)",
+      "Edit(.claude/agents/task-reviewer.md)",
       "Edit(scripts/cli.mjs)",
       "Edit(scripts/repo-guard.mjs)"
     ],
