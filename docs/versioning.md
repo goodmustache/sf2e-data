@@ -1,6 +1,6 @@
 # Versioning
 
-sf2e-data uses [Semantic Versioning](https://semver.org/). A release is a git tag `vX.Y.Z` on `main`, with a GitHub Release that carries the bundle archive `sf2e-data-vX.Y.Z.tar.gz`, the release's site and its `version.json`. `version` in `package.json` stays `0.0.0` until the first data release.
+sf2e-data uses [Semantic Versioning](https://semver.org/). A release is a git tag `vX.Y.Z` on `main`, with a GitHub Release that carries the bundle archive `sf2e-data-vX.Y.Z.tar.gz`, the release's site and its `version.json`. `version` in `package.json` stays `0.0.0` until the first data release, which waits for the first records in `sources/`. Telescope's first semver release comes after it, because a semver site needs data on the semver channel.
 
 ## Cutting a release
 
