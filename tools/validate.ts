@@ -47,6 +47,7 @@ import {
   closureErrors,
   entityLocalErrors,
   grantedSpellcastingIds,
+  itemSlotErrors,
   presetChoiceErrors,
   spellcastingErrors,
 } from "./refs.ts";
@@ -586,16 +587,20 @@ export function crossFileChecks(
   }
 
   // DATA-014: spellcasting ids in the final state.
+  const skippedEntities = skipped
+    .flatMap((r) => [
+      ...r.entities.map((e): unknown => e.data),
+      ...r.overrides.map((o) => o.data.entity),
+    ])
+    .filter(isObj);
   const tolerated = new Set<string>();
-  for (const release of skipped) {
-    for (const e of release.entities)
-      grantedSpellcastingIds(e.data).forEach((id) => tolerated.add(id));
-    for (const o of release.overrides)
-      grantedSpellcastingIds(o.data.entity).forEach((id) => tolerated.add(id));
-  }
+  for (const e of skippedEntities)
+    grantedSpellcastingIds(e).forEach((id) => tolerated.add(id));
   add(spellcastingErrors(final, tainted, tolerated));
-  // DATA-013: preset choice ids resolve in the granted entity, in the final state.
+  // DATA-013: preset choice ids resolve in the granted entity or built-in item, in the final state.
   add(presetChoiceErrors(final, tainted));
+  // DATA-015: items and the slots they go into, in the final state.
+  add(itemSlotErrors(final, tainted, skippedEntities));
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */
