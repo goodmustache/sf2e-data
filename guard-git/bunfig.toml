@@ -6,3 +6,6 @@ linker = "isolated"
 
 [run]
 bun = true
+
+[fmt]
+ignorePatterns = []

@@ -21,6 +21,7 @@ The goal is to make sure that every behavior change on this branch is described 
    - the requirement ID(s) in the specs that describe it.
 
    For a change to docs or tests only, map each changed requirement to its citing tests to their assertions instead.
+
 4. **Check what the tests assert.** `spec:check` only proves that a test cites `[ID]`. For each requirement (each changed one, in a branch audit), open the citing tests and compare their assertions with the requirement's distinct facts; list each fact no assertion checks. Probe each fact by keyword across the whole test directory, however large: a test for one requirement often sits under another's `describe`, so don't trust describe-level tags, and don't call a fact untested until the probe finds nothing.
    - A requirement split into children: an index parent (a table or one-line summary) keeps at least one citing test, and its children's facts are cited by the child ID, not the parent.
 5. **Check citations in code.** `spec:check` counts a bracketed `[ID]` anywhere in a test file, including comments and `describe` titles, as a citation, and reads no source file or bare ID. Grep for requirement IDs in source comments, test file headers and `describe` titles, and compare each with the current spec: the ID exists and states what the comment says.
