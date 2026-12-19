@@ -9,6 +9,7 @@ import {
   bodyMemberOf,
   checkMessage,
   enumDesc,
+  type MessageName,
   messageDesc,
   readSchemaVersion,
   schemaVersion,
@@ -185,6 +186,25 @@ describe("schema layers", () => {
       item: {},
     });
     expect(problems).toHaveLength(1);
+  });
+
+  it.each<[string, string, Record<string, unknown>]>([
+    ["Expr", "value", {}],
+    ["Predicate", "test", {}],
+    ["Effect", "kind", { activation: "ACTIVATION_PASSIVE" }],
+    ["GrantEntity", "source", {}],
+    ["ChoicePreset", "value", { choiceId: "c" }],
+    ["PresetPick", "kind", {}],
+    ["ChoiceSet", "options", {}],
+    ["Immunity", "target", {}],
+    ["GrantPlace", "host", {}],
+    ["GrantSlot", "target", { slot: { id: "s", kind: "SLOT_KIND_STORAGE" } }],
+    ["GrantHands", "amount", {}],
+    ["SetSize", "to", {}],
+  ])("[DATA-003] %s.%s is a required oneof", (message, oneof, json) => {
+    expect(checkMessage(message as MessageName, json)).toEqual([
+      `${oneof}: exactly one field is required in oneof [required]`,
+    ]);
   });
 
   it("[DATA-009] protovalidate rejects an empty required oneof", () => {

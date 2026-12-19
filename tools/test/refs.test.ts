@@ -5,6 +5,7 @@ import {
   closureErrors,
   collectRefs,
   entityLocalErrors,
+  itemSlotErrors,
   latestContributor,
   spellcastingErrors,
 } from "../refs.ts";
@@ -1723,6 +1724,1011 @@ describe("reference closure within the selection a release's source implies [DAT
       ).map((e) => e.message),
     ).toEqual([
       "references `trait.general`, which only releases outside those `b` builds on as of its release define",
+    ]);
+  });
+});
+
+describe("gear reference keys [DATA-011]", () => {
+  const tree = (extra: string): Record<string, string> =>
+    validTree({
+      "demo/2026-01-01/entities/item/item.example.yaml":
+        ENTITY("item.example", { body: "item: { level: 0 }" }) + extra,
+    });
+  const unknown = (id: string): string[] => [`references unknown id \`${id}\``];
+  const modify = (items: unknown, change: unknown = { die: 8 }) =>
+    `effects: ${JSON.stringify([eff({ modifyItem: { items, ...(change as object) } })])}\n`;
+
+  it.each([
+    ["groupIds", modify({ weapon: [{ groupIds: ["weapon-group.gone"] }] })],
+    [
+      "damageTypeIds",
+      modify({ weapon: [{ damageTypeIds: ["damage-type.gone"] }] }),
+    ],
+    ["itemIds", modify({ itemIds: ["item.gone"] })],
+    ["hasInstalledIds", modify({ hasInstalledIds: ["item.gone"] })],
+  ])("[DATA-011] %s entries are entity ids", (key, extra) => {
+    const id = /"((?:weapon-group|damage-type|item)\.gone)"/.exec(extra)![1]!;
+    expect(extra).toContain(key);
+    expect(messages(tree(extra))).toEqual(unknown(id));
+  });
+  it.each([
+    ["baseItemId", { baseItemId: "item.gone" }],
+    ["builtIn itemId", { builtIn: [{ id: "part", itemId: "item.gone" }] }],
+  ])("[DATA-011] %s is an entity id", (_, fields) => {
+    const files = validTree({
+      "demo/2026-01-01/entities/item/item.example.yaml": ENTITY(
+        "item.example",
+        { body: `item: ${JSON.stringify({ level: 0, ...fields })}` },
+      ),
+    });
+    expect(messages(files)).toEqual(unknown("item.gone"));
+  });
+  it("[DATA-011] an unknown GrantEntity.place.itemId is one error", () => {
+    const grant = eff({
+      grantEntity: { entityId: "item.example", place: { itemId: "item.gone" } },
+    });
+    expect(messages(tree(`effects: ${JSON.stringify([grant])}\n`))).toEqual(
+      unknown("item.gone"),
+    );
+  });
+  it("[DATA-011] unarmedAttackIds entries are entity ids", () => {
+    const { refs, stray } = collectRefs({
+      unarmedAttackIds: ["item.fist", "item.jaws"],
+    });
+    expect([...refs]).toEqual(["item.fist", "item.jaws"]);
+    expect(stray).toEqual([]);
+  });
+  it("[DATA-011] ChoiceOption.trait is read by name, never by value", () => {
+    const pick = eff({
+      choiceSet: {
+        id: "c",
+        optionList: {
+          options: [
+            { id: "a", label: "A", trait: { name: "gone", value: "d4" } },
+          ],
+        },
+      },
+    });
+    expect(messages(tree(`effects: ${JSON.stringify([pick])}\n`))).toEqual(
+      unknown("trait.gone"),
+    );
+  });
+  it("[DATA-011] occupantTraits, removeTraits and addTraits are trait names", () => {
+    const { refs } = collectRefs({
+      slots: [{ occupantTraits: [{ name: "a" }] }],
+      modifyItem: { removeTraits: [{ name: "b" }], addTraits: [{ name: "c" }] },
+    });
+    expect([...refs].sort()).toEqual(["trait.a", "trait.b", "trait.c"]);
+  });
+});
+
+describe("gear choice references [DATA-013]", () => {
+  const options = (id: string, ...opts: unknown[]): Record<string, unknown> =>
+    eff({ choiceSet: { id, optionList: { options: opts } } });
+  const withTrait = { id: "a", label: "A", trait: { name: "agile" } };
+  const plain = { id: "a", label: "A" };
+  const config = (field: string): Record<string, unknown> =>
+    eff({
+      grantEntity: { entityId: "item.a", weaponConfig: { [field]: "c" } },
+    });
+  const missing = (what: string): string[] => [
+    `${what} \`c\` names no ChoiceSet in this entity`,
+  ];
+
+  it.each([
+    [
+      "WeaponConfig damageTypeChoice",
+      config("damageTypeChoice"),
+      options("c", plain),
+    ],
+    ["WeaponConfig groupChoice", config("groupChoice"), options("c", plain)],
+    [
+      "WeaponConfig traitsChoice",
+      config("traitsChoice"),
+      options("c", withTrait),
+    ],
+    [
+      "ModifyItem traitsChoice",
+      eff({
+        modifyItem: { items: { itemIds: ["item.a"] }, traitsChoice: "c" },
+      }),
+      options("c", plain, withTrait),
+    ],
+    [
+      "WeaponMatch fromChoice",
+      eff({ modifyItem: { items: { weapon: [{ fromChoice: "c" }] } } }),
+      choice("c"),
+    ],
+    [
+      "WeaponMatch fromChoice",
+      eff({
+        modifier: {
+          selector: {
+            target: "SELECTOR_TARGET_STRIKE_DAMAGE",
+            weapon: { fromChoice: "c" },
+          },
+        },
+      }),
+      choice("c"),
+    ],
+    [
+      "Term choiceId",
+      term({ kind: "TERM_KIND_GEAR", choiceId: "c" }),
+      choice("c"),
+    ],
+    [
+      "REF_KIND_TRACKING choiceId",
+      eff({
+        modifier: {
+          value: { ref: { kind: "REF_KIND_TRACKING", choiceId: "c" } },
+        },
+      }),
+      eff({
+        choiceSet: {
+          id: "c",
+          filter: { kind: "ENTITY_KIND_ITEM", owned: true },
+        },
+      }),
+    ],
+  ])("[DATA-013] %s must name a ChoiceSet in the entity", (what, ref, set) => {
+    expect(local(ref)).toEqual(missing(what));
+    expect(local(set, ref)).toEqual([]);
+  });
+  it("[DATA-013] a redundantGrant is checked like any GrantEntity", () => {
+    const redundant = (extra: object): Record<string, unknown> =>
+      eff({ grantProficiency: { redundantGrant: extra } });
+    expect(local(redundant({ choiceId: "c" }))).toEqual(
+      missing("GrantEntity choiceId"),
+    );
+    expect(
+      local(redundant({ entityId: "feat.a", invested: true })),
+    ).toHaveLength(1);
+  });
+  it("[DATA-013] a GEAR term or a TRACKING ref needs no choiceId", () => {
+    expect(local(term({ kind: "TERM_KIND_GEAR" }))).toEqual([]);
+    expect(
+      local(
+        eff({ modifier: { value: { ref: { kind: "REF_KIND_TRACKING" } } } }),
+      ),
+    ).toEqual([]);
+  });
+  it("[DATA-013] traitsChoice names an optionList with a trait", () => {
+    const problem = [
+      "WeaponConfig traitsChoice `c` names a ChoiceSet with no option that has a `trait`",
+    ];
+    expect(local(options("c", plain), config("traitsChoice"))).toEqual(problem);
+    expect(local(choice("c"), config("traitsChoice"))).toEqual(problem);
+  });
+  it("[DATA-013] a TRACKING choiceId names a choice that can pick a weapon", () => {
+    const ref = eff({
+      modifier: {
+        value: { ref: { kind: "REF_KIND_TRACKING", choiceId: "c" } },
+      },
+    });
+    const filter = (f: unknown): Record<string, unknown> =>
+      eff({ choiceSet: { id: "c", filter: f } });
+    const problem = [
+      "REF_KIND_TRACKING choiceId `c` names a ChoiceSet that cannot pick a weapon",
+    ];
+    expect(local(choice("c"), ref)).toEqual(problem);
+    expect(local(options("c", plain), ref)).toEqual(problem);
+    expect(local(filter({ kind: "ENTITY_KIND_FEAT" }), ref)).toEqual(problem);
+    const ofItems = (match: object): string[] =>
+      local(filter({ kind: "ENTITY_KIND_ITEM", item: match }), ref);
+    expect(ofItems({ kinds: ["ITEM_KIND_OTHER"] })).toEqual(problem);
+    expect(ofItems({ kinds: ["ITEM_KIND_WEAPON"] })).toEqual([]);
+    expect(ofItems({ kinds: ["ITEM_KIND_SHIELD"] })).toEqual([]);
+    expect(ofItems({ kinds: ["ITEM_KIND_OTHER", "ITEM_KIND_ARMOR"] })).toEqual(
+      [],
+    );
+    expect(
+      ofItems({ kinds: ["ITEM_KIND_AUGMENTATION"], weapon: [{}] }),
+    ).toEqual([]);
+    expect(local(filter({ owned: true }), ref)).toEqual([]);
+    const ids = (...list: string[]): Record<string, unknown> =>
+      eff({ choiceSet: { id: "c", explicit: { ids: list } } });
+    expect(local(ids("feat.a", "item.a"), ref)).toEqual([]);
+  });
+
+  const item = (
+    effects: unknown[],
+    variants: unknown[][],
+    extra: Record<string, unknown> = {},
+  ): string[] =>
+    entityLocalErrors({
+      id: "item.x",
+      effects,
+      item: {
+        variants: variants.map((v, i) => ({
+          grade: i === 0 ? "ITEM_GRADE_TACTICAL" : "ITEM_GRADE_ADVANCED",
+          ...(v.length > 0 && { effects: v }),
+          ...(i === 0 && extra),
+        })),
+      },
+    });
+  const pickTerm = term({
+    kind: "TERM_KIND_CHOICE_EQUALS",
+    choiceId: "c",
+    value: "feat.a",
+  });
+  it("[DATA-013] one choice id in two variants passes, twice in one fails", () => {
+    expect(item([choice("c")], [[choice("c")], [choice("c")]])).toEqual([]);
+    expect(item([], [[choice("c"), choice("c")], [choice("c")]])).toEqual([
+      "duplicate ChoiceSet id `c` in variant ITEM_GRADE_TACTICAL",
+    ]);
+  });
+  it("[DATA-013] effect and spellcasting ids are unique within one list", () => {
+    const cast = eff({ id: "e", grantSpellcasting: { id: "s" } });
+    expect(item([cast], [[cast], [cast]])).toEqual([]);
+    expect(item([], [[eff({ id: "e" }), eff({ id: "e" })]])).toEqual([
+      "duplicate effect id `e` in variant ITEM_GRADE_TACTICAL",
+    ]);
+  });
+  it("[DATA-013] a variant's effects resolve in the variant's own list", () => {
+    expect(item([], [[choice("c"), pickTerm]])).toEqual([]);
+    expect(item([choice("c")], [[pickTerm], [choice("c")]])).toEqual([
+      "Term choiceId `c` names no ChoiceSet in variant ITEM_GRADE_TACTICAL",
+    ]);
+    expect(item([pickTerm], [[choice("c")]])).toEqual([
+      "Term choiceId `c` names no ChoiceSet in the item's own effects",
+    ]);
+  });
+  it("[DATA-013] another field of a variant without effects resolves in the item's", () => {
+    const slots = {
+      slots: [{ id: "s", accepts: [{ weapon: [{ fromChoice: "c" }] }] }],
+    };
+    expect(item([choice("c")], [[]], slots)).toEqual([]);
+    expect(item([choice("c")], [[choice("d")]], slots)).toEqual([
+      "WeaponMatch fromChoice `c` names no ChoiceSet in variant ITEM_GRADE_TACTICAL",
+    ]);
+  });
+  it("[DATA-013] a field of the item outside effects resolves in any list", () => {
+    const entity = (id: string): string[] =>
+      entityLocalErrors({
+        id: "item.x",
+        item: {
+          upgradesApplyTo: [{ fromChoice: id }],
+          variants: [{ grade: "ITEM_GRADE_TACTICAL", effects: [choice("c")] }],
+        },
+      });
+    expect(entity("c")).toEqual([]);
+    expect(entity("d")).toEqual([
+      "WeaponMatch fromChoice `d` names no ChoiceSet in this entity",
+    ]);
+  });
+  it("[DATA-013] a bad reference in a variant is one error", () => {
+    const bad = { upgradesApplyTo: [{ fromChoice: "d" }] };
+    expect(item([], [[]], bad)).toEqual([
+      "WeaponMatch fromChoice `d` names no ChoiceSet in this entity",
+    ]);
+  });
+  it("[DATA-013] a toggle resolves in its own effects list", () => {
+    const toggle = eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t" });
+    const t = term({ kind: "TERM_KIND_TOGGLE_ACTIVE", value: "t" });
+    expect(item([], [[toggle, t]])).toEqual([]);
+    expect(item([toggle], [[t]])).toEqual([
+      "TERM_KIND_TOGGLE_ACTIVE names toggle `t`, which no effect in variant ITEM_GRADE_TACTICAL declares",
+    ]);
+  });
+});
+
+describe("gear conventions in one entity [DATA-015]", () => {
+  it.each([
+    ["SELECTOR_TARGET_WEAPON_PROFICIENCY", "weapon"],
+    ["SELECTOR_TARGET_ARMOR_PROFICIENCY", "armor"],
+  ])("[DATA-015] on %s, `%s` stands in for the key", (target, field) => {
+    const selector = (extra: Record<string, unknown>): string[] =>
+      local(eff({ grantProficiency: { selector: { target, ...extra } } }));
+    expect(selector({})).toEqual([
+      `selector ${target} has key \`\`; expected a key (this target requires one)`,
+    ]);
+    expect(selector({ [field]: {} })).toEqual([]);
+  });
+  it.each([
+    ["choiceId", "c"],
+    ["deityDivineSkill", true],
+  ])(
+    "[DATA-015] a GrantProficiency with %s has a SKILL selector without a key",
+    (field, value) => {
+      const selector = { target: "SELECTOR_TARGET_SKILL" };
+      const skill = eff({ grantProficiency: { selector, [field]: value } });
+      expect(local(choice("c"), skill)).toEqual([]);
+      const problem = [
+        "selector SELECTOR_TARGET_SKILL has key ``; expected a key (this target requires one)",
+      ];
+      expect(local(eff({ grantProficiency: { selector } }))).toEqual(problem);
+      expect(local(choice("c"), skill, sel("SELECTOR_TARGET_SKILL"))).toEqual(
+        problem,
+      );
+      const other = (extra: object): string[] =>
+        local(
+          choice("c"),
+          eff({
+            grantProficiency: {
+              selector: { ...selector, ...extra },
+              [field]: value,
+            },
+          }),
+        );
+      expect(other({ key: "athletics" })).toEqual([
+        "selector SELECTOR_TARGET_SKILL has key `athletics`; expected a `skill.<x>` entity id",
+      ]);
+      expect(other({ target: "SELECTOR_TARGET_SAVE" })).toEqual([
+        "selector SELECTOR_TARGET_SAVE has key ``; expected a key (this target requires one)",
+      ]);
+    },
+  );
+  it("[DATA-015] a BULK_LIMIT selector takes a key", () => {
+    expect(local(sel("SELECTOR_TARGET_BULK_LIMIT", "maximum"))).toEqual([]);
+  });
+  it("[DATA-015] `label` is set with modifyItem.area on a passive effect", () => {
+    expect(
+      local(eff({ label: "L", modifyItem: { items: {}, area: {} } })),
+    ).toEqual([]);
+    expect(local(eff({ label: "L", modifyItem: { items: {} } }))).toEqual([
+      "`label` is set but activation is ACTIVATION_PASSIVE, not ACTIVATION_TOGGLED",
+    ]);
+  });
+
+  const fields = {
+    state: "ITEM_STATE_WORN",
+    grade: "ITEM_GRADE_TACTICAL",
+    invested: true,
+  };
+  it("[DATA-015] item fields on a grant of another kind are one error", () => {
+    const grant = (entityId: string): Record<string, unknown> =>
+      eff({ grantEntity: { entityId, ...fields } });
+    expect(local(grant("item.a"))).toEqual([]);
+    expect(local(grant("feat.a"))).toEqual([
+      "GrantEntity of `feat.a` sets `state`, `grade`, `invested`, which apply only to an item",
+    ]);
+  });
+  it.each([
+    ["state", "ITEM_STATE_WORN"],
+    ["grade", "ITEM_GRADE_TACTICAL"],
+    ["invested", true],
+    ["place", { body: true }],
+    ["separate", true],
+    ["implantExempt", true],
+    ["charge", {}],
+    ["weaponConfig", {}],
+  ])("[DATA-015] `%s` applies only to a granted item", (field, value) => {
+    const grant = (entityId: string): string[] =>
+      local(eff({ grantEntity: { entityId, [field]: value } }));
+    expect(grant("item.a")).toEqual([]);
+    expect(grant("feat.a")).toEqual([
+      `GrantEntity of \`feat.a\` sets \`${field}\`, which apply only to an item`,
+    ]);
+  });
+  it("[DATA-015] item fields on a granted choice need a choice that can pick an item", () => {
+    const grant = eff({ grantEntity: { choiceId: "c", ...fields } });
+    const set = (extra: Record<string, unknown>): Record<string, unknown> =>
+      eff({ choiceSet: { id: "c", ...extra } });
+    const problem = [
+      "GrantEntity of choice `c` sets `state`, `grade`, `invested`, which apply only to an item",
+    ];
+    expect(local(choice("c"), grant)).toEqual(problem);
+    expect(
+      local(set({ filter: { kind: "ENTITY_KIND_SPELL" } }), grant),
+    ).toEqual(problem);
+    expect(local(set({ filter: { kind: "ENTITY_KIND_ITEM" } }), grant)).toEqual(
+      [],
+    );
+    expect(
+      local(set({ explicit: { ids: ["feat.a", "item.a"] } }), grant),
+    ).toEqual([]);
+    expect(local(grant)).toEqual([
+      "GrantEntity choiceId `c` names no ChoiceSet in this entity",
+    ]);
+  });
+});
+
+describe("items in slots on the final state [DATA-015]", () => {
+  const dir = "demo/2026-01-01/entities";
+  const item = (id: string, body: object, effects: unknown[] = []): object => ({
+    [`${dir}/item/${id}.yaml`]:
+      ENTITY(id, {
+        body: `item: ${JSON.stringify({ level: 0, bulk: { kind: "BULK_KIND_LIGHT" }, ...body })}`,
+      }) + (effects.length > 0 ? `effects: ${JSON.stringify(effects)}\n` : ""),
+  });
+  const feat = (...effects: unknown[]): object => ({
+    [`${dir}/feat/feat.example.yaml`]: `${ENTITY("feat.example")}effects: ${JSON.stringify(effects)}\n`,
+  });
+  const errors = (...files: object[]): { path: string; message: string }[] => {
+    const root = tempRoot(validTree(Object.assign({}, ...files)));
+    return validateRoot(root).map((e) => ({
+      path: e.path.slice(join(root, dir).length + 1),
+      message: e.message,
+    }));
+  };
+  const slot = (kind: string, extra: object = {}): object => ({
+    id: "s",
+    kind: `SLOT_KIND_${kind}`,
+    ...extra,
+  });
+  const grant = (entityId: string, extra: object = {}): object =>
+    eff({ grantEntity: { entityId, ...extra } });
+  const host = (...slots: object[]): object => item("item.host", { slots });
+  const part = (installsInto?: string[]): object =>
+    item("item.part", installsInto ? { installsInto } : {});
+
+  it("[DATA-015] a slot id twice in one list is one error", () => {
+    const two = [slot("STORAGE"), slot("STORAGE")];
+    const grade = (g: string, slots: object[]): object => ({
+      grade: `ITEM_GRADE_${g}`,
+      slots,
+    });
+    expect(errors(host(...two))).toHaveLength(1);
+    expect(
+      errors(item("item.host", { variants: [grade("TACTICAL", two)] })),
+    ).toHaveLength(1);
+    expect(
+      errors(
+        item("item.host", {
+          variants: [
+            grade("TACTICAL", [slot("STORAGE")]),
+            grade("ADVANCED", [slot("STORAGE")]),
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  const accepts = { accepts: [{ itemIds: ["item.part"] }] };
+  /** The error for item.part in a slot of `kinds` that it doesn't list, on the file that claims it. */
+  const misfit = (
+    path: string,
+    claim: string,
+    where: string,
+    kinds: string,
+  ) => ({
+    path,
+    message: `${claim} \`item.part\` in a ${kinds} slot ${where}, but the item's \`installsInto\` does not list that kind`,
+  });
+  const FEAT = "feat/feat.example.yaml";
+  const HOST = "item/item.host.yaml";
+  const STONE = "SLOT_KIND_STONE";
+  const put = (place: object): object => grant("item.part", { place });
+  const inHost = put({ itemId: "item.host" });
+
+  it("[DATA-015] an item a slot accepts by id lists the slot's kind in installsInto", () => {
+    const problem = [misfit(HOST, "`accepts` takes", "of `item.host`", STONE)];
+    expect(errors(host(slot("STONE", accepts)), part())).toEqual(problem);
+    expect(errors(host(slot("STONE", accepts)), part([STONE]))).toEqual([]);
+    const twice = { accepts: [...accepts.accepts, ...accepts.accepts] };
+    expect(errors(host(slot("STONE", twice)), part())).toEqual(problem);
+    const inVariant = item("item.host", {
+      variants: [
+        { grade: "ITEM_GRADE_TACTICAL", slots: [slot("STONE", accepts)] },
+      ],
+    });
+    expect(errors(inVariant, part())).toEqual(problem);
+  });
+  it("[DATA-015] an item a granted slot accepts by id lists its kind", () => {
+    const add = feat(
+      eff({ grantSlot: { slot: slot("STONE", accepts), body: true } }),
+    );
+    expect(errors(add, part())).toEqual([
+      misfit(FEAT, "`accepts` takes", "that `feat.example` grants", STONE),
+    ]);
+    expect(errors(add, part([STONE]))).toEqual([]);
+  });
+  it.each(["STORAGE", "WEAPON_MOUNT", "SHIELD_MOUNT"])(
+    "[DATA-015] an item in a %s slot needs no installsInto",
+    (kind) => {
+      expect(errors(host(slot(kind, accepts)), part())).toEqual([]);
+    },
+  );
+  it("[DATA-015] each entity that puts an item in a slot it doesn't fit has one error", () => {
+    const place = put({ itemId: "item.host", slot: "s" });
+    const placed = misfit(FEAT, "GrantPlace puts", "of `item.host`", STONE);
+    const kit = { ...placed, path: "item/item.kit.yaml" };
+    const files = [part(), feat(grant("item.host"), place)];
+    expect(errors(host(slot("STONE")), ...files)).toEqual([placed]);
+    expect(
+      errors(host(slot("STONE")), ...files, item("item.kit", {}, [place])),
+    ).toEqual(expect.arrayContaining([placed, kit]));
+    expect(
+      errors(host(slot("STONE")), ...files, item("item.kit", {}, [place])),
+    ).toHaveLength(2);
+    const both = errors(host(slot("STONE", accepts)), ...files);
+    expect(both.map((e) => e.path).sort()).toEqual([FEAT, HOST]);
+  });
+  it("[DATA-015] a choice that offers an item twice has one error for its place", () => {
+    const pick = eff({
+      choiceSet: { id: "c", explicit: { ids: ["item.part", "item.part"] } },
+    });
+    const place = eff({
+      grantEntity: { choiceId: "c", place: { itemId: "item.host", slot: "s" } },
+    });
+    const grants = new Map<string, Resolved>(
+      Object.entries({
+        "item.host": { item: { slots: [slot("STONE")] } },
+        "item.part": { item: {} },
+        "feat.a": { effects: [grant("item.host"), pick, place] },
+      }).map(([id, json]) => [
+        id,
+        { json: { id, ...json }, path: id, contributors: [] },
+      ]),
+    );
+    expect(itemSlotErrors(grants)).toEqual([
+      misfit("feat.a", "GrantPlace puts", "of `item.host`", STONE),
+    ]);
+  });
+  it("[DATA-015] a PATCH that leaves the claim alone isn't blamed", () => {
+    const patch = (id: string, mask: string, body: object): object => ({
+      "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+      [`demo/2026-06-01/overrides/${id}.yaml`]: `targetId: ${id}\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity: ${JSON.stringify({ id, ...body })}\n`,
+    });
+    const name = (id: string): object => patch(id, "name", { name: "Other" });
+    const level = patch("item.part", "item.level", { item: { level: 1 } });
+    const claims = [
+      part(),
+      host(slot("STONE", accepts)),
+      feat(
+        grant("item.host"),
+        inHost,
+        eff({ grantSlot: { slot: slot("STONE", accepts), body: true } }),
+      ),
+    ];
+    for (const later of [level, name("item.host"), name("feat.example")])
+      expect(
+        errors(...claims, later)
+          .map((e) => e.path)
+          .sort(),
+      ).toEqual([FEAT, FEAT, HOST]);
+    const slots = patch("item.host", "item.slots", {
+      item: { slots: [slot("STONE", accepts)] },
+    });
+    const root = tempRoot(
+      validTree({ ...part(), ...host(slot("STONE")), ...slots }),
+    );
+    expect(validateRoot(root).map((e) => e.path)).toEqual([
+      join(root, "demo/2026-06-01/overrides/item.host.yaml"),
+    ]);
+  });
+  it("[DATA-015] a placed item with no slot named passes when one of the host's slots needs nothing", () => {
+    expect(
+      errors(
+        host(slot("STONE"), { id: "bag", kind: "SLOT_KIND_STORAGE" }),
+        part(),
+        feat(
+          grant("item.host"),
+          grant("item.part", { place: { itemId: "item.host" } }),
+        ),
+      ),
+    ).toEqual([]);
+  });
+  const weapon = {
+    weapon: {
+      category: "WEAPON_CATEGORY_SIMPLE",
+      upgradeSlots: 1,
+    },
+  };
+  const armor = {
+    armor: { category: "ARMOR_CATEGORY_LIGHT", upgradeSlots: 1 },
+  };
+  const grants = feat(grant("item.host"), inHost);
+  it.each([
+    ["weapon", weapon],
+    ["armor", armor],
+    ["variant", { variants: [{ grade: "ITEM_GRADE_TACTICAL", ...armor }] }],
+  ])(
+    "[DATA-015] an item placed in the upgrade slots of a host (%s) lists UPGRADE or CHARM",
+    (_, body) => {
+      const files = [item("item.host", body), grants];
+      expect(errors(...files, part())).toEqual([
+        misfit(
+          FEAT,
+          "GrantPlace puts",
+          "of `item.host`",
+          "SLOT_KIND_UPGRADE or SLOT_KIND_CHARM",
+        ),
+      ]);
+      expect(errors(...files, part(["SLOT_KIND_UPGRADE"]))).toEqual([]);
+      expect(errors(...files, part(["SLOT_KIND_CHARM"]))).toEqual([]);
+    },
+  );
+  it("[DATA-015] every item host has a CHARM slot that no data lists", () => {
+    const charm = part(["SLOT_KIND_CHARM"]);
+    expect(errors(host(slot("STONE")), charm, grants)).toEqual([]);
+    expect(errors(host(), charm, grants)).toEqual([]);
+    expect(errors(host(), part([STONE]), grants)).toEqual([
+      misfit(FEAT, "GrantPlace puts", "of `item.host`", "SLOT_KIND_CHARM"),
+    ]);
+    const two = host(slot("STONE"), { id: "t", kind: STONE });
+    expect(errors(two, part(), grants)).toEqual([
+      misfit(
+        FEAT,
+        "GrantPlace puts",
+        "of `item.host`",
+        "SLOT_KIND_STONE or SLOT_KIND_CHARM",
+      ),
+    ]);
+    const noUpgrades = item("item.host", {
+      weapon: { category: "WEAPON_CATEGORY_SIMPLE" },
+    });
+    expect(errors(noUpgrades, part(["SLOT_KIND_UPGRADE"]), grants)).toEqual([
+      misfit(FEAT, "GrantPlace puts", "of `item.host`", "SLOT_KIND_CHARM"),
+    ]);
+    // A named slot is that slot alone.
+    const named = put({ itemId: "item.host", slot: "s" });
+    expect(
+      errors(host(slot("STONE")), charm, feat(grant("item.host"), named)),
+    ).toHaveLength(1);
+  });
+  it("[DATA-015] an item placed on the body needs no slot, and in a body slot lists its kind", () => {
+    const add = eff({ grantSlot: { slot: slot("STONE"), body: true } });
+    expect(errors(part(), feat(put({ body: true })))).toEqual([]);
+    expect(errors(part(), feat(add, put({ body: true })))).toEqual([]);
+    const inSlot = feat(add, put({ body: true, slot: "s" }));
+    expect(errors(part(), inSlot)).toEqual([
+      misfit(FEAT, "GrantPlace puts", "of the body", STONE),
+    ]);
+    expect(errors(part([STONE]), inSlot)).toEqual([]);
+  });
+
+  it("[DATA-015] GrantPlace.itemId names a granted item", () => {
+    const place = grant("item.part", { place: { itemId: "item.host" } });
+    const files = [host(slot("STORAGE")), part()];
+    expect(errors(...files, feat(place))).toEqual([
+      {
+        path: "feat/feat.example.yaml",
+        message:
+          "GrantPlace itemId `item.host` names no item that an entity grants the character",
+      },
+    ]);
+    expect(
+      errors(...files, item("item.kit", {}, [grant("item.host")]), feat(place)),
+    ).toEqual([]);
+    const pick = eff({
+      choiceSet: { id: "c", explicit: { ids: ["item.host"] } },
+    });
+    expect(
+      errors(
+        ...files,
+        feat(pick, eff({ grantEntity: { choiceId: "c" } }), place),
+      ),
+    ).toEqual([]);
+  });
+  it("[DATA-015] a host that a filter of the same entity may grant isn't reported", () => {
+    const pick = eff({
+      choiceSet: { id: "c", filter: { kind: "ENTITY_KIND_ITEM" } },
+    });
+    const place = grant("item.part", { place: { itemId: "item.host" } });
+    const files = [host(slot("STORAGE")), part()];
+    expect(
+      errors(
+        ...files,
+        feat(pick, eff({ grantEntity: { choiceId: "c" } }), place),
+      ),
+    ).toEqual([]);
+    expect(errors(...files, feat(pick, place))).toHaveLength(1);
+    const choose = (set: object): object =>
+      feat(
+        eff({ choiceSet: { id: "c", ...set } }),
+        eff({ grantEntity: { choiceId: "c" } }),
+        place,
+      );
+    for (const set of [
+      { filter: { kind: "ENTITY_KIND_FEAT" } },
+      { explicit: { ids: ["item.part"] } },
+    ])
+      expect(errors(...files, choose(set))).toHaveLength(1);
+  });
+  it("[DATA-015] a placed choice that also offers another kind of entity checks only its items", () => {
+    const pick = eff({
+      choiceSet: { id: "c", explicit: { ids: ["item.part", "feat.other"] } },
+    });
+    const place = eff({
+      grantEntity: { choiceId: "c", place: { itemId: "item.host" } },
+    });
+    const other = { [`${dir}/feat/feat.other.yaml`]: ENTITY("feat.other") };
+    const files = [other, host(slot("STONE"))];
+    expect(
+      errors(...files, part([STONE]), feat(grant("item.host"), pick, place)),
+    ).toEqual([]);
+  });
+  it("[DATA-015] grants and slots of skipped releases count, and tainted entities aren't reported", () => {
+    const entity = (id: string, json: object): [string, Resolved] => [
+      id,
+      { json: { id, ...json }, path: id, contributors: [] },
+    ];
+    const bay = { id: "bay", kind: "SLOT_KIND_STORAGE" };
+    const final = new Map([
+      entity("item.host", { item: {} }),
+      entity("item.part", { item: {} }),
+      entity("feat.a", {
+        effects: [
+          grant("item.part", { place: { itemId: "item.host", slot: "bay" } }),
+        ],
+      }),
+    ]);
+    const skipped = {
+      effects: [
+        grant("item.host"),
+        { grantSlot: { slot: bay, items: { itemIds: ["item.host"] } } },
+      ],
+    };
+    expect(itemSlotErrors(final)).toHaveLength(1);
+    expect(itemSlotErrors(final, new Set(), [skipped])).toEqual([]);
+    expect(itemSlotErrors(final, new Set(["feat.a"]))).toEqual([]);
+    expect(itemSlotErrors(final, new Set(["item.host"]))).toEqual([]);
+  });
+  it("[DATA-015] GrantPlace.slot names a slot of the host or a granted one", () => {
+    const place = (p: object): object => grant("item.part", { place: p });
+    const files = [host(slot("STORAGE")), part()];
+    const inBay = place({ itemId: "item.host", slot: "bay" });
+    expect(errors(...files, feat(grant("item.host"), inBay))).toEqual([
+      {
+        path: "feat/feat.example.yaml",
+        message: "GrantPlace slot `bay` names no slot of `item.host`",
+      },
+    ]);
+    const bay = { id: "bay", kind: "SLOT_KIND_STORAGE" };
+    const add = (target: object): object =>
+      eff({ grantSlot: { slot: bay, ...target } });
+    expect(
+      errors(
+        ...files,
+        feat(
+          add({ items: { itemIds: ["item.host"] } }),
+          grant("item.host"),
+          inBay,
+        ),
+      ),
+    ).toEqual([]);
+    const inBody = place({ body: true, slot: "bay" });
+    expect(errors(...files, feat(inBody))).toEqual([
+      {
+        path: "feat/feat.example.yaml",
+        message: "GrantPlace slot `bay` names no slot of the body",
+      },
+    ]);
+    expect(errors(...files, feat(add({ body: true }), inBody))).toEqual([]);
+  });
+
+  it("[DATA-015] GrantPlace.itemId names an item, not another entity", () => {
+    const toFeat = put({ itemId: "feat.other" });
+    const other = {
+      [`${dir}/feat/feat.other.yaml`]: ENTITY("feat.other"),
+    };
+    expect(
+      errors(part(), other, feat(grant("feat.other"), toFeat)).map(
+        (e) => e.message,
+      ),
+    ).toEqual([
+      "GrantPlace itemId `feat.other` names no item that an entity grants the character",
+    ]);
+  });
+  it("[DATA-015] a variant's slots and the grants in its effects count", () => {
+    const variant = (extra: object): object => ({
+      variants: [{ grade: "ITEM_GRADE_TACTICAL", ...extra }],
+    });
+    const bay = put({ itemId: "item.host", slot: "s" });
+    const inVariant = item("item.host", variant({ slots: [slot("STORAGE")] }));
+    expect(errors(inVariant, part(), feat(grant("item.host"), bay))).toEqual(
+      [],
+    );
+    const kit = (...effects: object[]): object =>
+      item("item.kit", variant({ effects }));
+    expect(
+      errors(host(slot("STORAGE")), part(), kit(grant("item.host")), feat(bay)),
+    ).toEqual([]);
+    const add = eff({
+      grantSlot: { slot: slot("STORAGE"), items: { itemIds: ["item.host"] } },
+    });
+    expect(
+      errors(host(), part(), kit(add), feat(grant("item.host"), bay)),
+    ).toEqual([]);
+    expect(errors(host(), part(), kit(grant("item.host"), bay))).toEqual([
+      {
+        path: "item/item.kit.yaml",
+        message: "GrantPlace slot `s` names no slot of `item.host`",
+      },
+    ]);
+  });
+  const shield = { shield: { acBonus: 2, hardness: 3, hp: 12 } };
+  it("[DATA-015] a GrantSlot adds no UPGRADE slot to a shield", () => {
+    const add = (target: object, kind = "UPGRADE"): object =>
+      feat(eff({ grantSlot: { slot: slot(kind), ...target } }));
+    const byId = { items: { itemIds: ["item.host"] } };
+    const problem = [
+      {
+        path: "feat/feat.example.yaml",
+        message:
+          "GrantSlot adds a SLOT_KIND_UPGRADE slot to a shield, which takes no upgrades",
+      },
+    ];
+    expect(errors(item("item.host", shield), add(byId))).toEqual(problem);
+    expect(
+      errors(
+        item("item.host", {
+          variants: [{ grade: "ITEM_GRADE_TACTICAL", ...shield }],
+        }),
+        add(byId),
+      ),
+    ).toEqual(problem);
+    expect(errors(add({ items: { kinds: ["ITEM_KIND_SHIELD"] } }))).toEqual(
+      problem,
+    );
+    expect(errors(item("item.host", shield), add(byId, "STORAGE"))).toEqual([]);
+    expect(errors(part(), add({ items: { itemIds: ["item.part"] } }))).toEqual(
+      [],
+    );
+    const both = { itemIds: ["item.part"], kinds: ["ITEM_KIND_SHIELD"] };
+    expect(errors(part(), add({ items: both }))).toEqual([]);
+    expect(errors(add({ wornArmor: true }))).toEqual([]);
+  });
+
+  const gun = { weapon: { category: "WEAPON_CATEGORY_SIMPLE" } };
+  const suit = { armor: { category: "ARMOR_CATEGORY_LIGHT" } };
+  const only = (kind: string): object => ({
+    items: { kinds: [`ITEM_KIND_${kind}`] },
+  });
+  it.each<[string, object, object, boolean]>([
+    ["wornArmor, armor", { wornArmor: true }, suit, true],
+    [
+      "wornArmor, a variant with armor statistics",
+      { wornArmor: true },
+      { variants: [{ grade: "ITEM_GRADE_TACTICAL", ...suit }] },
+      true,
+    ],
+    ["wornArmor, a weapon", { wornArmor: true }, gun, false],
+    ["body, an item", { body: true }, suit, false],
+    ["all items", { items: {} }, {}, true],
+    ["items of other ids", { items: { itemIds: ["item.part"] } }, {}, false],
+    ["items of its id", { items: { itemIds: ["item.host"] } }, {}, true],
+    [
+      "items of its base's id",
+      { items: { itemIds: ["item.part"] } },
+      { baseItemId: "item.part" },
+      true,
+    ],
+    ["ARMOR, armor", only("ARMOR"), suit, true],
+    ["ARMOR, a weapon", only("ARMOR"), gun, false],
+    ["WEAPON, a weapon", only("WEAPON"), gun, true],
+    ["SHIELD, a shield", only("SHIELD"), shield, true],
+    ["SHIELD, a weapon", only("SHIELD"), gun, false],
+    ["AUGMENTATION, one", only("AUGMENTATION"), { augmentation: true }, true],
+    ["AUGMENTATION, a weapon", only("AUGMENTATION"), gun, false],
+    ["UPGRADE, one", only("UPGRADE"), { installsInto: [STONE] }, true],
+    [
+      "UPGRADE, a stowable item",
+      only("UPGRADE"),
+      { installsInto: ["SLOT_KIND_STORAGE"] },
+      false,
+    ],
+    [
+      "CONTAINER, one",
+      only("CONTAINER"),
+      { slots: [{ id: "own", kind: "SLOT_KIND_STORAGE" }] },
+      true,
+    ],
+    [
+      "CONTAINER, an item with another slot",
+      only("CONTAINER"),
+      { slots: [{ id: "own", kind: STONE }] },
+      false,
+    ],
+    [
+      "WEAPON or ARMOR, a weapon",
+      { items: { kinds: ["ITEM_KIND_WEAPON", "ITEM_KIND_ARMOR"] } },
+      gun,
+      true,
+    ],
+    ["CONTAINER, a weapon", only("CONTAINER"), gun, false],
+    ["OTHER, another item", only("OTHER"), {}, true],
+    ["OTHER, a weapon", only("OTHER"), gun, false],
+    [
+      "WEAPON, a variant with weapon statistics",
+      only("WEAPON"),
+      { variants: [{ grade: "ITEM_GRADE_TACTICAL", ...gun }] },
+      true,
+    ],
+    [
+      "other match members",
+      { items: { grades: ["ITEM_GRADE_TACTICAL"] } },
+      gun,
+      true,
+    ],
+  ])("[DATA-015] a granted slot for %s: %#", (_, target, body, counts) => {
+    const add = eff({ grantSlot: { slot: slot("STORAGE"), ...target } });
+    const place = put({ itemId: "item.host", slot: "s" });
+    expect(
+      errors(
+        item("item.host", body),
+        part(),
+        feat(add, grant("item.host"), place),
+      ).map((e) => e.message),
+    ).toEqual(
+      counts ? [] : ["GrantPlace slot `s` names no slot of `item.host`"],
+    );
+  });
+  it("[DATA-015] a slot granted to an item isn't one of the body's", () => {
+    const add = eff({ grantSlot: { slot: slot("STORAGE"), items: {} } });
+    expect(
+      errors(part(), feat(add, put({ body: true, slot: "s" }))),
+    ).toHaveLength(1);
+  });
+
+  describe("a skipped release", () => {
+    const broken = {
+      "demo/2026-02-01/release.yaml": RELEASE("2026-02-01"),
+      "demo/2026-02-01/entities/trait/trait.broken.yaml": "id: trait.broken\n",
+    };
+    const bay = put({ itemId: "item.host", slot: "s" });
+    const files = [host(), part(), feat(bay)];
+    const claims = [
+      grant("item.host"),
+      eff({ grantSlot: { slot: slot("STORAGE"), items: {} } }),
+    ];
+    const slotProblems = (...list: object[]): string[] =>
+      errors(...list, broken)
+        .map((e) => e.message)
+        .filter((m) => m.includes("GrantPlace"));
+    it("[DATA-015] has grants and slots that count", () => {
+      expect(slotProblems(...files)).toHaveLength(1);
+      const entity = ENTITY("feat.late", { date: "2026-02-01" });
+      const effects = `effects: ${JSON.stringify(claims)}\n`;
+      expect(
+        slotProblems(...files, {
+          "demo/2026-02-01/entities/feat/feat.late.yaml": entity + effects,
+        }),
+      ).toEqual([]);
+      expect(
+        slotProblems(...files, {
+          [`${dir}/feat/feat.late.yaml`]: ENTITY("feat.late"),
+          "demo/2026-02-01/overrides/feat.late.yaml": `targetId: feat.late\nop: OVERRIDE_OP_REPLACE\nreason: errata\nentity:\n${indent(entity + effects)}\n`,
+        }),
+      ).toEqual([]);
+    });
+    it("[DATA-015] has entities that aren't reported", () => {
+      expect(
+        slotProblems(...files, {
+          "demo/2026-02-01/overrides/feat.example.yaml":
+            "targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: name\nentity: { id: feat.example, name: Other }\n",
+        }),
+      ).toEqual([]);
+    });
+  });
+
+  it("[DATA-013] a built-in part's preset names a ChoiceSet of that part", () => {
+    const kit = (choiceId: string): object =>
+      item("item.host", {
+        builtIn: [
+          {
+            id: "p",
+            itemId: "item.part",
+            presets: [
+              { choiceId, picks: { picks: [{ entityId: "feat.example" }] } },
+            ],
+          },
+        ],
+      });
+    const chooser = item("item.part", {}, [
+      eff({ choiceSet: { id: "c", explicit: { ids: ["feat.example"] } } }),
+    ]);
+    expect(errors(kit("c"), chooser)).toEqual([]);
+    const inVariant = item("item.part", {
+      variants: [
+        {
+          grade: "ITEM_GRADE_TACTICAL",
+          effects: [
+            eff({
+              choiceSet: { id: "c", explicit: { ids: ["feat.example"] } },
+            }),
+          ],
+        },
+      ],
+    });
+    expect(errors(kit("c"), inVariant)).toEqual([]);
+    expect(errors(kit("d"), chooser)).toEqual([
+      {
+        path: "item/item.host.yaml",
+        message:
+          "ChoicePreset choiceId `d` names no ChoiceSet of the built-in item `item.part`",
+      },
     ]);
   });
 });
