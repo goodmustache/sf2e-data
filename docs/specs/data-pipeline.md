@@ -63,6 +63,7 @@ The data pipeline turns the YAML under `sources/` (and, for tests and previews, 
   - **Output.** The leading `#` header is kept byte for byte, then the entries sorted by term in code-unit order, printable ASCII, one `- { term: "<t>", allowAsName: <bool> }` per line (`, pinned: "<reason>"` appended on pinned entries), apostrophe twins as one term with the straight `'`.
   - **Report**, ids only and never corpus text: `+ <term> <bool> <book> p<page> <block id>`, `- <term> (redundant|no hit)`, `~ <term> <old>-><new>`, followed by `<book> p<page> <block id>` only when there is a hit (a flip to true), `? <term> lore lookup <book> p<page> <block id>`.
   - **`--check`** writes nothing. **Exit codes.** 0: written, or `--check` found no change; 1: `--check` found a change or a `?` line (an entry order difference counts, a header difference does not arise because the header is kept); 2: no `manifest.json`, an unreadable or malformed one (a source without a string `id` included), a `blocks.jsonl` line that is not JSON, is not an object or lacks a field the sweep reads, no default corpus found, or a malformed list, including twins or duplicates whose `allowAsName` or `pinned` differ.
+- **[DATA-033]** Per [T REPO-015](https://github.com/goodmustache/telescope/blob/main/docs/specs/repo-hygiene.md): `.github/CODEOWNERS` has the one rule `* @XenoPhex`, so GitHub asks XenoPhex to review every pull request someone else opens.
 
 ## Authoring rules
 
