@@ -6,20 +6,22 @@ import type { Change } from "./decide.ts";
 
 export class ListError extends Error {}
 
-const straight = (s: string): string => s.replace(/\u2019/g, "'");
+/** The written form of a term: straight apostrophes, and one space for each run of whitespace. */
+const canonical = (s: string): string =>
+  s.replace(/\u2019/g, "'").replace(/\s+/g, " ");
 
-/** Folds apostrophe twins into one entry with the straight form; twins that disagree on value or pin are an error. */
+/** Folds terms with the same canonical form (twins) into one entry; twins that disagree on value or pin are an error. */
 function mergeTwins(terms: ReservedTerm[]): ReservedTerm[] {
   const seen = new Map<string, ReservedTerm>();
   for (const t of terms) {
-    const term = straight(t.term);
+    const term = canonical(t.term);
     const prior = seen.get(term);
     if (
       prior &&
       (prior.allowAsName !== t.allowAsName || prior.pinned !== t.pinned)
     ) {
       throw new ListError(
-        `term ${JSON.stringify(term)} is listed twice (apostrophe twins) with a different allowAsName or pinned`,
+        `term ${JSON.stringify(term)} is listed twice (twins that differ only in apostrophes or whitespace) with a different allowAsName or pinned`,
       );
     }
     if (!prior)
@@ -61,12 +63,15 @@ export function formatList(header: string, terms: ReservedTerm[]): string {
   const lines = mergeTwins(terms)
     .sort((a, b) => cmp(a.term, b.term))
     .map((t) => {
-      const line = `- { term: ${JSON.stringify(t.term)}, allowAsName: ${t.allowAsName}${t.pinned !== undefined ? `, pinned: ${JSON.stringify(t.pinned)}` : ""} }`;
-      if (!/^[\x20-\x7e]*$/.test(line))
-        throw new ListError(
-          `term ${JSON.stringify(t.term)} is not printable ASCII`,
-        );
-      return `${line}\n`;
+      for (const [what, s] of [
+        ["term", t.term],
+        ["pinned reason of term", t.pinned ?? ""],
+      ] as const)
+        if (!/^[\x20-\x7e]*$/.test(s))
+          throw new ListError(
+            `${what} ${JSON.stringify(t.term)} is not printable ASCII`,
+          );
+      return `- { term: ${JSON.stringify(t.term)}, allowAsName: ${t.allowAsName}${t.pinned !== undefined ? `, pinned: ${JSON.stringify(t.pinned)}` : ""} }\n`;
     });
   return header + lines.join("");
 }

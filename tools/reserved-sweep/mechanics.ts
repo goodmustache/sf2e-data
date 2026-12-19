@@ -7,6 +7,9 @@ const SKIP_PATH =
   /orc notice|available now|paizo inc|aliens by level|example of play|sample character|example of starship combat|credits|table of contents/i;
 const PAGE_LIST = /\d+(\s*[,–-]\s*\d+){2,}/;
 const TRAIT_NAME = /([\p{L}\p{N}'-]+)\s*\(trait\)/gu;
+// The lowercase words before a trait's last word, when they reach back to the block start, a sentence end or a page number.
+const NAME_START =
+  /(?<=^|[.!?]\s+|(?<!\S)\d+(?:[–-]\d+)?\s+)(?:\p{Ll}[\p{Ll}'-]*\s+)+$/u;
 const SENTENCE_END = /[.!?](?=\s|$)/;
 const PAGE_REF = /(?<!\S)\d+(?:[–-]\d+)?(?:,\s*\d+(?:[–-]\d+)?)*(?!\S)/;
 const POPULATION = /Population/;
@@ -32,7 +35,12 @@ function traitDefinitions(t: string): string[] {
       end = page.index;
       skipped = page[0];
     }
-    const def = `${h[1]} (trait)${seg.slice(0, end)}`.trimEnd();
+    const word = h[1] as string;
+    const start =
+      word === word.toLowerCase()
+        ? (NAME_START.exec(t.slice(0, h.index))?.[0] ?? "")
+        : "";
+    const def = `${start}${word} (trait)${seg.slice(0, end)}`.trimEnd();
     if (!POPULATION.test(def) && !PAGE_LIST.test(`${def} ${skipped}`))
       out.push(def);
   });
@@ -76,12 +84,12 @@ function mechanics(
 ): [string, boolean] {
   const h = b.headings.join(">");
   if (SKIP_PATH.test(h) || b.class === "reserved") return ["", false];
-  const t = b.text.trim();
+  const t = fold(b.text).trim();
   if (t === "") return ["", false];
   if (b.kind === "stat-block" && DESCRIPTION.test(t)) return ["", false];
   if (b.id.includes("glossary") || h.toLowerCase().includes("glossary")) {
     if (b.kind !== "rules" && b.kind !== "errata-item") return ["", false];
-    // Only trait definitions count: each runs from the word before "(trait)" to the earliest of the first sentence end, a page reference, the word before the next "(trait)" and the end of the block.
+    // Only trait definitions count: each runs from the trait's name before "(trait)" to the earliest of the first sentence end, a page reference, the next trait's name and the end of the block.
     const defs = traitDefinitions(t);
     return [defs.join(" "), false];
   }

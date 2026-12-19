@@ -231,6 +231,49 @@ describe("[DATA-032] selectMechanics", () => {
       ]),
     ).toEqual(["zandrith (trait) wandering aliens of Vey Mora"]);
   });
+  it.each([
+    ["the block start", "vey mora (trait) Slow."],
+    ["a sentence end", "A place. vey mora (trait) Slow."],
+    ["a page number", "Qorvel Hall A place 12, 40 vey mora (trait) Slow."],
+    ["a page range", "Qorvel Hall A place 78–81 vey mora (trait) Slow."],
+  ])(
+    "[DATA-032] a trait name of several lowercase words is kept whole after %s",
+    (_n, text) => {
+      const g = { headings: ["Glossary"], entry: "/g" };
+      expect(texts([blk("rules", text, g)])).toEqual([
+        "vey mora (trait) Slow.",
+      ]);
+    },
+  );
+  it.each([
+    ["capitalized text", "Qorvel Hall a district zandrith (trait) Slow."],
+    ["a capitalized last word", "big Zandrith (trait) Slow."],
+  ])(
+    "[DATA-032] a trait name after %s keeps only its last word",
+    (_n, text) => {
+      const g = { headings: ["Glossary"], entry: "/g" };
+      expect(texts([blk("rules", text, g)])[0]?.toLowerCase()).toBe(
+        "zandrith (trait) slow.",
+      );
+    },
+  );
+  it("[DATA-032] a trait name with a curly apostrophe is kept whole", () => {
+    const g = { headings: ["Glossary"], entry: "/g" };
+    expect(
+      texts([
+        blk("rules", "vey\u2019s reach (trait) Slow.", g),
+        blk("rules", "Qorvel Hall vey\u2019s (trait) Slow.", g),
+      ]),
+    ).toEqual(["vey's reach (trait) Slow.", "vey's (trait) Slow."]);
+  });
+  it("[DATA-032] a trait definition with no end before the next trait shares no word with it", () => {
+    const g = { headings: ["Glossary"], entry: "/g" };
+    expect(
+      texts([
+        blk("rules", "vey mora (trait) slow things brisk (trait) Quick.", g),
+      ]),
+    ).toEqual(["vey mora (trait) slow things brisk (trait) Quick."]);
+  });
   it("[DATA-032] glossary blocks of other kinds, or marked by id, contribute nothing unless trait definitions", () => {
     const g = { headings: ["Glossary"], entry: "/g" };
     expect(

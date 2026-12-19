@@ -2,8 +2,13 @@
 import type { MechBlock } from "./mechanics.ts";
 import { containsWord, findWord } from "./text.ts";
 
-export const TYPE_SUFFIX =
+const TYPE_SUFFIX =
   /\s+(Feats?|Creature|Starships?|Items?|Spell|Hazard|Vehicle|Ritual|Disease|Computer|Research|Weapon|Armor|Cantrip|Focus|Drone|Upgrade|Rune|Companion|Ancestry|Background)(\s+\d+\+?)?$|\s+\d+\+?$|\s*\[[a-z-]+\]/gi;
+
+/** A heading without its type suffix (`Feat 4`, `Item 3+`) and its bracketed tags (`[one-action]`). */
+export const stripTypeSuffix = (heading: string): string =>
+  heading.replace(TYPE_SUFFIX, "").trim();
+
 const PHRASE = /^[\p{L}][\p{L}\p{N}' \-!]*$/u;
 
 export interface PhraseOptions {
@@ -60,7 +65,7 @@ export function derivePhrases(
   const headings = new Set<string>();
   for (const m of mech) {
     if (!m.name) continue;
-    let h = m.text.replace(TYPE_SUFFIX, "").trim();
+    let h = stripTypeSuffix(m.text);
     let lh = lowerSame(h);
     for (let k = 0; k < terms.length; k++) {
       const lt = lterms[k] as string;

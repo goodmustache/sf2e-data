@@ -130,6 +130,23 @@ describe("runSweep", () => {
     expect(r.code).toBe(2);
     expect(r.lines[0]).toMatch(/^error: /);
   });
+  it.each([
+    ["term", `- { term: "Qorv\u00e9l", allowAsName: true, pinned: "x" }\n`],
+    [
+      "pinned reason",
+      `- { term: "Qorvel", allowAsName: true, pinned: "\u00e9" }\n`,
+    ],
+  ])(
+    "[DATA-032] a %s that is not printable ASCII is exit 2 and leaves the file alone",
+    (what, line) => {
+      const f = setup(HEADER + line);
+      const r = runSweep({ ...f, check: false });
+      expect(r.code).toBe(2);
+      expect(r.lines).toHaveLength(1);
+      expect(r.lines[0]?.startsWith(`error: ${what} `)).toBe(true);
+      expect(readFileSync(f.list, "utf8")).toBe(HEADER + line);
+    },
+  );
   it("[DATA-032] an unknown CLI argument exits 2", () => {
     const r = spawnSync("bun", ["tools/reserved-sweep/sweep.ts", "--bogus"], {
       encoding: "utf8",

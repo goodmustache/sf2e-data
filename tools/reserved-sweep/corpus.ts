@@ -16,6 +16,9 @@ export interface SweepBlock {
 
 export class CorpusError extends Error {}
 
+/** Every run of whitespace, Unicode whitespace included, as one space, so the sweep's patterns can match plain spaces. */
+const oneSpace = (s: string): string => s.replace(/\s+/g, " ");
+
 function textOf(b: Block): string {
   if (b.text !== undefined && b.text !== "") return b.text;
   return (b.cells ?? []).map((r) => r.join(" | ")).join(" ; ");
@@ -94,9 +97,9 @@ export function readCorpus(root: string): SweepBlock[] {
       kind: b.kind,
       class: b.class,
       entry: b.entry,
-      headings: b.headings,
+      headings: b.headings.map(oneSpace),
       page: b.page,
-      text: textOf(b),
+      text: oneSpace(textOf(b)),
     })),
   );
 }

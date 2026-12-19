@@ -57,6 +57,23 @@ describe("[DATA-032] readCorpus", () => {
       "given",
     ]);
   });
+  it("[DATA-032] every run of whitespace in text, cells and headings reads as one space", () => {
+    writeCorpus(dir, {
+      b: [
+        {
+          text: "QORVEL  REACH\u00a0FEAT\n\t1",
+          headings: ["Vey\u2003 Mora", "Plain"],
+        },
+        { kind: "table", cells: [["a\u00a0b", "c\nd"]] },
+      ],
+    });
+    const blocks = readCorpus(dir);
+    expect(blocks.map((b) => b.text)).toEqual([
+      "QORVEL REACH FEAT 1",
+      "a b | c d",
+    ]);
+    expect(blocks[0]?.headings).toEqual(["Vey Mora", "Plain"]);
+  });
   it("[DATA-032] skips a book whose blocks.jsonl is missing", () => {
     writeCorpus(dir, { a: [{ text: "x" }], b: [] });
     rmSync(join(dir, "b", "blocks.jsonl"));

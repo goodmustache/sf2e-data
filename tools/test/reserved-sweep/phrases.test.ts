@@ -29,6 +29,11 @@ describe("derivePhrases", () => {
       derivePhrases([mb("QORVEL REACH FEAT 4", true)], ["Qorvel"]),
     ).toEqual(["Qorvel Reach"]);
   });
+  it("[DATA-032] removes an action tag and the type suffix after it, but no word of the name", () => {
+    expect(
+      derivePhrases([mb("QORVEL SPELL [one-action] FEAT 4", true)], ["Qorvel"]),
+    ).toEqual(["Qorvel Spell"]);
+  });
   it("[DATA-032] restores listed casing in the heading", () => {
     expect(derivePhrases([mb("ABCCORP AGENT", true)], ["AbcCorp"])).toEqual([
       "AbcCorp Agent",
