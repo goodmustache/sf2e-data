@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/spec.md: what the git hooks pass to Bun, observed through a recording `bun` stub (GUARD-001).
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { testEnv } from "./helpers/env.ts";
@@ -24,7 +30,9 @@ const SHA = "1".repeat(40);
 function run(hook: string, edit: (text: string) => string = (t) => t) {
   const dir = tempDir("githook-bun-env-");
   const bin = tempDir("githook-bun-stub-");
-  expect(spawnSync("git", ["init", "-q"], { cwd: dir, env: testEnv() }).status).toBe(0);
+  expect(
+    spawnSync("git", ["init", "-q"], { cwd: dir, env: testEnv() }).status,
+  ).toBe(0);
   mkdirSync(join(dir, "guard-git", "githooks"), { recursive: true });
   for (const h of HOOKS) {
     const f = join("guard-git", "githooks", h);
@@ -50,8 +58,14 @@ function run(hook: string, edit: (text: string) => string = (t) => t) {
     hook === "pre-commit"
       ? ["guard-git/githooks/pre-commit"]
       : ["guard-git/githooks/reference-transaction", "prepared"];
-  const input = hook === "pre-commit" ? "" : `${"0".repeat(40)} ${SHA} refs/heads/main\n`;
-  const result = spawnSync("sh", args, { cwd: dir, env, input, encoding: "utf8" });
+  const input =
+    hook === "pre-commit" ? "" : `${"0".repeat(40)} ${SHA} refs/heads/main\n`;
+  const result = spawnSync("sh", args, {
+    cwd: dir,
+    env,
+    input,
+    encoding: "utf8",
+  });
   expect(result.status, result.stderr).toBe(0);
   const lines = readFileSync(record, "utf8").split("\n");
   return {
@@ -65,7 +79,13 @@ const mutate = (hook: string, part: string, wholeWord = false) =>
   run(hook, (t) => {
     const start = t.indexOf(part);
     let end = start + part.length;
-    while (wholeWord && start >= 0 && end < t.length && !/\s/.test(t.charAt(end))) end++;
+    while (
+      wholeWord &&
+      start >= 0 &&
+      end < t.length &&
+      !/\s/.test(t.charAt(end))
+    )
+      end++;
     const mutant = start < 0 ? t : t.slice(0, start) + t.slice(end);
     expect(mutant).not.toBe(t);
     return mutant;
@@ -87,7 +107,9 @@ describe("git hooks start Bun cleanly [GUARD-001]", () => {
       const { args } = run(hook);
       expect(args[0]).toBe("--no-env-file");
       expect(args[1]).toMatch(/^--config=\/.+/);
-      expect(args[2]).toBe(`--tsconfig-override=${args[1]!.slice("--config=".length)}`);
+      expect(args[2]).toBe(
+        `--tsconfig-override=${args[1]!.slice("--config=".length)}`,
+      );
       expect(args[3]).toBe("./scripts/repo-guard.mjs");
     },
   );

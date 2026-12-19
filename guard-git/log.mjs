@@ -8,7 +8,15 @@
  * are written as `\u2028` and `\u2029`. DEL is written as `\u007f`, as jq's `@json` writes it, so the workflow's `escape` matches.
  */
 export function escapeForLog(text) {
-  return JSON.stringify(String(text)).split("#").join("\\u0023").split("\u2028").join("\\u2028").split("\u2029").join("\\u2029").split("\u007f").join("\\u007f");
+  return JSON.stringify(String(text))
+    .split("#")
+    .join("\\u0023")
+    .split("\u2028")
+    .join("\\u2028")
+    .split("\u2029")
+    .join("\\u2029")
+    .split("\u007f")
+    .join("\\u007f");
 }
 
 const NODE_ERROR_PROPERTIES = ["syscall", "cmd", "status", "signal", "code"];
@@ -20,6 +28,9 @@ const NODE_ERROR_PROPERTIES = ["syscall", "cmd", "status", "signal", "code"];
  * `SyntaxError` or `TypeError` (its message can copy the input), and a thrown value that is not an Error.
  */
 export function errorForLog(e) {
-  const built = e instanceof Error && e.constructor === Error && !NODE_ERROR_PROPERTIES.some((k) => Object.hasOwn(e, k));
+  const built =
+    e instanceof Error &&
+    e.constructor === Error &&
+    !NODE_ERROR_PROPERTIES.some((k) => Object.hasOwn(e, k));
   return built ? e.message : escapeForLog(String(e?.message ?? e));
 }
