@@ -119,7 +119,57 @@ describe("the host runs guard-git from the subtree", () => {
         .map((agent) => `Edit(.claude/agents/${agent})`),
       "Edit(scripts/cli.mjs)",
       "Edit(scripts/repo-guard.mjs)",
+      "Edit(.claude/settings.json)",
     ]);
+  });
+
+  it("[DATA-022] denies a plain force-push wherever the flag stands, a push with git options that deletes remote branches or sets core.sshCommand, and the diff and log options that write a file or run a program", () => {
+    const { deny } = (
+      JSON.parse(read(".claude/settings.json")) as {
+        permissions: { deny: string[] };
+      }
+    ).permissions;
+    for (const rule of [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git * push --force)",
+      "Bash(git * push --force *)",
+      "Bash(git * push -f)",
+      "Bash(git * push -f *)",
+      "Bash(git * push * --force)",
+      "Bash(git * push * --force *)",
+      "Bash(git * push * -f)",
+      "Bash(git * push * -f *)",
+      "Bash(git * push * +*)",
+      "Bash(git * push --mirror*)",
+      "Bash(git * push * --mirror*)",
+      "Bash(git * push --prune*)",
+      "Bash(git * push * --prune*)",
+      "Bash(git * push --delete*)",
+      "Bash(git * push * --delete*)",
+      "Bash(git * push -d *)",
+      "Bash(git * push * -d)",
+      "Bash(git * push * -d *)",
+      "Bash(git * push * :**)",
+      "Bash(git *core.sshCommand=* push)",
+      "Bash(git *core.sshCommand=* push *)",
+      "Bash(git *core.sshcommand=* push)",
+      "Bash(git *core.sshcommand=* push *)",
+      "Bash(git diff *--output*)",
+      "Bash(git log *--output*)",
+      "Bash(git diff *--ext-diff*)",
+      "Bash(git log *--ext-diff*)",
+    ])
+      expect(deny, rule).toContain(rule);
+    expect(deny.filter((rule) => rule.includes("--force-"))).toEqual([]);
+    expect(deny.filter((rule) => rule.includes("--force*"))).toEqual([]);
+    // Claude Code reads a trailing `:*` as prefix syntax, so such a rule never matches a colon.
+    expect(deny.filter((rule) => rule.endsWith(":*)"))).toEqual([]);
   });
 
   it("[DATA-022] a commit that stages a PDF is refused, and so are the commands that would get around the hooks", () => {
