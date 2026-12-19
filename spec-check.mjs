@@ -10,21 +10,51 @@ import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 
 // ./log.mjs's helpers, loaded in the try at the end; until then, errors are quoted by a copy of its escapeForLog.
-let errorForLog = (e) => JSON.stringify(String(e?.message ?? e)).split("#").join("\\u0023").split("\u2028").join("\\u2028").split("\u2029").join("\\u2029").split("\u007f").join("\\u007f");
+let errorForLog = (e) =>
+  JSON.stringify(String(e?.message ?? e))
+    .split("#")
+    .join("\\u0023")
+    .split("\u2028")
+    .join("\\u2028")
+    .split("\u2029")
+    .join("\\u2029")
+    .split("\u007f")
+    .join("\\u007f");
 let escapeForLog;
 
 const ID_RE = /[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{3}(?![0-9A-Za-z])/g;
-const DEFINITION_RE = new RegExp(`^\\s*[-*]\\s+\\*\\*\\[(${ID_RE.source})\\]\\*\\*`);
+const DEFINITION_RE = new RegExp(
+  `^\\s*[-*]\\s+\\*\\*\\[(${ID_RE.source})\\]\\*\\*`,
+);
 const CITATION_RE = new RegExp(`\\[(${ID_RE.source})\\]`, "g");
-const TEST_FILE_RE = /\.(test|spec)\.[cm]?[jt]sx?$|^test_.*\.py$|_test\.(py|go)$/;
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".svelte-kit", "gen", ".venv", "raw", ".cache", "coverage"]);
+const TEST_FILE_RE =
+  /\.(test|spec)\.[cm]?[jt]sx?$|^test_.*\.py$|_test\.(py|go)$/;
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".svelte-kit",
+  "gen",
+  ".venv",
+  "raw",
+  ".cache",
+  "coverage",
+]);
 const WORD_BUDGET = 800;
 const GITHUB = "https://github.com/goodmustache/";
 
 const usage = (message) => Object.assign(new Error(message), { usage: true });
 
 function parseArgs(argv) {
-  const o = { specs: "docs/specs", refs: [], skip: "guard-git", guardSpec: "guard-git/docs/spec.md", siblings: new Map(), quiet: false };
+  const o = {
+    specs: "docs/specs",
+    refs: [],
+    skip: "guard-git",
+    guardSpec: "guard-git/docs/spec.md",
+    siblings: new Map(),
+    quiet: false,
+  };
   const seen = new Set();
   const once = (name) => {
     if (seen.has(name)) throw usage(`${escapeForLog(name)} is given twice`);
@@ -35,7 +65,8 @@ function parseArgs(argv) {
     const name = argv[i];
     const value = () => {
       const v = argv[++i];
-      if (v === undefined || isOption(v)) throw usage(`${escapeForLog(name)} needs a value`);
+      if (v === undefined || isOption(v))
+        throw usage(`${escapeForLog(name)} needs a value`);
       return v;
     };
     switch (name) {
@@ -57,13 +88,18 @@ function parseArgs(argv) {
         break;
       case "--refs":
         once(name);
-        while (i + 1 < argv.length && !isOption(argv[i + 1])) o.refs.push(argv[++i]);
-        if (o.refs.length === 0) throw usage(`${escapeForLog(name)} needs a value`);
+        while (i + 1 < argv.length && !isOption(argv[i + 1]))
+          o.refs.push(argv[++i]);
+        if (o.refs.length === 0)
+          throw usage(`${escapeForLog(name)} needs a value`);
         break;
       case "--sibling": {
         const v = value();
         const eq = v.indexOf("=");
-        if (eq <= 0 || eq === v.length - 1) throw usage(`${escapeForLog(name)} needs <repo>=<dir>, not ${escapeForLog(v)}`);
+        if (eq <= 0 || eq === v.length - 1)
+          throw usage(
+            `${escapeForLog(name)} needs <repo>=<dir>, not ${escapeForLog(v)}`,
+          );
         o.siblings.set(v.slice(0, eq), v.slice(eq + 1));
         break;
       }
@@ -187,12 +223,19 @@ function inline(line) {
       const end = closingRun(line, i + n, n);
       plain += end === -1 ? line.slice(i, i + n) : " ";
       i = end === -1 ? i + n : end + n;
-    } else if (c === "~" && line[i + 1] === "~" && line.indexOf("~~", i + 2) !== -1) {
+    } else if (
+      c === "~" &&
+      line[i + 1] === "~" &&
+      line.indexOf("~~", i + 2) !== -1
+    ) {
       plain += " ";
       i = line.indexOf("~~", i + 2) + 2;
     } else if (c === "[") {
       const close = closingBracket(line, i);
-      const target = close !== -1 && line[close + 1] === "(" ? linkDestination(line, close + 1) : null;
+      const target =
+        close !== -1 && line[close + 1] === "("
+          ? linkDestination(line, close + 1)
+          : null;
       if (target === null) {
         plain += c;
         i++;
@@ -210,7 +253,14 @@ function inline(line) {
 }
 
 /** The heading slug of ATX heading text, as GitHub makes it (without the `-n` suffix of a repeat). */
-const slug = (text) => text.split("`").join("").toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").split(" ").join("-");
+const slug = (text) =>
+  text
+    .split("`")
+    .join("")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, "")
+    .split(" ")
+    .join("-");
 
 const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HEADING_RE = /^ {0,3}#{1,6}(?:[ \t]+(.*?))?[ \t]*$/;
@@ -223,11 +273,18 @@ function parse(text) {
   if (lines[0] === "---") {
     const end = lines.indexOf("---", 1);
     if (end !== -1) {
-      for (const l of lines.slice(1, end)) if (l.startsWith("status:")) status = l.slice(7).trim();
+      for (const l of lines.slice(1, end))
+        if (l.startsWith("status:")) status = l.slice(7).trim();
       from = end + 1;
     }
   }
-  const out = { implemented: status === "implemented", definitions: [], requirements: [], slugs: new Set(), items: [] };
+  const out = {
+    implemented: status === "implemented",
+    definitions: [],
+    requirements: [],
+    slugs: new Set(),
+    items: [],
+  };
   const repeats = new Map();
   let fence = null;
   let requirement = null;
@@ -235,10 +292,18 @@ function parse(text) {
     const line = lines[n];
     const f = FENCE_RE.exec(line);
     if (fence !== null) {
-      if (f !== null && f[1][0] === fence[0] && f[1].length >= fence.length && f[2].trim() === "") fence = null;
-    } else if (f !== null && !(f[1][0] === "`" && f[2].includes("`"))) fence = f[1];
+      if (
+        f !== null &&
+        f[1][0] === fence[0] &&
+        f[1].length >= fence.length &&
+        f[2].trim() === ""
+      )
+        fence = null;
+    } else if (f !== null && !(f[1][0] === "`" && f[2].includes("`")))
+      fence = f[1];
     if (fence !== null || f !== null) {
-      if (requirement !== null) requirement.words += line.split(/\s+/).filter(Boolean).length;
+      if (requirement !== null)
+        requirement.words += line.split(/\s+/).filter(Boolean).length;
       continue;
     }
     const heading = HEADING_RE.exec(line);
@@ -255,7 +320,8 @@ function parse(text) {
       requirement = { id: definition[1], words: 0 };
       out.requirements.push(requirement);
     }
-    if (requirement !== null) requirement.words += line.split(/\s+/).filter(Boolean).length;
+    if (requirement !== null)
+      requirement.words += line.split(/\s+/).filter(Boolean).length;
     out.items.push({ line: n + 1, ...inline(line) });
   }
   return out;
@@ -307,35 +373,51 @@ function main(argv) {
   for (const file of definitionFiles) {
     const spec = read(file);
     for (const { id } of spec.definitions) {
-      if (defs.has(id)) errors.push(`${escapeForLog(id)} is defined twice (${rel(defs.get(id).file)}, ${rel(file)})`);
+      if (defs.has(id))
+        errors.push(
+          `${escapeForLog(id)} is defined twice (${rel(defs.get(id).file)}, ${rel(file)})`,
+        );
       else defs.set(id, { file, implemented: spec.implemented });
     }
   }
 
   const guardSpec = at(opt.guardSpec);
-  const guardIds = new Set(isFile(guardSpec) ? read(guardSpec).definitions.map((d) => d.id) : []);
+  const guardIds = new Set(
+    isFile(guardSpec) ? read(guardSpec).definitions.map((d) => d.id) : [],
+  );
 
   const cited = new Map();
-  for (const file of walk(root, skip).filter((f) => TEST_FILE_RE.test(basename(f)))) {
+  for (const file of walk(root, skip).filter((f) =>
+    TEST_FILE_RE.test(basename(f)),
+  )) {
     for (const m of readFileSync(file, "utf8").matchAll(CITATION_RE)) {
       if (!cited.has(m[1])) cited.set(m[1], new Set());
       cited.get(m[1]).add(file);
     }
   }
   for (const [id, files] of cited) {
-    if (!defs.has(id)) errors.push(`${escapeForLog(id)} is referenced by ${[...files].map(rel).join(", ")} but not defined in any spec`);
+    if (!defs.has(id))
+      errors.push(
+        `${escapeForLog(id)} is referenced by ${[...files].map(rel).join(", ")} but not defined in any spec`,
+      );
   }
   for (const [id, { file, implemented }] of defs) {
     if (cited.has(id)) continue;
-    (implemented ? errors : warnings).push(`${escapeForLog(id)} (${rel(file)}) has no test`);
+    (implemented ? errors : warnings).push(
+      `${escapeForLog(id)} (${rel(file)}) has no test`,
+    );
   }
   for (const file of definitionFiles) {
     for (const { id, words } of read(file).requirements) {
-      if (defs.get(id)?.file === file && words > WORD_BUDGET) warnings.push(`${escapeForLog(id)} (${rel(file)}) has ${words} words, over the ${WORD_BUDGET}-word budget`);
+      if (defs.get(id)?.file === file && words > WORD_BUDGET)
+        warnings.push(
+          `${escapeForLog(id)} (${rel(file)}) has ${words} words, over the ${WORD_BUDGET}-word budget`,
+        );
     }
   }
 
-  const definesIn = (file, id) => read(file).definitions.some((d) => d.id === id);
+  const definesIn = (file, id) =>
+    read(file).definitions.some((d) => d.id === id);
   for (const file of checked) {
     const spec = read(file);
     for (const { line, links, ids } of spec.items) {
@@ -346,11 +428,20 @@ function main(argv) {
         const anchor = hash === -1 ? null : decode(dest.slice(hash + 1));
         let target = null;
         if (path.startsWith(GITHUB)) {
-          const [repo, blob, main, ...rest] = path.slice(GITHUB.length).split("/");
+          const [repo, blob, main, ...rest] = path
+            .slice(GITHUB.length)
+            .split("/");
           const file = rest.join("/");
-          if (blob !== "blob" || main !== "main" || !decode(file).endsWith(".md")) continue;
+          if (
+            blob !== "blob" ||
+            main !== "main" ||
+            !decode(file).endsWith(".md")
+          )
+            continue;
           if (!opt.siblings.has(repo)) {
-            warnings.push(`${where}${escapeForLog(dest)} is unverified: no --sibling for ${escapeForLog(repo)}`);
+            warnings.push(
+              `${where}${escapeForLog(dest)} is unverified: no --sibling for ${escapeForLog(repo)}`,
+            );
             continue;
           }
           target = join(at(opt.siblings.get(repo)), decode(file));
@@ -361,25 +452,38 @@ function main(argv) {
         } else {
           path = decode(path);
           if (!path.endsWith(".md")) continue;
-          target = path.startsWith("/") ? join(root, path) : resolve(dirname(file), path);
+          target = path.startsWith("/")
+            ? join(root, path)
+            : resolve(dirname(file), path);
         }
         if (!isFile(target)) {
           errors.push(`${where}link to ${escapeForLog(dest)}: no such file`);
           continue;
         }
-        if (anchor !== null && anchor !== "" && !read(target).slugs.has(anchor)) errors.push(`${where}link to ${escapeForLog(dest)}: no heading #${escapeForLog(anchor)}`);
+        if (anchor !== null && anchor !== "" && !read(target).slugs.has(anchor))
+          errors.push(
+            `${where}link to ${escapeForLog(dest)}: no heading #${escapeForLog(anchor)}`,
+          );
         for (const id of inline(text).ids) {
-          if (!definesIn(target, id)) errors.push(`${where}link text names ${escapeForLog(id)}, which ${escapeForLog(dest)} does not define`);
+          if (!definesIn(target, id))
+            errors.push(
+              `${where}link text names ${escapeForLog(id)}, which ${escapeForLog(dest)} does not define`,
+            );
         }
       }
       for (const id of ids) {
-        if (!defs.has(id) && !guardIds.has(id)) errors.push(`${where}${escapeForLog(id)} is not defined here or in ${rel(guardSpec)}`);
+        if (!defs.has(id) && !guardIds.has(id))
+          errors.push(
+            `${where}${escapeForLog(id)} is not defined here or in ${rel(guardSpec)}`,
+          );
       }
     }
   }
 
   if (!opt.quiet) {
-    console.log(`spec-check: ${defs.size} requirement(s), ${cited.size} referenced by tests`);
+    console.log(
+      `spec-check: ${defs.size} requirement(s), ${cited.size} referenced by tests`,
+    );
     for (const w of warnings) console.log(`  warn  ${w}`);
   }
   for (const e of errors) console.log(`  ERROR ${e}`);

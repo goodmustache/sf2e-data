@@ -13,6 +13,7 @@ Follow the `spec-gap-audit` skill exactly, including its base-ref handling and i
 Only use Bash for read-only commands: `git diff`, `git log`, `git status`, `git show`, `git ls-files` and `bun run spec:check`.
 
 Be concrete. For each gap, give:
+
 - the file and line;
 - its severity: Critical, Important or Minor;
 - the requirement ID, or the missing ID you propose;

@@ -9,16 +9,22 @@ import { root } from "./repo.ts";
 import { tempDir } from "./temp.ts";
 
 /** A definition bullet for `id`, as a spec holds it. */
-export const def = (id: string, text = "text"): string => `- **[${id}]** ${text}\n`;
+export const def = (id: string, text = "text"): string =>
+  `- **[${id}]** ${text}\n`;
 
 /** A test file that cites `ids`. */
-export const cites = (...ids: string[]): string => ids.map((id) => `it("[${id}] works");\n`).join("");
+export const cites = (...ids: string[]): string =>
+  ids.map((id) => `it("[${id}] works");\n`).join("");
 
 /** A Markdown link. */
-export const link = (text: string, dest: string): string => `[${text}](${dest})`;
+export const link = (text: string, dest: string): string =>
+  `[${text}](${dest})`;
 
 /** A spec file with front matter whose status is `status` (none when null) and the body `body`. */
-export const spec = (body: string, status: string | null = "implemented"): string => (status === null ? body : `---\nstatus: ${status}\n---\n${body}`);
+export const spec = (
+  body: string,
+  status: string | null = "implemented",
+): string => (status === null ? body : `---\nstatus: ${status}\n---\n${body}`);
 
 /** A new directory holding `files` (path to content). */
 export function project(files: Record<string, string>): string {
@@ -39,6 +45,15 @@ export interface Run {
 
 /** Runs spec-check.mjs with `args` in `cwd`. */
 export function check(cwd: string, args: string[] = []): Run {
-  const r = spawnSync(process.execPath, ["--no-env-file", join(root, "spec-check.mjs"), ...args], { cwd, env: testEnv(), encoding: "utf8", timeout: 20000 });
-  return { status: r.status, stdout: r.stdout, stderr: r.stderr, lines: r.stdout.split("\n").filter(Boolean) };
+  const r = spawnSync(
+    process.execPath,
+    ["--no-env-file", join(root, "spec-check.mjs"), ...args],
+    { cwd, env: testEnv(), encoding: "utf8", timeout: 20000 },
+  );
+  return {
+    status: r.status,
+    stdout: r.stdout,
+    stderr: r.stderr,
+    lines: r.stdout.split("\n").filter(Boolean),
+  };
 }

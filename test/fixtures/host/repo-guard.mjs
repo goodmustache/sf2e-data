@@ -9,7 +9,16 @@ import { forbidden } from "../guard-git/forbidden.mjs";
 
 // cli.mjs's log helpers, loaded in the try at the end when this runs as a script; until then, errors are quoted by a copy of
 // its escapeForLog.
-let errorForLog = (e) => JSON.stringify(String(e?.message ?? e)).split("#").join("\\u0023").split("\u2028").join("\\u2028").split("\u2029").join("\\u2029").split("\u007f").join("\\u007f");
+let errorForLog = (e) =>
+  JSON.stringify(String(e?.message ?? e))
+    .split("#")
+    .join("\\u0023")
+    .split("\u2028")
+    .join("\\u2028")
+    .split("\u2029")
+    .join("\\u2029")
+    .split("\u007f")
+    .join("\\u007f");
 let escapeForLog;
 
 /**
@@ -28,19 +37,32 @@ function gitPaths(args, label) {
 const GIT_ENV = {
   ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }),
   ...(process.env.HOME === undefined ? {} : { HOME: process.env.HOME }),
-  ...(process.env.GIT_DIR === undefined ? {} : { GIT_DIR: process.env.GIT_DIR }),
-  ...(process.env.GIT_INDEX_FILE === undefined ? {} : { GIT_INDEX_FILE: process.env.GIT_INDEX_FILE }),
-  ...(process.env.GIT_WORK_TREE === undefined ? {} : { GIT_WORK_TREE: process.env.GIT_WORK_TREE }),
+  ...(process.env.GIT_DIR === undefined
+    ? {}
+    : { GIT_DIR: process.env.GIT_DIR }),
+  ...(process.env.GIT_INDEX_FILE === undefined
+    ? {}
+    : { GIT_INDEX_FILE: process.env.GIT_INDEX_FILE }),
+  ...(process.env.GIT_WORK_TREE === undefined
+    ? {}
+    : { GIT_WORK_TREE: process.env.GIT_WORK_TREE }),
   GIT_NO_REPLACE_OBJECTS: "1",
 };
 
 /** What `git <args>` prints. Exits on a git failure, printing git's stderr escaped. */
 function gitOutput(args, label) {
-  const r = spawnSync("git", args, { encoding: "utf8", env: GIT_ENV, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+  const r = spawnSync("git", args, {
+    encoding: "utf8",
+    env: GIT_ENV,
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   const stderr = String(r.stderr ?? "").trim();
   if (stderr) console.error(`repo-guard: ${escapeForLog(stderr)}`);
   if (r.error || r.status !== 0) {
-    console.error(`repo-guard: ${label} failed: ${r.error ? errorForLog(r.error) : escapeForLog(r.signal ? `signal ${r.signal}` : `exit ${r.status}`)}`);
+    console.error(
+      `repo-guard: ${label} failed: ${r.error ? errorForLog(r.error) : escapeForLog(r.signal ? `signal ${r.signal}` : `exit ${r.status}`)}`,
+    );
     process.exit(1);
   }
   return r.stdout;
@@ -59,19 +81,31 @@ function finish(errors) {
 
 /** The staged additions, copies, modifications and renames (a rename or copy lists its new path) that are forbidden. */
 function staged() {
-  const paths = gitPaths(["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], "git diff --cached");
-  finish(paths.filter(forbidden).map((f) => `forbidden file is staged: ${escapeForLog(f)}`));
+  const paths = gitPaths(
+    ["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
+    "git diff --cached",
+  );
+  finish(
+    paths
+      .filter(forbidden)
+      .map((f) => `forbidden file is staged: ${escapeForLog(f)}`),
+  );
 }
 
 const SHA = /^[0-9a-f]{40}$/;
 /** A revision `--commits` passes to `git rev-list`: a full SHA, a range of two, or `--not`, `--branches` or `--tags`. */
-const revision = (arg) => SHA.test(arg) || /^[0-9a-f]{40}\.\.[0-9a-f]{40}$/.test(arg) || ["--not", "--branches", "--tags"].includes(arg);
+const revision = (arg) =>
+  SHA.test(arg) ||
+  /^[0-9a-f]{40}\.\.[0-9a-f]{40}$/.test(arg) ||
+  ["--not", "--branches", "--tags"].includes(arg);
 
 /** The commits `revisions` list that add, copy, modify or rename into a forbidden path, merges against each parent. */
 function commits(revisions) {
   const bad = revisions.find((r) => !revision(r));
   if (bad !== undefined) {
-    console.error(`repo-guard: --commits takes full SHAs, A..B of full SHAs, --not, --branches and --tags, not ${escapeForLog(bad)}`);
+    console.error(
+      `repo-guard: --commits takes full SHAs, A..B of full SHAs, --not, --branches and --tags, not ${escapeForLog(bad)}`,
+    );
     process.exit(1);
   }
   if (revisions.every((r) => r.startsWith("--"))) {
@@ -82,11 +116,27 @@ function commits(revisions) {
   const errors = [];
   for (const sha of listed) {
     if (!SHA.test(sha)) {
-      console.error(`repo-guard: git rev-list printed ${escapeForLog(sha)}, not a full SHA`);
+      console.error(
+        `repo-guard: git rev-list printed ${escapeForLog(sha)}, not a full SHA`,
+      );
       process.exit(1);
     }
-    const paths = gitPaths(["diff-tree", "-r", "--root", "-m", "--name-only", "-z", "--no-commit-id", "--diff-filter=ACMR", sha], "git diff-tree");
-    for (const f of [...new Set(paths)].filter(forbidden)) errors.push(`forbidden file in commit ${sha}: ${escapeForLog(f)}`);
+    const paths = gitPaths(
+      [
+        "diff-tree",
+        "-r",
+        "--root",
+        "-m",
+        "--name-only",
+        "-z",
+        "--no-commit-id",
+        "--diff-filter=ACMR",
+        sha,
+      ],
+      "git diff-tree",
+    );
+    for (const f of [...new Set(paths)].filter(forbidden))
+      errors.push(`forbidden file in commit ${sha}: ${escapeForLog(f)}`);
   }
   finish(errors);
 }
@@ -104,7 +154,9 @@ function main(args) {
   else if (args.length === 1 && args[0] === "--staged") staged();
   else if (args[0] === "--commits") commits(args.slice(1));
   else {
-    console.error(`repo-guard: unknown argument ${escapeForLog(args.find((a) => a !== "--staged") ?? args[0])}`);
+    console.error(
+      `repo-guard: unknown argument ${escapeForLog(args.find((a) => a !== "--staged") ?? args[0])}`,
+    );
     process.exit(1);
   }
 }

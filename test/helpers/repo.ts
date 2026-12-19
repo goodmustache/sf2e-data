@@ -13,12 +13,18 @@ export const root = join(import.meta.dirname, "..", "..");
  * new file counts before it is committed. `git ls-files` run in `base` lists only the paths under it.
  */
 export function listedFiles(base: string = root): string[] {
-  const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
-    cwd: base,
-    env: testEnv(),
-    encoding: "utf8",
-  });
-  return [...new Set(out.split("\0").filter(Boolean))].filter((f) => existsSync(join(base, f))).sort();
+  const out = execFileSync(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    {
+      cwd: base,
+      env: testEnv(),
+      encoding: "utf8",
+    },
+  );
+  return [...new Set(out.split("\0").filter(Boolean))]
+    .filter((f) => existsSync(join(base, f)))
+    .sort();
 }
 
 /** The files the code scans read: every `.mjs`, the githooks and the TypeScript tests and helpers. */

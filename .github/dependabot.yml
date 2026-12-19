@@ -10,6 +10,7 @@ updates:
       default-days: 7
     commit-message:
       prefix: deps
+    assignees: [XenoPhex]
     groups:
       # Groups run in file order and a dependency handled by one is skipped by the later ones, so oxlint and tsrs,
       # which supplies the type checker and the type-aware linter oxlint runs and moves with it, come before the
@@ -28,6 +29,7 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+    assignees: [XenoPhex]
     groups:
       # Actions are pinned to a major, so their updates are mostly majors, each its own PR.
       actions-minor-and-patch:

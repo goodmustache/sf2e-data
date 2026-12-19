@@ -21,7 +21,11 @@ const IDENTITY = {
 };
 
 function git(cwd: string, ...args: string[]): void {
-  execFileSync("git", args, { cwd, env: testEnv(IDENTITY), stdio: ["ignore", "pipe", "pipe"] });
+  execFileSync("git", args, {
+    cwd,
+    env: testEnv(IDENTITY),
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 }
 
 /** Copies `from` to `to`, creating the directories, with its mode. */
@@ -39,11 +43,15 @@ function copy(from: string, to: string): void {
  * `core.hooksPath` is `guard-git/githooks` unless `hooksPath` overrides it; `null` leaves it unset. It is set after the
  * commit, so the hooks don't run on it. Removed by `removeTempDirs`.
  */
-export function host({ hooksPath = "guard-git/githooks" }: { hooksPath?: string | null } = {}): string {
+export function host({
+  hooksPath = "guard-git/githooks",
+}: { hooksPath?: string | null } = {}): string {
   const dir = tempDir("guard-git-host-");
   git(dir, "init", "-q", "-b", "main");
-  for (const f of listedFiles(root)) copy(join(root, f), join(dir, "guard-git", f));
-  for (const [to, from] of FIXTURES) copy(join(root, "test", "fixtures", "host", from), join(dir, to));
+  for (const f of listedFiles(root))
+    copy(join(root, f), join(dir, "guard-git", f));
+  for (const [to, from] of FIXTURES)
+    copy(join(root, "test", "fixtures", "host", from), join(dir, to));
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "--no-gpg-sign", "-m", "host");
   if (hooksPath !== null) git(dir, "config", "core.hooksPath", hooksPath);

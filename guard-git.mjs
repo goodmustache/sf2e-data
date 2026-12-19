@@ -9,7 +9,14 @@
 // still disable a local hook, so the host CI's per-commit repo-guard is the gate.
 // Exit code 2 blocks the tool call; stderr is shown to Claude.
 import { spawnSync } from "node:child_process";
-import { closeSync, lstatSync, openSync, readSync, realpathSync, statSync } from "node:fs";
+import {
+  closeSync,
+  lstatSync,
+  openSync,
+  readSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import { posix } from "node:path";
 
 // The environment of the git commands the hook runs, built by name.
@@ -21,7 +28,16 @@ const GIT_ENV = {
 // The log helpers of ./log.mjs and the forbidden-path rule of ./forbidden.mjs, beside this file. If either can't be loaded,
 // check() throws, so a git command is blocked (GUARD-009); until log.mjs loads, errors are quoted by a copy of its
 // escapeForLog.
-let errorForLog = (e) => JSON.stringify(String(e?.message ?? e)).split("#").join("\\u0023").split("\u2028").join("\\u2028").split("\u2029").join("\\u2029").split("\u007f").join("\\u007f");
+let errorForLog = (e) =>
+  JSON.stringify(String(e?.message ?? e))
+    .split("#")
+    .join("\\u0023")
+    .split("\u2028")
+    .join("\\u2028")
+    .split("\u2029")
+    .join("\\u2029")
+    .split("\u007f")
+    .join("\\u007f");
 let escapeForLog;
 let forbidden;
 let importError;
@@ -41,9 +57,12 @@ try {
 // any other ASCII character is no expansion.
 // A parameter expansion's text as zsh reads it, after the `$`: `${…}`, a name (ASCII or not) with its subscripts and modifiers, a
 // digit or a special parameter.
-const SKIPPED = /^\$(?:\{[^}]*\}|(?:[A-Za-z_]|\P{ASCII})(?:\w|\P{ASCII})*(?:\[[^\]]*\])*(?::g?[a-zA-Z&])*|\d|[*#?$!@-])/u;
-const ONE_WORD = /^\$([A-Za-z_]\w*(?!\w|\P{ASCII}|\[[^\]]*@)|\d|[*#?$!-](?!\[)|\{(?!@|!|\(|\$|"|[^}#]*\[@\]|[^}]*:\^))/u;
-const spreadsAt = (text) => !ONE_WORD.test(text) && /^\$(\P{ASCII}|[\w@*#?$!{-])/u.test(text);
+const SKIPPED =
+  /^\$(?:\{[^}]*\}|(?:[A-Za-z_]|\P{ASCII})(?:\w|\P{ASCII})*(?:\[[^\]]*\])*(?::g?[a-zA-Z&])*|\d|[*#?$!@-])/u;
+const ONE_WORD =
+  /^\$([A-Za-z_]\w*(?!\w|\P{ASCII}|\[[^\]]*@)|\d|[*#?$!-](?!\[)|\{(?!@|!|\(|\$|"|[^}#]*\[@\]|[^}]*:\^))/u;
+const spreadsAt = (text) =>
+  !ONE_WORD.test(text) && /^\$(\P{ASCII}|[\w@*#?$!{-])/u.test(text);
 
 /**
  * Splits shell text into words (quotes and backslash escapes removed) and operators: `;` for anything that ends a
@@ -147,10 +166,19 @@ export function tokenize(text, heredoc = false) {
     const next = text[at + 1] ?? "";
     // A `$` before a line continuation, and a zsh `$[…]` that holds a `'` (no quote there) or doesn't close, are not read.
     // zsh's `$=`, `$~`, `$^`, `${=…}`, `${~…}`, `${^…}` and `${(flags)…}`, quoted or not, are read only in a `for` list (inForList).
-    if (/[~=^]/.test(next) || (next === "{" && /[~=^(]/.test(text[at + 2] ?? ""))) zsh = true;
-    if ((next === "\\" && text[at + 2] === "\n") || (next === "[" && brackets(text.slice(at + 2), 1) !== 0)) unparsable = true;
+    if (
+      /[~=^]/.test(next) ||
+      (next === "{" && /[~=^(]/.test(text[at + 2] ?? ""))
+    )
+      zsh = true;
+    if (
+      (next === "\\" && text[at + 2] === "\n") ||
+      (next === "[" && brackets(text.slice(at + 2), 1) !== 0)
+    )
+      unparsable = true;
     // Any other `$` can start an expansion, unless whitespace, a closing `"` or the end follows it.
-    if (next === "" || /\s/.test(next) || (quoted === '"' && next === '"')) return;
+    if (next === "" || /\s/.test(next) || (quoted === '"' && next === '"'))
+      return;
     param = true;
     if (spreadsAt(text.slice(at))) spreads = true;
   };
@@ -160,31 +188,70 @@ export function tokenize(text, heredoc = false) {
     while (start > 0 && tokens[start - 1].word !== undefined) start--;
     const words = tokens.slice(start).map((t) => t.word);
     let k = 0;
-    while (k < words.length && RESERVED.has(words[k]) && words[k] !== "coproc") k++;
-    return (words[k] === "for" || words[k] === "select") && words.indexOf("in", k + 1) !== -1;
+    while (k < words.length && RESERVED.has(words[k]) && words[k] !== "coproc")
+      k++;
+    return (
+      (words[k] === "for" || words[k] === "select") &&
+      words.indexOf("in", k + 1) !== -1
+    );
   };
   const end = () => {
-    const flags = { ...(!plain && { quoted: true }), ...(glob && { glob }), ...(expands && { expands }), ...(splits && { splits }), ...(param && { param }), ...(spreads && { spreads }) };
+    const flags = {
+      ...(!plain && { quoted: true }),
+      ...(glob && { glob }),
+      ...(expands && { expands }),
+      ...(splits && { splits }),
+      ...(param && { param }),
+      ...(spreads && { spreads }),
+    };
     // A case pattern's `)` in a substitution or backtick would close it here, and the rest would be read as its word (see
     // the end of tokenize).
-    if (word === "case" && !literal && stack.some((s) => !s.subshell)) cases.push(tokens.length);
+    if (word === "case" && !literal && stack.some((s) => !s.subshell))
+      cases.push(tokens.length);
     // A brace list of plain literal text is the words it expands to; any other, and one that builds git out of parts that
     // don't hold it, is not read.
     let words = [word];
     if (listed) {
-      const expanded = !heredoc && plain && !expands && !splits && !param ? expandBraces(word) : undefined;
-      if (expanded === undefined || (!/git/i.test(word) && expanded.some((w) => /git/i.test(w)))) unparsable = true;
+      const expanded =
+        !heredoc && plain && !expands && !splits && !param
+          ? expandBraces(word)
+          : undefined;
+      if (
+        expanded === undefined ||
+        (!/git/i.test(word) && expanded.some((w) => /git/i.test(w)))
+      )
+        unparsable = true;
       else words = expanded.filter((w) => w !== "");
     }
     if (zsh && !inForList()) unparsable = true;
-    if (listed && words.length > 0) for (const w of words) tokens.push({ word: w, lit: w, ...flags });
-    else if (word !== "" || literal) tokens.push({ word, lit: lits, ...(tail && { tail }), ...(gitSub && { gitSub }), ...(nameOpen && { nameOpen }), ...flags });
-    else if (inWord) tokens.push({ word, empty: true, ...(gitSub && { gitSub }) });
+    if (listed && words.length > 0)
+      for (const w of words) tokens.push({ word: w, lit: w, ...flags });
+    else if (word !== "" || literal)
+      tokens.push({
+        word,
+        lit: lits,
+        ...(tail && { tail }),
+        ...(gitSub && { gitSub }),
+        ...(nameOpen && { nameOpen }),
+        ...flags,
+      });
+    else if (inWord)
+      tokens.push({ word, empty: true, ...(gitSub && { gitSub }) });
     word = lits = "";
     tail = gitSub = eq = nameOpen = false;
     inWord = literal = false;
     plain = true;
-    brace = list = listed = zsh = glob = bracket = expands = splits = param = spreads = false;
+    brace =
+      list =
+      listed =
+      zsh =
+      glob =
+      bracket =
+      expands =
+      splits =
+      param =
+      spreads =
+        false;
   };
   const op = (value, extra) => {
     end();
@@ -205,15 +272,54 @@ export function tokenize(text, heredoc = false) {
       stack.push({ close, quoted, subshell, arith, pending });
     } else {
       // A substitution sits in its word, which goes on after it.
-      stack.push({ close, quoted, subshell, arith, pending, at: pos, mark: tokens.length, word, lits, tail, gitSub, eq, nameOpen, literal, brace, list, listed, zsh, glob, bracket, expands, splits, param, spreads });
+      stack.push({
+        close,
+        quoted,
+        subshell,
+        arith,
+        pending,
+        at: pos,
+        mark: tokens.length,
+        word,
+        lits,
+        tail,
+        gitSub,
+        eq,
+        nameOpen,
+        literal,
+        brace,
+        list,
+        listed,
+        zsh,
+        glob,
+        bracket,
+        expands,
+        splits,
+        param,
+        spreads,
+      });
       word = lits = "";
       tail = gitSub = eq = nameOpen = false;
       inWord = literal = false;
       plain = true;
-      brace = list = listed = zsh = glob = bracket = expands = splits = param = spreads = false;
+      brace =
+        list =
+        listed =
+        zsh =
+        glob =
+        bracket =
+        expands =
+        splits =
+        param =
+        spreads =
+          false;
     }
     quoted = false;
-    tokens.push({ op: "(", ...(subshell && { subshell }), ...(arith && { arith }) });
+    tokens.push({
+      op: "(",
+      ...(subshell && { subshell }),
+      ...(arith && { arith }),
+    });
   };
   const closes = (c) => stack.length > 0 && stack.at(-1).close === c;
   // The shell removes a backslash before `$`, a backtick or a backslash, and before `"` in a backtick in double quotes,
@@ -221,7 +327,9 @@ export function tokenize(text, heredoc = false) {
   // any depth, is not read.
   const inBackticks = () => stack.some((s) => s.close === "`");
   const removedInBackticks = (next) =>
-    inBackticks() && (/[$`\\]/.test(next ?? "") || (next === '"' && stack.some((s) => s.close === "`" && s.quoted === '"')));
+    inBackticks() &&
+    (/[$`\\]/.test(next ?? "") ||
+      (next === '"' && stack.some((s) => s.close === "`" && s.quoted === '"')));
   const close = () => {
     end();
     const outer = stack.pop();
@@ -230,11 +338,39 @@ export function tokenize(text, heredoc = false) {
     quoted = outer.quoted;
     tokens.push({ op: ")" });
     if (!outer.subshell) {
-      ({ word, lits, tail, gitSub, eq, nameOpen, literal, brace, list, listed, zsh, glob, bracket, expands, splits, param, spreads } = outer);
+      ({
+        word,
+        lits,
+        tail,
+        gitSub,
+        eq,
+        nameOpen,
+        literal,
+        brace,
+        list,
+        listed,
+        zsh,
+        glob,
+        bracket,
+        expands,
+        splits,
+        param,
+        spreads,
+      } = outer);
       tail = true;
       if (!eq) nameOpen = true;
       // A word of the substitution that mentions git, other than as a command's name, can be part of a git name.
-      if (tokens.some((t, k) => k > outer.mark && t.word !== undefined && /git/i.test(t.word) && tokens[k - 1].op !== ";" && tokens[k - 1].op !== "(")) gitSub = true;
+      if (
+        tokens.some(
+          (t, k) =>
+            k > outer.mark &&
+            t.word !== undefined &&
+            /git/i.test(t.word) &&
+            tokens[k - 1].op !== ";" &&
+            tokens[k - 1].op !== "(",
+        )
+      )
+        gitSub = true;
       inWord = true;
       plain = false;
       if (outer.quoted === false) splits = true;
@@ -246,7 +382,11 @@ export function tokenize(text, heredoc = false) {
     if (c === "\\" && removedInBackticks(text[i + 1])) unparsable = true;
     if (quoted) {
       if (c === '"' && quoted === '"') quoted = false;
-      else if (c === "\\" && i + 1 < text.length && '"\\$`\n'.includes(text[i + 1])) {
+      else if (
+        c === "\\" &&
+        i + 1 < text.length &&
+        '"\\$`\n'.includes(text[i + 1])
+      ) {
         if (text[++i] !== "\n") put(text[i]);
       } else if (c === "$" && text[i + 1] === "(") {
         const arith = text[i + 2] === "(";
@@ -291,9 +431,14 @@ export function tokenize(text, heredoc = false) {
       if (close === -1) unparsable = true;
       const stop = close === -1 ? text.length : close;
       put(text.slice(i + 1, stop));
-      if (inBackticks() && /\\[$`\\"]/.test(text.slice(i + 1, stop))) unparsable = true;
+      if (inBackticks() && /\\[$`\\"]/.test(text.slice(i + 1, stop)))
+        unparsable = true;
       // In arithmetic or an array subscript a `'` is no quote: bash and zsh expand what it holds before they fail.
-      if (stack.at(-1)?.arith || (/^[A-Za-z_]\w*\[/.test(word) && brackets(word, 0) !== 0)) unparsable = true;
+      if (
+        stack.at(-1)?.arith ||
+        (/^[A-Za-z_]\w*\[/.test(word) && brackets(word, 0) !== 0)
+      )
+        unparsable = true;
       inWord = literal = true;
       plain = false;
       i = stop;
@@ -307,7 +452,11 @@ export function tokenize(text, heredoc = false) {
     else if (c === "\n") {
       op(";");
       // A heredoc started before a substitution takes its body from after the substitution closes.
-      if (heredocs.length > 0 && stack.some((s) => !s.subshell && s.pending > 0)) unparsable = true;
+      if (
+        heredocs.length > 0 &&
+        stack.some((s) => !s.subshell && s.pending > 0)
+      )
+        unparsable = true;
       for (const here of heredocs.splice(0)) {
         const body = heredocBody(text, i, here);
         here.token.text = body?.text ?? "";
@@ -322,7 +471,12 @@ export function tokenize(text, heredoc = false) {
           for (const t of tokenize(body.text, true)) {
             if (t.op === "(") depth++;
             else if (t.op === ")") depth--;
-            tokens.push((depth === 0 && t.word !== undefined) || (t.op === "(" && depth === 1) ? { ...t, body: true } : t);
+            tokens.push(
+              (depth === 0 && t.word !== undefined) ||
+                (t.op === "(" && depth === 1)
+                ? { ...t, body: true }
+                : t,
+            );
           }
         }
         i = body.end;
@@ -333,7 +487,8 @@ export function tokenize(text, heredoc = false) {
       op(">", append ? { append } : undefined);
       i += append ? 2 : 1;
       if (text[i + 1] === "!") i++;
-    } else if (c === ";" || c === "&" || c === "|") op(";", c === "|" ? { pipe: true } : undefined);
+    } else if (c === ";" || c === "&" || c === "|")
+      op(";", c === "|" ? { pipe: true } : undefined);
     else if ((c === "<" || c === ">") && text[i + 1] === "(") {
       // A process substitution, part of a word.
       i++;
@@ -355,10 +510,19 @@ export function tokenize(text, heredoc = false) {
       end();
       // A redirection that only reads (`<`, `<&`, `<<<`) is marked; in `<>`, which also writes, the `>` adds a second one.
       const here = c === "<" && text[i + 1] === "<";
-      const append = c === ">" && text[i + 1] === ">" && text[i + 2] !== "&" && text[i + 2] !== "|";
-      tokens.push(c === "<" ? { op: ">", input: true, ...(here && { here }) } : { op: ">", ...(append && { append }) });
+      const append =
+        c === ">" &&
+        text[i + 1] === ">" &&
+        text[i + 2] !== "&" &&
+        text[i + 2] !== "|";
+      tokens.push(
+        c === "<"
+          ? { op: ">", input: true, ...(here && { here }) }
+          : { op: ">", ...(append && { append }) },
+      );
       // `>&`, `<&`, `>|`, `>>` and `<<<` are one operator.
-      if (append || text[i + 1] === "&" || (c === ">" && text[i + 1] === "|")) i++;
+      if (append || text[i + 1] === "&" || (c === ">" && text[i + 1] === "|"))
+        i++;
       else if (here) i += 2;
       // zsh's `>!` and `>>!` are `>` and `>>`.
       if (c === ">" && text[i + 1] === "!") i++;
@@ -368,11 +532,12 @@ export function tokenize(text, heredoc = false) {
       if (arith) i++;
       open(")", true, arith);
     } else if (c === "(") {
-      if (plain && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=$/.test(word)) open(")", true);
-      else if ("?*+@!".includes(text[i - 1]) || !definesFunction(text, i + 1)) unparsable = true;
+      if (plain && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=$/.test(word))
+        open(")", true);
+      else if ("?*+@!".includes(text[i - 1]) || !definesFunction(text, i + 1))
+        unparsable = true;
       else open(")", true);
-    }
-    else if (c === "`") (closes("`") ? close : () => open("`"))();
+    } else if (c === "`") (closes("`") ? close : () => open("`"))();
     else if (c === ")") {
       if (closes(")")) close();
       else op(";");
@@ -387,7 +552,8 @@ export function tokenize(text, heredoc = false) {
       // zsh's `${~…}`, `${=…}` and `${^…}` turn on globbing, word splitting or brace-style expansion of the value, and
       // `${(flags)…}` changes it (`e` evaluates it): a `for` list reads them (inForList).
       const flagged = /^\([A-Za-df-z@%:,.]*\)/.exec(body)?.[0] ?? "";
-      if (close === -1 || /[\s'"`$\\{();&|<>]/.test(body.slice(flagged.length))) unparsable = true;
+      if (close === -1 || /[\s'"`$\\{();&|<>]/.test(body.slice(flagged.length)))
+        unparsable = true;
       const stop = close === -1 ? text.length - 1 : close;
       expansion(i);
       skip(i);
@@ -399,13 +565,22 @@ export function tokenize(text, heredoc = false) {
         expansion(i);
         skip(i);
       }
-      if (c === "$" && (text[i + 1] === "'" || text[i + 1] === '"')) unparsable = true;
+      if (c === "$" && (text[i + 1] === "'" || text[i + 1] === '"'))
+        unparsable = true;
       // zsh's `$~name`, `$=name` and `$^name`.
-      else if (c === "$" && /[~=^]/.test(text[i + 1] ?? "")) splits = zsh = true;
-      else if (c === "$" && /[\w@*#?!$-]|\P{ASCII}/u.test(text[i + 1] ?? "")) splits = true;
-      else if ((c === "=" || c === "~") && !inWord && /^[\w[]/.test(text[i + 1] ?? "")) expands = true;
+      else if (c === "$" && /[~=^]/.test(text[i + 1] ?? ""))
+        splits = zsh = true;
+      else if (c === "$" && /[\w@*#?!$-]|\P{ASCII}/u.test(text[i + 1] ?? ""))
+        splits = true;
+      else if (
+        (c === "=" || c === "~") &&
+        !inWord &&
+        /^[\w[]/.test(text[i + 1] ?? "")
+      )
+        expands = true;
       else if (c === "{") brace = true;
-      else if (brace && (c === "," || (c === "." && text[i + 1] === "."))) list = true;
+      else if (brace && (c === "," || (c === "." && text[i + 1] === ".")))
+        list = true;
       else if (c === "}") {
         if (list) listed = true;
         brace = list = false;
@@ -426,13 +601,19 @@ export function tokenize(text, heredoc = false) {
       if (t.op === "(") depth++;
       else if (t.op === ")") depth--;
       else if (t.op === ";" && depth === 0) break;
-      else if (t.word !== undefined && depth === 0 && !t.body && ++words === 2) {
+      else if (
+        t.word !== undefined &&
+        depth === 0 &&
+        !t.body &&
+        ++words === 2
+      ) {
         if (t.word === "in" || t.word === "{") unparsable = true;
         break;
       }
     }
   }
-  if (quoted === '"' || stack.length > 0 || heredocs.length > 0) unparsable = true;
+  if (quoted === '"' || stack.length > 0 || heredocs.length > 0)
+    unparsable = true;
   if (unparsable) tokens.push({ unparsable: true });
   return tokens;
 }
@@ -464,7 +645,8 @@ function heredocWord(text, from) {
       if (i + 1 < text.length) delimiter += text[++i];
     } else delimiter += text[i];
   }
-  if (i === start || text[i] === "(" || /[$`]/.test(delimiter)) unparsable = true;
+  if (i === start || text[i] === "(" || /[$`]/.test(delimiter))
+    unparsable = true;
   return { delimiter, tabs, quoted, end: i, unparsable };
 }
 
@@ -493,10 +675,12 @@ function heredocBody(text, newline, { delimiter, tabs, quoted }) {
       if (stop === -1) stop = text.length;
       line += text.slice(from, stop);
       from = stop + 1;
-      if (quoted || stop === text.length || trailingBackslashes(line) % 2 === 0) break;
+      if (quoted || stop === text.length || trailingBackslashes(line) % 2 === 0)
+        break;
       line = line.slice(0, -1);
     }
-    if ((tabs ? line.replace(/^\t+/, "") : line) === delimiter) return { text: text.slice(start, lineStart), end: stop - 1 };
+    if ((tabs ? line.replace(/^\t+/, "") : line) === delimiter)
+      return { text: text.slice(start, lineStart), end: stop - 1 };
   }
   return undefined;
 }
@@ -505,7 +689,10 @@ function heredocBody(text, newline, { delimiter, tabs, quoted }) {
 function definesFunction(text, from) {
   let i = from;
   while (text[i] === " " || text[i] === "\t") i++;
-  return text[i] === ")" && (i + 1 === text.length || " \t\n{(;&|".includes(text[i + 1]));
+  return (
+    text[i] === ")" &&
+    (i + 1 === text.length || " \t\n{(;&|".includes(text[i + 1]))
+  );
 }
 
 const ASSIGNMENT = /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/;
@@ -514,8 +701,33 @@ const ASSIGNMENT = /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/;
 // value (after `=` or the next word). env's `-` is `-i`. Any other option leaves the command unread; so does env's
 // `-S`, which splits its value into words.
 const WRAPPERS = new Map([
-  ["env", { flags: "0iv", values: "uCPa", long: ["--ignore-environment", "--null", "--debug", "--list-signal-handling", "--block-signal", "--default-signal", "--ignore-signal"], longValues: ["--unset", "--chdir", "--argv0"], dash: true }],
-  ["time", { flags: "alhpvq", values: "of", long: ["--append", "--portability", "--verbose", "--quiet"], longValues: ["--output", "--format"] }],
+  [
+    "env",
+    {
+      flags: "0iv",
+      values: "uCPa",
+      long: [
+        "--ignore-environment",
+        "--null",
+        "--debug",
+        "--list-signal-handling",
+        "--block-signal",
+        "--default-signal",
+        "--ignore-signal",
+      ],
+      longValues: ["--unset", "--chdir", "--argv0"],
+      dash: true,
+    },
+  ],
+  [
+    "time",
+    {
+      flags: "alhpvq",
+      values: "of",
+      long: ["--append", "--portability", "--verbose", "--quiet"],
+      longValues: ["--output", "--format"],
+    },
+  ],
   ["command", { flags: "pvV" }],
   ["exec", { flags: "cl", values: "a" }],
   ["builtin", {}],
@@ -526,17 +738,47 @@ const WRAPPERS = new Map([
 ]);
 // Variables git and the hooks' sh and bun read that can't turn off the hooks; a git command that makes commits or moves
 // a branch may set or unset only these.
-const KEEPS_HOOKS = /^(GIT_(AUTHOR|COMMITTER)_(NAME|EMAIL|DATE)|GIT_EDITOR|GIT_SEQUENCE_EDITOR|EDITOR|VISUAL|LANG|LC_[A-Z]+|TZ)$/;
+const KEEPS_HOOKS =
+  /^(GIT_(AUTHOR|COMMITTER)_(NAME|EMAIL|DATE)|GIT_EDITOR|GIT_SEQUENCE_EDITOR|EDITOR|VISUAL|LANG|LC_[A-Z]+|TZ)$/;
 // Commands that set or unset the variables their words name, for the rest of the shell.
-const DECLARES = new Set(["export", "declare", "typeset", "readonly", "local", "integer", "float", "private", "unset"]);
+const DECLARES = new Set([
+  "export",
+  "declare",
+  "typeset",
+  "readonly",
+  "local",
+  "integer",
+  "float",
+  "private",
+  "unset",
+]);
 // Loops that set the variable their first word names (`for ((…))` is read as arithmetic).
 const LOOPS = new Set(["for", "select", "foreach"]);
 // The words that close a loop or a compound command, which run nothing.
-const LOOP_ENDS = new Set(["done", "end", "fi", "esac", "}", "break", "continue"]);
+const LOOP_ENDS = new Set([
+  "done",
+  "end",
+  "fi",
+  "esac",
+  "}",
+  "break",
+  "continue",
+]);
 // A name that starts with a lowercase letter or `_` and has no subscript is a shell variable, not one of the environment that
 // git, the hooks' sh and bun read (those are uppercase), unless zsh ties it to an uppercase one (`path` is `PATH`).
 const PLAIN_NAME = /^[a-z_][A-Za-z0-9_]*$/;
-const TIED = new Set(["path", "cdpath", "fpath", "manpath", "mailpath", "module_path", "psvar", "watch", "fignore", "histchars"]);
+const TIED = new Set([
+  "path",
+  "cdpath",
+  "fpath",
+  "manpath",
+  "mailpath",
+  "module_path",
+  "psvar",
+  "watch",
+  "fignore",
+  "histchars",
+]);
 // Commands that set variables their words or input name, whatever they are.
 const ASSIGNS = new Set(["zparseopts", "zmodload"]);
 // Commands that set the variables their non-option words name, with the options that take a value: an array name (`a`,
@@ -551,7 +793,8 @@ const NAMES = new Map([
 // An arithmetic assignment, increment or decrement; and a `${…}`, `$[…]` or zsh subscript `$name[…]` that holds one or
 // a `=` default.
 const ARITH_ASSIGNS = /(?<![=!<>])=(?!=)|\+\+|--/;
-const EXPANSION_ASSIGNS = /\$\{[^}]*?(=|\+\+|--)|\$(\P{ASCII}|[\w@*#?$!+-])*\[[^\]]*?(=|\+\+|--)/u;
+const EXPANSION_ASSIGNS =
+  /\$\{[^}]*?(=|\+\+|--)|\$(\P{ASCII}|[\w@*#?$!+-])*\[[^\]]*?(=|\+\+|--)/u;
 // `test` and `[[` operators that read their operands as arithmetic, and those that read strings.
 const ARITH_TESTS = new Set(["-eq", "-ne", "-lt", "-le", "-gt", "-ge"]);
 const STRING_TESTS = new Set(["=", "==", "!=", "=~"]);
@@ -577,8 +820,13 @@ function arithmeticChanges(text) {
     return " ";
   };
   const rest = text
-    .replace(/(?<![\w$])([A-Za-z_]\w*)\s*(?:\+\+|--|(?:\*\*|<<|>>|[-+*/%&^|])?=(?!=))/g, (_, name) => skip(name))
-    .replace(/(?:\+\+|--)\s*(?<![\w$])([A-Za-z_]\w*)(?![\w[])/g, (_, name) => skip(name));
+    .replace(
+      /(?<![\w$])([A-Za-z_]\w*)\s*(?:\+\+|--|(?:\*\*|<<|>>|[-+*/%&^|])?=(?!=))/g,
+      (_, name) => skip(name),
+    )
+    .replace(/(?:\+\+|--)\s*(?<![\w$])([A-Za-z_]\w*)(?![\w[])/g, (_, name) =>
+      skip(name),
+    );
   return changes || ARITH_ASSIGNS.test(rest);
 }
 
@@ -589,7 +837,8 @@ function arithmeticChanges(text) {
 function namesChange(name, args, gaps) {
   if (gaps.length > 0) return true;
   const { values, arrays } = NAMES.get(name);
-  const unknown = (t) => t.splits || t.spreads || t.dynamic || t.param || t.nameOpen === true;
+  const unknown = (t) =>
+    t.splits || t.spreads || t.dynamic || t.param || t.nameOpen === true;
   const names = [];
   for (let i = 0; i < args.length; i++) {
     const word = args[i].word;
@@ -604,13 +853,21 @@ function namesChange(name, args, gaps) {
     for (let j = 1; j < word.length; j++) {
       if (!values.includes(word[j])) continue;
       if (word[j] === "C") return true;
-      const value = j < word.length - 1 ? { word: word.slice(j + 1) } : args[++i];
+      const value =
+        j < word.length - 1 ? { word: word.slice(j + 1) } : args[++i];
       if (value === undefined) return true;
-      if (arrays.includes(word[j]) || unknown(value) || /^[A-Za-z_]\w*(\[|$)/.test(value.word)) names.push(value);
+      if (
+        arrays.includes(word[j]) ||
+        unknown(value) ||
+        /^[A-Za-z_]\w*(\[|$)/.test(value.word)
+      )
+        names.push(value);
       break;
     }
   }
-  return names.length === 0 || names.some((t) => unknown(t) || changesName(t.word));
+  return (
+    names.length === 0 || names.some((t) => unknown(t) || changesName(t.word))
+  );
 }
 
 /**
@@ -625,15 +882,31 @@ function setsVariable(name, args, gaps = []) {
   if (DECLARES.has(name)) {
     // A name that is exported (`-x`) or made a reference to another variable (`-n`) can be, or set, any variable.
     if (name === "export" || args.some((t) => /^-[A-Za-z]*[xn]/.test(t.word))) {
-      return gaps.length > 0 || args.some((t) => !t.word.startsWith("-") && !t.word.startsWith("+") && (!KEEPS_HOOKS.test(t.word.replace(/\+?=[\s\S]*$/, "")) || t.nameOpen === true));
+      return (
+        gaps.length > 0 ||
+        args.some(
+          (t) =>
+            !t.word.startsWith("-") &&
+            !t.word.startsWith("+") &&
+            (!KEEPS_HOOKS.test(t.word.replace(/\+?=[\s\S]*$/, "")) ||
+              t.nameOpen === true),
+        )
+      );
     }
-    return gaps.length > 0 || args.some((t) => !t.word.startsWith("-") && !t.word.startsWith("+") && names(t));
+    return (
+      gaps.length > 0 ||
+      args.some(
+        (t) => !t.word.startsWith("-") && !t.word.startsWith("+") && names(t),
+      )
+    );
   }
   if (LOOPS.has(name)) {
     // zsh takes every word before `in`, `(`, `do` or `{` as a loop variable (`for f PATH in …`); a `(` starts a command of
     // its own, so the words end there.
     // A `do` that is the first word is a name (`for do PATH in …`): it ends the names only after one.
-    const end = args.findIndex((t, k) => t.word === "in" || (t.word === "do" && k > 0) || t.word === "{");
+    const end = args.findIndex(
+      (t, k) => t.word === "in" || (t.word === "do" && k > 0) || t.word === "{",
+    );
     const loopNames = end === -1 ? args : args.slice(0, end);
     if (gaps.some((g) => g <= loopNames.length)) return true;
     return loopNames.some((t) => t.nameOpen === true || changesName(t.word));
@@ -643,26 +916,82 @@ function setsVariable(name, args, gaps = []) {
     // several words before it can be `-v` or `-A`.
     for (const [k, t] of args.entries()) {
       if (gaps.includes(k) || unknown(t)) return true;
-      if (name === "set" ? /^[-+]\w*A/.test(t.word) : /^-\w*v/.test(t.word)) return true;
+      if (name === "set" ? /^[-+]\w*A/.test(t.word) : /^-\w*v/.test(t.word))
+        return true;
       if (t.word === "--" || !/^[-+]/.test(t.word)) return false;
     }
     return gaps.length > 0;
   }
   if (NAMES.has(name)) return namesChange(name, args, gaps);
-  if (name === "getopts") return gaps.length > 0 || args.length < 2 || unknown(args[1]) || args[1].nameOpen === true || changesName(args[1].word);
-  if (name === "let") return gaps.length > 0 || args.length === 0 || args.some((t) => unknown(t) || /[$`]/.test(t.word) || arithmeticChanges(t.word));
+  if (name === "getopts")
+    return (
+      gaps.length > 0 ||
+      args.length < 2 ||
+      unknown(args[1]) ||
+      args[1].nameOpen === true ||
+      changesName(args[1].word)
+    );
+  if (name === "let")
+    return (
+      gaps.length > 0 ||
+      args.length === 0 ||
+      args.some(
+        (t) => unknown(t) || /[$`]/.test(t.word) || arithmeticChanges(t.word),
+      )
+    );
   if (ASSIGNS.has(name)) return true;
   const words = args.map((t) => t.word);
-  return words.some((a) => ARITH_TESTS.has(a)) && words.some((a) => !STRING_TESTS.has(a) && ARITH_ASSIGNS.test(a));
+  return (
+    words.some((a) => ARITH_TESTS.has(a)) &&
+    words.some((a) => !STRING_TESTS.has(a) && ARITH_ASSIGNS.test(a))
+  );
 }
 // Commands that only read the files they name, when readsOnly.
-const READS = new Set(["cat", "less", "head", "tail", "ls", "grep", "rg", "wc", "diff", "stat", "file", "jq", "bat", "sed"]);
+const READS = new Set([
+  "cat",
+  "less",
+  "head",
+  "tail",
+  "ls",
+  "grep",
+  "rg",
+  "wc",
+  "diff",
+  "stat",
+  "file",
+  "jq",
+  "bat",
+  "sed",
+]);
 // Commands that change nothing in a directory, so one run from inside a protected path is not a change of it: the READS
 // when readsOnly, the shell's directory and test builtins, and these git subcommands (`add`, `stage` and `commit` change
 // no file in the work tree; a commit has its own rules).
-const HARMLESS = new Set([...READS, "cd", "chdir", "pushd", "popd", "pwd", "echo", "true", "false", ":", "test", "[", "[["]);
+const HARMLESS = new Set([
+  ...READS,
+  "cd",
+  "chdir",
+  "pushd",
+  "popd",
+  "pwd",
+  "echo",
+  "true",
+  "false",
+  ":",
+  "test",
+  "[",
+  "[[",
+]);
 // git subcommands that only read and name a path without changing it, besides HARMLESS_GIT.
-const READS_ONLY_GIT = new Set(["check-ignore", "check-attr", "diff-files", "diff-index", "diff-tree", "describe", "whatchanged", "annotate"]);
+const READS_ONLY_GIT = new Set([
+  "check-ignore",
+  "check-attr",
+  "diff-files",
+  "diff-index",
+  "diff-tree",
+  "describe",
+  "whatchanged",
+  "annotate",
+]);
 
 /**
  * True if the git command `invocation` (gitInvocation's result) names a .gitignore as a path and may change it: not one
@@ -675,16 +1004,42 @@ function changesGitignore({ subcommand, args }) {
   if (HARMLESS_GIT.has(sub) || READS_ONLY_GIT.has(sub)) return false;
   // `-m` is `--merge` for checkout, restore and switch, and `-F` and `--file` take no value there.
   const takesValue = !["checkout", "restore", "switch"].includes(sub);
-  const paths = args.filter((a, k) => GITIGNORE.test(a) && !(takesValue && ["-m", "--message", "-F", "--file"].includes(args[k - 1])));
+  const paths = args.filter(
+    (a, k) =>
+      GITIGNORE.test(a) &&
+      !(
+        takesValue && ["-m", "--message", "-F", "--file"].includes(args[k - 1])
+      ),
+  );
   if (paths.length === 0) return false;
   const end = args.indexOf("--");
   const options = end === -1 ? args : args.slice(0, end);
-  const has = (long, short) => options.some((a) => isOption(a, long) || (short !== undefined && /^-[a-zA-Z]+$/.test(a) && a.includes(short)));
+  const has = (long, short) =>
+    options.some(
+      (a) =>
+        isOption(a, long) ||
+        (short !== undefined && /^-[a-zA-Z]+$/.test(a) && a.includes(short)),
+    );
   if (sub === "reset") return has("--hard") || has("--merge") || has("--keep");
   if (sub === "restore") return !has("--staged", "S") || has("--worktree", "W");
   return true;
 }
-const HARMLESS_GIT = new Set(["status", "log", "diff", "show", "add", "stage", "commit", "ls-files", "ls-tree", "blame", "rev-parse", "shortlog", "cat-file", "grep"]);
+const HARMLESS_GIT = new Set([
+  "status",
+  "log",
+  "diff",
+  "show",
+  "add",
+  "stage",
+  "commit",
+  "ls-files",
+  "ls-tree",
+  "blame",
+  "rev-parse",
+  "shortlog",
+  "cat-file",
+  "grep",
+]);
 
 /**
  * True if the command `name` with arguments `args` (tokens) only reads (READS): nothing is `assigned` before it
@@ -697,15 +1052,29 @@ function readsOnly(name, args, assigned) {
   if (!READS.has(name) || assigned) return false;
   if (name === "sed") return readsSed(args);
   // `bat --pager` runs a command, as `rg --pre` does.
-  if (name === "bat") return !args.some((t) => isOption(t.word, "--pager") || t.dynamic || t.param);
+  if (name === "bat")
+    return !args.some(
+      (t) => isOption(t.word, "--pager") || t.dynamic || t.param,
+    );
   // Any word, even after `--`: an option can take `--` as its value (`rg -e -- --pre cmd`).
-  return name !== "rg" || !args.some((t) => t.word === "--pre" || t.word.startsWith("--pre=") || t.dynamic || t.param);
+  return (
+    name !== "rg" ||
+    !args.some(
+      (t) =>
+        t.word === "--pre" ||
+        t.word.startsWith("--pre=") ||
+        t.dynamic ||
+        t.param,
+    )
+  );
 }
 
 // sed's options that only choose how it reads and prints, and its scripts that only print or delete lines: an address
 // (a number, `$` or a `/…/` of plain text) or a range of two, then one of p, d, q, Q or =.
-const SED_OPTIONS = /^(-[nsErzu]+|--(quiet|silent|regexp-extended|separate|null-data|unbuffered|posix|sandbox))$/;
-const SED_SCRIPT = /^(?:(?:\d+|\$|\/[^/\\;{}]*\/)(?:,(?:\d+|\$|\/[^/\\;{}]*\/))?!?)?[pdqQ=]$/;
+const SED_OPTIONS =
+  /^(-[nsErzu]+|--(quiet|silent|regexp-extended|separate|null-data|unbuffered|posix|sandbox))$/;
+const SED_SCRIPT =
+  /^(?:(?:\d+|\$|\/[^/\\;{}]*\/)(?:,(?:\d+|\$|\/[^/\\;{}]*\/))?!?)?[pdqQ=]$/;
 
 /**
  * True if `sed` with arguments `args` (tokens) only reads: options that only choose how it reads and prints (no `-i`,
@@ -721,7 +1090,8 @@ function readsSed(args) {
     else if (options && t.word.startsWith("-") && t.word !== "-") {
       if (t.dynamic || t.param || !SED_OPTIONS.test(t.word)) return false;
     } else if (script === undefined) {
-      if (t.dynamic || t.param || t.glob || !SED_SCRIPT.test(t.word)) return false;
+      if (t.dynamic || t.param || t.glob || !SED_SCRIPT.test(t.word))
+        return false;
       script = t.word;
     }
   }
@@ -729,18 +1099,42 @@ function readsSed(args) {
 }
 
 // The files of the hook and the githooks that are scripts, which bun, node, sh and bash run by their name.
-const SCRIPT_FILES = new Set(["guard-git.mjs", "forbidden.mjs", "log.mjs", "pre-commit", "reference-transaction", "repo-guard.mjs", "cli.mjs"]);
+const SCRIPT_FILES = new Set([
+  "guard-git.mjs",
+  "forbidden.mjs",
+  "log.mjs",
+  "pre-commit",
+  "reference-transaction",
+  "repo-guard.mjs",
+  "cli.mjs",
+]);
 
 /** The token of the script that bun, node, sh or bash (`name`) runs when it is one of SCRIPT_FILES, with nothing `assigned` before it; else undefined. */
 function guardScript(tokens, name, assigned) {
-  if (assigned || !["bun", "node", "sh", "bash"].includes(name)) return undefined;
-  const operands = tokens.slice(name === "bun" && tokens[1]?.word === "run" ? 2 : 1);
+  if (assigned || !["bun", "node", "sh", "bash"].includes(name))
+    return undefined;
+  const operands = tokens.slice(
+    name === "bun" && tokens[1]?.word === "run" ? 2 : 1,
+  );
   const first = operands.findIndex((t) => !t.word.startsWith("-"));
   const script = operands[first];
   // An option before the script that takes a string to run: that string is not a file.
   const shell = name === "sh" || name === "bash";
-  const runsString = (w) => (w.startsWith("--") ? !shell && (w === "--eval" || w === "--print") : (shell ? /^-[a-zA-Z]*c/ : /^-[a-zA-Z]*[ep]/).test(w));
-  if (script === undefined || /\s/.test(script.word) || operands.slice(0, first).some((t) => runsString(t.word)) || script.dynamic || script.param || script.glob || script.splits || script.spreads) return undefined;
+  const runsString = (w) =>
+    w.startsWith("--")
+      ? !shell && (w === "--eval" || w === "--print")
+      : (shell ? /^-[a-zA-Z]*c/ : /^-[a-zA-Z]*[ep]/).test(w);
+  if (
+    script === undefined ||
+    /\s/.test(script.word) ||
+    operands.slice(0, first).some((t) => runsString(t.word)) ||
+    script.dynamic ||
+    script.param ||
+    script.glob ||
+    script.splits ||
+    script.spreads
+  )
+    return undefined;
   return SCRIPT_FILES.has(posix.basename(script.word)) ? script : undefined;
 }
 // A path segment that is, or is in, a protected path (GUARD-006's guard-git/ and scripts, and .git/) of the host or one of its worktrees.
@@ -783,12 +1177,32 @@ function skipOptions(spec, words, i, option) {
   return i;
 }
 // Shell reserved words and grouping tokens that can come before a command (bash allows none after `}`, `fi` or `done`).
-const RESERVED = new Set(["!", "{", "if", "then", "elif", "else", "do", "while", "until", "coproc"]);
+const RESERVED = new Set([
+  "!",
+  "{",
+  "if",
+  "then",
+  "elif",
+  "else",
+  "do",
+  "while",
+  "until",
+  "coproc",
+]);
 // Words after which a command can start with no `;` before it: `if [[ … ]] then cmd`, and zsh's short forms (`if [[ … ]]
 // cmd`, `while true { cmd }`, `{ … } always { cmd }`, `function a b { cmd }`).
 const STARTS = new Set([...RESERVED, "]]"]);
 // git's global options that take the next word as their value.
-const SEPARATE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env", "--attr-source"]);
+const SEPARATE = new Set([
+  "-C",
+  "-c",
+  "--git-dir",
+  "--work-tree",
+  "--namespace",
+  "--super-prefix",
+  "--config-env",
+  "--attr-source",
+]);
 
 /** git's global options, subcommand (and its index) and the subcommand's arguments in `words`, which start after `git`. */
 function gitInvocation(words) {
@@ -813,15 +1227,22 @@ function pathOf(pathspec) {
     const close = pathspec.indexOf(")");
     return close === -1 ? pathspec : pathspec.slice(close + 1);
   }
-  return pathspec.startsWith(":") ? pathspec.slice(1).replace(/^[/!^]*:?/, "") : pathspec;
+  return pathspec.startsWith(":")
+    ? pathspec.slice(1).replace(/^[/!^]*:?/, "")
+    : pathspec;
 }
 
 /** Why `paths` are blocked, when any of them is a source PDF or raw extraction output, or undefined. An excluding pathspec (`:!`, `:^`, `:(exclude)`) adds nothing. */
 function forbiddenPaths(paths) {
-  const excludes = (p) => /^:[/!^]*[!^]/.test(p) || /^:\((?:[^)]*,)?exclude[,)]/.test(p);
+  const excludes = (p) =>
+    /^:[/!^]*[!^]/.test(p) || /^:\((?:[^)]*,)?exclude[,)]/.test(p);
   // A directory named raw, in any case, is forbidden too: forbidden.mjs's rule is for the files in it.
-  const bad = paths.filter((p) => !excludes(p) && (forbidden(pathOf(p)) || /(^|\/)raw$/i.test(pathOf(p))));
-  if (bad.length) return `source PDFs / raw extraction output must never be committed: ${bad.map((p) => escapeForLog(p)).join(", ")}`;
+  const bad = paths.filter(
+    (p) =>
+      !excludes(p) && (forbidden(pathOf(p)) || /(^|\/)raw$/i.test(pathOf(p))),
+  );
+  if (bad.length)
+    return `source PDFs / raw extraction output must never be committed: ${bad.map((p) => escapeForLog(p)).join(", ")}`;
   return undefined;
 }
 
@@ -838,8 +1259,10 @@ function forces(arg) {
 function checkAdd(args) {
   const end = args.indexOf("--");
   const options = end === -1 ? args : args.slice(0, end);
-  if (options.some(forces)) return "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules).";
-  if (options.some((o) => isOption(o, "--pathspec-from-file"))) return READS_PATHS;
+  if (options.some(forces))
+    return "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules).";
+  if (options.some((o) => isOption(o, "--pathspec-from-file")))
+    return READS_PATHS;
   return forbiddenPaths(args.filter((a, i) => i !== end));
 }
 
@@ -851,7 +1274,11 @@ function checkUpdateIndex(args) {
   if (!options.some((o) => isOption(o, "--add"))) return undefined;
   if (options.some((o) => isOption(o, "--stdin"))) return READS_PATHS;
   // A `--cacheinfo <mode>,<object>,<path>` value ends in its path.
-  return forbiddenPaths(args.filter((a, i) => i > end ? true : !a.startsWith("-")).map((a) => a.split(",").at(-1)));
+  return forbiddenPaths(
+    args
+      .filter((a, i) => (i > end ? true : !a.startsWith("-")))
+      .map((a) => a.split(",").at(-1)),
+  );
 }
 
 /** True if `git hash-object`'s `args` set a type (`-t`, in a cluster after `-w`, its value attached or next) that isn't blob or tree. */
@@ -874,9 +1301,36 @@ function chmods(args) {
 
 /** True unless `git config`'s `args` only read: `get`, `list`, `--get…`, `--list`, or one name with options that only choose a scope, a file, a type or a default. */
 // git config options that take the next word as their value.
-const CONFIG_VALUES = new Set(["--file", "-f", "--blob", "--type", "--default", "--comment", "--value", "--url"]);
+const CONFIG_VALUES = new Set([
+  "--file",
+  "-f",
+  "--blob",
+  "--type",
+  "--default",
+  "--comment",
+  "--value",
+  "--url",
+]);
 // Options that only pick what git config reads or how it shows it, without a value of their own.
-const CONFIG_READS = new Set(["--global", "--system", "--local", "--worktree", "--includes", "--no-includes", "--show-origin", "--show-scope", "--null", "-z", "--name-only", "--bool", "--int", "--bool-or-int", "--path", "--expiry-date", "--fixed-value"]);
+const CONFIG_READS = new Set([
+  "--global",
+  "--system",
+  "--local",
+  "--worktree",
+  "--includes",
+  "--no-includes",
+  "--show-origin",
+  "--show-scope",
+  "--null",
+  "-z",
+  "--name-only",
+  "--bool",
+  "--int",
+  "--bool-or-int",
+  "--path",
+  "--expiry-date",
+  "--fixed-value",
+]);
 // The options that take a value, in their `--name=value` form.
 const CONFIG_VALUE_FORMS = /^--(file|blob|type|default|url)=/;
 // A cluster of -z and -l with an l, which lists.
@@ -886,14 +1340,34 @@ function writesConfig(tokens) {
   // git config reads options up to its first word that isn't one, or `--`; a read option after that is a name or a value
   // (`git config core.x --get-x` sets core.x).
   let k = 0;
-  for (; k < tokens.length && !tokens[k].splits && !tokens[k].spreads && !tokens[k].dynamic && !tokens[k].param; k++) {
+  for (
+    ;
+    k < tokens.length &&
+    !tokens[k].splits &&
+    !tokens[k].spreads &&
+    !tokens[k].dynamic &&
+    !tokens[k].param;
+    k++
+  ) {
     if (args[k] === "--" || !args[k].startsWith("-") || args[k] === "-") break;
-    if (args[k].startsWith("--get") || args[k] === "--list" || CONFIG_LISTS.test(args[k])) return false;
+    if (
+      args[k].startsWith("--get") ||
+      args[k] === "--list" ||
+      CONFIG_LISTS.test(args[k])
+    )
+      return false;
     if (CONFIG_VALUES.has(args[k])) k++;
   }
-  if (k < tokens.length && (args[k] === "get" || args[k] === "list") && !tokens[k].splits && !tokens[k].spreads) return false;
+  if (
+    k < tokens.length &&
+    (args[k] === "get" || args[k] === "list") &&
+    !tokens[k].splits &&
+    !tokens[k].spreads
+  )
+    return false;
   // A word that can be several words, none or any option may write.
-  if (tokens.some((t) => t.splits || t.spreads || t.dynamic || t.param)) return true;
+  if (tokens.some((t) => t.splits || t.spreads || t.dynamic || t.param))
+    return true;
   // Count the names and values: the words from the first that isn't an option (or `--`) on, all of which are names or
   // values, and, before it, none. An option before it that is not a read may write.
   let words = 0;
@@ -911,18 +1385,32 @@ function writesConfig(tokens) {
 
 // Config keys a write of which changes nothing the hooks check or runs: an identity, the editor (as GUARD-005 accepts
 // EDITOR), and settings of git's own behavior. No key here runs a command other than the editor.
-const SAFE_CONFIG_KEYS = /^(user\.[a-z][a-z0-9-]*|core\.(editor|autocrlf|filemode|ignorecase|quotepath)|init\.defaultbranch|pull\.(rebase|ff)|push\.(default|autosetupremote)|color\.ui|commit\.gpgsign|tag\.gpgsign)$/;
+const SAFE_CONFIG_KEYS =
+  /^(user\.[a-z][a-z0-9-]*|core\.(editor|autocrlf|filemode|ignorecase|quotepath)|init\.defaultbranch|pull\.(rebase|ff)|push\.(default|autosetupremote)|color\.ui|commit\.gpgsign|tag\.gpgsign)$/;
 // Options of a `git config` write that don't change which key it writes or which command it runs.
-const CONFIG_WRITES = new Set([...CONFIG_READS, "--add", "--replace-all", "--unset", "--unset-all"]);
+const CONFIG_WRITES = new Set([
+  ...CONFIG_READS,
+  "--add",
+  "--replace-all",
+  "--unset",
+  "--unset-all",
+]);
 // A config file that holds code the hooks run.
-const HOOK_FILE = /guard-git|githooks|repo-guard|cli\.mjs|log\.mjs|forbidden\.mjs|pre-commit|reference-transaction/i;
+const HOOK_FILE =
+  /guard-git|githooks|repo-guard|cli\.mjs|log\.mjs|forbidden\.mjs|pre-commit|reference-transaction/i;
 
 /**
  * True if `git config`'s `tokens` write only a safe key (SAFE_CONFIG_KEYS), with a literal key and value: one key, at
  * most two more words, no option other than a scope, a file (not one of the hooks' files), a type or an add or unset.
  */
 function setsSafeConfigKey(tokens) {
-  if (tokens.some((t) => t.splits || t.spreads || t.dynamic || t.param || t.glob || t.expands)) return false;
+  if (
+    tokens.some(
+      (t) =>
+        t.splits || t.spreads || t.dynamic || t.param || t.glob || t.expands,
+    )
+  )
+    return false;
   const args = tokens.map((t) => t.word);
   const positional = [];
   for (let j = 0; j < args.length; j++) {
@@ -945,11 +1433,16 @@ function setsSafeConfigKey(tokens) {
   }
   // `git config set <key> <value>` and `unset <key>` name the action first.
   if (positional[0] === "set" || positional[0] === "unset") positional.shift();
-  return positional.length >= 1 && positional.length <= 3 && SAFE_CONFIG_KEYS.test(positional[0].toLowerCase());
+  return (
+    positional.length >= 1 &&
+    positional.length <= 3 &&
+    SAFE_CONFIG_KEYS.test(positional[0].toLowerCase())
+  );
 }
 
 // A `-c` key that runs no command: `sequence.editor` and the SAFE_CONFIG_KEYS.
-const isSafeCKey = (key) => key === "sequence.editor" || SAFE_CONFIG_KEYS.test(key);
+const isSafeCKey = (key) =>
+  key === "sequence.editor" || SAFE_CONFIG_KEYS.test(key);
 
 /**
  * True if git's global options in `tokens` (the words after `git`, up to and including the subcommand's index `at`) have
@@ -958,18 +1451,29 @@ const isSafeCKey = (key) => key === "sequence.editor" || SAFE_CONFIG_KEYS.test(k
 function configuresGit(tokens, at) {
   for (let j = 0; j <= at && j < tokens.length; j++) {
     const word = tokens[j].word;
-    if (word.startsWith("--config-env") || word.startsWith("--exec-path=")) return true;
+    if (word.startsWith("--config-env") || word.startsWith("--exec-path="))
+      return true;
     if (!word.startsWith("-c")) continue;
     const pair = word === "-c" ? tokens[++j] : tokens[j];
     if (pair === undefined) return true;
     const text = word === "-c" ? pair.word : pair.word.slice(2);
-    if (pair.splits || pair.spreads || pair.dynamic || pair.param || pair.glob || pair.expands || !isSafeCKey(text.split("=", 1)[0].toLowerCase())) return true;
+    if (
+      pair.splits ||
+      pair.spreads ||
+      pair.dynamic ||
+      pair.param ||
+      pair.glob ||
+      pair.expands ||
+      !isSafeCKey(text.split("=", 1)[0].toLowerCase())
+    )
+      return true;
   }
   return false;
 }
 
 const SKIPS = "the pre-commit hook that refuses PDFs and raw/ output";
-const HOOKS = "the git hooks in guard-git/githooks/ that refuse PDFs and raw/ output";
+const HOOKS =
+  "the git hooks in guard-git/githooks/ that refuse PDFs and raw/ output";
 const NO_VERIFY = `\`git commit --no-verify\` and \`-n\` are not allowed: they skip ${SKIPS}.`;
 const UNPARSABLE =
   "this command has a quote or a substitution that is not closed, or a form the hook can't read (`$'…'`, `$\"…\"`, a brace expansion, a glob in an option or a command name, a zsh `=`, `~` or `$=` expansion, or a wrapper option it doesn't know), so a command that contains git is blocked.";
@@ -988,7 +1492,23 @@ const GITIGNORE = /(^|\/)\.gitignore$/i;
 const CONFIG_FILE = /gitconfig|(^|\/)\.git(\/|$)|git\/config$/i;
 const MENTIONS_HOOKS_PATH = `a command that sets core.hooksPath is not allowed: ${HOOKS} depend on it.`;
 // git subcommands that make commits or move a branch (GUARD-005); subtree runs commit-tree and merge.
-const MOVES = new Set(["am", "branch", "checkout", "cherry-pick", "commit", "fast-import", "merge", "pull", "rebase", "reset", "revert", "stash", "subtree", "switch", "update-ref"]);
+const MOVES = new Set([
+  "am",
+  "branch",
+  "checkout",
+  "cherry-pick",
+  "commit",
+  "fast-import",
+  "merge",
+  "pull",
+  "rebase",
+  "reset",
+  "revert",
+  "stash",
+  "subtree",
+  "switch",
+  "update-ref",
+]);
 const CONFIG = `\`git -c\`, \`--config-env\` and \`--exec-path=\` are not allowed on a git command that makes commits or moves a branch: they can turn off ${HOOKS}.`;
 const KEEPS =
   "GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_AUTHOR_DATE, GIT_COMMITTER_NAME, GIT_COMMITTER_EMAIL, GIT_COMMITTER_DATE, GIT_EDITOR, GIT_SEQUENCE_EDITOR, EDITOR, VISUAL, LANG, LC_* and TZ";
@@ -996,7 +1516,8 @@ const ENVIRONMENT = `setting, unsetting or clearing a variable other than ${KEEP
 const HASH_OBJECT = `\`git hash-object -t\` with a type other than blob or tree is not allowed: it can make a commit that skips ${SKIPS}.`;
 const GIT_WRITE = `a redirection into .git/ is not allowed: it can move a branch without ${HOOKS}.`;
 const SAME_INPUT = `a git command that makes commits or moves a branch is not allowed after a command in the same input that can change what the hooks check or runs a command they don't check: one that writes git config; runs git with -c, --config-env, --exec-path, --git-dir, --work-tree or --bare, or with a variable, a substitution or a glob before its subcommand; runs git add or update-index with --chmod; sets, unsets or clears a variable other than ${KEEPS}; runs rg with --pre; names .git, guard-git, a git config file or a script the hooks run, or a glob that can match one; writes a .gitignore; runs \`source\` or \`.\`; or runs from inside .git or guard-git: ${HOOKS} are checked before the input runs. Run that command on its own first.`;
-const SPLIT_ADD = " A word that is several words or none, such as an unquoted `$(...)`, keeps `git add` from being checked: quote it, or pass the names through `xargs git add`.";
+const SPLIT_ADD =
+  " A word that is several words or none, such as an unquoted `$(...)`, keeps `git add` from being checked: quote it, or pass the names through `xargs git add`.";
 // A path in .git/.
 const IN_GIT_DIR = /(^|\/)\.git(\/|$)/i;
 // Words that name .git, guard-git or a file in it that the hook or the githooks load (guard-git.mjs, forbidden.mjs, log.mjs,
@@ -1004,8 +1525,30 @@ const IN_GIT_DIR = /(^|\/)\.git(\/|$)/i;
 // .git and guard-git count at the end of a word or before a `/`, and the files and git/config at the end of a word, wherever
 // the word starts, so an option with its value attached (-C.git, -Cguard-git, -tlog.mjs) counts and guard-git-seed or
 // x.git-seed doesn't; a name that only ends like one (foo.git/) counts too.
-const NAMES_HOOKS = [/guard-git(\/|$)/i, /githooks(\/|$)/i, /guard-git\.mjs/i, /(forbidden|log)\.mjs$/i, /(pre-commit|reference-transaction)$/i, /\.git(\/|$)/i, /gitconfig/i, /git\/config$/i, /repo-guard|cli\.mjs/i];
-const HOOK_NAMES = [".git", "guard-git", "githooks", "guard-git.mjs", "forbidden.mjs", "log.mjs", "pre-commit", "reference-transaction", ".gitconfig", "repo-guard.mjs", "cli.mjs"];
+const NAMES_HOOKS = [
+  /guard-git(\/|$)/i,
+  /githooks(\/|$)/i,
+  /guard-git\.mjs/i,
+  /(forbidden|log)\.mjs$/i,
+  /(pre-commit|reference-transaction)$/i,
+  /\.git(\/|$)/i,
+  /gitconfig/i,
+  /git\/config$/i,
+  /repo-guard|cli\.mjs/i,
+];
+const HOOK_NAMES = [
+  ".git",
+  "guard-git",
+  "githooks",
+  "guard-git.mjs",
+  "forbidden.mjs",
+  "log.mjs",
+  "pre-commit",
+  "reference-transaction",
+  ".gitconfig",
+  "repo-guard.mjs",
+  "cli.mjs",
+];
 // guard-git/ (this hook, the githooks and the modules they load) and the scripts the githooks run, which must match HEAD (GUARD-006).
 const GUARDED = ["guard-git", "scripts/repo-guard.mjs", "scripts/cli.mjs"];
 // Short options of `git commit` whose value is the rest of the word.
@@ -1020,7 +1563,15 @@ const OTHER_REPOSITORY = new Set(["--git-dir", "--work-tree", "--bare"]);
 // git subcommands that make a repository or a worktree (`git worktree list` only reads).
 const MAKES_REPOSITORY = new Set(["init", "clone", "submodule", "worktree"]);
 // Words that run commands more than once, or later where they are called: after them a `cd` can come before any command.
-const REPEATS = new Set(["for", "select", "while", "until", "repeat", "foreach", "function"]);
+const REPEATS = new Set([
+  "for",
+  "select",
+  "while",
+  "until",
+  "repeat",
+  "foreach",
+  "function",
+]);
 // cd's options, which don't change the directory it goes to.
 const CD_OPTIONS = /^-[LPeqs@]+$/;
 
@@ -1039,21 +1590,43 @@ function skipsHooks(arg) {
 }
 
 // The options of `git commit` that read the next word as their value when it isn't attached.
-const SEPARATE_VALUES = new Set(["--message", "--file", "--reuse-message", "--reedit-message", "--fixup", "--squash", "--author", "--date", "--cleanup", "--template", "--trailer"]);
+const SEPARATE_VALUES = new Set([
+  "--message",
+  "--file",
+  "--reuse-message",
+  "--reedit-message",
+  "--fixup",
+  "--squash",
+  "--author",
+  "--date",
+  "--cleanup",
+  "--template",
+  "--trailer",
+]);
 
 /** True if the `git commit` words `args` hold an option that skips the hooks, not counting a word that is the value of an option before it (`-m -n`). */
 function commitSkipsHooks(args, gap) {
   for (let k = 0; k < args.length; k++) {
     if (skipsHooks(args[k])) return true;
     const arg = args[k];
-    if (!gap && (arg.startsWith("--") ? SEPARATE_VALUES.has(arg) : arg.startsWith("-") && /^-[a-zA-Z]*[mFcCt]$/.test(arg) && ![...arg.slice(1, -1)].some((c) => SHORT_VALUES.includes(c)))) k++;
+    if (
+      !gap &&
+      (arg.startsWith("--")
+        ? SEPARATE_VALUES.has(arg)
+        : arg.startsWith("-") &&
+          /^-[a-zA-Z]*[mFcCt]$/.test(arg) &&
+          ![...arg.slice(1, -1)].some((c) => SHORT_VALUES.includes(c)))
+    )
+      k++;
   }
   return false;
 }
 
 /** What went wrong with a git child process, for a log line: its spawn error or its exit status and escaped stderr. */
 function failure(r) {
-  return r.error ? escapeForLog(r.error.message) : `git exited ${r.status ?? r.signal}: ${escapeForLog(r.stderr.trim())}`;
+  return r.error
+    ? escapeForLog(r.error.message)
+    : `git exited ${r.status ?? r.signal}: ${escapeForLog(r.stderr.trim())}`;
 }
 
 /** True if `path` is a directory. */
@@ -1067,7 +1640,12 @@ function isDirectory(path) {
 
 /** True if git finds no repository in or above `dir`, where a git command fails. */
 function outsideRepository(dir) {
-  const r = spawnSync("git", ["rev-parse", "--git-dir"], { cwd: dir, env: GIT_ENV, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const r = spawnSync("git", ["rev-parse", "--git-dir"], {
+    cwd: dir,
+    env: GIT_ENV,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   return r.status === 128 && /not a git repository/i.test(r.stderr);
 }
 
@@ -1080,11 +1658,19 @@ function outsideRepository(dir) {
 function hooksProblem(dir) {
   const why = hooksPathProblem(dir);
   if (why !== undefined) return why;
-  const git = (args) => spawnSync("git", args, { cwd: dir, env: GIT_ENV, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const git = (args) =>
+    spawnSync("git", args, {
+      cwd: dir,
+      env: GIT_ENV,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
   const top = git(["rev-parse", "--show-toplevel"]);
-  if (top.error || top.status !== 0) return `could not find the work tree of ${escapeForLog(dir)} (${failure(top)}), so ${HOOKS} may not run.`;
+  if (top.error || top.status !== 0)
+    return `could not find the work tree of ${escapeForLog(dir)} (${failure(top)}), so ${HOOKS} may not run.`;
   const list = git(["worktree", "list", "--porcelain", "-z"]);
-  if (list.error || list.status !== 0) return `could not list the worktrees of ${escapeForLog(dir)} (${failure(list)}), so ${HOOKS} may not run.`;
+  if (list.error || list.status !== 0)
+    return `could not list the worktrees of ${escapeForLog(dir)} (${failure(list)}), so ${HOOKS} may not run.`;
   const toplevel = top.stdout.replace(/\n$/, "");
   // Each worktree is a "worktree <path>" field and its attributes, NUL-terminated, and ends with an empty field. The one
   // the command runs in is checked first, so its own problem is reported as it is; git lists it again.
@@ -1094,18 +1680,28 @@ function hooksProblem(dir) {
     if (field.startsWith("worktree ")) {
       current = { path: field.slice("worktree ".length) };
       worktrees.push(current);
-    } else if (current !== undefined && (field === "bare" || field === "prunable" || field.startsWith("prunable "))) {
+    } else if (
+      current !== undefined &&
+      (field === "bare" ||
+        field === "prunable" ||
+        field.startsWith("prunable "))
+    ) {
       current[field.split(" ", 1)[0]] = true;
     }
   }
   for (const worktree of worktrees) {
     const at = escapeForLog(worktree.path);
-    if (worktree.bare) return `the worktree ${at} is a bare repository, so ${HOOKS} may not run there.`;
+    if (worktree.bare)
+      return `the worktree ${at} is a bare repository, so ${HOOKS} may not run there.`;
     if (worktree.prunable || !isDirectory(worktree.path)) {
       return `the worktree ${at} is missing, so the hook can't check ${HOOKS} there. Remove it with \`git worktree remove\` or \`git worktree prune\` first.`;
     }
-    const problem = hooksPathProblem(worktree.path) ?? worktreeProblem(worktree.path);
-    if (problem !== undefined) return worktree.path === toplevel ? problem : `in the worktree ${at}, ${problem}`;
+    const problem =
+      hooksPathProblem(worktree.path) ?? worktreeProblem(worktree.path);
+    if (problem !== undefined)
+      return worktree.path === toplevel
+        ? problem
+        : `in the worktree ${at}, ${problem}`;
   }
   return undefined;
 }
@@ -1113,19 +1709,30 @@ function hooksProblem(dir) {
 /** Why core.hooksPath, as git reads it in `dir`, keeps the hooks from running, or undefined when it is `guard-git/githooks`. */
 function hooksPathProblem(dir) {
   const fix = `so ${HOOKS} would not run. Run scripts/setup-claude.sh first.`;
-  const r = spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: dir, env: GIT_ENV, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const r = spawnSync("git", ["config", "--get", "core.hooksPath"], {
+    cwd: dir,
+    env: GIT_ENV,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   if (r.error) return `could not read core.hooksPath (${failure(r)}), ${fix}`;
-  if (r.status === 1 && r.stdout === "") return `core.hooksPath is not set, ${fix}`;
-  if (r.status !== 0) return `could not read core.hooksPath (${failure(r)}), ${fix}`;
+  if (r.status === 1 && r.stdout === "")
+    return `core.hooksPath is not set, ${fix}`;
+  if (r.status !== 0)
+    return `could not read core.hooksPath (${failure(r)}), ${fix}`;
   const value = r.stdout.replace(/\n$/, "");
-  if (value !== "guard-git/githooks") return `core.hooksPath is ${escapeForLog(value)}, not "guard-git/githooks", ${fix}`;
+  if (value !== "guard-git/githooks")
+    return `core.hooksPath is ${escapeForLog(value)}, not "guard-git/githooks", ${fix}`;
   return undefined;
 }
 
 /** The message that the files in GUARDED differ from HEAD, naming the first few `paths` that do. */
 function differs(files, paths, asCommitted) {
   const shown = paths.slice(0, 5).map((p) => escapeForLog(p));
-  const more = paths.length > shown.length ? ` and ${paths.length - shown.length} more` : "";
+  const more =
+    paths.length > shown.length
+      ? ` and ${paths.length - shown.length} more`
+      : "";
   return `${files} differ from HEAD (${shown.join(", ")}${more}), ${asCommitted} Ask the user to run this command.`;
 }
 
@@ -1140,26 +1747,48 @@ function worktreeProblem(dir) {
   // Staged, unstaged, untracked and ignored changes all count: git runs any executable file in guard-git/githooks/. Replace
   // refs are off, so HEAD is the commit itself, not a replacement that matches the changes.
   // core.fsmonitor is off because its hook can report an edited file as unchanged.
-  const flags = spawnSync("git", ["-c", "core.fsmonitor=false", "ls-files", "-v", "-z", "--", ...GUARDED], {
-    cwd: dir,
-    env: { ...GIT_ENV, GIT_NO_REPLACE_OBJECTS: "1" },
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  if (flags.error) return `could not compare ${files} with HEAD (${failure(flags)}), ${asCommitted}`;
-  if (flags.status !== 0) return `could not compare ${files} with HEAD (${failure(flags)}), ${asCommitted}`;
+  const flags = spawnSync(
+    "git",
+    ["-c", "core.fsmonitor=false", "ls-files", "-v", "-z", "--", ...GUARDED],
+    {
+      cwd: dir,
+      env: { ...GIT_ENV, GIT_NO_REPLACE_OBJECTS: "1" },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  if (flags.error)
+    return `could not compare ${files} with HEAD (${failure(flags)}), ${asCommitted}`;
+  if (flags.status !== 0)
+    return `could not compare ${files} with HEAD (${failure(flags)}), ${asCommitted}`;
   // A lowercase tag is assume-unchanged and S is skip-worktree: status doesn't look at those files.
   if (flags.stdout.split("\0").some((entry) => /^[a-zS] /.test(entry))) {
     return `${files} include a file that git is told not to check for changes (assume-unchanged or skip-worktree), ${asCommitted} Ask the user to run this command.`;
   }
-  const d = spawnSync("git", ["-c", "core.fsmonitor=false", "status", "--porcelain", "-z", "--ignored", "--untracked-files=all", "--", ...GUARDED], {
-    cwd: dir,
-    env: { ...GIT_ENV, GIT_NO_REPLACE_OBJECTS: "1" },
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  if (d.error) return `could not compare ${files} with HEAD (${failure(d)}), ${asCommitted}`;
-  if (d.status !== 0) return `could not compare ${files} with HEAD (${failure(d)}), ${asCommitted}`;
+  const d = spawnSync(
+    "git",
+    [
+      "-c",
+      "core.fsmonitor=false",
+      "status",
+      "--porcelain",
+      "-z",
+      "--ignored",
+      "--untracked-files=all",
+      "--",
+      ...GUARDED,
+    ],
+    {
+      cwd: dir,
+      env: { ...GIT_ENV, GIT_NO_REPLACE_OBJECTS: "1" },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  if (d.error)
+    return `could not compare ${files} with HEAD (${failure(d)}), ${asCommitted}`;
+  if (d.status !== 0)
+    return `could not compare ${files} with HEAD (${failure(d)}), ${asCommitted}`;
   // Each entry is "<XY> <path>", and a rename or copy is followed by its source.
   const differing = [];
   const listed = d.stdout.split("\0").filter((entry) => entry !== "");
@@ -1171,25 +1800,53 @@ function worktreeProblem(dir) {
   // status trusts a file's cached size and times, which an edit can keep, so hash each file HEAD has and compare.
   // --no-filters runs no clean filter from .gitattributes; a file that only a filter makes equal counts as changed.
   const git = (args, input) =>
-    spawnSync("git", args, { cwd: dir, env: { ...GIT_ENV, GIT_NO_REPLACE_OBJECTS: "1" }, encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"] });
+    spawnSync("git", args, {
+      cwd: dir,
+      env: { ...GIT_ENV, GIT_NO_REPLACE_OBJECTS: "1" },
+      encoding: "utf8",
+      input,
+      stdio: ["pipe", "pipe", "pipe"],
+    });
   const tree = git(["ls-tree", "-r", "-z", "HEAD", "--", ...GUARDED]);
-  if (tree.error || tree.status !== 0) return `could not compare ${files} with HEAD (${failure(tree)}), ${asCommitted}`;
+  if (tree.error || tree.status !== 0)
+    return `could not compare ${files} with HEAD (${failure(tree)}), ${asCommitted}`;
   // Each entry is "<mode> <type> <id>\t<path>". A submodule, a path with a newline or a failed hash-object differs.
   const entries = tree.stdout.split("\0").filter((entry) => entry !== "");
-  const modes = new Map(entries.map((entry) => [entry.slice(entry.indexOf("\t") + 1), entry.split(" ", 1)[0]]));
-  if (modes.get("guard-git/githooks/pre-commit") !== "100755" || modes.get("guard-git/githooks/reference-transaction") !== "100755") return NO_HOOKS;
+  const modes = new Map(
+    entries.map((entry) => [
+      entry.slice(entry.indexOf("\t") + 1),
+      entry.split(" ", 1)[0],
+    ]),
+  );
+  if (
+    modes.get("guard-git/githooks/pre-commit") !== "100755" ||
+    modes.get("guard-git/githooks/reference-transaction") !== "100755"
+  )
+    return NO_HOOKS;
   // status and hash-object honor core.fileMode and core.symlinks, so a file's type and executable bit are read here.
   for (const [path, mode] of modes) {
     const stat = lstatSync(posix.join(dir, path));
-    const same = mode === "120000" ? stat.isSymbolicLink() : stat.isFile() && (mode === "100755" ? (stat.mode & 0o100) !== 0 : mode === "100644" && (stat.mode & 0o100) === 0);
+    const same =
+      mode === "120000"
+        ? stat.isSymbolicLink()
+        : stat.isFile() &&
+          (mode === "100755"
+            ? (stat.mode & 0o100) !== 0
+            : mode === "100644" && (stat.mode & 0o100) === 0);
     if (!same) return differs(files, [path], asCommitted);
   }
-  const paths = entries.map((entry) => `${entry.slice(entry.indexOf("\t") + 1)}\n`).join("");
+  const paths = entries
+    .map((entry) => `${entry.slice(entry.indexOf("\t") + 1)}\n`)
+    .join("");
   const hashes = git(["hash-object", "--no-filters", "--stdin-paths"], paths);
-  const ids = entries.map((entry) => `${entry.split("\t")[0].split(" ")[2]}\n`).join("");
+  const ids = entries
+    .map((entry) => `${entry.split("\t")[0].split(" ")[2]}\n`)
+    .join("");
   if (hashes.stdout !== ids) {
     const got = hashes.stdout.split("\n");
-    const path = entries.map((entry) => entry.slice(entry.indexOf("\t") + 1)).filter((_, k) => got[k] !== ids.split("\n")[k]);
+    const path = entries
+      .map((entry) => entry.slice(entry.indexOf("\t") + 1))
+      .filter((_, k) => got[k] !== ids.split("\n")[k]);
     return differs(files, path.length > 0 ? path : GUARDED, asCommitted);
   }
   return undefined;
@@ -1205,7 +1862,8 @@ function globMatches(segment, name) {
   const text = name.toLowerCase();
   const match = (p, t) => {
     if (p === pattern.length) return t === text.length;
-    if (pattern[p] === "*") return match(p + 1, t) || (t < text.length && match(p, t + 1));
+    if (pattern[p] === "*")
+      return match(p + 1, t) || (t < text.length && match(p, t + 1));
     if (t === text.length) return false;
     if (pattern[p] === "?") return match(p + 1, t + 1);
     const close = pattern[p] === "[" ? pattern.indexOf("]", p + 2) : -1;
@@ -1224,9 +1882,13 @@ const HOOK_DIRECTORIES = [".git", "guard-git", "githooks", "scripts"];
  * or its first directory can match one of HOOK_DIRECTORIES.
  */
 function prefixHoldsHooks(prefix, absolute) {
-  if (absolute || prefix.some((s) => s === ".." || s.startsWith("~"))) return true;
+  if (absolute || prefix.some((s) => s === ".." || s.startsWith("~")))
+    return true;
   const first = prefix.find((s) => s !== "." && s !== "");
-  return first === undefined || HOOK_DIRECTORIES.some((name) => globMatches(first, name));
+  return (
+    first === undefined ||
+    HOOK_DIRECTORIES.some((name) => globMatches(first, name))
+  );
 }
 
 /**
@@ -1237,7 +1899,12 @@ function namesHooks(token, globs = true) {
   if (NAMES_HOOKS.some((name) => name.test(token.word))) return true;
   if (!globs || token.glob !== true) return false;
   const segments = token.word.split("/");
-  return segments.some((segment, k) => /[*?[]/.test(segment) && HOOK_NAMES.some((name) => globMatches(segment, name)) && prefixHoldsHooks(segments.slice(0, k), token.word.startsWith("/")));
+  return segments.some(
+    (segment, k) =>
+      /[*?[]/.test(segment) &&
+      HOOK_NAMES.some((name) => globMatches(segment, name)) &&
+      prefixHoldsHooks(segments.slice(0, k), token.word.startsWith("/")),
+  );
 }
 
 /** True if `token` contains git, is a zsh `=` or `~` expansion, or is a glob whose base name can match git or `git-<sub>`. */
@@ -1245,7 +1912,19 @@ function mayBeGit(token) {
   if (/git/i.test(token.word ?? "") || token.expands === true) return true;
   if (token.glob !== true) return false;
   const name = posix.basename(token.word);
-  return globMatches(name, "git") || ["add", "stage", "mv", "config", "update-index", "hash-object", "commit-tree", ...MOVES].some((sub) => globMatches(name, `git-${sub}`));
+  return (
+    globMatches(name, "git") ||
+    [
+      "add",
+      "stage",
+      "mv",
+      "config",
+      "update-index",
+      "hash-object",
+      "commit-tree",
+      ...MOVES,
+    ].some((sub) => globMatches(name, `git-${sub}`))
+  );
 }
 
 /**
@@ -1256,7 +1935,8 @@ function mayBeGit(token) {
  */
 function checkCommand(tokens, state) {
   const words = tokens.map((t) => t.word);
-  if (words.some((w) => CONFIG_ENV_HOOKS_PATH.test(w))) return MENTIONS_HOOKS_PATH;
+  if (words.some((w) => CONFIG_ENV_HOOKS_PATH.test(w)))
+    return MENTIONS_HOOKS_PATH;
   let i = 0;
   let setsEnvironment = false;
   // Whether a pager that only shows output (PAGER_ASSIGNMENT) is set for the command.
@@ -1270,12 +1950,23 @@ function checkCommand(tokens, state) {
     for (; i < words.length && ASSIGNMENT.test(words[i]); i++) {
       assigned = true;
       if (!changesVariable(words[i])) continue;
-      if (PAGER_ASSIGNMENT.test(words[i]) && !tokens[i].dynamic && !tokens[i].param && !tokens[i].splits && !tokens[i].spreads) pager = true;
+      if (
+        PAGER_ASSIGNMENT.test(words[i]) &&
+        !tokens[i].dynamic &&
+        !tokens[i].param &&
+        !tokens[i].splits &&
+        !tokens[i].spreads
+      )
+        pager = true;
       else setsEnvironment = true;
     }
     // Wrappers, their options and values, and the name start after the leading assignments (shiftsName).
     if (first === -1) first = i;
-    if (words[i] === "function" || words[i] === "repeat" || (words[i] === "coproc" && words[i + 2] === "{")) {
+    if (
+      words[i] === "function" ||
+      words[i] === "repeat" ||
+      (words[i] === "coproc" && words[i + 2] === "{")
+    ) {
       // The function's or the coprocess's name, or zsh's `repeat` count.
       i += 2;
       continue;
@@ -1284,12 +1975,17 @@ function checkCommand(tokens, state) {
       i++;
       continue;
     }
-    const spec = i < words.length ? WRAPPERS.get(posix.basename(words[i]).toLowerCase()) : undefined;
+    const spec =
+      i < words.length
+        ? WRAPPERS.get(posix.basename(words[i]).toLowerCase())
+        : undefined;
     if (spec !== undefined) {
       // env's `-i`, `-` and `-u`, and exec's `-c`, clear or unset variables; no other wrapper has these options.
       i = skipOptions(spec, words, i + 1, (o, value, at) => {
-        if (spec === WRAPPERS.get("env") && (o === "C" || o === "--chdir")) chdirs.push({ ...(tokens[at] ?? {}), word: value ?? "" });
-        if (o === "i" || o === "-" || o === "--ignore-environment" || o === "c") setsEnvironment = assigned = true;
+        if (spec === WRAPPERS.get("env") && (o === "C" || o === "--chdir"))
+          chdirs.push({ ...(tokens[at] ?? {}), word: value ?? "" });
+        if (o === "i" || o === "-" || o === "--ignore-environment" || o === "c")
+          setsEnvironment = assigned = true;
         else if (o === "u" || o === "--unset") {
           assigned = true;
           setsEnvironment ||= value === undefined || changesVariable(value);
@@ -1303,17 +1999,40 @@ function checkCommand(tokens, state) {
   // A heredoc's text, and what a pipe carries to this command, is its input (GUARD-008): unless the command only reads or
   // makes a commit message, input that names .git, guard-git or a script the hooks run can be run or used as paths.
   if (tokens.input !== undefined && tokens.input !== "") {
-    const lower = i < words.length ? posix.basename(words[i]).toLowerCase() : "";
-    const sub = lower === "git" ? gitInvocation(words.slice(i + 1)).subcommand?.toLowerCase() : undefined;
-    if ((READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) || lower === "echo" || sub === "commit" || sub === "tag") state.passed = [state.passed, tokens.input].filter((x) => x !== undefined && x !== "").join("\n");
-    else if (tokens.input.replace(/['"\\]/g, "").split(/[\s;&|()<>`$]+/).some((w) => w !== "" && namesHooks({ word: w, glob: w.includes("/") && /[*?[]/.test(w) }))) state.changed = true;
+    const lower =
+      i < words.length ? posix.basename(words[i]).toLowerCase() : "";
+    const sub =
+      lower === "git"
+        ? gitInvocation(words.slice(i + 1)).subcommand?.toLowerCase()
+        : undefined;
+    if (
+      (READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) ||
+      lower === "echo" ||
+      sub === "commit" ||
+      sub === "tag"
+    )
+      state.passed = [state.passed, tokens.input]
+        .filter((x) => x !== undefined && x !== "")
+        .join("\n");
+    else if (
+      tokens.input
+        .replace(/['"\\]/g, "")
+        .split(/[\s;&|()<>`$]+/)
+        .some(
+          (w) =>
+            w !== "" &&
+            namesHooks({ word: w, glob: w.includes("/") && /[*?[]/.test(w) }),
+        )
+    )
+      state.changed = true;
   }
   if (i >= words.length) {
     // Assignments alone set variables for the rest of the shell.
     if (setsEnvironment || pager) state.changed = true;
     return undefined;
   }
-  if (tokens[i].glob || tokens[i].expands) return state.git ? UNPARSABLE : undefined;
+  if (tokens[i].glob || tokens[i].expands)
+    return state.git ? UNPARSABLE : undefined;
   if (shiftsName(tokens, first, i, state)) return SHIFTS;
   // A `[[ … ]]` ends at its `]]`.
   const close = words[i] === "[[" ? words.indexOf("]]", i + 1) : -1;
@@ -1322,39 +2041,109 @@ function checkCommand(tokens, state) {
   const lower = name.toLowerCase();
   state.stepped = false;
   // A pager of cat or less, or none, only changes how a git command that makes no commit shows its output.
-  if (pager && !(lower === "git" && !makesCommits(resolveAlias(gitInvocation(words.slice(i + 1)).subcommand?.toLowerCase(), words.slice(i + 1), state).subcommand))) setsEnvironment = true;
+  if (
+    pager &&
+    !(
+      lower === "git" &&
+      !makesCommits(
+        resolveAlias(
+          gitInvocation(words.slice(i + 1)).subcommand?.toLowerCase(),
+          words.slice(i + 1),
+          state,
+        ).subcommand,
+      )
+    )
+  )
+    setsEnvironment = true;
   // A command other than git that names a config file and core.hooksPath, in its words, its input or the pipe before it, and may write the file.
-  if (lower !== "git" && !(READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) && words.some((w) => CONFIG_FILE.test(w)) && (state.mentions === true || HOOKS_PATH.test(tokens.input ?? ""))) return MENTIONS_HOOKS_PATH;
+  if (
+    lower !== "git" &&
+    !(READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) &&
+    words.some((w) => CONFIG_FILE.test(w)) &&
+    (state.mentions === true || HOOKS_PATH.test(tokens.input ?? ""))
+  )
+    return MENTIONS_HOOKS_PATH;
   // A command other than git, echo, printf and the readers that names a .gitignore may rewrite it.
-  if (lower !== "git" && lower !== "echo" && lower !== "printf" && !(READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) && words.some((w) => GITIGNORE.test(w))) state.changed = true;
+  if (
+    lower !== "git" &&
+    lower !== "echo" &&
+    lower !== "printf" &&
+    !(READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) &&
+    words.some((w) => GITIGNORE.test(w))
+  )
+    state.changed = true;
   // A git subcommand that names one counts unless it only reads or stages.
-  if (lower === "git" && changesGitignore(gitInvocation(words.slice(i + 1)))) state.changed = true;
+  if (lower === "git" && changesGitignore(gitInvocation(words.slice(i + 1))))
+    state.changed = true;
   // `source` and `.` run a file in the shell, which can set anything.
-  if ((words[i] === "source" || words[i] === ".") && words.length > i + 1) state.changed = true;
+  if ((words[i] === "source" || words[i] === ".") && words.length > i + 1)
+    state.changed = true;
   state.dropped = tokens.dropped.map((p) => p - i);
-  const moves = changeDirectory(Object.assign(tokens.slice(i), { dropped: state.dropped.filter((p) => p > 0) }), name, state);
+  const moves = changeDirectory(
+    Object.assign(tokens.slice(i), {
+      dropped: state.dropped.filter((p) => p > 0),
+    }),
+    name,
+    state,
+  );
   if (moves !== undefined) return moves;
-  const blocked = checkGit(tokens.slice(i), lower, setsEnvironment, state, chdirs);
+  const blocked = checkGit(
+    tokens.slice(i),
+    lower,
+    setsEnvironment,
+    state,
+    chdirs,
+  );
   if (blocked !== undefined) return blocked;
-  if (READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned)) state.passed = [state.passed, words.slice(i + 1).join(" ")].filter((x) => x !== undefined && x !== "").join("\n");
+  if (READS.has(lower) && readsOnly(lower, tokens.slice(i + 1), assigned))
+    state.passed = [state.passed, words.slice(i + 1).join(" ")]
+      .filter((x) => x !== undefined && x !== "")
+      .join("\n");
   // The words after a loop's `in` are values: a glob there counts only if a later command may write (the loop's body).
-  const listAt = LOOPS.has(lower) ? words.findIndex((w, k) => k > i + 1 && w === "in") : -1;
+  const listAt = LOOPS.has(lower)
+    ? words.findIndex((w, k) => k > i + 1 && w === "in")
+    : -1;
   const inList = (k) => listAt !== -1 && k > listAt;
   const nothing = changesNothing(tokens.slice(i), lower, assigned);
-  if (globsInLoop(state, words) && !nothing && !tokens.arithmetic && !LOOP_ENDS.has(words[i])) state.changed = true;
-  if (listAt !== -1 && tokens.some((t, k) => inList(k) && namesHooks(t))) markGlobList(state);
   if (
-    setsVariable(name, tokens.slice(i + 1), tokens.dropped.map((p) => p - i - 1).filter((p) => p >= 0)) ||
-    (READS.has(lower) ? !readsOnly(lower, tokens.slice(i + 1), assigned) : !quietGit(tokens.slice(i), lower) && (close === -1 ? tokens : tokens.slice(0, close + 1)).some((token, k) => token !== guardScript(tokens.slice(i), lower, assigned) && namesHooks(token, !nothing && !inList(k))))
+    globsInLoop(state, words) &&
+    !nothing &&
+    !tokens.arithmetic &&
+    !LOOP_ENDS.has(words[i])
+  )
+    state.changed = true;
+  if (listAt !== -1 && tokens.some((t, k) => inList(k) && namesHooks(t)))
+    markGlobList(state);
+  if (
+    setsVariable(
+      name,
+      tokens.slice(i + 1),
+      tokens.dropped.map((p) => p - i - 1).filter((p) => p >= 0),
+    ) ||
+    (READS.has(lower)
+      ? !readsOnly(lower, tokens.slice(i + 1), assigned)
+      : !quietGit(tokens.slice(i), lower) &&
+        (close === -1 ? tokens : tokens.slice(0, close + 1)).some(
+          (token, k) =>
+            token !== guardScript(tokens.slice(i), lower, assigned) &&
+            namesHooks(token, !nothing && !inList(k)),
+        ))
   ) {
     state.changed = true;
   }
   // From inside a protected path, any command that may write, name nothing the hook reads: `rm -rf .`, `find . -delete`.
   // env's -C can move it to a directory the hook can't read or a protected one.
-  if (!state.stepped && !changesNothing(tokens.slice(i), lower, assigned) && (inProtectedPath(state) || movedToProtected(chdirs, state))) state.changed = true;
+  if (
+    !state.stepped &&
+    !changesNothing(tokens.slice(i), lower, assigned) &&
+    (inProtectedPath(state) || movedToProtected(chdirs, state))
+  )
+    state.changed = true;
   // The words after the next word in STARTS are read as a command too; a word in STARTS that is only an argument can
   // block a command that does not run.
-  const next = words.findIndex((w, j) => j > Math.max(i, close) && STARTS.has(words[j - 1]));
+  const next = words.findIndex(
+    (w, j) => j > Math.max(i, close) && STARTS.has(words[j - 1]),
+  );
   if (next === -1) return undefined;
   const rest = tokens.slice(next);
   rest.dropped = tokens.dropped.map((p) => p - next);
@@ -1364,7 +2153,19 @@ function checkCommand(tokens, state) {
 }
 
 // Names a word that holds a variable or a substitution can be part of: git and git-<sub>.
-const GIT_NAMES = ["git", ...["add", "stage", "mv", "config", "update-index", "hash-object", "commit-tree", ...MOVES].map((sub) => `git-${sub}`)];
+const GIT_NAMES = [
+  "git",
+  ...[
+    "add",
+    "stage",
+    "mv",
+    "config",
+    "update-index",
+    "hash-object",
+    "commit-tree",
+    ...MOVES,
+  ].map((sub) => `git-${sub}`),
+];
 
 /**
  * True if the words that start a command, from `first` (after its assignments) through its name at `i`, can run a git
@@ -1383,17 +2184,32 @@ function shiftsName(tokens, first, i, state) {
     const base = posix.basename(t.lit ?? "").toLowerCase();
     if (/^git(-|$)/.test(base)) return true;
     if (t.tail !== true) return false;
-    return t.gitSub === true || (base !== "" && (/^g?i?t?$/.test(base) || (base.length >= 2 && GIT_NAMES.some((n) => n.includes(base)))));
+    return (
+      t.gitSub === true ||
+      (base !== "" &&
+        (/^g?i?t?$/.test(base) ||
+          (base.length >= 2 && GIT_NAMES.some((n) => n.includes(base)))))
+    );
   };
   // Run as git: its base name, or a git-<sub> found by name or under git's exec path.
-  const named = (t) => /^git$/i.test(posix.basename(t.word)) || /^git-[\w-]+$/i.test(posix.basename(t.word));
+  const named = (t) =>
+    /^git$/i.test(posix.basename(t.word)) ||
+    /^git-[\w-]+$/i.test(posix.basename(t.word));
   if (varies(tokens[i]) && partOfGit(tokens[i])) return true;
   // A word that was only a substitution that mentions git, before the name.
   if (tokens.droppedGit.some((p) => p <= i)) return true;
   if (!state.git) return false;
-  const shifty = tokens.slice(first, i + 1).findIndex((t, k) => (first + k === i ? varies(t) : t.splits || t.spreads || t.glob));
+  const shifty = tokens
+    .slice(first, i + 1)
+    .findIndex((t, k) =>
+      first + k === i ? varies(t) : t.splits || t.spreads || t.glob,
+    );
   if (shifty === -1) return false;
-  return tokens.some((t, k) => (k >= first + shifty && named(t)) || (k > first + shifty && varies(t) && partOfGit(t)));
+  return tokens.some(
+    (t, k) =>
+      (k >= first + shifty && named(t)) ||
+      (k > first + shifty && varies(t) && partOfGit(t)),
+  );
 }
 
 /** True if env's -C moves a command, from any directory the shell can be in, to one the hook can't read or a protected one. */
@@ -1401,7 +2217,8 @@ function movedToProtected(chdirs, state) {
   if (chdirs.length === 0) return false;
   return [state.primary, ...state.dirs].some((from) => {
     let dir = from;
-    for (const c of chdirs) dir = dir === undefined ? undefined : directoryOf(c, dir);
+    for (const c of chdirs)
+      dir = dir === undefined ? undefined : directoryOf(c, dir);
     return dir === undefined || isProtectedDirectory(dir);
   });
 }
@@ -1411,14 +2228,23 @@ const QUIET_WORDS = new Set(["case", "esac", "for", "select", "foreach", "du"]);
 
 /** True if a loop whose list holds a glob is open: a later command in it that may write counts the glob. */
 function globsInLoop(state, words) {
-  return state.loops.some((l) => l.glob && (l.after === undefined || l.after.some((v) => words.some((w) => readsVariable(w, v)))));
+  return state.loops.some(
+    (l) =>
+      l.glob &&
+      (l.after === undefined ||
+        l.after.some((v) => words.some((w) => readsVariable(w, v)))),
+  );
 }
 
 /** True if the word `w` reads the variable `name`: `$name` or `${name…}`. */
 function readsVariable(w, name) {
   for (const prefix of ["$", "${"]) {
-    for (let at = w.indexOf(prefix + name); at !== -1; at = w.indexOf(prefix + name, at + 1)) {
-      if (!/\w/.test(w[at + prefix.length + name.length] ?? "") ) return true;
+    for (
+      let at = w.indexOf(prefix + name);
+      at !== -1;
+      at = w.indexOf(prefix + name, at + 1)
+    ) {
+      if (!/\w/.test(w[at + prefix.length + name.length] ?? "")) return true;
     }
   }
   return false;
@@ -1427,7 +2253,8 @@ function readsVariable(w, name) {
 /** The innermost loop's list holds a glob (a loop that isn't tracked, such as one after `time`, gets an entry of its own). */
 function markGlobList(state) {
   if (state.loops.length === 0) state.loops.push({ glob: true, vars: [] });
-  else if (state.loops.at(-1).after !== undefined) state.loops.push({ glob: true, vars: [] });
+  else if (state.loops.at(-1).after !== undefined)
+    state.loops.push({ glob: true, vars: [] });
   else state.loops.at(-1).glob = true;
 }
 
@@ -1437,11 +2264,26 @@ function markGlobList(state) {
  */
 function trackLoops(tokens, state) {
   const words = tokens.map((t) => t.word);
-  const first = words.find((w) => !ASSIGNMENT.test(w) && !["do", "then", "else", "{", "time"].includes(w));
-  if (LOOPS.has(first) || first === "while" || first === "until") state.loops.push({ glob: false, vars: LOOPS.has(first) ? words.slice(words.indexOf(first) + 1).filter((w) => /^[A-Za-z_]\w*$/.test(w)).slice(0, 1) : [] });
+  const first = words.find(
+    (w) =>
+      !ASSIGNMENT.test(w) && !["do", "then", "else", "{", "time"].includes(w),
+  );
+  if (LOOPS.has(first) || first === "while" || first === "until")
+    state.loops.push({
+      glob: false,
+      vars: LOOPS.has(first)
+        ? words
+            .slice(words.indexOf(first) + 1)
+            .filter((w) => /^[A-Za-z_]\w*$/.test(w))
+            .slice(0, 1)
+        : [],
+    });
   // A variable set in a loop over a glob can hold a value the glob made, used after the loop.
-  const lead = words.find((w) => !["do", "then", "else", "{", "time"].includes(w));
-  if (lead !== undefined && ASSIGNMENT.test(lead)) for (const l of state.loops) if (l.glob) l.assigned = true;
+  const lead = words.find(
+    (w) => !["do", "then", "else", "{", "time"].includes(w),
+  );
+  if (lead !== undefined && ASSIGNMENT.test(lead))
+    for (const l of state.loops) if (l.glob) l.assigned = true;
   return () => {
     const loop = state.loops.at(-1);
     if (loop === undefined) return;
@@ -1451,7 +2293,9 @@ function trackLoops(tokens, state) {
       loop.braces = 0;
     }
     if (loop.braces !== undefined && state.loops.at(-1) === loop) {
-      loop.braces += tokens.filter((t) => t.word === "{" && t.quoted !== true).length - tokens.filter((t) => t.word === "}" && t.quoted !== true).length;
+      loop.braces +=
+        tokens.filter((t) => t.word === "{" && t.quoted !== true).length -
+        tokens.filter((t) => t.word === "}" && t.quoted !== true).length;
       if (loop.braces <= 0) closeLoop(state);
     }
   };
@@ -1463,7 +2307,8 @@ function closeLoop(state) {
   if (at === -1) return;
   const [loop] = state.loops.splice(at, 1);
   if (loop.glob && loop.assigned === true) state.loops.unshift({ glob: true });
-  else if (loop.glob && loop.vars.length > 0) state.loops.unshift({ glob: true, after: loop.vars });
+  else if (loop.glob && loop.vars.length > 0)
+    state.loops.unshift({ glob: true, after: loop.vars });
 }
 
 /**
@@ -1471,31 +2316,60 @@ function closeLoop(state) {
  * READS command only when readsOnly, with `assigned` saying whether anything is set or unset before it.
  */
 function changesNothing(tokens, name, assigned) {
-  if (QUIET_WORDS.has(name) || (name === "printf" && !tokens.some((t) => t.word === "-v"))) return true;
-  if ((HARMLESS.has(name) && !READS.has(name)) || readsOnly(name, tokens.slice(1), assigned)) return true;
+  if (
+    QUIET_WORDS.has(name) ||
+    (name === "printf" && !tokens.some((t) => t.word === "-v"))
+  )
+    return true;
+  if (
+    (HARMLESS.has(name) && !READS.has(name)) ||
+    readsOnly(name, tokens.slice(1), assigned)
+  )
+    return true;
   if (name.toLowerCase() === "git") {
-    const { subcommand, at } = gitInvocation(tokens.slice(1).map((t) => t.word));
-    if (subcommand?.toLowerCase() === "config") return readsOrSetsSafeKey(tokens.slice(at + 2));
+    const { subcommand, at } = gitInvocation(
+      tokens.slice(1).map((t) => t.word),
+    );
+    if (subcommand?.toLowerCase() === "config")
+      return readsOrSetsSafeKey(tokens.slice(at + 2));
     return HARMLESS_GIT.has(subcommand?.toLowerCase());
   }
-  if (name.toLowerCase() === "git-config") return readsOrSetsSafeKey(tokens.slice(1));
-  return name.toLowerCase().startsWith("git-") && HARMLESS_GIT.has(name.slice(4).toLowerCase());
+  if (name.toLowerCase() === "git-config")
+    return readsOrSetsSafeKey(tokens.slice(1));
+  return (
+    name.toLowerCase().startsWith("git-") &&
+    HARMLESS_GIT.has(name.slice(4).toLowerCase())
+  );
 }
 
 /** True if the command `tokens` is a `git config` that only reads or writes a safe key: the config files and keys it names don't count. */
 function quietGit(tokens, name) {
   const lower = name.toLowerCase();
   if (lower === "git-config") return readsOrSetsSafeKey(tokens.slice(1));
-  if (lower !== "git") return lower.startsWith("git-") && quietSubcommand(lower.slice(4), tokens.slice(1));
+  if (lower !== "git")
+    return (
+      lower.startsWith("git-") &&
+      quietSubcommand(lower.slice(4), tokens.slice(1))
+    );
   const { subcommand, at } = gitInvocation(tokens.slice(1).map((t) => t.word));
   if (subcommand === undefined) return false;
-  if (subcommand.toLowerCase() === "config") return readsOrSetsSafeKey(tokens.slice(at + 2));
+  if (subcommand.toLowerCase() === "config")
+    return readsOrSetsSafeKey(tokens.slice(at + 2));
   return quietSubcommand(subcommand.toLowerCase(), tokens.slice(at + 2));
 }
 
 /** True if the git subcommand `sub` with arguments `args` is one of HARMLESS_GIT and doesn't write a file (`--output`, or a prefix of it, of diff, log and show; `-O` or `--open-files-in-pager` of grep, which runs a command). */
 function quietSubcommand(sub, args) {
-  return HARMLESS_GIT.has(sub) && !args.some((t) => isOption(t.word, "--output") || (sub === "grep" && (/^-[a-zA-Z]*O/.test(t.word) || isOption(t.word, "--open-files-in-pager"))));
+  return (
+    HARMLESS_GIT.has(sub) &&
+    !args.some(
+      (t) =>
+        isOption(t.word, "--output") ||
+        (sub === "grep" &&
+          (/^-[a-zA-Z]*O/.test(t.word) ||
+            isOption(t.word, "--open-files-in-pager"))),
+    )
+  );
 }
 
 /** True if `git config`'s `args` only read, or write only a safe key. */
@@ -1515,7 +2389,9 @@ function isProtectedDirectory(dir) {
 
 /** True if the shell may be in a protected path: the hook can't tell where it is, or any directory it can be in is one. */
 function inProtectedPath(state) {
-  return state.lost || [state.primary, ...state.dirs].some(isProtectedDirectory);
+  return (
+    state.lost || [state.primary, ...state.dirs].some(isProtectedDirectory)
+  );
 }
 
 /**
@@ -1524,8 +2400,18 @@ function inProtectedPath(state) {
  */
 function directoryOf(token, from) {
   const word = token.word;
-  if (token.dynamic || token.glob || token.expands || token.param || /^[-+]/.test(word)) return undefined;
-  if (word === "~" || word.startsWith("~/")) return process.env.HOME === undefined ? undefined : posix.resolve(process.env.HOME, `.${word.slice(1)}`);
+  if (
+    token.dynamic ||
+    token.glob ||
+    token.expands ||
+    token.param ||
+    /^[-+]/.test(word)
+  )
+    return undefined;
+  if (word === "~" || word.startsWith("~/"))
+    return process.env.HOME === undefined
+      ? undefined
+      : posix.resolve(process.env.HOME, `.${word.slice(1)}`);
   if (word.startsWith("~")) return undefined;
   return posix.resolve(from, word);
 }
@@ -1533,12 +2419,28 @@ function directoryOf(token, from) {
 /** True if the `tokens` of a substitution are `git rev-parse --show-toplevel` and nothing else. */
 function isToplevel(tokens) {
   const words = ["git", "rev-parse", "--show-toplevel"];
-  return tokens.length === words.length && tokens.every((t, k) => t.word === words[k] && !t.param && !t.dynamic && !t.splits && !t.spreads && !t.glob);
+  return (
+    tokens.length === words.length &&
+    tokens.every(
+      (t, k) =>
+        t.word === words[k] &&
+        !t.param &&
+        !t.dynamic &&
+        !t.splits &&
+        !t.spreads &&
+        !t.glob,
+    )
+  );
 }
 
 /** The top of the work tree `dir` is in, or undefined when it is in none. */
 function toplevelOf(dir) {
-  const r = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: dir, env: GIT_ENV, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const r = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+    cwd: dir,
+    env: GIT_ENV,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
   const top = r.status === 0 ? r.stdout.trim() : "";
   return top === "" ? undefined : top;
 }
@@ -1550,8 +2452,13 @@ function toplevelOf(dir) {
  * the one where every cd succeeds. Returns WHERE for a cd after a command that makes commits or moves a branch.
  */
 function changeDirectory(tokens, name, state) {
-  const auto = tokens.length === 1 && !tokens[0].dynamic && !tokens[0].param && isDirectory(posix.resolve(state.primary, tokens[0].word));
-  if (!["cd", "chdir", "pushd", "popd"].includes(name) && !auto) return undefined;
+  const auto =
+    tokens.length === 1 &&
+    !tokens[0].dynamic &&
+    !tokens[0].param &&
+    isDirectory(posix.resolve(state.primary, tokens[0].word));
+  if (!["cd", "chdir", "pushd", "popd"].includes(name) && !auto)
+    return undefined;
   if (state.moved) return WHERE;
   state.cd = true;
   state.stepped = true;
@@ -1563,7 +2470,10 @@ function changeDirectory(tokens, name, state) {
     return undefined;
   }
   // An unquoted substitution is dropped from the words, since it can be any number of them.
-  if (tokens.dropped?.length > 0 || tokens.some((t) => t.dynamic && t.toplevel !== true)) {
+  if (
+    tokens.dropped?.length > 0 ||
+    tokens.some((t) => t.dynamic && t.toplevel !== true)
+  ) {
     state.lost = true;
     return undefined;
   }
@@ -1589,14 +2499,21 @@ function changeDirectory(tokens, name, state) {
     return undefined;
   }
   // CDPATH (zsh's cdpath) is searched for a relative directory that doesn't start with `.` or `..`.
-  const searched = state.cdpath && !arg.word.startsWith("/") && !arg.word.startsWith("~") && !/^\.\.?(\/|$)/.test(arg.word);
-  const to = args.length > 1 || searched ? undefined : directoryOf(arg, state.primary);
+  const searched =
+    state.cdpath &&
+    !arg.word.startsWith("/") &&
+    !arg.word.startsWith("~") &&
+    !/^\.\.?(\/|$)/.test(arg.word);
+  const to =
+    args.length > 1 || searched ? undefined : directoryOf(arg, state.primary);
   if (to === undefined || !isDirectory(to)) {
     state.lost = true;
     return undefined;
   }
   if (pushing) state.stack.push({ primary: state.primary, dirs: state.dirs });
-  state.dirs = [...new Set([...state.dirs, ...state.dirs.map((d) => directoryOf(arg, d))])];
+  state.dirs = [
+    ...new Set([...state.dirs, ...state.dirs.map((d) => directoryOf(arg, d))]),
+  ];
   state.primary = to;
   return undefined;
 }
@@ -1621,14 +2538,16 @@ function whereProblem(tokens, at, state, chdirs = []) {
     if (!SEPARATE.has(tokens[k].word)) continue;
     k++;
     if (tokens[k - 1].word !== "-C") continue;
-    const to = tokens[k] === undefined ? undefined : directoryOf(tokens[k], primary);
+    const to =
+      tokens[k] === undefined ? undefined : directoryOf(tokens[k], primary);
     if (to === undefined || !isDirectory(to)) return WHERE;
     dirs = dirs.map((d) => directoryOf(tokens[k], d));
     primary = to;
   }
   state.moved = true;
   for (const dir of [primary, ...dirs.toReversed()]) {
-    if (dir !== state.start && (!isDirectory(dir) || outsideRepository(dir))) continue;
+    if (dir !== state.start && (!isDirectory(dir) || outsideRepository(dir)))
+      continue;
     const why = hooksProblem(dir);
     if (why !== undefined) return why;
   }
@@ -1646,7 +2565,8 @@ function shifts(tokens, at) {
     const t = tokens[k];
     if (t.splits || t.glob || t.spreads) return true;
     // `--git-dir="$G"`: the value attached after `=` stays in the option's word.
-    if ((t.dynamic || t.param) && !(k <= at && /^-[^$]*=/.test(t.word))) return true;
+    if ((t.dynamic || t.param) && !(k <= at && /^-[^$]*=/.test(t.word)))
+      return true;
     if (k <= at && SEPARATE.has(t.word) && k + 1 < tokens.length) {
       k++;
       if (tokens[k].splits || tokens[k].glob || tokens[k].spreads) return true;
@@ -1656,7 +2576,15 @@ function shifts(tokens, at) {
 }
 
 // Subcommands git runs itself, which an alias can't replace.
-const BUILTINS = new Set([...MOVES, ...HARMLESS_GIT, "mv", "config", "update-index", "hash-object", "commit-tree"]);
+const BUILTINS = new Set([
+  ...MOVES,
+  ...HARMLESS_GIT,
+  "mv",
+  "config",
+  "update-index",
+  "hash-object",
+  "commit-tree",
+]);
 // What an alias that runs a shell command, or one the hook can't follow, stands for: it may make commits.
 const SHELL_ALIAS = "!";
 
@@ -1680,7 +2608,8 @@ function resolveAlias(sub, options, state) {
     const value = aliasValue(current, options, state);
     if (value === undefined) return { subcommand: current, extra };
     const [first, ...rest] = aliasWords(value);
-    if (first === undefined || first.startsWith("!") || first.startsWith("-")) return { subcommand: SHELL_ALIAS, extra, shell: value };
+    if (first === undefined || first.startsWith("!") || first.startsWith("-"))
+      return { subcommand: SHELL_ALIAS, extra, shell: value };
     extra = [...rest, ...extra];
     current = first.toLowerCase();
   }
@@ -1696,12 +2625,14 @@ function aliasWords(value) {
     const c = value[i];
     if (quote !== "") {
       if (c === quote) quote = "";
-      else if (c === "\\" && quote === '"' && i + 1 < value.length) word += value[++i];
+      else if (c === "\\" && quote === '"' && i + 1 < value.length)
+        word += value[++i];
       else word += c;
     } else if (c === "'" || c === '"') {
       quote = c;
       word ??= "";
-    } else if (c === "\\" && i + 1 < value.length) word = (word ?? "") + value[++i];
+    } else if (c === "\\" && i + 1 < value.length)
+      word = (word ?? "") + value[++i];
     else if (/\s/.test(c)) {
       if (word !== undefined) out.push(word);
       word = undefined;
@@ -1712,7 +2643,46 @@ function aliasWords(value) {
 }
 
 // Git commands that are not aliases and don't skip the commit checks, whose options a shell alias's text can hold.
-const PLAIN_GIT = new Set(["push", "pull", "fetch", "clone", "init", "checkout", "switch", "branch", "tag", "stash", "remote", "clean", "reset", "restore", "rm", "apply", "describe", "reflog", "gc", "prune", "worktree", "submodule", "bisect", "archive", "bundle", "difftool", "mergetool", "notes", "ls-remote", "show-branch", "range-diff", "whatchanged", "count-objects", "fsck", "maintenance", "sparse-checkout", "version", "help"]);
+const PLAIN_GIT = new Set([
+  "push",
+  "pull",
+  "fetch",
+  "clone",
+  "init",
+  "checkout",
+  "switch",
+  "branch",
+  "tag",
+  "stash",
+  "remote",
+  "clean",
+  "reset",
+  "restore",
+  "rm",
+  "apply",
+  "describe",
+  "reflog",
+  "gc",
+  "prune",
+  "worktree",
+  "submodule",
+  "bisect",
+  "archive",
+  "bundle",
+  "difftool",
+  "mergetool",
+  "notes",
+  "ls-remote",
+  "show-branch",
+  "range-diff",
+  "whatchanged",
+  "count-objects",
+  "fsck",
+  "maintenance",
+  "sparse-checkout",
+  "version",
+  "help",
+]);
 
 /**
  * The message for a shell alias whose text `value` skips the checks, or undefined: `hooksPath` anywhere; `-f` or
@@ -1775,8 +2745,13 @@ function shellPartProblem(words, options, state, seen) {
     args = invocation.args;
     if (sub !== undefined && !BUILTINS.has(sub) && !PLAIN_GIT.has(sub)) {
       // A subcommand that is none of git's own is an alias, as outside the shell alias; only one that can't be found is taken for a commit.
-      const resolved = resolveAlias(sub, [...options, ...invocation.options], state);
-      if (resolved.shell !== undefined) return shellAliasProblem(resolved.shell, options, state, seen);
+      const resolved = resolveAlias(
+        sub,
+        [...options, ...invocation.options],
+        state,
+      );
+      if (resolved.shell !== undefined)
+        return shellAliasProblem(resolved.shell, options, state, seen);
       if (resolved.subcommand !== SHELL_ALIAS) {
         sub = resolved.subcommand;
         args = [...resolved.extra, ...args];
@@ -1786,10 +2761,23 @@ function shellPartProblem(words, options, state, seen) {
   const end = args.indexOf("--");
   const given = end === -1 ? args : args.slice(0, end);
   const joined = words.join(" ");
-  const adds = isGit ? sub === "add" || sub === "stage" : /\b(add|stage)\b/.test(joined);
-  const commits = isGit ? sub !== undefined && !adds && !BUILTINS.has(sub) && !PLAIN_GIT.has(sub) || sub === "commit" : /\bcommit\b/.test(joined);
-  if (adds && given.some(forces)) return "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules).";
-  if (commits && (isGit ? commitSkipsHooks(given, false) : given.some(skipsHooks))) return NO_VERIFY;
+  const adds = isGit
+    ? sub === "add" || sub === "stage"
+    : /\b(add|stage)\b/.test(joined);
+  const commits = isGit
+    ? (sub !== undefined &&
+        !adds &&
+        !BUILTINS.has(sub) &&
+        !PLAIN_GIT.has(sub)) ||
+      sub === "commit"
+    : /\bcommit\b/.test(joined);
+  if (adds && given.some(forces))
+    return "`git add --force` is not allowed (it bypasses the PDF/raw ignore rules).";
+  if (
+    commits &&
+    (isGit ? commitSkipsHooks(given, false) : given.some(skipsHooks))
+  )
+    return NO_VERIFY;
   return undefined;
 }
 
@@ -1804,12 +2792,22 @@ function aliasValue(sub, options, state) {
   // Each `-C` moves git to a directory relative to the one before.
   const moves = [];
   for (let k = 0; k < options.length; k++) {
-    if (options[k] === "-C" && options[k + 1] !== undefined) moves.push(options[++k]);
+    if (options[k] === "-C" && options[k + 1] !== undefined)
+      moves.push(options[++k]);
     else if (options[k] === "-c") k++;
   }
-  for (const dir of new Set([state.primary, ...state.dirs].map((d) => moves.reduce((at, m) => posix.resolve(at, m), d)))) {
+  for (const dir of new Set(
+    [state.primary, ...state.dirs].map((d) =>
+      moves.reduce((at, m) => posix.resolve(at, m), d),
+    ),
+  )) {
     if (!isDirectory(dir)) continue;
-    const r = spawnSync("git", ["config", "--get", `alias.${sub}`], { cwd: dir, env: GIT_ENV, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const r = spawnSync("git", ["config", "--get", `alias.${sub}`], {
+      cwd: dir,
+      env: GIT_ENV,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
     if (r.status === 0) return r.stdout.trim();
   }
   return undefined;
@@ -1828,62 +2826,137 @@ function checkGit(tokens, name, setsEnvironment, state, chdirs = []) {
   let invocation;
   // macOS finds `GIT` on its case-insensitive disk; `git-<sub>` runs the subcommand.
   if (name.toLowerCase() === "git") invocation = gitInvocation(words.slice(1));
-  else if (name.toLowerCase().startsWith("git-")) invocation = { options: [], subcommand: name.slice(4), at: -1, args: words.slice(1) };
+  else if (name.toLowerCase().startsWith("git-"))
+    invocation = {
+      options: [],
+      subcommand: name.slice(4),
+      at: -1,
+      args: words.slice(1),
+    };
   else return undefined;
-  if (tokens.some((t) => t.expands) || tokens[invocation.at + 1]?.glob) return UNPARSABLE;
+  if (tokens.some((t) => t.expands) || tokens[invocation.at + 1]?.glob)
+    return UNPARSABLE;
   // `git-$X`: the subcommand comes from a variable or a substitution (cut from the word, so the name ends at `git-`).
-  if (invocation.at === -1 && (tokens[0].splits || invocation.subcommand === "" || invocation.subcommand.includes("$"))) return SHIFTS;
+  if (
+    invocation.at === -1 &&
+    (tokens[0].splits ||
+      invocation.subcommand === "" ||
+      invocation.subcommand.includes("$"))
+  )
+    return SHIFTS;
   const { options } = invocation;
   // git's global options, and their values, that name core.hooksPath: `-c core.hooksPath=…`, `--config-env=core.hooksPath=…`.
-  if (words.slice(1, invocation.at + 1).some((w) => HOOKS_PATH.test(w))) return MENTIONS_HOOKS_PATH;
+  if (words.slice(1, invocation.at + 1).some((w) => HOOKS_PATH.test(w)))
+    return MENTIONS_HOOKS_PATH;
   // A case-insensitive disk runs `git SUBTREE` as git-subtree. An alias is the command it runs.
-  const resolved = name.toLowerCase() === "git" ? resolveAlias(invocation.subcommand?.toLowerCase(), words.slice(1, invocation.at + 1), state) : { subcommand: invocation.subcommand?.toLowerCase(), extra: [] };
+  const resolved =
+    name.toLowerCase() === "git"
+      ? resolveAlias(
+          invocation.subcommand?.toLowerCase(),
+          words.slice(1, invocation.at + 1),
+          state,
+        )
+      : { subcommand: invocation.subcommand?.toLowerCase(), extra: [] };
   const { subcommand } = resolved;
   if (resolved.shell !== undefined) {
-    const problem = shellAliasProblem(resolved.shell, words.slice(1, invocation.at + 1), state);
+    const problem = shellAliasProblem(
+      resolved.shell,
+      words.slice(1, invocation.at + 1),
+      state,
+    );
     if (problem !== undefined) return problem;
   }
   // The alias's own words come before the command's.
   const args = [...resolved.extra, ...invocation.args];
   // update-index reads options after a `--` that `--cacheinfo <mode> <object> <path>` takes as its path.
   const end = subcommand === "update-index" ? -1 : args.indexOf("--");
-  if ((subcommand === "add" || subcommand === "stage" || subcommand === "update-index") && chmods(end === -1 ? args : args.slice(0, end))) state.changed = true;
+  if (
+    (subcommand === "add" ||
+      subcommand === "stage" ||
+      subcommand === "update-index") &&
+    chmods(end === -1 ? args : args.slice(0, end))
+  )
+    state.changed = true;
   // git puts the exec path first on the PATH its hooks run with.
-  const configures = options.some((o) => o.startsWith("-c") || o.startsWith("--config-env") || o.startsWith("--exec-path=")) && configuresGit(tokens.slice(1), invocation.at);
+  const configures =
+    options.some(
+      (o) =>
+        o.startsWith("-c") ||
+        o.startsWith("--config-env") ||
+        o.startsWith("--exec-path="),
+    ) && configuresGit(tokens.slice(1), invocation.at);
   // A word up to the subcommand that the hook can't read. A substitution is cut from its word, so a word that holds one
   // counts wherever it is.
-  const unreadable = tokens.slice(1, invocation.at + 2).some((t) => t.dynamic || t.glob || t.param) || chdirs.some((c) => directoryOf(c, state.primary) === undefined);
-  const runsUnchecked = setsEnvironment || configures || unreadable || options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]));
+  const unreadable =
+    tokens
+      .slice(1, invocation.at + 2)
+      .some((t) => t.dynamic || t.glob || t.param) ||
+    chdirs.some((c) => directoryOf(c, state.primary) === undefined);
+  const runsUnchecked =
+    setsEnvironment ||
+    configures ||
+    unreadable ||
+    options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]));
   if (runsUnchecked && !makesCommits(subcommand)) state.changed = true;
   // A dropped word is any number of words, which these rules can't count.
   const gap = state.dropped.some((p) => p >= invocation.at + 2);
-  const argTokens = [...resolved.extra.map((word) => ({ word })), ...tokens.slice(tokens.length - invocation.args.length)];
-  if ((gap || argTokens.some((t) => t.splits || t.spreads)) && ["add", "stage", "update-index", "mv", "hash-object", "config"].includes(subcommand)) {
+  const argTokens = [
+    ...resolved.extra.map((word) => ({ word })),
+    ...tokens.slice(tokens.length - invocation.args.length),
+  ];
+  if (
+    (gap || argTokens.some((t) => t.splits || t.spreads)) &&
+    ["add", "stage", "update-index", "mv", "hash-object", "config"].includes(
+      subcommand,
+    )
+  ) {
     state.changed = true;
     if (subcommand === "add" || subcommand === "stage") state.splitAdd = true;
   }
   if (subcommand === "add" || subcommand === "stage") return checkAdd(args);
   if (subcommand === "update-index") return checkUpdateIndex(args);
-  if (subcommand === "mv") return forbiddenPaths(args.filter((a) => !a.startsWith("-")));
-  if (subcommand === "hash-object") return hashesCommit(args) ? HASH_OBJECT : undefined;
-  if (subcommand === "commit-tree") return `\`git commit-tree\` is not allowed: it skips ${SKIPS}.`;
-  if (subcommand === "config" && argTokens.some((t) => HOOKS_PATH.test(t.word)) && (writesConfig(argTokens) || argTokens.some((t) => /hookspath=/i.test(t.word)))) return MENTIONS_HOOKS_PATH;
-  if (subcommand === "config" && writesConfig(argTokens) && !setsSafeConfigKey(argTokens)) state.changed = true;
-  if (MAKES_REPOSITORY.has(subcommand) && !(subcommand === "worktree" && args[0]?.toLowerCase() === "list")) state.repository = true;
+  if (subcommand === "mv")
+    return forbiddenPaths(args.filter((a) => !a.startsWith("-")));
+  if (subcommand === "hash-object")
+    return hashesCommit(args) ? HASH_OBJECT : undefined;
+  if (subcommand === "commit-tree")
+    return `\`git commit-tree\` is not allowed: it skips ${SKIPS}.`;
+  if (
+    subcommand === "config" &&
+    argTokens.some((t) => HOOKS_PATH.test(t.word)) &&
+    (writesConfig(argTokens) ||
+      argTokens.some((t) => /hookspath=/i.test(t.word)))
+  )
+    return MENTIONS_HOOKS_PATH;
+  if (
+    subcommand === "config" &&
+    writesConfig(argTokens) &&
+    !setsSafeConfigKey(argTokens)
+  )
+    state.changed = true;
+  if (
+    MAKES_REPOSITORY.has(subcommand) &&
+    !(subcommand === "worktree" && args[0]?.toLowerCase() === "list")
+  )
+    state.repository = true;
   // A word up to the subcommand that can shift git's words (shifts) can hold the real subcommand and its options, so the
   // hook can't tell what runs or where.
-  if (!makesCommits(subcommand)) return shifts(tokens, invocation.at) ? SHIFTS : undefined;
+  if (!makesCommits(subcommand))
+    return shifts(tokens, invocation.at) ? SHIFTS : undefined;
   // A command that makes commits or moves a branch gets its own message first.
   if (subcommand === "commit") {
     const end = args.indexOf("--");
-    if (commitSkipsHooks(end === -1 ? args : args.slice(0, end), gap)) return NO_VERIFY;
+    if (commitSkipsHooks(end === -1 ? args : args.slice(0, end), gap))
+      return NO_VERIFY;
     if (gap || hasUncountedArgs(argTokens, end)) return ARGS;
   }
   if (configures) return CONFIG;
   if (setsEnvironment) return ENVIRONMENT;
-  if (options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0]))) return GIT_DIR;
+  if (options.some((o) => OTHER_REPOSITORY.has(o.split("=", 1)[0])))
+    return GIT_DIR;
   if (unreadable) return WHERE;
-  if (state.changed) return state.splitAdd ? SAME_INPUT + SPLIT_ADD : SAME_INPUT;
+  if (state.changed)
+    return state.splitAdd ? SAME_INPUT + SPLIT_ADD : SAME_INPUT;
   if (state.repository) return NEW_REPO;
   return whereProblem(tokens, invocation.at, state, chdirs);
 }
@@ -1893,26 +2966,63 @@ function checkGit(tokens, name, setsEnvironment, state, chdirs = []) {
  * several words or none, or a variable or a substitution that is not the value of an option: it can make `-n` or `--no-verify`.
  */
 function hasUncountedArgs(tokens, end) {
-  const takesValue = (a) => /^-[a-zA-Z]*[mFcCtS]$/.test(a) || ["--message", "--file", "--author", "--date", "--template", "--reuse-message", "--reedit-message", "--squash", "--trailer", "--pathspec-from-file"].some((o) => !a.includes("=") && isOption(a, o));
+  const takesValue = (a) =>
+    /^-[a-zA-Z]*[mFcCtS]$/.test(a) ||
+    [
+      "--message",
+      "--file",
+      "--author",
+      "--date",
+      "--template",
+      "--reuse-message",
+      "--reedit-message",
+      "--squash",
+      "--trailer",
+      "--pathspec-from-file",
+    ].some((o) => !a.includes("=") && isOption(a, o));
   // An option with its value attached: `--message="$m"`, `-m"$m"`.
-  const holdsValue = (w) => (w.startsWith("--") ? w.includes("=") : /^-[a-mo-zA-Z]*[mFcCtS]/.test(w));
+  const holdsValue = (w) =>
+    w.startsWith("--") ? w.includes("=") : /^-[a-mo-zA-Z]*[mFcCtS]/.test(w);
   let value = false;
   for (const t of end === -1 ? tokens : tokens.slice(0, end)) {
-    if (t.splits || t.spreads || ((t.dynamic || t.param) && !value && !holdsValue(t.word))) return true;
+    if (
+      t.splits ||
+      t.spreads ||
+      ((t.dynamic || t.param) && !value && !holdsValue(t.word))
+    )
+      return true;
     value = !value && takesValue(t.word);
   }
   return false;
 }
 
-const ANSI_C = { n: "\n", t: "\t", r: "\r", a: "\x07", b: "\b", e: "\x1b", E: "\x1b", f: "\f", v: "\v", "\\": "\\", "'": "'", '"': '"', "?": "?" };
+const ANSI_C = {
+  n: "\n",
+  t: "\t",
+  r: "\r",
+  a: "\x07",
+  b: "\b",
+  e: "\x1b",
+  E: "\x1b",
+  f: "\f",
+  v: "\v",
+  "\\": "\\",
+  "'": "'",
+  '"': '"',
+  "?": "?",
+};
 
 /** The text of a `$'…'` body as the shell reads it: escapes (`\xHH`, octal, `\u`, `\U`, `\n`) decoded. */
 function decodeAnsiC(body) {
-  return body.replace(/\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|.)/gs, (_, e) => {
-    if (/^[xuU]/.test(e) && e.length > 1) return String.fromCodePoint(Number.parseInt(e.slice(1), 16));
-    if (/^[0-7]/.test(e)) return String.fromCharCode(Number.parseInt(e, 8));
-    return ANSI_C[e] ?? e;
-  });
+  return body.replace(
+    /\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|.)/gs,
+    (_, e) => {
+      if (/^[xuU]/.test(e) && e.length > 1)
+        return String.fromCodePoint(Number.parseInt(e.slice(1), 16));
+      if (/^[0-7]/.test(e)) return String.fromCharCode(Number.parseInt(e, 8));
+      return ANSI_C[e] ?? e;
+    },
+  );
 }
 
 /**
@@ -1921,27 +3031,45 @@ function decodeAnsiC(body) {
  */
 function sequences(word, cap) {
   let bad = false;
-  const text = word.replace(/\{(-?\d+|[A-Za-z])\.\.(-?\d+|[A-Za-z])(?:\.\.(-?\d+))?\}/g, (m, a, b, s) => {
-    const numeric = /\d/.test(a);
-    if (numeric !== /\d/.test(b)) {
-      bad = true;
-      return m;
-    }
-    const from = numeric ? Number(a) : a.charCodeAt(0);
-    const to = numeric ? Number(b) : b.charCodeAt(0);
-    const step = Math.abs(Number(s ?? 1)) || 1;
-    if (Math.abs(to - from) / step >= cap) {
-      // A numeric sequence only makes numbers, so its first stands for it; a letter one is never this long.
-      if (!numeric) bad = true;
-      return numeric ? String(from) : m;
-    }
-    const width = numeric && (/^-?0\d/.test(a) || /^-?0\d/.test(b)) ? Math.max(a.length, b.length) : 0;
-    const items = [];
-    for (let n = from; from <= to ? n <= to : n >= to; n += from <= to ? step : -step) {
-      items.push(numeric ? (n < 0 ? "-" : "") + String(Math.abs(n)).padStart(n < 0 ? Math.max(width - 1, 0) : width, "0") : String.fromCharCode(n));
-    }
-    return items.length === 1 ? items[0] : `{${items.join(",")}}`;
-  });
+  const text = word.replace(
+    /\{(-?\d+|[A-Za-z])\.\.(-?\d+|[A-Za-z])(?:\.\.(-?\d+))?\}/g,
+    (m, a, b, s) => {
+      const numeric = /\d/.test(a);
+      if (numeric !== /\d/.test(b)) {
+        bad = true;
+        return m;
+      }
+      const from = numeric ? Number(a) : a.charCodeAt(0);
+      const to = numeric ? Number(b) : b.charCodeAt(0);
+      const step = Math.abs(Number(s ?? 1)) || 1;
+      if (Math.abs(to - from) / step >= cap) {
+        // A numeric sequence only makes numbers, so its first stands for it; a letter one is never this long.
+        if (!numeric) bad = true;
+        return numeric ? String(from) : m;
+      }
+      const width =
+        numeric && (/^-?0\d/.test(a) || /^-?0\d/.test(b))
+          ? Math.max(a.length, b.length)
+          : 0;
+      const items = [];
+      for (
+        let n = from;
+        from <= to ? n <= to : n >= to;
+        n += from <= to ? step : -step
+      ) {
+        items.push(
+          numeric
+            ? (n < 0 ? "-" : "") +
+                String(Math.abs(n)).padStart(
+                  n < 0 ? Math.max(width - 1, 0) : width,
+                  "0",
+                )
+            : String.fromCharCode(n),
+        );
+      }
+      return items.length === 1 ? items[0] : `{${items.join(",")}}`;
+    },
+  );
   return bad || /\{[^{},]*\.\.[^{},]*\}/.test(text) ? undefined : text;
 }
 
@@ -1977,7 +3105,8 @@ function braces(word, cap = 256) {
           else if (inner[k] === "}") level--;
         }
         if (parts.length > 1) {
-          for (const part of parts) walk(w.slice(0, open) + part + w.slice(i + 1));
+          for (const part of parts)
+            walk(w.slice(0, open) + part + w.slice(i + 1));
           return;
         }
       }
@@ -1993,12 +3122,19 @@ function braces(word, cap = 256) {
  * it, or a brace list that expands to it (`$'\x67it'`, `g{i,}t`). Quotes and backslashes are dropped first.
  */
 function buildsGit(command) {
-  const decoded = command.replace(/\$'((?:[^'\\]|\\.)*)'/gs, (_, body) => decodeAnsiC(body)).replace(/['"\\]/g, "");
-  return decoded.split(/\s+/).some((word) => braces(word).some((w) => /git/i.test(w)));
+  const decoded = command
+    .replace(/\$'((?:[^'\\]|\\.)*)'/gs, (_, body) => decodeAnsiC(body))
+    .replace(/['"\\]/g, "");
+  return decoded
+    .split(/\s+/)
+    .some((word) => braces(word).some((w) => /git/i.test(w)));
 }
 
 /** Why `command` is blocked, or undefined when it may run. `projectDir` is the directory the command starts in. */
-export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd()) {
+export function check(
+  command,
+  projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd(),
+) {
   if (importError !== undefined) throw importError;
   const tokens = tokenize(command);
   const start = posix.resolve(projectDir);
@@ -2020,28 +3156,71 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
     // The loops the command is in, innermost last; one whose list holds a glob has glob set (GUARD-005).
     loops: [],
     // A loop or a function can run a cd after a git command.
-    repeats: tokens.some((t, k) => REPEATS.has(t.word) || (t.op === "(" && t.subshell === true && tokens[k - 1]?.word !== undefined)),
+    repeats: tokens.some(
+      (t, k) =>
+        REPEATS.has(t.word) ||
+        (t.op === "(" &&
+          t.subshell === true &&
+          tokens[k - 1]?.word !== undefined),
+    ),
   };
   // Why the command `c` is blocked: its redirections open before it runs, and a redirection into .git/ is blocked.
   const finish = (c) => {
     const writes = c.targets.filter((t) => !t.input);
     // A write into a git config file whose command or input names core.hooksPath.
-    if (writes.some((t) => CONFIG_FILE.test(t.word)) && [...c.tokens.map((t) => t.word), ...c.inputs, carry?.text ?? ""].some((x) => HOOKS_PATH.test(x))) return MENTIONS_HOOKS_PATH;
+    if (
+      writes.some((t) => CONFIG_FILE.test(t.word)) &&
+      [...c.tokens.map((t) => t.word), ...c.inputs, carry?.text ?? ""].some(
+        (x) => HOOKS_PATH.test(x),
+      )
+    )
+      return MENTIONS_HOOKS_PATH;
     const ignores = writes.filter((t) => GITIGNORE.test(t.word));
-    if (writes.some(namesHooks) || (ignores.length > 0 && !(ignores.every((t) => t.append) && addsRules(c, carry) && ignores.every((t) => endsClean(state, t.word, c)))) || (writes.length > 0 && inProtectedPath(state))) state.changed = true;
+    if (
+      writes.some(namesHooks) ||
+      (ignores.length > 0 &&
+        !(
+          ignores.every((t) => t.append) &&
+          addsRules(c, carry) &&
+          ignores.every((t) => endsClean(state, t.word, c))
+        )) ||
+      (writes.length > 0 && inProtectedPath(state))
+    )
+      state.changed = true;
     // The word a substitution is in is dynamic: the hook can't tell what it is. A word made only of unquoted
     // substitutions is dropped, so the word after it is marked, and marked as split too.
-    const at = (marks, k) => marks !== undefined && marks.some((d) => Math.min(d, c.tokens.length - 1) === k);
-    const tokens = c.tokens.map((t, k) => ({ ...t, ...(at(c.dynamic, k) && { dynamic: true }), ...(at(c.toplevel, k) && { toplevel: true }), ...(at(c.dropped, k) && { splits: true }) }));
+    const at = (marks, k) =>
+      marks !== undefined &&
+      marks.some((d) => Math.min(d, c.tokens.length - 1) === k);
+    const tokens = c.tokens.map((t, k) => ({
+      ...t,
+      ...(at(c.dynamic, k) && { dynamic: true }),
+      ...(at(c.toplevel, k) && { toplevel: true }),
+      ...(at(c.dropped, k) && { splits: true }),
+    }));
     // Where the dropped words were, those that mention git, and the text of the heredocs and the pipe that feed the command.
     tokens.dropped = c.dropped ?? [];
     tokens.droppedGit = c.droppedGit ?? [];
     tokens.arithmetic = outer.some((o) => o.arith);
-    tokens.input = [...c.inputs, carry?.text].filter((x) => x !== undefined && x !== "").join("\n");
-    groups = Math.max(0, groups + c.tokens.filter((t) => t.word === "{").length - c.tokens.filter((t) => t.word === "}").length);
+    tokens.input = [...c.inputs, carry?.text]
+      .filter((x) => x !== undefined && x !== "")
+      .join("\n");
+    groups = Math.max(
+      0,
+      groups +
+        c.tokens.filter((t) => t.word === "{").length -
+        c.tokens.filter((t) => t.word === "}").length,
+    );
     if (c.tokens.some((t) => HOOKS_PATH.test(t.word))) state.mentions = true;
     // A write after a glob in a loop's list may write what the glob names.
-    if (globsInLoop(state, writes.map((t) => t.word)) && writes.some((t) => t.word !== "/dev/null" && !/^[0-9-]+$/.test(t.word))) state.changed = true;
+    if (
+      globsInLoop(
+        state,
+        writes.map((t) => t.word),
+      ) &&
+      writes.some((t) => t.word !== "/dev/null" && !/^[0-9-]+$/.test(t.word))
+    )
+      state.changed = true;
     const loop = trackLoops(tokens, state);
     const blocked = checkCommand(tokens, state);
     loop();
@@ -2064,17 +3243,24 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
       // Arithmetic and `${…}` can set variables for the rest of the shell. The words of arithmetic are read together when it
       // ends, since an operator can be a word of its own; a word of a substitution in it counts alone.
       if (outer.at(-1)?.arith === true) outer.at(-1).words.push(t.word);
-      else if (outer.some((o) => o.arith) && ARITH_ASSIGNS.test(t.word)) state.changed = true;
-      if ((t.param || outer.some((o) => o.arith)) && EXPANSION_ASSIGNS.test(t.word.replaceAll("${=", "${"))) state.changed = true; // `${=x}` splits x, it assigns nothing
+      else if (outer.some((o) => o.arith) && ARITH_ASSIGNS.test(t.word))
+        state.changed = true;
+      if (
+        (t.param || outer.some((o) => o.arith)) &&
+        EXPANSION_ASSIGNS.test(t.word.replaceAll("${=", "${"))
+      )
+        state.changed = true; // `${=x}` splits x, it assigns nothing
       if (target !== undefined) {
-        current.targets.push({ ...t, input: target.input === true, append: target.append === true });
+        current.targets.push({
+          ...t,
+          input: target.input === true,
+          append: target.append === true,
+        });
         if (target.here) current.inputs.push(t.word);
-      }
-      else if (t.empty) {
+      } else if (t.empty) {
         (current.dropped ??= []).push(current.tokens.length);
         if (t.gitSub) (current.droppedGit ??= []).push(current.tokens.length);
-      }
-      else if (!t.body) current.tokens.push(t);
+      } else if (!t.body) current.tokens.push(t);
       target = undefined;
       continue;
     }
@@ -2088,16 +3274,33 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
     }
     if (t.op === "(") {
       // zsh's `for f (…) body`: the words in the parentheses are the loop's list.
-      const list = !t.arith && target === undefined && current.tokens.length > 0 && LOOPS.has(current.tokens[0].word) && !current.tokens.some((x) => x.word === "in");
+      const list =
+        !t.arith &&
+        target === undefined &&
+        current.tokens.length > 0 &&
+        LOOPS.has(current.tokens[0].word) &&
+        !current.tokens.some((x) => x.word === "in");
       if (t.subshell) {
         // The words before a subshell are a command of their own.
         const blocked = finish(current);
         if (blocked !== undefined) return blocked;
         current = { tokens: [], targets: [], inputs: [] };
       }
-      const mark = !t.subshell && target === undefined && !t.body && !list ? current.tokens.length : undefined;
+      const mark =
+        !t.subshell && target === undefined && !t.body && !list
+          ? current.tokens.length
+          : undefined;
       if (mark !== undefined) (current.dynamic ??= []).push(mark);
-      outer.push({ current, subshell: t.subshell === true, arith: t.arith === true, target, words: [], at: idx, mark, list });
+      outer.push({
+        current,
+        subshell: t.subshell === true,
+        arith: t.arith === true,
+        target,
+        words: [],
+        at: idx,
+        mark,
+        list,
+      });
       current = { tokens: [], targets: [], inputs: [] };
       target = undefined;
       continue;
@@ -2120,16 +3323,26 @@ export function check(command, projectDir = process.env.CLAUDE_PROJECT_DIR || pr
       state.passed = undefined;
     } else if (t.op === ";") {
       state.mentions = false;
-      if (carry !== undefined && outer.length <= carry.depth && groups <= carry.groups) carry = undefined;
+      if (
+        carry !== undefined &&
+        outer.length <= carry.depth &&
+        groups <= carry.groups
+      )
+        carry = undefined;
       if (outer.length === 0 && groups === 0) state.passed = undefined;
     }
     const back = t.op === ")" ? outer.pop() : undefined;
     // `"$(git rev-parse --show-toplevel)"` alone as a word: the top of the repository of the directory it runs in.
-    if (back?.mark !== undefined && isToplevel(all.slice(back.at + 1, idx))) (back.current.toplevel ??= []).push(back.mark);
-    if (back?.arith === true && arithmeticChanges(back.words.join(" "))) state.changed = true;
+    if (back?.mark !== undefined && isToplevel(all.slice(back.at + 1, idx)))
+      (back.current.toplevel ??= []).push(back.mark);
+    if (back?.arith === true && arithmeticChanges(back.words.join(" ")))
+      state.changed = true;
     // A command starts after a subshell, a function's `()` or a case pattern's `)`; a substitution in a redirection's
     // target leaves the target to read.
-    current = back === undefined || back.subshell ? { tokens: [], targets: [], inputs: [] } : back.current;
+    current =
+      back === undefined || back.subshell
+        ? { tokens: [], targets: [], inputs: [] }
+        : back.current;
     target = back !== undefined && !back.subshell ? back.target : undefined;
   }
   return undefined;
@@ -2144,12 +3357,34 @@ function addsRules(c, carry) {
   if (carry?.text !== undefined && carry.text !== "") return false;
   if (c.dynamic?.length > 0 || c.dropped?.length > 0) return false;
   const [name, ...args] = c.tokens;
-  const literal = (t) => t.word !== undefined && !/[!`$]/.test(t.word) && !t.param && !t.splits && !t.spreads && !t.expands && !t.glob && !t.dynamic;
-  if (name === undefined || !literal(name) || !args.every(literal) || !c.inputs.every((x) => !/[!`$]/.test(x))) return false;
+  const literal = (t) =>
+    t.word !== undefined &&
+    !/[!`$]/.test(t.word) &&
+    !t.param &&
+    !t.splits &&
+    !t.spreads &&
+    !t.expands &&
+    !t.glob &&
+    !t.dynamic;
+  if (
+    name === undefined ||
+    !literal(name) ||
+    !args.every(literal) ||
+    !c.inputs.every((x) => !/[!`$]/.test(x))
+  )
+    return false;
   const base = name.word;
   // An escape in the text can write a `!` (`\x21`, `\041`); only `\n` is read.
-  if ((base === "echo" || base === "printf") && args.some((t) => /\\/.test(t.word.replaceAll("\\n", "")))) return false;
-  return base === "echo" || base === "printf" || (base === "cat" && args.length === 0 && c.inputs.length > 0);
+  if (
+    (base === "echo" || base === "printf") &&
+    args.some((t) => /\\/.test(t.word.replaceAll("\\n", "")))
+  )
+    return false;
+  return (
+    base === "echo" ||
+    base === "printf" ||
+    (base === "cat" && args.length === 0 && c.inputs.length > 0)
+  );
 }
 
 /**
@@ -2157,10 +3392,17 @@ function addsRules(c, carry) {
  * file the shell can be in has none at `target`, or one that is empty or ends with one.
  */
 function endsClean(state, target, c) {
-  const first = c.tokens.slice(1).find((t) => !/^-[eEn]+$/.test(t.word))?.word ?? c.inputs[0] ?? "";
+  const first =
+    c.tokens.slice(1).find((t) => !/^-[eEn]+$/.test(t.word))?.word ??
+    c.inputs[0] ??
+    "";
   if (/^(\\n|\n)/.test(first)) return true;
   // `echo` with no text adds only its own newline, and `printf` with none adds nothing.
-  if ((c.tokens[0].word === "echo" || c.tokens[0].word === "printf") && c.tokens.slice(1).every((t) => t.word === "" || /^-[eEn]+$/.test(t.word))) return true;
+  if (
+    (c.tokens[0].word === "echo" || c.tokens[0].word === "printf") &&
+    c.tokens.slice(1).every((t) => t.word === "" || /^-[eEn]+$/.test(t.word))
+  )
+    return true;
   if (state.lost) return false;
   return state.dirs.every((dir) => {
     try {
@@ -2200,10 +3442,13 @@ export function decide(input, checker = check) {
   try {
     const parsed = JSON.parse(input);
     const command = parsed?.tool_input?.command;
-    if (typeof command !== "string") throw new Error("tool_input.command is not a string");
+    if (typeof command !== "string")
+      throw new Error("tool_input.command is not a string");
     // The command runs in the input's cwd, the shell's directory after the commands before it.
     const cwd = parsed?.cwd;
-    return typeof cwd === "string" ? verdict(command, (c) => checker(c, cwd)) : verdict(command, checker);
+    return typeof cwd === "string"
+      ? verdict(command, (c) => checker(c, cwd))
+      : verdict(command, checker);
   } catch (error) {
     return failed(input, errorForLog(error));
   }
