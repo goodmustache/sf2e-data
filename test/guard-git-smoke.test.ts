@@ -218,6 +218,43 @@ describe("the host runs guard-git from the subtree", () => {
     expect(commit.status).not.toBe(0);
     expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
   });
+
+  it("[DATA-022] the reference-transaction hook runs this repository's repo-guard and aborts a branch move to a commit that adds a PDF, not one to a clean commit", () => {
+    const dir = hostRepo();
+    expect(git(dir, "checkout", "-q", "--detach").status).toBe(0);
+    /** Commits `file` on the detached HEAD without hooks, and returns the commit. */
+    const commitFile = (file: string): string => {
+      writeFileSync(join(dir, file), "x\n");
+      expect(git(dir, "add", "-f", file).status).toBe(0);
+      const commit = git(
+        dir,
+        "-c",
+        "core.hooksPath=/dev/null",
+        "commit",
+        "-q",
+        "-m",
+        file,
+      );
+      expect(commit.status, commit.stderr).toBe(0);
+      return git(dir, "rev-parse", "HEAD").stdout.trim();
+    };
+    const clean = commitFile("x.txt");
+    const pdf = commitFile("x.pdf");
+    expect(git(dir, "checkout", "-q", "-").status).toBe(0);
+
+    const allowed = git(dir, "branch", "clean", clean);
+    expect(allowed.status, allowed.stderr).toBe(0);
+    expect(git(dir, "rev-parse", "refs/heads/clean").stdout).toBe(`${clean}\n`);
+
+    const move = git(dir, "branch", "moved", pdf);
+    expect(move.status).not.toBe(0);
+    expect(move.stderr.split("\n")).toContainEqual(
+      `ERROR forbidden file in commit ${pdf}: "x.pdf"`,
+    );
+    expect(
+      git(dir, "rev-parse", "--verify", "-q", "refs/heads/moved").status,
+    ).not.toBe(0);
+  });
 });
 
 describe("the environment of repo-guard.mjs's git [RELEASE-014]", () => {
