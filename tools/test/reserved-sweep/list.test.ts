@@ -52,6 +52,14 @@ describe("list", () => {
     ]);
     expect(out).toBe(`- { term: "Vey's Mora", allowAsName: true }\n`);
   });
+  it("[DATA-032] a run of whitespace in a term is written as one space", () => {
+    const p = tmp(
+      `- { term: "Vey  Mora", allowAsName: true }\n- { term: "Vey\u00a0Mora", allowAsName: true }\n`,
+    );
+    expect(readList(p).terms).toEqual([
+      { term: "Vey Mora", allowAsName: true },
+    ]);
+  });
   it("[DATA-032] twins that differ in allowAsName or pinned are a ListError naming the term", () => {
     expect(() =>
       formatList("", [
@@ -87,7 +95,16 @@ describe("list", () => {
   it("[DATA-032] a non-ASCII term is a ListError", () => {
     expect(() =>
       formatList("", [{ term: "Qorv\u00e9l", allowAsName: true }]),
-    ).toThrow(ListError);
+    ).toThrow(new ListError('term "Qorv\u00e9l" is not printable ASCII'));
+  });
+  it("[DATA-032] a non-ASCII pinned reason is a ListError that names the reason, not the term", () => {
+    expect(() =>
+      formatList("", [
+        { term: "Qorvel", allowAsName: true, pinned: "caf\u00e9 call" },
+      ]),
+    ).toThrow(
+      new ListError('pinned reason of term "Qorvel" is not printable ASCII'),
+    );
   });
   it("[DATA-032] a malformed or missing list is a ListError", () => {
     expect(() => readList(tmp("not: a list\n"))).toThrow(ListError);

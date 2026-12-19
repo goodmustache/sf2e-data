@@ -4,7 +4,7 @@ import type { SweepBlock } from "./corpus.ts";
 import { entryInfo, heritagePath } from "./entries.ts";
 import { matchTerms } from "./match.ts";
 import { selectMechanics } from "./mechanics.ts";
-import { derivePhrases, TYPE_SUFFIX } from "./phrases.ts";
+import { derivePhrases, stripTypeSuffix } from "./phrases.ts";
 import { containsWord, findWord, fold, titleCase } from "./text.ts";
 
 export type Change =
@@ -136,7 +136,7 @@ export function decide(
     const raw = b.text.trim();
     if (!/\p{L}/u.test(raw) || raw !== raw.toUpperCase()) continue;
     const form = restoreListed(
-      titleCase(fold(raw)).replace(TYPE_SUFFIX, "").trim(),
+      stripTypeSuffix(titleCase(fold(raw))),
       listedTerms,
     );
     if (words(form).length < 2 || containsWord(plainText, form)) continue;
