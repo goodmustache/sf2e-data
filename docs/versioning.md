@@ -30,6 +30,19 @@ To run a channel by hand, start `publish.yml` with `channel` set to `delta` or `
 
 The schedule compares the delta commit of the configured schema repository with the recorded one, so it misses a changed `SF2E_SCHEMA_VERSION` and a changed repository whose delta commit is the same. After changing a variable, run `publish.yml` by hand for each channel. A manual semver run of a version that already has a tag rebuilds the highest tag; the rebuild adds a newer site to that release, and the release's archive and `version.json` asset keep the schema they were built with.
 
+## Release scripts
+
+`.github/workflows/publish.yml` runs these (rules: [specs/release.md](specs/release.md), which builds on [telescope's release spec](https://github.com/goodmustache/telescope/blob/main/docs/specs/release.md)); run them by hand only to debug a release.
+
+- `bun scripts/release.mjs plan ...`: which version to release.
+- `bun scripts/delta.mjs plan ...`: whether delta rebuilds; `--event schedule` needs `GH_REPO` and `GH_TOKEN`.
+- `bun scripts/upstream.mjs install --channel <delta|semver> --out <file>`: resolves and installs the schema; overrides need `GITHUB_ACTIONS=true`.
+- `bun scripts/build-site.mjs --channel <delta|semver> --commit <sha> --upstreams <file> --out <dir>`: a channel's site.
+- `bun scripts/build-archive.mjs --site <dir> --prefix <name> --out <file>`: the bundle archive.
+- `bun scripts/pages.mjs --out <dir>`: assembles Pages from release assets; needs `GH_REPO` and `GH_TOKEN`.
+
+The site scripts need an absent or empty output directory.
+
 ## What each part of the version means
 
 | Bump      | When                                                        | Examples                                                                                               |
