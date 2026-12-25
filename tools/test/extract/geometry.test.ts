@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../../extract/config.ts";
-import { dropGeometry, unionBbox } from "../../extract/geometry.ts";
+import { cellMcids, dropGeometry, unionBbox } from "../../extract/geometry.ts";
 import type {
   ProfileSettings,
   RawPage,
+  StructNode,
   TextItem,
 } from "../../extract/types.ts";
 
@@ -131,6 +132,75 @@ describe("geometry bands", () => {
       dropGeometry(page(603, 783, [item("x", 300, 19)]), s, { map: false })
         .footer,
     ).toBeUndefined();
+  });
+});
+
+describe("table cells in the footer band", () => {
+  const node = (
+    role: string,
+    mcids: number[],
+    children: StructNode[] = [],
+  ): StructNode => ({ role, mcids, children });
+  const struct = node(
+    "Document",
+    [],
+    [
+      node(
+        "Table",
+        [1],
+        [
+          node(
+            "TR",
+            [],
+            [
+              node("TH", [2]),
+              node("TD", [3], [node("P", [4], [node("Span", [5])])]),
+            ],
+          ),
+        ],
+      ),
+      node("P", [6]),
+    ],
+  );
+  const tagged = (items: TextItem[]): RawPage => ({
+    ...page(603, 783, items),
+    struct,
+  });
+
+  it("[EXTRACT-013] cellMcids holds every MCID below a TD or TH, nested nodes included", () => {
+    expect(cellMcids(struct)).toEqual(new Set([2, 3, 4, 5]));
+    expect(cellMcids(undefined).size).toBe(0);
+  });
+  it("[EXTRACT-013] footer-band text of a table cell is kept, text of a P or with no MCID is dropped", () => {
+    const p = tagged([
+      item("head", 100, 35, { mcid: 2 }),
+      item("cell", 200, 35, { mcid: 5 }),
+      item("para", 300, 35, { mcid: 6 }),
+      item("loose", 400, 35),
+      item("tab", 560, 35, { mcid: 3 }),
+    ]);
+    expect(
+      dropGeometry(p, settings, { map: false }).kept.map((i) => i.str),
+    ).toEqual(["head", "cell"]);
+  });
+  it("[EXTRACT-013] the page number is read as the footer beside a kept cell, and inside one", () => {
+    const beside = dropGeometry(
+      tagged([
+        item("cell", 100, 35, { mcid: 4 }),
+        item("12", 300, 19, { font: "Footer" }),
+      ]),
+      settings,
+      { map: false },
+    );
+    expect(beside.footer).toBe("12");
+    expect(beside.kept.map((i) => i.str)).toEqual(["cell"]);
+    expect(
+      dropGeometry(
+        tagged([item("12", 300, 19, { font: "Footer", mcid: 4 })]),
+        settings,
+        { map: false },
+      ).footer,
+    ).toBe("12");
   });
 });
 
