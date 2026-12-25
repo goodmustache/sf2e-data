@@ -662,6 +662,59 @@ describe("references [GUARD-013]", () => {
     expect(errors(dir)).toEqual([]);
   });
 
+  describe("a heading that is a whole ID", () => {
+    const ruled = link("RULING-021", "rulings.md#ruling-021");
+    const headed = (rulings: string, text = ruled) =>
+      project({
+        ...base,
+        "docs/index.md": `${text}\n`,
+        "docs/rulings.md": rulings,
+      });
+    const run = (dir: string) => errors(dir, ["--refs", "docs/index.md"]);
+    const undefinedIn = (dest: string) =>
+      `  ERROR ${q("docs/index.md")}:1: link text names ${q("RULING-021")}, which ${q(dest)} does not define`;
+
+    it("[GUARD-013] defines the ID for link text", () => {
+      expect(run(headed("### RULING-021\n"))).toEqual([]);
+    });
+
+    it("[GUARD-013] defines no other ID", () => {
+      const dest = "rulings.md#ruling-022";
+      const dir = headed("### RULING-022\n", link("RULING-021", dest));
+      expect(run(dir)).toEqual([undefinedIn(dest)]);
+    });
+
+    it("[GUARD-013] is not a heading with text before the ID", () => {
+      const dest = "rulings.md#notes-on-ruling-021";
+      const dir = headed("### Notes on RULING-021\n", link("RULING-021", dest));
+      expect(run(dir)).toEqual([undefinedIn(dest)]);
+    });
+
+    it("[GUARD-013] is not a heading with text after the ID", () => {
+      const dest = "rulings.md#ruling-021-title";
+      const dir = headed("### RULING-021 Title\n", link("RULING-021", dest));
+      expect(run(dir)).toEqual([undefinedIn(dest)]);
+    });
+
+    it("[GUARD-013] is not a heading inside a code fence", () => {
+      // The unfenced heading gives the anchor and is not a whole ID.
+      const dir = headed("### Ruling 021\n```\n### RULING-021\n```\n");
+      expect(run(dir)).toEqual([undefinedIn("rulings.md#ruling-021")]);
+    });
+
+    it("[GUARD-013] defines nothing for a bare ID or the IDs that need a test", () => {
+      const dir = project(doc("docs/specs/rulings.md", "### RULING-021\n"));
+      const { lines } = check(dir);
+      expect(lines).toContain(
+        "spec-check: 2 requirement(s), 2 referenced by tests",
+      );
+      expect(lines.filter((l) => l.includes("has no test"))).toEqual([]);
+      expect(errors(dir)).toEqual([
+        `  ERROR ${q("docs/specs/rulings.md")}:1: ${q("RULING-021")} is not defined here or in ${q("guard-git/docs/spec.md")}`,
+      ]);
+    });
+  });
+
   describe("cross-repo URLs", () => {
     const url = (path: string) =>
       `https://github.com/goodmustache/other/blob/main/${path}`;

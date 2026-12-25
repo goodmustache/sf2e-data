@@ -26,6 +26,7 @@ const ID_RE = /[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{3}(?![0-9A-Za-z])/g;
 const DEFINITION_RE = new RegExp(
   `^\\s*[-*]\\s+\\*\\*\\[(${ID_RE.source})\\]\\*\\*`,
 );
+const WHOLE_ID_RE = new RegExp(`^(?:${ID_RE.source})$`);
 const CITATION_RE = new RegExp(`\\[(${ID_RE.source})\\]`, "g");
 const TEST_FILE_RE =
   /\.(test|spec)\.[cm]?[jt]sx?$|^test_.*\.py$|_test\.(py|go)$/;
@@ -265,7 +266,7 @@ const slug = (text) =>
 const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HEADING_RE = /^ {0,3}#{1,6}(?:[ \t]+(.*?))?[ \t]*$/;
 
-/** What spec-check reads from one Markdown file: its status, definitions, requirement sizes, heading slugs and references. */
+/** What spec-check reads from one Markdown file: its status, definitions, requirement sizes, heading slugs, headings that are a whole ID, and references. */
 function parse(text) {
   const lines = text.split(/\r?\n/);
   let status = "draft";
@@ -283,6 +284,7 @@ function parse(text) {
     definitions: [],
     requirements: [],
     slugs: new Set(),
+    headingIds: new Set(),
     items: [],
   };
   const repeats = new Map();
@@ -309,7 +311,9 @@ function parse(text) {
     const heading = HEADING_RE.exec(line);
     if (heading !== null) {
       requirement = null;
-      const base = slug(heading[1] ?? "");
+      const title = (heading[1] ?? "").trim();
+      if (WHOLE_ID_RE.test(title)) out.headingIds.add(title);
+      const base = slug(title);
       const seen = repeats.get(base) ?? 0;
       repeats.set(base, seen + 1);
       out.slugs.add(seen === 0 ? base : `${base}-${seen}`);
@@ -417,6 +421,7 @@ function main(argv) {
   }
 
   const definesIn = (file, id) =>
+    read(file).headingIds.has(id) ||
     read(file).definitions.some((d) => d.id === id);
   for (const file of checked) {
     const spec = read(file);
