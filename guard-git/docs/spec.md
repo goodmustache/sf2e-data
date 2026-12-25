@@ -322,16 +322,17 @@ The host provides:
     | `https://github.com/goodmustache/<repo>/blob/main/<path>` with `<path>` ending in `.md` | `<dir>/<path>`, given `--sibling <repo>=<dir>`; else unresolved  |
 
   - **Heading slug:** an ATX heading's (`#` to `######`, outside a code fence) text with backticks removed, lowercased, with every character other than a letter, digit, space, `-` or `_` removed and each space replaced by `-`; the n-th repeat of a slug in one file gets `-<n>`.
+  - **ID in link text:** a resolved file defines it with a GUARD-011 definition line, in any file name, or with a heading (as above) whose whole trimmed text is the ID. A heading that only contains the ID doesn't count. A heading is no definition: the IDs that need a test come only from definition lines. An ID heading in a reference-checked file is itself a bare ID, which no heading defines.
   - **Bare ID:** an ID (GUARD-011) outside ignored text, link text and link destinations. It resolves against local definitions first, then the `--guard-spec` file. IDs of another repository are written as cross-repo links.
   - **Results**, each message prefixed `<file>:<line>: ` (the 1-based line where the link or ID starts):
 
-    | Case                                                                                                            | Result                                                     |
-    | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-    | a resolved link whose file does not exist                                                                       | ERROR `link to <dest>: no such file`                       |
-    | a resolved link whose anchor is no heading slug of its file                                                     | ERROR `link to <dest>: no heading #<anchor>`               |
-    | a resolved link whose text names an ID its file does not define (GUARD-011's definition line, in any file name) | ERROR `link text names <ID>, which <dest> does not define` |
-    | a bare ID defined neither locally nor in the `--guard-spec` file                                                | ERROR `<ID> is not defined here or in <guard-spec>`        |
-    | an unresolved cross-repo URL                                                                                    | warn `<url> is unverified: no --sibling for <repo>`        |
+    | Case                                                             | Result                                                     |
+    | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+    | a resolved link whose file does not exist                        | ERROR `link to <dest>: no such file`                       |
+    | a resolved link whose anchor is no heading slug of its file      | ERROR `link to <dest>: no heading #<anchor>`               |
+    | a resolved link whose text names an ID its file does not define  | ERROR `link text names <ID>, which <dest> does not define` |
+    | a bare ID defined neither locally nor in the `--guard-spec` file | ERROR `<ID> is not defined here or in <guard-spec>`        |
+    | an unresolved cross-repo URL                                     | warn `<url> is unverified: no --sibling for <repo>`        |
 
 ### GUARD-014: the requirement size budget
 
