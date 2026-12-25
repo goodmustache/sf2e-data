@@ -144,7 +144,7 @@ function candidates(
 /**
  * Links each item to the heading-bearing blocks it names [EXTRACT-023]. Errata items look only at the printed page
  * range of their first page reference (through each `errataFor` book's page map) and may fuzzy-match; FAQ items,
- * and every item when `byName` is set (an unregistered source), look across the whole books and match exactly.
+ * read with the question that heads them, and every item when `byName` is set (an unregistered source), look across the whole books and match exactly.
  */
 export function linkItems(
   items: Block[],
@@ -155,7 +155,8 @@ export function linkItems(
   const links: ErrataLink[] = [];
   const unlinked: string[] = [];
   for (const it of items) {
-    const text = normalise(it.text ?? "");
+    const question = it.kind === "faq-item" ? (it.headings.at(-1) ?? "") : "";
+    const text = normalise(`${question} ${it.text ?? ""}`);
     const nameOnly = byName || it.kind === "faq-item";
     const cands: Candidate[] = [];
     for (const bookId of errataFor) {

@@ -9,7 +9,7 @@ export const STAGE_VERSIONS: Record<string, number> = {
   paths: 14,
   entries: 5,
   tables: 2,
-  profiles: 3,
+  profiles: 4,
   assemble: 4,
   classify: 2,
   overrides: 1,

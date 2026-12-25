@@ -241,6 +241,26 @@ describe("linkItems", () => {
     expect(fuzzy.unlinked).toEqual(["faq/q#faq-item-3"]);
   });
 
+  it("[EXTRACT-023] a FAQ item is read with the question that heads it, and with no heading above that", () => {
+    const moth = head("Glowmoth", 4, { entryType: "CREATURE" });
+    const lamp = head("Lantern Golem", 4, { entryType: "CREATURE" });
+    const faq = {
+      ...item("Yes, it does.", "faq/q#faq-item-1", "faq-item"),
+      headings: ["Lantern Golem", "Does the Glowmoth count as a lamp?"],
+    };
+    const r = linkItems([faq], targets([moth, lamp]), ["tb"]);
+    expect(r.links.map((l) => [l.target, l.primary])).toEqual([
+      [moth.id, true],
+    ]);
+    const erratum = {
+      ...item("Yes, it does."),
+      headings: ["Glowmoth"],
+    };
+    expect(
+      linkItems([erratum], targets([moth]), ["tb"], true).unlinked,
+    ).toEqual([erratum.id]);
+  });
+
   it("[EXTRACT-023] name-only mode links entries, not section headings", () => {
     const section = head("Lantern Rules", 4);
     const entry = head("Glowmoth", 4, { entryType: "CREATURE" });
