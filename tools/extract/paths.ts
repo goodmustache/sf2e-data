@@ -616,7 +616,8 @@ export function buildPaths(
   /**
    * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one,
    * or belongs to the run of such lines that ends its page with no other text after it, when a line of that run names, alone or joined by "/",
-   * entries printed within two pages of it. A line whose next entry heading is its own entry (on its page, or for a page-ending line,
+   * entries printed within two pages of it, or names a weapon in a table of its chapter, or an entry of the chapter on a page with such a name,
+   * and is followed on its page by another such line or by nothing. A line whose next entry heading is its own entry (on its page, or for a page-ending line,
    * anywhere after it) is that entry's title, not a caption.
    */
   const isCaption = (u: Unit, i: number, body: number): boolean => {
@@ -641,6 +642,16 @@ export function buildPaths(
     const line = (x: Unit): boolean =>
       isCandidate(x, body) && structLevel(x.role) === 0;
     const page = byPage.get(u.pdfPage) ?? [];
+    const chapter = chapterNames.get(chapterAt(u.pdfPage));
+    const hasName = (names: Set<string> | undefined, x: Unit): boolean =>
+      line(x) && names?.has(key(withoutGlyphs(headingText(x.text)))) === true;
+    if (page.some((x) => hasName(chapter?.weapons, x))) {
+      const onArt = (x: Unit): boolean =>
+        hasName(chapter?.weapons, x) || hasName(chapter?.entries, x);
+      const after = page[page.indexOf(u) + 1];
+      if (onArt(u) && (after === undefined || onArt(after)))
+        return !ownName(rest.find(own));
+    }
     const run = page.slice(page.findLastIndex((x) => !line(x)) + 1);
     if (!run.includes(u)) return false;
     const near = [-2, -1, 0, 1, 2].map((d) => u.pdfPage + d);
@@ -876,6 +887,29 @@ export function buildPaths(
     }
     return chapterOf(cur);
   };
+  /** The weapon names in each chapter's weapon tables, and its entry names, for art captions (EXTRACT-039). */
+  const chapterNames = new Map<
+    Flat | undefined,
+    { weapons: Set<string>; entries: Set<string> }
+  >();
+  for (const [p, pageUnits] of byPage) {
+    const at = chapterAt(p);
+    const names = chapterNames.get(at) ?? {
+      weapons: new Set<string>(),
+      entries: new Set<string>(),
+    };
+    chapterNames.set(at, names);
+    for (const n of entryNames.get(p) ?? []) names.entries.add(n);
+    for (const { cells = [] } of pageUnits) {
+      const head = cells.findIndex((r) =>
+        r.some((c) => key(c) === "weapontraits"),
+      );
+      if (head >= 0)
+        for (const [name = "", ...rest] of cells.slice(head + 1))
+          // A row with no other filled cell is the title of a group of rows.
+          if (rest.some((c) => c.trim() !== "")) names.weapons.add(key(name));
+    }
+  }
 
   const out: Placed[] = [];
   let stack: Level[] = [];

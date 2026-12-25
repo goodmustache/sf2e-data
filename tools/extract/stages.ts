@@ -6,7 +6,7 @@ export const STAGE_VERSIONS: Record<string, number> = {
   reader: 2,
   pages: 2,
   join: 5,
-  paths: 14,
+  paths: 15,
   entries: 5,
   tables: 2,
   profiles: 4,

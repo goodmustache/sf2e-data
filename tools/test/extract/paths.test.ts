@@ -3634,6 +3634,170 @@ describe("buildPaths art captions", () => {
     for (const text of ["CANDLE SNUFFER", "BEESWAX"])
       expect(placed.find((p) => p.text === text)?.role).toBe("Caption");
   });
+  const artOutline: OutlineNode[] = [
+    { title: "Contents", pdfPage: 1, children: [] },
+    { title: "Chapter 2: Lamp Gear", pdfPage: 2, children: [] },
+    { title: "Chapter 3: Lamp Lore", pdfPage: 8, children: [] },
+  ];
+  const lampTable = (pdfPage: number, column = "Weapon Traits"): Unit =>
+    unit(pdfPage, "Table", "", {
+      cells: [
+        ["Simple Lamp Weapons"],
+        ["Weapon", column],
+        ["Wick hook", "2"],
+        ["Tallow fork", "3"],
+      ],
+    });
+
+  it("[EXTRACT-039] styled lines naming weapons in a table of the chapter, with no text under them, are art captions and leave the path open above them", () => {
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      heading(3, "H2", "LAMP TRAITS"),
+      unit(3, "P", BODY),
+      statHead(3, "WICK HOOK"),
+      statHead(3, "TALLOW FORK"),
+      unit(4, "P", "Bright: an invented trait of lamps."),
+      lampTable(7),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    for (const text of ["WICK HOOK", "TALLOW FORK"])
+      expect(placed.find((p) => p.text === text)).toMatchObject({
+        role: "Caption",
+        caption: true,
+        headings: ["Lamp Gear", "Lamp Traits"],
+      });
+    expect(placed.find((p) => p.text.startsWith("Bright"))?.headings).toEqual([
+      "Lamp Gear",
+      "Lamp Traits",
+    ]);
+  });
+
+  it("[EXTRACT-039] a weapon's name above its description, or above a table, is a heading", () => {
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      statHead(3, "WICK HOOK"),
+      unit(3, "P", BODY),
+      statHead(3, "TALLOW FORK"),
+      lampTable(3),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    for (const text of ["WICK HOOK", "TALLOW FORK"])
+      expect(placed.find((p) => p.text === text)?.heading).toBeDefined();
+    expect(placed.find((p) => p.text === BODY)?.headings).toEqual([
+      "Lamp Gear",
+      "Wick Hook",
+    ]);
+  });
+
+  it("[EXTRACT-039] among weapon names on an art page, the name of an entry of the chapter is an art caption; on a page without a weapon name it is a heading", () => {
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      statHead(3, "WICK HOOK"),
+      statHead(3, "REED LAUNCHER"),
+      statHead(3, "TALLOW FORK"),
+      statHead(4, "REED LAUNCHER"),
+      lampTable(5),
+      statHead(6, "RUSH MOTH CREATURE 1"),
+      unit(6, "P", BODY),
+      statHead(7, "REED LAUNCHER CREATURE 1"),
+      unit(7, "P", BODY),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    const names = placed.filter((p) => p.pdfPage < 5 && p.text !== "LAMP GEAR");
+    expect(names.map((p) => p.role === "Caption")).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("[EXTRACT-039] a weapon's name whose next entry heading is its own entry is a heading", () => {
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      unit(3, "P", BODY),
+      statHead(3, "WICK HOOK"),
+      lampTable(4),
+      statHead(5, "WICK HOOK FEAT 1"),
+      unit(5, "P", BODY),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    expect(placed.find((p) => p.text === "WICK HOOK")?.heading).toBeDefined();
+  });
+
+  it("[EXTRACT-039] a styled line with the title of a group of rows in a weapon table is a heading", () => {
+    const table = unit(7, "Table", "", {
+      cells: [
+        ["Weapon", "Damage", "Weapon Traits"],
+        ["Simple Lamps"],
+        ["Wick hook", "1d4", "—"],
+        ["Martial Lamps", "", " "],
+        ["Tallow fork", "1d6", ""],
+      ],
+    });
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      unit(3, "P", BODY),
+      statHead(3, "SIMPLE LAMPS"),
+      unit(4, "P", "Bright: an invented lamp."),
+      statHead(4, "MARTIAL LAMPS"),
+      unit(5, "P", "Dim: an invented lamp."),
+      statHead(5, "TALLOW FORK"),
+      table,
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    const under = (start: string): string[] | undefined =>
+      placed.find((p) => p.text.startsWith(start))?.headings;
+    expect(under("Bright")).toEqual(["Lamp Gear", "Simple Lamps"]);
+    expect(under("Dim")).toEqual(["Lamp Gear", "Martial Lamps"]);
+    expect(placed.find((p) => p.text === "TALLOW FORK")?.caption).toBe(true);
+  });
+
+  it("[EXTRACT-039] a lone styled line naming a row of another kind of table is a heading", () => {
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      statHead(3, "WICK HOOK"),
+      lampTable(4, "Armor Traits"),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    expect(placed.find((p) => p.text === "WICK HOOK")?.heading).toBeDefined();
+  });
+
+  it("[EXTRACT-039] a lone styled line naming a row above the header row of a weapon table is a heading", () => {
+    const table = unit(4, "Table", "", {
+      cells: [
+        ["Reed lamp", "2"],
+        ["Weapon", "Weapon Traits"],
+        ["Wick hook", "2"],
+      ],
+    });
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      statHead(3, "REED LAMP"),
+      table,
+      statHead(5, "WICK HOOK"),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    expect(placed.find((p) => p.text === "REED LAMP")?.heading).toBeDefined();
+    expect(placed.find((p) => p.text === "WICK HOOK")?.caption).toBe(true);
+  });
+
+  it("[EXTRACT-039] a lone styled line is a heading when only another chapter's table has its name, or a line of another name follows it", () => {
+    const us = [
+      heading(2, "H1", "LAMP GEAR"),
+      lampTable(3),
+      statHead(4, "TALLOW FORK"),
+      statHead(4, "FORK CARE"),
+      unit(4, "P", BODY),
+      heading(8, "H1", "LAMP LORE"),
+      unit(8, "P", BODY),
+      statHead(9, "WICK HOOK"),
+    ];
+    const placed = buildPaths(us, artOutline, config, entry);
+    for (const text of ["TALLOW FORK", "WICK HOOK"])
+      expect(placed.find((p) => p.text === text)?.heading).toBeDefined();
+  });
+
   it("[EXTRACT-039] a non-heading line set larger than the body that repeats a stat block's name on a facing page is an art caption", () => {
     const us = [
       heading(2, "H1", "LAMP MOTHS"),
