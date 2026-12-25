@@ -4,7 +4,7 @@
 // and friends); docs/model.md "Reference closure" is the authority.
 import type { Json } from "./load.ts";
 import { enumDesc } from "./schema.ts";
-import type { Resolved } from "./state.ts";
+import type { Contributor, Resolved } from "./state.ts";
 import type { ValidationError } from "./validate.ts";
 
 /**
@@ -131,14 +131,18 @@ export function collectRefs(node: unknown): {
   return { refs, stray };
 }
 
+/** An entity and, when it was folded, the files that built it (`Resolved.contributors`). */
+type Written = Pick<Resolved, "json" | "path"> & {
+  contributors?: readonly Pick<Contributor, "path" | "json">[];
+};
+
 /**
  * The file to blame for something in a resolved entity: the latest contributor
  * (`Resolved.contributors`) whose own JSON `holds` it, falling back to the
  * entity's `path` (its last writer).
  */
 export function latestContributor(
-  entity: Pick<Resolved, "json" | "path"> &
-    Partial<Pick<Resolved, "contributors">>,
+  entity: Written,
   holds: (json: Json) => boolean,
 ): string {
   return (
@@ -184,9 +188,7 @@ export interface ClosureOptions {
  * and (path, id) pairs in `reported` are skipped.
  */
 export function closureErrors(
-  entities: Iterable<
-    Pick<Resolved, "json" | "path"> & Partial<Pick<Resolved, "contributors">>
-  >,
+  entities: Iterable<Written>,
   available: ReadonlyMap<string, unknown>,
   {
     tainted = new Set(),
@@ -945,28 +947,148 @@ function itemKinds(entity: Json): Set<string> {
 }
 
 /**
- * Whether a `GrantSlot` can add its slot to `host` (an item, or undefined for the body).
- * Of an `ItemMatch`, only `itemIds` and `kinds` are read, so the slot may count for an item the rest leaves out.
+ * Whether an `ItemMatch` can match `item`. Only its `itemIds` and `kinds` are read,
+ * so an item that the rest leaves out may count.
  */
-function mayAddTo(grantSlot: Json, host: Json | undefined): boolean {
-  if (!host) return grantSlot.body === true;
-  if (grantSlot.wornArmor === true)
-    return itemBodies(host).some((b) => isObj(b.armor));
-  if (!isObj(grantSlot.items)) return false;
-  const ids = strings(grantSlot.items.itemIds);
-  const kinds = strings(grantSlot.items.kinds);
-  const has = itemKinds(host);
+function matchesItem(match: Json, item: Json): boolean {
+  const ids = strings(match.itemIds);
+  const kinds = strings(match.kinds);
+  const has = itemKinds(item);
   if (kinds.length > 0 && !kinds.some((k) => has.has(k))) return false;
   // A match on a listed item takes in the items based on it.
   return (
     ids.length === 0 ||
-    ids.includes(str(host.id)) ||
-    (isObj(host.item) && ids.includes(str(host.item.baseItemId)))
+    ids.includes(str(item.id)) ||
+    (isObj(item.item) && ids.includes(str(item.item.baseItemId)))
   );
 }
 
+/** Whether a `GrantSlot` can add its slot to `host` (an item, or undefined for the body). */
+function mayAddTo(grantSlot: Json, host: Json | undefined): boolean {
+  if (!host) return grantSlot.body === true;
+  if (grantSlot.wornArmor === true)
+    return itemBodies(host).some((b) => isObj(b.armor));
+  return isObj(grantSlot.items) && matchesItem(grantSlot.items, host);
+}
+
+interface ItemStats {
+  weapon: unknown;
+  shield: unknown;
+  traits: Json[];
+}
+
+/** An item's statistics as printed and at each variant, whose own replace the item's. */
+function itemStats(entity: Json): ItemStats[] {
+  const { item } = entity;
+  if (!isObj(item)) return [];
+  return [{}, ...variantsOf(entity)].map((v) => {
+    const own = objects(v.traits);
+    return {
+      weapon: v.weapon ?? item.weapon,
+      shield: v.shield ?? item.shield,
+      traits: own.length > 0 ? own : objects(entity.traits),
+    };
+  });
+}
+
+const GRENADE_GROUP = "weapon-group.grenade";
+const isGrenade = (traits: readonly Json[]): boolean =>
+  traits.some((t) => t.name === "grenade");
+
+/** The DATA-002 rule on an item's `hands`: what is wrong with them, if anything. */
+function handsFault(entity: Json): "unset" | "zero" | undefined {
+  const hands = isObj(entity.item) ? entity.item.hands : undefined;
+  const stats = itemStats(entity);
+  // Rules: Starfinder Player Core › Equipment › Weapons › Weapon Statistics › Hands
+  // Rules: Starfinder Player Core › Equipment › Shields
+  if (hands === undefined || hands === null)
+    return stats.some(
+      ({ weapon, shield }) =>
+        isObj(shield) ||
+        // A PATCH partial that leaves the category alone isn't judged.
+        (isObj(weapon) &&
+          str(weapon.category) !== "" &&
+          weapon.category !== "WEAPON_CATEGORY_UNARMED"),
+    )
+      ? "unset"
+      : undefined;
+  // Modelling choice: an unarmed attack that needs no hand leaves `hands` unset.
+  return hands === 0 &&
+    stats.some(
+      ({ weapon, shield }) =>
+        !isObj(shield) &&
+        isObj(weapon) &&
+        weapon.category === "WEAPON_CATEGORY_UNARMED",
+    )
+    ? "zero"
+    : undefined;
+}
+
+/** The DATA-015 rule on grenades: whether the item is in their group without their trait. */
+// Rules: Starfinder Player Core › Equipment › Grenades
+const lacksGrenadeTrait = (entity: Json): boolean =>
+  itemStats(entity).some(
+    ({ weapon, traits }) =>
+      isObj(weapon) && weapon.groupId === GRENADE_GROUP && !isGrenade(traits),
+  );
+
 /**
- * The DATA-015 rules on items in slots, on the final state: an item lists the kind of
+ * The file to blame for a problem in a resolved entity: the latest contributor whose
+ * own JSON `sets` a value behind it, or after which the entity is `faulty` and wasn't
+ * before. A cleared field, or values that are wrong only together, show just in the second.
+ */
+function latestCause(
+  { path, contributors }: Resolved,
+  faulty: (json: Json) => boolean,
+  sets: (json: Json) => boolean = faulty,
+): string {
+  const starts = contributors.map(
+    (c, i) => faulty(c.after) && !(i > 0 && faulty(contributors[i - 1]!.after)),
+  );
+  return (
+    contributors.findLast((c, i) => sets(c.json) || starts[i])?.path ?? path
+  );
+}
+
+/** Problems with an item's own statistics, each on the latest file that causes it. */
+function itemStatErrors(resolved: Resolved): ValidationError[] {
+  const { json } = resolved;
+  const errors: ValidationError[] = [];
+  const fault = handsFault(json);
+  if (fault === "unset")
+    errors.push({
+      path: latestCause(resolved, (j) => handsFault(j) === "unset"),
+      message: `\`${str(json.id)}\` is a weapon or a shield but doesn't set \`hands\` (0 when it needs no hand)`,
+    });
+  if (fault === "zero")
+    errors.push({
+      path: latestCause(
+        resolved,
+        (j) => handsFault(j) === "zero",
+        (j) => isObj(j.item) && j.item.hands === 0,
+      ),
+      message: `\`${str(json.id)}\` is an unarmed attack with \`hands: 0\`; leave \`hands\` unset, or set the hands it needs`,
+    });
+  if (lacksGrenadeTrait(json))
+    errors.push({
+      path: latestCause(
+        resolved,
+        lacksGrenadeTrait,
+        (j) =>
+          lacksGrenadeTrait(j) ||
+          [j, ...variantsOf(j)].some((o) => {
+            const traits = objects(o.traits);
+            return traits.length > 0 && !isGrenade(traits);
+          }),
+      ),
+      message: `\`${str(json.id)}\` is in \`${GRENADE_GROUP}\` but lacks the \`grenade\` trait, by which launchers find what they fire`,
+    });
+  return errors;
+}
+
+/**
+ * The rules on items on the final state. DATA-002: a weapon or a shield sets `hands`.
+ * DATA-015: a grenade has its trait, an item lists the kind of
  * slot that an `accepts` or a `GrantPlace` puts it in, no `GrantSlot` adds an upgrade
  * slot to a shield, and a `GrantPlace` names a granted item and one of its host's slots.
  * An error is on the entity that makes the claim, in the latest file that holds it. Entities in
@@ -1019,6 +1141,7 @@ export function itemSlotErrors(
   for (const [entityId, resolved] of final) {
     if (tainted.has(entityId)) continue;
     const { json } = resolved;
+    errors.push(...itemStatErrors(resolved));
     /** The file that holds `node`, one of the objects `list` finds in the entity. */
     const holder = (list: (j: Json) => Json[], node: Json): string => {
       const text = JSON.stringify(node);
@@ -1038,7 +1161,10 @@ export function itemSlotErrors(
       const ids = strings(items.itemIds);
       const toShield =
         ids.length > 0
-          ? ids.some((id) => isShield(known(id) ?? {}))
+          ? ids.some((id) => {
+              const named = known(id);
+              return named && isShield(named) && matchesItem(items, named);
+            })
           : strings(items.kinds).includes("ITEM_KIND_SHIELD");
       if (toShield)
         errors.push({

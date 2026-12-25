@@ -2125,6 +2125,23 @@ describe("gear conventions in one entity [DATA-015]", () => {
 
 describe("items in slots on the final state [DATA-015]", () => {
   const dir = "demo/2026-01-01/entities";
+  const finalOf = (entities: object): Map<string, Resolved> =>
+    new Map(
+      Object.entries(entities).map(([id, json]) => [
+        id,
+        { json: { id, ...json }, path: id, contributors: [] },
+      ]),
+    );
+  /** The files of a later release that patches `mask` of `id`. */
+  const patch = (
+    id: string,
+    mask: string,
+    body: object,
+    date = "2026-06-01",
+  ): object => ({
+    [`demo/${date}/release.yaml`]: RELEASE(date),
+    [`demo/${date}/overrides/${id}.yaml`]: `targetId: ${id}\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity: ${JSON.stringify({ id, ...body })}\n`,
+  });
   const item = (id: string, body: object, effects: unknown[] = []): object => ({
     [`${dir}/item/${id}.yaml`]:
       ENTITY(id, {
@@ -2241,25 +2258,16 @@ describe("items in slots on the final state [DATA-015]", () => {
     const place = eff({
       grantEntity: { choiceId: "c", place: { itemId: "item.host", slot: "s" } },
     });
-    const grants = new Map<string, Resolved>(
-      Object.entries({
-        "item.host": { item: { slots: [slot("STONE")] } },
-        "item.part": { item: {} },
-        "feat.a": { effects: [grant("item.host"), pick, place] },
-      }).map(([id, json]) => [
-        id,
-        { json: { id, ...json }, path: id, contributors: [] },
-      ]),
-    );
+    const grants = finalOf({
+      "item.host": { item: { slots: [slot("STONE")] } },
+      "item.part": { item: {} },
+      "feat.a": { effects: [grant("item.host"), pick, place] },
+    });
     expect(itemSlotErrors(grants)).toEqual([
       misfit("feat.a", "GrantPlace puts", "of `item.host`", STONE),
     ]);
   });
   it("[DATA-015] a PATCH that leaves the claim alone isn't blamed", () => {
-    const patch = (id: string, mask: string, body: object): object => ({
-      "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
-      [`demo/2026-06-01/overrides/${id}.yaml`]: `targetId: ${id}\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity: ${JSON.stringify({ id, ...body })}\n`,
-    });
     const name = (id: string): object => patch(id, "name", { name: "Other" });
     const level = patch("item.part", "item.level", { item: { level: 1 } });
     const claims = [
@@ -2300,6 +2308,7 @@ describe("items in slots on the final state [DATA-015]", () => {
     ).toEqual([]);
   });
   const weapon = {
+    hands: 1,
     weapon: {
       category: "WEAPON_CATEGORY_SIMPLE",
       upgradeSlots: 1,
@@ -2346,6 +2355,7 @@ describe("items in slots on the final state [DATA-015]", () => {
       ),
     ]);
     const noUpgrades = item("item.host", {
+      hands: 1,
       weapon: { category: "WEAPON_CATEGORY_SIMPLE" },
     });
     expect(errors(noUpgrades, part(["SLOT_KIND_UPGRADE"]), grants)).toEqual([
@@ -2455,6 +2465,25 @@ describe("items in slots on the final state [DATA-015]", () => {
     expect(itemSlotErrors(final, new Set(["feat.a"]))).toEqual([]);
     expect(itemSlotErrors(final, new Set(["item.host"]))).toEqual([]);
   });
+  it("[DATA-002] [DATA-015] hands and grenades of tainted entities aren't reported", () => {
+    const weapon = { category: "WEAPON_CATEGORY_MARTIAL" };
+    const entity = (id: string, item: object): [string, Resolved] => [
+      id,
+      { json: { id, item }, path: id, contributors: [] },
+    ];
+    const final = new Map([
+      entity("item.gun", { weapon }),
+      entity("item.bomb", {
+        hands: 1,
+        weapon: { ...weapon, groupId: "weapon-group.grenade" },
+      }),
+    ]);
+    const paths = (...tainted: string[]): string[] =>
+      itemSlotErrors(final, new Set(tainted)).map((e) => e.path);
+    expect(paths()).toEqual(["item.gun", "item.bomb"]);
+    expect(paths("item.gun")).toEqual(["item.bomb"]);
+    expect(paths("item.bomb")).toEqual(["item.gun"]);
+  });
   it("[DATA-015] GrantPlace.slot names a slot of the host or a granted one", () => {
     const place = (p: object): object => grant("item.part", { place: p });
     const files = [host(slot("STORAGE")), part()];
@@ -2528,7 +2557,7 @@ describe("items in slots on the final state [DATA-015]", () => {
       },
     ]);
   });
-  const shield = { shield: { acBonus: 2, hardness: 3, hp: 12 } };
+  const shield = { hands: 1, shield: { acBonus: 2, hardness: 3, hp: 12 } };
   it("[DATA-015] a GrantSlot adds no UPGRADE slot to a shield", () => {
     const add = (target: object, kind = "UPGRADE"): object =>
       feat(eff({ grantSlot: { slot: slot(kind), ...target } }));
@@ -2544,7 +2573,8 @@ describe("items in slots on the final state [DATA-015]", () => {
     expect(
       errors(
         item("item.host", {
-          variants: [{ grade: "ITEM_GRADE_TACTICAL", ...shield }],
+          hands: 1,
+          variants: [{ grade: "ITEM_GRADE_TACTICAL", shield: shield.shield }],
         }),
         add(byId),
       ),
@@ -2560,8 +2590,49 @@ describe("items in slots on the final state [DATA-015]", () => {
     expect(errors(part(), add({ items: both }))).toEqual([]);
     expect(errors(add({ wornArmor: true }))).toEqual([]);
   });
+  it.each<[string, object, object, boolean]>([
+    ["a shield, ARMOR", shield, { kinds: ["ARMOR"] }, false],
+    ["a shield, WEAPON", shield, { kinds: ["WEAPON"] }, false],
+    ["a shield, SHIELD", shield, { kinds: ["SHIELD"] }, true],
+    ["a shield, no kinds", shield, {}, true],
+    [
+      "a shield with weapon statistics, WEAPON",
+      { ...shield, weapon: { category: "WEAPON_CATEGORY_MARTIAL" } },
+      { kinds: ["WEAPON"] },
+      true,
+    ],
+  ])(
+    "[DATA-015] an UPGRADE slot granted by id reaches a shield its kinds allow: %s",
+    (_, body, match, reaches) => {
+      const { kinds } = match as { kinds?: string[] };
+      const items = {
+        itemIds: ["item.host"],
+        ...(kinds ? { kinds: kinds.map((k) => `ITEM_KIND_${k}`) } : {}),
+      };
+      const add = feat(eff({ grantSlot: { slot: slot("UPGRADE"), items } }));
+      expect(errors(item("item.host", body), add)).toHaveLength(
+        reaches ? 1 : 0,
+      );
+    },
+  );
+  it.each<[string, object]>([
+    ["weapon", { weapon: { categories: ["WEAPON_CATEGORY_SIMPLE"] } }],
+    ["armor", { armor: { categories: ["ARMOR_CATEGORY_LIGHT"] } }],
+    ["traits", { traits: { values: ["tech"] } }],
+    ["kinds of weapon", { kinds: ["ITEM_KIND_WEAPON"] }],
+  ])(
+    "[DATA-015] an UPGRADE slot granted by %s, naming no item, passes beside a shield",
+    (_, items) => {
+      const effects = [eff({ grantSlot: { slot: slot("UPGRADE"), items } })];
+      const entities = {
+        "item.host": { item: shield },
+        "feat.a": { effects },
+      };
+      expect(itemSlotErrors(finalOf(entities))).toEqual([]);
+    },
+  );
 
-  const gun = { weapon: { category: "WEAPON_CATEGORY_SIMPLE" } };
+  const gun = { hands: 1, weapon: { category: "WEAPON_CATEGORY_SIMPLE" } };
   const suit = { armor: { category: "ARMOR_CATEGORY_LIGHT" } };
   const only = (kind: string): object => ({
     items: { kinds: [`ITEM_KIND_${kind}`] },
@@ -2623,7 +2694,10 @@ describe("items in slots on the final state [DATA-015]", () => {
     [
       "WEAPON, a variant with weapon statistics",
       only("WEAPON"),
-      { variants: [{ grade: "ITEM_GRADE_TACTICAL", ...gun }] },
+      {
+        hands: 1,
+        variants: [{ grade: "ITEM_GRADE_TACTICAL", weapon: gun.weapon }],
+      },
       true,
     ],
     [
@@ -2650,6 +2724,229 @@ describe("items in slots on the final state [DATA-015]", () => {
     expect(
       errors(part(), feat(add, put({ body: true, slot: "s" }))),
     ).toHaveLength(1);
+  });
+
+  describe("statistics", () => {
+    const stats = (category: string): object => ({
+      weapon: { category: `WEAPON_CATEGORY_${category}` },
+    });
+    const martial = stats("MARTIAL");
+    const unarmed = stats("UNARMED");
+    const guard = { shield: { acBonus: 2, hardness: 3, hp: 12 } };
+    const tactical = (extra: object): object => ({
+      variants: [{ grade: "ITEM_GRADE_TACTICAL", ...extra }],
+    });
+    const later = (mask: string, body: object, date?: string): object =>
+      patch("item.host", mask, body, date);
+    const override = (date: string): string =>
+      `demo/${date}/overrides/item.host.yaml`;
+    /** The files with an error, each of which must be one of the statistics errors. */
+    const paths = (...files: object[]): string[] => {
+      const root = tempRoot(validTree(Object.assign({}, ...files)));
+      return validateRoot(root).map((e) => {
+        expect([unset, zero, traitless]).toContain(e.message);
+        return e.path.slice(root.length + 1);
+      });
+    };
+    const DEFINE = `${dir}/item/item.host.yaml`;
+    const unset =
+      "`item.host` is a weapon or a shield but doesn't set `hands` (0 when it needs no hand)";
+    const zero =
+      "`item.host` is an unarmed attack with `hands: 0`; leave `hands` unset, or set the hands it needs";
+    const traitless =
+      "`item.host` is in `weapon-group.grenade` but lacks the `grenade` trait, by which launchers find what they fire";
+
+    it.each<[string, object, string | undefined]>([
+      ["a weapon, 0", { hands: 0, ...martial }, undefined],
+      ["a weapon, 1", { hands: 1, ...martial }, undefined],
+      ["a weapon, 2", { hands: 2, ...martial }, undefined],
+      ["a weapon, unset", martial, unset],
+      ["a shield, 0", { hands: 0, ...guard }, undefined],
+      ["a shield, 1", { hands: 1, ...guard }, undefined],
+      ["a shield, 2", { hands: 2, ...guard }, undefined],
+      ["a shield, unset", guard, unset],
+      ["a shield with weapon statistics", { ...guard, ...martial }, unset],
+      [
+        "a shield with unarmed weapon statistics, 0",
+        { hands: 0, ...guard, ...unarmed },
+        undefined,
+      ],
+      ["an unarmed attack, unset", unarmed, undefined],
+      ["an unarmed attack, 1", { hands: 1, ...unarmed }, undefined],
+      ["an unarmed attack, 0", { hands: 0, ...unarmed }, zero],
+      ["another item, unset", {}, undefined],
+      ["another item, 0", { hands: 0 }, undefined],
+      ["a weapon variant, unset", tactical(martial), unset],
+      ["a weapon variant, 0", { hands: 0, ...tactical(martial) }, undefined],
+      ["a shield variant, unset", tactical(guard), unset],
+      ["an unarmed variant, 0", { hands: 0, ...tactical(unarmed) }, zero],
+      ["a weapon and its variant", { ...martial, ...tactical(martial) }, unset],
+    ])("[DATA-002] hands of %s", (_, body, message) => {
+      expect(errors(item("item.host", body))).toEqual(
+        message === undefined ? [] : [{ path: HOST, message }],
+      );
+    });
+    it("[DATA-002] a hands error is on the latest file that sets the statistics or the 0", () => {
+      const name = later("name", { name: "Other" });
+      const [june, july] = ["2026-06-01", "2026-07-01"];
+      const rename = later("name", { name: "Other" }, july);
+      expect(paths(item("item.host", martial), name)).toEqual([DEFINE]);
+      const reload = later("item.weapon.reload", {
+        item: { weapon: { category: "WEAPON_CATEGORY_MARTIAL", reload: 1 } },
+      });
+      expect(paths(item("item.host", martial), reload)).toEqual([DEFINE]);
+      const toWeapon = later("item.weapon", { item: martial });
+      expect(paths(item("item.host", {}), toWeapon, rename)).toEqual([
+        override(june),
+      ]);
+      const cleared = later("item.hands", { item: {} });
+      expect(
+        paths(item("item.host", { hands: 1, ...martial }), cleared),
+      ).toEqual([override(june)]);
+      const none = later("item.hands", { item: { hands: 0 } });
+      expect(paths(item("item.host", martial), none)).toEqual([]);
+      expect(paths(item("item.host", unarmed), none, rename)).toEqual([
+        override(june),
+      ]);
+    });
+    it("[DATA-002] a hands error is on the file that clears `hands` or makes a 0 wrong, not a later rename", () => {
+      const june = override("2026-06-01");
+      const rename = later("name", { name: "Other" }, "2026-07-01");
+      const cleared = later("item.hands", { item: {} });
+      expect(
+        paths(item("item.host", { hands: 1, ...martial }), cleared, rename),
+      ).toEqual([june]);
+      const zeroHands = item("item.host", { hands: 0, ...martial });
+      const toUnarmed = later("item.weapon", { item: unarmed });
+      expect(paths(zeroHands, toUnarmed)).toEqual([june]);
+      expect(paths(zeroHands, toUnarmed, rename)).toEqual([june]);
+      const unshielded = later("item.shield", { item: {} });
+      expect(
+        paths(
+          item("item.host", { hands: 0, ...guard, ...unarmed }),
+          unshielded,
+          rename,
+        ),
+      ).toEqual([june]);
+    });
+    it.each<[string, string, object]>([
+      ["category", "item.weapon.category", martial],
+      ["shield", "item.shield", guard],
+    ])(
+      "[DATA-002] an unset `hands` is on a later file that sets the %s again without it",
+      (_, mask, body) => {
+        expect(
+          paths(item("item.host", body), later(mask, { item: body })),
+        ).toEqual([override("2026-06-01")]);
+      },
+    );
+    it("[DATA-002] a wrong 0 is on the latest file that sets the 0, not one that sets the unarmed category again", () => {
+      const punch = item("item.host", { hands: 0, ...unarmed });
+      const again = later("item.hands", { item: { hands: 0 } });
+      expect(paths(punch, again)).toEqual([override("2026-06-01")]);
+      const category = later("item.weapon", { item: unarmed });
+      expect(paths(punch, category)).toEqual([DEFINE]);
+    });
+
+    const grenade = {
+      hands: 1,
+      weapon: {
+        category: "WEAPON_CATEGORY_MARTIAL",
+        groupId: "weapon-group.grenade",
+      },
+    };
+    const GROUP = {
+      [`${dir}/trait/trait.grenade.yaml`]: ENTITY("trait.grenade"),
+      [`${dir}/weapon-group/weapon-group.grenade.yaml`]: ENTITY(
+        "weapon-group.grenade",
+        { body: "weaponGroup: {}" },
+      ),
+    };
+    /** item.host with entity traits. */
+    const withTraits = (body: object, ...names: string[]): object => {
+      const [[path, text]] = Object.entries(item("item.host", body)) as [
+        [string, string],
+      ];
+      const traits = JSON.stringify(names.map((n) => ({ name: n })));
+      return { ...GROUP, [path]: `${text}traits: ${traits}\n` };
+    };
+    it.each<[string, object, string[], boolean]>([
+      ["with the trait", grenade, ["grenade"], true],
+      ["with another trait", grenade, ["general"], false],
+      ["with no trait", grenade, [], false],
+      ["launcher with no group", { hands: 2, ...martial }, ["general"], true],
+      [
+        "variant that drops the trait",
+        { ...grenade, ...tactical({ traits: [{ name: "general" }] }) },
+        ["grenade"],
+        false,
+      ],
+      [
+        "variant that keeps the trait",
+        { ...grenade, ...tactical({ level: 2 }) },
+        ["grenade"],
+        true,
+      ],
+      [
+        "variant alone in the group",
+        { hands: 1, ...martial, ...tactical({ weapon: grenade.weapon }) },
+        ["general"],
+        false,
+      ],
+    ])("[DATA-015] a grenade %s", (_, body, names, passes) => {
+      expect(errors(withTraits(body, ...names))).toEqual(
+        passes ? [] : [{ path: HOST, message: traitless }],
+      );
+    });
+    it("[DATA-015] a grenade error is on the latest file that sets the group or the traits", () => {
+      const rename = later("name", { name: "Other" }, "2026-07-01");
+      expect(paths(withTraits(grenade, "general"), rename)).toEqual([DEFINE]);
+      const traits = later("traits", { traits: [{ name: "general" }] });
+      expect(paths(withTraits(grenade, "grenade"), traits, rename)).toEqual([
+        override("2026-06-01"),
+      ]);
+      const cleared = later("traits", {});
+      expect(paths(withTraits(grenade, "grenade"), cleared)).toEqual([
+        override("2026-06-01"),
+      ]);
+      const group = later("item.weapon.groupId", {
+        item: { weapon: grenade.weapon },
+      });
+      expect(
+        paths(withTraits({ hands: 1, ...martial }, "general"), group),
+      ).toEqual([override("2026-06-01")]);
+    });
+    const general = { traits: [{ name: "general" }] };
+    it.each<[string, object, string, string, object]>([
+      [
+        "group",
+        grenade,
+        "general",
+        "item.weapon.groupId",
+        { item: { weapon: grenade.weapon } },
+      ],
+      ["traits", grenade, "general", "traits", general],
+      [
+        "traits of a variant",
+        { ...grenade, ...tactical(general) },
+        "grenade",
+        "item.variants",
+        { item: tactical(general) },
+      ],
+    ])(
+      "[DATA-015] a grenade error is on a later file that sets the %s again",
+      (_, body, trait, mask, partial) => {
+        expect(paths(withTraits(body, trait), later(mask, partial))).toEqual([
+          override("2026-06-01"),
+        ]);
+      },
+    );
+    it("[DATA-015] a grenade error is on the file that clears the traits, not a later rename", () => {
+      const rename = later("name", { name: "Other" }, "2026-07-01");
+      expect(
+        paths(withTraits(grenade, "grenade"), later("traits", {}), rename),
+      ).toEqual([override("2026-06-01")]);
+    });
   });
 
   describe("a skipped release", () => {
