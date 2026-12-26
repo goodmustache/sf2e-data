@@ -83,13 +83,18 @@ const UPSTREAM_ENV = {
 };
 const REPO_GUARD = "bun run guard";
 const DRIFT = "bun scripts/guard-git-drift.mjs";
-const CHECKS = [
-  "bun run typecheck",
-  "bun run test",
-  "bun run validate",
-  "bun run validate:fixtures",
-  "bun run attribution:check",
-];
+const PARALLEL = "bun run --parallel --no-exit-on-error";
+const DATA_CHECKS = `${PARALLEL} validate validate:fixtures attribution:check`;
+/** What a publish build runs before it builds. */
+const CHECKS = ["bun run typecheck", "bun run test", DATA_CHECKS];
+/** The package scripts CI's check job runs through `bun run checks`, as `checks` names them. */
+const CHECKS_SCRIPT = `${PARALLEL} spec:check release:check lint typecheck validate validate:fixtures attribution:check`;
+const committedScripts = () =>
+  (
+    JSON.parse(committedPackageJson(root)) as {
+      scripts: Record<string, string>;
+    }
+  ).scripts;
 const SETUP_BUN = "oven-sh/setup-bun@v2";
 const CACHE_WITH = {
   path: "~/.bun/install/cache",
@@ -291,6 +296,7 @@ describe("publish order [RELEASE-004]", () => {
     ["publish.yml", "build-delta"],
     ["publish.yml", "build-semver"],
     ["ci.yml", "check"],
+    ["ci.yml", "test"],
     ["ci.yml", "delta-schema"],
   ])(
     "[RELEASE-007] no check or build step of %s %s can be skipped",
@@ -699,17 +705,20 @@ describe("builds", () => {
       const job = jobs[`build-${channel}`]!;
       expect(job["timeout-minutes"]).toBe(15);
       const runs = job.steps.flatMap((s) => (s.run ? [s.run.trim()] : []));
-      expect(runs.slice(0, 8)).toEqual([
+      expect(runs.slice(0, 6)).toEqual([
         NO_NODE.trim(),
         REPO_GUARD,
         upstreamRun(channel),
         ...CHECKS,
       ]);
-      expect(runs).toHaveLength(10);
-      expect(runs[8]).toContain(
+      expect(runs).toHaveLength(8);
+      expect(job.steps.find((s) => s.run === DATA_CHECKS)?.name).toBe(
+        "Validate the data",
+      );
+      expect(runs[6]).toContain(
         `bun scripts/build-site.mjs --channel ${channel} --commit "${channel === "delta" ? "$GITHUB_SHA" : "$commit"}" --upstreams ${UPSTREAMS} --out _site`,
       );
-      expect(runs[9]).toBe(
+      expect(runs[7]).toBe(
         channel === "delta"
           ? 'bun scripts/build-archive.mjs --site _site --prefix "sf2e-data-$GITHUB_SHA" --out _out/sf2e-data.tar.gz'
           : 'bun scripts/build-archive.mjs --site _site --prefix "sf2e-data-$TAG" --out "_out/sf2e-data-$TAG.tar.gz"',
@@ -1578,28 +1587,44 @@ describe("pinned actions and replaced workflows", () => {
 
 describe("CI [RELEASE-001]", () => {
   const job = ci.jobs["check"]!;
-
-  it("[RELEASE-007] the required check job runs on pushes to main and on pull requests", () => {
-    expect(Object.keys(ci.jobs)).toEqual(["check", "delta-schema"]);
-    expect(ci.on).toEqual({ push: { branches: ["main"] }, pull_request: null });
-    expect(ci.permissions).toEqual({ contents: "read" });
-    expect(job["timeout-minutes"]).toBe(15);
-    expect(job["continue-on-error"]).toBeUndefined();
+  /** The one step that runs every check but the tests, with nothing that could skip it or ignore its failure. */
+  const expectChecksStep = () =>
+    expect(job.steps.filter((s) => s.name === "Checks")).toEqual([
+      { name: "Checks", run: "bun run checks" },
+    ]);
+  const expectUnconditionalJob = () => {
     expect(job.if).toBeUndefined();
-  });
+    expect(job["continue-on-error"]).toBeUndefined();
+  };
 
-  it("[RELEASE-015] delta-schema installs the delta schema and runs the checks, with no build or upload", () => {
-    const delta = ci.jobs["delta-schema"]!;
+  it("[RELEASE-007] [RELEASE-015] CI runs three jobs on pushes to main and on pull requests, none of which can be skipped", () => {
+    expect(Object.keys(ci.jobs)).toEqual(["check", "test", "delta-schema"]);
     expect(ci.on).toEqual({ push: { branches: ["main"] }, pull_request: null });
     expect(ci.permissions).toEqual({ contents: "read" });
     expect(
       read(".github/workflows/ci.yml").match(/^ {4}runs-on: ubuntu-latest$/gm),
-    ).toHaveLength(2);
-    expect(delta["timeout-minutes"]).toBe(15);
-    expect(delta).not.toHaveProperty("continue-on-error");
-    expect(delta).not.toHaveProperty("if");
-    expect(delta).not.toHaveProperty("needs");
-    expect(delta).not.toHaveProperty("permissions");
+    ).toHaveLength(3);
+    for (const [name, each] of Object.entries(ci.jobs)) {
+      expect(each["timeout-minutes"], name).toBe(15);
+      for (const key of ["if", "needs", "continue-on-error", "permissions"])
+        expect(each, name).not.toHaveProperty(key);
+    }
+  });
+
+  it("[RELEASE-007] the test job installs the default semver schema and runs the tests", () => {
+    const shared = (f: (s: Step) => boolean) => job.steps.find(f)!;
+    expect(ci.jobs["test"]!.steps).toEqual([
+      { uses: "actions/checkout@v7", with: { "persist-credentials": false } },
+      shared((s) => s.uses === SETUP_BUN),
+      shared(isNoNode),
+      shared((s) => s.uses === "actions/cache@v6"),
+      shared((s) => s.name === "Install the schema"),
+      { name: "Test", run: "bun run test" },
+    ]);
+  });
+
+  it("[RELEASE-015] delta-schema installs the delta schema and runs the checks, with no build or upload", () => {
+    const delta = ci.jobs["delta-schema"]!;
     expect(uses(delta, "actions/checkout").map((s) => s.with)).toEqual([
       { "persist-credentials": false },
     ]);
@@ -1607,11 +1632,12 @@ describe("CI [RELEASE-001]", () => {
       NO_NODE.trim(),
       REPO_GUARD,
       upstreamRun("delta"),
-      "bun run typecheck",
+      `${PARALLEL} typecheck validate validate:fixtures attribution:check`,
       "bun run test",
-      "bun run validate",
-      "bun run validate:fixtures",
-      "bun run attribution:check",
+    ]);
+    expect(delta.steps.slice(-2).map((s) => s.name)).toEqual([
+      "Quick checks",
+      "Test",
     ]);
     expect(uses(delta, "actions/upload-artifact")).toEqual([]);
   });
@@ -1632,16 +1658,11 @@ describe("CI [RELEASE-001]", () => {
       REPO_GUARD,
       DRIFT,
       upstreamRun("semver"),
-      "bun run spec:check",
-      "bun run release:check",
-      "bun run lint",
-      "bun run typecheck",
-      "bun run test",
-      "bun run validate",
-      "bun run validate:fixtures",
-      "bun run attribution:check",
+      "bun run checks",
       "bun run bundle",
     ]);
+    expectChecksStep();
+    expect(committedScripts()["checks"]).toBe(CHECKS_SCRIPT);
   });
 
   it("[DATA-006] the check job guards every commit, then the tree, before installing", () => {
@@ -1661,14 +1682,7 @@ describe("CI [RELEASE-001]", () => {
       run(DRIFT),
       at((s) => s.uses?.startsWith("actions/cache@") === true),
       at((s) => s.name === "Install the schema"),
-      run("bun run spec:check"),
-      run("bun run release:check"),
-      run("bun run lint"),
-      run("bun run typecheck"),
-      run("bun run test"),
-      run("bun run validate"),
-      run("bun run validate:fixtures"),
-      run("bun run attribution:check"),
+      run("bun run checks"),
       run("bun run bundle"),
     ];
     expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -1676,24 +1690,21 @@ describe("CI [RELEASE-001]", () => {
   });
 
   it("[DATA-023] CI's check job runs lint unconditionally", () => {
-    const steps = job.steps.filter((s) => s.name === "Lint");
-    expect(steps).toHaveLength(1);
-    expect(steps[0]!.run).toBe("bun run lint");
-    expect(steps[0]!.if).toBeUndefined();
-    expect(steps[0]!["continue-on-error"]).toBeUndefined();
+    expectUnconditionalJob();
+    expectChecksStep();
+    expect(committedScripts()["checks"]).toBe(CHECKS_SCRIPT);
+    expect(committedScripts()["lint"]).toBe(
+      `${PARALLEL} 'oxlint --type-aware' 'bun fmt --check'`,
+    );
   });
 
   it("[RELEASE-001] the check job runs release:check, which nothing can skip or ignore", () => {
-    const steps = job.steps.filter((s) => s.run === "bun run release:check");
-    expect(steps).toHaveLength(1);
-    for (const x of [job, ...steps]) {
-      expect(x.if).toBeUndefined();
-      expect(x["continue-on-error"]).toBeUndefined();
-    }
-    const { scripts } = JSON.parse(committedPackageJson(root)) as {
-      scripts: Record<string, string>;
-    };
-    expect(scripts["release:check"]).toBe("bun scripts/release.mjs check");
+    expectUnconditionalJob();
+    expectChecksStep();
+    expect(committedScripts()["checks"]).toBe(CHECKS_SCRIPT);
+    expect(committedScripts()["release:check"]).toBe(
+      "bun scripts/release.mjs check",
+    );
   });
 });
 
@@ -2067,6 +2078,7 @@ describe("CI checks every commit the event brings [DATA-006]", () => {
 describe("upstream steps [RELEASE-006]", () => {
   const UPSTREAM_JOBS: [string, string, string][] = [
     ["ci.yml", "check", "semver"],
+    ["ci.yml", "test", "semver"],
     ["ci.yml", "delta-schema", "delta"],
     ["publish.yml", "build-delta", "delta"],
     ["publish.yml", "build-semver", "semver"],
@@ -2090,7 +2102,8 @@ describe("upstream steps [RELEASE-006]", () => {
         ...(file === "ci.yml" && name === "check"
           ? ["Every commit adds no forbidden file"]
           : []),
-        "Repo guard",
+        // The test job has no tree guard: the check job, on the same events, is the gate (DATA-006).
+        ...(file === "ci.yml" && name === "test" ? [] : ["Repo guard"]),
         ...(file === "ci.yml" && name === "check" ? ["guard-git drift"] : []),
         "actions/cache@v6",
       ]);
@@ -2222,6 +2235,14 @@ describe("fork independence [RELEASE-006]", () => {
         outside: false,
       },
       {
+        at: "ci.yml test: Install the schema",
+        env: {
+          SF2E_SCHEMA_REPO: UPSTREAM_ENV.SF2E_SCHEMA_REPO,
+          SF2E_SCHEMA_VERSION: UPSTREAM_ENV.SF2E_SCHEMA_VERSION,
+        },
+        outside: false,
+      },
+      {
         at: "ci.yml delta-schema: Install the schema",
         env: {
           SF2E_SCHEMA_REPO: UPSTREAM_ENV.SF2E_SCHEMA_REPO,
@@ -2233,7 +2254,7 @@ describe("fork independence [RELEASE-006]", () => {
     expect(
       read(".github/workflows/publish.yml").match(/\bvars\b/g),
     ).toHaveLength(5);
-    expect(read(".github/workflows/ci.yml").match(/\bvars\b/g)).toHaveLength(4);
+    expect(read(".github/workflows/ci.yml").match(/\bvars\b/g)).toHaveLength(6);
   });
 
   it("[RELEASE-006] GH_TOKEN reaches only the steps that call gh", () => {
@@ -2261,6 +2282,7 @@ describe("fork independence [RELEASE-006]", () => {
         outside: false,
       },
       { at: "ci.yml check: Install the schema", env: TOKEN, outside: false },
+      { at: "ci.yml test: Install the schema", env: TOKEN, outside: false },
       {
         at: "ci.yml delta-schema: Install the schema",
         env: TOKEN,
