@@ -243,10 +243,6 @@ function oxlintDir(): string {
 }
 
 describe("Oxlint", () => {
-  it("[DATA-023] lint runs type-aware Oxlint first", () => {
-    expect(pkg.scripts["lint"]).toMatch(/^oxlint --type-aware(?: && |$)/);
-  });
-
   it("[DATA-023] oxlint and tsrs are exact devDependencies, and typecheck runs tsrs", () => {
     expect(pkg.devDependencies["oxlint"]).toBe("1.98.0");
     expect(pkg.devDependencies["tsrs"]).toBe("7.1.0");
@@ -467,8 +463,10 @@ describe("bun fmt", () => {
       env: testEnv({ HOME: process.env["HOME"] }),
     });
 
-  it("[DATA-023] lint ends with bun fmt --check, and format runs bun fmt before and after oxlint --fix", () => {
-    expect(pkg.scripts["lint"]).toBe("oxlint --type-aware && bun fmt --check");
+  it("[DATA-023] lint runs type-aware Oxlint and bun fmt --check together, and format runs bun fmt before and after oxlint --fix", () => {
+    expect(pkg.scripts["lint"]).toBe(
+      "bun run --parallel --no-exit-on-error 'oxlint --type-aware' 'bun fmt --check'",
+    );
     expect(pkg.scripts["format"]).toBe(
       "bun fmt && oxlint --type-aware --fix && bun fmt",
     );

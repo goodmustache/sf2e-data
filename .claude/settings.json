@@ -20,6 +20,7 @@
       "Bash(bun run spec:check)",
       "Bash(bun run guard)",
       "Bash(bun run release:check)",
+      "Bash(bun run checks)",
       "Bash(buf lint *)",
       "Bash(buf lint)",
       "Bash(buf format *)",

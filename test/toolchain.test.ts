@@ -73,9 +73,9 @@ describe("Bun as runtime and package manager", () => {
     );
   });
 
-  it("[RELEASE-007] package.json names Bun 1.4.5 and no Node engine", () => {
-    expect(pkg.packageManager).toBe("bun@1.4.5");
-    expect(pkg.engines).toEqual({ bun: ">=1.4.5" });
+  it("[RELEASE-007] package.json names Bun 1.5.0 and no Node engine", () => {
+    expect(pkg.packageManager).toBe("bun@1.5.0");
+    expect(pkg.engines).toEqual({ bun: ">=1.5.0" });
   });
 
   it.each(Object.entries(BUN_SCRIPTS))(
@@ -84,6 +84,12 @@ describe("Bun as runtime and package manager", () => {
       expect(pkg.scripts[name]).toBe(script);
     },
   );
+
+  it("[DATA-034] checks runs every check but the tests together, and reports every failure", () => {
+    expect(pkg.scripts["checks"]).toBe(
+      "bun run --parallel --no-exit-on-error spec:check release:check lint typecheck validate validate:fixtures attribution:check",
+    );
+  });
 
   it("[RELEASE-007] no package script uses pnpm or node", () => {
     for (const [name, script] of Object.entries(pkg.scripts)) {
@@ -285,6 +291,7 @@ describe("hooks on Bun without tree config", () => {
       "Bash(bun run spec:check)",
       "Bash(bun run guard)",
       "Bash(bun run release:check)",
+      "Bash(bun run checks)",
       "Bash(bun guard-git/spec-check.mjs)",
       "Bash(bun guard-git/spec-check.mjs *)",
       "Bash(bun scripts/repo-guard.mjs)",

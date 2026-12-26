@@ -72,7 +72,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: No node
         run: |
@@ -104,7 +104,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: No node
         run: |
@@ -135,14 +135,8 @@ jobs:
       - name: Test
         run: bun run test
 
-      - name: Validate the sources
-        run: bun run validate
-
-      - name: Validate the fixtures
-        run: bun run validate:fixtures
-
-      - name: Attribution is up to date
-        run: bun run attribution:check
+      - name: Validate the data
+        run: bun run --parallel --no-exit-on-error validate validate:fixtures attribution:check
 
       - name: Build the site
         run: |
@@ -368,7 +362,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: No node
         run: |
@@ -413,7 +407,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: No node
         run: |
@@ -444,14 +438,8 @@ jobs:
       - name: Test
         run: bun run test
 
-      - name: Validate the sources
-        run: bun run validate
-
-      - name: Validate the fixtures
-        run: bun run validate:fixtures
-
-      - name: Attribution is up to date
-        run: bun run attribution:check
+      - name: Validate the data
+        run: bun run --parallel --no-exit-on-error validate validate:fixtures attribution:check
 
       - name: Build the site
         run: |
@@ -635,7 +623,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: No node
         run: |

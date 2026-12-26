@@ -5,22 +5,23 @@
   "description": "Versioned, machine-readable Starfinder Second Edition game data (ORC). Tools under tools/ are Apache-2.0.",
   "type": "module",
   "engines": {
-    "bun": ">=1.4.5"
+    "bun": ">=1.5.0"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "validate": "bun tools/validate.ts sources",
     "validate:fixtures": "bun tools/validate.ts fixtures/sources --fixtures",
     "bundle": "bun tools/bundle.ts",
     "attribution": "bun tools/attribution.ts",
     "attribution:check": "bun tools/attribution.ts --check",
-    "lint": "oxlint --type-aware && bun fmt --check",
+    "lint": "bun run --parallel --no-exit-on-error 'oxlint --type-aware' 'bun fmt --check'",
     "format": "bun fmt && oxlint --type-aware --fix && bun fmt",
     "typecheck": "tsrs --noEmit -p tsconfig.json",
     "test": "bun --bun vitest run",
     "spec:check": "bun guard-git/spec-check.mjs --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md",
     "guard": "bun scripts/repo-guard.mjs",
     "release:check": "bun scripts/release.mjs check",
+    "checks": "bun run --parallel --no-exit-on-error spec:check release:check lint typecheck validate validate:fixtures attribution:check",
     "extract": "bun tools/extract/extract.ts",
     "corpus": "bun tools/extract/cli.ts",
     "reserved:sweep": "bun tools/reserved-sweep/sweep.ts",

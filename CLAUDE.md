@@ -44,7 +44,7 @@ bun run validate              # validate sources/
 bun run validate:fixtures     # validate fixtures/sources/
 bun run test                  # vitest (tests cite [DATA-NNN] ids)
 bun run typecheck             # tsrs
-bun run lint                  # type-aware Oxlint, then bun fmt --check (fix: bun run format)
+bun run lint                  # type-aware Oxlint and bun fmt --check together (fix: bun run format)
 bun run bundle                # dist/v1/ from sources/ (--include-fixtures for a preview)
 bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
 bun run spec:check            # spec traceability
@@ -54,6 +54,7 @@ bun run extract:verify        # check the built corpus
 bun run reserved:sweep [--check]   # recompute reserved-terms.yaml from raw/corpus (pins kept); --check only reports
 bun run guard                 # no PDFs/raw tracked, legal notices present
 bun run release:check         # package.json version vs. tags and CHANGELOG.md
+bun run checks                # spec:check, release:check, lint, typecheck, validate, validate:fixtures and attribution:check together
 ```
 
 **Releases.** Delta publishes on every push to `main`, semver on a push that changes `version` (`.github/workflows/publish.yml`; rules [docs/specs/release.md](docs/specs/release.md)). Cutting a release, recovery, the release scripts and the fork variables (`SF2E_SCHEMA_REPO`, `SF2E_SCHEMA_VERSION`): [docs/versioning.md](docs/versioning.md). Don't merge workflow edits while a release is pending, and don't tag by hand (a refused tag is the one exception).
