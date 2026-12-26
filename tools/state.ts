@@ -19,10 +19,16 @@ export interface Resolved {
   path: string;
   /**
    * The files that built the entity, oldest first: the defining file (reset by
-   * each REPLACE), then each PATCH with its masked subset. Used to report a
-   * final-state dangling reference on the file that wrote it.
+   * each REPLACE), then each PATCH with its masked subset, and the entity
+   * `after` each. Used to report a final-state problem on the file that wrote it.
    */
-  contributors: { path: string; json: Json }[];
+  contributors: Contributor[];
+}
+
+export interface Contributor {
+  path: string;
+  json: Json;
+  after: Json;
 }
 
 const isObj = (v: unknown): v is Json =>
@@ -210,7 +216,7 @@ export function foldReleases(
       state.set(e.data.id, {
         json: e.data,
         path: e.path,
-        contributors: [{ path: e.path, json: e.data }],
+        contributors: [{ path: e.path, json: e.data, after: e.data }],
       });
     }
     for (const o of sortedOverrides(release)) {
@@ -256,7 +262,7 @@ export function foldReleases(
         state.set(targetId, {
           json: entity,
           path: o.path,
-          contributors: [{ path: o.path, json: entity }],
+          contributors: [{ path: o.path, json: entity, after: entity }],
         });
       } else if (isPatch) {
         const problems = fieldMaskErrors(fieldMask, bodyMemberOf(target.json));
@@ -265,7 +271,11 @@ export function foldReleases(
           const json = applyPatch(target.json, entity, fieldMask);
           const contributors = [
             ...target.contributors,
-            { path: o.path, json: applyPatch({}, entity, fieldMask) },
+            {
+              path: o.path,
+              json: applyPatch({}, entity, fieldMask),
+              after: json,
+            },
           ];
           state.set(targetId, { json, path: o.path, contributors });
           patches.push({

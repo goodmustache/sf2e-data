@@ -650,3 +650,48 @@ expectations:
     pdfPage: 11
     kind: rules
     textSha: 01ef5ab3
+  - name: gm-core-table-last-row-in-footer-band
+    book: gm-core
+    id: gm-core/building-games/building-hazards/designing-complex-hazards/building-routines/hazard-offense@p115#table-1
+    page: "115"
+    pdfPage: 116
+    kind: table
+    textSha: "39246e0e"
+  - name: tech-core-table-last-row-in-footer-band
+    book: tech-core
+    id: tech-core/tech-classes#table-2
+    page: "33"
+    pdfPage: 34
+    kind: table
+    textSha: "141f4326"
+  - name: player-core-melee-table-last-row-in-footer-band
+    book: player-core
+    id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264#table-2
+    page: "264"
+    pdfPage: 265
+    pageEnd: 266
+    kind: table
+    textSha: 128ae756
+  - name: player-core-ranged-table-last-row-in-footer-band
+    book: player-core
+    id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-3
+    page: "266"
+    pdfPage: 267
+    pageEnd: 268
+    kind: table
+    textSha: b632d1cd
+  - name: player-core-faq-question
+    book: player-core-faq
+    id: player-core-faq/can-i-loot-augmentations@pdf2#faq-item-1
+    headings: ["Can I Loot Augmentations?"]
+    pdfPage: 2
+    kind: faq-item
+    textSha: "1e967686"
+  - name: player-core-weapon-trait-after-art-page
+    book: player-core
+    id: player-core/equipment/weapons/weapon-traits#rules-37
+    headings: [Equipment, Weapons, Weapon Traits]
+    page: "258"
+    pdfPage: 259
+    kind: rules
+    textSha: c3fee2bb

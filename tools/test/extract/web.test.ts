@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it } from "vitest";
 import { loadConfig } from "../../extract/config.ts";
+import { buildPaths } from "../../extract/paths.ts";
 import { readPdf } from "../../extract/pdf/reader.ts";
 import { webUnits } from "../../extract/profiles/web.ts";
 import type {
@@ -86,7 +87,7 @@ describe("web profile", () => {
     ).toEqual([["ErrataItem", "see page 4 now"]]);
   });
 
-  it("[EXTRACT-018] FAQ question + answers are one item", async () => {
+  it("[EXTRACT-018] a FAQ question is a heading and its answers are one item", async () => {
     const doc = await readPdf(writeFixture(webErrata()));
     const settings: ProfileSettings = {
       ...base,
@@ -95,14 +96,16 @@ describe("web profile", () => {
     const units = webUnits(doc, book("faq"), settings).filter(
       (u) => u.pdfPage === 2,
     );
-    expect(units).toHaveLength(1);
-    expect(units[0]).toMatchObject({
-      role: "FaqItem",
-      text: "Can a glowmoth swarm light a lamp?\nYes, when it settles on the lamp for a full round.\nA swarm that is driven off cannot do so.",
-    });
+    expect(units.map((u) => [u.role, u.text])).toEqual([
+      ["H2", "Can a glowmoth swarm light a lamp?"],
+      [
+        "FaqItem",
+        "Yes, when it settles on the lamp for a full round.\nA swarm that is driven off cannot do so.",
+      ],
+    ]);
   });
 
-  it("[EXTRACT-018] each question font paragraph opens its own FAQ item, and without a question font nothing groups", async () => {
+  it("[EXTRACT-018] each question font paragraph is its own heading, and without a question font nothing groups", async () => {
     const doc = await readPdf(writeFixture(webErrata()));
     const settings: ProfileSettings = {
       ...base,
@@ -118,7 +121,7 @@ describe("web profile", () => {
       units
         .filter((u) => u.text.startsWith("Yes") || u.text.startsWith("A swarm"))
         .map((u) => u.role),
-    ).toEqual(["FaqItem", "FaqItem"]);
+    ).toEqual(["H2", "H2"]);
     expect(
       webUnits(doc, book("faq"), base)
         .filter((u) => u.pdfPage === 2)
@@ -207,11 +210,13 @@ describe("web profile", () => {
   it("[EXTRACT-018] a FAQ item spans a page break and absorbs lists; only a heading or question closes it", () => {
     const units = webUnits(synthetic(), book("faq"), faqSettings);
     expect(units.map((u) => [u.role, u.text])).toEqual([
-      ["FaqItem", "Question one?\nAnswer start.\nList entry\nAnswer end."],
+      ["H3", "Question one?"],
+      ["FaqItem", "Answer start.\nList entry\nAnswer end."],
       ["H2", "Next Section"],
-      ["FaqItem", "Question two?"],
+      ["H3", "Question two?"],
     ]);
-    expect(units[0]).toMatchObject({ pdfPage: 1, pageEnd: 2 });
+    expect(units[0]?.pageEnd).toBeUndefined();
+    expect(units[1]).toMatchObject({ pdfPage: 1, pageEnd: 2 });
   });
 
   it("[EXTRACT-018] noMcid carries over from an absorbed unit", () => {
@@ -219,7 +224,8 @@ describe("web profile", () => {
     const loose = doc.pages[0]?.items[1];
     if (loose) loose.mcid = undefined;
     const units = webUnits(doc, book("faq"), faqSettings);
-    expect(units[0]?.noMcid).toBe(true);
+    expect(units[0]?.noMcid).toBeUndefined();
+    expect(units[1]?.noMcid).toBe(true);
   });
 
   it("[EXTRACT-018] a table inside a FAQ answer stays its own unit after the item, and later answers stay in the item", () => {
@@ -236,12 +242,77 @@ describe("web profile", () => {
     ];
     const units = webUnits(doc, book("faq"), faqSettings);
     expect(units.map((u) => u.role)).toEqual([
+      "H3",
       "FaqItem",
       "Table",
       "H2",
-      "FaqItem",
+      "H3",
     ]);
-    expect(units[0]?.text).toBe("Question one?\nAnswer start.\nAnswer end.");
-    expect(units[1]).toMatchObject({ role: "Table", pdfPage: 2 });
+    expect(units[1]?.text).toBe("Answer start.\nAnswer end.");
+    expect(units[2]).toMatchObject({ role: "Table", pdfPage: 2 });
+  });
+
+  it("[EXTRACT-018] questions in a row have the same role, one level below the heading above", () => {
+    const doc = synthetic();
+    const document = doc.pages[1]?.struct?.children[0];
+    if (!document) throw new Error("no document");
+    document.children = [
+      leaf("H4", 2),
+      leaf("P", 3),
+      leaf("P", 0),
+      leaf("P", 1),
+    ];
+    const first = doc.pages[1]?.items[0];
+    if (first) first.font = "Q";
+    expect(
+      webUnits(doc, book("faq"), faqSettings).map((u) => [u.role, u.text]),
+    ).toEqual([
+      ["H3", "Question one?"],
+      ["FaqItem", "Answer start."],
+      ["H4", "Next Section"],
+      ["H5", "Question two?"],
+      ["H5", "List entry"],
+      ["FaqItem", "Answer end."],
+    ]);
+  });
+
+  it("[EXTRACT-018] without an outline, the path of a question and its answer is the question alone", () => {
+    const doc = synthetic();
+    const document = doc.pages[1]?.struct?.children[0];
+    if (!document) throw new Error("no document");
+    document.children = [leaf("H2", 2), leaf("P", 3), leaf("P", 1)];
+    const units = webUnits(doc, book("faq"), faqSettings);
+    expect(
+      buildPaths(units, doc.outline, loadConfig(), book("faq")).map((p) => [
+        p.role,
+        p.headings,
+      ]),
+    ).toEqual([
+      ["H3", ["Question One?"]],
+      ["FaqItem", ["Question One?"]],
+      ["H2", ["Next Section"]],
+      ["H3", ["Question Two?"]],
+      ["FaqItem", ["Question Two?"]],
+    ]);
+  });
+
+  it("[EXTRACT-018] an empty paragraph after a question doesn't open its item", () => {
+    const doc = synthetic();
+    const page1 = doc.pages[0];
+    const document = page1?.struct?.children[0];
+    if (!page1 || !document) throw new Error("no document");
+    page1.items.push(text("", 690, 2));
+    document.children = [leaf("P", 0), leaf("P", 2), leaf("P", 1)];
+    const units = webUnits(doc, book("faq"), faqSettings);
+    expect(units[1]).toMatchObject({
+      role: "FaqItem",
+      text: "Answer start.\nList entry\nAnswer end.",
+    });
+    document.children = [leaf("P", 0), leaf("P", 2)];
+    page1.items = page1.items.filter((i) => i.mcid !== 1);
+    doc.pages = [page1];
+    expect(webUnits(doc, book("faq"), faqSettings).map((u) => u.role)).toEqual([
+      "H3",
+    ]);
   });
 });

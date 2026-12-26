@@ -69,24 +69,32 @@ function pageUnits(
 
 const isHeading = (u: Unit): boolean => /^H\d$/.test(u.role);
 
-/** Groups a question paragraph and every unit after it, across pages, into one `FaqItem`; a heading or the next question closes it. */
+/** Turns each question paragraph into a heading with the role one level below the nearest heading's above (`H3` when there is none) and groups every unit after it, across pages, into one `FaqItem`; a heading or the next question closes it. */
 function groupFaq(units: Unit[], questionFont: string | undefined): Unit[] {
   if (questionFont === undefined) return units;
   const out: Unit[] = [];
+  let role = "H3";
+  let answering = false;
   let open: Unit | undefined;
   let tables: Unit[] = [];
   const close = (): void => {
     out.push(...tables);
     tables = [];
     open = undefined;
+    answering = false;
   };
   for (const u of units) {
-    if (open && u.role === "Table") tables.push(u);
+    if (answering && u.role === "Table") tables.push(u);
     else if (u.role === "P" && u.font === questionFont) {
       close();
-      open = { ...u, role: "FaqItem", structPath: [...u.structPath] };
-      out.push(open);
-    } else if (open && !isHeading(u)) {
+      answering = true;
+      out.push({ ...u, role });
+    } else if (answering && !isHeading(u)) {
+      if (!open) {
+        open = { ...u, role: "FaqItem", structPath: [...u.structPath] };
+        out.push(open);
+        continue;
+      }
       if (u.text !== "") open.text += `\n${u.text}`;
       open.bbox = unionBox(open.bbox, u.bbox);
       if (u.pdfPage > open.pdfPage)
@@ -98,6 +106,7 @@ function groupFaq(units: Unit[], questionFont: string | undefined): Unit[] {
       if (u.noMcid) open.noMcid = true;
     } else {
       close();
+      if (isHeading(u)) role = `H${Number(u.role.slice(1)) + 1}`;
       out.push(u);
     }
   }
@@ -108,8 +117,8 @@ function groupFaq(units: Unit[], questionFont: string | undefined): Unit[] {
 /**
  * Web pages [EXTRACT-018]: struct headings (H1/H2) stay headings. Errata books: each `LI` with a `Lbl`
  * and `LBody`/`P` is one `ErrataItem` unit (the label is dropped). FAQ books: a `P` in the question font
- * (`settings.styledHeadingFonts[0]`) opens a `FaqItem` that absorbs every following unit, one per line,
- * until the next question or a heading (`H1`-`H6`); a `Table` is kept as its own unit right after the item; without a question font nothing is grouped.
+ * (`settings.styledHeadingFonts[0]`) becomes a heading with the role below the nearest one's, and every following unit goes into one `FaqItem`, one per line,
+ * until the next question or a heading (`H1`-`H6`); a question without an answer has no item; a `Table` is kept as its own unit right after the item; without a question font nothing is grouped.
  */
 export function webUnits(
   doc: RawDoc,

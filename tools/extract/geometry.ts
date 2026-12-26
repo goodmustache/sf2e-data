@@ -1,10 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Bbox, ProfileSettings, RawPage, TextItem } from "./types.ts";
+import type {
+  Bbox,
+  ProfileSettings,
+  RawPage,
+  StructNode,
+  TextItem,
+} from "./types.ts";
 
 /** A footer item longer than this is prose (a legal line with a year), not a running footer with a page number. */
 const FOOTER_TEXT_MAX = 12;
 
-/** Rule 4 [EXTRACT-013]: drops artifacts and the side-tab, header, chapter-tab and footer bands (page fractions); the footer number is read first. */
+/** [EXTRACT-013] Every MCID below a `TD` or `TH`, nested nodes included. */
+export function cellMcids(struct: StructNode | undefined): ReadonlySet<number> {
+  const out = new Set<number>();
+  const walk = (n: StructNode, inCell: boolean): void => {
+    const cell = inCell || n.role === "TD" || n.role === "TH";
+    if (cell) for (const m of n.mcids) out.add(m);
+    for (const c of n.children) walk(c, cell);
+  };
+  if (struct) walk(struct, false);
+  return out;
+}
+
+/** Rule 4 [EXTRACT-013]: drops artifacts and the side-tab, header, chapter-tab and footer bands (page fractions), except a table cell's text in the footer band; the footer number is read first. */
 export function dropGeometry(
   page: RawPage,
   settings: ProfileSettings,
@@ -31,13 +49,16 @@ export function dropGeometry(
         )
         .at(-1);
   if (opts.map) return { kept: live, footer };
+  const cells = cellMcids(page.struct);
+  const inCell = (i: TextItem): boolean =>
+    i.mcid !== undefined && cells.has(i.mcid);
   const kept = live.filter(
     (i) =>
       !(
         i.x > sideTabX * page.width ||
         i.y > headerY * page.height ||
         i.y > chapterTabY * page.height ||
-        inFooter(i)
+        (inFooter(i) && !inCell(i))
       ),
   );
   return { kept, footer };

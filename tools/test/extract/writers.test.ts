@@ -51,7 +51,7 @@ describe("writers", () => {
     ).toEqual(["id", "book", "headings", "entry", "kind"]);
   });
 
-  /** FAQ items arrive as question and answers joined by `\n`; each part is its own paragraph line. */
+  /** A FAQ item's paragraphs arrive joined by `\n`; each is its own paragraph line. */
   it("[EXTRACT-022] markdown writes each newline-separated part of a block as its own line", async () => {
     await writeBook(
       dir,
@@ -61,14 +61,14 @@ describe("writers", () => {
           id: "x#rules-1",
           entry: "tb/chapter/glowmoth@p3",
           kind: "rules",
-          text: "Q?\nAnswer one\nAnswer two",
+          text: "Answer one\nAnswer two",
         }),
       ]),
       ENTRY,
     );
     const md = read(mdFiles()[0] ?? "");
     expect(md.split("\n")).toContain("The lamp glows");
-    expect(md.split("\n")).toContain("Q?");
+    expect(md.split("\n")).toContain("Answer one");
     expect(md.split("\n")).toContain("Answer two");
     const lines = JSON.parse(read("lines.json")) as Record<
       string,
@@ -76,7 +76,7 @@ describe("writers", () => {
     >;
     const [file, line] = lines["x#rules-1"] ?? ["", 0];
     expect(file).toBe(mdFiles()[0]);
-    expect(md.split("\n")[line - 1]).toBe("Q?");
+    expect(md.split("\n")[line - 1]).toBe("Answer one");
   });
 
   it("[EXTRACT-022] entry comment line carries id, p, pdf, type, traits, class", async () => {
