@@ -248,7 +248,7 @@ describe("Oxlint", () => {
   });
 
   it("[DATA-023] oxlint and tsrs are exact devDependencies, and typecheck runs tsrs", () => {
-    expect(pkg.devDependencies["oxlint"]).toBe("1.97.0");
+    expect(pkg.devDependencies["oxlint"]).toBe("1.98.0");
     expect(pkg.devDependencies["tsrs"]).toBe("7.1.0-rc.5");
     expect(pkg.devDependencies["oxlint-tsgolint"]).toBeUndefined();
     expect(pkg.scripts["typecheck"]).toBe("tsrs --noEmit -p tsconfig.json");
