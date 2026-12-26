@@ -1694,7 +1694,7 @@ describe("CI [RELEASE-001]", () => {
     expectChecksStep();
     expect(committedScripts()["checks"]).toBe(CHECKS_SCRIPT);
     expect(committedScripts()["lint"]).toBe(
-      `${PARALLEL} 'oxlint --type-aware' 'bun fmt --check'`,
+      `${PARALLEL} 'oxlint --type-aware --disable-nested-config' 'bun fmt --check'`,
     );
   });
 
