@@ -1391,7 +1391,7 @@ describe("pinned actions and replaced workflows", () => {
       const pin = (
         JSON.parse(committedPackageJson(root)) as { packageManager: string }
       ).packageManager.slice(4);
-      expect(pin).toBe("1.4.5");
+      expect(pin).toBe("1.5.0");
       const bunJobs = Object.entries(wf.jobs).filter(([, j]) =>
         j.steps.some((s) => BUN.test(s.run ?? "")),
       );
