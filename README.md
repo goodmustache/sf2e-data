@@ -58,13 +58,14 @@ bun run validate            # validate sources/
 bun run validate:fixtures   # validate fixtures/sources/
 bun run test                # vitest
 bun run typecheck           # tsrs (type check)
-bun run lint                # type-aware Oxlint (.oxlintrc.json), then bun fmt --check
+bun run lint                # type-aware Oxlint (.oxlintrc.json) and bun fmt --check together
 bun run format              # bun fmt, oxlint --fix, then bun fmt
 bun run bundle              # write dist/ (add --include-fixtures to preview with fixture data)
 bun run attribution         # regenerate ATTRIBUTION.md after changing a source.yaml
 bun run spec:check          # living-spec traceability
 bun run guard               # no PDFs or raw/ tracked; legal notices present
 bun run release:check       # version, tags and CHANGELOG.md agree
+bun run checks              # spec:check, release:check, lint, typecheck, validate, validate:fixtures and attribution:check together
 ```
 
 `bun install` installs the schema pinned in `package.json`. CI installs it through `bun scripts/upstream.mjs install --channel semver` and runs all of these. Pushes to `main` publish the channels with `.github/workflows/publish.yml`.

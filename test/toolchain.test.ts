@@ -85,6 +85,12 @@ describe("Bun as runtime and package manager", () => {
     },
   );
 
+  it("[DATA-034] checks runs every check but the tests together, and reports every failure", () => {
+    expect(pkg.scripts["checks"]).toBe(
+      "bun run --parallel --no-exit-on-error spec:check release:check lint typecheck validate validate:fixtures attribution:check",
+    );
+  });
+
   it("[RELEASE-007] no package script uses pnpm or node", () => {
     for (const [name, script] of Object.entries(pkg.scripts)) {
       expect(script, name).not.toContain("pnpm");
@@ -285,6 +291,7 @@ describe("hooks on Bun without tree config", () => {
       "Bash(bun run spec:check)",
       "Bash(bun run guard)",
       "Bash(bun run release:check)",
+      "Bash(bun run checks)",
       "Bash(bun guard-git/spec-check.mjs)",
       "Bash(bun guard-git/spec-check.mjs *)",
       "Bash(bun scripts/repo-guard.mjs)",
