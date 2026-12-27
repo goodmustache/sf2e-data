@@ -20,7 +20,8 @@ const flatten = (nodes: OutlineNode[]): OutlineNode[] =>
 
 /**
  * The outline with a book's corrections applied. Every correction names its nodes as the PDF does, whatever an
- * earlier one changed. Throws when a name matches no node or several, or when a parent lies inside the moved node.
+ * earlier one changed. Throws when a name matches no node or several, or when a
+ * parent lies inside the moved node once every correction is applied.
  */
 export function correctOutline(
   nodes: OutlineNode[],
@@ -39,19 +40,35 @@ export function correctOutline(
     return found[0] as OutlineNode;
   };
   const named = corrections.map((c) => ({
-    ...c,
     node: find(c),
     parent: c.under && find(c.under),
+    as: c.as,
   }));
-  for (const { node, parent, title, pdfPage, under } of named) {
-    if (parent === undefined) continue;
-    if (flatten([node]).includes(parent))
+  const parents = new Map(
+    [root, ...all].flatMap((p) => p.children.map((n) => [n, p] as const)),
+  );
+  const moves = new Map<OutlineNode, OutlineNode>();
+  for (const { node, parent } of named)
+    if (parent !== undefined) moves.set(node, parent);
+  for (const [node, parent] of moves) {
+    const above = new Set<OutlineNode>();
+    let at: OutlineNode | undefined = parent;
+    while (at !== undefined && !above.has(at)) {
+      above.add(at);
+      at = moves.get(at) ?? parents.get(at);
+    }
+    if (above.has(node))
       throw new Error(
-        `outline correction: "${under?.title}" lies inside "${title}", which can't move under it`,
+        `outline correction: "${parent.title}" lies inside "${node.title}", which can't move under it`,
       );
-    const from = [root, ...all].find((n) => n.children.includes(node));
+  }
+  for (const node of moves.keys()) {
+    const from = parents.get(node);
     from?.children.splice(from.children.indexOf(node), 1);
-    const next = parent.children.findIndex((n) => (n.pdfPage ?? 0) > pdfPage);
+  }
+  for (const [node, parent] of moves) {
+    const page = node.pdfPage ?? 0;
+    const next = parent.children.findIndex((n) => (n.pdfPage ?? 0) > page);
     parent.children.splice(
       next === -1 ? parent.children.length : next,
       0,

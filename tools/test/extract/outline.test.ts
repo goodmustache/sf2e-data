@@ -131,6 +131,35 @@ describe("outline corrections", () => {
       ["Tallow & Sons", "Back Room"],
     ]);
   });
+  it("[EXTRACT-010] a node may move under a child of its own that another correction moves out, in either order", () => {
+    const moves = [
+      {
+        title: "Lamp Quarter",
+        pdfPage: 2,
+        under: { title: "Snuffer Inn", pdfPage: 7 },
+      },
+      {
+        title: "Snuffer Inn",
+        pdfPage: 7,
+        under: { title: "Glass Quarter", pdfPage: 8 },
+      },
+    ];
+    for (const list of [moves, moves.toReversed()])
+      expect(titles(correctOutline(lamps(), list))).toEqual([
+        [
+          "Glass Quarter",
+          [
+            "Snuffer Inn",
+            [
+              "Lamp Quarter",
+              ["Landmarks", "Wick Hall", "Oil Pier", "Ash Gate"],
+              ["Tallow & Sons", "Back Room"],
+            ],
+          ],
+          "Landmarks",
+        ],
+      ]);
+  });
   it("[EXTRACT-010] the outline given stays as it was", () => {
     const given = lamps();
     correctOutline(given, [
@@ -168,9 +197,10 @@ describe("outline corrections", () => {
     ).toThrow(/"Lamp Quarter".*inside "Lamp Quarter"/);
     expect(() =>
       correctOutline(lamps(), [
+        { title: "Back Room", pdfPage: 5, under: landmarks },
         { ...landmarks, under: { title: "Snuffer Inn", pdfPage: 7 } },
         { title: "Snuffer Inn", pdfPage: 7, under: landmarks },
       ]),
-    ).toThrow(/"Landmarks".*inside "Snuffer Inn"/);
+    ).toThrow(/"Snuffer Inn".*inside "Landmarks"/);
   });
 });
