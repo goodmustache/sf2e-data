@@ -1,0 +1,58 @@
+# Names in this file belong to Paizo Inc. and are used as descriptive references under the Paizo Community Use Policy. They are not covered by the Apache-2.0 grant of tools/LICENSE.
+
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/unarmed-attacks@p264
+  textSha: 9f5d8b81
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Unarmed Attacks]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/unarmed-attacks@p264
+  textSha: 87c58a2e
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Unarmed Attacks]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264
+  textSha: c247bdd6
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Melee Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264
+  textSha: e3bf16a3
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Melee Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264
+  textSha: 128ae756
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Melee Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265
+  textSha: a5feebf1
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ranged Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265
+  textSha: bbccbf45
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ranged Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265
+  textSha: 273ae137
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ranged Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265
+  textSha: b632d1cd
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ranged Weapons]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265
+  textSha: 17578f57
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ammunition@p267
+  textSha: 7be8bc76
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ammunition]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ammunition@p267
+  textSha: 7099ce40
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ammunition]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ammunition@p267
+  textSha: fc54b3ec
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ammunition]
+- entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ammunition@p267
+  textSha: ebdafc39
+  set:
+    headings: [Equipment, Weapons, Weapon Descriptions, Ammunition]

@@ -675,6 +675,7 @@ expectations:
   - name: player-core-ranged-table-last-row-in-footer-band
     book: player-core
     id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-3
+    headings: [Equipment, Weapons, Weapon Descriptions, Ranged Weapons]
     page: "266"
     pdfPage: 267
     pageEnd: 268
@@ -695,3 +696,251 @@ expectations:
     pdfPage: 259
     kind: rules
     textSha: c3fee2bb
+  - name: player-core-hacking-toolkit-label
+    book: player-core
+    id: player-core/equipment/tech-gear/adventuring-gear#caption-1
+    headings: [Equipment, Tech Gear, Adventuring Gear]
+    page: "239"
+    pdfPage: 240
+    kind: caption
+    textSha: 903c5913
+  - name: player-core-holoskin-after-labels
+    book: player-core
+    id: player-core/equipment/tech-gear/adventuring-gear#rules-23
+    headings: [Equipment, Tech Gear, Adventuring Gear]
+    page: "240"
+    pdfPage: 241
+    kind: rules
+    textSha: 7fc38895
+  - name: player-core-magboots-after-labels
+    book: player-core
+    id: player-core/equipment/tech-gear/adventuring-gear#rules-29
+    headings: [Equipment, Tech Gear, Adventuring Gear]
+    page: "240"
+    pdfPage: 241
+    kind: rules
+    textSha: 4bcbb90f
+  - name: player-core-carbon-skin-label
+    book: player-core
+    id: player-core/equipment/armor/armor-descriptions#caption-1
+    headings: [Equipment, Armor, Armor Descriptions]
+    page: "247"
+    pdfPage: 248
+    kind: caption
+    textSha: a405969d
+  - name: player-core-swarmsuit-label
+    book: player-core
+    id: player-core/equipment/armor/armor-descriptions/armor-improvements@p248#caption-1
+    headings: [Equipment, Armor, Armor Descriptions, Armor Improvements]
+    page: "249"
+    pdfPage: 250
+    kind: caption
+    textSha: 1ffb4340
+  - name: player-core-deflecting-field-label
+    book: player-core
+    id: player-core/equipment/shields/shield-descriptions#caption-1
+    headings: [Equipment, Shields, Shield Descriptions]
+    page: "252"
+    pdfPage: 253
+    kind: caption
+    textSha: 0604e8cf
+  - name: player-core-unarmed-attack-table
+    book: player-core
+    id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/unarmed-attacks@p264#table-1
+    headings: [Equipment, Weapons, Weapon Descriptions, Unarmed Attacks]
+    page: "264"
+    pdfPage: 265
+    kind: table
+    textSha: 87c58a2e
+  - name: player-core-ranged-weapons-table
+    book: player-core
+    id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-1
+    headings: [Equipment, Weapons, Weapon Descriptions, Ranged Weapons]
+    page: "265"
+    pdfPage: 266
+    kind: table
+    textSha: bbccbf45
+  - name: player-core-weapon-improvements-table
+    book: player-core
+    id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-4
+    headings: [Equipment, Weapons, Weapon Descriptions]
+    page: "267"
+    pdfPage: 268
+    kind: table
+    textSha: 17578f57
+  - name: tech-core-archon-armor-label
+    book: tech-core
+    id: tech-core/tech-gear/armor/armor-descriptions#caption-1
+    headings: [Tech Gear, Armor, Armor Descriptions]
+    page: "89"
+    pdfPage: 90
+    kind: caption
+    textSha: 0f5c4367
+  - name: tech-core-melee-weapons-table
+    book: tech-core
+    id: tech-core/tech-gear/weapons/martial-melee-weapons/melee-weapons@p95#table-1
+    headings: [Tech Gear, Weapons, Melee Weapons]
+    page: "95"
+    pdfPage: 96
+    kind: table
+    textSha: 01074cb5
+  - name: tech-core-plasma-pike-label
+    book: tech-core
+    id: tech-core/tech-gear/weapons/martial-melee-weapons/melee-weapons@p95#caption-1
+    headings: [Tech Gear, Weapons]
+    page: "96"
+    pdfPage: 97
+    kind: caption
+    textSha: "4e887939"
+  - name: tech-core-ranged-weapons-table
+    book: tech-core
+    id: tech-core/tech-gear/weapons/martial-ranged-weapons/ranged-weapons@p99#table-3
+    headings: [Tech Gear, Weapons, Ranged Weapons]
+    page: "100"
+    pdfPage: 101
+    kind: table
+    textSha: fe2dbd11
+  - name: tech-core-starship-weapon-label
+    book: tech-core
+    find: Witchwarper Magic Module
+    headings:
+      [
+        Tactical Starship Combat,
+        Starship Equipment,
+        Battle Station Upgrades,
+        Magic Conduit Upgrades,
+        Witchwarper Magic Module,
+      ]
+    page: "188"
+    pdfPage: 189
+    kind: caption
+    textSha: 790c9e22
+  - name: tech-core-escape-pod-label
+    book: tech-core
+    find: Witchwarper Magic Module
+    headings:
+      [
+        Tactical Starship Combat,
+        Starship Equipment,
+        Battle Station Upgrades,
+        Magic Conduit Upgrades,
+        Witchwarper Magic Module,
+      ]
+    page: "188"
+    pdfPage: 189
+    kind: caption
+    textSha: 0de6406a
+  - name: tech-core-ship-sensor-label
+    book: tech-core
+    find: Witchwarper Magic Module
+    headings:
+      [
+        Tactical Starship Combat,
+        Starship Equipment,
+        Battle Station Upgrades,
+        Magic Conduit Upgrades,
+        Witchwarper Magic Module,
+      ]
+    page: "188"
+    pdfPage: 189
+    kind: caption
+    textSha: a8ed3a56
+  - name: alien-core-botnib-label
+    book: alien-core
+    id: alien-core/appendix/creature-traits/other-traits#caption-1
+    headings: [Appendix, Creature Traits, Other Traits]
+    page: "212"
+    pdfPage: 213
+    kind: caption
+    textSha: 8e5b7070
+  - name: alien-core-incorporeal-trait-after-label
+    book: alien-core
+    id: alien-core/appendix/creature-traits/other-traits#rules-39
+    headings: [Appendix, Creature Traits, Other Traits]
+    page: "213"
+    pdfPage: 214
+    kind: rules
+    textSha: 1699b994
+  - name: alien-core-water-trait-after-label
+    book: alien-core
+    id: alien-core/appendix/creature-traits/other-traits#rules-61
+    headings: [Appendix, Creature Traits, Other Traits]
+    page: "214"
+    pdfPage: 215
+    kind: rules
+    textSha: 85775ac9
+  - name: galaxy-guide-aballon-label
+    book: galaxy-guide
+    id: galaxy-guide/adventures/high-tech-adventures/aballon/hot-spots/first-ones-cities#caption-1
+    headings:
+      [Adventures, High-Tech Adventures, Aballon, Hot Spots, First Ones Cities]
+    page: "31"
+    pdfPage: 32
+    kind: caption
+    textSha: 3a4cb15c
+  - name: galaxy-guide-first-ones-cities-after-label
+    book: galaxy-guide
+    id: galaxy-guide/adventures/high-tech-adventures/aballon/hot-spots/first-ones-cities#rules-2
+    headings:
+      [Adventures, High-Tech Adventures, Aballon, Hot Spots, First Ones Cities]
+    page: "32"
+    pdfPage: 33
+    kind: rules
+    textSha: "5d3331f2"
+  - name: galaxy-guide-hellknight-label
+    book: galaxy-guide
+    id: galaxy-guide/factions-in-the-galaxy/hellknights/orders/hellknight#caption-1
+    headings: [Factions in the Galaxy, Hellknights, Orders, Hellknight]
+    page: "113"
+    pdfPage: 114
+    kind: caption
+    textSha: b9caa60a
+  - name: galaxy-guide-hellknight-dedication-after-label
+    book: galaxy-guide
+    id: galaxy-guide/factions-in-the-galaxy/hellknights/orders/hellknight/hellknight-dedication@p114#heading-1
+    headings:
+      [
+        Factions in the Galaxy,
+        Hellknights,
+        Orders,
+        Hellknight,
+        Hellknight Dedication,
+      ]
+    page: "114"
+    pdfPage: 115
+    kind: heading
+    textSha: "0c470b9b"
+  - name: galaxy-guide-xenodruid-label
+    book: galaxy-guide
+    id: galaxy-guide/factions-in-the-galaxy/xenowardens/xenodruid/xenodruid-dedication@p122#caption-1
+    headings:
+      [Factions in the Galaxy, Xenowardens, Xenodruid, Xenodruid Dedication]
+    page: "122"
+    pdfPage: 123
+    kind: caption
+    textSha: "7f63c560"
+  - name: galaxy-guide-xenodruid-dedication-after-label
+    book: galaxy-guide
+    id: galaxy-guide/factions-in-the-galaxy/xenowardens/xenodruid/xenodruid-dedication@p122#rules-3
+    headings:
+      [Factions in the Galaxy, Xenowardens, Xenodruid, Xenodruid Dedication]
+    page: "123"
+    pdfPage: 124
+    kind: rules
+    textSha: d69662bf
+  - name: alien-core-void-ooze-label
+    book: alien-core
+    id: alien-core/appendix/creatures-by-type/construct@p215#caption-1
+    headings: [Appendix, Creatures by Type, Construct]
+    page: "215"
+    pdfPage: 216
+    kind: caption
+    textSha: be1bfca1
+  - name: alien-core-shipbreaker-label
+    book: alien-core
+    id: alien-core/appendix/creatures-by-type/undead@p216#caption-1
+    headings: [Appendix, Creatures by Type, Undead]
+    page: "216"
+    pdfPage: 217
+    kind: caption
+    textSha: "17987e34"
