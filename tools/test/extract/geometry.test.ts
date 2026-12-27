@@ -17,7 +17,6 @@ const settings: ProfileSettings = {
     footerY: 0.05109,
   },
   footerFont: "Footer",
-  glyphMap: {},
 };
 const item = (
   str: string,

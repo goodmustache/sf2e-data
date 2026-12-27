@@ -154,9 +154,7 @@ export interface ProfileSettings {
   styledHeadingFonts?: string[];
   glyphFont?: string;
   /** Fonts in which a paragraph inside a stat-block entry is prose, never a stat line [EXTRACT-007]. */ proseFonts?: string[];
-  // oxlint-disable-next-line typescript/no-redundant-type-constituents
-  glyphMap: Record<string, Glyph | string>;
-} // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
+}
 /** An outline node, by its title and page in the PDF. */
 export interface OutlineRef {
   title: string;
@@ -179,7 +177,7 @@ export interface BookEntry {
   sheetPages?: number[];
   ocrPages?: number[];
   outline?: OutlineCorrection[];
-  /** Per-book values merged over the profile's (measured fonts, glyph map, bands). */
+  /** Per-book values merged over the profile's (measured fonts, bands). */
   settings?: Partial<ProfileSettings>;
   unregistered?: boolean;
 }

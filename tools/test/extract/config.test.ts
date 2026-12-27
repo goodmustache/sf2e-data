@@ -245,7 +245,7 @@ describe("settings", () => {
       "tech-core": ["GoodOT"],
     });
   });
-  it("[EXTRACT-006] settingsFor deep-merges bands and glyphMap", () => {
+  it("[EXTRACT-006] settingsFor deep-merges bands", () => {
     const config: BooksConfig = structuredClone(base);
     const profile = config.profiles.tagged;
     const entry = {
@@ -255,15 +255,10 @@ describe("settings", () => {
       kind: "core" as const,
       profile: "tagged" as const,
       settings: {
-        glyphMap: { "U+E101": "two-actions" },
         bands: { footerY: 0.1 } as ProfileSettings["bands"],
       },
     };
     const s = settingsFor(config, entry);
-    expect(s.glyphMap).toEqual({
-      ...profile.glyphMap,
-      "U+E101": "two-actions",
-    });
     expect(s.bands).toEqual({ ...profile.bands, footerY: 0.1 });
   });
 

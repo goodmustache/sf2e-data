@@ -22,7 +22,6 @@ afterEach(() => {
 
 const settings: ProfileSettings = {
   bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 },
-  glyphMap: {},
 };
 
 function mk(run?: RunFn): {

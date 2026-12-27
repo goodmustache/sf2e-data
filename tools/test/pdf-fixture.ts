@@ -11,7 +11,7 @@
  * Fonts: Body = Helvetica, Bold = Helvetica-Bold, Heading = Helvetica-Bold under the
  * BaseFont `FixtureHeading`, Footer = Courier, Icon = Type3 `FixtureIcons`. Icon
  * codes 1-5 are one-action, two-actions, three-actions, reaction, free-action; their
- * ToUnicode is U+E100-U+E104 in that order.
+ * ToUnicode is the token `[one-action]` etc., as in the books' icon font.
  *
  * pdfjs behaviour to know: the Type3 icon font reports its name as "Type3" (not
  * "FixtureIcons"); pdfjs inserts " " items (and an empty hasEOL item) at the start of
@@ -25,7 +25,7 @@
  * pdfjs lists all of its rows (ghosts) on every page it touches. `pageLabels.startPage`
  * is a 1-based PDF page; pages before the first range have no label.
  *
- * Canned documents beyond the brief (designed minimally for their consumers):
+ * Canned documents, each no larger than its tests need:
  * - taggedBook page 3 splits "tink|ered" across two MCIDs of one P (pdfjs merges
  *   adjacent runs of one marked-content sequence into a single item).
  * - untaggedBook: 1 page 612x792, no struct and no outline: a Heading line over two Body lines.
@@ -189,7 +189,7 @@ class Objects {
   }
 }
 
-function cmap(chars: [number, number][]): string {
+function cmap(chars: [number, string][]): string {
   const lines = [
     "/CIDInit /ProcSet findresource begin",
     "12 dict begin",
@@ -204,7 +204,9 @@ function cmap(chars: [number, number][]): string {
   if (chars.length > 0) {
     lines.push(`${chars.length} beginbfchar`);
     for (const [c, u] of chars)
-      lines.push(`<${c.toString(16).padStart(2, "0")}> <${hex4(u)}>`);
+      lines.push(
+        `<${c.toString(16).padStart(2, "0")}> <${Array.from({ length: u.length }, (_, i) => hex4(u.charCodeAt(i))).join("")}>`,
+      );
     lines.push("endbfchar");
   }
   lines.push(
@@ -239,14 +241,14 @@ function fontsAndResources(o: Objects): number {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
   );
   const procs = ICON_PROCS.map((p) => o.stream("", p));
-  const iconMap: [number, number][] = [
-    [1, 0xe100],
-    [2, 0xe101],
-    [3, 0xe102],
-    [4, 0xe103],
-    [5, 0xe104],
+  const tokens: [number, string][] = [
+    [1, "[one-action]"],
+    [2, "[two-actions]"],
+    [3, "[three-actions]"],
+    [4, "[reaction]"],
+    [5, "[free-action]"],
   ];
-  const tu = o.stream("", cmap(iconMap));
+  const tu = o.stream("", cmap(tokens));
   const names = procs.map((_, i) => `/g${i + 1}`).join(" ");
   const f5 = o.add(
     `<< /Type /Font /Subtype /Type3 /Name /FixtureIcons /FontBBox [0 0 1000 1000] /FontMatrix [0.001 0 0 0.001 0 0] ` +

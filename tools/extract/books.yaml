@@ -171,23 +171,18 @@ profiles:
         chapterTabY: 0.94508,
         footerY: 0.05109,
       }
-    glyphMap: {}
     glyphFont: Pathfinder-Icons
     footerFont: Audiowide-Regular
     styledHeadingFonts: [GoodOT-CondBold]
   scenario:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
     glyphFont: Pathfinder-Icons
   web:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
   sheet:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
   map:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
 
 # The TYPE of an entry heading such as "NAME FEAT 5".
 entryTypes:

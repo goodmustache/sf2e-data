@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unionBbox } from "./geometry.ts";
-import { isGlyph } from "./glyphs.ts";
 import type {
   ProfileSettings,
   RawPage,
@@ -24,20 +23,6 @@ const LEAF_ROLES = new Set([
   "TOCI",
 ]);
 const INLINE_ROLES = new Set(["Span", "Em", "Strong", "Link", "NonStruct"]);
-
-function charMap(settings: ProfileSettings): Map<string, string> {
-  const map = new Map<string, string>();
-  for (const [cp, value] of Object.entries(settings.glyphMap)) {
-    const hex = cp.startsWith("U+") ? cp.slice(2) : cp;
-    const code = Number.parseInt(hex, 16);
-    if (Number.isNaN(code)) continue;
-    map.set(
-      String.fromCodePoint(code),
-      isGlyph(value) ? ` [${value}] ` : value,
-    );
-  }
-  return map;
-}
 
 /**
  * The glyph font leaves zero-width residue beside an icon: a character at a time ("[", "o", "n" ...) with spaces
@@ -65,15 +50,12 @@ export const eolSeparator = (text: string): string =>
 /**
  * Joins items in order [EXTRACT-009]: no separator between items; `" "` items are kept;
  * `hasEOL` adds one space unless the text so far ends in `-`, `–` or `—` (no dehyphenation);
- * control characters are stripped; NFKC applies to U+FB00-U+FB06 only; glyph codepoints from
- * `settings.glyphMap` become `[glyph]` tokens and replacement entries are inserted verbatim;
- * runs of spaces collapse and the result is trimmed.
+ * control characters are stripped; NFKC applies to U+FB00-U+FB06 only; runs of spaces collapse and the result is trimmed.
  */
 export function joinItems(
   items: TextItem[],
   settings: ProfileSettings,
 ): string {
-  const glyphs = charMap(settings);
   let text = "";
   for (const item of settings.glyphFont === undefined
     ? items
@@ -81,16 +63,13 @@ export function joinItems(
     text += item.str;
     if (item.hasEOL) text += eolSeparator(text);
   }
-  text = text
+  return text
     .replace(/\p{Cc}/gu, "")
-    .replace(/[\uFB00-\uFB06]/g, (c) => c.normalize("NFKC"));
-  let out = "";
-  for (const ch of text) out += glyphs.get(ch) ?? ch;
-  out = out.replace(
-    /\[(?:one-action|two-actions|three-actions|reaction|free-action)\]/gi,
-    (t) => t.toLowerCase(),
-  );
-  return out
+    .replace(/[\uFB00-\uFB06]/g, (c) => c.normalize("NFKC"))
+    .replace(
+      /\[(?:one-action|two-actions|three-actions|reaction|free-action)\]/gi,
+      (t) => t.toLowerCase(),
+    )
     .replace(
       /([\p{L}\p{N}])(\[(?:one-action|two-actions|three-actions|reaction|free-action)\])/gu,
       "$1 $2",

@@ -14,7 +14,6 @@ const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   styledHeadingFonts: ["FixtureHeading"],
   sidebarTitleFont: "FixtureSidebar",
-  glyphMap: {},
 };
 const config = {
   books: [],

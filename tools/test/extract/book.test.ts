@@ -33,13 +33,7 @@ const fixtureSettings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   footerFont: "Courier",
   styledHeadingFonts: ["FixtureHeading"],
-  glyphMap: {
-    "U+E100": "one-action",
-    "U+E101": "two-actions",
-    "U+E102": "three-actions",
-    "U+E103": "reaction",
-    "U+E104": "free-action",
-  },
+  glyphFont: "Type3",
 };
 const base = loadConfig();
 const config: BooksConfig = {

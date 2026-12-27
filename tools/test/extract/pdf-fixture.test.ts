@@ -128,14 +128,14 @@ describe("fixture PDF writer", () => {
     expect(labels?.[0]).toBe("");
   });
 
-  it("[EXTRACT-029] icon glyphs decode to U+E100-U+E104", async () => {
+  it("[EXTRACT-029] icon glyphs decode to the glyph tokens", async () => {
     const got = (await items(writeFixture(taggedBook()), 3)).filter(
       (i) => i.str.trim() !== "",
     );
     const after = (head: string): string =>
       got[got.findIndex((i) => i.str === head) + 1]?.str ?? "";
-    expect(after("GLOWMOTH SWARM")).toBe("\u{E101}");
-    expect(after("QUICK TINKER")).toBe("\u{E100}");
+    expect(after("GLOWMOTH SWARM")).toBe("[two-actions]");
+    expect(after("QUICK TINKER")).toBe("[one-action]");
     const doc: FixtureDoc = {
       tagged: false,
       pages: [
@@ -156,9 +156,9 @@ describe("fixture PDF writer", () => {
     const str = (await items(writeFixture(doc), 1))
       .map((i) => i.str.trim())
       .join("");
-    expect(
-      Array.from({ length: str.length }, (_, i) => str.charCodeAt(i)),
-    ).toEqual([0xe100, 0xe101, 0xe102, 0xe103, 0xe104]);
+    expect(str).toBe(
+      "[one-action][two-actions][three-actions][reaction][free-action]",
+    );
   });
 
   it("[EXTRACT-029] the untagged book has no struct tree and no outline", async () => {

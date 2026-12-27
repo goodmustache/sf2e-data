@@ -16,14 +16,6 @@ afterEach(cleanupFixtures);
 
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.9, chapterTabY: 0.9, footerY: 0.05 },
-  glyphMap: {
-    "U+E100": "one-action",
-    "U+E101": "two-actions",
-    "U+E102": "three-actions",
-    "U+E103": "reaction",
-    "U+E104": "free-action",
-    "U+E000": "fi",
-  },
 };
 
 function it_(str: string, o: Partial<TextItem> = {}): TextItem {
@@ -71,15 +63,6 @@ describe("joinItems", () => {
   it("[EXTRACT-009] control chars are stripped and only ligatures get NFKC", () => {
     expect(joinItems([it_("ﬁre\u0007")], settings)).toBe("fire");
     expect(joinItems([it_("①")], settings)).toBe("①");
-  });
-  it("[EXTRACT-009] glyph codepoints become tokens", () => {
-    expect(joinItems([it_("STEPFEAT 2")], settings)).toBe(
-      "STEP [two-actions] FEAT 2",
-    );
-    expect(joinItems([it_("STEP "), it_(""), it_(" FEAT 2")], settings)).toBe(
-      "STEP [two-actions] FEAT 2",
-    );
-    expect(joinItems([it_("re")], settings)).toBe("fire");
   });
   it("[EXTRACT-009] glyphTokens lists tokens in order", () => {
     expect(

@@ -100,7 +100,6 @@ function settings(
   const o = obj(v, path);
   noExtra(o, path, [
     "bands",
-    "glyphMap",
     "footerFont",
     "sidebarTitleFont",
     "glyphFont",
@@ -116,12 +115,6 @@ function settings(
         bands[k] = num(b[k], `${path}.bands.${k}`);
     }
     out.bands = bands as ProfileSettings["bands"];
-  }
-  if (o["glyphMap"] !== undefined || !partial) {
-    const g = obj(o["glyphMap"], `${path}.glyphMap`);
-    out.glyphMap = Object.fromEntries(
-      Object.entries(g).map(([k, x]) => [k, str(x, `${path}.glyphMap.${k}`)]),
-    );
   }
   for (const k of ["footerFont", "sidebarTitleFont", "glyphFont"] as const) {
     if (o[k] !== undefined) out[k] = str(o[k], `${path}.${k}`);
@@ -265,7 +258,6 @@ export function settingsFor(
     ...base,
     ...own,
     bands: { ...base.bands, ...own.bands },
-    glyphMap: { ...base.glyphMap, ...own.glyphMap },
   };
 }
 

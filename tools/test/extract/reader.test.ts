@@ -88,7 +88,7 @@ describe("pdfjs reader", () => {
     expect(body.font).toMatch(/^Helvetica/);
     expect(body.font).not.toMatch(/\+/);
     expect(items.find((i) => i.str === "2")?.font).toMatch(/^Courier/);
-    const icon = items.find((i) => i.str === "");
+    const icon = items.find((i) => i.str === "[two-actions]");
     expect(icon).toBeDefined();
     expect(icon?.font).not.toBe(body.font);
     expect(icon?.font).toBe("Type3");
