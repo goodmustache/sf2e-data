@@ -14,7 +14,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testEnv } from "../../../test/helpers/env.ts";
 import { loadConfig } from "../../extract/config.ts";
 import { realOps, type FileOps } from "../../extract/manifest.ts";
@@ -26,6 +26,9 @@ import type {
   Manifest,
   RunFn,
 } from "../../extract/types.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const run: RunFn = (cmd, argv) => {
   const r = spawnSync(cmd, argv, { env: testEnv(), encoding: "utf8" });

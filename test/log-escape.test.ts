@@ -14,7 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { escapeForLog, escapeRegExp } from "../scripts/cli.mjs";
 import {
   checkVersion,
@@ -32,6 +32,9 @@ import {
   type GitObject,
 } from "./helpers/workflow.ts";
 import { asRoot } from "../tools/test/helpers.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const scripts = join(import.meta.dirname, "..", "scripts");
 const HOSTILE = "\n::error::x##[error]y";

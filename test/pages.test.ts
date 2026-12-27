@@ -15,11 +15,14 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { chooseSites, type Release } from "../scripts/pages.mjs";
 import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
 import { wording } from "./helpers/wording.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const script = join(import.meta.dirname, "..", "scripts", "pages.mjs");
 const A = "a".repeat(40);

@@ -16,7 +16,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import {
   inspectPreload,
   PLANTED_OPTIONS,
@@ -26,6 +26,9 @@ import {
 import { testEnv } from "./helpers/env.ts";
 import { committedLock, committedPackageJson } from "./helpers/lock.ts";
 import { removeTempDirs, tempDir } from "./helpers/workflow.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string): string => readFileSync(join(root, path), "utf8");

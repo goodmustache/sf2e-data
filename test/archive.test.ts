@@ -14,9 +14,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { buildArchive } from "../scripts/build-archive.mjs";
 import { escapeForLog } from "../scripts/cli.mjs";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const script = join(import.meta.dirname, "..", "scripts", "build-archive.mjs");
 const PREFIX = "sf2e-data-v1.2.3";

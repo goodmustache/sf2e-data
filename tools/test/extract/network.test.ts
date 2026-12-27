@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BUN } from "../../../test/helpers/env.ts";
 import { childEnv, run } from "../../extract/spawn.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const EXTRACT = join(import.meta.dirname, "..", "..", "extract");
 

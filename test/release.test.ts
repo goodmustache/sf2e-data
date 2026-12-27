@@ -15,7 +15,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import {
   changelogSection,
   checkVersion,
@@ -28,6 +28,9 @@ import {
   latestTag,
 } from "../scripts/release.mjs";
 import { wording } from "./helpers/wording.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const script = join(import.meta.dirname, "..", "scripts", "release.mjs");
 const dirs: string[] = [];

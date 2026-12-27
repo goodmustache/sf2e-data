@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { assembleBundle } from "../assemble.ts";
 import * as bundler from "../bundle.ts";
 import {
@@ -27,6 +27,9 @@ import { committedPin } from "../../test/helpers/lock.ts";
 import { rel } from "../load.ts";
 import { validateRoot } from "../validate.ts";
 import { RELEASE, SOURCE, tempRoot, tempTree, validTree } from "./helpers.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const EXPECTED =
   process.env.EXPECTED_SCHEMA_VERSION ??

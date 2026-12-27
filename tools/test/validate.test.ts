@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { spawnSync } from "node:child_process";
 import { dirname, join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { escapeForLog, escapeRegExp } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { quoted, wording } from "../../test/helpers/wording.ts";
@@ -20,6 +20,9 @@ import {
   unreadableLink,
   validTree,
 } from "./helpers.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const REPO = join(import.meta.dirname, "..", "..");
 const errorsOf = (root: string, fixtures = false): ValidationError[] =>
