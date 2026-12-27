@@ -1,4 +1,4 @@
-// Tests for docs/specs/data-pipeline.md: the hooks are the guard-git subtree, wired into this repository (DATA-022).
+// Tests for docs/specs/data-pipeline.md: the hooks are the guard-git subtree, wired into this repository (DATA-022, DATA-035, DATA-036).
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -89,7 +89,7 @@ function claudeHook(dir: string, command: string) {
 }
 
 describe("the host runs guard-git from the subtree", () => {
-  it("[DATA-022] settings, setup and the host scripts name guard-git/", () => {
+  it("[DATA-035] [DATA-036] settings, setup and the host scripts name guard-git/", () => {
     expect(PRE_TOOL_USE).toContain(
       '"${CLAUDE_PROJECT_DIR}/guard-git/guard-git.mjs"',
     );
@@ -106,7 +106,7 @@ describe("the host runs guard-git from the subtree", () => {
     );
   });
 
-  it("[DATA-022] settings ask before editing guard-git/, directly or through its links", () => {
+  it("[DATA-036] settings ask before editing guard-git/, directly or through its links", () => {
     const { permissions } = JSON.parse(read(".claude/settings.json")) as {
       permissions: { ask: string[] };
     };
@@ -126,7 +126,7 @@ describe("the host runs guard-git from the subtree", () => {
     ]);
   });
 
-  it("[DATA-022] denies a plain force-push wherever the flag stands, a push with git options that deletes remote branches or sets core.sshCommand, and the diff and log options that write a file or run a program", () => {
+  it("[DATA-036] denies a plain force-push wherever the flag stands, a push with git options that deletes remote branches or sets core.sshCommand, and the diff and log options that write a file or run a program", () => {
     const { deny } = (
       JSON.parse(read(".claude/settings.json")) as {
         permissions: { deny: string[] };
@@ -261,7 +261,7 @@ describe("the host runs guard-git from the subtree", () => {
 });
 
 describe("the environment of repo-guard.mjs's git [RELEASE-014]", () => {
-  it("[RELEASE-014] [DATA-022] reads the index the commit is made from, named by GIT_INDEX_FILE", () => {
+  it("[RELEASE-014] [DATA-035] reads the index the commit is made from, named by GIT_INDEX_FILE", () => {
     const dir = hostRepo();
     const env = testEnv({
       GIT_INDEX_FILE: join(tempDir("guard-git-index-"), "index"),
@@ -280,7 +280,7 @@ describe("the environment of repo-guard.mjs's git [RELEASE-014]", () => {
     expect(git(dir, "rev-list", "--count", "HEAD").stdout).toBe("1\n");
   });
 
-  it("[RELEASE-014] [DATA-022] finds the repository through GIT_DIR and GIT_WORK_TREE", () => {
+  it("[RELEASE-014] [DATA-035] finds the repository through GIT_DIR and GIT_WORK_TREE", () => {
     const dir = hostRepo();
     const gitDir = join(tempDir("guard-git-gitdir-"), "repo.git");
     cpSync(join(dir, ".git"), gitDir, { recursive: true });
@@ -328,7 +328,7 @@ describe("repo-guard without a usable guard-git/", () => {
       { cwd: dir, env: testEnv(), encoding: "utf8", timeout: 20_000 },
     );
 
-  it("[DATA-022] reports a missing guard-git/ in one line", () => {
+  it("[DATA-035] reports a missing guard-git/ in one line", () => {
     const dir = bare();
     const r = guard(dir);
     expect({ status: r.status, stdout: r.stdout }).toEqual({
@@ -342,7 +342,7 @@ describe("repo-guard without a usable guard-git/", () => {
     expect(r.stderr).toContain("guard-git/forbidden.mjs");
   });
 
-  it("[DATA-022] reports a guard-git/forbidden.mjs that throws in one line, with no ##[ in it", () => {
+  it("[DATA-035] reports a guard-git/forbidden.mjs that throws in one line, with no ##[ in it", () => {
     const r = guard(
       bare({
         "forbidden.mjs":
@@ -359,7 +359,7 @@ describe("repo-guard without a usable guard-git/", () => {
     expect(r.stderr).not.toContain("##[");
   });
 
-  it("[DATA-022] reports a guard-git/forbidden.mjs without a forbidden export in one line", () => {
+  it("[DATA-035] reports a guard-git/forbidden.mjs without a forbidden export in one line", () => {
     const r = guard(
       bare({ "forbidden.mjs": "export const other = 1;\n", "log.mjs": null }),
     );
@@ -372,7 +372,7 @@ describe("repo-guard without a usable guard-git/", () => {
     );
   });
 
-  it("[DATA-022] reports a missing guard-git/log.mjs in one line", () => {
+  it("[DATA-035] reports a missing guard-git/log.mjs in one line", () => {
     const dir = bare({ "forbidden.mjs": null });
     const r = guard(dir);
     expect({ status: r.status, stdout: r.stdout }).toEqual({
@@ -386,7 +386,7 @@ describe("repo-guard without a usable guard-git/", () => {
     expect(r.stderr).toContain("guard-git/log.mjs");
   });
 
-  it("[DATA-022] runs as before when guard-git/ is complete", () => {
+  it("[DATA-035] runs as before when guard-git/ is complete", () => {
     const r = guard(bare({ "forbidden.mjs": null, "log.mjs": null }));
     expect({ status: r.status, stdout: r.stdout, stderr: r.stderr }).toEqual({
       status: 0,

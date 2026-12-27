@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for docs/specs/data-pipeline.md: the guard-git/ subtree is outside the host's scans, test run and type check (DATA-022).
+// Tests for docs/specs/data-pipeline.md: the guard-git/ subtree is outside the host's scans, test run and type check (DATA-039).
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,8 +11,8 @@ import { sourceFiles } from "./helpers/regexp-scan.ts";
 // Tests here start processes, which can take seconds on a slow CI runner.
 vi.setConfig({ testTimeout: 30_000 });
 
-describe("the guard-git subtree is excluded [DATA-022]", () => {
-  it("[DATA-022] no source scan reads a file under guard-git/", () => {
+describe("the guard-git subtree is excluded [DATA-039]", () => {
+  it("[DATA-039] no source scan reads a file under guard-git/", () => {
     expect(sourceFiles(["guard-git"], [".ts"]).length).toBeGreaterThan(0);
     for (const [dirs, extensions] of [
       [
@@ -29,7 +29,7 @@ describe("the guard-git subtree is excluded [DATA-022]", () => {
     }
   });
 
-  it("[DATA-022] the test run excludes guard-git/", () => {
+  it("[DATA-039] the test run excludes guard-git/", () => {
     expect(config.test?.exclude).toEqual([
       "**/node_modules/**",
       "**/.git/**",
@@ -37,7 +37,7 @@ describe("the guard-git subtree is excluded [DATA-022]", () => {
     ]);
   });
 
-  it("[DATA-022] the type check includes guard-git/ only through scripts/cli.d.mts", () => {
+  it("[DATA-039] the type check includes guard-git/ only through scripts/cli.d.mts", () => {
     const root = join(import.meta.dirname, "..");
     // Pinned as well as the file list below: tsrs leaves out an included .mjs file while allowJs is off.
     expect(

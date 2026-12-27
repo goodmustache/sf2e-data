@@ -3,7 +3,7 @@
 // Repository hygiene checks (zero dependencies). By default, as CI runs it:
 //   - no source PDFs or raw extraction output are tracked (DATA-006)
 //   - required legal files exist and contain the required notices
-// With --staged, as guard-git/githooks/pre-commit runs it: no source PDFs or raw extraction output are staged (DATA-022).
+// With --staged, as guard-git/githooks/pre-commit runs it: no source PDFs or raw extraction output are staged (DATA-035).
 // With --commits <revisions>, as guard-git/githooks/reference-transaction and CI run it: no commit that `git rev-list <revisions>`
 // lists adds one (DATA-006, DATA-022).
 import { spawnSync } from "node:child_process";

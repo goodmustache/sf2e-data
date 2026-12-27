@@ -555,7 +555,7 @@ describe("bun fmt", () => {
     },
   );
 
-  it("[DATA-022] [DATA-023] the Oxlint commands of lint and format skip guard-git/, which holds a config of its own", () => {
+  it("[DATA-039] [DATA-023] the Oxlint commands of lint and format skip guard-git/, which holds a config of its own", () => {
     for (const script of ["lint", "format"]) {
       const command = /\boxlint ([^&\x27]+)/.exec(pkg.scripts[script]!)![1]!;
       const args = command.split(" ").filter((a) => a !== "" && a !== "--fix");
