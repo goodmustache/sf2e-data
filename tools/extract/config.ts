@@ -6,6 +6,8 @@ import { parse } from "yaml";
 import type {
   BookEntry,
   BooksConfig,
+  OutlineCorrection,
+  OutlineRef,
   Profile,
   ProfileSettings,
   SourceKind,
@@ -136,6 +138,28 @@ function settings(
   return out;
 }
 
+function outlineRef(o: Obj, path: string): OutlineRef {
+  return {
+    title: str(o["title"], `${path}.title`),
+    pdfPage: num(o["pdfPage"], `${path}.pdfPage`),
+  };
+}
+
+function correction(v: unknown, path: string): OutlineCorrection {
+  const o = obj(v, path);
+  noExtra(o, path, ["title", "pdfPage", "as", "under"]);
+  if (o["as"] === undefined && o["under"] === undefined)
+    fail(path, "`as`, `under` or both");
+  const out: OutlineCorrection = outlineRef(o, path);
+  if (o["as"] !== undefined) out.as = str(o["as"], `${path}.as`);
+  if (o["under"] !== undefined) {
+    const under = obj(o["under"], `${path}.under`);
+    noExtra(under, `${path}.under`, ["title", "pdfPage"]);
+    out.under = outlineRef(under, `${path}.under`);
+  }
+  return out;
+}
+
 function book(sha: string, v: unknown, path: string): BookEntry {
   if (!SHA.test(sha)) fail(path, "a 64-hex sha256 key");
   const o = obj(v, path);
@@ -149,6 +173,7 @@ function book(sha: string, v: unknown, path: string): BookEntry {
     "mapPages",
     "sheetPages",
     "ocrPages",
+    "outline",
     "settings",
   ]);
   const id = str(o["id"], `${path}.id`);
@@ -169,6 +194,8 @@ function book(sha: string, v: unknown, path: string): BookEntry {
   for (const k of ["mapPages", "sheetPages", "ocrPages"] as const) {
     if (o[k] !== undefined) entry[k] = list(o[k], `${path}.${k}`, num);
   }
+  if (o["outline"] !== undefined)
+    entry.outline = list(o["outline"], `${path}.outline`, correction);
   if (o["settings"] !== undefined)
     entry.settings = settings(o["settings"], `${path}.settings`, true);
   return entry;

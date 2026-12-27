@@ -22,7 +22,7 @@ import {
   structLevel,
   STYLED_RATIO,
 } from "./headings.ts";
-import { normalizeOutline, skipPages, type Outlined } from "./outline.ts";
+import { key, normalizeOutline, skipPages, type Outlined } from "./outline.ts";
 import type {
   Bbox,
   BookEntry,
@@ -95,13 +95,6 @@ const BOX_TITLE_RATIO = 1.1;
 
 /** A unit in a boxed sidebar at least this many times the body size, and short, is a subheading. */
 const BOX_SUBHEADING_RATIO = 1.15;
-
-/** Match key: case, spacing and parentheses ignored, so a printed level suffix "19TH" matches the outline's "(19th)"; "&" reads as "and", the word either may spell out. */
-const key = (s: string): string =>
-  s
-    .replace(/&/g, "and")
-    .replace(/[\s()]+/g, "")
-    .toLowerCase();
 
 /** Shortest key that a one-letter difference may still match: shorter names differ in too few letters to tell apart. */
 const NEAR_MIN = 6;

@@ -292,6 +292,26 @@ describe("extractBook tagged fixture", () => {
     expect(images).toEqual(["img/p4.png"]);
   });
 
+  it("[EXTRACT-010] the book's outline corrections reach the paths and the page images", async () => {
+    const list = (blocks: Block[]) =>
+      blocks.find(
+        (b) => b.kind === "heading" && b.headings.at(-1) === "List of Hazards",
+      )?.entry;
+    const plain = await extractBook(ctxFor(taggedBook(), {}));
+    expect(list(plain.blocks)).toMatch(/list-of-hazards$/);
+    expect(plain.images).toEqual([]);
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), {
+        outline: [
+          { title: "List of Hazards", pdfPage: 3, as: "Quiet Shores" },
+          { title: "Lamp Tables", pdfPage: 4, as: "Map: Lamp Tables" },
+        ],
+      }),
+    );
+    expect(list(blocks)).toMatch(/list-of-hazards@p2$/);
+    expect(images).toEqual(["img/p4.png"]);
+  });
+
   it("[EXTRACT-019] sheet books get one page-labelled path per page and no path building", async () => {
     const { blocks, images } = await extractBook(
       ctxFor(taggedBook(), { profile: "sheet" }),

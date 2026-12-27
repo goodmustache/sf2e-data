@@ -162,6 +162,16 @@ export interface ProfileSettings {
   // oxlint-disable-next-line typescript/no-redundant-type-constituents
   glyphMap: Record<string, Glyph | string>;
 } // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
+/** An outline node, by its title and page in the PDF. */
+export interface OutlineRef {
+  title: string;
+  pdfPage: number;
+}
+/** A correction of the PDF's outline: the node's new title, its new parent, or both [EXTRACT-010]. */
+export interface OutlineCorrection extends OutlineRef {
+  as?: string;
+  under?: OutlineRef;
+}
 export interface BookEntry {
   sha256: string;
   id: string;
@@ -173,6 +183,7 @@ export interface BookEntry {
   mapPages?: number[];
   sheetPages?: number[];
   ocrPages?: number[];
+  outline?: OutlineCorrection[];
   /** Per-book values merged over the profile's (measured fonts, glyph map, bands). */
   settings?: Partial<ProfileSettings>;
   unregistered?: boolean;

@@ -6,6 +6,7 @@ import { classify } from "./classify.ts";
 import { assignEntries } from "./entries.ts";
 import { dropGeometry } from "./geometry.ts";
 import { joinPage, mergeDropCaps } from "./join.ts";
+import { correctOutline } from "./outline.ts";
 import { applyOverrides } from "./overrides.ts";
 import { pageMap as buildPageMap } from "./pages.ts";
 import { readPdf } from "./pdf/reader.ts";
@@ -98,7 +99,11 @@ export function headingLevelMatches(
 
 export const extractBook: ExtractBook = async (ctx) => {
   const { entry, config, settings } = ctx;
-  const read = await readPdf(ctx.pdfPath);
+  const raw = await readPdf(ctx.pdfPath);
+  const read = {
+    ...raw,
+    outline: correctOutline(raw.outline, entry.outline ?? []),
+  };
   const warnings: string[] = [];
   let doc = read;
   if (entry.profile === "scenario") {

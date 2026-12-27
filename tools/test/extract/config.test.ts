@@ -279,3 +279,65 @@ describe("settings", () => {
     expect(bookSettingsHash(types, entry)).not.toBe(h0);
   });
 });
+
+describe("outline corrections", () => {
+  const load = (outline: string): BooksConfig => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
+    tmps.push(dir);
+    const file = join(dir, "books.yaml");
+    const text = readFileSync(YAML_PATH, "utf8");
+    const at = "    id: player-core\n";
+    expect(text.split(at)).toHaveLength(2);
+    writeFileSync(
+      file,
+      text.replace(at, () => `${at}    outline: ${outline}\n`),
+    );
+    return loadConfig(file);
+  };
+  const player = (config: BooksConfig) => {
+    const entry = config.books.find((b) => b.id === "player-core");
+    if (entry === undefined) throw new Error("player-core missing");
+    return entry;
+  };
+
+  it("[EXTRACT-006] a book's outline corrections are read", () => {
+    const config = load(
+      "[{ title: Lamp, pdfPage: 3, as: Lantern }, { title: Wick, pdfPage: 4, under: { title: Lamp, pdfPage: 3 } }]",
+    );
+    expect(player(config).outline).toEqual([
+      { title: "Lamp", pdfPage: 3, as: "Lantern" },
+      { title: "Wick", pdfPage: 4, under: { title: "Lamp", pdfPage: 3 } },
+    ]);
+  });
+  it.each([
+    ["{ title: Lamp }", /outline: expected a list/],
+    ["[{ pdfPage: 3, as: X }]", /outline\[0\]\.title: /],
+    ["[{ title: Lamp, as: X }]", /outline\[0\]\.pdfPage: /],
+    ["[{ title: Lamp, pdfPage: 3, as: 7 }]", /outline\[0\]\.as: /],
+    ["[{ title: Lamp, pdfPage: 3 }]", /outline\[0\]: expected .*as.*under/],
+    ["[{ title: Lamp, pdfPage: 3, to: X }]", /outline\[0\]\.to: /],
+    [
+      "[{ title: Lamp, pdfPage: 3, under: { title: Wick } }]",
+      /outline\[0\]\.under\.pdfPage: /,
+    ],
+    [
+      "[{ title: Lamp, pdfPage: 3, under: { title: Wick, pdfPage: 4, as: X } }]",
+      /outline\[0\]\.under\.as: /,
+    ],
+  ])(
+    "[EXTRACT-006] the bad outline entry %s is reported by its path",
+    (yaml, error) => {
+      expect(() => load(yaml)).toThrow(error);
+    },
+  );
+  it("[EXTRACT-004] the settings hash changes with an outline correction", () => {
+    const hash = (outline: string): string => {
+      const config = load(outline);
+      return bookSettingsHash(config, player(config));
+    };
+    const one = hash("[{ title: Lamp, pdfPage: 3, as: Lantern }]");
+    const base = loadConfig();
+    expect(one).not.toBe(bookSettingsHash(base, player(base)));
+    expect(hash("[{ title: Lamp, pdfPage: 3, as: Torch }]")).not.toBe(one);
+  });
+});
