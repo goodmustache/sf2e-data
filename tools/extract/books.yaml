@@ -57,6 +57,34 @@ books:
     id: absalom-station
     title: "Starfinder Absalom Station: Center of the Galaxy"
     kind: supplement
+    outline:
+      - title: A Year on Absalom
+        pdfPage: 13
+        as: A Year on Absalom Station
+      - title: Yrtak’s “All You Can Eat” Meatatorium
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: The Armory
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Votazati’s Odds and Ends
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Stalwart Memorial Shooting Range
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Club Nightsky
+        pdfPage: 30
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Joli’s Slop Stand
+        pdfPage: 30
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Eyeswide Detective
+        pdfPage: 133
+        under: { title: Eyeswide Agency, pdfPage: 131 }
+      - title: Eyeswide Gear
+        pdfPage: 134
+        under: { title: Eyeswide Agency, pdfPage: 131 }
     profile: tagged
   195fe4ccf5896410b067936f00c159a250aafb0639265bc9b91aa87e43a6c050:
     id: player-core-errata
