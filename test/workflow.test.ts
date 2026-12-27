@@ -407,10 +407,10 @@ describe("channel independence and permissions [RELEASE-007]", () => {
         expect(s.run ?? "", name).not.toMatch(BUN);
         expect(s.uses ?? "", name).not.toMatch(BUN);
       }
+      const actions = job.steps.filter((s) => s.uses);
+      expect(actions.length).toBeGreaterThan(0);
       expect(
-        job.steps
-          .filter((s) => s.uses)
-          .every((s) => s.uses!.startsWith("actions/download-artifact@")),
+        actions.every((s) => s.uses!.startsWith("actions/download-artifact@")),
       ).toBe(true);
       expect(job.env).toMatchObject({
         GH_REPO: "${{ github.repository }}",

@@ -243,6 +243,7 @@ describe("overrides", () => {
 
   it("[EXTRACT-021] every committed overrides file is valid", () => {
     const files = readdirSync(COMMITTED).filter((f) => f.endsWith(".yaml"));
+    expect(files.length).toBeGreaterThan(0);
     for (const f of files) {
       const id = f.replace(/\.yaml$/, "");
       expect(() => readOverrides(id), f).not.toThrow();

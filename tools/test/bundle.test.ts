@@ -190,6 +190,7 @@ describe("bundling", () => {
   it("[DATA-005] the bundle body is the stable serialization of the assembled ReleaseBundle", () => {
     const { out } = build();
     const [source] = loadRoot(FIXTURE_ROOT).sources;
+    expect(source!.releases.length).toBeGreaterThan(0);
     for (const release of source!.releases) {
       const body = readFileSync(
         join(out, "v1", source!.folder, `${release.folder}.json`),
@@ -207,7 +208,9 @@ describe("bundling", () => {
       readFileSync(join(out, "v1/index.json"), "utf8"),
     ) as Manifest;
     expect(manifest.schemaVersion).toBe(EXPECTED);
-    for (const r of manifest.sources.flatMap((s) => s.releases)) {
+    const releases = manifest.sources.flatMap((s) => s.releases);
+    expect(releases.length).toBeGreaterThan(0);
+    for (const r of releases) {
       expect(
         JSON.parse(readFileSync(join(out, "v1", r.path), "utf8")).schemaVersion,
       ).toBe(EXPECTED);
