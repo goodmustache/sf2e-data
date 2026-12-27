@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { escapeRegExp } from "../../scripts/cli.mjs";
+import { tail } from "./env-scan.ts";
 import { code, sourceFiles } from "./regexp-scan.ts";
 import { callArgs, splitTop, type Arg, type Lexed } from "./source.ts";
 import { root } from "./workflow.ts";
@@ -162,7 +163,7 @@ function calls(
 ): Array<{ name: string; index: number; args: Arg[] }> {
   const out: Array<{ name: string; index: number; args: Arg[] }> = [];
   for (const m of lexed.masked.matchAll(pattern)) {
-    if (/\bfunction\s+$/.test(lexed.masked.slice(0, m.index))) continue;
+    if (/\bfunction\s+$/.test(tail(lexed.masked, m.index))) continue;
     out.push({
       name: m[1]!,
       index: m.index,
@@ -329,7 +330,7 @@ export function violations(source: string, file?: string): string[] {
   const scripts = scriptsReadingPin();
   for (const { name, index, args } of calls(lexed, CHILD_PROCESS_CALL)) {
     if (
-      /\.\s*$/.test(lexed.masked.slice(0, index)) &&
+      /\.\s*$/.test(tail(lexed.masked, index)) &&
       (name === "exec" || name === "fork")
     )
       continue;

@@ -11,7 +11,18 @@ import { sourceFiles } from "./helpers/regexp-scan.ts";
 describe("child process environments in test/ and tools/test/ [RELEASE-010]", () => {
   it("[RELEASE-010] every child process gets an env built from scratch", () => {
     expect(scan(["test", "tools/test"], [".ts"])).toEqual([]);
-  }, 30_000);
+  });
+
+  // The default limit fails a scan that reads the whole text before each "(" or each child-process call.
+  it("[RELEASE-010] the scan reads a file of thousands of calls in linear time", () => {
+    const calls = `f();${" ".repeat(60)}\n`.repeat(4_000);
+    const children =
+      `spawnSync("a", [], { env: {} });${" ".repeat(60)}\n`.repeat(3_000);
+    const source = `const e = testEnv();\n${calls}${children}spawnSync("a", [], { env: e });\nfunction g(e) {}\n`;
+    expect(violations(source)).toEqual([
+      "spawnSync(…) with `env: e`, a `e` in a file where `e` is also a parameter name",
+    ]);
+  });
 
   it("[RELEASE-010] testEnv passes DO_NOT_TRACK only when it is set", () => {
     vi.stubEnv("DO_NOT_TRACK", "1");
