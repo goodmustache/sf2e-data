@@ -133,7 +133,7 @@ export function collectRefs(node: unknown): {
 
 /** An entity and, when it was folded, the files that built it (`Resolved.contributors`). */
 type Written = Pick<Resolved, "json" | "path"> & {
-  contributors?: readonly Pick<Contributor, "path" | "json">[];
+  contributors?: readonly Contributor[];
 };
 
 /**
@@ -142,7 +142,9 @@ type Written = Pick<Resolved, "json" | "path"> & {
  * entity's `path` (its last writer).
  */
 export function latestContributor(
-  entity: Written,
+  entity: Pick<Resolved, "json" | "path"> & {
+    contributors?: readonly Pick<Contributor, "path" | "json">[];
+  },
   holds: (json: Json) => boolean,
 ): string {
   return (
@@ -180,8 +182,9 @@ export interface ClosureOptions {
 }
 
 /**
- * Reference errors for `entities` against `available`. A missing id (or an id-like key) is reported on
- * the latest contributor whose own JSON contains it (`Resolved.contributors`),
+ * Reference errors for `entities` against `available`. A missing id is reported on
+ * the latest contributor that holds it or brings the fault about (`latestCause`),
+ * an id-like key on the latest one that holds it (`latestContributor`), each
  * falling back to the entity's `path`; with `everDefined`, an id in it is reported
  * as removed and any other as unknown; with `outside`, an id it defines is reported as outside the
  * release's sources. Identical (path, message) pairs appear once,
@@ -219,9 +222,7 @@ export function closureErrors(
     }
     for (const id of refs) {
       if (available.has(id) || tainted.has(id)) continue;
-      const where = latestContributor(entity, (j) =>
-        collectRefs(j).refs.has(id),
-      );
+      const where = latestCause(entity, (j) => collectRefs(j).refs.has(id));
       const pair = `${where}\0${id}`;
       if (reported.has(pair)) continue;
       reported.add(pair);
@@ -397,7 +398,12 @@ function scopeOf(
         );
       spellIds.add(sid);
     }
-    if (str(o.toggleId) !== "") toggleIds.add(str(o.toggleId));
+    const toggleId = str(o.toggleId);
+    if (toggleId !== "") {
+      if (toggleIds.has(toggleId))
+        errors.push(`duplicate toggle id \`${toggleId}\`${suffix}`);
+      toggleIds.add(toggleId);
+    }
     if (!isObj(o.choiceSet)) continue;
     // effect.proto: matchesChoice names a ChoiceSet in an *earlier* effect (choiceSets holds only those so far).
     const matches = isObj(o.choiceSet.filter)
@@ -754,9 +760,10 @@ function spellSelectorKeys(node: unknown): Set<string> {
  * DATA-014: `GrantSpellcasting.id` is unique across the entities of the final state, and every
  * SPELL_ATTACK / SPELL_DC key (when set) names a granted id. Grants are collected
  * from every entity, but errors are never reported on entities in `tainted`.
- * `toleratedIds` are grant ids known to exist in skipped releases. Errors name
- * the latest contributor whose own JSON holds the grant id or selector key
- * (`latestContributor`), not just the last writer. (Within one entity, DATA-013 applies: `entityLocalErrors`.)
+ * `toleratedIds` are grant ids known to exist in skipped releases. A grant id error
+ * names the latest contributor whose own JSON holds the id (`latestContributor`), and
+ * a selector key error the latest one that holds the key or brings the fault about
+ * (`latestCause`). (Within one entity, DATA-013 applies: `entityLocalErrors`.)
  */
 export function spellcastingErrors(
   final: ReadonlyMap<string, Resolved>,
@@ -780,9 +787,7 @@ export function spellcastingErrors(
       if (!tainted.has(entityId) && isSpellSelector(o) && str(o.key) !== "") {
         const key = str(o.key);
         keyed.push({
-          path: latestContributor(resolved, (j) =>
-            spellSelectorKeys(j).has(key),
-          ),
+          path: latestCause(resolved, (j) => spellSelectorKeys(j).has(key)),
           key,
         });
       }
@@ -1038,7 +1043,7 @@ const lacksGrenadeTrait = (entity: Json): boolean =>
  * before. A cleared field, or values that are wrong only together, show just in the second.
  */
 function latestCause(
-  { path, contributors }: Resolved,
+  { path, contributors = [] }: Written,
   faulty: (json: Json) => boolean,
   sets: (json: Json) => boolean = faulty,
 ): string {

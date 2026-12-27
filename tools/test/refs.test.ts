@@ -9,7 +9,8 @@ import {
   latestContributor,
   spellcastingErrors,
 } from "../refs.ts";
-import type { Resolved } from "../state.ts";
+import type { Json } from "../load.ts";
+import type { Contributor, Resolved } from "../state.ts";
 import { validateRoot } from "../validate.ts";
 import {
   ENTITY,
@@ -21,6 +22,11 @@ import {
   validTree,
 } from "./helpers.ts";
 
+const written = (path: string, json: Json): Contributor => ({
+  path,
+  json,
+  after: json,
+});
 const indent = (text: string): string => text.replace(/^/gm, "  ").trimEnd();
 const messages = (files: Record<string, string>): string[] =>
   validateRoot(tempRoot(files)).map((e) => e.message);
@@ -123,16 +129,16 @@ describe("reference closure [DATA-011]", () => {
   });
 
   it("a final-state id-like key is reported on the contributor that holds it, once per file", () => {
-    const defining = {
-      path: "/a.yaml",
-      json: { id: "feat.a", x: { fooId: "a" } },
-    };
-    const renamed = { path: "/b.yaml", json: { name: "Renamed" } };
+    const json = { id: "feat.a", x: { fooId: "a" } };
+    const after = { ...json, name: "Renamed" };
+    const defining = { path: "/a.yaml", json };
     const final = {
-      ...defining,
-      json: { ...defining.json, name: "Renamed" },
+      json: after,
       path: "/b.yaml",
-      contributors: [defining, renamed],
+      contributors: [
+        written("/a.yaml", json),
+        { path: "/b.yaml", json: { name: "Renamed" }, after },
+      ],
     };
     const available = new Map([["feat.a", final]]);
     const stray = {
@@ -456,6 +462,43 @@ describe("reference closure [DATA-011]", () => {
         );
       },
     );
+  });
+});
+
+describe("reference closure blames the file that brings a fault about [DATA-011]", () => {
+  /** Three files: the first and second write one field each, the third neither. */
+  const patched = (first: Json, second: Json, both: Json): Resolved => ({
+    json: both,
+    path: "/3.yaml",
+    contributors: [
+      written("/1.yaml", first),
+      { path: "/2.yaml", json: second, after: both },
+      { path: "/3.yaml", json: { name: "Renamed" }, after: both },
+    ],
+  });
+  it.each([
+    [
+      "a selector's target and key",
+      patched(
+        { a: { target: "SELECTOR_TARGET_SKILL" } },
+        { a: { key: "skill.nope" } },
+        { a: { target: "SELECTOR_TARGET_SKILL", key: "skill.nope" } },
+      ),
+      "references unknown id `skill.nope`",
+    ],
+    [
+      "a term's kind and value",
+      patched(
+        { a: { kind: "TERM_KIND_HAS_ENTITY" } },
+        { a: { value: "feat.nope" } },
+        { a: { kind: "TERM_KIND_HAS_ENTITY", value: "feat.nope" } },
+      ),
+      "references unknown id `feat.nope`",
+    ],
+  ])("%s", (_, entity, message) => {
+    expect(closureErrors([entity], new Map())).toEqual([
+      { path: "/2.yaml", message },
+    ]);
   });
 });
 
@@ -1384,6 +1427,34 @@ describe("spellcastingErrors [DATA-014]", () => {
       spellcastingErrors(res({ "feat.b": [sel("SELECTOR_TARGET_SPELL_DC")] })),
     ).toEqual([]);
   });
+  it("[DATA-014] a selector key error is reported on the PATCH that brings it about, not on a later one", () => {
+    const patch = (date: string, mask: string, entity: string) => ({
+      [`demo/${date}/release.yaml`]: RELEASE(date),
+      [`demo/${date}/overrides/feat.example.yaml`]: `targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity:\n  id: feat.example\n${entity}`,
+    });
+    const root = tempRoot(
+      validTree({
+        "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY(
+          "feat.example",
+        ).replace(
+          "category: FEAT_CATEGORY_GENERAL }",
+          "category: FEAT_CATEGORY_GENERAL, prerequisites: { term: { kind: TERM_KIND_PROFICIENCY_AT_LEAST, rank: PROFICIENCY_RANK_TRAINED, selector: { target: SELECTOR_TARGET_SPELL_DC } } } }",
+        ),
+        ...patch(
+          "2026-06-01",
+          "feat.prerequisites.term.selector.key",
+          "  feat: { prerequisites: { term: { kind: TERM_KIND_PROFICIENCY_AT_LEAST, selector: { target: SELECTOR_TARGET_SPELL_DC, key: nope } } } }\n",
+        ),
+        ...patch("2026-09-01", "name", "  name: Renamed\n"),
+      }),
+    );
+    expect(validateRoot(root)).toEqual([
+      {
+        path: join(root, "demo/2026-06-01/overrides/feat.example.yaml"),
+        message: "spell selector key `nope` names no GrantSpellcasting id",
+      },
+    ]);
+  });
   it("skips tainted entities", () => {
     expect(
       spellcastingErrors(res({ "feat.b": [dc("nope")] }), new Set(["feat.b"])),
@@ -2001,6 +2072,21 @@ describe("gear choice references [DATA-013]", () => {
     expect(item([], [[]], bad)).toEqual([
       "WeaponMatch fromChoice `d` names no ChoiceSet in this entity",
     ]);
+  });
+  const toggle = (toggleId: string): Record<string, unknown> =>
+    eff({ activation: "ACTIVATION_TOGGLED", toggleId });
+  it("[DATA-013] a toggle id is unique within one list", () => {
+    expect(local(toggle("glow"), toggle("glow"))).toEqual([
+      "duplicate toggle id `glow`",
+    ]);
+    expect(item([], [[toggle("glow"), toggle("glow")]])).toEqual([
+      "duplicate toggle id `glow` in variant ITEM_GRADE_TACTICAL",
+    ]);
+  });
+  it("[DATA-013] one toggle id in two lists passes", () => {
+    expect(
+      item([toggle("glow")], [[toggle("glow")], [toggle("glow")]]),
+    ).toEqual([]);
   });
   it("[DATA-013] a toggle resolves in its own effects list", () => {
     const toggle = eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t" });
