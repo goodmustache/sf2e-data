@@ -2272,6 +2272,140 @@ describe("buildPaths table-only headings", () => {
       )?.headings,
     ).toEqual(["Lamp Feats", "Lamp Skill Feats"]);
   });
+
+  describe("before a struct heading", () => {
+    const items: OutlineNode[] = [
+      {
+        title: "Chapter 1: Lamp Feats",
+        pdfPage: 2,
+        children: [{ title: "Wick Items", pdfPage: 2, children: [] }],
+      },
+    ];
+    const title = heading(2, "P", "WICK ITEMS", { size: 12 });
+    const after = (
+      between: Unit[],
+      role = "H1",
+      size = 14,
+    ): string[] | undefined =>
+      buildPaths(
+        [
+          heading(2, "P", "LAMP FEATS"),
+          unit(2, "P", BODY),
+          ...between,
+          heading(2, role, "WICK SECTION", { size }),
+          unit(2, "P", BODY),
+        ],
+        items,
+        config,
+        entry,
+      ).at(-1)?.headings;
+    const beside = ["Lamp Feats", "Wick Section"];
+    const under = ["Lamp Feats", "Wick Items", "Wick Section"];
+
+    // Shaped like Tech Core's item sections, each printed after a table with a smaller title of the section's name.
+    it("[EXTRACT-035] a larger struct heading closes the levels that hold only tables", () => {
+      expect(after([title, table(2)])).toEqual(beside);
+      expect(after([title, table(2)], "H3", 12.5)).toEqual(beside);
+      expect(
+        after([
+          title,
+          table(2),
+          heading(2, "P", "WICK KINDS", { size: 11 }),
+          table(2),
+        ]),
+      ).toEqual(beside);
+    });
+
+    it("[EXTRACT-035] a heading of the title's size or smaller, or one with no heading tag, does not close it", () => {
+      expect(after([title, table(2)], "H1", 12)).toEqual(under);
+      expect(after([title, table(2)], "H1", 11)).toEqual(under);
+      expect(after([title, table(2)], "P", 14)).toEqual(under);
+    });
+
+    it("[EXTRACT-035] a level that holds text, itself or in a level under it, or nothing yet stays open", () => {
+      const text = unit(2, "P", BODY);
+      expect(after([title, text])).toEqual(under);
+      expect(after([title, text, table(2)])).toEqual(under);
+      expect(after([title, table(2), text])).toEqual(under);
+      expect(after([title])).toEqual(under);
+      expect(
+        after([
+          title,
+          table(2),
+          heading(2, "P", "WICK KINDS", { size: 11 }),
+          text,
+        ])?.slice(0, 2),
+      ).toEqual(["Lamp Feats", "Wick Items"]);
+    });
+
+    it("[EXTRACT-035] a heading that closes its own table's title holds the subheadings after it", () => {
+      expect(
+        buildPaths(
+          [
+            heading(2, "P", "LAMP FEATS"),
+            unit(2, "P", BODY),
+            title,
+            table(2),
+            heading(2, "H1", "WICK ITEMS", { size: 14 }),
+            unit(2, "P", BODY),
+            heading(2, "H2", "WICK CARE", { size: 11 }),
+            unit(2, "P", BODY),
+          ],
+          items,
+          config,
+          entry,
+        ).at(-1)?.headings,
+      ).toEqual(["Lamp Feats", "Wick Items", "Wick Care"]);
+    });
+
+    it("[EXTRACT-035] a chapter level that holds only tables stays open", () => {
+      expect(
+        buildPaths(
+          [
+            heading(2, "P", "WICK APPENDIX", { size: 12 }),
+            table(2),
+            heading(2, "H1", "WICK SECTION", { size: 14 }),
+          ],
+          items,
+          config,
+          entry,
+        ).at(-1)?.headings,
+      ).toEqual(["Wick Appendix", "Wick Section"]);
+    });
+
+    it("[EXTRACT-035] [EXTRACT-032] a heading in a margin Sect does not close a level outside it", () => {
+      const main = (u: Unit, top: number): Unit => ({
+        ...u,
+        structPath: ["Document", "Sect"],
+        sect: 1,
+        bbox: [50, top - 40, 300, top],
+      });
+      const margin = (u: Unit, top: number): Unit => ({
+        ...u,
+        structPath: ["Document", "Sect"],
+        sect: 2,
+        bbox: [320, top - 20, 420, top],
+      });
+      const placed = buildPaths(
+        [
+          main(heading(2, "P", "LAMP FEATS"), 900),
+          main(unit(2, "P", BODY.repeat(3)), 850),
+          main(title, 800),
+          main(table(2), 750),
+          margin(heading(2, "H1", "WICK SAFETY", { size: 14 }), 600),
+          margin(unit(2, "P", "Never leave a wick burning."), 570),
+        ],
+        items,
+        config,
+        entry,
+      );
+      expect(find(placed, "WICK SAFETY")?.headings).toEqual([
+        "Lamp Feats",
+        "Wick Items",
+        "Wick Safety",
+      ]);
+    });
+  });
 });
 
 describe("buildPaths derived roles", () => {

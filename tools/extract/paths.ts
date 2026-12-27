@@ -1905,13 +1905,17 @@ export function buildPaths(
       });
       continue;
     }
-    // A heading in a margin Sect closes a level outside that Sect by its style or a clearly larger size only, not by its tag.
+    // The levels on top of the path that hold only tables title those tables.
+    const titling = before.slice(
+      before.findLastIndex((l) => l.content !== "tables") + 1,
+    );
+    // Set larger at any ratio, a struct heading closes a level of a lower tag or one that only titles tables. A heading in a margin
+    // Sect closes a level outside that Sect by its style or a clearly larger size only; an open margin level is always of its Sect.
     const byTag = (l: Level): boolean =>
       u.size > (l.size ?? Infinity) &&
-      outranks(u, l.unit) &&
-      (u.sect === undefined ||
-        !margins.has(u.sect) ||
-        (l.margin?.page === u.pdfPage && l.margin.sect === u.sect));
+      (outranks(u, l.unit) ||
+        (structLevel(u.role) > 0 && titling.includes(l))) &&
+      (u.sect === undefined || !margins.has(u.sect) || l.margin !== undefined);
     const closed = stack.findIndex(
       (l) =>
         l.chapter !== true &&
@@ -1920,6 +1924,10 @@ export function buildPaths(
           byTag(l)),
     );
     if (closed >= 0) {
+      // In place of a title over tables at the outline node it was placed under, it takes that title's depth.
+      const top = stack[closed] as Level;
+      if (hit === undefined && top.node === anchor && titling.includes(top))
+        depth = top.depth;
       for (const l of stack.slice(closed)) if (l.node) closedByType.add(l.node);
       stack = stack.slice(0, closed);
     }
