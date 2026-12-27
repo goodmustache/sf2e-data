@@ -1280,7 +1280,9 @@ export function buildPaths(
       order.box.has(prev) &&
       (!order.box.has(u) || u.pdfPage !== prev.pdfPage);
     if (boxEnds && (resume !== undefined || order.moved.has(prev))) {
-      sidebar = undefined;
+      // An art caption moved into a box leaves that box open (`besideCaption`).
+      if (u.sect === undefined || u.sect !== sidebar?.sectNo)
+        sidebar = undefined;
       if (resume !== undefined) stack = resume;
       resume = undefined;
     }
@@ -1415,9 +1417,27 @@ export function buildPaths(
       mainHeading
     )
       sidebar = undefined;
+    // A line set larger than the body but not a heading may still be an art caption (a stat block's name under its picture).
+    const captionSized =
+      !candidate &&
+      u.cells === undefined &&
+      structLevel(u.role) === 0 &&
+      !DERIVED_ROLES.has(u.role) &&
+      u.size > body &&
+      u.text.trim() !== "" &&
+      u.text.length <= MAX_HEADING &&
+      parseEntryHeading(u.text, config.entryTypes) === undefined;
+    const soloArt = !candidate && isSoloArt(u, i);
+    const art = (candidate || captionSized) && isCaption(u, i, body);
+    // An art caption printed beside the box but placed inside it is no part of the box, which goes on after it.
+    const besideCaption =
+      (soloArt || art) &&
+      sidebar !== undefined &&
+      (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right);
     if (
       sidebar?.sect &&
       !sidebar.page &&
+      !besideCaption &&
       (!inSect ||
         (u.sect !== undefined &&
           sidebar.sectNo !== undefined &&
@@ -1467,18 +1487,6 @@ export function buildPaths(
       else out.push(caption);
       continue;
     }
-    // A line set larger than the body but not a heading may still be an art caption (a stat block's name under its picture).
-    const captionSized =
-      !candidate &&
-      u.cells === undefined &&
-      structLevel(u.role) === 0 &&
-      !DERIVED_ROLES.has(u.role) &&
-      u.size > body &&
-      u.text.trim() !== "" &&
-      u.text.length <= MAX_HEADING &&
-      parseEntryHeading(u.text, config.entryTypes) === undefined;
-    const soloArt = !candidate && isSoloArt(u, i);
-    const art = (candidate || captionSized) && isCaption(u, i, body);
     if (labels.has(u) || soloArt || art) {
       out.push({
         ...u,
@@ -1486,7 +1494,7 @@ export function buildPaths(
         role: "Caption",
         caption: true,
         headings:
-          sidebar && !sidebar.untitled
+          sidebar && !sidebar.untitled && !besideCaption
             ? [
                 ...boxPath(),
                 sidebar.title,
@@ -1550,16 +1558,21 @@ export function buildPaths(
         u.font === settings.sidebarTitleFont &&
         text !== "" &&
         !isSentence(text);
-      // On a page all in Sects, a later Sect that opens with a heading in the face of the page's box titles, and holds more than that heading, is a box.
-      const faceTitle =
+      // On a page all in Sects, a later Sect that opens with a heading, and holds more than that heading, is a box when the
+      // heading is in the face of the page's box titles, or has the name of an open level: that box is directly under the level.
+      const opensSect =
         runStart &&
         laterSect &&
         candidate &&
-        boxFaces.has(face(u)) &&
         (sectUnits.get(u.sect ?? -1) ?? 0) > 1;
+      const faceTitle = opensSect && boxFaces.has(face(u));
+      const namesake = stack.findLastIndex((l) =>
+        sameName(key(l.title), key(text)),
+      );
+      const namesakeTitle = opensSect && namesake >= 0;
       const sectTitle =
         runStart &&
-        (afterMain || faceTitle) &&
+        (afterMain || faceTitle || namesakeTitle) &&
         !sidebar &&
         text !== "" &&
         text.length <= MAX_HEADING &&
@@ -1632,10 +1645,12 @@ export function buildPaths(
             ? opened.get(node.parent)?.slice(0, -1)
             : undefined;
         const base =
-          home?.parent === undefined
-            ? (beside ??
-              (node === undefined ? undefined : besideOpen(node, u, n)))
-            : opened.get(home.parent);
+          namesakeTitle && !node
+            ? path().slice(0, namesake + 1)
+            : home?.parent === undefined
+              ? (beside ??
+                (node === undefined ? undefined : besideOpen(node, u, n)))
+              : opened.get(home.parent);
         sidebar = {
           title,
           size: u.size,

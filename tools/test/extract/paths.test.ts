@@ -960,6 +960,153 @@ describe("buildPaths numbered Sects", () => {
     expect(placed[4]?.headings).toEqual(["List of Hazards", "Wick Care"]);
   });
 
+  describe("a heading of a later Sect with the name of an open level", () => {
+    const titled = (
+      n: number,
+      text: string,
+      bbox: [number, number, number, number],
+      extra: Partial<Unit> = {},
+    ): Unit =>
+      boxed(3, n, text, bbox, { font: "FixtureHeading", size: 14, ...extra });
+    const rowOutline: OutlineNode[] = [
+      { title: "Wick Row", pdfPage: 2, children: [] },
+      { title: "Lamp Market", pdfPage: 5, children: [] },
+    ];
+    const column: [number, number, number, number] = [65, 51, 285, 400];
+    const before = [
+      heading(2, "H1", "WICK ROW"),
+      unit(2, "P", BODY),
+      titled(1, "ODD GLOWS", [65, 410, 200, 424], { role: "H2" }),
+      boxed(3, 1, BODY, column),
+    ];
+    const boxTitle = titled(2, "WICK ROW", [308, 711, 351, 723]);
+    const first = boxed(3, 2, "Keep the oil dry.", [308, 579, 509, 696]);
+    const last = boxed(3, 2, "Trim the wick at dusk.", [308, 159, 509, 408]);
+    const read = (us: Unit[]): Placed[] =>
+      buildPaths(us, rowOutline, config, entry);
+
+    it("[EXTRACT-032] titles a box directly under that level", () => {
+      const placed = read([...before, boxTitle, first, last]);
+      expect(find(placed, "ODD GLOWS")?.headings).toEqual([
+        "Wick Row",
+        "Odd Glows",
+      ]);
+      expect(find(placed, "WICK ROW", 1)).toMatchObject({
+        headings: ["Wick Row", "Wick Row"],
+        sidebar: "Wick Row",
+        heading: { level: 2, source: "sidebar" },
+      });
+      for (const u of [first, last])
+        expect(find(placed, u.text)).toMatchObject({
+          headings: ["Wick Row", "Wick Row"],
+          sidebar: "Wick Row",
+        });
+    });
+
+    it("[EXTRACT-032] leaves the next page's text to the level open before the box", () => {
+      const placed = read([
+        ...before,
+        boxTitle,
+        first,
+        unit(4, "P", "The glows go on here."),
+      ]);
+      const after = find(placed, "The glows go on here.");
+      expect(after?.headings).toEqual(["Wick Row", "Odd Glows"]);
+      expect(after?.sidebar).toBeUndefined();
+    });
+
+    it.each([
+      [
+        "it is alone in its Sect",
+        [...before, boxTitle, boxed(3, 3, BODY, [308, 579, 509, 696])],
+      ],
+      [
+        "its Sect is the page's first",
+        [
+          ...before.slice(0, 2),
+          titled(1, "WICK ROW", [308, 711, 351, 723]),
+          boxed(3, 1, "Keep the oil dry.", [308, 579, 509, 696]),
+        ],
+      ],
+      [
+        "it does not open its Sect",
+        [...before, boxed(3, 2, BODY, [308, 725, 509, 740]), boxTitle, first],
+      ],
+    ])("[EXTRACT-032] is no box title when %s", (_, us) => {
+      expect(find(read(us), "WICK ROW", 1)?.sidebar).toBeUndefined();
+    });
+
+    it("[EXTRACT-032] is no box title when no open level has its name", () => {
+      const placed = read([
+        ...before,
+        titled(2, "OIL ROW", [308, 711, 351, 723]),
+        first,
+      ]);
+      expect(find(placed, "OIL ROW")?.sidebar).toBeUndefined();
+      expect(find(placed, first.text)?.sidebar).toBeUndefined();
+    });
+
+    // A box that holds most of its page's text stays where it is read, as does a caption read inside it.
+    const beforeMost = [
+      ...before.slice(0, -1),
+      boxed(3, 1, "It glows.", column),
+    ];
+    // The name of the next page's stat block, printed under its picture.
+    const creature = [heading(4, "H1", "HUSK CREATURE 3"), unit(4, "P", BODY)];
+    const label = (bbox: [number, number, number, number]): Unit =>
+      titled(4, "HUSK", bbox, { size: 12 });
+
+    const beside = label([236, 516, 256, 526]);
+    it.each([
+      ["read inside it", [first, beside, last]],
+      ["read after it", [first, last, beside]],
+      ["beside its right edge", [first, label([520, 516, 540, 526]), last]],
+    ])(
+      "[EXTRACT-032] goes on after a caption printed beside its box and %s",
+      (_, us) => {
+        const placed = read([...beforeMost, boxTitle, ...us, ...creature]);
+        expect(find(placed, "HUSK")).toMatchObject({
+          caption: true,
+          headings: ["Wick Row", "Odd Glows"],
+        });
+        expect(find(placed, last.text)).toMatchObject({
+          headings: ["Wick Row", "Wick Row"],
+          sidebar: "Wick Row",
+        });
+      },
+    );
+
+    it("[EXTRACT-032] ends at a caption printed in its box's column", () => {
+      const placed = read([
+        ...beforeMost,
+        boxTitle,
+        first,
+        label([320, 540, 360, 552]),
+        last,
+        ...creature,
+      ]);
+      expect(find(placed, "HUSK")).toMatchObject({
+        caption: true,
+        headings: ["Wick Row", "Odd Glows"],
+      });
+      expect(find(placed, last.text)?.sidebar).toBeUndefined();
+    });
+
+    it("[EXTRACT-032] ends at text of another Sect printed beside it", () => {
+      const placed = read([
+        ...beforeMost,
+        boxTitle,
+        first,
+        boxed(3, 4, "The alley is dark.", [236, 516, 256, 526]),
+        ...creature,
+      ]);
+      expect(find(placed, "The alley is dark.")).toMatchObject({
+        headings: ["Wick Row", "Odd Glows"],
+      });
+      expect(find(placed, "The alley is dark.")?.sidebar).toBeUndefined();
+    });
+  });
+
   const wickOutline: OutlineNode[] = [
     {
       title: "Chapter 1: Lamps",
