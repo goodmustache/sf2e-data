@@ -4,12 +4,12 @@ import { createHash } from "node:crypto";
 /** Bump a stage's number when a change alters that stage's output. */
 export const STAGE_VERSIONS: Record<string, number> = {
   reader: 2,
-  pages: 2,
-  join: 5,
-  paths: 17,
+  pages: 3,
+  join: 6,
+  paths: 18,
   entries: 6,
   tables: 2,
-  profiles: 4,
+  profiles: 5,
   assemble: 4,
   classify: 2,
   overrides: 1,

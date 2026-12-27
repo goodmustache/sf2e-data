@@ -64,7 +64,7 @@ expectations:
     page: "276"
     pdfPage: 277
     kind: heading
-    textSha: "9290d236"
+    textSha: 9290d236
   - name: spell-with-icon
     book: player-core
     find: Analyze Target
@@ -119,7 +119,7 @@ expectations:
     find: Sovereign Harrier
     headings:
       [
-        "GM’s Arsenal",
+        GM’s Arsenal,
         Azlanti Star Empire,
         Common Actions and Features,
         Sovereign Harrier,
@@ -254,12 +254,12 @@ expectations:
     textSha: 2de7b889
   - name: absalom-three-action-ability
     book: absalom-station
-    id: absalom-station/alien-archive/infestations/terminite-queen@p106#stat-block-3
+    id: absalom-station/alien-archive/infestations/terminite-queen#stat-block-11
     headings: [Alien Archive, Infestations, Terminite Queen]
     page: "107"
     pdfPage: 108
     kind: stat-block
-    textSha: 3fcc70c3
+    textSha: 12d836c2
   - name: absalom-heading-words
     book: absalom-station
     find: Assistant Regional Manager
@@ -267,19 +267,19 @@ expectations:
     pdfPage: 122
     kind: heading
     textSha: c2bea53e
-  - name: absalom-ancestry-stat-box
+  - name: absalom-ancestry-section
     book: absalom-station
-    id: absalom-station/ancestries/gnarefuroid-rare@p144#rules-3
-    headings: [Ancestries, Gnarefuroid (Rare)]
-    page: "145"
-    pdfPage: 146
+    id: absalom-station/ancestries/gnarefuroid-rare/physical-description#rules-1
+    headings: [Ancestries, Gnarefuroid (Rare), Physical Description]
+    page: "144"
+    pdfPage: 145
     kind: rules
-    textSha: 7a19e079
-  - name: absalom-mixed-size-ancestry-title
+    textSha: a3c386d6
+  - name: absalom-ancestry-feat
     book: absalom-station
     id: absalom-station/ancestries/nuar-uncommon/nuar-ancestry-feats/1st-level/nuar-lore@p153#heading-1
     headings:
-      [Ancestries, Nuar (Uncommon), Nuar Ancestry Feats, 1st Level, Nuar Lore]
+      [Ancestries, Nuar (Uncommon), Nuar Ancestry Feats, "1st Level", Nuar Lore]
     page: "153"
     pdfPage: 154
     kind: heading
@@ -326,7 +326,7 @@ expectations:
     page: "12"
     pdfPage: 12
     kind: form
-  - name: absalom-chapter-title-one-level
+  - name: absalom-section
     book: absalom-station
     id: absalom-station/welcome-to-absalom-station/getting-around#heading-1
     headings: [Welcome to Absalom Station!, Getting Around]
@@ -336,7 +336,7 @@ expectations:
     textSha: 4c08f54c
   - name: absalom-ancestries-chapter
     book: absalom-station
-    id: absalom-station/ancestries/gnarefuroid-rare@p144#heading-1
+    id: absalom-station/ancestries/gnarefuroid-rare#heading-1
     headings: [Ancestries, Gnarefuroid (Rare)]
     page: "144"
     pdfPage: 145
@@ -552,7 +552,7 @@ expectations:
   - name: tech-core-merge-rename-case
     book: tech-core
     id: tech-core/gm-s-arsenal/pact-worlds/symbiotic-oma#heading-2
-    headings: ["GM’s Arsenal", Pact Worlds, Symbiotic OMA]
+    headings: [GM’s Arsenal, Pact Worlds, Symbiotic OMA]
     page: "229"
     pdfPage: 230
     kind: heading
@@ -586,7 +586,7 @@ expectations:
     pdfPage: 214
     kind: heading
     textSha: b3b0bd34
-  - name: absalom-minor-heading
+  - name: absalom-item
     book: absalom-station
     id: absalom-station/factions/stewards/stewards-items/grenades/aural-grenade@p140#heading-1
     headings: [Factions, Stewards, Stewards Items, Grenades, Aural Grenade]
@@ -663,7 +663,7 @@ expectations:
     page: "33"
     pdfPage: 34
     kind: table
-    textSha: "141f4326"
+    textSha: 141f4326
   - name: player-core-melee-table-last-row-in-footer-band
     book: player-core
     id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264#table-2
@@ -886,7 +886,7 @@ expectations:
     page: "32"
     pdfPage: 33
     kind: rules
-    textSha: "5d3331f2"
+    textSha: 5d3331f2
   - name: galaxy-guide-hellknight-label
     book: galaxy-guide
     id: galaxy-guide/factions-in-the-galaxy/hellknights/hellknight#caption-1
@@ -903,7 +903,7 @@ expectations:
     page: "114"
     pdfPage: 115
     kind: heading
-    textSha: "0c470b9b"
+    textSha: 0c470b9b
   - name: galaxy-guide-xenodruid-label
     book: galaxy-guide
     id: galaxy-guide/factions-in-the-galaxy/xenowardens/xenodruid/xenodruid-dedication@p122#caption-1
@@ -912,7 +912,7 @@ expectations:
     page: "122"
     pdfPage: 123
     kind: caption
-    textSha: "7f63c560"
+    textSha: 7f63c560
   - name: galaxy-guide-xenodruid-dedication-after-label
     book: galaxy-guide
     id: galaxy-guide/factions-in-the-galaxy/xenowardens/xenodruid/xenodruid-dedication@p122#rules-3
@@ -953,7 +953,7 @@ expectations:
     page: "398"
     pdfPage: 399
     kind: rules
-    textSha: "1c7898e1"
+    textSha: 1c7898e1
   - name: galaxy-guide-archetype-closes-section
     book: galaxy-guide
     id: galaxy-guide/factions-in-the-galaxy/abadarcorp/abadarcorp-rep@p108#heading-1
@@ -970,3 +970,274 @@ expectations:
     pdfPage: 126
     kind: heading
     textSha: 811f9e92
+  - name: absalom-chapter-the-puddles
+    book: absalom-station
+    id: absalom-station/the-puddles#heading-1
+    headings: [The Puddles]
+    page: "14"
+    pdfPage: 15
+    kind: heading
+    textSha: 1b66456e
+  - name: absalom-chapter-little-akiton
+    book: absalom-station
+    id: absalom-station/little-akiton#heading-1
+    headings: [Little Akiton]
+    page: "18"
+    pdfPage: 19
+    kind: heading
+    textSha: "86182e55"
+  - name: absalom-chapter-fogtown
+    book: absalom-station
+    id: absalom-station/fogtown#heading-1
+    headings: [Fogtown]
+    page: "22"
+    pdfPage: 23
+    kind: heading
+    textSha: 3f05ba32
+  - name: absalom-chapter-vesk-quarter
+    book: absalom-station
+    id: absalom-station/vesk-quarter#heading-1
+    headings: [Vesk Quarter]
+    page: "26"
+    pdfPage: 27
+    kind: heading
+    textSha: be8ffe60
+  - name: absalom-chapter-synthhaven
+    book: absalom-station
+    id: absalom-station/synthhaven#heading-1
+    headings: [Synthhaven]
+    page: "30"
+    pdfPage: 31
+    kind: heading
+    textSha: 75f17e40
+  - name: absalom-chapter-cosmonastery-of-the-empty-orbit
+    book: absalom-station
+    id: absalom-station/cosmonastery-of-the-empty-orbit#heading-1
+    headings: [Cosmonastery of the Empty Orbit]
+    page: "34"
+    pdfPage: 35
+    kind: heading
+    textSha: fbe1442b
+  - name: absalom-chapter-drifter-s-end
+    book: absalom-station
+    id: absalom-station/drifter-s-end#heading-1
+    headings: [Drifter’s End]
+    page: "38"
+    pdfPage: 39
+    kind: heading
+    textSha: 15b34edd
+  - name: absalom-chapter-lorespire-complex
+    book: absalom-station
+    id: absalom-station/lorespire-complex#heading-1
+    headings: [Lorespire Complex]
+    page: "42"
+    pdfPage: 43
+    kind: heading
+    textSha: f04f766b
+  - name: absalom-chapter-freemarkets
+    book: absalom-station
+    id: absalom-station/freemarkets#heading-1
+    headings: [Freemarkets]
+    page: "46"
+    pdfPage: 47
+    kind: heading
+    textSha: dc6e71d3
+  - name: absalom-chapter-bluerise-tower
+    book: absalom-station
+    id: absalom-station/bluerise-tower#heading-1
+    headings: [Bluerise Tower]
+    page: "50"
+    pdfPage: 51
+    kind: heading
+    textSha: cd409003
+  - name: absalom-chapter-golden-vault
+    book: absalom-station
+    id: absalom-station/golden-vault#heading-1
+    headings: [Golden Vault]
+    page: "54"
+    pdfPage: 55
+    kind: heading
+    textSha: 5dd6712b
+  - name: absalom-chapter-jatembe-park
+    book: absalom-station
+    id: absalom-station/jatembe-park#heading-1
+    headings: [Jatembe Park]
+    page: "58"
+    pdfPage: 59
+    kind: heading
+    textSha: f120fc37
+  - name: absalom-chapter-arcanamirium
+    book: absalom-station
+    id: absalom-station/arcanamirium#heading-1
+    headings: [Arcanamirium]
+    page: "62"
+    pdfPage: 63
+    kind: heading
+    textSha: f9288cd9
+  - name: absalom-chapter-nyori-palisades
+    book: absalom-station
+    id: absalom-station/nyori-palisades#heading-1
+    headings: [Nyori Palisades]
+    page: "66"
+    pdfPage: 67
+    kind: heading
+    textSha: bdead81e
+  - name: absalom-chapter-bastion
+    book: absalom-station
+    id: absalom-station/bastion#heading-1
+    headings: [Bastion]
+    page: "70"
+    pdfPage: 71
+    kind: heading
+    textSha: 40b792cc
+  - name: absalom-chapter-botscrap
+    book: absalom-station
+    id: absalom-station/botscrap#heading-1
+    headings: [Botscrap]
+    page: "74"
+    pdfPage: 75
+    kind: heading
+    textSha: c6e30203
+  - name: absalom-chapter-conduit
+    book: absalom-station
+    id: absalom-station/conduit#heading-1
+    headings: [Conduit]
+    page: "78"
+    pdfPage: 79
+    kind: heading
+    textSha: 1c57e5c7
+  - name: absalom-chapter-downlow
+    book: absalom-station
+    id: absalom-station/downlow#heading-1
+    headings: [Downlow]
+    page: "82"
+    pdfPage: 83
+    kind: heading
+    textSha: "4464e61d"
+  - name: absalom-chapter-sparks
+    book: absalom-station
+    id: absalom-station/sparks#heading-1
+    headings: [Sparks]
+    page: "86"
+    pdfPage: 87
+    kind: heading
+    textSha: dc59eef6
+  - name: absalom-chapter-starstone-reactor
+    book: absalom-station
+    id: absalom-station/starstone-reactor#heading-1
+    headings: [Starstone Reactor]
+    page: "90"
+    pdfPage: 91
+    kind: heading
+    textSha: cd6ffbe9
+  - name: absalom-chapter-the-armada
+    book: absalom-station
+    id: absalom-station/the-armada#heading-1
+    headings: [The Armada]
+    page: "94"
+    pdfPage: 95
+    kind: heading
+    textSha: 72b4f1a3
+  - name: absalom-chapter-alien-archive
+    book: absalom-station
+    id: absalom-station/alien-archive#heading-1
+    headings: [Alien Archive]
+    page: "98"
+    pdfPage: 99
+    kind: heading
+    textSha: "7e21d649"
+  - name: absalom-chapter-factions
+    book: absalom-station
+    id: absalom-station/factions#heading-1
+    headings: [Factions]
+    page: "116"
+    pdfPage: 117
+    kind: heading
+    textSha: 6c07f717
+  - name: absalom-chapter-glossary-and-index
+    book: absalom-station
+    id: absalom-station/glossary-and-index#heading-1
+    headings: [Glossary and Index]
+    page: "156"
+    pdfPage: 157
+    kind: heading
+    textSha: b4b15424
+  - name: absalom-renamed-outline-node
+    book: absalom-station
+    id: absalom-station/welcome-to-absalom-station/a-year-on-absalom-station/abadius#heading-1
+    headings:
+      ["Welcome to Absalom Station!", A Year on Absalom Station, Abadius]
+    page: "12"
+    pdfPage: 13
+    kind: heading
+    textSha: "e38423b3"
+  - name: absalom-moved-outline-node
+    book: absalom-station
+    id: absalom-station/vesk-quarter/landmarks/club-nightsky#heading-1
+    headings: [Vesk Quarter, Landmarks, Club Nightsky]
+    page: "29"
+    pdfPage: 30
+    kind: heading
+    textSha: "e6229eb5"
+  - name: absalom-moved-archetype
+    book: absalom-station
+    id: absalom-station/factions/eyeswide-agency/eyeswide-detective/eyeswide-detective-dedication@p132#heading-1
+    headings:
+      [
+        Factions,
+        Eyeswide Agency,
+        Eyeswide Detective,
+        Eyeswide Detective Dedication,
+      ]
+    page: "132"
+    pdfPage: 133
+    kind: heading
+    textSha: 3dfeaff5
+  - name: absalom-art-caption
+    book: absalom-station
+    id: absalom-station/welcome-to-absalom-station/transit/vehicle-rentals#caption-1
+    headings: ["Welcome to Absalom Station!", Transit, Vehicle Rentals]
+    page: "8"
+    pdfPage: 9
+    kind: caption
+    textSha: b5a08aeb
+  - name: absalom-namesake-box
+    book: absalom-station
+    id: absalom-station/little-akiton/little-akiton@p19#sidebar-1
+    headings: [Little Akiton, Little Akiton]
+    page: "19"
+    pdfPage: 20
+    kind: sidebar
+    textSha: 8a0be324
+  - name: gm-core-namesake-box
+    book: gm-core
+    id: gm-core/the-pact-worlds/aballon/aballon@p152#sidebar-1
+    headings: [The Pact Worlds, Aballon, Aballon]
+    page: "152"
+    pdfPage: 153
+    kind: sidebar
+    textSha: f68bde61
+  - name: galaxy-guide-namesake-box
+    book: galaxy-guide
+    id: galaxy-guide/factions-in-the-galaxy/abadarcorp/abadarcorp@p106#sidebar-1
+    headings: [Factions in the Galaxy, Abadarcorp, AbadarCorp]
+    page: "106"
+    pdfPage: 107
+    kind: sidebar
+    textSha: "9ecab36e"
+  - name: tech-core-space-at-style-change
+    book: tech-core
+    id: tech-core/tech-classes/technomancer/programming-languages/dps#rules-5
+    headings: [Tech Classes, Technomancer, Programming Languages, "DPS++"]
+    page: "53"
+    pdfPage: 54
+    kind: rules
+    textSha: abc1a7c9
+  - name: absalom-moved-gear
+    book: absalom-station
+    id: absalom-station/factions/eyeswide-agency/eyeswide-gear#heading-1
+    headings: [Factions, Eyeswide Agency, Eyeswide Gear]
+    page: "133"
+    pdfPage: 134
+    kind: heading
+    textSha: 4d61a4da

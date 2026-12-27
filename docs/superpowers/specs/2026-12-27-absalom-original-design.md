@@ -63,5 +63,5 @@ The corpus of Absalom Station comes from the original PDF, read like every other
 
 ## Limits
 
-- The trait line on 24, 44 and 80 follows the first paragraph, as tagged.
+- The trait line on 20, 24, 28, 32, 36, 40, 44 and 80 follows the first paragraph, as tagged.
 - A real heading set exactly like a label on art, with no outline node, would be read as a caption. None is in the seven books.
