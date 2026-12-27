@@ -2002,6 +2002,21 @@ describe("gear choice references [DATA-013]", () => {
       "WeaponMatch fromChoice `d` names no ChoiceSet in this entity",
     ]);
   });
+  const toggle = (toggleId: string): Record<string, unknown> =>
+    eff({ activation: "ACTIVATION_TOGGLED", toggleId });
+  it("[DATA-013] a toggle id is unique within one list", () => {
+    expect(local(toggle("glow"), toggle("glow"))).toEqual([
+      "duplicate toggle id `glow`",
+    ]);
+    expect(item([], [[toggle("glow"), toggle("glow")]])).toEqual([
+      "duplicate toggle id `glow` in variant ITEM_GRADE_TACTICAL",
+    ]);
+  });
+  it("[DATA-013] one toggle id in two lists passes", () => {
+    expect(
+      item([toggle("glow")], [[toggle("glow")], [toggle("glow")]]),
+    ).toEqual([]);
+  });
   it("[DATA-013] a toggle resolves in its own effects list", () => {
     const toggle = eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t" });
     const t = term({ kind: "TERM_KIND_TOGGLE_ACTIVE", value: "t" });

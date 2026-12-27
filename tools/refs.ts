@@ -397,7 +397,12 @@ function scopeOf(
         );
       spellIds.add(sid);
     }
-    if (str(o.toggleId) !== "") toggleIds.add(str(o.toggleId));
+    const toggleId = str(o.toggleId);
+    if (toggleId !== "") {
+      if (toggleIds.has(toggleId))
+        errors.push(`duplicate toggle id \`${toggleId}\`${suffix}`);
+      toggleIds.add(toggleId);
+    }
     if (!isObj(o.choiceSet)) continue;
     // effect.proto: matchesChoice names a ChoiceSet in an *earlier* effect (choiceSets holds only those so far).
     const matches = isObj(o.choiceSet.filter)
