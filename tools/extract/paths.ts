@@ -630,9 +630,19 @@ export function buildPaths(
     }
     return false;
   };
+  /** Whether a trait line is printed directly under the line, overlapping it, at most the line's own size below: the line is an entry's title. */
+  const overTraits = (u: Unit): boolean =>
+    (byPage.get(u.pdfPage) ?? []).some(
+      (t) =>
+        t.role === "TraitLine" &&
+        t.bbox[0] < u.bbox[2] &&
+        t.bbox[2] > u.bbox[0] &&
+        t.bbox[1] < u.bbox[1] &&
+        u.bbox[1] - t.bbox[3] <= u.size,
+    );
   /**
    * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one
-   * (unless the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
+   * (unless a trait line is directly under it or the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
    * with no other text after it. A line of that run is a heading when it is the first on its page, counting struct headings and its own
    * entry heading, to name an outline node there, part of a title wrapped over the lines beside it, a chapter's title (`titleUnits`),
    * the only line of its page, the title of a group of rows in a table of its chapter, or the run's last line with its own entry as the
@@ -652,7 +662,10 @@ export function buildPaths(
       return head !== undefined && key(head.name) === k;
     };
     const rest = kept.slice(i + 1);
-    if ([-1, 0, 1].some((d) => statNames.get(u.pdfPage + d)?.has(k) === true)) {
+    if (
+      !overTraits(u) &&
+      [-1, 0, 1].some((d) => statNames.get(u.pdfPage + d)?.has(k) === true)
+    ) {
       const next = rest.find(
         (x) => x.pdfPage !== u.pdfPage || own(x) || isCandidate(x, body),
       );

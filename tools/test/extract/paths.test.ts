@@ -3558,6 +3558,47 @@ describe("buildPaths art captions", () => {
     );
   });
 
+  it("[EXTRACT-039] a styled line repeating a stat block's name with a trait line directly under it is a heading", () => {
+    const placedWith = (traits: Unit["bbox"], role = "TraitLine"): Placed[] =>
+      buildPaths(
+        [
+          heading(2, "H1", "LAMP MOTHS", { size: 24 }),
+          statHead(2, "GLOW MOTH CREATURE 2"),
+          unit(2, "P", BODY),
+          unit(2, "P", "GLOW MOTH", {
+            font: "FixtureHeading",
+            size: 24,
+            bbox: [50, 400, 200, 424],
+          }),
+          unit(2, role, "COMPANION", { bbox: traits }),
+          unit(2, "P", "It follows the light."),
+        ],
+        ol,
+        config,
+        entry,
+      );
+    for (const under of [
+      [50, 366, 120, 376],
+      [190, 391, 260, 401],
+    ] as Unit["bbox"][]) {
+      const placed = placedWith(under);
+      expect(find(placed, "GLOW MOTH")?.heading).toBeDefined();
+      expect(placed.at(-1)?.headings).toEqual(["Lamp Moths", "Glow Moth"]);
+    }
+    for (const apart of [
+      [50, 365, 120, 375],
+      [300, 380, 370, 390],
+      [10, 380, 40, 390],
+      [50, 430, 120, 440],
+    ] as Unit["bbox"][]) {
+      const placed = placedWith(apart);
+      expect(find(placed, "GLOW MOTH")?.role).toBe("Caption");
+      expect(placed.at(-1)?.headings).toEqual(["Lamp Moths"]);
+    }
+    const other = placedWith([50, 380, 120, 390], "P");
+    expect(find(other, "GLOW MOTH")?.role).toBe("Caption");
+  });
+
   it("[EXTRACT-039] a styled line repeating a feat's name is not taken for a caption", () => {
     const us = [
       heading(2, "H1", "LAMP MOTHS"),
