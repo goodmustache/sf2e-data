@@ -18,7 +18,6 @@ import {
   cleanupFixtures,
   scenarioDoc,
   taggedBook,
-  untaggedPuaBook,
   webErrata,
   writeFixture,
 } from "../pdf-fixture.ts";
@@ -344,18 +343,6 @@ describe("extractBook overprints", () => {
 });
 
 describe("extractBook other profiles", () => {
-  it("[EXTRACT-016] untaggedPuaBook through absalom yields needsReview headings", async () => {
-    const { blocks, report } = await extractBook(
-      ctxFor(untaggedPuaBook(), { profile: "absalom", kind: "supplement" }),
-    );
-    const heads = byKind(blocks, "heading");
-    expect(heads.length).toBeGreaterThan(0);
-    expect(heads.every((h) => h.needsReview?.includes("absalom-heading"))).toBe(
-      true,
-    );
-    expect(report.needsReview).toBeGreaterThan(0);
-  });
-
   it("[EXTRACT-018] errata pages become errata-item blocks with no printed page", async () => {
     const { blocks, pageMap } = await extractBook(
       ctxFor(webErrata(), { profile: "web", kind: "errata" }),

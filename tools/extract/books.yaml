@@ -175,23 +175,6 @@ profiles:
     glyphFont: Pathfinder-Icons
     footerFont: Audiowide-Regular
     styledHeadingFonts: [GoodOT-CondBold]
-  absalom:
-    bands:
-      {
-        sideTabX: 0.8925,
-        headerY: 0.9468,
-        chapterTabY: 0.9468,
-        footerY: 0.05109,
-      }
-    glyphMap:
-      {
-        "U+0230": one-action,
-        "U+E002": two-actions,
-        "U+E001": three-actions,
-        "U+E003": free-action,
-        "U+E004": reaction,
-        "U+E000": fi,
-      }
   scenario:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
     glyphMap: {}

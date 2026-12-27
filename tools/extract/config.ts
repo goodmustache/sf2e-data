@@ -15,7 +15,6 @@ import type {
 
 const PROFILES: readonly Profile[] = [
   "tagged",
-  "absalom",
   "scenario",
   "web",
   "sheet",

@@ -9,7 +9,7 @@ import {
   cleanupFixtures,
   scenarioDoc,
   taggedBook,
-  untaggedPuaBook,
+  untaggedBook,
   webErrata,
   writeFixture,
 } from "../pdf-fixture.ts";
@@ -220,19 +220,18 @@ describe("pdfjs reader", () => {
   });
 
   it("[EXTRACT-008] the untagged book has no struct and is read anyway", async () => {
-    const doc = await readPdf(writeFixture(untaggedPuaBook()));
-    expect(doc.pdfPages).toBe(2);
-    for (const p of doc.pages) {
-      expect(p.struct).toBeUndefined();
-      expect(p.items.length).toBeGreaterThan(0);
-      expect(p.items.every((i) => i.mcid === undefined)).toBe(true);
-    }
-    expect(page(doc, 1).width).toBe(752);
-    expect(
-      page(doc, 1).items.some(
-        (i) => i.str.includes("\u{f0046}") || i.str.includes(""),
-      ),
-    ).toBe(true);
+    const doc = await readPdf(writeFixture(untaggedBook()));
+    expect(doc.pdfPages).toBe(1);
+    const only = page(doc, 1);
+    expect(only.struct).toBeUndefined();
+    expect(only.items.map((i) => i.str).filter((s) => s.trim() !== "")).toEqual(
+      [
+        "FIXTURE ALMANAC",
+        "Lanterns hang over the quiet",
+        "harbor and sway in the wind.",
+      ],
+    );
+    expect(only.items.every((i) => i.mcid === undefined)).toBe(true);
   });
 
   it("[EXTRACT-008] outline nodes resolve to pdf pages", async () => {
@@ -246,9 +245,7 @@ describe("pdfjs reader", () => {
     expect(hazards?.pdfPage).toBe(3);
     expect(hazards?.children[0]?.pdfPage).toBe(3);
     expect(outlineTitles(doc.outline)).toContain("Lamp Tables");
-    expect((await readPdf(writeFixture(untaggedPuaBook()))).outline).toEqual(
-      [],
-    );
+    expect((await readPdf(writeFixture(untaggedBook()))).outline).toEqual([]);
   });
 
   it("[EXTRACT-015] page labels are returned", async () => {

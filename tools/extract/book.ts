@@ -11,7 +11,6 @@ import { applyOverrides } from "./overrides.ts";
 import { pageMap as buildPageMap } from "./pages.ts";
 import { readPdf } from "./pdf/reader.ts";
 import { buildPaths } from "./paths.ts";
-import { absalomOutline, absalomUnits } from "./profiles/absalom.ts";
 import {
   chroniclePages,
   chronicleUnits,
@@ -150,9 +149,7 @@ export const extractBook: ExtractBook = async (ctx) => {
       footers[page.pdfPage - 1] = dropGeometry(page, settings, {
         map: true,
       }).footer;
-    if (entry.profile === "absalom")
-      units = absalomUnits(doc, settings, config.entryTypes);
-    else if (entry.profile === "web") units = webUnits(doc, entry, settings);
+    if (entry.profile === "web") units = webUnits(doc, entry, settings);
     else units = (await sheetUnits(doc, entry, imageCtx)).units;
   }
 
@@ -166,11 +163,7 @@ export const extractBook: ExtractBook = async (ctx) => {
       headings: [pageMap.printed[u.pdfPage - 1] ?? `Page ${u.pdfPage}`],
     }));
   } else {
-    const outline =
-      entry.profile === "absalom" && doc.outline.length === 0
-        ? absalomOutline(doc, units, settings, pageMap.printed)
-        : doc.outline;
-    placed = buildPaths(units, outline, config, entry);
+    placed = buildPaths(units, doc.outline, config, entry);
   }
   const assigned = assignEntries(placed, config, entry);
   const flagged = iconRunFlag(assigned.units);

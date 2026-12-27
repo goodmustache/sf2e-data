@@ -11,10 +11,7 @@
  * Fonts: Body = Helvetica, Bold = Helvetica-Bold, Heading = Helvetica-Bold under the
  * BaseFont `FixtureHeading`, Footer = Courier, Icon = Type3 `FixtureIcons`. Icon
  * codes 1-5 are one-action, two-actions, three-actions, reaction, free-action; their
- * ToUnicode is U+E100-U+E104 in that order. With `puaFont: true` Body, Bold and
- * Heading map ASCII 0x20-0x7E to U+F0020-U+F007E, and the Icon font maps codes 1-5 to
- * U+0230, U+E002, U+E001, U+E004 (reaction), U+E003 (free-action), with an extra
- * code 6 (the "fi" ligature) mapping to U+E000.
+ * ToUnicode is U+E100-U+E104 in that order.
  *
  * pdfjs behaviour to know: the Type3 icon font reports its name as "Type3" (not
  * "FixtureIcons"); pdfjs inserts " " items (and an empty hasEOL item) at the start of
@@ -31,9 +28,7 @@
  * Canned documents beyond the brief (designed minimally for their consumers):
  * - taggedBook page 3 splits "tink|ered" across two MCIDs of one P (pdfjs merges
  *   adjacent runs of one marked-content sequence into a single item).
- * - untaggedPuaBook: 2 pages 752x970, no struct; page 1 has a Heading line at 15 pt
- *   over two Body columns of 10 pt with the U+E000 "fi" ligature once; page 2 carries
- *   the five icons once each.
+ * - untaggedBook: 1 page 612x792, no struct and no outline: a Heading line over two Body lines.
  * - webErrata: tagged, 612x792, no page labels; page 1 is an H1 and an
  *   `L > LI > Lbl + P` list of 3 items each ending "(page N)"; page 2 is a Bold
  *   question P and two Body answer Ps.
@@ -84,7 +79,6 @@ export interface FixtureDoc {
   struct?: FixtureStruct[];
   outline?: FixtureOutline[];
   pageLabels?: { startPage: number; first: number; prefix?: string }[];
-  puaFont?: boolean;
 }
 
 // ---- low-level writer -------------------------------------------------------------
@@ -195,10 +189,7 @@ class Objects {
   }
 }
 
-function cmap(
-  chars: [number, number][],
-  ranges: [number, number, string][] = [],
-): string {
+function cmap(chars: [number, number][]): string {
   const lines = [
     "/CIDInit /ProcSet findresource begin",
     "12 dict begin",
@@ -210,14 +201,6 @@ function cmap(
     "<00> <FF>",
     "endcodespacerange",
   ];
-  if (ranges.length > 0) {
-    lines.push(`${ranges.length} beginbfrange`);
-    for (const [a, b, dst] of ranges)
-      lines.push(
-        `<${a.toString(16).padStart(2, "0")}> <${b.toString(16).padStart(2, "0")}> <${dst}>`,
-      );
-    lines.push("endbfrange");
-  }
   if (chars.length > 0) {
     lines.push(`${chars.length} beginbfchar`);
     for (const [c, u] of chars)
@@ -240,18 +223,14 @@ const ICON_PROCS = [
   "1000 0 0 0 1000 1000 d1\n500 900 m\n900 100 l\n100 100 l\nh\nf",
   "1000 0 0 0 1000 1000 d1\n500 900 m\n900 500 l\n500 100 l\n100 500 l\nh\nf",
   "1000 0 0 0 1000 1000 d1\n100 100 800 250 re\n100 650 800 250 re\nf",
-  "1000 0 0 0 1000 1000 d1\n100 100 250 800 re\n400 100 500 300 re\nf",
 ];
 
-function fontsAndResources(o: Objects, pua: boolean): number {
-  const puaMap = (): number =>
-    o.stream("", cmap([], [[0x20, 0x7e, "DB80DC20"]]));
+function fontsAndResources(o: Objects): number {
   const std = (base: string, name: string, widths?: number[]): string => {
-    const tu = pua ? ` /ToUnicode ${puaMap()} 0 R` : "";
     const metrics = widths
       ? ` /FirstChar 32 /LastChar 126 /Widths [${widths.join(" ")}] /FontDescriptor << /Type /FontDescriptor /FontName /${name} /Flags 32 /FontBBox [-170 -228 1003 962] /ItalicAngle 0 /Ascent 718 /Descent -207 /CapHeight 718 /StemV 140 >>`
       : "";
-    return `<< /Type /Font /Subtype /Type1 /BaseFont /${base} /Encoding /WinAnsiEncoding${metrics}${tu} >>`;
+    return `<< /Type /Font /Subtype /Type1 /BaseFont /${base} /Encoding /WinAnsiEncoding${metrics} >>`;
   };
   const f1 = o.add(std("Helvetica", "Helvetica"));
   const f2 = o.add(std("Helvetica-Bold", "Helvetica-Bold"));
@@ -259,32 +238,20 @@ function fontsAndResources(o: Objects, pua: boolean): number {
   const f4 = o.add(
     "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
   );
-  const procCount = pua ? 6 : 5;
-  const procs: number[] = [];
-  for (let i = 0; i < procCount; i += 1)
-    procs.push(o.stream("", ICON_PROCS[i] ?? ""));
-  const iconMap: [number, number][] = pua
-    ? [
-        [1, 0x230],
-        [2, 0xe002],
-        [3, 0xe001],
-        [4, 0xe004],
-        [5, 0xe003],
-        [6, 0xe000],
-      ]
-    : [
-        [1, 0xe100],
-        [2, 0xe101],
-        [3, 0xe102],
-        [4, 0xe103],
-        [5, 0xe104],
-      ];
+  const procs = ICON_PROCS.map((p) => o.stream("", p));
+  const iconMap: [number, number][] = [
+    [1, 0xe100],
+    [2, 0xe101],
+    [3, 0xe102],
+    [4, 0xe103],
+    [5, 0xe104],
+  ];
   const tu = o.stream("", cmap(iconMap));
   const names = procs.map((_, i) => `/g${i + 1}`).join(" ");
   const f5 = o.add(
     `<< /Type /Font /Subtype /Type3 /Name /FixtureIcons /FontBBox [0 0 1000 1000] /FontMatrix [0.001 0 0 0.001 0 0] ` +
       `/CharProcs << ${procs.map((p, i) => `/g${i + 1} ${p} 0 R`).join(" ")} >> ` +
-      `/Encoding << /Type /Encoding /Differences [1 ${names}] >> /FirstChar 1 /LastChar ${procCount} ` +
+      `/Encoding << /Type /Encoding /Differences [1 ${names}] >> /FirstChar 1 /LastChar ${procs.length} ` +
       `/Widths [${procs.map(() => "1000").join(" ")}] /Resources << >> /ToUnicode ${tu} 0 R >>`,
   );
   return o.add(
@@ -340,7 +307,7 @@ export function writePdf(doc: FixtureDoc): Uint8Array {
   const o = new Objects();
   const catalog = o.reserve();
   const pagesRoot = o.reserve();
-  const resources = fontsAndResources(o, doc.puaFont === true);
+  const resources = fontsAndResources(o);
   const pageIds = doc.pages.map(() => o.reserve());
 
   // Struct tree: node objects first so the parent tree can reference them.
@@ -771,47 +738,12 @@ export function taggedBook(): FixtureDoc {
   };
 }
 
-export function untaggedPuaBook(): FixtureDoc {
-  const W = 752;
-  const H = 970;
+export function untaggedBook(): FixtureDoc {
   const p1 = new PageB(1);
-  const p2 = new PageB(2);
-  p1.text("FIXTURE ALMANAC", 60, 880, "Heading", 15);
-  const col1 = [
-    "Lanterns hang over the quiet",
-    "harbor and sway in the wind.",
-    "Each keeper trims a wick by hand",
-    "before the evening tide.",
-  ];
-  const col2 = [
-    "Travelers read the signal flags",
-    "and plan a route past the reef.",
-    "A careful pilot never rushes",
-    "through the narrow channel.",
-  ];
-  col1.forEach((t, i) => p1.text(t, 60, 850 - i * 14, "Body", 10));
-  col2.forEach((t, i) => p1.text(t, 400, 850 - i * 14, "Body", 10));
-  const lead = "The bonfire is la";
-  p1.text(lead, 60, 780, "Body", 10);
-  p1.text("\u0006", 60 + textWidth(lead, "Body", 10), 780, "Icon", 10);
-  p1.text(
-    "t and bright.",
-    60 + textWidth(lead, "Body", 10) + 10,
-    780,
-    "Body",
-    10,
-  );
-  p2.text("Actions:", 60, 880, "Body", 10);
-  for (let i = 1; i <= 5; i += 1)
-    p2.text(String.fromCharCode(i), 120 + i * 16, 880, "Icon", 10);
-  return {
-    tagged: false,
-    puaFont: true,
-    pages: [
-      { width: W, height: H, ops: p1.ops },
-      { width: W, height: H, ops: p2.ops },
-    ],
-  };
+  p1.text("FIXTURE ALMANAC", 60, 700, "Heading", 15);
+  p1.text("Lanterns hang over the quiet", 60, 670, "Body", 10);
+  p1.text("harbor and sway in the wind.", 60, 656, "Body", 10);
+  return { tagged: false, pages: [{ width: 612, height: 792, ops: p1.ops }] };
 }
 
 export function webErrata(): FixtureDoc {

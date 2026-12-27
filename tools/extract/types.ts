@@ -2,8 +2,7 @@
 export type Glyph =
   "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
 export type Bbox = readonly [x0: number, y0: number, x1: number, y1: number]; // PDF user space, origin bottom-left
-export type Profile =
-  "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
+export type Profile = "tagged" | "scenario" | "web" | "sheet" | "map";
 export type SourceKind =
   "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
 export type BlockKind =
@@ -91,10 +90,6 @@ export interface Unit {
   ocr?: boolean;
   needsReview?: string[];
   noMcid?: boolean;
-  /** A minor heading of an untagged book: `section` (letter-spaced) holds `sub`. */ minor?:
-    "section" | "sub";
-  /** A unit of an ancestry stat box set beside a section of an untagged book. */ statBox?: boolean;
-  /** The largest item size of a heading set in mixed sizes ("NUAR" over "(UNCOMMON)"), when larger than `size`. */ peakSize?: number;
   /** An art caption, number label or diagram key line: printed beside the text, never a path level. */ caption?: true;
 }
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */

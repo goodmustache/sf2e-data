@@ -247,21 +247,24 @@ describe("settings", () => {
   });
   it("[EXTRACT-006] settingsFor deep-merges bands and glyphMap", () => {
     const config: BooksConfig = structuredClone(base);
-    const abs = config.profiles.absalom;
+    const profile = config.profiles.tagged;
     const entry = {
       sha256: "a".repeat(64),
       id: "x",
       title: "X",
       kind: "core" as const,
-      profile: "absalom" as const,
+      profile: "tagged" as const,
       settings: {
         glyphMap: { "U+E101": "two-actions" },
         bands: { footerY: 0.1 } as ProfileSettings["bands"],
       },
     };
     const s = settingsFor(config, entry);
-    expect(s.glyphMap).toEqual({ ...abs.glyphMap, "U+E101": "two-actions" });
-    expect(s.bands).toEqual({ ...abs.bands, footerY: 0.1 });
+    expect(s.glyphMap).toEqual({
+      ...profile.glyphMap,
+      "U+E101": "two-actions",
+    });
+    expect(s.bands).toEqual({ ...profile.bands, footerY: 0.1 });
   });
 
   it("[EXTRACT-004] the settings hash changes when the book's profile bands change and not when another profile's do", () => {

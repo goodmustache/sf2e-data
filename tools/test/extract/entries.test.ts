@@ -47,7 +47,6 @@ const config = {
   books: [],
   profiles: {
     tagged: settings,
-    absalom: settings,
     scenario: settings,
     web: settings,
     sheet: settings,
