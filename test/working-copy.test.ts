@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md: tests read package.json and bun.lock as committed, because an install that overrides
-// the schema rewrites the working tree's copies before CI's test step (RELEASE-006).
+// the schema rewrites the working tree's copies before CI's test step (RELEASE-013).
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

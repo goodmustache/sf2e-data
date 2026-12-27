@@ -161,7 +161,7 @@ export function needsDelta({ event, head, deltaCommit, info, upstreams }) {
   );
 }
 
-/** Runs `gh api` with only `PATH`, `HOME`, `GH_REPO`, `GH_TOKEN` and, when set, the proxy, CA and host variables `gh` reads from `env` (RELEASE-006). Returns stdout, or undefined on HTTP 404. Throws on any other failure. */
+/** Runs `gh api` with only `PATH`, `HOME`, `GH_REPO`, `GH_TOKEN` and, when set, the proxy, CA and host variables `gh` reads from `env` (RELEASE-014). Returns stdout, or undefined on HTTP 404. Throws on any other failure. */
 export function api(args, env) {
   const r = spawnSync("gh", ["api", ...args], {
     env: {

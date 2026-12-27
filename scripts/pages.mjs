@@ -106,7 +106,7 @@ function run(cmd, args, env) {
   return r.stdout;
 }
 
-/** Runs `gh` with only `PATH`, `HOME`, `GH_REPO`, `GH_TOKEN` and, when set, the proxy, CA and host variables `gh` reads from `env` (RELEASE-006). */
+/** Runs `gh` with only `PATH`, `HOME`, `GH_REPO`, `GH_TOKEN` and, when set, the proxy, CA and host variables `gh` reads from `env` (RELEASE-014). */
 function gh(args, env) {
   return run("gh", args, {
     PATH: env.PATH,
@@ -117,7 +117,7 @@ function gh(args, env) {
   });
 }
 
-/** Runs `tar` with only `PATH` and `HOME` from `env` (RELEASE-006). */
+/** Runs `tar` with only `PATH` and `HOME` from `env` (RELEASE-014). */
 function tar(args, env) {
   return run("tar", args, { PATH: env.PATH, HOME: env.HOME });
 }

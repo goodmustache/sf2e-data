@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** The proxy, CA and host variables each network tool gets, when set (RELEASE-006). */
+/** The proxy, CA and host variables each network tool gets, when set (RELEASE-014). */
 export const NETWORK_NAMES: {
   readonly gh: readonly string[];
   readonly git: readonly string[];

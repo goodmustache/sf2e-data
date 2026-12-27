@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for the schema request parsing in docs/specs/release.md (RELEASE-006) and the pin (DATA-017).
+// Tests for the schema request parsing in docs/specs/release.md (RELEASE-011) and the pin (DATA-017).
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

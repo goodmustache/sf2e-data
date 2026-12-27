@@ -142,7 +142,7 @@ export function parseBunLock(text) {
 
 /**
  * Checks that `bun.lock` lists the schema once, in the root package, and resolves it from `repo` (case-insensitively)
- * at a short name that is a prefix of `object`. Throws at the first of RELEASE-006's eight checks, then its patch check, that fails.
+ * at a short name that is a prefix of `object`. Throws at the first of RELEASE-012's eight checks, then its patch check, that fails.
  */
 export function assertLocked(lockText, { repo, object }) {
   const lock = parseBunLock(lockText);

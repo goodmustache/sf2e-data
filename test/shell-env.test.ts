@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for docs/specs/release.md (RELEASE-006): the variables a shell script under scripts/ reads.
+// Tests for docs/specs/release.md (RELEASE-014): the variables a shell script under scripts/ reads.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

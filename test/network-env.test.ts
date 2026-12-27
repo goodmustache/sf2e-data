@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for docs/specs/release.md (RELEASE-006): the names network-env.mjs reads and gives each tool.
+// Tests for docs/specs/release.md (RELEASE-014): the names network-env.mjs reads and gives each tool.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NETWORK_NAMES, processNetworkEnv } from "../scripts/network-env.mjs";
 import { NETWORK_TEST_ENV, networkNames } from "./helpers/env.ts";

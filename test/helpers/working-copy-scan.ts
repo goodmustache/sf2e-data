@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A static scan for tests that read the repository's working-tree package.json or bun.lock (RELEASE-006). An install that
+// A static scan for tests that read the repository's working-tree package.json or bun.lock (RELEASE-013). An install that
 // overrides the schema rewrites both before CI's test step, so tests read them as committed at HEAD (helpers/lock.ts).
 import { readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
