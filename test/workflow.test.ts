@@ -158,6 +158,9 @@ function scriptsRepo(): string {
 }
 
 vi.setConfig({ testTimeout: 30_000 });
+
+/** The `if` of the CI jobs that a push to main skips. */
+const ON_PR = "github.event_name == 'pull_request'";
 afterAll(removeTempDirs);
 
 describe.each([
@@ -1597,7 +1600,7 @@ describe("CI [RELEASE-001]", () => {
     expect(job["continue-on-error"]).toBeUndefined();
   };
 
-  it("[RELEASE-007] [RELEASE-015] CI runs three jobs on pushes to main and on pull requests, none of which can be skipped", () => {
+  it("[RELEASE-007] [RELEASE-015] CI runs three jobs on pushes to main and on pull requests, and only check on a push", () => {
     expect(Object.keys(ci.jobs)).toEqual(["check", "test", "delta-schema"]);
     expect(ci.on).toEqual({ push: { branches: ["main"] }, pull_request: null });
     expect(ci.permissions).toEqual({ contents: "read" });
@@ -1606,9 +1609,23 @@ describe("CI [RELEASE-001]", () => {
     ).toHaveLength(3);
     for (const [name, each] of Object.entries(ci.jobs)) {
       expect(each["timeout-minutes"], name).toBe(15);
-      for (const key of ["if", "needs", "continue-on-error", "permissions"])
+      expect(each.if, name).toBe(name === "check" ? undefined : ON_PR);
+      for (const key of ["needs", "continue-on-error", "permissions"])
         expect(each, name).not.toHaveProperty(key);
     }
+  });
+
+  it("[DATA-006] both PDF guards run on a push to main", () => {
+    expect(ci.on).toHaveProperty("push", { branches: ["main"] });
+    expectUnconditionalJob();
+    const guards = job.steps.filter(
+      (s) => s.run?.includes("repo-guard.mjs") || s.run === "bun run guard",
+    );
+    expect(guards.map((s) => s.name)).toEqual([
+      "Every commit adds no forbidden file",
+      "Repo guard",
+    ]);
+    for (const step of guards) expect(step, step.name).not.toHaveProperty("if");
   });
 
   it("[RELEASE-007] the test job installs the default semver schema and runs the tests", () => {
@@ -2114,7 +2131,8 @@ describe("upstream steps [RELEASE-006]", () => {
       expect(step["continue-on-error"]).toBeUndefined();
       expect(job["continue-on-error"]).toBeUndefined();
       // A build job's only condition is its guard, tested with the triggers.
-      if (file === "ci.yml") expect(job.if).toBeUndefined();
+      if (file === "ci.yml")
+        expect(job.if).toBe(name === "check" ? undefined : ON_PR);
     },
   );
 
