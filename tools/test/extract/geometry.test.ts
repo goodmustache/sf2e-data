@@ -42,6 +42,48 @@ const page = (width: number, height: number, items: TextItem[]): RawPage => ({
   items,
 });
 
+describe("overprints", () => {
+  const kept = (items: TextItem[]): string[] =>
+    dropGeometry(page(603, 783, items), settings, { map: false }).kept.map(
+      (i) => i.str,
+    );
+  const title = { font: "Title", size: 40 };
+
+  it("[EXTRACT-013] a string printed twice on one spot is kept once", () => {
+    expect(
+      kept([
+        item("LAMP TOWN", 100, 400, title),
+        item("LAMP TOWN", 100.5, 399.5, title),
+        item("body", 100, 300),
+      ]),
+    ).toEqual(["LAMP TOWN", "body"]);
+  });
+  it("[EXTRACT-013] a blank between the two printings does not hide the overprint", () => {
+    expect(
+      kept([
+        item("LAMP TOWN", 100, 400, title),
+        item(" ", 180, 400, title),
+        item("LAMP TOWN", 100, 400, title),
+      ]),
+    ).toEqual(["LAMP TOWN", " "]);
+  });
+  it.each([
+    ["further right", item("lamp", 100.6, 400)],
+    ["further down", item("lamp", 100, 399.4)],
+    ["another size", item("lamp", 100, 400, { size: 11 })],
+    ["another font", item("lamp", 100, 400, { font: "Bold" })],
+    ["another string", item("lamps", 100, 400)],
+  ])("[EXTRACT-013] %s is no overprint", (_, again) => {
+    expect(kept([item("lamp", 100, 400), again])).toEqual(["lamp", again.str]);
+  });
+  it("[EXTRACT-013] a repeated space is kept", () => {
+    expect(kept([item(" ", 100, 400), item(" ", 100, 400)])).toEqual([
+      " ",
+      " ",
+    ]);
+  });
+});
+
 describe("geometry bands", () => {
   it("[EXTRACT-013] side tab, header, chapter tab and footer are dropped on core geometry", () => {
     const p = page(603, 783, [

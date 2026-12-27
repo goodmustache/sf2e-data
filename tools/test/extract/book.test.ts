@@ -305,6 +305,24 @@ describe("extractBook tagged fixture", () => {
   });
 });
 
+describe("extractBook overprints", () => {
+  it("[EXTRACT-013] a chapter title set twice on one spot opens its chapter once", async () => {
+    const doc = taggedBook();
+    const ops = doc.pages[1]?.ops ?? [];
+    const at = ops.findIndex(
+      (o) => "text" in o && o.text === "HAZARD APPENDIX",
+    );
+    const title = ops[at];
+    expect(title).toBeDefined();
+    if (title !== undefined) ops.splice(at, 0, structuredClone(title));
+    const { blocks } = await extractBook(ctxFor(doc, {}));
+    const chapter = byKind(blocks, "heading").filter((b) => b.pdfPage === 2);
+    expect(chapter.map((b) => [b.text, b.headings])).toEqual([
+      ["HAZARD APPENDIX", ["Hazard Appendix"]],
+    ]);
+  });
+});
+
 describe("extractBook other profiles", () => {
   it("[EXTRACT-016] untaggedPuaBook through absalom yields needsReview headings", async () => {
     const { blocks, report } = await extractBook(

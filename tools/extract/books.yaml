@@ -53,13 +53,11 @@ books:
     sheetPages: [261, 262]
     settings:
       proseFonts: [GoodOT]
-  808837b03181ba94b401a4b7a16b7e91aec3d48b197002c1bf2005ae9025f998:
+  85d50a8d9594b803bd35cb2a435bdeab0b88d6936a8252dc7542b9b8584ece84:
     id: absalom-station
     title: "Starfinder Absalom Station: Center of the Galaxy"
     kind: supplement
-    profile: absalom
-    settings:
-      proseFonts: [font53, font54, font63]
+    profile: tagged
   195fe4ccf5896410b067936f00c159a250aafb0639265bc9b91aa87e43a6c050:
     id: player-core-errata
     title: Starfinder Player Core Errata

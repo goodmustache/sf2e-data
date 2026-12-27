@@ -45,13 +45,13 @@ describe("books.yaml", () => {
     const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
     tmps.push(dir);
     const text = readFileSync(YAML_PATH, "utf8").replace(
-      "profile: absalom",
+      "profile: scenario",
       "profile: bogus",
     );
     const file = join(dir, "books.yaml");
     writeFileSync(file, text);
     expect(() => loadConfig(file)).toThrow(
-      /books\.808837b03181[0-9a-f]{52}\.profile/,
+      /books\.3c7e96b409d8[0-9a-f]{52}\.profile/,
     );
   });
 });
@@ -234,7 +234,7 @@ describe("bookFor", () => {
 describe("settings", () => {
   const base = loadConfig();
 
-  it("[EXTRACT-006] [EXTRACT-007] books.yaml registers prose fonts for Tech Core and Absalom Station only", () => {
+  it("[EXTRACT-006] [EXTRACT-007] books.yaml registers prose fonts for Tech Core only", () => {
     const config = loadConfig(YAML_PATH);
     const fonts = Object.fromEntries(
       config.books
@@ -243,7 +243,6 @@ describe("settings", () => {
     );
     expect(fonts).toEqual({
       "tech-core": ["GoodOT"],
-      "absalom-station": ["font53", "font54", "font63"],
     });
   });
   it("[EXTRACT-006] settingsFor deep-merges bands and glyphMap", () => {
