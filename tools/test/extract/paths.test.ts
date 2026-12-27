@@ -2675,6 +2675,190 @@ describe("buildPaths chapter levels", () => {
   });
 });
 
+describe("buildPaths sentences and body text in heading tags", () => {
+  const guide: OutlineNode[] = [
+    {
+      title: "Chapter 1: Lamp Guide",
+      pdfPage: 2,
+      children: [{ title: "Lamp Moths", pdfPage: 2, children: [] }],
+    },
+  ];
+  const AFTER = "They gather around it until the morning.";
+  const placedWith = (line: Unit): Placed[] =>
+    buildPaths(
+      [
+        heading(2, "P", "LAMP GUIDE"),
+        heading(2, "H1", "LAMP MOTHS"),
+        unit(2, "P", BODY),
+        line,
+        unit(2, "P", AFTER),
+      ],
+      guide,
+      config,
+      entry,
+    );
+  const isText = (line: Unit): void => {
+    const placed = placedWith(line);
+    const at = find(placed, line.text);
+    expect(at).toBeDefined();
+    expect(at?.heading).toBeUndefined();
+    expect(at?.role).toBe("P");
+    expect(find(placed, AFTER)?.headings).toEqual(["Lamp Guide", "Lamp Moths"]);
+  };
+  const isHeading = (line: Unit): void => {
+    const placed = placedWith(line);
+    expect(find(placed, line.text)?.heading).toBeDefined();
+    expect(find(placed, AFTER)?.headings).toHaveLength(3);
+  };
+
+  it("[EXTRACT-010] a tagged heading of more than 150 characters with a lowercase letter is text", () => {
+    isText(heading(2, "H2", `The moths ${"drift and ".repeat(15)}settle`));
+    isHeading(heading(2, "H2", `The moths ${"drift and ".repeat(13)}settle`));
+    isHeading(heading(2, "H2", `THE MOTHS ${"DRIFT AND ".repeat(15)}SETTLE`));
+    isHeading(heading(2, "H2", `Moths ${"o".repeat(144)}`));
+    isText(heading(2, "H2", `Moths ${"o".repeat(145)}`));
+  });
+
+  it("[EXTRACT-010] a tagged heading with a lowercase letter that ends in one full stop is text", () => {
+    isText(heading(2, "H2", "The moths come back at dusk."));
+    isHeading(heading(2, "H2", "THE MOTHS COME BACK AT DUSK."));
+    isHeading(heading(2, "H2", "GLOW [one-action] INC."));
+    isHeading(heading(2, "H2", "Do the moths come back?"));
+    isHeading(heading(2, "H2", "The moths come back..."));
+    isHeading(heading(2, "H2", "The moths come back…"));
+  });
+
+  it("[EXTRACT-010] a tagged heading with a lowercase letter in its page's body font and size is text", () => {
+    isText(unit(2, "H3", "Moths at dusk"));
+    isHeading(unit(2, "H3", "MOTHS AT DUSK"));
+    isHeading(unit(2, "H3", "MOTHS [one-action]"));
+    isHeading(unit(2, "H3", "Moths at dusk", { size: 11 }));
+    isHeading(unit(2, "H3", "Moths at dusk", { font: "FixtureBold" }));
+    const name = "Glow Moth FEAT 3";
+    expect(find(placedWith(unit(2, "H3", name)), name)?.role).toBe("H3");
+  });
+
+  it("[EXTRACT-010] only a struct heading becomes text: another role keeps its own", () => {
+    for (const role of ["TraitLine", "Caption"]) {
+      const line = unit(2, role, "The moths come back at dusk.");
+      expect(find(placedWith(line), line.text)?.role).toBe(role);
+    }
+  });
+
+  it("[EXTRACT-010] the body font of a page comes from its text, never from its tagged headings", () => {
+    const placed = buildPaths(
+      [
+        heading(2, "P", "LAMP GUIDE"),
+        heading(2, "H1", "LAMP MOTHS"),
+        unit(2, "P", BODY),
+        unit(3, "H2", "The many moths of the lamp", { font: "FixtureBold" }),
+        unit(3, "H2", "The many lamps of the moth", { font: "FixtureBold" }),
+      ],
+      guide,
+      config,
+      entry,
+    );
+    expect(placed.slice(-2).map((p) => p.heading !== undefined)).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it("[EXTRACT-010] a styled line that is a sentence is text", () => {
+    isText(unit(2, "P", "The moths come back at dusk.", { size: 14 }));
+    isHeading(unit(2, "P", "THE MOTHS COME BACK AT DUSK.", { size: 14 }));
+    isHeading(unit(2, "P", "Do the moths come back?", { size: 14 }));
+  });
+
+  it("[EXTRACT-010] [EXTRACT-032] a sentence that opens a Sect after main text is no box title", () => {
+    const NOTE = "Never leave a wick burning.";
+    const opened = (first: Unit): Placed[] =>
+      buildPaths(
+        [
+          heading(2, "P", "LAMP GUIDE"),
+          heading(2, "H1", "LAMP MOTHS"),
+          unit(2, "P", BODY),
+          { ...first, sect: 2 },
+          sidebarUnit(2, NOTE, { sect: 2 }),
+        ],
+        guide,
+        config,
+        entry,
+      );
+    const section = ["Lamp Guide", "Lamp Moths"];
+    const dusk = "The moths come back at dusk.";
+    for (const line of [
+      sidebarUnit(2, dusk, { role: "H2", font: "FixtureHeading", size: 16 }),
+      sidebarUnit(2, dusk),
+      sidebarUnit(2, dusk, { font: "FixtureSidebar", size: 12 }),
+    ]) {
+      const placed = opened(line);
+      expect(find(placed, dusk)?.heading).toBeUndefined();
+      expect(find(placed, dusk)?.headings).toEqual(section);
+      expect(find(placed, NOTE)?.headings).toEqual(section);
+    }
+    expect(
+      find(opened(sidebarUnit(2, "Moths at dusk")), NOTE)?.headings,
+    ).toEqual([...section, "Moths at Dusk"]);
+  });
+
+  it("[EXTRACT-010] [EXTRACT-032] a sentence named by an outline sidebar node is the box's title", () => {
+    const dusk = "The moths come back at dusk.";
+    const known = structuredClone(guide);
+    known[0]?.children[0]?.children.push({
+      title: "Sidebar: The Moths Come Back at Dusk.",
+      pdfPage: 2,
+      children: [],
+    });
+    const title = { font: "FixtureSidebar", size: 12, sect: 2 };
+    for (const line of [
+      sidebarUnit(2, dusk, title),
+      sidebarUnit(2, dusk, { ...title, role: "H2" }),
+    ]) {
+      const placed = buildPaths(
+        [
+          heading(2, "P", "LAMP GUIDE"),
+          heading(2, "H1", "LAMP MOTHS"),
+          unit(2, "P", BODY),
+          line,
+          sidebarUnit(2, "Never leave a wick burning.", { sect: 2 }),
+        ],
+        known,
+        config,
+        entry,
+      );
+      expect(find(placed, dusk)?.heading?.source).toBe("outline");
+      expect(placed.at(-1)?.headings).toEqual([
+        "Lamp Guide",
+        "Lamp Moths",
+        "The Moths Come Back at Dusk.",
+      ]);
+    }
+  });
+
+  it("[EXTRACT-010] body type is that of most of the page's own text", () => {
+    const last = (...us: Unit[]): Placed | undefined =>
+      buildPaths(
+        [
+          heading(2, "P", "LAMP GUIDE"),
+          heading(2, "H1", "LAMP MOTHS"),
+          unit(2, "P", BODY),
+          ...us,
+        ],
+        guide,
+        config,
+        entry,
+      ).at(-1);
+    expect(last(unit(3, "H2", "Moths at dusk"))?.heading).toBeDefined();
+    expect(
+      last(
+        unit(2, "P", "Moths are drawn here.", { size: 11 }),
+        unit(2, "H2", "Moths at dusk", { size: 11 }),
+      )?.heading,
+    ).toBeDefined();
+  });
+});
+
 describe("buildPaths printed nesting", () => {
   it("[EXTRACT-010] a heading printed like a level on the path is that level's sibling, whatever the outline nests", () => {
     const ol: OutlineNode[] = [

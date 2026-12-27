@@ -11,7 +11,9 @@ import {
   clean,
   DERIVED_ROLES,
   hasLetter,
+  hasLowercase,
   headingText,
+  isSentence,
   isStyledHeading,
   withoutGlyphs,
   LONE_TEXT,
@@ -192,6 +194,30 @@ function bodyFace(pageUnits: Unit[], body: number): string {
     if (u.size === body && u.text.length > LONE_TEXT)
       weight.set(u.font, (weight.get(u.font) ?? 0) + u.text.length);
   return [...weight].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+
+/**
+ * Gives the role P to running text in a heading tag (EXTRACT-010): a struct heading with a lowercase letter, not an entry heading,
+ * that is a sentence or is set in the font and size of its page's body text. That type comes from the page's other units, so a
+ * page of headings alone has none.
+ */
+function untagText(units: Unit[], config: BooksConfig): Unit[] {
+  const texts = new Map<number, Unit[]>();
+  for (const u of units)
+    if (structLevel(u.role) === 0)
+      texts.set(u.pdfPage, [...(texts.get(u.pdfPage) ?? []), u]);
+  const inBodyType = (u: Unit): boolean => {
+    const page = texts.get(u.pdfPage) ?? [];
+    return u.size === sizeMode(page) && u.font === bodyFace(page, u.size);
+  };
+  return units.map((u) =>
+    structLevel(u.role) > 0 &&
+    hasLowercase(u.text) &&
+    parseEntryHeading(u.text, config.entryTypes) === undefined &&
+    (isSentence(u.text) || inBodyType(u))
+      ? { ...u, role: "P" }
+      : u,
+  );
 }
 
 /** The widest a margin Sect may be, as a share of the main flow's width. */
@@ -580,10 +606,9 @@ export function buildPaths(
   );
   const skip = skipPages(outline, lastPage);
   const prelim = units.filter((u) => !skip.has(u.pdfPage));
-  const kept = joinWrappedTitles(
-    prelim,
-    styledFonts,
-    sizeMode(prelim) ?? 0,
+  const prelimMode = sizeMode(prelim) ?? 0;
+  const kept = untagText(
+    joinWrappedTitles(prelim, styledFonts, prelimMode, config),
     config,
   );
 
@@ -1502,7 +1527,8 @@ export function buildPaths(
       const fontTitle =
         settings.sidebarTitleFont !== undefined &&
         u.font === settings.sidebarTitleFont &&
-        text !== "";
+        text !== "" &&
+        !isSentence(text);
       // On a page all in Sects, a later Sect that opens with a heading in the face of the page's box titles, and holds more than that heading, is a box.
       const faceTitle =
         runStart &&
@@ -1515,7 +1541,8 @@ export function buildPaths(
         (afterMain || faceTitle) &&
         !sidebar &&
         text !== "" &&
-        text.length <= MAX_HEADING;
+        text.length <= MAX_HEADING &&
+        !isSentence(text);
       if (
         runStart &&
         afterMain &&
