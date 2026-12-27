@@ -2,11 +2,14 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { WARNING, main } from "../../extract/cli.ts";
 import type { Block, Manifest } from "../../extract/types.ts";
 import { renderReadme } from "../../extract/readme.ts";
 import { buildCorpusDb } from "../../extract/write/sqlite.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 let corpus = "";
 

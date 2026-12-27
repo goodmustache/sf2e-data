@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { committedPin } from "../../test/helpers/lock.ts";
 import {
@@ -14,6 +14,9 @@ import {
   readSchemaVersion,
   schemaVersion,
 } from "../schema.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const EXPECTED =
   process.env.EXPECTED_SCHEMA_VERSION ??

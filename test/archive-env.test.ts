@@ -5,6 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
+
 const calls: { env: Record<string, string | undefined> }[] = [];
 vi.mock("node:child_process", () => ({
   spawnSync: (
