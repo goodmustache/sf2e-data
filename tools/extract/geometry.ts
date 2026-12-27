@@ -22,6 +22,26 @@ export function cellMcids(struct: StructNode | undefined): ReadonlySet<number> {
   return out;
 }
 
+/** The furthest apart, in points on either axis, that two printings of a string are one overprinted line. */
+const OVERPRINT_SLACK = 0.5;
+
+/** The items without those that print the last non-blank string before them again, in the same face, on the same spot. */
+function dropOverprints(items: TextItem[]): TextItem[] {
+  let prev: TextItem | undefined;
+  return items.filter((i) => {
+    if (i.str.trim() === "") return true;
+    const again =
+      prev !== undefined &&
+      i.str === prev.str &&
+      i.font === prev.font &&
+      i.size === prev.size &&
+      Math.abs(i.x - prev.x) <= OVERPRINT_SLACK &&
+      Math.abs(i.y - prev.y) <= OVERPRINT_SLACK;
+    prev = i;
+    return !again;
+  });
+}
+
 /** Rule 4 [EXTRACT-013]: drops artifacts and the side-tab, header, chapter-tab and footer bands (page fractions), except a table cell's text in the footer band; the footer number is read first. */
 export function dropGeometry(
   page: RawPage,
@@ -29,7 +49,7 @@ export function dropGeometry(
   opts: { map: boolean },
 ): { kept: TextItem[]; footer?: string } {
   const { sideTabX, headerY, chapterTabY, footerY } = settings.bands;
-  const live = page.items.filter((i) => !i.artifact);
+  const live = dropOverprints(page.items.filter((i) => !i.artifact));
   const inFooter = (i: TextItem): boolean => i.y < footerY * page.height;
   const band = live
     .filter(

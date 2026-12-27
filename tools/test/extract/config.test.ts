@@ -45,13 +45,13 @@ describe("books.yaml", () => {
     const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
     tmps.push(dir);
     const text = readFileSync(YAML_PATH, "utf8").replace(
-      "profile: absalom",
+      "profile: scenario",
       "profile: bogus",
     );
     const file = join(dir, "books.yaml");
     writeFileSync(file, text);
     expect(() => loadConfig(file)).toThrow(
-      /books\.808837b03181[0-9a-f]{52}\.profile/,
+      /books\.3c7e96b409d8[0-9a-f]{52}\.profile/,
     );
   });
 });
@@ -234,7 +234,7 @@ describe("bookFor", () => {
 describe("settings", () => {
   const base = loadConfig();
 
-  it("[EXTRACT-006] [EXTRACT-007] books.yaml registers prose fonts for Tech Core and Absalom Station only", () => {
+  it("[EXTRACT-006] [EXTRACT-007] books.yaml registers prose fonts for Tech Core only", () => {
     const config = loadConfig(YAML_PATH);
     const fonts = Object.fromEntries(
       config.books
@@ -243,26 +243,23 @@ describe("settings", () => {
     );
     expect(fonts).toEqual({
       "tech-core": ["GoodOT"],
-      "absalom-station": ["font53", "font54", "font63"],
     });
   });
-  it("[EXTRACT-006] settingsFor deep-merges bands and glyphMap", () => {
+  it("[EXTRACT-006] settingsFor deep-merges bands", () => {
     const config: BooksConfig = structuredClone(base);
-    const abs = config.profiles.absalom;
+    const profile = config.profiles.tagged;
     const entry = {
       sha256: "a".repeat(64),
       id: "x",
       title: "X",
       kind: "core" as const,
-      profile: "absalom" as const,
+      profile: "tagged" as const,
       settings: {
-        glyphMap: { "U+E101": "two-actions" },
         bands: { footerY: 0.1 } as ProfileSettings["bands"],
       },
     };
     const s = settingsFor(config, entry);
-    expect(s.glyphMap).toEqual({ ...abs.glyphMap, "U+E101": "two-actions" });
-    expect(s.bands).toEqual({ ...abs.bands, footerY: 0.1 });
+    expect(s.bands).toEqual({ ...profile.bands, footerY: 0.1 });
   });
 
   it("[EXTRACT-004] the settings hash changes when the book's profile bands change and not when another profile's do", () => {
@@ -278,5 +275,67 @@ describe("settings", () => {
     const types = structuredClone(base);
     types.entryTypes.push("NEW");
     expect(bookSettingsHash(types, entry)).not.toBe(h0);
+  });
+});
+
+describe("outline corrections", () => {
+  const load = (outline: string): BooksConfig => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
+    tmps.push(dir);
+    const file = join(dir, "books.yaml");
+    const text = readFileSync(YAML_PATH, "utf8");
+    const at = "    id: player-core\n";
+    expect(text.split(at)).toHaveLength(2);
+    writeFileSync(
+      file,
+      text.replace(at, () => `${at}    outline: ${outline}\n`),
+    );
+    return loadConfig(file);
+  };
+  const player = (config: BooksConfig) => {
+    const entry = config.books.find((b) => b.id === "player-core");
+    if (entry === undefined) throw new Error("player-core missing");
+    return entry;
+  };
+
+  it("[EXTRACT-006] a book's outline corrections are read", () => {
+    const config = load(
+      "[{ title: Lamp, pdfPage: 3, as: Lantern }, { title: Wick, pdfPage: 4, under: { title: Lamp, pdfPage: 3 } }]",
+    );
+    expect(player(config).outline).toEqual([
+      { title: "Lamp", pdfPage: 3, as: "Lantern" },
+      { title: "Wick", pdfPage: 4, under: { title: "Lamp", pdfPage: 3 } },
+    ]);
+  });
+  it.each([
+    ["{ title: Lamp }", /outline: expected a list/],
+    ["[{ pdfPage: 3, as: X }]", /outline\[0\]\.title: /],
+    ["[{ title: Lamp, as: X }]", /outline\[0\]\.pdfPage: /],
+    ["[{ title: Lamp, pdfPage: 3, as: 7 }]", /outline\[0\]\.as: /],
+    ["[{ title: Lamp, pdfPage: 3 }]", /outline\[0\]: expected .*as.*under/],
+    ["[{ title: Lamp, pdfPage: 3, to: X }]", /outline\[0\]\.to: /],
+    [
+      "[{ title: Lamp, pdfPage: 3, under: { title: Wick } }]",
+      /outline\[0\]\.under\.pdfPage: /,
+    ],
+    [
+      "[{ title: Lamp, pdfPage: 3, under: { title: Wick, pdfPage: 4, as: X } }]",
+      /outline\[0\]\.under\.as: /,
+    ],
+  ])(
+    "[EXTRACT-006] the bad outline entry %s is reported by its path",
+    (yaml, error) => {
+      expect(() => load(yaml)).toThrow(error);
+    },
+  );
+  it("[EXTRACT-004] the settings hash changes with an outline correction", () => {
+    const hash = (outline: string): string => {
+      const config = load(outline);
+      return bookSettingsHash(config, player(config));
+    };
+    const one = hash("[{ title: Lamp, pdfPage: 3, as: Lantern }]");
+    const base = loadConfig();
+    expect(one).not.toBe(bookSettingsHash(base, player(base)));
+    expect(hash("[{ title: Lamp, pdfPage: 3, as: Torch }]")).not.toBe(one);
   });
 });

@@ -53,13 +53,39 @@ books:
     sheetPages: [261, 262]
     settings:
       proseFonts: [GoodOT]
-  808837b03181ba94b401a4b7a16b7e91aec3d48b197002c1bf2005ae9025f998:
+  85d50a8d9594b803bd35cb2a435bdeab0b88d6936a8252dc7542b9b8584ece84:
     id: absalom-station
     title: "Starfinder Absalom Station: Center of the Galaxy"
     kind: supplement
-    profile: absalom
-    settings:
-      proseFonts: [font53, font54, font63]
+    outline:
+      - title: A Year on Absalom
+        pdfPage: 13
+        as: A Year on Absalom Station
+      - title: Yrtak’s “All You Can Eat” Meatatorium
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: The Armory
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Votazati’s Odds and Ends
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Stalwart Memorial Shooting Range
+        pdfPage: 29
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Club Nightsky
+        pdfPage: 30
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Joli’s Slop Stand
+        pdfPage: 30
+        under: { title: Landmarks, pdfPage: 29 }
+      - title: Eyeswide Detective
+        pdfPage: 133
+        under: { title: Eyeswide Agency, pdfPage: 131 }
+      - title: Eyeswide Gear
+        pdfPage: 134
+        under: { title: Eyeswide Agency, pdfPage: 131 }
+    profile: tagged
   195fe4ccf5896410b067936f00c159a250aafb0639265bc9b91aa87e43a6c050:
     id: player-core-errata
     title: Starfinder Player Core Errata
@@ -145,40 +171,18 @@ profiles:
         chapterTabY: 0.94508,
         footerY: 0.05109,
       }
-    glyphMap: {}
     glyphFont: Pathfinder-Icons
     footerFont: Audiowide-Regular
     styledHeadingFonts: [GoodOT-CondBold]
-  absalom:
-    bands:
-      {
-        sideTabX: 0.8925,
-        headerY: 0.9468,
-        chapterTabY: 0.9468,
-        footerY: 0.05109,
-      }
-    glyphMap:
-      {
-        "U+0230": one-action,
-        "U+E002": two-actions,
-        "U+E001": three-actions,
-        "U+E003": free-action,
-        "U+E004": reaction,
-        "U+E000": fi,
-      }
   scenario:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
     glyphFont: Pathfinder-Icons
   web:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
   sheet:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
   map:
     bands: { sideTabX: 1, headerY: 1, chapterTabY: 1, footerY: 0 }
-    glyphMap: {}
 
 # The TYPE of an entry heading such as "NAME FEAT 5".
 entryTypes:

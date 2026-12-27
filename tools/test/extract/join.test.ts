@@ -16,14 +16,6 @@ afterEach(cleanupFixtures);
 
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.9, chapterTabY: 0.9, footerY: 0.05 },
-  glyphMap: {
-    "U+E100": "one-action",
-    "U+E101": "two-actions",
-    "U+E102": "three-actions",
-    "U+E103": "reaction",
-    "U+E104": "free-action",
-    "U+E000": "fi",
-  },
 };
 
 function it_(str: string, o: Partial<TextItem> = {}): TextItem {
@@ -71,15 +63,6 @@ describe("joinItems", () => {
   it("[EXTRACT-009] control chars are stripped and only ligatures get NFKC", () => {
     expect(joinItems([it_("ﬁre\u0007")], settings)).toBe("fire");
     expect(joinItems([it_("①")], settings)).toBe("①");
-  });
-  it("[EXTRACT-009] glyph codepoints become tokens", () => {
-    expect(joinItems([it_("STEPFEAT 2")], settings)).toBe(
-      "STEP [two-actions] FEAT 2",
-    );
-    expect(joinItems([it_("STEP "), it_(""), it_(" FEAT 2")], settings)).toBe(
-      "STEP [two-actions] FEAT 2",
-    );
-    expect(joinItems([it_("re")], settings)).toBe("fire");
   });
   it("[EXTRACT-009] glyphTokens lists tokens in order", () => {
     expect(
@@ -367,7 +350,7 @@ describe("joinPage", () => {
     ];
     expect(joinPage(page, kept, settings)[0]?.text).toBe("of Hit");
   });
-  it("[EXTRACT-009] a word-boundary split without a space item but with a gap joins with no space only when the gap is small", () => {
+  it("[EXTRACT-008] a leading space item stays only when the gap it stands in is wide enough", () => {
     const mk = (gap: number) => {
       const page: RawPage = {
         pdfPage: 1,
@@ -385,6 +368,36 @@ describe("joinPage", () => {
     };
     expect(mk(0)).toBe("ab");
     expect(mk(2)).toBe("a b");
+  });
+  describe("a space printed at the start of an MCID, between two fonts of size 10", () => {
+    const joined = (gap: number, space: boolean, y = 100) => {
+      const page: RawPage = {
+        pdfPage: 1,
+        width: 600,
+        height: 800,
+        items: [],
+        struct: node("Root", [], [node("P", [0, 1])]),
+      };
+      const next = { mcid: 1, font: "Lamp-Italic" };
+      const kept = [
+        it_("wick", { mcid: 0, x: 0, w: 20, font: "Lamp-Bold" }),
+        ...(space ? [it_(" ", { ...next, x: 20, y, w: 0 })] : []),
+        it_("trim", { ...next, x: 20 + gap, y, w: 20 }),
+      ];
+      return joinPage(page, kept, settings)[0]?.text;
+    };
+    it("[EXTRACT-008] stays at a gap of 0.1 x the size", () => {
+      expect(joined(1, true)).toBe("wick trim");
+    });
+    it("[EXTRACT-008] is dropped at a gap of 0.05 x the size", () => {
+      expect(joined(0.5, true)).toBe("wicktrim");
+    });
+    it("[EXTRACT-008] stays at a gap of 0.05 x the size when the next word is on another line", () => {
+      expect(joined(0.5, true, 88)).toBe("wick trim");
+    });
+    it("[EXTRACT-008] none is added inside a word whose letters change font", () => {
+      expect(joined(1, false)).toBe("wicktrim");
+    });
   });
   it("[EXTRACT-009] a leading space item after a hasEOL or a trailing space is dropped", () => {
     const page: RawPage = {

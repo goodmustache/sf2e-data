@@ -17,7 +17,7 @@ afterEach(cleanupFixtures);
 
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.9, chapterTabY: 0.9, footerY: 0.05 },
-  glyphMap: { "U+E100": "one-action", "U+E101": "two-actions" },
+  glyphFont: "Type3",
 };
 
 async function load(): Promise<RawDoc> {
@@ -275,7 +275,6 @@ describe("trait lines and discovery", () => {
     for (const i of kept) {
       if (i.mcid === undefined || i.str.trim() === "") continue;
       const needle = i.str.trim();
-      if (/^[\uE000-\uF8FF]+$/u.test(needle)) continue;
       expect(
         texts.filter((t) => t.includes(needle)).length,
         needle,

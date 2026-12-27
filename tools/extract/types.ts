@@ -2,8 +2,7 @@
 export type Glyph =
   "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
 export type Bbox = readonly [x0: number, y0: number, x1: number, y1: number]; // PDF user space, origin bottom-left
-export type Profile =
-  "tagged" | "absalom" | "scenario" | "web" | "sheet" | "map";
+export type Profile = "tagged" | "scenario" | "web" | "sheet" | "map";
 export type SourceKind =
   "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
 export type BlockKind =
@@ -91,10 +90,6 @@ export interface Unit {
   ocr?: boolean;
   needsReview?: string[];
   noMcid?: boolean;
-  /** A minor heading of an untagged book: `section` (letter-spaced) holds `sub`. */ minor?:
-    "section" | "sub";
-  /** A unit of an ancestry stat box set beside a section of an untagged book. */ statBox?: boolean;
-  /** The largest item size of a heading set in mixed sizes ("NUAR" over "(UNCOMMON)"), when larger than `size`. */ peakSize?: number;
   /** An art caption, number label or diagram key line: printed beside the text, never a path level. */ caption?: true;
 }
 /** A unit with its section path (no entry level yet). `heading` marks units that are themselves path levels. */
@@ -159,9 +154,17 @@ export interface ProfileSettings {
   styledHeadingFonts?: string[];
   glyphFont?: string;
   /** Fonts in which a paragraph inside a stat-block entry is prose, never a stat line [EXTRACT-007]. */ proseFonts?: string[];
-  // oxlint-disable-next-line typescript/no-redundant-type-constituents
-  glyphMap: Record<string, Glyph | string>;
-} // codepoint "U+E002" → glyph token, or replacement text (e.g. "fi")
+}
+/** An outline node, by its title and page in the PDF. */
+export interface OutlineRef {
+  title: string;
+  pdfPage: number;
+}
+/** A correction of the PDF's outline: the node's new title, its new parent, or both [EXTRACT-010]. */
+export interface OutlineCorrection extends OutlineRef {
+  as?: string;
+  under?: OutlineRef;
+}
 export interface BookEntry {
   sha256: string;
   id: string;
@@ -173,7 +176,8 @@ export interface BookEntry {
   mapPages?: number[];
   sheetPages?: number[];
   ocrPages?: number[];
-  /** Per-book values merged over the profile's (measured fonts, glyph map, bands). */
+  outline?: OutlineCorrection[];
+  /** Per-book values merged over the profile's (measured fonts, bands). */
   settings?: Partial<ProfileSettings>;
   unregistered?: boolean;
 }

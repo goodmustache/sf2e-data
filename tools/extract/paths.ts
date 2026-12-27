@@ -22,7 +22,7 @@ import {
   structLevel,
   STYLED_RATIO,
 } from "./headings.ts";
-import { normalizeOutline, skipPages, type Outlined } from "./outline.ts";
+import { key, normalizeOutline, skipPages, type Outlined } from "./outline.ts";
 import type {
   Bbox,
   BookEntry,
@@ -49,9 +49,7 @@ interface Level {
   content?: "tables" | "text";
   before?: Level[];
   printedLevel?: boolean;
-  minor?: "section" | "sub";
   positional?: boolean;
-  peak?: number;
   font?: string;
   depth: number;
   title: string;
@@ -95,13 +93,6 @@ const BOX_TITLE_RATIO = 1.1;
 
 /** A unit in a boxed sidebar at least this many times the body size, and short, is a subheading. */
 const BOX_SUBHEADING_RATIO = 1.15;
-
-/** Match key: case, spacing and parentheses ignored, so a printed level suffix "19TH" matches the outline's "(19th)"; "&" reads as "and", the word either may spell out. */
-const key = (s: string): string =>
-  s
-    .replace(/&/g, "and")
-    .replace(/[\s()]+/g, "")
-    .toLowerCase();
 
 /** Shortest key that a one-letter difference may still match: shorter names differ in too few letters to tell apart. */
 const NEAR_MIN = 6;
@@ -170,10 +161,6 @@ const outranks = (a: Unit, b: Unit): boolean =>
 
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
-/** How far up a minor heading closes: one closes the open minor headings of its own rank or lower. */
-const MINOR_RANK = { section: 2, sub: 1 } as const;
-/** A section minor heading closes an open regular level with no outline node of its own whose title (its largest item) is printed under this many times its size. */
-const MINOR_SECTION_CLOSES = 1.5;
 
 /** A paragraph that is only a printed level divider: "1st LEVEL", "20TH LEVEL". */
 const LEVEL_LINE = /^(\d+)(st|nd|rd|th) level$/i;
@@ -671,7 +658,8 @@ export function buildPaths(
     );
   /**
    * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one
-   * (unless a trait line is directly under it or the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
+   * (unless a trait line is directly under it or the next heading on its page is that stat block), or a line in a heading font that names no
+   * outline node or title, alone in its Sect right before a larger such line that opens another Sect, or one in the run of such lines that ends its page
    * with no other text after it. A line of that run is a heading when it is the first on its page, counting struct headings and its own
    * entry heading, to name an outline node there, part of a title wrapped over the lines beside it, a chapter's title (`titleUnits`),
    * the only line of its page, the title of a group of rows in a table of its chapter, or the run's last line with its own entry as the
@@ -705,8 +693,24 @@ export function buildPaths(
       isCandidate(x, body) &&
       structLevel(x.role) === 0 &&
       styledFonts.has(x.font);
-    if (!page.slice(page.indexOf(u)).every(inRun)) return false;
     const name = titleKey(u);
+    // Alone in its Sect right before a larger line that opens another Sect, it labels the art above that title.
+    const next = page[page.indexOf(u) + 1];
+    if (
+      next !== undefined &&
+      inRun(u) &&
+      inRun(next) &&
+      next.size > u.size &&
+      u.sect !== undefined &&
+      next.sect !== undefined &&
+      page.filter((x) => x.sect === u.sect).length === 1 &&
+      page.find((x) => x.sect === next.sect) === next &&
+      !nodeOn(u.pdfPage, name) &&
+      !titleUnits.has(u) &&
+      !isTitlePart(u, body)
+    )
+      return true;
+    if (!page.slice(page.indexOf(u)).every(inRun)) return false;
     if (nodeOn(u.pdfPage, name))
       return (
         page.find(
@@ -1198,8 +1202,6 @@ export function buildPaths(
   };
   /** The main flow's levels where a moved box began. */
   let resume: Level[] | undefined;
-  /** The levels open where an ancestry stat box began: the section beside the box resumes at them after it. */
-  let besideBox: Level[] | undefined;
   const index = new Map(kept.map((u, i) => [u, i]));
   const printedAt = new Map(order.units.map((u, k) => [u, k]));
   /** Whether a unit is the only one of its numbered Sect on its page, outside the page's main Sect, and set in the face of `like`. */
@@ -1263,7 +1265,9 @@ export function buildPaths(
       order.box.has(prev) &&
       (!order.box.has(u) || u.pdfPage !== prev.pdfPage);
     if (boxEnds && (resume !== undefined || order.moved.has(prev))) {
-      sidebar = undefined;
+      // An art caption moved into a box leaves that box open (`besideCaption`).
+      if (u.sect === undefined || u.sect !== sidebar?.sectNo)
+        sidebar = undefined;
       if (resume !== undefined) stack = resume;
       resume = undefined;
     }
@@ -1314,7 +1318,6 @@ export function buildPaths(
       if (ch !== chapter) {
         chapter = ch;
         stack = [];
-        besideBox = undefined;
       }
       // A sheet page (all map labels) that opens its chapter with no level takes the label naming the chapter as its title.
       const sheetTitle =
@@ -1338,16 +1341,6 @@ export function buildPaths(
     }
     // The levels the main flow had where a moved box begins.
     if (order.starts.has(u) && resume === undefined) resume = [...stack];
-    // An ancestry stat box is read under the open regular levels, its minor headings not nesting in the minor section it is
-    // printed beside; the levels open before it resume after it.
-    if (u.statBox === true && besideBox === undefined) {
-      besideBox = [...stack];
-      const firstMinor = stack.findIndex((l) => l.minor !== undefined);
-      if (firstMinor >= 0) stack = stack.slice(0, firstMinor);
-    } else if (u.statBox !== true && besideBox !== undefined) {
-      stack = besideBox;
-      besideBox = undefined;
-    }
     // A margin section's levels end at the next unit of another numbered Sect and at the page break.
     const leftMargin = stack.findIndex(
       (l) =>
@@ -1398,9 +1391,27 @@ export function buildPaths(
       mainHeading
     )
       sidebar = undefined;
+    // A line set larger than the body but not a heading may still be an art caption (a stat block's name under its picture).
+    const captionSized =
+      !candidate &&
+      u.cells === undefined &&
+      structLevel(u.role) === 0 &&
+      !DERIVED_ROLES.has(u.role) &&
+      u.size > body &&
+      u.text.trim() !== "" &&
+      u.text.length <= MAX_HEADING &&
+      parseEntryHeading(u.text, config.entryTypes) === undefined;
+    const soloArt = !candidate && isSoloArt(u, i);
+    const art = (candidate || captionSized) && isCaption(u, i, body);
+    // An art caption printed beside the box but placed inside it is no part of the box, which goes on after it.
+    const besideCaption =
+      (soloArt || art) &&
+      sidebar !== undefined &&
+      (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right);
     if (
       sidebar?.sect &&
       !sidebar.page &&
+      !besideCaption &&
       (!inSect ||
         (u.sect !== undefined &&
           sidebar.sectNo !== undefined &&
@@ -1450,18 +1461,6 @@ export function buildPaths(
       else out.push(caption);
       continue;
     }
-    // A line set larger than the body but not a heading may still be an art caption (a stat block's name under its picture).
-    const captionSized =
-      !candidate &&
-      u.cells === undefined &&
-      structLevel(u.role) === 0 &&
-      !DERIVED_ROLES.has(u.role) &&
-      u.size > body &&
-      u.text.trim() !== "" &&
-      u.text.length <= MAX_HEADING &&
-      parseEntryHeading(u.text, config.entryTypes) === undefined;
-    const soloArt = !candidate && isSoloArt(u, i);
-    const art = (candidate || captionSized) && isCaption(u, i, body);
     if (labels.has(u) || soloArt || art) {
       out.push({
         ...u,
@@ -1469,7 +1468,7 @@ export function buildPaths(
         role: "Caption",
         caption: true,
         headings:
-          sidebar && !sidebar.untitled
+          sidebar && !sidebar.untitled && !besideCaption
             ? [
                 ...boxPath(),
                 sidebar.title,
@@ -1533,16 +1532,21 @@ export function buildPaths(
         u.font === settings.sidebarTitleFont &&
         text !== "" &&
         !isSentence(text);
-      // On a page all in Sects, a later Sect that opens with a heading in the face of the page's box titles, and holds more than that heading, is a box.
-      const faceTitle =
+      // On a page all in Sects, a later Sect that opens with a heading, and holds more than that heading, is a box when the
+      // heading is in the face of the page's box titles, or has the name of an open level: that box is directly under the level.
+      const opensSect =
         runStart &&
         laterSect &&
         candidate &&
-        boxFaces.has(face(u)) &&
         (sectUnits.get(u.sect ?? -1) ?? 0) > 1;
+      const faceTitle = opensSect && boxFaces.has(face(u));
+      const namesake = stack.findLastIndex((l) =>
+        sameName(key(l.title), key(text)),
+      );
+      const namesakeTitle = opensSect && namesake >= 0;
       const sectTitle =
         runStart &&
-        (afterMain || faceTitle) &&
+        (afterMain || faceTitle || namesakeTitle) &&
         !sidebar &&
         text !== "" &&
         text.length <= MAX_HEADING &&
@@ -1615,10 +1619,12 @@ export function buildPaths(
             ? opened.get(node.parent)?.slice(0, -1)
             : undefined;
         const base =
-          home?.parent === undefined
-            ? (beside ??
-              (node === undefined ? undefined : besideOpen(node, u, n)))
-            : opened.get(home.parent);
+          namesakeTitle && !node
+            ? path().slice(0, namesake + 1)
+            : home?.parent === undefined
+              ? (beside ??
+                (node === undefined ? undefined : besideOpen(node, u, n)))
+              : opened.get(home.parent);
         sidebar = {
           title,
           size: u.size,
@@ -1788,36 +1794,6 @@ export function buildPaths(
     let source: "outline" | "struct" | "styled";
     const cased = titleCase(text, hit?.node.title, keepCaps);
     const title = classFeature(cased)?.name ?? cased;
-    // A minor heading with no outline node nests under the open level, closing only open minor headings of its own tier or lower.
-    if (u.minor !== undefined && hit === undefined) {
-      const rank = MINOR_RANK[u.minor];
-      // A section also closes a smaller regular heading placed by position (a "Notable Members" list it follows), never a chapter or an outline level.
-      const closes = (l: Level): boolean =>
-        l.minor !== undefined
-          ? MINOR_RANK[l.minor] <= rank
-          : u.minor === "section" &&
-            l.chapter !== true &&
-            l.positional === true &&
-            l.size !== undefined &&
-            (l.peak ?? l.size) < MINOR_SECTION_CLOSES * u.size;
-      const from = stack.findIndex(closes);
-      if (from >= 0) stack = stack.slice(0, from);
-      const above = stack.at(-1);
-      stack.push({
-        depth: above === undefined ? 0 : above.depth + 1,
-        title,
-        unit: u,
-        minor: u.minor,
-      });
-      out.push({
-        ...u,
-        text: printed === clean(u.text) ? u.text : printed,
-        ...(actions.length > 0 ? { actions } : {}),
-        headings: path(),
-        heading: { level: stack.length, source: "styled" },
-      });
-      continue;
-    }
     // A chapter's title is its own outline node's heading, or that of a child of the chapter's name printed before the chapter has a level.
     const parent = hit?.parent;
     const titled =
@@ -1948,7 +1924,6 @@ export function buildPaths(
     };
     if (anchor) level.node = anchor;
     if (hit === undefined) level.positional = true;
-    if (u.peakSize !== undefined) level.peak = u.peakSize;
     if (rooted) level.chapter = true;
     if (u.sect !== undefined && margins.has(u.sect))
       level.margin = { page: u.pdfPage, sect: u.sect };

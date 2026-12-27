@@ -18,7 +18,6 @@ import {
   cleanupFixtures,
   scenarioDoc,
   taggedBook,
-  untaggedPuaBook,
   webErrata,
   writeFixture,
 } from "../pdf-fixture.ts";
@@ -34,13 +33,7 @@ const fixtureSettings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   footerFont: "Courier",
   styledHeadingFonts: ["FixtureHeading"],
-  glyphMap: {
-    "U+E100": "one-action",
-    "U+E101": "two-actions",
-    "U+E102": "three-actions",
-    "U+E103": "reaction",
-    "U+E104": "free-action",
-  },
+  glyphFont: "Type3",
 };
 const base = loadConfig();
 const config: BooksConfig = {
@@ -292,6 +285,26 @@ describe("extractBook tagged fixture", () => {
     expect(images).toEqual(["img/p4.png"]);
   });
 
+  it("[EXTRACT-010] the book's outline corrections reach the paths and the page images", async () => {
+    const list = (blocks: Block[]) =>
+      blocks.find(
+        (b) => b.kind === "heading" && b.headings.at(-1) === "List of Hazards",
+      )?.entry;
+    const plain = await extractBook(ctxFor(taggedBook(), {}));
+    expect(list(plain.blocks)).toMatch(/list-of-hazards$/);
+    expect(plain.images).toEqual([]);
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), {
+        outline: [
+          { title: "List of Hazards", pdfPage: 3, as: "Quiet Shores" },
+          { title: "Lamp Tables", pdfPage: 4, as: "Map: Lamp Tables" },
+        ],
+      }),
+    );
+    expect(list(blocks)).toMatch(/list-of-hazards@p2$/);
+    expect(images).toEqual(["img/p4.png"]);
+  });
+
   it("[EXTRACT-019] sheet books get one page-labelled path per page and no path building", async () => {
     const { blocks, images } = await extractBook(
       ctxFor(taggedBook(), { profile: "sheet" }),
@@ -305,19 +318,25 @@ describe("extractBook tagged fixture", () => {
   });
 });
 
-describe("extractBook other profiles", () => {
-  it("[EXTRACT-016] untaggedPuaBook through absalom yields needsReview headings", async () => {
-    const { blocks, report } = await extractBook(
-      ctxFor(untaggedPuaBook(), { profile: "absalom", kind: "supplement" }),
+describe("extractBook overprints", () => {
+  it("[EXTRACT-013] a chapter title set twice on one spot opens its chapter once", async () => {
+    const doc = taggedBook();
+    const ops = doc.pages[1]?.ops ?? [];
+    const at = ops.findIndex(
+      (o) => "text" in o && o.text === "HAZARD APPENDIX",
     );
-    const heads = byKind(blocks, "heading");
-    expect(heads.length).toBeGreaterThan(0);
-    expect(heads.every((h) => h.needsReview?.includes("absalom-heading"))).toBe(
-      true,
-    );
-    expect(report.needsReview).toBeGreaterThan(0);
+    const title = ops[at];
+    expect(title).toBeDefined();
+    if (title !== undefined) ops.splice(at, 0, structuredClone(title));
+    const { blocks } = await extractBook(ctxFor(doc, {}));
+    const chapter = byKind(blocks, "heading").filter((b) => b.pdfPage === 2);
+    expect(chapter.map((b) => [b.text, b.headings])).toEqual([
+      ["HAZARD APPENDIX", ["Hazard Appendix"]],
+    ]);
   });
+});
 
+describe("extractBook other profiles", () => {
   it("[EXTRACT-018] errata pages become errata-item blocks with no printed page", async () => {
     const { blocks, pageMap } = await extractBook(
       ctxFor(webErrata(), { profile: "web", kind: "errata" }),

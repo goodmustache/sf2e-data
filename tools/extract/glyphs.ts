@@ -9,7 +9,7 @@ export const GLYPHS: readonly Glyph[] = [
   "free-action",
 ];
 
-/** Whether a glyph-map value is a glyph token (as opposed to replacement text such as "fi"). */
+/** Whether `value` is the name of an action glyph. */
 export function isGlyph(value: string): value is Glyph {
   return (GLYPHS as readonly string[]).includes(value);
 }

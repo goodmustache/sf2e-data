@@ -66,6 +66,15 @@ describe("[DATA-032] entryInfo", () => {
   it("[DATA-032] trait line counts", () => {
     expect(info([blk("trait-line", "Uncommon")]).counted).toBe(true);
   });
+  it('[DATA-032] the trait line "Neighborhood" alone does not count', () => {
+    const box = blk("trait-line", "NEIGHBORHOOD");
+    expect(info([box]).counted).toBe(false);
+    expect(info([box, blk("trait-line", "Uncommon")]).counted).toBe(true);
+    expect(info([blk("trait-line", "UNCOMMON NEIGHBORHOOD")]).counted).toBe(
+      true,
+    );
+    expect(info([blk("trait-line", "Neighborhood Watch")]).counted).toBe(true);
+  });
   it("[DATA-032] label-led rules and stat blocks count unless class reserved", () => {
     expect(info([blk("rules", "Trigger You fall")]).counted).toBe(true);
     expect(info([blk("stat-block", "Speed 30 feet")]).counted).toBe(true);

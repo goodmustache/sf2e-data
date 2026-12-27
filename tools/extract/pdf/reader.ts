@@ -24,7 +24,7 @@ const PDFJS_DIR = join(
   "pdfjs-dist",
 );
 
-/** pdfjs reports bogus widths for some glyphs (one character at 1000+ pt): at most 2.1 x size per character (the widest real multi-character item in Absalom Station measures 2.03). */
+/** pdfjs reports bogus widths for some glyphs (one character at 1000+ pt): at most 2.1 x size per character, just above the widest real text. */
 export function clampWidth(width: number, str: string, size: number): number {
   return Math.min(width, Math.max(str.length, 1) * size * 2.1);
 }

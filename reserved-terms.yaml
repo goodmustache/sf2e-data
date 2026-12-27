@@ -620,7 +620,8 @@
 - { term: "Ghornak", allowAsName: false }
 - { term: "Ghost Courier", allowAsName: true }
 - { term: "Ghost Couriers", allowAsName: false }
-- { term: "Ghost Levels", allowAsName: true }
+- { term: "Ghost Levels", allowAsName: false }
+- { term: "Ghost Levels Lore", allowAsName: true }
 - { term: "Gideron", allowAsName: false }
 - { term: "Gift of Gadrathar", allowAsName: true }
 - { term: "Gildchip", allowAsName: false }

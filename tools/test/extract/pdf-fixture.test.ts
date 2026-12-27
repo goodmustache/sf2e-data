@@ -8,7 +8,7 @@ import {
   cleanupFixtures,
   scenarioDoc,
   taggedBook,
-  untaggedPuaBook,
+  untaggedBook,
   webErrata,
   writeFixture,
   writePdf,
@@ -128,14 +128,14 @@ describe("fixture PDF writer", () => {
     expect(labels?.[0]).toBe("");
   });
 
-  it("[EXTRACT-029] icon glyphs decode to U+E100-U+E104", async () => {
+  it("[EXTRACT-029] icon glyphs decode to the glyph tokens", async () => {
     const got = (await items(writeFixture(taggedBook()), 3)).filter(
       (i) => i.str.trim() !== "",
     );
     const after = (head: string): string =>
       got[got.findIndex((i) => i.str === head) + 1]?.str ?? "";
-    expect(after("GLOWMOTH SWARM")).toBe("\u{E101}");
-    expect(after("QUICK TINKER")).toBe("\u{E100}");
+    expect(after("GLOWMOTH SWARM")).toBe("[two-actions]");
+    expect(after("QUICK TINKER")).toBe("[one-action]");
     const doc: FixtureDoc = {
       tagged: false,
       pages: [
@@ -156,27 +156,20 @@ describe("fixture PDF writer", () => {
     const str = (await items(writeFixture(doc), 1))
       .map((i) => i.str.trim())
       .join("");
-    expect(
-      Array.from({ length: str.length }, (_, i) => str.charCodeAt(i)),
-    ).toEqual([0xe100, 0xe101, 0xe102, 0xe103, 0xe104]);
+    expect(str).toBe(
+      "[one-action][two-actions][three-actions][reaction][free-action]",
+    );
   });
 
-  it('[EXTRACT-029] untagged PUA book has no struct tree and decodes to U+F0041 for "A"', async () => {
-    const path = writeFixture(untaggedPuaBook());
-    const pdf = await open(path);
-    expect(pdf.numPages).toBe(2);
-    const page = await pdf.getPage(1);
-    expect(await page.getStructTree()).toBeNull();
-    expect(page.view).toEqual([0, 0, 752, 970]);
-    const str = (await items(path, 1)).map((i) => i.str).join("");
-    expect(str).toContain("\u{F0041}");
-    expect(str).toContain("");
-    const icons = (await items(path, 2)).map((i) => i.str).join("");
-    for (const c of ["Ȱ", "", "", "", ""]) expect(icons).toContain(c);
+  it("[EXTRACT-029] the untagged book has no struct tree and no outline", async () => {
+    const pdf = await open(writeFixture(untaggedBook()));
+    expect(pdf.numPages).toBe(1);
+    expect(await (await pdf.getPage(1)).getStructTree()).toBeNull();
+    expect(await pdf.getOutline()).toBeNull();
   });
 
   it("[EXTRACT-029] the Type3 icon procs draw only abstract shapes", () => {
-    for (const doc of [taggedBook(), untaggedPuaBook()]) {
+    for (const doc of [taggedBook(), untaggedBook()]) {
       const text = Buffer.from(writePdf(doc)).toString("latin1");
       const objs = new Map<number, string>();
       for (const chunk of text.split("endobj")) {

@@ -125,7 +125,6 @@ describe("page map", () => {
         footerY: 0.05109,
       },
       footerFont: "Courier",
-      glyphMap: {},
     };
     const footers = raw.pages.map(
       (p) => dropGeometry(p, settings, { map: false }).footer,
