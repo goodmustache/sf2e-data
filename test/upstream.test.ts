@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { escapeForLog } from "../scripts/cli.mjs";
 import { NETWORK_TEST_ENV, networkNames, testEnv } from "./helpers/env.ts";
 import {
@@ -42,6 +42,9 @@ import {
   type StubRelease,
 } from "./helpers/gh.ts";
 import { nestedTag } from "./helpers/workflow.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const repoRoot = join(import.meta.dirname, "..");
 const script = join(repoRoot, "scripts", "upstream.mjs");

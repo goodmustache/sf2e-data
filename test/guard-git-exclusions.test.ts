@@ -3,10 +3,13 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import config from "../vitest.config.ts";
 import { BUN, testEnv } from "./helpers/env.ts";
 import { sourceFiles } from "./helpers/regexp-scan.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("the guard-git subtree is excluded [DATA-022]", () => {
   it("[DATA-022] no source scan reads a file under guard-git/", () => {

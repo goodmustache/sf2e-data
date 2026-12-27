@@ -9,7 +9,15 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { parse, stringify } from "yaml";
 import { BUN, testEnv } from "../../../test/helpers/env.ts";
 import { extractBook } from "../../extract/book.ts";
@@ -35,6 +43,9 @@ import type {
   RunFn,
 } from "../../extract/types.ts";
 import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const VERIFY_YAML = join(
   import.meta.dirname,

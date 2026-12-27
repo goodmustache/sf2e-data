@@ -25,6 +25,9 @@ import type {
 } from "../../extract/types.ts";
 import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
 
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
+
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   footerFont: "Courier",

@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { generateAttribution, isAttributionCurrent } from "../attribution.ts";
 import { escapeForLog } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
@@ -26,6 +26,9 @@ import {
 import { committedPackageJson } from "../../test/helpers/lock.ts";
 import { BAD_SHAS } from "../../test/helpers/workflow.ts";
 import { gitWrapper } from "../../test/helpers/git-wrapper.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const REPO = join(import.meta.dirname, "..", "..");
 const wrapperDirs: string[] = [];

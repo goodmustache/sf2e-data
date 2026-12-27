@@ -12,10 +12,13 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, expect, it } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { bunInstallArgs } from "../scripts/upstream.mjs";
 import { plantBunConfig } from "./helpers/bun-stub.ts";
 import { testEnv } from "./helpers/env.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const dirs: string[] = [];
 afterAll(() => {

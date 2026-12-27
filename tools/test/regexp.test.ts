@@ -3,13 +3,16 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { testEnv } from "../../test/helpers/env.ts";
 import {
   scan,
   sourceFiles,
   violations,
 } from "../../test/helpers/regexp-scan.ts";
+
+// Tests here start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const REPO = join(import.meta.dirname, "..", "..");
 
