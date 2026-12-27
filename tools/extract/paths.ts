@@ -671,7 +671,8 @@ export function buildPaths(
     );
   /**
    * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one
-   * (unless a trait line is directly under it or the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
+   * (unless a trait line is directly under it or the next heading on its page is that stat block), or a line in a heading font that names no
+   * outline node or title, alone in its Sect right before a larger such line that opens another Sect, or one in the run of such lines that ends its page
    * with no other text after it. A line of that run is a heading when it is the first on its page, counting struct headings and its own
    * entry heading, to name an outline node there, part of a title wrapped over the lines beside it, a chapter's title (`titleUnits`),
    * the only line of its page, the title of a group of rows in a table of its chapter, or the run's last line with its own entry as the
@@ -705,8 +706,24 @@ export function buildPaths(
       isCandidate(x, body) &&
       structLevel(x.role) === 0 &&
       styledFonts.has(x.font);
-    if (!page.slice(page.indexOf(u)).every(inRun)) return false;
     const name = titleKey(u);
+    // Alone in its Sect right before a larger line that opens another Sect, it labels the art above that title.
+    const next = page[page.indexOf(u) + 1];
+    if (
+      next !== undefined &&
+      inRun(u) &&
+      inRun(next) &&
+      next.size > u.size &&
+      u.sect !== undefined &&
+      next.sect !== undefined &&
+      page.filter((x) => x.sect === u.sect).length === 1 &&
+      page.find((x) => x.sect === next.sect) === next &&
+      !nodeOn(u.pdfPage, name) &&
+      !titleUnits.has(u) &&
+      !isTitlePart(u, body)
+    )
+      return true;
+    if (!page.slice(page.indexOf(u)).every(inRun)) return false;
     if (nodeOn(u.pdfPage, name))
       return (
         page.find(

@@ -4080,6 +4080,87 @@ describe("buildPaths art captions", () => {
     expect(placed.at(-1)?.headings).toEqual(["Lamp Moths"]);
   });
 
+  describe("a styled line before a larger one that opens another Sect", () => {
+    const inSect = (n: number, u: Unit, size = u.size): Unit => ({
+      ...u,
+      sect: n,
+      structPath: ["Document", "Sect"],
+      size,
+    });
+    const styled = (n: number, text: string, size: number): Unit =>
+      inSect(n, heading(3, "P", text), size);
+    const text = (n: number): Unit => inSect(n, unit(3, "P", BODY));
+    const read = (us: Unit[], outlined: string[] = []): Placed[] =>
+      buildPaths(
+        [heading(2, "H1", "LAMP MOTHS"), unit(2, "P", BODY), ...us],
+        [
+          ...ol,
+          ...outlined.map((title) => ({ title, pdfPage: 3, children: [] })),
+        ],
+        config,
+        entry,
+      );
+    const label = styled(1, "OLD LANTERN", 14);
+    const title = styled(2, "WICK ROW", 20);
+
+    it("[EXTRACT-039] is a caption when it is alone in its Sect", () => {
+      const placed = read([label, title, text(2)]);
+      expect(find(placed, "OLD LANTERN")).toMatchObject({
+        role: "Caption",
+        caption: true,
+      });
+      expect(find(placed, "OLD LANTERN")?.heading).toBeUndefined();
+      expect(find(placed, "WICK ROW")?.heading).toBeDefined();
+      expect(placed.at(-1)?.headings.at(-1)).toBe("Wick Row");
+      expect(placed.at(-1)?.headings).not.toContain("Old Lantern");
+    });
+    it("[EXTRACT-039] is no caption when it is not set in a heading font", () => {
+      const plain = inSect(1, unit(3, "P", "OLD LANTERN"), 14);
+      const placed = read([plain, title, text(2)]);
+      expect(find(placed, "OLD LANTERN")).toBeDefined();
+      expect(find(placed, "OLD LANTERN")?.caption).toBeUndefined();
+    });
+    it.each([
+      ["names an outline node", [label, title, text(2)], ["Old Lantern"]],
+      ["has text in its Sect", [text(1), label, title, text(2)], []],
+      [
+        "comes before a title of its own size",
+        [label, styled(2, "WICK ROW", 14), text(2)],
+        [],
+      ],
+      [
+        "comes before a line inside a Sect opened earlier",
+        [text(2), label, title, text(2)],
+        [],
+      ],
+      ["comes before plain text", [label, text(2), title, text(2)], []],
+      [
+        "is part of a title wrapped over both lines",
+        [label, title, text(2)],
+        ["Old Lantern Wick Row"],
+      ],
+      [
+        "is the last words of its chapter's title",
+        [label, title, text(2)],
+        ["The Grand Old Lantern"],
+      ],
+      [
+        "comes before a struct heading",
+        [label, inSect(2, heading(3, "H1", "WICK ROW"), 20), text(2)],
+        [],
+      ],
+      [
+        "is a struct heading",
+        [inSect(1, heading(3, "H2", "OLD LANTERN"), 14), title, text(2)],
+        [],
+      ],
+    ])("[EXTRACT-039] stays a heading when it %s", (_, us, outlined) => {
+      const placed = read(us, outlined);
+      expect(find(placed, "OLD LANTERN")?.heading).toBeDefined();
+      expect(find(placed, "OLD LANTERN")?.caption).toBeUndefined();
+    });
+  });
+
   it("[EXTRACT-039] a structural heading repeating a stat block's name stays a heading", () => {
     const us = [
       heading(2, "H1", "LAMP MOTHS"),
