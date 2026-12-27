@@ -592,33 +592,52 @@ export function buildPaths(
     byPage.set(u.pdfPage, [...(byPage.get(u.pdfPage) ?? []), u]);
   const bookMode = sizeMode(kept) ?? 0;
 
-  /** Entry names per page, and those of stat blocks, for art captions (EXTRACT-039). */
+  /** The names of the stat blocks printed on each page, for art captions (EXTRACT-039). */
   const statNames = new Map<number, Set<string>>();
-  const entryNames = new Map<number, Set<string>>();
-  const addName = (
-    names: Map<number, Set<string>>,
-    page: number,
-    name: string,
-  ): void => {
-    names.set(page, (names.get(page) ?? new Set()).add(key(name)));
-  };
   for (const u of kept) {
     const head = parseEntryHeading(u.text, config.entryTypes);
-    if (head) addName(entryNames, u.pdfPage, head.name);
     if (head && STAT_BLOCK_TYPES.has(head.type))
-      addName(statNames, u.pdfPage, head.name);
+      statNames.set(
+        u.pdfPage,
+        (statNames.get(u.pdfPage) ?? new Set()).add(key(head.name)),
+      );
   }
-  const named = (
-    names: Map<number, Set<string>>,
-    pages: number[],
-    k: string,
-  ): boolean => pages.some((p) => names.get(p)?.has(k) === true);
+  /** Whether an outline node of the page has the name. */
+  const nodeOn = (page: number, name: string): boolean =>
+    flat.some((f) => f.node.pdfPage === page && sameName(f.key, name));
+  /** A printed title's key, without its glyph tokens and chapter label. */
+  const titleKey = (u: Unit): string =>
+    key(withoutGlyphs(headingText(u.text)).replace(CHAPTER_LABEL, " "));
   /**
-   * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one,
-   * or belongs to the run of such lines that ends its page with no other text after it, when a line of that run names, alone or joined by "/",
-   * entries printed within two pages of it, or names a weapon in a table of its chapter, or an entry of the chapter on a page with such a name,
-   * and is followed on its page by another such line or by nothing. A line whose next entry heading is its own entry (on its page, or for a page-ending line,
-   * anywhere after it) is that entry's title, not a caption.
+   * Whether a line that names no outline node of its page by itself joins with lines printed beside it, with no other text between them,
+   * into the name of an outline node of its page or the next.
+   */
+  const isTitlePart = (u: Unit, body: number): boolean => {
+    const page = byPage.get(u.pdfPage) ?? [];
+    const at = page.indexOf(u);
+    const beside = (x: Unit | undefined): boolean =>
+      x !== undefined && isCandidate(x, body);
+    for (let from = at; from === at || beside(page[from]); from--) {
+      let joined = page.slice(from, at).map(titleKey).join("");
+      for (let to = at; to === at || beside(page[to]); to++) {
+        joined += titleKey(page[to] as Unit);
+        if (
+          to > from &&
+          (nodeOn(u.pdfPage, joined) || nodeOn(u.pdfPage + 1, joined))
+        )
+          return true;
+      }
+    }
+    return false;
+  };
+  /**
+   * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one
+   * (unless the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
+   * with no other text after it. A line of that run is a heading when it is the first on its page, counting struct headings and its own
+   * entry heading, to name an outline node there, part of a title wrapped over the lines beside it, a chapter's title (`titleUnits`),
+   * the only line of its page, the title of a group of rows in a table of its chapter, or the run's last line with its own entry as the
+   * next entry heading.
+   * No line of the current books needs these exceptions: they protect the headings of future books.
    */
   const isCaption = (u: Unit, i: number, body: number): boolean => {
     if (structLevel(u.role) > 0) return false;
@@ -633,34 +652,29 @@ export function buildPaths(
       return head !== undefined && key(head.name) === k;
     };
     const rest = kept.slice(i + 1);
-    if (named(statNames, [u.pdfPage - 1, u.pdfPage, u.pdfPage + 1], k)) {
+    if ([-1, 0, 1].some((d) => statNames.get(u.pdfPage + d)?.has(k) === true)) {
       const next = rest.find(
         (x) => x.pdfPage !== u.pdfPage || own(x) || isCandidate(x, body),
       );
       return !(next?.pdfPage === u.pdfPage && ownName(next));
     }
-    const line = (x: Unit): boolean =>
-      isCandidate(x, body) && structLevel(x.role) === 0;
     const page = byPage.get(u.pdfPage) ?? [];
-    const chapter = chapterNames.get(chapterAt(u.pdfPage));
-    const hasName = (names: Set<string> | undefined, x: Unit): boolean =>
-      line(x) && names?.has(key(withoutGlyphs(headingText(x.text)))) === true;
-    if (page.some((x) => hasName(chapter?.weapons, x))) {
-      const onArt = (x: Unit): boolean =>
-        hasName(chapter?.weapons, x) || hasName(chapter?.entries, x);
-      const after = page[page.indexOf(u) + 1];
-      if (onArt(u) && (after === undefined || onArt(after)))
-        return !ownName(rest.find(own));
-    }
-    const run = page.slice(page.findLastIndex((x) => !line(x)) + 1);
-    if (!run.includes(u)) return false;
-    const near = [-2, -1, 0, 1, 2].map((d) => u.pdfPage + d);
-    const names = (x: Unit): boolean =>
-      withoutGlyphs(headingText(x.text))
-        .split("/")
-        .map(key)
-        .every((p) => p !== "" && named(entryNames, near, p));
-    return run.some(names) && !ownName(rest.find(own));
+    const inRun = (x: Unit): boolean =>
+      isCandidate(x, body) &&
+      structLevel(x.role) === 0 &&
+      styledFonts.has(x.font);
+    if (!page.slice(page.indexOf(u)).every(inRun)) return false;
+    const name = titleKey(u);
+    if (nodeOn(u.pdfPage, name))
+      return (
+        page.find(
+          (x) => ownName(x) || (isCandidate(x, body) && titleKey(x) === name),
+        ) !== u
+      );
+    if (page.length === 1 || titleUnits.has(u) || isTitlePart(u, body))
+      return false;
+    if (groupTitles.get(chapterAt(u.pdfPage))?.has(k) === true) return false;
+    return !(u === page.at(-1) && ownName(rest.find(own)));
   };
 
   const isCandidate = (u: Unit, body: number): boolean =>
@@ -887,28 +901,15 @@ export function buildPaths(
     }
     return chapterOf(cur);
   };
-  /** The weapon names in each chapter's weapon tables, and its entry names, for art captions (EXTRACT-039). */
-  const chapterNames = new Map<
-    Flat | undefined,
-    { weapons: Set<string>; entries: Set<string> }
-  >();
+  /** The titles of the groups of rows in each chapter's tables, for art captions (EXTRACT-039). */
+  const groupTitles = new Map<Flat | undefined, Set<string>>();
   for (const [p, pageUnits] of byPage) {
     const at = chapterAt(p);
-    const names = chapterNames.get(at) ?? {
-      weapons: new Set<string>(),
-      entries: new Set<string>(),
-    };
-    chapterNames.set(at, names);
-    for (const n of entryNames.get(p) ?? []) names.entries.add(n);
-    for (const { cells = [] } of pageUnits) {
-      const head = cells.findIndex((r) =>
-        r.some((c) => key(c) === "weapontraits"),
-      );
-      if (head >= 0)
-        for (const [name = "", ...rest] of cells.slice(head + 1))
-          // A row with no other filled cell is the title of a group of rows.
-          if (rest.some((c) => c.trim() !== "")) names.weapons.add(key(name));
-    }
+    const titles = groupTitles.get(at) ?? new Set<string>();
+    groupTitles.set(at, titles);
+    for (const { cells = [] } of pageUnits)
+      for (const [title = "", ...rest] of cells)
+        if (rest.every((c) => c.trim() === "")) titles.add(key(title));
   }
 
   const out: Placed[] = [];
@@ -1418,13 +1419,11 @@ export function buildPaths(
       u.text.length <= MAX_HEADING &&
       parseEntryHeading(u.text, config.entryTypes) === undefined;
     const soloArt = !candidate && isSoloArt(u, i);
-    if (
-      labels.has(u) ||
-      soloArt ||
-      ((candidate || captionSized) && isCaption(u, i, body))
-    ) {
+    const art = (candidate || captionSized) && isCaption(u, i, body);
+    if (labels.has(u) || soloArt || art) {
       out.push({
         ...u,
+        ...(art ? { text: headingText(u.text) } : {}),
         role: "Caption",
         caption: true,
         headings:

@@ -2315,6 +2315,7 @@ describe("buildPaths glyph tokens in headings", () => {
       unit(2, "P", BODY),
       heading(2, "P", "SNUFF FLAME[reaction]"),
       heading(2, "P", "DIM WICK [one-action]TO[three-actions]"),
+      unit(2, "P", BODY),
     ];
     const placed = buildPaths(us, [], config, entry);
     expect(placed[1]?.headings).toEqual(["Light Lamp"]);
@@ -2336,11 +2337,13 @@ describe("buildPaths glyph tokens in headings", () => {
       line("Lanterns", 408, 180),
       unit(2, "P", BODY),
       line("Glow", 300),
+      unit(2, "P", BODY),
     ];
     const placed = buildPaths(us, [], config, entry);
     expect(placed.map((p) => p.headings)).toEqual([
       ["Quiet Lanterns"],
       ["Quiet Lanterns"],
+      ["Glow"],
       ["Glow"],
     ]);
     expect(placed[0]?.text).toBe("Quiet Lanterns");
@@ -2370,17 +2373,18 @@ describe("buildPaths glyph tokens in headings", () => {
     const h = (text: string, y: number, size = 22): Unit =>
       heading(2, "P", text, { size, bbox: [100, y, 250, y + size] });
     const sizes = buildPaths(
-      [h("Lamp Rooms", 500), h("Wick Care", 480, 16)],
+      [h("Lamp Rooms", 500), h("Wick Care", 480, 16), unit(2, "P", BODY)],
       [],
       config,
       entry,
     );
-    expect(sizes.map((p) => p.text)).toEqual(["Lamp Rooms", "Wick Care"]);
+    expect(sizes.map((p) => p.text)).toEqual(["Lamp Rooms", "Wick Care", BODY]);
     const body = buildPaths(
       [
         h("Lamp Rooms", 500),
         unit(2, "P", BODY, { bbox: [100, 480, 250, 490] }),
         h("Wick Care", 456),
+        unit(2, "P", BODY),
       ],
       [],
       config,
@@ -2390,14 +2394,19 @@ describe("buildPaths glyph tokens in headings", () => {
       ["Lamp Rooms"],
       ["Lamp Rooms"],
       ["Wick Care"],
+      ["Wick Care"],
     ]);
     const far = buildPaths(
-      [h("Lamp Rooms", 500), h("Wick Care", 400)],
+      [h("Lamp Rooms", 500), h("Wick Care", 400), unit(2, "P", BODY)],
       [],
       config,
       entry,
     );
-    expect(far.map((p) => p.headings)).toEqual([["Lamp Rooms"], ["Wick Care"]]);
+    expect(far.map((p) => p.headings)).toEqual([
+      ["Lamp Rooms"],
+      ["Wick Care"],
+      ["Wick Care"],
+    ]);
   });
 
   it("[EXTRACT-010] [EXTRACT-030] stacked headings that are not titles are not merged: body size, label: value lines, no letters", () => {
@@ -3689,12 +3698,13 @@ describe("buildPaths art captions", () => {
     ]);
   });
 
-  it("[EXTRACT-039] among weapon names on an art page, the name of an entry of the chapter is an art caption; on a page without a weapon name it is a heading", () => {
+  it("[EXTRACT-039] the name of an entry of the chapter that ends its page is an art caption, with or without weapon names beside it", () => {
     const us = [
       heading(2, "H1", "LAMP GEAR"),
       statHead(3, "WICK HOOK"),
       statHead(3, "REED LAUNCHER"),
       statHead(3, "TALLOW FORK"),
+      unit(4, "P", BODY),
       statHead(4, "REED LAUNCHER"),
       lampTable(5),
       statHead(6, "RUSH MOTH CREATURE 1"),
@@ -3703,12 +3713,14 @@ describe("buildPaths art captions", () => {
       unit(7, "P", BODY),
     ];
     const placed = buildPaths(us, artOutline, config, entry);
-    const names = placed.filter((p) => p.pdfPage < 5 && p.text !== "LAMP GEAR");
-    expect(names.map((p) => p.role === "Caption")).toEqual([
-      true,
-      true,
-      true,
-      false,
+    const names = placed.filter(
+      (p) => p.pdfPage < 5 && p.text !== "LAMP GEAR" && p.text !== BODY,
+    );
+    expect(names.map((p) => p.role)).toEqual([
+      "Caption",
+      "Caption",
+      "Caption",
+      "Caption",
     ]);
   });
 
@@ -3753,17 +3765,18 @@ describe("buildPaths art captions", () => {
     expect(placed.find((p) => p.text === "TALLOW FORK")?.caption).toBe(true);
   });
 
-  it("[EXTRACT-039] a lone styled line naming a row of another kind of table is a heading", () => {
+  it("[EXTRACT-039] a styled line that ends its page and names a row of any kind of table is an art caption", () => {
     const us = [
       heading(2, "H1", "LAMP GEAR"),
+      unit(3, "P", BODY),
       statHead(3, "WICK HOOK"),
       lampTable(4, "Armor Traits"),
     ];
     const placed = buildPaths(us, artOutline, config, entry);
-    expect(placed.find((p) => p.text === "WICK HOOK")?.heading).toBeDefined();
+    expect(placed.find((p) => p.text === "WICK HOOK")?.caption).toBe(true);
   });
 
-  it("[EXTRACT-039] a lone styled line naming a row above the header row of a weapon table is a heading", () => {
+  it("[EXTRACT-039] a styled line that ends its page and names a row above the header row of a weapon table is an art caption", () => {
     const table = unit(4, "Table", "", {
       cells: [
         ["Reed lamp", "2"],
@@ -3773,16 +3786,18 @@ describe("buildPaths art captions", () => {
     });
     const us = [
       heading(2, "H1", "LAMP GEAR"),
+      unit(3, "P", BODY),
       statHead(3, "REED LAMP"),
       table,
+      unit(5, "P", BODY),
       statHead(5, "WICK HOOK"),
     ];
     const placed = buildPaths(us, artOutline, config, entry);
-    expect(placed.find((p) => p.text === "REED LAMP")?.heading).toBeDefined();
+    expect(placed.find((p) => p.text === "REED LAMP")?.caption).toBe(true);
     expect(placed.find((p) => p.text === "WICK HOOK")?.caption).toBe(true);
   });
 
-  it("[EXTRACT-039] a lone styled line is a heading when only another chapter's table has its name, or a line of another name follows it", () => {
+  it("[EXTRACT-039] a styled line that ends its page is an art caption also when only another chapter's table has its name; one with a line and text after it is a heading", () => {
     const us = [
       heading(2, "H1", "LAMP GEAR"),
       lampTable(3),
@@ -3791,11 +3806,243 @@ describe("buildPaths art captions", () => {
       unit(4, "P", BODY),
       heading(8, "H1", "LAMP LORE"),
       unit(8, "P", BODY),
+      unit(9, "P", BODY),
       statHead(9, "WICK HOOK"),
     ];
     const placed = buildPaths(us, artOutline, config, entry);
-    for (const text of ["TALLOW FORK", "WICK HOOK"])
-      expect(placed.find((p) => p.text === text)?.heading).toBeDefined();
+    expect(placed.find((p) => p.text === "TALLOW FORK")?.heading).toBeDefined();
+    expect(placed.find((p) => p.text === "WICK HOOK")?.caption).toBe(true);
+  });
+
+  describe("a run of styled lines at the foot of a page", () => {
+    const gear = (...children: OutlineNode[]): OutlineNode[] => [
+      { title: "Lamp Gear", pdfPage: 2, children },
+      { title: "Lamp Lore", pdfPage: 8, children: [] },
+    ];
+    const node = (title: string, pdfPage: number): OutlineNode => ({
+      title,
+      pdfPage,
+      children: [],
+    });
+    const open = [heading(2, "H1", "LAMP GEAR"), unit(2, "P", BODY)];
+    const place = (us: Unit[], ol = gear()): Placed[] =>
+      buildPaths([...open, ...us], ol, config, entry);
+    /** Whether each line with the text is a caption, in tag order. */
+    const isCaptioned = (placed: Placed[], text: string): boolean[] =>
+      placed
+        .filter((p) => p.text === text)
+        .map((p) => {
+          expect(p.caption === true).toBe(p.heading === undefined);
+          return p.caption === true;
+        });
+
+    it("[EXTRACT-039] lines that name no outline node are captions and leave the open section open", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        statHead(3, "WICK KIT"),
+        statHead(3, "LAMP BOOTS"),
+        unit(4, "P", "Bright: an invented rule."),
+      ]);
+      expect(isCaptioned(placed, "WICK KIT")).toEqual([true]);
+      expect(isCaptioned(placed, "LAMP BOOTS")).toEqual([true]);
+      expect(placed.at(-1)?.headings).toEqual(["Lamp Gear"]);
+    });
+
+    it("[EXTRACT-039] the first line that names an outline node of its page is a heading, a later one of the same name a caption", () => {
+      const placed = place(
+        [
+          statHead(3, "LAMP KEEPER"),
+          unit(3, "P", BODY),
+          statHead(3, "LAMP KEEPER"),
+        ],
+        gear(node("Lamp Keeper", 3)),
+      );
+      expect(isCaptioned(placed, "LAMP KEEPER")).toEqual([false, true]);
+    });
+
+    it("[EXTRACT-039] a line is a caption when a struct heading above it on its page names the same outline node", () => {
+      const placed = place(
+        [
+          heading(3, "H2", "LAMP KEEPER"),
+          unit(3, "P", BODY),
+          statHead(3, "LAMP KEEPER"),
+        ],
+        gear(node("Lamp Keeper", 3)),
+      );
+      expect(isCaptioned(placed, "LAMP KEEPER")).toEqual([false, true]);
+    });
+
+    it("[EXTRACT-039] a line is a caption when its own entry heading above it on its page names the same outline node", () => {
+      const placed = place(
+        [
+          statHead(3, "WICK HOOK FEAT 1"),
+          unit(3, "P", BODY),
+          statHead(3, "WICK HOOK"),
+          unit(4, "P", BODY),
+        ],
+        gear(node("Wick Hook", 3)),
+      );
+      expect(isCaptioned(placed, "WICK HOOK")).toEqual([true]);
+      expect(placed.at(-1)?.headings).toEqual(["Lamp Gear"]);
+    });
+
+    it("[EXTRACT-039] a line above a struct heading is a heading", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        statHead(3, "WICK KIT"),
+        heading(3, "H2", "LAMP BOOTS"),
+        unit(4, "P", BODY),
+      ]);
+      expect(isCaptioned(placed, "WICK KIT")).toEqual([false]);
+      expect(isCaptioned(placed, "LAMP BOOTS")).toEqual([false]);
+    });
+
+    it("[EXTRACT-039] a line of the run that is the first to name an outline node of its page is a heading, with or without a chapter label", () => {
+      const placed = place(
+        [
+          unit(3, "P", BODY),
+          statHead(3, "LAMP KEEPER"),
+          statHead(3, "WICK KIT"),
+          unit(8, "P", BODY),
+          statHead(8, "CHAPTER 3: LAMP LORE"),
+          statHead(8, "LAMP BOOTS"),
+        ],
+        gear(node("Lamp Keeper", 3)),
+      );
+      expect(isCaptioned(placed, "LAMP KEEPER")).toEqual([false]);
+      expect(isCaptioned(placed, "WICK KIT")).toEqual([true]);
+      expect(isCaptioned(placed, "CHAPTER 3: LAMP LORE")).toEqual([false]);
+      expect(isCaptioned(placed, "LAMP BOOTS")).toEqual([true]);
+    });
+
+    it.each([
+      { where: "its page", pdfPage: 3 },
+      { where: "the next page", pdfPage: 4 },
+    ])(
+      "[EXTRACT-039] lines that join into the name of an outline node of $where are headings",
+      ({ pdfPage }) => {
+        const placed = place(
+          [
+            unit(3, "P", BODY),
+            statHead(3, "WICK KIT"),
+            statHead(3, "QUIET"),
+            statHead(3, "LANTERN"),
+          ],
+          gear(node("Quiet Lantern", pdfPage)),
+        );
+        expect(isCaptioned(placed, "WICK KIT")).toEqual([true]);
+        expect(isCaptioned(placed, "QUIET")).toEqual([false]);
+        expect(isCaptioned(placed, "LANTERN")).toEqual([false]);
+      },
+    );
+
+    it("[EXTRACT-039] lines with text between them do not join into an outline node's name", () => {
+      const placed = place(
+        [statHead(3, "QUIET"), unit(3, "P", BODY), statHead(3, "LANTERN")],
+        gear(node("Quiet Lantern", 3)),
+      );
+      expect(isCaptioned(placed, "LANTERN")).toEqual([true]);
+    });
+
+    it("[EXTRACT-039] the only line of its page is a heading", () => {
+      expect(isCaptioned(place([statHead(3, "LAMP OIL")]), "LAMP OIL")).toEqual(
+        [false],
+      );
+    });
+
+    it("[EXTRACT-039] two lines that are all of their page are captions", () => {
+      const placed = place([statHead(3, "WICK KIT"), statHead(3, "LAMP OIL")]);
+      expect(isCaptioned(placed, "WICK KIT")).toEqual([true]);
+      expect(isCaptioned(placed, "LAMP OIL")).toEqual([true]);
+    });
+
+    it("[EXTRACT-039] the title of a group of rows in a table of its chapter is a heading, that of another chapter's table a caption", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        statHead(3, "LAMP OIL"),
+        unit(4, "Table", "", {
+          cells: [
+            ["Item", "Price"],
+            ["Lamp Oil", ""],
+            ["Whale oil", "2"],
+          ],
+        }),
+        unit(8, "P", BODY),
+        statHead(8, "LAMP OIL"),
+      ]);
+      expect(isCaptioned(placed, "LAMP OIL")).toEqual([false, true]);
+    });
+
+    it("[EXTRACT-039] a line that is not the last of the run is a caption also when the next entry is its own", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        statHead(3, "WICK PIKE"),
+        statHead(3, "GLOW ROD"),
+        statHead(4, "WICK PIKE FEAT 1"),
+        unit(4, "P", BODY),
+      ]);
+      expect(isCaptioned(placed, "WICK PIKE")).toEqual([true]);
+    });
+
+    it("[EXTRACT-039] the last line of the run is a heading when the next entry is its own", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        statHead(3, "GLOW ROD"),
+        statHead(4, "GLOW ROD FEAT 1"),
+        unit(4, "P", BODY),
+      ]);
+      expect(isCaptioned(placed, "GLOW ROD")).toEqual([false]);
+    });
+
+    it("[EXTRACT-039] a line with text under it on its page is a heading", () => {
+      const placed = place([statHead(3, "WICK KIT"), unit(3, "P", BODY)]);
+      expect(isCaptioned(placed, "WICK KIT")).toEqual([false]);
+    });
+
+    it("[EXTRACT-039] a letter-spaced caption has the text its heading would have", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        statHead(3, "L A N T E R N"),
+        statHead(3, "A B"),
+      ]);
+      expect(isCaptioned(placed, "LANTERN")).toEqual([true]);
+      expect(isCaptioned(placed, "A B")).toEqual([true]);
+    });
+
+    it.each([
+      {
+        where: "the page before its outline node",
+        title: "Lanterns",
+        pdfPage: 4,
+      },
+      {
+        where: "its node's page, as the last words of its name",
+        title: "Old Lanterns",
+        pdfPage: 3,
+      },
+    ])(
+      "[EXTRACT-039] a chapter's title on $where is a heading and opens the chapter",
+      ({ title, pdfPage }) => {
+        const placed = place(
+          [
+            unit(3, "P", BODY),
+            statHead(3, "LANTERNS"),
+            unit(4, "P", "Bright: an invented rule."),
+          ],
+          [node("Lamp Gear", 2), node(title, pdfPage)],
+        );
+        expect(isCaptioned(placed, "LANTERNS")).toEqual([false]);
+        expect(placed.at(-1)?.headings).toEqual(["Lanterns"]);
+      },
+    );
+
+    it("[EXTRACT-039] a line in another face than the heading fonts, large as it is, is a heading", () => {
+      const placed = place([
+        unit(3, "P", BODY),
+        unit(3, "P", "WICK KIT", { font: "FixtureDisplay", size: 24 }),
+      ]);
+      expect(isCaptioned(placed, "WICK KIT")).toEqual([false]);
+    });
   });
 
   it("[EXTRACT-039] a non-heading line set larger than the body that repeats a stat block's name on a facing page is an art caption", () => {
@@ -4984,8 +5231,7 @@ describe("buildPaths number labels and diagram keys", () => {
     });
   });
 
-  // Known limits: nothing in a name's type sets it apart from a heading, or the outline names it a heading.
-  it("[EXTRACT-039] an all-capitals name on art in the heading face and size stays a heading", () => {
+  it("[EXTRACT-039] an all-capitals name on art in the heading face and size that ends its page is a caption", () => {
     const art = heading(2, "P", "OLD LAMP KEEPER", {
       structPath: ["Document", "Sect"],
       sect: 3,
@@ -5004,11 +5250,7 @@ describe("buildPaths number labels and diagram keys", () => {
       config,
       entry,
     );
-    expect(captions(placed)).toEqual([]);
-    expect(find(placed, "OLD LAMP KEEPER")?.heading?.source).toBe("styled");
-    expect(find(placed, "OLD LAMP KEEPER")?.headings.at(-1)).toBe(
-      "Old Lamp Keeper",
-    );
+    expect(captions(placed)).toEqual(["OLD LAMP KEEPER"]);
   });
 
   it("[EXTRACT-039] a name on art that names an outline node on its page stays a heading, also once the node is used", () => {
