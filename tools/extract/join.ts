@@ -169,7 +169,7 @@ const isBlank = (i: TextItem): boolean => i.str.trim() === "";
  * start a new MCID at each style run, which is usually a word boundary. A run's leading blank
  * items are kept (they are the word separator) unless they add nothing: the text so far already
  * ends in a space or in a `hasEOL`, there is no text yet, or the previous run's last visible item
- * and this run's first visible item sit on one line (|dy| <= 2) with a gap under 0.15 x the font
+ * and this run's first visible item sit on one line (|dy| <= 2) with a gap under 0.07 x the font
  * size (a mid-word split such as "tink|ered").
  */
 function itemsOfMcids(
@@ -192,7 +192,7 @@ function itemsOfMcids(
         last.str.endsWith(" "));
     if (!drop && start > 0 && prev && next) {
       const gap = next.x - (prev.x + prev.w);
-      drop = Math.abs(next.y - prev.y) <= 2 && gap < 0.15 * next.size;
+      drop = Math.abs(next.y - prev.y) <= 2 && gap < 0.07 * next.size;
     }
     out.push(...(drop ? run.slice(start) : run));
   }

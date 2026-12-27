@@ -386,6 +386,33 @@ describe("joinPage", () => {
     expect(mk(0)).toBe("ab");
     expect(mk(2)).toBe("a b");
   });
+  describe("a space printed at the start of an MCID, between two fonts of size 10", () => {
+    const joined = (gap: number, space: boolean) => {
+      const page: RawPage = {
+        pdfPage: 1,
+        width: 600,
+        height: 800,
+        items: [],
+        struct: node("Root", [], [node("P", [0, 1])]),
+      };
+      const next = { mcid: 1, font: "Lamp-Italic" };
+      const kept = [
+        it_("wick", { mcid: 0, x: 0, w: 20, font: "Lamp-Bold" }),
+        ...(space ? [it_(" ", { ...next, x: 20, w: 0 })] : []),
+        it_("trim", { ...next, x: 20 + gap, w: 20 }),
+      ];
+      return joinPage(page, kept, settings)[0]?.text;
+    };
+    it("[EXTRACT-008] stays at a gap of 0.1 x the size", () => {
+      expect(joined(1, true)).toBe("wick trim");
+    });
+    it("[EXTRACT-008] is dropped at a gap of 0.05 x the size", () => {
+      expect(joined(0.5, true)).toBe("wicktrim");
+    });
+    it("[EXTRACT-008] none is added inside a word whose letters change font", () => {
+      expect(joined(1, false)).toBe("wicktrim");
+    });
+  });
   it("[EXTRACT-009] a leading space item after a hasEOL or a trailing space is dropped", () => {
     const page: RawPage = {
       pdfPage: 1,
