@@ -164,6 +164,10 @@ const CHAPTER_LABEL = /\s*(?:CHAPTER|APPENDIX)\s*\d+\s*:\s*/gi;
 /** How many times a level's size a heading must be printed to close that level. */
 const LARGER = 1.2;
 
+/** Whether both are struct headings and the first has the higher tag (H1 over H2): printed larger too, at any ratio, it closes the other's level. */
+const outranks = (a: Unit, b: Unit): boolean =>
+  structLevel(a.role) > 0 && structLevel(a.role) < structLevel(b.role);
+
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
 /** How far up a minor heading closes: one closes the open minor headings of its own rank or lower. */
@@ -1901,11 +1905,19 @@ export function buildPaths(
       });
       continue;
     }
+    // A heading in a margin Sect closes a level outside that Sect by its style or a clearly larger size only, not by its tag.
+    const byTag = (l: Level): boolean =>
+      u.size > (l.size ?? Infinity) &&
+      outranks(u, l.unit) &&
+      (u.sect === undefined ||
+        !margins.has(u.sect) ||
+        (l.margin?.page === u.pdfPage && l.margin.sect === u.sect));
     const closed = stack.findIndex(
       (l) =>
         l.chapter !== true &&
         (l.style === style ||
-          (l.size !== undefined && u.size >= LARGER * l.size)),
+          (l.size !== undefined && u.size >= LARGER * l.size) ||
+          byTag(l)),
     );
     if (closed >= 0) {
       for (const l of stack.slice(closed)) if (l.node) closedByType.add(l.node);
