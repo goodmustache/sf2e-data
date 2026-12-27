@@ -18,6 +18,8 @@ const SPELL = /\b(SPELL|CANTRIP|RITUAL)( \d+\+?)?$/i;
 const NO_RULES = /\b(CREATURE|HAZARD|STARSHIP|VEHICLE|COMPUTER)( \d+\+?)?$/i;
 const RESEARCH = /\bRESEARCH \d+\+?$/;
 const LORE_HEADING = /\b(BACKGROUND|FEAT)( \d+\+?)?$/i;
+/** The whole trait line of a settlement box, which holds no rules. */
+const SETTLEMENT_TRAIT = /^NEIGHBORHOOD$/i;
 export const LABEL =
   /^(Prerequisites?|Trigger|Requirements?|Frequency|Usage|Price|Traditions|Range|Area|Duration|Defense|Heightened|Activate|Saving Throw|Cast|Access|Bulk|Hands|Damage|Critical Success|Success|Failure|Critical Failure|Effect|Languages|Skills|Choose|Additional|Hit Points|Size|Speed|Attribute|Traits|Senses|Targets?|Type|Special|Vulnerabilities|Countermeasures)\b/;
 
@@ -67,7 +69,7 @@ export function entryInfo(blocks: SweepBlock[]): Map<string, EntryInfo> {
     ) {
       x.counted = true;
       x.langs = true;
-    } else if (b.kind === "trait-line") {
+    } else if (b.kind === "trait-line" && !SETTLEMENT_TRAIT.test(t)) {
       x.counted = true;
     } else if (
       (b.kind === "rules" || b.kind === "stat-block") &&
