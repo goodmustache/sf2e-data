@@ -50,7 +50,16 @@ export const DERIVED_ROLES = new Set([
 /** Whether a heading candidate's text holds a letter: a line of digits alone is a number, never a heading. */
 export const hasLetter = (s: string): boolean => /\p{L}/u.test(s);
 
-/** A styled-P heading: a heading font, or a size of at least 1.4x the body size. */
+/** Whether the text, glyph tokens aside, has a lowercase letter: a title in capitals is never running text. */
+export const hasLowercase = (s: string): boolean =>
+  /\p{Ll}/u.test(withoutGlyphs(clean(s)));
+
+/** Whether the text is running text, not a title: it has a lowercase letter and is over `MAX_HEADING` characters or ends in one full stop. */
+export const isSentence = (s: string): boolean =>
+  hasLowercase(s) &&
+  (clean(s).length > MAX_HEADING || /(?<!\.)\.$/.test(clean(s)));
+
+/** A styled-P heading: a heading font, or a size of at least 1.4x the body size, that is not a sentence. */
 export function isStyledHeading(
   u: Unit,
   body: number,
@@ -62,6 +71,7 @@ export function isStyledHeading(
     u.cells === undefined &&
     hasLetter(u.text) &&
     clean(u.text).length <= MAX_HEADING &&
+    !isSentence(u.text) &&
     (styledFonts.has(u.font) || (body > 0 && u.size >= STYLED_RATIO * body))
   );
 }

@@ -11,7 +11,9 @@ import {
   clean,
   DERIVED_ROLES,
   hasLetter,
+  hasLowercase,
   headingText,
+  isSentence,
   isStyledHeading,
   withoutGlyphs,
   LONE_TEXT,
@@ -162,6 +164,10 @@ const CHAPTER_LABEL = /\s*(?:CHAPTER|APPENDIX)\s*\d+\s*:\s*/gi;
 /** How many times a level's size a heading must be printed to close that level. */
 const LARGER = 1.2;
 
+/** Whether both are struct headings and the first has the higher tag (H1 over H2): printed larger too, at any ratio, it closes the other's level. */
+const outranks = (a: Unit, b: Unit): boolean =>
+  structLevel(a.role) > 0 && structLevel(a.role) < structLevel(b.role);
+
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
 /** How far up a minor heading closes: one closes the open minor headings of its own rank or lower. */
@@ -192,6 +198,30 @@ function bodyFace(pageUnits: Unit[], body: number): string {
     if (u.size === body && u.text.length > LONE_TEXT)
       weight.set(u.font, (weight.get(u.font) ?? 0) + u.text.length);
   return [...weight].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+
+/**
+ * Gives the role P to running text in a heading tag (EXTRACT-010): a struct heading with a lowercase letter, not an entry heading,
+ * that is a sentence or is set in the font and size of its page's body text. That type comes from the page's other units, so a
+ * page of headings alone has none.
+ */
+function untagText(units: Unit[], config: BooksConfig): Unit[] {
+  const texts = new Map<number, Unit[]>();
+  for (const u of units)
+    if (structLevel(u.role) === 0)
+      texts.set(u.pdfPage, [...(texts.get(u.pdfPage) ?? []), u]);
+  const inBodyType = (u: Unit): boolean => {
+    const page = texts.get(u.pdfPage) ?? [];
+    return u.size === sizeMode(page) && u.font === bodyFace(page, u.size);
+  };
+  return units.map((u) =>
+    structLevel(u.role) > 0 &&
+    hasLowercase(u.text) &&
+    parseEntryHeading(u.text, config.entryTypes) === undefined &&
+    (isSentence(u.text) || inBodyType(u))
+      ? { ...u, role: "P" }
+      : u,
+  );
 }
 
 /** The widest a margin Sect may be, as a share of the main flow's width. */
@@ -580,10 +610,9 @@ export function buildPaths(
   );
   const skip = skipPages(outline, lastPage);
   const prelim = units.filter((u) => !skip.has(u.pdfPage));
-  const kept = joinWrappedTitles(
-    prelim,
-    styledFonts,
-    sizeMode(prelim) ?? 0,
+  const prelimMode = sizeMode(prelim) ?? 0;
+  const kept = untagText(
+    joinWrappedTitles(prelim, styledFonts, prelimMode, config),
     config,
   );
 
@@ -630,9 +659,19 @@ export function buildPaths(
     }
     return false;
   };
+  /** Whether a trait line is printed directly under the line, overlapping it, at most the line's own size below: the line is an entry's title. */
+  const overTraits = (u: Unit): boolean =>
+    (byPage.get(u.pdfPage) ?? []).some(
+      (t) =>
+        t.role === "TraitLine" &&
+        t.bbox[0] < u.bbox[2] &&
+        t.bbox[2] > u.bbox[0] &&
+        t.bbox[1] < u.bbox[1] &&
+        u.bbox[1] - t.bbox[3] <= u.size,
+    );
   /**
    * An art caption is a styled P, never a struct heading, that repeats the name of a stat block printed on its page or a facing one
-   * (unless the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
+   * (unless a trait line is directly under it or the next heading on its page is that stat block), or a line in a heading font in the run of such lines that ends its page
    * with no other text after it. A line of that run is a heading when it is the first on its page, counting struct headings and its own
    * entry heading, to name an outline node there, part of a title wrapped over the lines beside it, a chapter's title (`titleUnits`),
    * the only line of its page, the title of a group of rows in a table of its chapter, or the run's last line with its own entry as the
@@ -652,7 +691,10 @@ export function buildPaths(
       return head !== undefined && key(head.name) === k;
     };
     const rest = kept.slice(i + 1);
-    if ([-1, 0, 1].some((d) => statNames.get(u.pdfPage + d)?.has(k) === true)) {
+    if (
+      !overTraits(u) &&
+      [-1, 0, 1].some((d) => statNames.get(u.pdfPage + d)?.has(k) === true)
+    ) {
       const next = rest.find(
         (x) => x.pdfPage !== u.pdfPage || own(x) || isCandidate(x, body),
       );
@@ -1489,7 +1531,8 @@ export function buildPaths(
       const fontTitle =
         settings.sidebarTitleFont !== undefined &&
         u.font === settings.sidebarTitleFont &&
-        text !== "";
+        text !== "" &&
+        !isSentence(text);
       // On a page all in Sects, a later Sect that opens with a heading in the face of the page's box titles, and holds more than that heading, is a box.
       const faceTitle =
         runStart &&
@@ -1502,7 +1545,8 @@ export function buildPaths(
         (afterMain || faceTitle) &&
         !sidebar &&
         text !== "" &&
-        text.length <= MAX_HEADING;
+        text.length <= MAX_HEADING &&
+        !isSentence(text);
       if (
         runStart &&
         afterMain &&
@@ -1861,13 +1905,29 @@ export function buildPaths(
       });
       continue;
     }
+    // The levels on top of the path that hold only tables title those tables.
+    const titling = before.slice(
+      before.findLastIndex((l) => l.content !== "tables") + 1,
+    );
+    // Set larger at any ratio, a struct heading closes a level of a lower tag or one that only titles tables. A heading in a margin
+    // Sect closes a level outside that Sect by its style or a clearly larger size only; an open margin level is always of its Sect.
+    const byTag = (l: Level): boolean =>
+      u.size > (l.size ?? Infinity) &&
+      (outranks(u, l.unit) ||
+        (structLevel(u.role) > 0 && titling.includes(l))) &&
+      (u.sect === undefined || !margins.has(u.sect) || l.margin !== undefined);
     const closed = stack.findIndex(
       (l) =>
         l.chapter !== true &&
         (l.style === style ||
-          (l.size !== undefined && u.size >= LARGER * l.size)),
+          (l.size !== undefined && u.size >= LARGER * l.size) ||
+          byTag(l)),
     );
     if (closed >= 0) {
+      // In place of a title over tables at the outline node it was placed under, it takes that title's depth.
+      const top = stack[closed] as Level;
+      if (hit === undefined && top.node === anchor && titling.includes(top))
+        depth = top.depth;
       for (const l of stack.slice(closed)) if (l.node) closedByType.add(l.node);
       stack = stack.slice(0, closed);
     }

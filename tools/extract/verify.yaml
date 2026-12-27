@@ -889,23 +889,17 @@ expectations:
     textSha: "5d3331f2"
   - name: galaxy-guide-hellknight-label
     book: galaxy-guide
-    id: galaxy-guide/factions-in-the-galaxy/hellknights/orders/hellknight#caption-1
-    headings: [Factions in the Galaxy, Hellknights, Orders, Hellknight]
+    id: galaxy-guide/factions-in-the-galaxy/hellknights/hellknight#caption-1
+    headings: [Factions in the Galaxy, Hellknights, Hellknight]
     page: "113"
     pdfPage: 114
     kind: caption
     textSha: b9caa60a
   - name: galaxy-guide-hellknight-dedication-after-label
     book: galaxy-guide
-    id: galaxy-guide/factions-in-the-galaxy/hellknights/orders/hellknight/hellknight-dedication@p114#heading-1
+    id: galaxy-guide/factions-in-the-galaxy/hellknights/hellknight/hellknight-dedication@p114#heading-1
     headings:
-      [
-        Factions in the Galaxy,
-        Hellknights,
-        Orders,
-        Hellknight,
-        Hellknight Dedication,
-      ]
+      [Factions in the Galaxy, Hellknights, Hellknight, Hellknight Dedication]
     page: "114"
     pdfPage: 115
     kind: heading
@@ -944,3 +938,35 @@ expectations:
     pdfPage: 217
     kind: caption
     textSha: "17987e34"
+  - name: alien-core-title-over-traits
+    book: alien-core
+    id: alien-core/drake/ravenous-drake/ravenous-drake-companions/ravenous-drake@p56#heading-1
+    headings: [Drake, Ravenous Drake, Ravenous Drake Companions, Ravenous Drake]
+    page: "56"
+    pdfPage: 57
+    kind: heading
+    textSha: daf38fff
+  - name: player-core-running-text-in-heading-tag
+    book: player-core
+    id: player-core/playing-the-game/damage-rolls#rules-1
+    headings: [Playing the Game, Damage Rolls]
+    page: "398"
+    pdfPage: 399
+    kind: rules
+    textSha: "1c7898e1"
+  - name: galaxy-guide-archetype-closes-section
+    book: galaxy-guide
+    id: galaxy-guide/factions-in-the-galaxy/abadarcorp/abadarcorp-rep@p108#heading-1
+    headings: [Factions in the Galaxy, Abadarcorp, AbadarCorp Rep]
+    page: "108"
+    pdfPage: 109
+    kind: heading
+    textSha: a97f6610
+  - name: tech-core-table-title-closes
+    book: tech-core
+    id: tech-core/tech-gear/tech-gear/medical-items/antibiotic@p125#heading-1
+    headings: [Tech Gear, Tech Gear, Medical Items, Antibiotic]
+    page: "125"
+    pdfPage: 126
+    kind: heading
+    textSha: 811f9e92
