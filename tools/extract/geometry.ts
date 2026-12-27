@@ -26,7 +26,7 @@ export function cellMcids(struct: StructNode | undefined): ReadonlySet<number> {
 const OVERPRINT_SLACK = 0.5;
 
 /** The items without those that print the last non-blank string before them again, in the same face, on the same spot. */
-export function dropOverprints(items: TextItem[]): TextItem[] {
+function dropOverprints(items: TextItem[]): TextItem[] {
   let prev: TextItem | undefined;
   return items.filter((i) => {
     if (i.str.trim() === "") return true;

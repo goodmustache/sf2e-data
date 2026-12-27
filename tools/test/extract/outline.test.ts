@@ -160,6 +160,19 @@ describe("outline corrections", () => {
         ],
       ]);
   });
+  it("[EXTRACT-010] a correction names its node with the prefix that the outline gives it", () => {
+    const boxed = [n("Sidebar: Wick Rules", 2)];
+    expect(
+      titles(
+        correctOutline(boxed, [
+          { title: "Sidebar: Wick Rules", pdfPage: 2, as: "Wick Laws" },
+        ]),
+      ),
+    ).toEqual(["Wick Laws"]);
+    expect(() =>
+      correctOutline(boxed, [{ title: "Wick Rules", pdfPage: 2, as: "X" }]),
+    ).toThrow("matches 0 nodes");
+  });
   it("[EXTRACT-010] the outline given stays as it was", () => {
     const given = lamps();
     correctOutline(given, [

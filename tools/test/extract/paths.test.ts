@@ -1074,6 +1074,33 @@ describe("buildPaths numbered Sects", () => {
       },
     );
 
+    it("[EXTRACT-032] goes on after a name on art printed beside its box", () => {
+      const name = boxed(3, 5, "Husk the Small", [236, 516, 256, 526], {
+        size: 12,
+      });
+      const placed = read([...beforeMost, boxTitle, first, name, last]);
+      expect(find(placed, "Husk the Small")).toMatchObject({
+        caption: true,
+        headings: ["Wick Row", "Odd Glows"],
+      });
+      expect(find(placed, last.text)?.sidebar).toBe("Wick Row");
+    });
+
+    it("[EXTRACT-032] is directly under the deepest open level with its name", () => {
+      const placed = read([
+        ...before.slice(0, 2),
+        titled(1, "WICK ROW", [65, 410, 200, 424], { role: "H2" }),
+        boxed(3, 1, BODY, column),
+        boxTitle,
+        first,
+      ]);
+      expect(find(placed, first.text)?.headings).toEqual([
+        "Wick Row",
+        "Wick Row",
+        "Wick Row",
+      ]);
+    });
+
     it("[EXTRACT-032] ends at a caption printed in its box's column", () => {
       const placed = read([
         ...beforeMost,
