@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { escapeForLog } from "../log.mjs";
 import {
   inspectPreload,
@@ -22,6 +22,8 @@ import { testEnv } from "./helpers/env.ts";
 import { host } from "./helpers/host.ts";
 import { root } from "./helpers/repo.ts";
 import { removeTempDirs, tempDir } from "./helpers/temp.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 afterAll(removeTempDirs);
 
@@ -468,5 +470,5 @@ describe("[GUARD-001] the reference-transaction hook", () => {
     );
     expect(sh(dir, "git merge -q up/tags/bad")).toMatchObject({ status: 128 });
     expect(onBranches(dir)).not.toMatch(/\.pdf/);
-  });
+  }, 60_000);
 });

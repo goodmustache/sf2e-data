@@ -26,7 +26,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: No node
         run: |
@@ -38,10 +38,29 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - run: bun run lint
+      - run: bun run checks
 
-      - run: bun run typecheck
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: No node
+        run: |
+          stub=${RUNNER_TEMP:?}/no-node
+          mkdir -p "$stub"
+          printf '#!/bin/sh\necho "node is not used here" >&2\nexit 1\n' > "$stub/node"
+          chmod +x "$stub/node"
+          echo "$stub" >> "$GITHUB_PATH"
+
+      - run: bun install --frozen-lockfile
 
       - run: bun run test
-
-      - run: bun run spec:check

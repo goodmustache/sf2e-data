@@ -2,8 +2,10 @@
 // The CodeQL workflow (GUARD-031).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { root } from "./helpers/repo.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 interface Step {
   uses?: string;

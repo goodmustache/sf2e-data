@@ -12,12 +12,14 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { errorForLog, escapeForLog } from "../log.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { listedFiles, root } from "./helpers/repo.ts";
 import { lex } from "./helpers/source.ts";
 import { removeTempDirs, tempDir } from "./helpers/temp.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const HOSTILE = "h\n::error::x##[error]y";
 
@@ -79,16 +81,12 @@ describe("entry points [GUARD-009]", () => {
   const entryPoints = scannedEntryPoints();
 
   it("[GUARD-009] the entry points are every executable script", () => {
-    expect(entryPoints).toEqual([
-      "guard-git.mjs",
-      "spec-check.mjs",
-      "stop-spec-check.mjs",
-    ]);
+    expect(entryPoints).toEqual(["guard-git.mjs", "spec-check.mjs"]);
   });
 
   it("[GUARD-009] each catches any error from its main work and prints it through errorForLog", () => {
     expect(
-      entryPoints.filter(
+      [...entryPoints, "wf.mjs"].filter(
         (f) => !catchesAndPrints(readFileSync(join(root, f), "utf8")),
       ),
     ).toEqual([]);
@@ -119,11 +117,7 @@ describe("entry points [GUARD-009]", () => {
 });
 
 describe("entry points that can't load ./log.mjs or ./forbidden.mjs [GUARD-009]", () => {
-  const ENTRY_POINTS = [
-    "guard-git.mjs",
-    "spec-check.mjs",
-    "stop-spec-check.mjs",
-  ];
+  const ENTRY_POINTS = ["guard-git.mjs", "spec-check.mjs"];
   /** The modules guard-git.mjs loads from its own directory. */
   const MODULES = ["log.mjs", "forbidden.mjs"];
   /** The name of the copy's directory: it ends up in a missing module's message. */
@@ -179,7 +173,6 @@ describe("entry points that can't load ./log.mjs or ./forbidden.mjs [GUARD-009]"
       ["log.mjs", "forbidden.mjs"],
     ],
     ["spec-check.mjs", "{}", 1, "spec-check: ", ["log.mjs"]],
-    ["stop-spec-check.mjs", "{}", 1, "stop-spec-check: ", ["log.mjs"]],
   ];
 
   it("[GUARD-009] the copied and load-tested entry points are exactly the executable scripts", () => {

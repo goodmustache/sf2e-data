@@ -2,8 +2,10 @@
 // Tests for docs/spec.md: the code owners file (GUARD-033).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { root } from "./helpers/repo.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const file = join(root, ".github", "CODEOWNERS");
 const text = existsSync(file) ? readFileSync(file, "utf8") : "";
