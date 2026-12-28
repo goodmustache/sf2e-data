@@ -969,11 +969,13 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
       : `pages: gh api ${q("repos/o/r/releases?per_page=100")} failed (exit 1): ${q("unexpected api repos/o/r/releases?per_page=100 --paginate --slurp")}`;
 
   describe("the delta tag's object", () => {
+    // pages.mjs reads the delta tag through delta.mjs's deltaCommit, so it has only the hostile-value rows, one
+    // peeled tag and one refusal; the full tables run through delta.mjs.
     describe.each([
-      ["a hostile sha", U],
-      ["a path", "../../x"],
-    ] as const)("with %s", (_what, sha) => {
-      it.each(SCRIPTS)(
+      ["a hostile sha", U, SCRIPTS],
+      ["a path", "../../x", SCRIPTS.slice(0, 1)],
+    ] as const)("with %s", (_what, sha, scripts) => {
+      it.each(scripts)(
         "[RELEASE-009] %s rejects an annotated tag before calling gh again",
         (script, run) => {
           const g = gh([
@@ -986,7 +988,7 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
           expect(g.calls()).not.toContain("git/tags/");
         },
       );
-      it.each(SCRIPTS)("[RELEASE-009] %s rejects a commit", (script, run) => {
+      it.each(scripts)("[RELEASE-009] %s rejects a commit", (script, run) => {
         const g = gh([
           ["git/ref/tags/delta", { object: { type: "commit", sha } }],
         ]);
@@ -1092,36 +1094,49 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
         .split("\n")
         .filter((l) => l.includes("git/tags/"));
 
-    describe.each(SCRIPTS)("%s", (script, run) => {
-      it.each([1, 5])(
-        "[RELEASE-009] peels an annotated tag nested %i levels, as the workflow does",
-        (levels) => {
-          const g = gh(nested(levels, { type: "commit", sha: SHA }));
-          expectEscaped(run(g.path), unrouted(script));
-          expect(tagCalls(g)).toHaveLength(levels);
-        },
-      );
+    it.each([1, 5])(
+      "[RELEASE-009] delta.mjs peels an annotated tag nested %i levels, as the workflow does",
+      (levels) => {
+        const g = gh(nested(levels, { type: "commit", sha: SHA }));
+        expectEscaped(plan(g.path), unrouted("delta.mjs"));
+        expect(tagCalls(g)).toHaveLength(levels);
+      },
+    );
 
-      it("[RELEASE-009] rejects an annotated tag nested 6 levels, as the workflow does", () => {
-        const g = gh(nested(6, { type: "commit", sha: SHA }));
+    it("[RELEASE-009] delta.mjs rejects an annotated tag nested 6 levels, as the workflow does", () => {
+      const g = gh(nested(6, { type: "commit", sha: SHA }));
+      expectEscaped(
+        plan(g.path),
+        "delta: the delta tag is an annotated tag nested more than 5 levels",
+      );
+      expect(tagCalls(g)).toHaveLength(5);
+    });
+
+    it.each([0, 2])(
+      "[RELEASE-009] delta.mjs rejects a blob behind %i tag objects, as the workflow does",
+      (levels) => {
+        const g = gh(nested(levels, { type: "blob", sha: SHA }));
         expectEscaped(
-          run(g.path),
-          `${name(script)}: the delta tag is an annotated tag nested more than 5 levels`,
+          plan(g.path),
+          `delta: the delta tag's object must be a commit or a tag, got ${q("blob")}`,
         );
-        expect(tagCalls(g)).toHaveLength(5);
-      });
+        expect(g.calls()).not.toContain(SHA);
+      },
+    );
 
-      it.each([0, 2])(
-        "[RELEASE-009] rejects a blob behind %i tag objects, as the workflow does",
-        (levels) => {
-          const g = gh(nested(levels, { type: "blob", sha: SHA }));
-          expectEscaped(
-            run(g.path),
-            `${name(script)}: the delta tag's object must be a commit or a tag, got ${q("blob")}`,
-          );
-          expect(g.calls()).not.toContain(SHA);
-        },
+    it("[RELEASE-009] pages.mjs peels an annotated tag, as the workflow does", () => {
+      const g = gh(nested(1, { type: "commit", sha: SHA }));
+      expectEscaped(pages(g.path), unrouted("pages.mjs"));
+      expect(tagCalls(g)).toHaveLength(1);
+    });
+
+    it("[RELEASE-009] pages.mjs rejects a blob, as the workflow does", () => {
+      const g = gh(nested(0, { type: "blob", sha: SHA }));
+      expectEscaped(
+        pages(g.path),
+        `pages: the delta tag's object must be a commit or a tag, got ${q("blob")}`,
       );
+      expect(g.calls()).not.toContain(SHA);
     });
 
     describe.each(BAD_SHAS)(
@@ -1139,19 +1154,17 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
           ["a peeled commit", nested(1, { type: "commit", sha: bad })],
           ["a peeled tag", nested(1, { type: "tag", sha: bad })],
         ];
-        describe.each(SCRIPTS)("%s", (script, run) => {
-          it.each(states)(
-            "[RELEASE-009] refuses it in %s before any call uses it",
-            (_w, routes) => {
-              const g = gh(routes);
-              expectEscaped(
-                run(g.path),
-                `${name(script)}: the delta tag's object must have a 40-hex sha, got ${q(bad)}`,
-              );
-              expect(g.calls()).not.toContain(bad.trim());
-            },
-          );
-        });
+        it.each(states)(
+          "[RELEASE-009] delta.mjs refuses it in %s before any call uses it",
+          (_w, routes) => {
+            const g = gh(routes);
+            expectEscaped(
+              plan(g.path),
+              `delta: the delta tag's object must have a 40-hex sha, got ${q(bad)}`,
+            );
+            expect(g.calls()).not.toContain(bad.trim());
+          },
+        );
       },
     );
 
@@ -1193,33 +1206,37 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
       "git/ref/tags/delta",
       { object: { type: "commit", sha: SHA } },
     ] as [string, unknown];
-    it.each([U, "../../x", 0, -1, 1.5, true, null])(
-      "[RELEASE-009] rejects the release id %j before listing its assets",
-      (id) => {
-        const g = gh([REF, ["releases/tags/delta", { id }]]);
-        expectEscaped(
-          plan(g.path),
-          `delta: the delta release id must be a positive integer, got ${q(shown(id))}`,
-        );
-        expect(g.calls()).not.toContain("/assets");
-      },
-    );
+    // The numbers, null and a path are rows of BAD_IDS, below.
+    it(`[RELEASE-009] rejects the release id ${JSON.stringify(U)} before listing its assets`, () => {
+      const g = gh([REF, ["releases/tags/delta", { id: U }]]);
+      expectEscaped(
+        plan(g.path),
+        `delta: the delta release id must be a positive integer, got ${q(U)}`,
+      );
+      expect(g.calls()).not.toContain("/assets");
+    });
 
-    it.each([U, "../../x", 0, -1, 1.5, null])(
-      "[RELEASE-009] rejects the version asset id %j before downloading it",
-      (id) => {
-        const g = gh([
-          REF,
-          ["releases/tags/delta", { id: 7 }],
-          ["releases/7/assets", [BUILD(id)]],
-        ]);
-        expectEscaped(
-          plan(g.path),
-          `delta: the version asset id must be a positive integer, got ${q(shown(id))}`,
-        );
-        expect(g.calls()).not.toContain("releases/assets/");
-      },
-    );
+    it("[RELEASE-009] rejects the release id true before listing its assets", () => {
+      const g = gh([REF, ["releases/tags/delta", { id: true }]]);
+      expectEscaped(
+        plan(g.path),
+        `delta: the delta release id must be a positive integer, got ${q("true")}`,
+      );
+      expect(g.calls()).not.toContain("/assets");
+    });
+
+    it(`[RELEASE-009] rejects the version asset id ${JSON.stringify(U)} before downloading it`, () => {
+      const g = gh([
+        REF,
+        ["releases/tags/delta", { id: 7 }],
+        ["releases/7/assets", [BUILD(U)]],
+      ]);
+      expectEscaped(
+        plan(g.path),
+        `delta: the version asset id must be a positive integer, got ${q(U)}`,
+      );
+      expect(g.calls()).not.toContain("releases/assets/");
+    });
 
     it.each<[string, unknown]>([
       ["null", null],
@@ -1240,31 +1257,39 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
       },
     );
 
-    /** A row of BAD_IDS as gh would print it: a JSON number when the text is one, else a string. */
-    const asJson = (text: string): unknown =>
-      /^-?(0|[1-9]\d*)$/.test(text) ? Number(text) : text;
+    /** `BUILD` as gh would print it, with the raw JSON `text` as the version asset's id. */
+    const listing = (text: string): string =>
+      JSON.stringify([BUILD(0)]).replace('"id":0', `"id":${text}`);
+    // Rows are sent as raw JSON text. "01" is the one row that isn't JSON, so the whole answer is refused.
     it.each(BAD_IDS)(
-      "[RELEASE-009] refuses a release id that is %s, as the workflow does",
+      "[RELEASE-009] refuses a release id that is %s",
       (_n, bad) => {
-        const g = gh([REF, ["releases/tags/delta", { id: asJson(bad) }]]);
+        const g = gh([REF, ["releases/tags/delta", { raw: `{"id":${bad}}` }]]);
         expectEscaped(
           plan(g.path),
-          `delta: the delta release id must be a positive integer, got ${q(shown(asJson(bad)))}`,
+          bad === "01"
+            ? wording(
+                `delta: gh api ${q("repos/o/r/releases/tags/delta")} output is not valid JSON: "`,
+                '"',
+              )
+            : `delta: the delta release id must be a positive integer, got ${q(shown(JSON.parse(bad)))}`,
         );
         expect(g.calls()).not.toContain("/assets");
       },
     );
     it.each(BAD_IDS)(
-      "[RELEASE-009] refuses a version asset id that is %s, as the workflow does",
+      "[RELEASE-009] refuses a version asset id that is %s",
       (_n, bad) => {
         const g = gh([
           REF,
           ["releases/tags/delta", { id: 7 }],
-          ["releases/7/assets", [BUILD(asJson(bad))]],
+          ["releases/7/assets", { raw: listing(bad) }],
         ]);
         expectEscaped(
           plan(g.path),
-          `delta: the version asset id must be a positive integer, got ${q(shown(asJson(bad)))}`,
+          bad === "01"
+            ? wording('delta: the asset listing is not valid JSON: "', '"')
+            : `delta: the version asset id must be a positive integer, got ${q(shown(JSON.parse(bad)))}`,
         );
         expect(g.calls()).not.toContain("releases/assets/");
       },
@@ -1273,14 +1298,10 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
     it.each(GOOD_IDS)(
       "[RELEASE-009] reads a release id and a version asset id that are %s in decimal, as the workflow does",
       (_n, text, id) => {
-        const assets = JSON.stringify([BUILD(0)]).replace(
-          '"id":0',
-          `"id":${text}`,
-        );
         const g = gh([
           REF,
           ["releases/tags/delta", { raw: `{"id":${text}}` }],
-          [`releases/${id}/assets`, { raw: assets }],
+          [`releases/${id}/assets`, { raw: listing(text) }],
           [`releases/assets/${id}`, { channel: "delta" }],
         ]);
         const r = plan(g.path);

@@ -15,7 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { inspectPreload } from "./helpers/bun-stub.ts";
 import { testEnv } from "./helpers/env.ts";
 import { removeTempDirs, root as REPO, tempDir } from "./helpers/workflow.ts";
@@ -394,57 +394,80 @@ describe("setup-claude.sh", () => {
     },
   );
 
-  it.each([
-    [
-      "a bunfig.toml preload",
-      { "bunfig.toml": 'preload = ["./pre.js"]\n' },
-      {},
-    ],
-    ["a .env file", { ".env": "PLANTED=env\n" }, {}],
-    [
-      "a tsconfig.json whose paths replace the entry",
-      { "tsconfig.json": '{"compilerOptions":{"paths":{"*":["./p.js"]}}}\n' },
-      {},
-    ],
-    [
-      "a jsconfig.json whose paths replace the entry",
-      { "jsconfig.json": '{"compilerOptions":{"paths":{"*":["./p.js"]}}}\n' },
-      {},
-    ],
-    ["BUN_OPTIONS with a preload", {}, { BUN_OPTIONS: "--preload ./pre.js" }],
-    ["BUN_INSPECT_PRELOAD", {}, "inspect"],
-  ] as const)(
-    "[DATA-040] the typescript-language-server wrapper ignores %s in the project it runs in",
-    (_case, files, extra) => {
+  describe("the wrapper of one plain install", () => {
+    /** What the tests here only read: the installed wrapper, its entry, which prints what was planted, and a directory holding the real Bun. */
+    const shared: {
+      wrapper: string;
+      cli: string;
+      bunBin: string;
+      /** Set once the setup has finished. */
+      state?: string[];
+    } = { wrapper: "", cli: "", bunBin: "" };
+    const sharedState = (): string[] =>
+      [shared.wrapper, shared.cli].map((path) => readFileSync(path, "utf8"));
+    beforeAll(() => {
       const { res, bin, globalDir } = setup([], 0, 0, false);
       expect(res.status, res.stderr).toBe(0);
+      shared.wrapper = join(bin, "typescript-language-server");
+      shared.cli = join(
+        globalDir,
+        "node_modules/typescript-language-server/lib/cli.mjs",
+      );
       writeFileSync(
-        join(globalDir, "node_modules/typescript-language-server/lib/cli.mjs"),
+        shared.cli,
         'console.log(`server ${process.env.PLANTED ?? "-"}`);\n',
       );
-      const project = tempDir("setup-claude-project-");
-      writeFileSync(join(project, "pre.js"), 'console.log("preload");\n');
-      writeFileSync(join(project, "p.js"), 'console.log("hijack");\n');
-      for (const [name, text] of Object.entries(files))
-        writeFileSync(join(project, name), text);
-      const bunBin = tempDir("setup-claude-realbun-");
-      symlinkSync(process.execPath, join(bunBin, "bun"));
-      const inspect = inspectPreload(tempDir("setup-claude-inspect-"));
-      const vars = extra === "inspect" ? inspect.env : extra;
-      const run = spawnSync(
-        join(bin, "typescript-language-server"),
-        ["--stdio"],
-        {
+      shared.bunBin = tempDir("setup-claude-realbun-");
+      symlinkSync(process.execPath, join(shared.bunBin, "bun"));
+      shared.state = sharedState();
+    }, 30_000);
+    afterAll(() => {
+      if (shared.state)
+        expect(sharedState(), "a test wrote to the shared install").toEqual(
+          shared.state,
+        );
+    });
+
+    it.each([
+      [
+        "a bunfig.toml preload",
+        { "bunfig.toml": 'preload = ["./pre.js"]\n' },
+        {},
+      ],
+      ["a .env file", { ".env": "PLANTED=env\n" }, {}],
+      [
+        "a tsconfig.json whose paths replace the entry",
+        { "tsconfig.json": '{"compilerOptions":{"paths":{"*":["./p.js"]}}}\n' },
+        {},
+      ],
+      [
+        "a jsconfig.json whose paths replace the entry",
+        { "jsconfig.json": '{"compilerOptions":{"paths":{"*":["./p.js"]}}}\n' },
+        {},
+      ],
+      ["BUN_OPTIONS with a preload", {}, { BUN_OPTIONS: "--preload ./pre.js" }],
+      ["BUN_INSPECT_PRELOAD", {}, "inspect"],
+    ] as const)(
+      "[DATA-040] the typescript-language-server wrapper ignores %s in the project it runs in",
+      (_case, files, extra) => {
+        const project = tempDir("setup-claude-project-");
+        writeFileSync(join(project, "pre.js"), 'console.log("preload");\n');
+        writeFileSync(join(project, "p.js"), 'console.log("hijack");\n');
+        for (const [name, text] of Object.entries(files))
+          writeFileSync(join(project, name), text);
+        const inspect = inspectPreload(tempDir("setup-claude-inspect-"));
+        const vars = extra === "inspect" ? inspect.env : extra;
+        const run = spawnSync(shared.wrapper, ["--stdio"], {
           cwd: project,
           encoding: "utf8",
-          env: testEnv({ PATH: `${bunBin}:/usr/bin:/bin`, ...vars }),
-        },
-      );
-      expect(run.status, run.stderr).toBe(0);
-      expect(run.stdout).toBe("server -\n");
-      expect(inspect.ran()).toEqual([]);
-    },
-  );
+          env: testEnv({ PATH: `${shared.bunBin}:/usr/bin:/bin`, ...vars }),
+        });
+        expect(run.status, run.stderr).toBe(0);
+        expect(run.stdout).toBe("server -\n");
+        expect(inspect.ran()).toEqual([]);
+      },
+    );
+  });
 
   it("[DATA-040] warns, naming the directory, when Bun's global bin is not on PATH, and still succeeds", () => {
     const globalBin = tempDir("setup-claude-globalbin-");

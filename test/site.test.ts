@@ -348,6 +348,10 @@ describe("buildSite", () => {
       (ok) => buildSite({ ...ok, commit: SHA.toUpperCase() }),
     ],
     [
+      "upstreams must be an object",
+      (ok) => buildSite({ ...ok, upstreams: "not an object" as never }),
+    ],
+    [
       'upstreams must name exactly sf2e-schema, got ""',
       (ok) => buildSite({ ...ok, upstreams: {} }),
     ],
@@ -491,9 +495,9 @@ describe("build-site CLI", () => {
       encoding: "utf8",
     });
   }
-  function upstreamsFile(value: unknown = deltaUpstreams): string {
+  function upstreamsFile(): string {
     const file = join(tempDir("site-up-"), "upstreams.json");
-    writeFileSync(file, JSON.stringify(value));
+    writeFileSync(file, JSON.stringify(deltaUpstreams));
     return file;
   }
 
@@ -578,16 +582,6 @@ describe("build-site CLI", () => {
       'missing value for "--channel", got "--commit"',
     ],
     [
-      "unknown channel",
-      (c: Cli) => ["--channel", "beta", ...c.base.slice(2)],
-      'unknown channel "beta"',
-    ],
-    [
-      "bad commit",
-      (c: Cli) => ["--channel", "delta", "--commit", "abc", ...c.base.slice(4)],
-      'commit must be 40 lowercase hex characters, got "abc"',
-    ],
-    [
       "missing upstreams file",
       (c: Cli) => [
         ...c.base.slice(0, 4),
@@ -601,28 +595,6 @@ describe("build-site CLI", () => {
           `build-site: cannot read upstreams file ${escapeForLog(c.missing)}: "`,
           '"',
         ),
-    ],
-    [
-      "upstreams not an object",
-      (c: Cli) => [
-        ...c.base.slice(0, 4),
-        "--upstreams",
-        upstreamsFile("not an object"),
-        "--out",
-        c.out,
-      ],
-      "upstreams must be an object",
-    ],
-    [
-      "empty upstreams",
-      (c: Cli) => [
-        ...c.base.slice(0, 4),
-        "--upstreams",
-        upstreamsFile({}),
-        "--out",
-        c.out,
-      ],
-      'upstreams must name exactly sf2e-schema, got ""',
     ],
     [
       "unparsable upstreams file",
