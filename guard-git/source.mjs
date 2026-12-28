@@ -1,20 +1,6 @@
-// A tokenizer for the static scans of tests and scripts (RELEASE-009, RELEASE-010): one left-to-right pass that
-// knows comments, strings, template literals and regex literals, so none of them is read as code.
-
-/** The source twice, each the length of the source with its line structure kept. */
-export interface Lexed {
-  /** Comments blanked; literals as written. */
-  stripped: string;
-  /** Comments blanked, and the contents of strings, template text and regex literals too (the delimiters stay). Code inside `${…}` stays. */
-  masked: string;
-}
-
-/** One argument of a call: its text in `stripped` (trimmed), its text in `masked` (trimmed) and where it starts in both. */
-export interface Arg {
-  text: string;
-  masked: string;
-  start: number;
-}
+// SPDX-License-Identifier: Apache-2.0
+// A tokenizer for static scans of code (GUARD-048): one left-to-right pass that knows comments, strings, template
+// literals and regex literals, so none of them is read as code.
 
 const KEYWORDS_BEFORE_REGEX = new Set([
   "return",
@@ -36,17 +22,14 @@ const KEYWORDS_BEFORE_REGEX = new Set([
 const KEYWORDS_BEFORE_PAREN = new Set(["if", "while", "for", "with"]);
 const CHARS_BEFORE_REGEX = "(,=:[!&|?{};+-*%<>~^";
 
-const blank = (c: string): string => (c === "\n" || c === "\r" ? c : " ");
+const blank = (c) => (c === "\n" || c === "\r" ? c : " ");
 
 /** The word that ends at `end` in `code`, and whether a `.` precedes it. */
-function wordBefore(
-  code: string[],
-  end: number,
-): { word: string; member: boolean } {
+function wordBefore(code, end) {
   let start = end;
-  while (start > 0 && /[\w$]/.test(code[start - 1]!)) start--;
+  while (start > 0 && /[\w$]/.test(code[start - 1])) start--;
   let before = start;
-  while (before > 0 && /\s/.test(code[before - 1]!)) before--;
+  while (before > 0 && /\s/.test(code[before - 1])) before--;
   return {
     word: code.slice(start, end).join(""),
     member: code[before - 1] === ".",
@@ -54,16 +37,16 @@ function wordBefore(
 }
 
 /** True if a `/` after `code` (the masked text so far) opens a regex literal, not a division. `closedStatementParen` is true when the last `)` closed the parenthesis of `if`, `while`, `for` or `with`. */
-function regexAllowed(code: string[], closedStatementParen: boolean): boolean {
+function regexAllowed(code, closedStatementParen) {
   let end = code.length;
-  while (end > 0 && /\s/.test(code[end - 1]!)) end--;
+  while (end > 0 && /\s/.test(code[end - 1])) end--;
   if (end === 0) return true;
-  const c = code[end - 1]!;
+  const c = code[end - 1];
   if (c === ")") return closedStatementParen;
   if (c === "!") {
     // A postfix non-null assertion (`a.length! / 2`) ends an expression; a prefix `!` starts one.
     let before = end - 1;
-    while (before > 0 && /\s/.test(code[before - 1]!)) before--;
+    while (before > 0 && /\s/.test(code[before - 1])) before--;
     const p = code[before - 1];
     if (p === ")" || p === "]") return false;
     if (p !== undefined && /[\w$]/.test(p))
@@ -76,33 +59,33 @@ function regexAllowed(code: string[], closedStatementParen: boolean): boolean {
 }
 
 /** Blanks comments, and the contents of string, template and regex literals, in one pass. */
-export function lex(source: string): Lexed {
+export function lex(source) {
   const n = source.length;
-  const stripped: string[] = [];
-  const masked: string[] = [];
+  const stripped = [];
+  const masked = [];
   /** For each open `${`, the depth of the braces opened in it since. */
-  const braces: number[] = [];
+  const braces = [];
   /** For each open `(`, whether it follows `if`, `while`, `for` or `with`. */
-  const parens: boolean[] = [];
+  const parens = [];
   let closedStatementParen = false;
   // Both walk UTF-16 code units, not code points, so each output keeps the source's offsets past a surrogate pair.
-  const emit = (text: string, literal: boolean): void => {
+  const emit = (text, literal) => {
     for (const c of text.split("")) {
       stripped.push(c);
       masked.push(literal ? blank(c) : c);
     }
   };
-  const comment = (text: string): void => {
+  const comment = (text) => {
     for (const c of text.split("")) {
       stripped.push(blank(c));
       masked.push(blank(c));
     }
   };
   /** Template text from `i`, up to and including the closing backtick or the `${`; returns the next index. */
-  const templateText = (from: number): number => {
+  const templateText = (from) => {
     let i = from;
     while (i < n) {
-      const c = source[i]!;
+      const c = source[i];
       if (c === "\\") {
         emit(source.slice(i, i + 2), true);
         i += 2;
@@ -121,7 +104,7 @@ export function lex(source: string): Lexed {
     return n;
   };
   for (let i = 0; i < n;) {
-    const c = source[i]!;
+    const c = source[i];
     const d = source[i + 1];
     if (c === "/" && d === "/") {
       const end = source.indexOf("\n", i);
@@ -138,7 +121,7 @@ export function lex(source: string): Lexed {
       while (j < n && source[j] !== c && source[j] !== "\n")
         j += source[j] === "\\" ? 2 : 1;
       const stop = source[j] === c ? j + 1 : Math.min(j, n);
-      emit(source[i]!, false);
+      emit(source[i], false);
       emit(source.slice(i + 1, stop - (source[j] === c ? 1 : 0)), true);
       if (source[j] === c) emit(c, false);
       i = stop;
@@ -177,12 +160,12 @@ export function lex(source: string): Lexed {
     } else {
       if (c === "(") {
         let end = masked.length;
-        while (end > 0 && /\s/.test(masked[end - 1]!)) end--;
+        while (end > 0 && /\s/.test(masked[end - 1])) end--;
         const { word, member } = wordBefore(masked, end);
         parens.push(!member && KEYWORDS_BEFORE_PAREN.has(word));
       } else if (c === ")") closedStatementParen = parens.pop() ?? false;
-      if (braces.length > 0 && c === "{") braces[braces.length - 1]!++;
-      else if (braces.length > 0 && c === "}") braces[braces.length - 1]!--;
+      if (braces.length > 0 && c === "{") braces[braces.length - 1]++;
+      else if (braces.length > 0 && c === "}") braces[braces.length - 1]--;
       emit(c, false);
       i++;
     }
@@ -191,12 +174,12 @@ export function lex(source: string): Lexed {
 }
 
 /** The arguments of the call whose `(` is at `open`, split at top-level commas; the rest of the text if the call is unbalanced. */
-export function callArgs(lexed: Lexed, open: number): Arg[] {
+export function callArgs(lexed, open) {
   const { stripped, masked } = lexed;
-  const args: Arg[] = [];
+  const args = [];
   let depth = 0;
   let start = open + 1;
-  const push = (end: number): void => {
+  const push = (end) => {
     const raw = masked.slice(start, end);
     const lead = raw.length - raw.trimStart().length;
     if (raw.trim() !== "")
@@ -207,7 +190,7 @@ export function callArgs(lexed: Lexed, open: number): Arg[] {
       });
   };
   for (let i = open; i < masked.length; i++) {
-    const c = masked[i]!;
+    const c = masked[i];
     if ("([{".includes(c)) depth++;
     else if (")]}".includes(c) && --depth === 0) {
       push(i);
@@ -222,12 +205,12 @@ export function callArgs(lexed: Lexed, open: number): Arg[] {
 }
 
 /** Splits `text` (masked) into the parts between top-level commas, as [start, end) pairs. */
-export function splitTop(text: string): Array<[number, number]> {
-  const parts: Array<[number, number]> = [];
+export function splitTop(text) {
+  const parts = [];
   let depth = 0;
   let start = 0;
   for (let i = 0; i < text.length; i++) {
-    const c = text[i]!;
+    const c = text[i];
     if ("([{".includes(c)) depth++;
     else if (")]}".includes(c)) depth--;
     else if (c === "," && depth === 0) {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The code scans (GUARD-010): no regular expression is built from text, every child process of a test gets an environment
 // built from scratch, only the hook and the fixtures read the environment, no file names the old hook directories, and
-// forbidden.mjs and log.mjs import nothing.
+// the modules a host may load on their own import nothing, and the scanner modules export what their types declare.
 import {
   mkdirSync,
   mkdtempSync,
@@ -22,7 +22,7 @@ import {
   scanFiles as envScanFiles,
   violations as envViolations,
 } from "./helpers/env-scan.ts";
-import { lex } from "./helpers/source.ts";
+import { lex } from "../source.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { isTest, listedFiles, root, scannedFiles } from "./helpers/repo.ts";
 import {
@@ -1009,13 +1009,30 @@ const importsAnything = (source: string): boolean =>
   );
 
 describe("modules that import nothing [GUARD-010]", () => {
-  it("[GUARD-010] forbidden.mjs and log.mjs import nothing", () => {
-    for (const file of ["forbidden.mjs", "log.mjs"])
-      expect(
-        importsAnything(readFileSync(join(root, file), "utf8")),
-        file,
-      ).toBe(false);
+  it.each([
+    "forbidden.mjs",
+    "log.mjs",
+    "source.mjs",
+    "scope.mjs",
+    "shell-env.mjs",
+  ])("[GUARD-010] %s imports nothing", (file) => {
+    expect(importsAnything(readFileSync(join(root, file), "utf8"))).toBe(false);
   });
+
+  it.each(["source", "scope", "shell-env"])(
+    "[GUARD-010] %s.mjs exports the names its .d.mts declares",
+    async (name) => {
+      const declared = [
+        ...readFileSync(join(root, `${name}.d.mts`), "utf8").matchAll(
+          /^export (?:declare )?(?:function|const|class|let) ([\w$]+)/gm,
+        ),
+      ].map((m) => m[1]!);
+      const exported = Object.keys(await import(`../${name}.mjs`));
+      const byName = (a: string, b: string): number => (a < b ? -1 : 1);
+      expect(declared).not.toEqual([]);
+      expect(exported.sort(byName)).toEqual(declared.sort(byName));
+    },
+  );
 
   it("[GUARD-010] the check flags a static import, a re-export, a dynamic import and require", () => {
     for (const source of [

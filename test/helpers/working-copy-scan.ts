@@ -6,7 +6,12 @@ import { join, sep } from "node:path";
 import { escapeRegExp } from "../../scripts/cli.mjs";
 import { tail } from "./env-scan.ts";
 import { code, sourceFiles } from "./regexp-scan.ts";
-import { callArgs, splitTop, type Arg, type Lexed } from "./source.ts";
+import {
+  callArgs,
+  splitTop,
+  type Arg,
+  type Lexed,
+} from "../../guard-git/source.mjs";
 import { root } from "./workflow.ts";
 import {
   closing,
@@ -14,7 +19,7 @@ import {
   functionHead,
   initializerStart,
   resolve,
-} from "./scope.ts";
+} from "../../guard-git/scope.mjs";
 
 const TARGET = /^(?:\.\/)?(?:package\.json|bun\.lock)$/;
 const ANY_CALL = /(?<![\w$])([A-Za-z_$][\w$]*)\s*\(/g;

@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { code, sourceFiles } from "./regexp-scan.ts";
-import { callArgs, splitTop, type Arg, type Lexed } from "./source.ts";
+import { callArgs, splitTop, type Arg, type Lexed } from "../../source.mjs";
 import { isTest, root } from "./repo.ts";
 
 const CALL_NAME =

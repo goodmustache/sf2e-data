@@ -46,7 +46,7 @@ import {
   installedSchemaVersion,
   lockedSchemaObject,
 } from "./helpers/lock.ts";
-import { callArgs, lex, splitTop } from "./helpers/source.ts";
+import { callArgs, lex, splitTop } from "../guard-git/source.mjs";
 import { byCode } from "./helpers/sort.ts";
 import {
   closing,
@@ -54,7 +54,7 @@ import {
   functionHead,
   resolve,
   type Binding,
-} from "./helpers/scope.ts";
+} from "../guard-git/scope.mjs";
 import { cupParagraph } from "./helpers/legal.ts";
 import { parse } from "yaml";
 

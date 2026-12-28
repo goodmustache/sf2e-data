@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import config from "../vitest.config.ts";
 import { BUN, testEnv } from "./helpers/env.ts";
 import { sourceFiles } from "./helpers/regexp-scan.ts";
+import { byCode } from "./helpers/sort.ts";
 
 // Tests here start processes, which can take seconds on a slow CI runner.
 vi.setConfig({ testTimeout: 30_000 });
@@ -37,7 +38,7 @@ describe("the guard-git subtree is excluded [DATA-039]", () => {
     ]);
   });
 
-  it("[DATA-039] the type check includes guard-git/ only through scripts/cli.d.mts", () => {
+  it("[DATA-039] the type check includes only guard-git's declarations that are imported", () => {
     const root = join(import.meta.dirname, "..");
     // Pinned as well as the file list below: tsrs leaves out an included .mjs file while allowJs is off.
     expect(
@@ -71,11 +72,19 @@ describe("the guard-git subtree is excluded [DATA-039]", () => {
       .split(/\n(?=\S)/)
       .filter((entry) => entry.startsWith("guard-git/"))
       .map((entry) => entry.trimEnd().split(/\n\s+/));
-    expect(included, check.stderr).toEqual([
-      [
-        "guard-git/log.d.mts",
-        `Imported via "../guard-git/log.d.mts" from file 'scripts/cli.d.mts'`,
-      ],
+    expect(
+      included.map(([file = ""]) => file).sort(byCode),
+      check.stderr,
+    ).toEqual([
+      "guard-git/log.d.mts",
+      "guard-git/scope.d.mts",
+      "guard-git/shell-env.d.mts",
+      "guard-git/source.d.mts",
+    ]);
+    // Only tests import the others, so only this file's reason is pinned.
+    expect(included.find(([file]) => file === "guard-git/log.d.mts")).toEqual([
+      "guard-git/log.d.mts",
+      `Imported via "../guard-git/log.d.mts" from file 'scripts/cli.d.mts'`,
     ]);
   });
 });

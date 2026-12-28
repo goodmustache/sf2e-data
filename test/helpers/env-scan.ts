@@ -3,8 +3,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { escapeRegExp } from "../../scripts/cli.mjs";
 import { code, sourceFiles } from "./regexp-scan.ts";
-import { callArgs, splitTop, type Arg, type Lexed } from "./source.ts";
-import { initializerStart } from "./scope.ts";
+import {
+  callArgs,
+  splitTop,
+  type Arg,
+  type Lexed,
+} from "../../guard-git/source.mjs";
+import { initializerStart } from "../../guard-git/scope.mjs";
 import { root } from "./workflow.ts";
 
 const CALL_NAMES = "spawnSync|execFileSync|execFile|spawn|execSync|exec|fork";

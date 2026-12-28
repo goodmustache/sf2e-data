@@ -3,8 +3,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { escapeRegExp } from "../../scripts/cli.mjs";
-import { callArgs, lex, type Lexed } from "./source.ts";
-import { expressionEnd, initializerStart } from "./scope.ts";
+import { callArgs, lex, type Lexed } from "../../guard-git/source.mjs";
+import { expressionEnd, initializerStart } from "../../guard-git/scope.mjs";
 import { root } from "./workflow.ts";
 
 /** The one file that defines `escapeRegExp`. */
