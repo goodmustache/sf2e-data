@@ -18,6 +18,7 @@
     "format": "bun fmt && oxlint --type-aware --disable-nested-config --fix && bun fmt",
     "typecheck": "tsrs --noEmit -p tsconfig.json",
     "test": "bun --bun vitest run",
+    "wf": "bun guard-git/wf.mjs",
     "spec:check": "bun guard-git/spec-check.mjs --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md",
     "guard": "bun scripts/repo-guard.mjs",
     "release:check": "bun scripts/release.mjs check",

@@ -1,1 +1,0 @@
-../../guard-git/agents/spec-auditor.md
