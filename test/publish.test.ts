@@ -157,6 +157,7 @@ const BUILDS: [string, [string, (string | null)?][], string | undefined][] = [
     [
       ...build(PREV, "9007199254740993-1"),
       ...build(PREV, "9007199254740992-1"),
+      ...build(PREV, "9007199254740992-2"),
     ].map((n) => [n]),
     "9007199254740993-1",
   ],
@@ -208,13 +209,45 @@ const BUILDS: [string, [string, (string | null)?][], string | undefined][] = [
   ],
 ];
 
-describe("the builds the workflow and delta.mjs must agree on [RELEASE-004]", () => {
-  it.each(BUILDS)("[RELEASE-004] %s", (_name, assets, id) => {
-    expect(
-      latestBuild(uploadedNames(assets.map(([n, s]) => asset(n, s))), PREV)?.id,
-    ).toBe(id);
+/** Runs publish-delta's "Find the current build" alone over a delta release holding `assets`, and returns its `previous`. */
+async function findCurrentBuild(assets: StubRelease["assets"]) {
+  const find = {
+    ...loadWorkflow("publish.yml").jobs["publish-delta"]!.steps.find(
+      (s) => s.name === "Find the current build",
+    )!,
+    env: { PREVIOUS: PREV },
+  };
+  delete find.if;
+  const r = await runJob({
+    job: "publish-delta",
+    shell: shells[0]!,
+    steps: [
+      find,
+      {
+        env: { FOUND: "${{ steps.builds.outputs.previous }}" },
+        run: 'echo "$FOUND"',
+      },
+    ],
+    state: {
+      releases: [release(1, "delta", [], { prerelease: true, assets })],
+    },
   });
-});
+  expect(r.ok).toBe(true);
+  return r.output;
+}
+
+describe.concurrent(
+  "the builds the workflow and delta.mjs must agree on [RELEASE-004]",
+  () => {
+    it.each(BUILDS)("[RELEASE-004] %s", async (_name, assets, id) => {
+      const listed = assets.map(([n, s]) => asset(n, s));
+      expect(latestBuild(uploadedNames(listed), PREV)?.id).toBe(id);
+      expect(await findCurrentBuild(listed)).toBe(
+        id === undefined ? "\n" : `${PREV}-${id}\n`,
+      );
+    });
+  },
+);
 
 describe.concurrent.each([shells[0]!])(
   "publish-delta under %s [RELEASE-004]",
@@ -330,7 +363,18 @@ describe.concurrent.each([shells[0]!])(
       expect(current(r.state, SHA)).toBe("7-1");
     });
 
-    it.each(BUILDS)(
+    it.each(
+      [
+        "one build",
+        "an incomplete newer build",
+        "only incomplete builds",
+        "runs a double can't tell apart",
+        "attempts 9 and 10",
+        "a newer build of another commit",
+        "a newer build not fully uploaded",
+        "malformed names",
+      ].map((name) => BUILDS.find(([n]) => n === name)!),
+    )(
       "[RELEASE-004] prunes all but the new build and the current one before it: %s",
       async (_name, assets, id) => {
         const listed = assets.map(([n, s]) => asset(n, s));
