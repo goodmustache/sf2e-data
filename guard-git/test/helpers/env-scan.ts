@@ -416,26 +416,58 @@ export const FIXTURE_FILES = /^test\/fixtures\//;
 export const readChecked = (file: string): boolean =>
   !isTest(file) || FIXTURE_FILES.test(file);
 
+/** The variables `wf/run.mjs` passes on to child processes, and, as `null`, its reads of the numbered git configuration pairs. */
+const CHILD_ENV = [
+  "CI",
+  "GH_CONFIG_DIR",
+  "GH_HOST",
+  "GH_TOKEN",
+  "GITHUB_TOKEN",
+  "GIT_CONFIG_COUNT",
+  "GIT_CONFIG_GLOBAL",
+  "GIT_CONFIG_NOSYSTEM",
+  "GIT_CONFIG_SYSTEM",
+  "GNUPGHOME",
+  "GPG_TTY",
+  "HOME",
+  "LANG",
+  "LC_ALL",
+  "LC_COLLATE",
+  "LC_CTYPE",
+  "LC_MESSAGES",
+  "LC_MONETARY",
+  "LC_NUMERIC",
+  "LC_TIME",
+  "NO_COLOR",
+  "PATH",
+  "SSH_AGENT_PID",
+  "SSH_AUTH_SOCK",
+  "TERM",
+  "TMPDIR",
+  "USER",
+  "WF_TEST_LOCK",
+  "XDG_CONFIG_HOME",
+  null,
+];
+
 /** The variables code outside tests may read, by file; the first area that matches a file applies (GUARD-010). */
-export const ALLOWED_ENV: ReadonlyArray<readonly [RegExp, readonly string[]]> =
+export const ALLOWED_ENV: ReadonlyArray<
+  readonly [RegExp, ReadonlyArray<string | null>]
+> = [
+  [/^guard-git\.mjs$/, ["CLAUDE_PROJECT_DIR", "HOME", "PATH"]],
   [
-    [/^guard-git\.mjs$/, ["CLAUDE_PROJECT_DIR", "HOME", "PATH"]],
-    [
-      /^stop-spec-check\.mjs$/,
-      ["CLAUDE_PROJECT_DIR", "DO_NOT_TRACK", "HOME", "PATH"],
-    ],
-    [
-      /^test\/fixtures\/host\/repo-guard\.mjs$/,
-      ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "HOME", "PATH"],
-    ],
-  ];
+    /^test\/fixtures\/host\/repo-guard\.mjs$/,
+    ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "HOME", "PATH"],
+  ],
+  [/^wf\/run\.mjs$/, CHILD_ENV],
+];
 
 /** Why the environment reads of `source` (code outside tests, in `file`) break GUARD-010: a name outside the file's allowlist. */
 export function envReadViolations(source: string, file: string): string[] {
   const allowed = ALLOWED_ENV.find(([area]) => area.test(file))?.[1] ?? [];
   const out: string[] = [];
   for (const { name } of envReads(source)) {
-    if (name === null || !allowed.includes(name))
+    if (!allowed.includes(name))
       out.push(
         `reads ${name === null ? "a computed variable" : `\`${name}\``}, which is not allowed in ${file}`,
       );

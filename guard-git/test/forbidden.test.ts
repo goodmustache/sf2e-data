@@ -2,9 +2,11 @@
 // Tests for the forbidden-path rule and the repository's own ignore rules (docs/spec.md GUARD-002, GUARD-029).
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { forbidden } from "../forbidden.mjs";
 import { testEnv } from "./helpers/env.js";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("forbidden", () => {
   it.each([

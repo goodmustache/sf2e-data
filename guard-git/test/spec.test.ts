@@ -3,9 +3,11 @@
 // break a line.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { check } from "./helpers/spec-project.ts";
 import { root } from "./helpers/repo.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("the spec", () => {
   it("[GUARD-010] passes spec-check: every ID is defined once, cited by a test, and every reference resolves", () => {

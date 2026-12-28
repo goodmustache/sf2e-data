@@ -1,6 +1,6 @@
 ---
 name: spec-gap-audit
-description: Audit the current branch for gaps between the living specs (docs/specs) and the code and tests. Use before finishing any feature or bug fix, before opening a PR, or when asked whether specs and code agree.
+description: Audit the current branch for gaps between the living specs (docs/specs) and the code and tests. Use before finishing any feature or bug fix, before opening a PR, or when asked whether specs and code agree. Skip it when no source file and no requirement changed.
 allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(git show *) Bash(git ls-files *) Bash(bun run spec:check) Bash(bun run spec:check *)
 ---
 

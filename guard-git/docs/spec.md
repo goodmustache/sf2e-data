@@ -5,7 +5,7 @@ owner: goodmustache
 
 # guard-git
 
-guard-git is the Claude Code hook that stops a Bash command from committing a source PDF or `raw/` output, or from turning off the git hooks that refuse them. Hosts add it with `git subtree` at the fixed prefix `guard-git/` at their top level, so it is fixed, tested and tagged once. It also ships the hosts' shared spec tooling (GUARD-011 to GUARD-016) and workflow agents (GUARD-034). Tests in `test/` cite the IDs below as `[GUARD-NNN]`.
+guard-git is the Claude Code hook that stops a Bash command from committing a source PDF or `raw/` output, or from turning off the git hooks that refuse them. Hosts add it with `git subtree` at the fixed prefix `guard-git/` at their top level, so it is fixed, tested and tagged once. It also ships the hosts' shared spec tooling (GUARD-011 to GUARD-014 and GUARD-016) and workflow agents (GUARD-034). Tests in `test/` cite the IDs below as `[GUARD-NNN]`.
 
 ## Layout
 
@@ -17,10 +17,11 @@ forbidden.mjs                 export const forbidden = (path) => ...
 log.mjs                       export escapeForLog, errorForLog
 forbidden.d.mts, log.d.mts      type declarations for the two modules
 spec-check.mjs                the spec check (GUARD-011 to GUARD-014)
-stop-spec-check.mjs           the Claude Code Stop hook (GUARD-015)
 skills/spec-gap-audit/SKILL.md  the spec-gap-audit skill (GUARD-016)
-agents/spec-auditor.md        the spec-auditor agent (GUARD-016)
 agents/<name>.md              the six workflow agents (GUARD-034)
+wf.mjs                        the workflow commands' entry point (GUARD-036)
+wf/run.mjs, run.d.mts         what the commands share, and its type declarations
+wf/<command>.mjs              one command each
 test/                         guard-git's tests
 docs/spec.md                  this spec
 ```
@@ -34,16 +35,16 @@ The host provides:
 - `scripts/repo-guard.mjs`, run by the githooks, accepting `--staged` and `--commits <rev-args>`; `--staged` reads `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, prints paths escaped and fails when git fails (GUARD-001); it imports `forbidden` from `../guard-git/forbidden.mjs`.
 - `scripts/cli.mjs`, re-exporting `escapeForLog` and `errorForLog` from `../guard-git/log.mjs`.
 - `scripts/setup-claude.sh`, setting `core.hooksPath` to `guard-git/githooks`.
-- `.claude/settings.json`: PreToolUse runs `guard-git/guard-git.mjs`; Stop runs `"${CLAUDE_PROJECT_DIR}/guard-git/stop-spec-check.mjs"` behind the host's hardened Bun prefix (`BUN_OPTIONS`, `BUN_INSPECT`, `BUN_INSPECT_PRELOAD`, `BUN_INSPECT_CONNECT_TO` unset; `--no-env-file`; an empty temporary file as `--config` and `--tsconfig-override`), followed by `spec:check`'s options.
+- `.claude/settings.json`: PreToolUse runs `guard-git/guard-git.mjs`, and `ask` holds `Bash(bun run wf ship*)`, `Bash(bun wf ship*)` and `Bash(bun guard-git/wf.mjs ship*)`, so that `wf ship`, which pushes, asks first.
 - `docs/specs/*.md` (or the spec file the host names), its living specs in GUARD-011's format.
-- a `package.json` script `spec:check` running `bun guard-git/spec-check.mjs` with the host's options, such as `--refs` (GUARD-012); the skill and agent run it as `bun run spec:check`. The Stop command repeats those options after the hook's path, so the hook checks what `spec:check` checks (GUARD-015).
+- a `package.json` script `spec:check` running `bun guard-git/spec-check.mjs` with the host's options, such as `--refs` (GUARD-012); the skill runs it as `bun run spec:check`.
+- a `package.json` script `wf` running `bun guard-git/wf.mjs`, the workflow commands (GUARD-036).
 - a `bunfig.toml` whose `[fmt].ignorePatterns` names `guard-git/` (GUARD-032), so `bun fmt` leaves the subtree as released.
 - committed symbolic links (mode 120000), so the skill and agents load under their own names with no install step:
 
   | Link                               | Target                                     |
   | ---------------------------------- | ------------------------------------------ |
   | `.claude/skills/spec-gap-audit`    | `../../guard-git/skills/spec-gap-audit`    |
-  | `.claude/agents/spec-auditor.md`   | `../../guard-git/agents/spec-auditor.md`   |
   | `.claude/agents/corpus-runner.md`  | `../../guard-git/agents/corpus-runner.md`  |
   | `.claude/agents/fix-wave.md`       | `../../guard-git/agents/fix-wave.md`       |
   | `.claude/agents/implementer.md`    | `../../guard-git/agents/implementer.md`    |
@@ -244,7 +245,7 @@ The host provides:
 
 - **[GUARD-009]** The hook exits 2 (blocking the tool call) with one stderr line, `Blocked by guard-git/guard-git.mjs: ` and the reason; otherwise it exits 0 and prints nothing. Paths, the `core.hooksPath` value and git's own error output are printed through `escapeForLog` (GUARD-003).
   - Input that is not JSON with a string `tool_input.command`, an error inside the hook, or a module it can't load (`./log.mjs` or `./forbidden.mjs` beside it, missing or broken) blocks a command containing `git`, printing the error through `errorForLog` as one escaped line after `guard-git failed, so this git command is blocked: `. A command without `git` still runs, so a broken module can be repaired.
-  - `guard-git.mjs` is one of three entry points, with `spec-check.mjs` (GUARD-012) and `stop-spec-check.mjs` (GUARD-015). It imports only `node:` modules statically, loads `./log.mjs` and `./forbidden.mjs` with `import()` inside its top-level `try`, and quotes errors with its own copy of `escapeForLog`'s quoting until `log.mjs` has loaded. Its `if (import.meta.main)` block catches any error from its main work and prints it through `errorForLog`.
+  - `guard-git.mjs` is one of three entry points, with `spec-check.mjs` (GUARD-012) and `wf.mjs` (GUARD-036). It imports only `node:` modules statically, loads `./log.mjs` and `./forbidden.mjs` with `import()` inside its top-level `try`, and quotes errors with its own copy of `escapeForLog`'s quoting until `log.mjs` has loaded. Its `if (import.meta.main)` block catches any error from its main work and prints it through `errorForLog`.
   - It exports `check(command, projectDir)`, `verdict(command, checker)` and `decide(input, checker)`; `decide` passes the input's `tool_input.command`, and its `cwd` when present, to the checker.
   - **Not covered:** guard-git catches mistakes, not deliberate bypasses; the local hooks are best-effort and the host CI's per-commit repo-guard is the gate. A shell can still turn them off through:
     - a command shadowed by a same-named script or function (`./ls`, `ls() { … }`); a compound command in a pipe (`… | if …; then …; fi`); `eval`; `sh -c`;
@@ -260,7 +261,7 @@ The host provides:
 - **[GUARD-010]** A test under `test/` enforces GUARD-011's definition, citation and uniqueness rules on `docs/spec.md` and the tests under `test/` (with `--skip none`, test files anywhere in the repository), and GUARD-013's reference rules on `docs/spec.md`: it fails on an ID cited as `[GUARD-NNN]` but not defined by a `- **[GUARD-NNN]**` bullet, defined twice, or cited by no test, and when `docs/spec.md` holds U+2028, U+2029 or DEL. The test runs `spec-check` with the options of this repository's `package.json` script `spec:check` (`--specs docs/spec.md --skip none --refs README.md`), which the script must define because the skill runs `bun run spec:check`. Code scans read every `.mjs`, `githooks/*` and `test/**/*.ts`, and fail when:
   - a regular expression is built from text: a `RegExp(` argument, or a `match`, `matchAll` or `search` argument, that is not a literal, an all-caps `const` holding one, or the `source` of a constant regex literal. No escaping helper is trusted; a hand-written escape or a one-pass removal of a tag, link or comment is flagged;
   - a child process of a test or a fixture is started without an `env` option built by name (`testEnv(...)` or an object literal), the whole of `process.env` or `process` is used as a value, or Bun is started without `--no-env-file`;
-  - code outside the tests reads an environment variable other than: `guard-git.mjs`'s `CLAUDE_PROJECT_DIR`, `HOME` and `PATH`; `stop-spec-check.mjs`'s `CLAUDE_PROJECT_DIR`, `DO_NOT_TRACK`, `HOME` and `PATH`; a fixture's `repo-guard.mjs`'s `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, `HOME` and `PATH`;
+  - code outside the tests reads an environment variable other than: `guard-git.mjs`'s `CLAUDE_PROJECT_DIR`, `HOME` and `PATH`; a fixture's `repo-guard.mjs`'s `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, `HOME` and `PATH`; and `wf/run.mjs`'s, which alone reads the environment for the workflow commands: the names GUARD-036 lists as passed on (`LANG` and each `LC_*` by name, `TMPDIR`), and, computed, the `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_VALUE_<n>` pairs;
   - a file other than `README.md` names the old hook directories `.git` + `hooks` or `.claude/` + `hooks`;
   - `forbidden.mjs` or `log.mjs` imports anything.
 
@@ -272,6 +273,7 @@ The host provides:
   - **Definition:** a line of a definition file, outside a code fence, matching `^\s*[-*]\s+\*\*\[<ID>\]\*\*`.
   - **Status:** a definition file's front-matter `status:` value (front matter: the lines between a first line `---` and the next `---`). `implemented` is implemented; any other value, or none, is draft.
   - **Citation:** `[<ID>]` anywhere in a test file. Test files: files under the root whose name matches `\.(test|spec)\.[cm]?[jt]sx?$`, `^test_.*\.py$` or `_test\.(py|go)$`.
+  - **Test header:** the comments before a test file's first statement, after any `#!` line (`//` and `/* */`; in a `.py` file, `#`). The rest of the file cites every ID of this repo that the header names, bare or bracketed. An ID is this repo's when a spec here defines it, or defines one with the same prefix (the part before the number), so a removed requirement counts; any other, such as `SHA-256`, a guard spec ID or a sibling's ID, is ignored. A range (`<ID> to <ID>`, `<ID>..<NNN>` or `<ID>..<ID>`) and a `RULING-NNN` in a header are exempt.
   - **Walks:** every directory walk skips directories named `node_modules`, `.git`, `dist`, `build`, `.svelte-kit`, `gen`, `.venv`, `raw`, `.cache` or `coverage`, and the `--skip` directory; it doesn't follow symbolic links.
   - **Rules** (message shapes; `<files>` is a comma-separated list):
 
@@ -281,6 +283,7 @@ The host provides:
     | a cited ID that no definition file defines         | ERROR `<ID> is referenced by <files> but not defined in any spec` |
     | a defined ID no test cites, in an implemented file | ERROR `<ID> (<file>) has no test`                                 |
     | a defined ID no test cites, in a draft file        | warn `<ID> (<file>) has no test`                                  |
+    | a test header names an ID the rest doesn't cite    | ERROR `<file>: the header names <ID>, which no test in it cites`  |
 
   - The `--guard-spec` file's definitions satisfy only bare references (GUARD-013); they never satisfy a citation and are never checked for citations or duplicates.
 
@@ -306,13 +309,14 @@ The host provides:
     | 1      | an ERROR, or spec-check itself fails                                                                                                                                                                            |
     | 2      | a usage error: an unknown option, an option without its value, a repeated single option, a `--sibling` value that is not `<repo>=<dir>` with both parts non-empty, or a positional argument (an unknown option) |
 
+  - **Import:** importing `spec-check.mjs` runs no check and loads nothing but `node:` modules; it runs when it is the script Bun starts.
   - A usage error or a failure prints one line on stderr, `spec-check: ` and the message through `errorForLog`. spec-check sets `process.exitCode` rather than calling `process.exit`.
   - Every ID, path, link destination, URL and repo name in a message is printed through `escapeForLog` (GUARD-003).
   - **Loading:** it imports only `node:` modules statically and loads `./log.mjs` (beside itself) with `import()` inside its top-level `try`, quoting errors with its own copy of `escapeForLog`'s quoting until `log.mjs` has loaded; a missing or broken `./log.mjs` is a failure (exit 1).
 
 ### GUARD-013: the spec check's references
 
-- **[GUARD-013]** spec-check checks the references in every reference-checked file (GUARD-012). It ignores text in code spans, code fences and `~~...~~` strikethrough. Citations in code comments are not checked.
+- **[GUARD-013]** spec-check checks the references in every reference-checked file (GUARD-012). Link and bare ID checks ignore text in code spans, code fences and `~~...~~` strikethrough. Citations in code comments are not checked.
   - **Links:** inline `[text](dest)` or `[text](dest "title")`. `dest` is split at its first `#` into a path and an anchor, each percent-decoded. Only these are checked:
 
     | Link                                                                                    | Resolved against                                                 |
@@ -321,8 +325,9 @@ The host provides:
     | `#<anchor>` alone                                                                       | the linking file                                                 |
     | `https://github.com/goodmustache/<repo>/blob/main/<path>` with `<path>` ending in `.md` | `<dir>/<path>`, given `--sibling <repo>=<dir>`; else unresolved  |
 
-  - **Heading slug:** an ATX heading's (`#` to `######`, outside a code fence) text with backticks removed, lowercased, with every character other than a letter, digit, space, `-` or `_` removed and each space replaced by `-`; the n-th repeat of a slug in one file gets `-<n>`.
-  - **ID in link text:** a resolved file defines it with a GUARD-011 definition line, in any file name, or with a heading (as above) whose whole trimmed text is the ID. A heading that only contains the ID doesn't count. A heading is no definition: the IDs that need a test come only from definition lines. An ID heading in a reference-checked file is itself a bare ID, which no heading defines.
+  - **Heading text:** what follows an ATX heading's (`#` to `######`, outside a code fence) opening marks, trimmed, without a closing run of `#` that follows a space or tab; `C#` and `\#` keep their `#`. A heading of closing marks only is empty.
+  - **Heading slug:** a non-empty heading text with backticks removed, lowercased, with every character other than a letter, digit, space, `-` or `_` removed and each space replaced by `-`; the n-th repeat of a slug in one file gets `-<n>`. An empty heading gives no anchor.
+  - **ID in link text:** a resolved file defines it with a GUARD-011 definition line, in any file name, or with a heading (as above) whose whole text is the ID. A heading that only contains the ID doesn't count. A heading is no definition: the IDs that need a test come only from definition lines. An ID heading in a reference-checked file is itself a bare ID, which no heading defines.
   - **Bare ID:** an ID (GUARD-011) outside ignored text, link text and link destinations. It resolves against local definitions first, then the `--guard-spec` file. IDs of another repository are written as cross-repo links.
   - **Results**, each message prefixed `<file>:<line>: ` (the 1-based line where the link or ID starts):
 
@@ -334,28 +339,25 @@ The host provides:
     | a bare ID defined neither locally nor in the `--guard-spec` file | ERROR `<ID> is not defined here or in <guard-spec>`        |
     | an unresolved cross-repo URL                                     | warn `<url> is unverified: no --sibling for <repo>`        |
 
+  - **Ruling back-links:** a ruling and every requirement that cites it name each other.
+    - **Log:** the root's `docs/rulings.md`, else that file of `--sibling telescope=<dir>`; with neither, rulings are not checked.
+    - **Entry:** from a `### RULING-NNN` heading holding only the ID to the next heading of level 1 to 3; lines in a code fence are neither heading nor field. Its `- **Implemented in:**` line, with any lines after it indented by two spaces, names every requirement ID written there, whatever repository or parentheses surround it; a range `<ID> to <ID>`, `<ID>..<NNN>` or `<ID>..<ID>` names every ID in it. IDs match exactly: a parent does not stand for its children, nor a child for its parent.
+    - **Citation:** `RULING-NNN` in a local requirement (GUARD-014's extent), outside code fences and strikethrough, in text, in link text, or alone in a code span. A longer code span cites nothing. Any such citation counts, one that says the ruling does not apply included.
+
+    | Case                                              | Result                                                                        |
+    | ------------------------------------------------- | ----------------------------------------------------------------------------- |
+    | a cited ruling with no entry                      | ERROR `<ID> (<file>) cites <ruling>, which <log> has no entry for`            |
+    | a cited ruling whose entry doesn't name the citer | ERROR `<ID> (<file>) cites <ruling>, whose "Implemented in" does not name it` |
+
 ### GUARD-014: the requirement size budget
 
-- **[GUARD-014]** spec-check warns, and never fails, when a local requirement exceeds 800 words: warn `<ID> (<file>) has <n> words, over the 800-word budget`. A requirement runs from its definition line to the line before the next definition line, the next ATX heading outside a code fence, or the end of its file. A word is a maximal run of non-whitespace characters, the `- **[<ID>]**` marker included.
+- **[GUARD-014]** spec-check fails when a local requirement exceeds 800 words: ERROR `<ID> (<file>) has <n> words, over the 800-word budget`. A requirement runs from its definition line to the line before the next definition line, the next ATX heading outside a code fence, or the end of its file. A word is a maximal run of non-whitespace characters, the `- **[<ID>]**` marker included.
 
-### GUARD-015: the Stop hook
+### GUARD-016: the spec-gap-audit skill
 
-- **[GUARD-015]** `stop-spec-check.mjs` (`guard-git/stop-spec-check.mjs` in a host) is a Claude Code Stop hook that reports a failing spec check to Claude and never blocks stopping.
-  - It reads JSON from stdin. When `stop_hook_active` is `true` it exits 0 with no output and runs nothing, not even loading `./log.mjs`; input that is not JSON is ignored and the check runs.
-  - It runs `./spec-check.mjs` (beside itself) with its own arguments (`process.argv.slice(2)`, the host's Stop command repeating `spec:check`'s options, such as `--refs CLAUDE.md docs/versioning.md`) and then `--quiet`, in `CLAUDE_PROJECT_DIR` (else, when it is unset or empty, the current directory), as `process.execPath --no-env-file --config=<f> --tsconfig-override=<f> <spec-check> <arguments> --quiet`, where `<f>` is an empty file in a new temporary directory outside the tree, removed afterwards. The child's environment holds only `PATH`, `HOME` and, when set, `DO_NOT_TRACK`.
-  - spec-check exits 0: no output, exit 0.
-  - spec-check exits non-zero or is killed: stdout is one JSON object `{"systemMessage": <text>}`, `<text>` being `spec:check is failing — specs and tests are out of sync. Run the spec-gap-audit skill.`, a line break, and the first 15 lines of the child's trimmed stdout and stderr; exit 0.
-  - Any error (spawn failure, a missing or broken `./log.mjs`) prints one line on stderr, `stop-spec-check: ` and the error through `errorForLog`, and exits 1, which Claude Code shows without blocking. It never exits 2.
-  - Loading is as in GUARD-012. Its environment reads are `CLAUDE_PROJECT_DIR`, `DO_NOT_TRACK`, `HOME` and `PATH` (GUARD-010).
+- **[GUARD-016]** `skills/spec-gap-audit/SKILL.md` is a content-only file a host loads through its symbolic link (Host contract). It names no `.claude/` path or `scripts/spec-check.mjs`, and runs the spec check as `bun run spec:check`.
 
-### GUARD-016: the spec-gap-audit skill and spec-auditor agent
-
-- **[GUARD-016]** `skills/spec-gap-audit/SKILL.md` and `agents/spec-auditor.md` are content-only files a host loads through its symbolic links (Host contract). Neither names a `.claude/` path or `scripts/spec-check.mjs`; both run the spec check as `bun run spec:check`.
-
-  | File  | Front matter                                                                                                                                                                                                                                                                                                                                                                                                            |
-  | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | skill | `name: spec-gap-audit`; a `description` saying it audits the branch for gaps between `docs/specs` and the code and tests, for use before finishing a feature or bug fix, before opening a PR, or when asked whether specs and code agree; `allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(git show *) Bash(git ls-files *) Bash(bun run spec:check) Bash(bun run spec:check *)` |
-  | agent | `name: spec-auditor`; a `description` saying it is a read-only auditor of the branch against `docs/specs`, used proactively after a feature or bug fix and before opening a PR; `tools: Read, Grep, Glob, Bash`; `model: sonnet`; `skills: spec-gap-audit`                                                                                                                                                              |
+  - **Front matter:** `name: spec-gap-audit`; a `description` saying it audits the branch for gaps between `docs/specs` and the code and tests, for use before finishing a feature or bug fix, before opening a PR, or when asked whether specs and code agree, and to skip it when no source file and no requirement changed; `allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(git show *) Bash(git ls-files *) Bash(bun run spec:check) Bash(bun run spec:check *)`.
   - **Skill steps:** the specs are `docs/specs/*.md`, or the spec file the host names (guard-git: `docs/spec.md`).
     1. Collect the change: `git diff --stat origin/main...HEAD` and `git diff origin/main...HEAD`; with uncommitted changes, also `git status` and `git diff`. A base ref from the caller replaces `origin/main`. A full audit (the caller asks for the whole spec, or there is no diff) skips this step and step 3 and goes from every requirement to its tests (step 4).
     2. Run `bun run spec:check`; record every ERROR and warning.
@@ -365,8 +367,7 @@ The host provides:
     6. For each cross-repo reference, read the target requirement and confirm it states the cited fact, following an index parent to its children.
     7. Classify each gap as: Unspecced behaviour, Spec drift, Untested requirement, Cited, not checked, Mis-tagged citation, Orphan spec change (acceptable only if purely editorial), Stale ID, Broken reference (a GUARD-013 ERROR, or a reference whose target doesn't state the cited fact), or Design doc mismatch (a `docs/superpowers/specs/*-design.md` promised a requirement the living specs lack).
     8. Report a table `Gap type | Severity | File:line | ID | Evidence | Suggested fix`, with Severity one of Critical, Important or Minor; the table may be long. End with the verdict `IN SYNC` or `GAPS FOUND (n)`, with the counts by severity.
-  - The skill edits no file; it proposes spec text for unspecced behaviour. The agent and skill return the report as text unless the caller names an output path.
-  - **Agent body:** it never edits files; it follows the `spec-gap-audit` skill, named as a skill and not by path, after reading `docs/specs/README.md`, or the spec file the host names when there is none; its Bash use is limited to `git diff`, `git log`, `git status`, `git show`, `git ls-files` and `bun run spec:check`; each gap gives the file and line, its severity, the ID or a proposed new ID, and proposed wording in the spec bullet format; it ends with `IN SYNC` or `GAPS FOUND (n)` and the counts by severity; it follows the skill's base-ref handling and its full-audit mode.
+  - The skill edits no file; it proposes spec text for unspecced behaviour. It returns the report as text unless the caller names an output path.
 
 ### GUARD-030: Dependabot
 
@@ -388,10 +389,12 @@ The host provides:
 
 ### GUARD-032: formatting
 
-- **[GUARD-032]** `bun run lint` runs `oxlint --type-aware` and then `bun fmt --check`, and `bun run format` runs `bun fmt`, then `oxlint --type-aware --fix`, then `bun fmt` again. `format` applies Oxlint's automatic fixes, not every fix for what Oxlint reports. The first `bun fmt` formats the tree even when a lint error stops the chain, because Oxlint exits 1 before a later step runs. The last one keeps a fixer's edit from leaving a file unformatted, so `bun run lint` passes after `format`. The script is not named `fmt`, because `bun fmt` would run a script of that name instead of formatting.
-  - `bun fmt` is the formatter of the Bun version `packageManager` pins. `bunfig.toml`'s `[fmt]` sets only `ignorePatterns`, empty here, so Bun's defaults apply. CI's `bun-version` equals that pin, because the formatter's output depends on the exact Bun version.
-  - No `.prettierrc*`, `prettier.config.*`, `.prettierignore`, `.editorconfig`, `.oxfmtrc*` or `oxfmt.config.*` file exists at any depth, and no `package.json` has a `prettier` key: `bun fmt` reads them. A Prettier, oxfmt or EditorConfig file or a `prettier` key would override Bun's formatting defaults (width 80, two-space indent), and a `.prettierignore` would change which files it formats. No `package.json` dependency section (`dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies`) names a formatter (`prettier`, `prettier-*`, `@prettier/*` or `oxfmt`): Bun brings its formatter.
-  - CI's `check` job runs `bun run lint`, so an unformatted file fails the build.
+- **[GUARD-032]** `bun run lint` runs `oxlint --type-aware` and `bun fmt --check` together, reports every failure and exits non-zero if either failed. `bun run format` runs `bun fmt`, then `oxlint --type-aware --fix`, then `bun fmt` again. No script is named `fmt`, because `bun fmt` would run it instead of formatting.
+  - `format` applies Oxlint's automatic fixes, not every fix for what Oxlint reports. The first `bun fmt` formats the tree even when a lint error stops the chain (Oxlint exits 1). The last formats what a fixer edited, so `bun run lint` passes after `format`.
+  - `bun fmt` is the formatter of the Bun version `packageManager` pins. CI's `bun-version` equals that pin, because the output depends on the exact Bun version. `bunfig.toml`'s `[fmt]` sets only `ignorePatterns`, empty here, so Bun's defaults apply.
+  - No `.prettierrc*`, `prettier.config.*`, `.prettierignore`, `.editorconfig`, `.oxfmtrc*` or `oxfmt.config.*` file exists at any depth, and no `package.json` has a `prettier` key. `bun fmt` reads them: a `.prettierignore` would change which files it formats, and any other would override Bun's defaults (width 80, two-space indent).
+  - No `package.json` dependency section (`dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies`) names a formatter (`prettier`, `prettier-*`, `@prettier/*` or `oxfmt`): Bun brings its own.
+  - CI's `check` job runs `bun run lint` through `bun run checks` (GUARD-035), so an unformatted file fails the build.
   - Hosts add `guard-git/` to their own `[fmt].ignorePatterns` (see the host contract), because the subtree changes only through this repository and a subtree pull. No test here checks it.
 
 ### GUARD-033: code owners
@@ -401,7 +404,7 @@ The host provides:
 
 ### GUARD-034: the workflow agents
 
-- **[GUARD-034]** `agents/` holds, besides `spec-auditor.md`, six content-only agent files that a host loads through its symbolic links (Host contract). Telescope's `docs/workflow.md` says when to dispatch each. None names a `.claude/` path or a home directory, and the last rule of each is to reply with a short report whose details are in the report file. Front matter beyond the table is a `color` for each, `autoCompactWindow` for the three that run long (`corpus-runner`, `fix-wave`, `implementer`), `omitClaudeMd` for `corpus-runner` and a one-hour `cacheTtl` for the three reviewers; none sets a permission mode.
+- **[GUARD-034]** `agents/` holds six content-only agent files that a host loads through its symbolic links (Host contract). Telescope's `docs/workflow.md` says when to dispatch each. None names a `.claude/` path or a home directory, and the last rule of each is to reply with a short report whose details are in the report file. Front matter beyond the table is a `color` for each, `autoCompactWindow` for the three that run long (`corpus-runner`, `fix-wave`, `implementer`), `omitClaudeMd` for `corpus-runner` and a one-hour `cacheTtl` for the three reviewers; none sets a permission mode.
 
   | Agent            | Job                                                                     | Model, effort, `maxTurns` | Tools                                |
   | ---------------- | ----------------------------------------------------------------------- | ------------------------- | ------------------------------------ |
@@ -412,5 +415,154 @@ The host provides:
   | `rules-reviewer` | checks a document's rules claims against the rulebooks                  | `sonnet`, `high`, 60      | `Read, Grep, Glob, Bash, Write`      |
   | `task-reviewer`  | reviews one task's diff                                                 | `sonnet`, `medium`, 60    | `Read, Grep, Glob, LSP, Bash, Write` |
   - The four without `Edit` never edit what they check; `Write` is for their report file, which is all a reviewer writes. The reviewers report only findings backed by evidence.
+  - No agent file's instructions name a code navigation tool; the host's instructions choose it.
   - `fix-wave` and `implementer` write a failing test before each behaviour change, dispatch no subagent and never push.
   - `corpus-runner` and `rules-reviewer` never open PDFs in a `Supplement` folder and read only the Chronicle pages of Society scenarios. `corpus-runner` never commits `raw/`.
+
+### GUARD-035: CI
+
+- **[GUARD-035]** `package.json`'s `packageManager` is `bun@1.5.0` and its `engines` is `bun >=1.5.0`. `bun run checks` runs `spec:check`, `lint` and `typecheck` together, reports every failure and exits non-zero if any failed. CI runs on a push to `main` and on pull requests with two jobs: `check` runs `bun run checks` and `test` runs `bun run test`.
+  - `check` runs on both triggers. Every other job has `if: github.event_name == 'pull_request'`, so it runs only on pull requests.
+  - Both jobs check out without credentials, set up the Bun version `packageManager` pins, put a failing `node` first on the `PATH`, and install from the frozen lockfile.
+  - Each has a 20-minute timeout, no `needs` or `continue-on-error` on the job or a step, and no other `if` on the job or a step.
+  - `main`'s ruleset requires both; no test here checks that.
+
+### GUARD-036: the workflow commands
+
+- **[GUARD-036]** `wf.mjs` runs the workflow commands: `bun guard-git/wf.mjs <command> [args]` in a host, `bun wf.mjs <command>` here (`package.json` script `wf`). The modules run on the host's Bun and import only Node built-ins and this repository's files.
+  - Every path argument of every command is relative to the repository's top level, wherever it is run.
+  - Commands give git the refs they read in full (`refs/remotes/origin/main`, `refs/heads/…`), so no tag or branch is taken for them; `origin/main` below means that ref.
+  - Commands and modules: `gate` `wf/gate.mjs`, `t` `wf/test.mjs`, `show` `wf/show.mjs`, `mutate` `wf/mutate.mjs`, `commit` `wf/commit.mjs`, `ship` `wf/ship.mjs`, `land` `wf/land.mjs`, `ci-fail` `wf/ci-fail.mjs`, `wt` `wf/wt.mjs`. A module is loaded only when its command is named, and exports `usage` (a string) and `async run(args, ctx)`, which returns the exit code, an integer.
+  - `ctx` is `{ root, cwd, out, err }`: the top level of the git repository holding the working directory `cwd`, and functions that write a line to stdout and stderr.
+  - No command or `--help` lists the commands with a line each and exits 0. An unknown command prints the list on stderr and exits 2. A command whose module is missing says so and exits 2. `<command> --help` (first argument) prints its `usage`. A thrown error or non-integer return prints one line through `errorForLog` and exits 1.
+  - `wf/run.mjs` `childEnv(extra)` builds a child's environment by name: those set of `PATH`, `HOME`, `TMPDIR`, `USER`, `LANG`, `LC_ALL`, `LC_COLLATE`, `LC_CTYPE`, `LC_MESSAGES`, `LC_MONETARY`, `LC_NUMERIC`, `LC_TIME`, `TERM`, `NO_COLOR`, `CI`, `SSH_AUTH_SOCK`, `SSH_AGENT_PID`, `GPG_TTY`, `GNUPGHOME`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`, `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_COUNT` with its `KEY_<n>` and `VALUE_<n>` pairs below the count, `GH_TOKEN`, `GITHUB_TOKEN`, `GH_HOST`, `GH_CONFIG_DIR`, `XDG_CONFIG_HOME` and `WF_TEST_LOCK`, then `WF_TEST_LOCK` as the lock's directory inside `fn` of `withTestLock`, then `extra` (`undefined` removes a name), then `DO_NOT_TRACK=1`. It throws on `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CONFIG_PARAMETERS`, `BUN_OPTIONS` or `BUN_INSPECT*` in `extra`, and on a `GIT_CONFIG_KEY_<n>` naming `core.hooksPath` in any case.
+  - `run(cmd, args, { cwd, input, env, log, timeout })` uses no shell, gives the child `childEnv(env)`, resolves `{ code, signal, stdout, stderr }` on any exit, and rejects when the command can't start. `log` is a file receiving all output as it arrives; when it can't be written, `run` kills the tree and rejects. After `timeout` milliseconds its whole process tree gets SIGKILL, and the result is code null, signal `SIGKILL`.
+  - A tree is the child, its process group when it has one of its own, and their descendants. With a `timeout`, or inside `fn` of `withTestLock`, the child has its own group, and so no terminal to prompt on. `run` resolves only when a tree it ends is gone. A process that has left the group and lost its parent is not found. When `ps` fails or takes over 2 s, only the child and its own group are sure to be ended.
+  - SIGINT, SIGTERM and SIGHUP are passed to each tree's process group (the caller's, when the child has none of its own); what is left of the tree after 5 s, or at a second signal, gets SIGKILL. The same signal within 1 s of the first is not a second one, and is not passed on again. Unless something else handles the signal, the caller then dies of it, and `run` never resolves. A caller that exits kills its trees.
+  - `git(args, options)` and `gh(args, options)` return trimmed stdout or throw a one-line `Error` naming command and stderr, never environment. `tryGit(args, options)` returns `run`'s result.
+  - `withTestLock(fn, { slots = 2, need = 1 })` runs `fn` holding `need` of the machine's `slots` test slots, shared by every worktree. Each slot is a file in `wf-lock-<uid>`, a user-only directory under the system temporary directory (processes with another `TMPDIR` lock separately). A slot is held by the kernel's file lock, taken by a helper (`lockf` on macOS and FreeBSD, `flock` elsewhere) that keeps it while its stdin, a pipe from the caller, is open: it is released when `fn` settles or the caller dies, even by SIGKILL with its children still running. The helper has a process group of its own, so a Ctrl-C the caller handles leaves the lock held. A caller takes its slots while holding one more lock, the turn, so two that need both can't each hold one. A waiting caller names the other holders' pids and directories on one stderr line. Calls can't nest: one inside `fn`, or in a process started from it (`WF_TEST_LOCK` names this lock's directory), throws; a caller of another directory does not.
+  - `holdSignals()` holds back SIGINT, SIGTERM and SIGHUP until `release()`, which raises a held one again; `arrived()` names it.
+  - `scratchDir(prefix)` returns `{ path, keep }`: a new temporary directory, removed on exit, and on SIGINT, SIGTERM or SIGHUP when the process dies of it, unless `keep()` is called.
+
+### GUARD-047: Vitest's output
+
+- **[GUARD-047]** `wf/run.mjs` reads Vitest's output for the workflow commands:
+  - `onlyNamed(listed, named)` takes the JSON of `vitest list --filesOnly` and absolute paths, and returns `{ wanted, missing, exclude }`: the listed files that are a named one or in a named directory, the named paths with none, and the `--exclude` arguments that leave out the other files.
+  - `failures(text)` returns `{ lines, counts }` of a Vitest run's output, ANSI codes removed: the `FAIL` lines and the line under each, other `Error` lines, ` ❯ file:line:column` places and `No test files found` when that fails the run; and the trimmed `Test Files`, `Tests` and `Errors` lines.
+
+### GUARD-037: gate
+
+- **[GUARD-037]** `wf gate [--no-test]` runs every step below, whether or not an earlier one failed, and exits 1 if any failed, else 0. It takes the test lock for the suite alone.
+  - `checks`: `bun run checks`.
+  - `guard commits`: `scripts/repo-guard.mjs --commits <sha>..<sha>`, the object names of `origin/main` and `HEAD`. It fails when `origin/main` is missing; nothing is fetched. `guard tree`: `scripts/repo-guard.mjs` with no arguments. A repository without that script gets one line saying the guard is skipped.
+  - `spec:check siblings`: the spec check again, with the options of `package.json`'s `spec:check` script and a `--sibling <repo>=<dir>` for each of `telescope`, `sf2e-schema`, `sf2e-data` and `guard-git` found, the repository itself aside. The main checkout is the one holding the git common directory, and the others lie beside it. In a worktree named `<repo>-<slug>` (`<repo>` the main checkout's directory), `<sibling>-<slug>` beside it is read where it exists. Otherwise the sibling checkout's `origin/main` is exported with `git archive` into a temporary directory, leaving the checkout untouched. A line per sibling says which was read, or that it was not found. The step is skipped, saying so, when there is no `spec:check` script or no sibling. It fails when the script is not `bun <path>spec-check.mjs <options>` in words a shell would split only at spaces.
+  - `suite`: as `wf t` without arguments ([GUARD-038](#guard-038-t)), or skipped for `--no-test`.
+  - Bun starts every script with `--no-env-file`.
+  - Each step prints `<step>: exit <code>` or `<step>: skipped (<reason>)`. A failed `checks`, guard or spec check step is followed by the last 40 non-empty lines of its output, without spec-check warnings and escaped for one line each, and by the path of its full log. The last line names the log directory, which is kept.
+
+### GUARD-038: t
+
+- **[GUARD-038]** `wf t [files…] [-t name] [--timeout <seconds>]` runs the repository's tests under the test lock and prints only their failures, counts and log paths, exiting with the runner's code.
+  - Without files it runs the `test` script of the root `package.json` (`bun run test`), and exits 1 when there is none. A script with `--parallel`, `--workspaces`, `--filter` or `-F` starts several processes: it holds both test slots, its failures and counts are grouped under the prefix Bun gives each process's lines, and `-t` is refused (exit 2). Any other run holds one slot.
+  - With files or directories, each belongs to the closest directory up to the root that has a `package.json` and a Vite or Vitest configuration, else to the root. `bun --bun vitest run <files>` runs in each of those packages, one after another, all under one lock. A path that doesn't exist or lies outside the repository exits 2 before anything runs.
+  - A named file runs that file alone, and a named directory the files in it: Vitest takes a path as a part of other paths, so the files it lists for the paths (`vitest list --filesOnly`) that are not named are excluded. A named path with no listed file is reported as not run, by name, and fails.
+  - `-t <name>` is passed to the runner. Bun starts `bun run test` and Vitest with `--no-env-file`; a `bun` that the `test` script starts itself may load `.env`.
+  - The runs together may take `--timeout` whole seconds from when the lock is held, by default 1800. At the limit the running command is ended as `run` ends one, no later package runs, the slots are released, and it says it timed out and exits 1.
+  - The whole output of each run goes to a log, which is kept. Printed per run: what failed, then the counts, labelled by package when there are several runs. Lines from the output are escaped.
+  - A passing run prints only its counts: errors that its tests logged are not failures. For a failed one, each process that Bun reports as failed is named, with its failing lines (those `failures` finds, from the first `FAIL` line on when there is one, since what the tests logged comes before) and, when none of them is a `FAIL` line or says that no test file was found, the last 20 non-empty lines it printed. Without such a report the failing lines of the whole output are printed, and its last 20 lines in the same case. At most 100 lines per process.
+  - A run that fails gives the exit code, the first one winning (1 for a signal). It exits 1 when every runner succeeds but no test passed or failed. With files, each package where `-t` matched no test is named, and that alone does not fail.
+
+### GUARD-039: mutate
+
+- **[GUARD-039]** `wf mutate <list.json|->` says whether each listed mutant's named tests fail. An entry is `{ label?, file, find, replace, tests: [files], name? }`: paths are relative to the repository's top level, `label` defaults to `file`, and `name` is Vitest's test name pattern.
+  - A bad argument, a list that can't be read or isn't a non-empty array, or a bad entry prints the reason and the usage on stderr and exits 2 before anything runs. Bad is a field of the wrong type, an empty `find` or one equal to `replace`, no tests, or a `file` or test that starts with `-`, is absolute, has a `..`, `.git` or `node_modules` part, or is not a file inside the copy.
+  - Everything runs in a scratch copy: a clone sharing the repository's objects, without its remote and without a checkout, holding the files that are tracked or untracked and not ignored, as the working tree has them, all of them staged. Each `node_modules` of the root and of a directory with a `package.json` is made again as a directory of links to the worktree's packages, without dot entries other than `.bin` and `.bun`, so no cache is written into the worktree; except that a relative link to a directory of the repository outside `node_modules` stays relative, so a workspace package is the copy's. Ignored files are absent. The copy is removed on every exit, SIGINT and SIGTERM included.
+  - Exactly the named test files run, not others whose paths hold theirs, and only their tests count. A file runs in the nearest directory above it that has a `package.json`, with the Vitest installed there or above, one process per such directory. Each run holds its own test lock slot (GUARD-036) and is ended after `--timeout` seconds (default 120).
+  - Every run starts from a pristine copy: what an earlier one wrote, changed or removed is undone.
+  - First each distinct run of the entries whose `find` occurs once is made unmutated. A failure, a time-out or a named file that is not run or has no passing test prints a `BASELINE` line with its log and exits 1 with no mutant run. With `--changed`, a file without a passing test is accepted beside one that has some.
+  - Then each mutant in turn replaces its `find` and runs. A mutated JavaScript, TypeScript or JSON file is first parsed. It prints one of:
+    - `NOT APPLIED`, with the count, when `find` does not occur exactly once;
+    - `killed`, with up to three names of failing tests, or saying that a run timed out;
+    - `ERROR`, when the mutated file does not parse (no test runs), a run fails without a failing test (a missing module, an unhandled error) or no test passes or fails;
+    - `UNCHECKED`, in place of `killed`, for other files and ones that do not parse unmutated;
+    - `SURVIVED`, otherwise, with the log.
+  - The last line counts each outcome and names the directory of the runs' logs, which is kept. The exit code is 0 only when every mutant was killed, and 1 otherwise.
+  - `--changed [--base ref] [--max n] [--dry-run]` builds the list instead. The lines are those the working tree, untracked files included, adds to the merge base of `HEAD` and `ref` (default the first of `refs/remotes/origin/HEAD`, `refs/remotes/origin/main` and `refs/heads/main` that exists), in JavaScript and TypeScript files other than declarations, tests, `*.config.*`, files under a `test`, `tests`, `e2e`, `__tests__`, `fixtures`, `docs`, `gen` or `dist` directory, and the root's `guard-git/`.
+    - A line gives at most one mutation of each kind: negate the condition of an `if` closed on the line; drop a line that is only `if (…) return …;`; swap a spaced `<` with `<=`, or `>` with `>=`; drop the last argument of the first call with two or more.
+    - A mutant's tests are the `*.test.*` and `*.spec.*` files outside `e2e/` that import its file directly or through other files, by relative specifiers and the repository's package names; type-only imports don't count.
+    - A file with mutations that no test imports is reported as `NO TESTS` with their number, and exits 1. The list is cut to `--max` entries (default 20) and the number left out is reported. With no mutant to run it says that nothing was checked.
+    - `--dry-run` prints the list as JSON that `wf mutate -` reads, each `find` widened by neighbouring lines until it occurs once, and runs nothing.
+    - It does not try: other mutations; a condition or call that spans lines; strings, comments and regular expressions that it cannot tell on one line; `.svelte` files; path aliases; tests that reach a module only by starting a process or reading it. A mutant may only break the types, which Vitest does not check.
+
+### GUARD-040: commit
+
+- **[GUARD-040]** `wf commit` commits named paths on a branch, unsigned, with the git hooks on: `wf commit -F <message file|-> <paths…>`, or `wf commit --fixup <sha> <paths…>`. Exactly one of `-F` and `--fixup` and at least one path, or the usage and exit 2. A refusal or a failed step prints one `refused:` line and exits 1.
+  - Before anything changes it refuses: a detached HEAD, the branch `main`, a merge in progress, a path (taken literally) that neither exists nor is a deleted file of HEAD, and anything staged outside the paths.
+  - It stages the paths, deletions included, and refuses when they hold no change. It runs the host's `scripts/repo-guard.mjs --staged` as the pre-commit hook does, and prints `guard: ok`, or `guard: skipped` when the host has none. It commits with `commit.gpgsign=false`. When a step up to and including the commit fails, the index is put back as it was. SIGINT, SIGTERM or SIGHUP in these steps is held until the running one ends: nothing is committed after it, the index is put back unless the commit was made, and the signal is raised again. SIGKILL can leave the paths staged. A commit counts as made only when HEAD reads differently: a failed read is tried 3 times, and then the index is left as it is, which it says.
+  - A fixup target must be a commit in `origin/main..HEAD` whose subject does not start with `fixup!`, `squash!` or `amend!`, and no merge may be reachable from HEAD and not from the target's parents: a target that is a merge or lies below one, such as a subtree merge, is refused. Every other change to a tracked file must be committed or set aside (nothing is stashed); untracked files may stay.
+  - After the fixup commit it autosquashes onto the target's parent, never further back, so no merge is rewritten. The rebase runs in a temporary detached worktree, so this worktree's files and index are not written, and that worktree is removed on every exit, signals included (SIGKILL excepted). When the rebased HEAD has the fixup commit's tree, the branch is moved to it with one `git update-ref` that expects the fixup commit, which runs the reference-transaction hook. It exits 1 with the fixup commit left on the branch when the rebase stops (naming the conflicting files), the trees differ, or the branch cannot be moved. After moving the branch it prints the commits of `origin/main..HEAD` and the status.
+  - Output is a line per step, with the last lines of a failed step and the path of a log of the commands' whole output; after the commit line, the committed files, at most 20, then a count of the rest.
+
+### GUARD-041: wt
+
+- **[GUARD-041]** `wf wt` creates, shows and removes worktrees across the workspace's repositories: `wf wt status [slug] [--prs]`, `wf wt new <slug> [repos…]`, `wf wt rm <slug> [repos…] [--discard-ignored]`. A slug is a letter or digit followed by letters, digits, `.`, `_` or `-`. Bad arguments print the usage and exit 2.
+  - The workspace is the directory holding the main checkout of the current repository (the parent of `git rev-parse --git-common-dir`), also from a linked worktree. Its repositories are its directories with a `.git` directory; `repos` names some of them (default: all), and an unknown name exits 1. A repository's worktree for a slug is `<workspace>/worktrees/<repo>-<slug>`.
+  - `status` prints a line for each repository's checkout and worktrees, or only the slug's worktrees: directory, branch or `detached`, head, commits ahead of and behind `origin/main` as last fetched, changed files (untracked ones included) and unsigned commits (those of `origin/main..HEAD` without a signature header). `--prs` adds each open pull request (with a slug, the one from that branch) with its checks counted as ok, failed or pending; when `gh` fails it says so and exits 1.
+  - `new` fetches `origin` in every repository first. When one has no `origin/main`, has the worktree's directory, or has a branch that is `<slug>` or lies under `<slug>/` in any letter case, it creates nothing in any. Else each gets a worktree on a new branch `<slug>` at `origin/main`, without an upstream, and `bun install --frozen-lockfile` when it has a `package.json`. A failure is reported, the other repositories continue, and it exits 1.
+    - `scripts/setup-claude.sh` is never run: it writes `core.hooksPath` to the git config all worktrees share and installs tools and plugins for the user. Where the script exists, the output says that `core.hooksPath` is already `guard-git/githooks`, or prints the command that runs it.
+  - `rm` takes, without `repos`, the repositories that have the slug's worktree; none at all exits 1. It checks every one before removing anything, and removes nothing when any is refused: there is no linked worktree of that repository at the path (a main checkout or a clone is none), it is locked, the command runs inside it, `git fetch origin` fails, its HEAD is not in `origin/main`, or it has uncommitted or untracked files.
+  - It also refuses, with or without `--discard-ignored`, what may be the only copy of work:
+    - an operation in progress: a rebase, `git am`, merge, cherry-pick, revert, bisect, notes merge or sequencer state;
+    - an index entry marked skip-worktree or assume-unchanged (so any sparse checkout), which hides changes from `status`;
+    - a `.git` file or directory below its root and outside `node_modules` (a nested repository, worktree or initialized submodule), files in the directory of a submodule without one, or submodule repositories in its git directory;
+    - refs of its own, under `refs/worktree/` or `refs/rewritten/`.
+  - It refuses ignored files unless `--discard-ignored` is given. Exempt are those under a directory `node_modules`, `dist`, `build`, `.svelte-kit`, `.cache`, `coverage`, `test-results`, `playwright-report`, `__pycache__`, `_site` or `_out` that sits beside a tracked `package.json`; nothing under a directory `raw` is. The first 20 others are listed and the rest counted, both when refusing and when the option deletes them, and the log names them all.
+    - It removes each worktree with `git worktree remove` and deletes its local branch (never `main`) with `git branch -d`, after setting the branch's upstream to `origin/main`, the branch `-d` then compares with. It never forces either and never deletes a remote branch.
+  - Not checked: commits that only a reflog of the worktree or of the deleted branch still names (amended, rebased away, or left from a detached HEAD), the worktree's own config (`config.worktree`), which goes with it, and repositories under `node_modules` or bare ones under an exempt directory. Stashes belong to the repository and are kept.
+
+### GUARD-042: ship
+
+- **[GUARD-042]** `wf ship <description.md> --title <t> [--dry-run]` signs the branch, checks it, pushes it and opens its pull request. It is run once the maintainer has approved the description. Exit 2 and the usage for any other arguments; exit 1 and one `ship:` message when a step fails or refuses.
+  - It refuses, before changing anything: a detached HEAD, the branch `main`, a working tree with changes or untracked files, and a description whose last `Extended merge description` heading is not followed by exactly one fenced code block. Only HTML comments and, after the block, attribution lines (`🤖 `, `Generated with `, `Co-Authored-By: `) may stand beside it. The block's first line is not empty and has no final period, it holds at most 200 words, and no line continues another: a line after a non-blank line is a list item, a trailer or an issue reference.
+  - It fetches `origin` and refuses a commit of `origin/main..HEAD` without a good signature (`G` in `%G?`) that is not above the newest merge commit there, since no rebase crosses a merge. It then requires HEAD to contain `refs/remotes/origin/main`, named in full in what it prints too, and to be ahead of it. When behind, it prints the commands that update the branch: `git rebase refs/remotes/origin/main`; for a branch that has a merge commit, `git merge -S refs/remotes/origin/main`, preceded by the signing rebase when a commit above the newest merge is not signed.
+  - Every requirement whose definition `origin/main...HEAD` adds, removes or changes must be named by its full ID in the description, and the missing ones are listed. A definition is the bullet and what is indented under it, outside code fences; moving it is no change. The specs are the Markdown files at the path the committed `package.json` script `spec:check` gives as `--specs`, `docs/specs` without one.
+  - `--dry-run` then runs the guard and the push check and stops: it fetches, but signs, pushes and opens nothing, and refuses whatever a real run would refuse, a signing rewrite of commits the remote branch holds included. Only a failure of signing or pushing itself shows in a real run alone.
+  - Signing: the base is the newest merge commit in `origin/main..HEAD`, or `origin/main`. From the oldest commit above the base without a good signature, `git rebase --force-rebase --gpg-sign` signs that commit and those after it; signed commits below it keep their IDs. A failed rebase is aborted. SIGINT, SIGTERM or SIGHUP while signing aborts it, leaving the branch as it was, and is raised again. The tree must be unchanged, and every commit of `origin/main..HEAD` must then be signed.
+  - Guard: the host's `scripts/repo-guard.mjs` runs with `--commits <base>..<head>`, full commit IDs, and with no arguments, with no `.env`, Bun config or `tsconfig` loaded. Without the script the line says the guard is skipped.
+  - Push: without force, to the branch of the same name on `origin`. When that branch has commits HEAD does not contain, it stops and prints `git push --force-with-lease=refs/heads/<branch>:<sha> origin refs/heads/<branch>` for the maintainer. While `--dry-run` has commits left to sign, it says that a real run signs them first instead of printing the command.
+  - Pull request: when one from this repository is open for the branch, it prints its URL and the `gh pr edit` command that sets the title and description; otherwise it opens one against `main` and prints its URL.
+  - One line is printed per step. A failed signing, guard or push also shows its last lines and the path of its whole output. Text from git, GitHub and files is escaped (GUARD-003).
+
+### GUARD-043: land
+
+- **[GUARD-043]** `wf land <pr> [--timeout <minutes>] [--interval <seconds>]` checks that a pull request may be merged and prints the command that merges it. It never merges. Exit 2 and the usage for any other arguments; exit 1 and one `land:` message when a check fails or cannot be made.
+  - The pull request is open, not a draft and based on `main`.
+  - It reads the pull request's checks every `--interval` seconds (15) for at most `--timeout` minutes (30), until there is at least one, none is pending and every check that the rules of `main` require is among them. A failed or cancelled check fails at once; a timeout names the pending and missing checks. Both options are positive numbers, `--timeout` a finite one, and each GitHub call has a time limit.
+  - The head must not have moved meanwhile.
+  - CodeQL reports 0 open alerts for `refs/pull/<pr>/merge`. A query that fails or returns no list is a failure.
+  - The head is not behind `main`, and GitHub verifies the signature of every commit of the pull request. A list shorter than the pull request's commit count is a failure.
+  - On the pull request's branch of this repository, the local HEAD equals the pull request's head; elsewhere the line says it was not compared.
+  - The pull request's body holds a merge description as GUARD-042 requires. When GitHub reports the author as Dependabot (`app/dependabot`), none is required: the pull request's title is the subject and the body file is empty. The subject holds no control or format character.
+  - It writes the merge description after the first line to a file that stays, and prints the subject and, for the maintainer, `gh pr merge <pr> -R <repo> --merge --match-head-commit <sha> --subject "<first line> (#<pr>)" --body-file <file>`, each argument quoted for a POSIX shell.
+
+### GUARD-044: ci-fail
+
+- **[GUARD-044]** `wf ci-fail <pr|run id> [--pr|--run]` prints the failing lines of the failed jobs. A number of up to 7 digits is a pull request and a longer one a workflow run; `--pr` and `--run` say which. Exit 2 and the usage for any other arguments; exit 1 when a query or a job's log cannot be read, when a job or check was cancelled, or when a run has no job and did not conclude in success; 0 otherwise.
+  - The failed jobs of a run are those that failed, timed out or failed to start; of a pull request, those of its failed checks. A check that is no workflow job is printed with its link. Cancelled jobs or checks, and those still pending, are counted. For a run without jobs it prints the run's conclusion.
+  - Each job gets a heading, the lines of its failed steps' log (the whole log when that is empty) that report a failure, without the job and step columns, timestamps and ANSI codes (also written as `^[`), leaving out the lines of the step's script and of passing tests, and the path of a file that stays, holding the log.
+  - At most 40 lines of 300 characters are shown per job, and the rest counted. When no line reports a failure, or only exit lines do (the runner's `Process completed with exit code`, Bun's `error: script "<name>" exited with code`), the last 15 are shown.
+  - Names and lines are escaped (GUARD-003).
+
+### GUARD-045: showing requirements
+
+- **[GUARD-045]** `wf show <ID>... [--tests] [--sibling <repo>=<dir>]...` prints requirements and rulings by ID, read as GUARD-011 to GUARD-014 read them. `wf/show.mjs` exports `usage` and `run(args, { root, out, err })`, which returns the exit status and writes through `out` and `err`.
+  - **Repositories:** `root` and each `--sibling` directory. In each, the definition files are those of `docs/specs` (else `docs/spec.md`) and `guard-git/docs/spec.md`. The first definition of an ID wins, `root` first. A `RULING-NNN` is read from GUARD-013's log.
+  - **Output**, per ID in the order given: `<file>:<line>: <ID>, <n> words`, then the requirement's or entry's whole text without trailing blank lines, then a blank line. `<file>` is relative to `root`, quoted through `escapeForLog` when it holds a character that needs it.
+  - **`--tests`:** after the text, `tests:` and one `<file>:<line>` per line of a test file (GUARD-011) that cites `[<ID>]`, or for a ruling names it, in the repositories and their `guard-git` subtrees; `none` when there is none.
+  - **Exit status:** 0; 1 when an ID is unknown, each one printed as `wf show: unknown ID <ID>` through `err` and the others shown; 2 for a usage error (no ID, an unknown option, a `--sibling` without `<repo>=<dir>`), which prints `usage`.
+
+### GUARD-046: process time limits
+
+- **[GUARD-046]** A test file that starts processes sets a 30 s limit with `vi.setConfig({ testTimeout: 30_000 });` at the start of a line, because a child process on a loaded machine can outlast Vitest's 5 s default.
+  - A file starts processes when it, or a file it reaches through relative imports (followed transitively), imports `child_process` (with or without `node:`; statically, with `import()` or with `require()`) or names `Bun.spawn`, `Bun.spawnSync` or `Bun.$`.
+  - `test/time-limits.test.ts` checks every `*.test.ts` under `test/`, in time linear in the size of the files it reads. It reads text, so a spelling in a comment or string counts; a test file that only spells one is exempt by name, with the reason.

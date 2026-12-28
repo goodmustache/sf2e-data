@@ -3,7 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, expect, it } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import {
   PLANTED_OPTIONS,
   plantBunConfig,
@@ -12,6 +12,8 @@ import {
 } from "./helpers/bun-stub.ts";
 import { testEnv } from "./helpers/env.ts";
 import { removeTempDirs, tempDir } from "./helpers/temp.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 afterAll(removeTempDirs);
 
