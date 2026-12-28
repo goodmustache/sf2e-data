@@ -2515,7 +2515,8 @@ describe("fork independence [RELEASE-006]", () => {
    * Why a child-process call in a script doesn't get an environment built from names: an `env` that is missing, is the
    * whole of `process.env` (however the script reaches `process`: the global, an import or a `require`), copies it with
    * `...` or `Object.assign`, or is or copies a name whose declaration or an assignment in scope binds it to that or, as
-   * a parameter, whose function or method a call passes that. A call to a function or method of the script stands for
+   * a parameter, whose function or method a call passes that. A destructured parameter stands for the outer
+   * declaration of its name. A call to a function or method of the script stands for
    * what its returns give, and `o.env` for the `env` property of the object literals `o` holds. The child-process
    * functions are found under the names an import or a `require` gives them too.
    */
@@ -2755,6 +2756,18 @@ describe("fork independence [RELEASE-006]", () => {
       }
       return call === undefined || index === -1 ? undefined : { call, index };
     };
+    /** Whether a pattern in the parameter list at `start` mentions `name`, as one that binds it does, other than after a `...`. */
+    const destructured = (start: number, name: string): boolean => {
+      const list = masked.slice(start + 1, closing(masked, start) - 1);
+      return (
+        masked[start] === "(" &&
+        splitTop(list).some(([a, b]) =>
+          new RegExp(
+            `^\\s*[[{][\\s\\S]*(?<![\\w$.])${escapeRegExp(name)}(?![\\w$])`,
+          ).test(list.slice(a, b)),
+        )
+      );
+    };
     /** The values an env copies whole: each `...x` of an object literal, and each argument of `Object.assign`. */
     const copied = (value: string): string[] => {
       const text = value.trim();
@@ -2802,6 +2815,12 @@ describe("fork independence [RELEASE-006]", () => {
       if (seen.includes(key)) return false;
       seen = [...seen, key];
       const [from, to] = binding.scope;
+      if (
+        binding.kind === "parameter" &&
+        destructured(from, name) &&
+        envProperty(name, from - 1, seen)
+      )
+        return true;
       // The key of a computed member is a string literal, which only the stripped text keeps.
       for (const m of stripped
         .slice(from, to)
@@ -2900,7 +2919,7 @@ describe("fork independence [RELEASE-006]", () => {
       const name = /^[A-Za-z_$][\w$]*$/.exec(text)?.[0];
       if (name === undefined) return false;
       const binding = resolve(lexed, name, at);
-      // An import inside braces has no binding of its own here, so a name with none is the import.
+      // `resolve` may find no single declaration of the imported env.
       if (binding === undefined || binding.kind === "import")
         return envNames.has(name);
       const key = `${name}@${binding.scope[0]}`;
@@ -2915,15 +2934,22 @@ describe("fork independence [RELEASE-006]", () => {
       if (valuesOf(name, binding).some((v) => reaches(v.text, v.at, seen)))
         return true;
       if (binding.kind !== "parameter") return false;
+      // Callers often pass a pattern the outer value of the same name, so that one is assumed: over-reporting beats a
+      // missed environment.
+      if (
+        destructured(binding.scope[0], name) &&
+        reaches(name, binding.scope[0] - 1, seen)
+      )
+        return true;
       // A parameter takes the environment of every call that reaches its function.
       const parameter = parameterOf(binding.scope[0], name);
       if (parameter === undefined) return false;
-      parameter.call.lastIndex = 0;
-      for (
-        let call = parameter.call.exec(masked);
-        call !== null;
-        call = parameter.call.exec(masked)
-      ) {
+      // The position is kept here: following an argument can come back with the same expression.
+      for (let at = 0; ;) {
+        parameter.call.lastIndex = at;
+        const call = parameter.call.exec(masked);
+        if (call === null) return false;
+        at = parameter.call.lastIndex;
         if (/\bfunction\s+$/.test(masked.slice(0, call.index))) continue;
         const arg = callArgs(lexed, call.index + call[0].length - 1)[
           parameter.index
@@ -2931,7 +2957,6 @@ describe("fork independence [RELEASE-006]", () => {
         if (arg !== undefined && reaches(arg.text, call.index, seen))
           return true;
       }
-      return false;
     };
     const out: string[] = [];
     for (const m of masked.matchAll(
@@ -3124,6 +3149,33 @@ describe("fork independence [RELEASE-006]", () => {
     ['const run = (env) => spawnSync("gh", [], { env });\nrun?.(process.env);'],
     ['spawnSync?.("gh", []);'],
     [
+      'const env = process.env;\nconst run = ({ env }) => spawnSync("git", [], { env });\nrun({ env });',
+    ],
+    [
+      'const env = process.env;\nconst run = ({ cwd = ".", env }) => spawnSync("git", [], { env });\nrun({ env });',
+    ],
+    [
+      'import { env } from "node:process";\nconst run = ({ env }) => spawnSync("git", [], { env });\nrun({ env });',
+    ],
+    [
+      'import { env } from "node:process";\nconst run = ({ cwd = ".", env }) => spawnSync("git", [], { env });\nrun({ env });',
+    ],
+    [
+      'const env = process.env;\nexport function run([a, { env }]) { return spawnSync("git", [], { env }); }',
+    ],
+    [
+      'const e = process.env;\nconst run = ({ env: e, child = { ...e } }) => spawnSync("git", [], { env: e });\nrun(o);',
+    ],
+    [
+      'const o = { env: process.env };\nconst run = ({ cwd = ".", o }) => spawnSync("git", [], { env: o.env });\nrun({ o });',
+    ],
+    [
+      'const o = { env: process.env };\nconst run = ({ o }) => spawnSync("git", [], { env: o.env });\nrun({ o });',
+    ],
+    [
+      'const run = (env, { cwd = env.PWD }) => spawnSync("git", [], { env });\nrun(process.env, {});',
+    ],
+    [
       'let e = { PATH: "x" };\ne =\n  process.env;\nspawnSync("gh", args, { env: e });',
     ],
     [
@@ -3187,6 +3239,9 @@ describe("fork independence [RELEASE-006]", () => {
       'let e = process.env.PATH;\ne = "x";\nspawnSync("gh", args, { env: { PATH: e } });',
     ],
     [
+      'const env = process.env;\nconst run = ({ a, ...env }) => spawnSync("gh", [], { env });',
+    ],
+    [
       'function e() { return { PATH: process.env.PATH }; }\nspawnSync("gh", [], { env: e() });',
     ],
     [
@@ -3220,6 +3275,24 @@ describe("fork independence [RELEASE-006]", () => {
     ],
     [
       'import { exec as run } from "node:child_process";\nRE.exec(text); o.run(); run("gh", { env: { PATH: "x" } });',
+    ],
+    [
+      'const run = ({ env }) => spawnSync("git", [], { env });\nrun({ env: { PATH: "x" } });',
+    ],
+    [
+      'import { env } from "node:process";\nclass B {\n  constructor(private env: X) {\n    spawnSync("git", [], { env });\n  }\n}\nnew B({ PATH: env.PATH });',
+    ],
+    [
+      'function run(a, b) { run(b, a); return spawnSync("git", [], { env: a }); }\nrun({ PATH: "x" }, {});',
+    ],
+    [
+      'const o = { env: process.env };\nconst run = (o) => spawnSync("git", [], { env: o.env });\nrun({ env: { PATH: "x" } });',
+    ],
+    [
+      'const env = process.env;\nconst run = (env, { my_env }) => spawnSync("git", [], { env });\nrun({ PATH: "x" }, {});',
+    ],
+    [
+      'const env = process.env;\nconst run = (env, { envs }) => spawnSync("git", [], { env });\nrun({ PATH: "x" }, {});',
     ],
   ])("[RELEASE-014] the child environment check accepts %j", (source) => {
     expect(childEnvProblems(source)).toEqual([]);
