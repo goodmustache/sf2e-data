@@ -276,9 +276,15 @@ describe("latestBuild [RELEASE-004]", () => {
   });
 
   it("is undefined when every build is incomplete", () => {
+    const [site, , bundle] = build(A, 5, 1);
     expect(
       latestBuild(
-        [...build(A, 6, 1).slice(1), ...build(A, 7, 1).slice(0, 2)],
+        [
+          site,
+          bundle,
+          ...build(A, 6, 1).slice(1),
+          ...build(A, 7, 1).slice(0, 2),
+        ],
         A,
       ),
     ).toBeUndefined();
@@ -565,50 +571,24 @@ else fail("unexpected " + s);`;
     expect(r.calls).toContain("repos/o/r/releases/7/assets");
   });
 
-  it("a build without its site builds", () => {
-    const assets = buildAssets(A, 4, 1, 10).filter(
-      (x) => !x.name.startsWith("site-"),
-    );
-    const r = run(release([assets], { 11: currentInfo }), schedule);
-    expect(r.stdout).toBe("build=true\n");
-  });
-
-  it("a build without its version file builds", () => {
-    const assets = buildAssets(A, 4, 1, 10).filter(
-      (x) => !x.name.startsWith("version-"),
-    );
-    expect(run(release([assets]), schedule).stdout).toBe("build=true\n");
-  });
-
-  it("assets that are not uploaded do not count", () => {
-    const assets = buildAssets(A, 4, 1, 10).map((x) =>
-      x.name.startsWith("site-") ? { ...x, state: "starter" } : x,
-    );
-    const r = run(release([assets], { 11: currentInfo }), schedule);
-    expect(r.stdout).toBe("build=true\n");
-  });
-
-  it("reads the version file of the current build, across pages", () => {
+  it("reads the version file of the current build, across pages, past one not fully uploaded", () => {
     const older = buildAssets(A, 9, 1, 10);
     const newer = buildAssets(A, 10, 1, 20);
+    const partial = buildAssets(A, 11, 1, 30).map((x) =>
+      x.name.startsWith("site-") ? { ...x, state: "starter" } : x,
+    );
     const r = run(
-      release([older, newer], { 21: currentInfo, 11: "{nope" }),
+      release([[...older, ...partial], newer], {
+        11: "{nope",
+        21: currentInfo,
+        31: "{nope",
+      }),
       schedule,
     );
     expect(r.stdout).toBe("build=false\n");
     expect(r.calls).toContain("releases/assets/21");
     expect(r.calls).not.toContain("releases/assets/11");
-  });
-
-  it("falls back to the older complete build when the newer one is incomplete", () => {
-    const older = buildAssets(A, 9, 1, 10);
-    const newer = buildAssets(A, 10, 1, 20).slice(0, 2);
-    const r = run(
-      release([[...older, ...newer]], { 11: currentInfo, 21: "{nope" }),
-      schedule,
-    );
-    expect(r.stdout).toBe("build=false\n");
-    expect(r.calls).toContain("releases/assets/11");
+    expect(r.calls).not.toContain("releases/assets/31");
   });
 
   it("a version file that does not parse builds", () => {
