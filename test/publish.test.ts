@@ -81,6 +81,14 @@ const names = (state: State, tag: string) => {
   expect(found).toHaveLength(1);
   return found[0]!.assets.map((a) => a.name).sort();
 };
+const results = new Map<string, ReturnType<typeof runJob>>();
+/** `runJob`, once for each distinct input: a run is hermetic and tests only read its result, so they share it. */
+const runShared: typeof runJob = (input) => {
+  const key = JSON.stringify(input);
+  const result = results.get(key) ?? runJob(input);
+  results.set(key, result);
+  return result;
+};
 const joined = (calls: string[][]) => calls.map((c) => c.join(" "));
 const current = (state: State, sha: string) =>
   latestBuild(
@@ -286,7 +294,7 @@ describe.concurrent.each([shells[0]!])(
       state: Partial<State>,
       over: { sha?: string; runId?: string; attempt?: string } = {},
     ) =>
-      runJob({
+      runShared({
         job: "publish-delta",
         shell,
         state,
@@ -315,6 +323,8 @@ describe.concurrent.each([shells[0]!])(
       compare: { ...onMain, [`${PREV}...${SHA}`]: "ahead" },
       ...over,
     });
+    // `published()` numbers its assets anew each time, so the tests that publish over it unchanged share this one.
+    const PUBLISHED = published();
 
     it("[RELEASE-004] the first publish creates the prerelease at the commit, with its assets", async () => {
       const r = await run({ compare: onMain });
@@ -373,7 +383,7 @@ describe.concurrent.each([shells[0]!])(
     });
 
     it("[RELEASE-004] a later publish uploads, then moves the tag, then prunes", async () => {
-      const r = await run(published());
+      const r = await run(PUBLISHED);
       expect(r.ok).toBe(true);
       expect(r.tolerated).toEqual([]);
       const writes = joined(r.writes);
@@ -933,7 +943,7 @@ describe.concurrent.each([shells[0]!])(
     });
 
     it("[RELEASE-004] publishing the same commit again adds a build and keeps the one before", async () => {
-      const first = await run(published());
+      const first = await run(PUBLISHED);
       const compare = { ...onMain, [`${SHA}...${SHA}`]: "identical" };
       const again = await run({ ...first.state, compare }, { attempt: "2" });
       expect(again.ok).toBe(true);
@@ -986,11 +996,10 @@ describe.concurrent.each([shells[0]!])(
     it('[RELEASE-004] a published delta release with a draft of "false" is not deleted as a leftover draft', async () => {
       // Kills `select(.draft and .tag_name == "delta")` (it deletes the release) and `select((.draft | not) and ...)` (it
       // creates a second one) in the workflow's jq: "false" is truthy to both.
-      const base = published();
-      const want = await run(base);
+      const want = await run(PUBLISHED);
       const r = await run({
-        ...base,
-        releases: base.releases!.map((x) => ({ ...x, draft: "false" })),
+        ...PUBLISHED,
+        releases: PUBLISHED.releases!.map((x) => ({ ...x, draft: "false" })),
       });
       expect(r.ok).toBe(true);
       expect(joined(r.writes)).toEqual(joined(want.writes));
@@ -1174,7 +1183,7 @@ describe.concurrent.each([shells[0]!])(
         attempt?: string;
       } = {},
     ) =>
-      runJob({
+      runShared({
         job: "publish-semver",
         shell,
         state: { compare: { [`main...${SHA}`]: "identical" }, ...state },
@@ -1369,7 +1378,8 @@ describe.concurrent.each([shells[0]!])(
               compareVersions(tagVersion(x.tag_name)!, tagVersion(TAG)!) > 0,
           ),
         ).toBe(higher);
-        const r = await run({ releases });
+        // No releases is the stub's default, so that row shares the plain run.
+        const r = await run(releases.length ? { releases } : {});
         expect(r.ok).toBe(true);
         const c = r.writes.find((x) => x[1] === "create")!;
         expect(c.includes("--latest=false")).toBe(higher);
@@ -1671,11 +1681,12 @@ describe.concurrent.each([shells[0]!])(
       refs: { [`tags/${TAG}`]: commit(SHA) },
       releases: [release(1, TAG, names, over)],
     });
+    const EXISTING = existing();
 
     it.each(["Added things.", ""])(
       "[RELEASE-005] a rebuild only adds a site (notes %j)",
       async (notes) => {
-        const r = await run(existing(), { notes, rebuild: true });
+        const r = await run(EXISTING, { notes, rebuild: true });
         expect(r.ok).toBe(true);
         expect(r.writes).toHaveLength(1);
         const [c] = r.writes;
@@ -1848,12 +1859,11 @@ describe.concurrent.each([shells[0]!])(
 
     it('[RELEASE-005] a rebuild of a release with a draft of "false" adds the site and deletes nothing', async () => {
       // Kills `select(.draft and .tag_name == $tag)` in the leftover-draft cleanup: "false" is truthy to jq.
-      const base = existing();
-      const want = await run(base, { rebuild: true });
+      const want = await run(EXISTING, { rebuild: true });
       const r = await run(
         {
-          ...base,
-          releases: base.releases!.map((x) => ({ ...x, draft: "false" })),
+          ...EXISTING,
+          releases: EXISTING.releases!.map((x) => ({ ...x, draft: "false" })),
         },
         { rebuild: true },
       );
