@@ -279,9 +279,14 @@ export function violations(source: string, file?: string): string[] {
   const lexed = code(source);
   const depth = file === undefined ? 1 : file.split("/").length - 1;
   const roots = rootNames(lexed, depth);
-  // What the declaration of `name` in scope at `at` binds it to.
-  const initializer = (name: string, at: number): string | undefined =>
-    resolve(lexed, name, at)?.init;
+  // What the declaration of `name` in scope at `at` binds it to. A parameter's value comes from its callers, which
+  // often pass the outer constant of its name, so that one is assumed: over-reporting beats a missed read.
+  const initializer = (name: string, at: number): string | undefined => {
+    let binding = resolve(lexed, name, at);
+    while (binding?.kind === "parameter")
+      binding = resolve(lexed, name, binding.scope[0] - 1);
+    return binding?.init;
+  };
   const show = (index: number, args: Arg[]): string =>
     `${lexed.stripped.slice(index, lexed.stripped.indexOf("(", index))}(${args.map((a) => a.text.trim()).join(", ")})`.replace(
       /\s+/g,

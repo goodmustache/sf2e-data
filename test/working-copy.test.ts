@@ -243,6 +243,22 @@ describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEA
       "an arrow parameter in an object literal under a class key that shadows a constant",
       'import { root } from "./helpers/workflow.ts";\nconst dir = "pkg";\nconst o = { class: 1, b: { f: (dir) => readFileSync(join(root, dir, "package.json")) } };',
     ],
+    [
+      "a pin-reading script passed through a parameter of the constant's name",
+      'const script = "scripts/delta.mjs";\nconst run = (script) => spawnSync("bun", [script]);\nrun(script);',
+    ],
+    [
+      "a pin-reading script passed through two such parameters",
+      'const script = "scripts/delta.mjs";\nconst outer = (script) => {\n  const run = (script) => spawnSync("bun", [script]);\n  run(script);\n};\nouter(script);',
+    ],
+    [
+      "a pin-reading script passed through a destructured parameter",
+      'const script = "scripts/delta.mjs";\nconst run = ({ script }) => spawnSync("bun", [script]);\nrun({ script });',
+    ],
+    [
+      "a pin-reading script passed through a destructured parameter after a default",
+      'const script = "scripts/delta.mjs";\nconst run = ({ args = [], script }) => spawnSync("bun", [script, ...args]);\nrun({ script });',
+    ],
   ])("[RELEASE-013] flags %s", (_name, source) => {
     expect(violations(source)).toHaveLength(1);
   });
@@ -347,6 +363,10 @@ describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEA
     [
       "a directory bound to literal segments, whose name a parameter in an interface's or a type literal's function type shares",
       'import { root } from "./helpers/workflow.ts";\nconst dir = join("packages", "ruleset");\ninterface I extends J<{ a: 1 }> {\n  read: (dir: string) => string;\n}\ntype T<U = { a: 1 }> = { read: (dir: string) => string };\nreadFileSync(join(root, dir, "package.json"));',
+    ],
+    [
+      "a harmless script passed through a parameter of the constant's name",
+      'const script = "scripts/pages.mjs";\nconst run = (script) => spawnSync("bun", [script]);\nrun(script);',
     ],
   ])("[RELEASE-013] accepts %s", (_name, source) => {
     expect(violations(source)).toEqual([]);
