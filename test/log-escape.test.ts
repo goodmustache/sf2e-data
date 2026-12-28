@@ -1240,31 +1240,39 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
       },
     );
 
-    /** A row of BAD_IDS as gh would print it: a JSON number when the text is one, else a string. */
-    const asJson = (text: string): unknown =>
-      /^-?(0|[1-9]\d*)$/.test(text) ? Number(text) : text;
+    /** `BUILD` as gh would print it, with the raw JSON `text` as the version asset's id. */
+    const listing = (text: string): string =>
+      JSON.stringify([BUILD(0)]).replace('"id":0', `"id":${text}`);
+    // Rows are sent as raw JSON text. "01" is the one row that isn't JSON, so the whole answer is refused.
     it.each(BAD_IDS)(
-      "[RELEASE-009] refuses a release id that is %s, as the workflow does",
+      "[RELEASE-009] refuses a release id that is %s",
       (_n, bad) => {
-        const g = gh([REF, ["releases/tags/delta", { id: asJson(bad) }]]);
+        const g = gh([REF, ["releases/tags/delta", { raw: `{"id":${bad}}` }]]);
         expectEscaped(
           plan(g.path),
-          `delta: the delta release id must be a positive integer, got ${q(shown(asJson(bad)))}`,
+          bad === "01"
+            ? wording(
+                `delta: gh api ${q("repos/o/r/releases/tags/delta")} output is not valid JSON: "`,
+                '"',
+              )
+            : `delta: the delta release id must be a positive integer, got ${q(shown(JSON.parse(bad)))}`,
         );
         expect(g.calls()).not.toContain("/assets");
       },
     );
     it.each(BAD_IDS)(
-      "[RELEASE-009] refuses a version asset id that is %s, as the workflow does",
+      "[RELEASE-009] refuses a version asset id that is %s",
       (_n, bad) => {
         const g = gh([
           REF,
           ["releases/tags/delta", { id: 7 }],
-          ["releases/7/assets", [BUILD(asJson(bad))]],
+          ["releases/7/assets", { raw: listing(bad) }],
         ]);
         expectEscaped(
           plan(g.path),
-          `delta: the version asset id must be a positive integer, got ${q(shown(asJson(bad)))}`,
+          bad === "01"
+            ? wording('delta: the asset listing is not valid JSON: "', '"')
+            : `delta: the version asset id must be a positive integer, got ${q(shown(JSON.parse(bad)))}`,
         );
         expect(g.calls()).not.toContain("releases/assets/");
       },
@@ -1273,14 +1281,10 @@ describe("values read from tool output are validated before use [RELEASE-009]", 
     it.each(GOOD_IDS)(
       "[RELEASE-009] reads a release id and a version asset id that are %s in decimal, as the workflow does",
       (_n, text, id) => {
-        const assets = JSON.stringify([BUILD(0)]).replace(
-          '"id":0',
-          `"id":${text}`,
-        );
         const g = gh([
           REF,
           ["releases/tags/delta", { raw: `{"id":${text}}` }],
-          [`releases/${id}/assets`, { raw: assets }],
+          [`releases/${id}/assets`, { raw: listing(text) }],
           [`releases/assets/${id}`, { channel: "delta" }],
         ]);
         const r = plan(g.path);
