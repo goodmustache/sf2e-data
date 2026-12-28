@@ -216,7 +216,7 @@ describe("repository hygiene", () => {
       { cwd, encoding: "utf8", env: testEnv() },
     );
 
-  it("[DATA-022] repo-guard --staged passes with only allowed files staged, and runs no legal checks", () => {
+  it("[DATA-035] repo-guard --staged passes with only allowed files staged, and runs no legal checks", () => {
     // Kills running the legal checks in --staged mode: the repository has no LICENSE, NOTICE or LEGAL.md.
     const dir = staging(
       { "notes.txt": "x", "raw.txt": "x", "a/rawx/b.txt": "x" },
@@ -231,7 +231,7 @@ describe("repository hygiene", () => {
     });
   });
 
-  it("[DATA-022] repo-guard --staged fails on each staged PDF or raw/ path, printed escaped", () => {
+  it("[DATA-035] repo-guard --staged fails on each staged PDF or raw/ path, printed escaped", () => {
     // Kills checking the tracked files instead of the staged ones (nothing is committed) and printing paths raw.
     const pdf = `${HOSTILE_NAME}.PDF`;
     const dir = staging(
@@ -248,7 +248,7 @@ describe("repository hygiene", () => {
     expect(staged(dir)).toMatchObject({ status: 1, stdout: out, stderr: "" });
   });
 
-  it("[DATA-022] repo-guard --staged checks a file renamed or copied into a forbidden path", () => {
+  it("[DATA-035] repo-guard --staged checks a file renamed or copied into a forbidden path", () => {
     // Kills leaving R out of --diff-filter: git lists a rename under its new path only with R.
     const dir = staging({ "notes.txt": "same text\n".repeat(20) }, "notes.txt");
     execFileSync(
@@ -294,7 +294,7 @@ describe("repository hygiene", () => {
     });
   });
 
-  it("[DATA-022] repo-guard --staged ignores a deleted forbidden path", () => {
+  it("[DATA-035] repo-guard --staged ignores a deleted forbidden path", () => {
     // Kills dropping --diff-filter: removing a tracked PDF is the fix, so it must not block the commit.
     const dir = staging({ "old.pdf": "x" }, "old.pdf");
     execFileSync(
@@ -322,7 +322,7 @@ describe("repository hygiene", () => {
     });
   });
 
-  it("[DATA-022] repo-guard --staged fails when git fails, with git's output escaped", () => {
+  it("[DATA-035] repo-guard --staged fails when git fails, with git's output escaped", () => {
     // Kills treating a failed git diff as nothing staged.
     const res = staged(tempTree({ "a.txt": "x" }));
     expect(res).toMatchObject({ status: 1, stdout: "" });
@@ -336,7 +336,7 @@ describe("repository hygiene", () => {
     );
   });
 
-  it("[DATA-022] repo-guard --staged checks raw/ in any case", () => {
+  it("[DATA-035] repo-guard --staged checks raw/ in any case", () => {
     // Kills matching raw/ case-sensitively.
     const dir = staging(
       { "d/RAW/out.txt": "x", "Raw/a.txt": "x" },
@@ -597,7 +597,7 @@ describe("repository hygiene", () => {
     );
   });
 
-  it("[DATA-022] repo-guard refuses an argument it doesn't know, printed escaped", () => {
+  it("[DATA-035] repo-guard refuses an argument it doesn't know, printed escaped", () => {
     const res = spawnSync(
       process.execPath,
       [

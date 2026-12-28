@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for the schema upstream's resolution and install in docs/specs/release.md (RELEASE-006).
+// Tests for the schema upstream's resolution and install in docs/specs/release.md (RELEASE-009 to 012, RELEASE-014).
 import { spawnSync } from "node:child_process";
 import {
   appendFileSync,

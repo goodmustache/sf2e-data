@@ -8,6 +8,8 @@ This folder describes how the system behaves **today**. Its files are the source
 | Design doc  | `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` | A proposed **change** (Superpowers brainstorming output)                 |
 | Plan        | `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`      | The implementation steps for a change (Superpowers writing-plans output) |
 
+A plan is deleted in its card's last pull request; design docs stay.
+
 ## File format
 
 ```markdown

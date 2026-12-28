@@ -2,7 +2,7 @@
 // Tests for docs/specs/data-pipeline.md: the CodeQL workflow (DATA-029).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import {
   root,
@@ -10,6 +10,9 @@ import {
   type Step,
   type Workflow as BaseWorkflow,
 } from "./helpers/workflow.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 interface Job extends Omit<BaseJob, "steps"> {
   "runs-on"?: string;

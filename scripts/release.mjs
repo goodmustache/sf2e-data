@@ -17,7 +17,7 @@ const RELEASE_TAG = /^v(.+)$/;
 const ZERO = "0.0.0";
 const SHA = /^[0-9a-f]{40}$/;
 
-/** Runs git with only `PATH` and `HOME` from `env` (RELEASE-006). */
+/** Runs git with only `PATH` and `HOME` from `env` (RELEASE-014). */
 function git(args, cwd, env) {
   const r = spawnSync("git", args, {
     cwd,

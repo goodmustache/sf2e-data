@@ -272,15 +272,14 @@ describe("buildPaths review fixes", () => {
       sidebarUnit(3, "More text in the same Sect."),
     ];
     const placed = buildPaths(us, [], config, entry);
+    expect(placed).toHaveLength(us.length);
     expect(
       placed.every((p) => p.sidebar === undefined && p.heading === undefined),
     ).toBe(true);
     const mixed = [unit(3, "P", BODY), sidebarUnit(3, "x".repeat(200))];
-    expect(
-      buildPaths(mixed, [], config, entry).every(
-        (p) => p.sidebar === undefined,
-      ),
-    ).toBe(true);
+    const short = buildPaths(mixed, [], config, entry);
+    expect(short).toHaveLength(mixed.length);
+    expect(short.every((p) => p.sidebar === undefined)).toBe(true);
   });
 
   it("[EXTRACT-010] unmatched headings are children of the current outline node", () => {
@@ -422,6 +421,7 @@ describe("buildPaths unmatched headings and sidebars", () => {
       sidebarUnit(3, "tail"),
     ];
     const placed = buildPaths(us, [], config, entry);
+    expect(placed.length).toBeGreaterThan(1);
     expect(
       placed
         .slice(1)
@@ -4159,11 +4159,9 @@ describe("buildPaths sheet pages", () => {
       ["Lamp Sheet"],
       [],
     ]);
-    expect(
-      placed
-        .filter((p) => p.role === "MapLabel")
-        .every((p) => p.heading === undefined),
-    ).toBe(true);
+    const labels = placed.filter((p) => p.role === "MapLabel");
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels.every((p) => p.heading === undefined)).toBe(true);
   });
 
   it("[EXTRACT-019] map labels on a page of a chapter that has a level keep that path", () => {

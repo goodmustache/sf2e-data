@@ -49,7 +49,7 @@ bun run bundle                # dist/v1/ from sources/ (--include-fixtures for a
 bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
 bun run spec:check            # spec traceability
 bun run extract [--pdfs <dir>] [--out <dir>] [--force]   # build raw/corpus/ from the PDFs
-bun run corpus find|grep|show|page|cite|errata|check-citations   # read the corpus; cite prints the Rules: line
+bun run corpus find|grep|blocks|show|page|cite|errata|check-citations   # read the corpus; -e takes several queries, --brief/--width shorten; cite prints the Rules: line
 bun run extract:verify        # check the built corpus
 bun run reserved:sweep [--check]   # recompute reserved-terms.yaml from raw/corpus (pins kept); --check only reports
 bun run guard                 # no PDFs/raw tracked, legal notices present
@@ -63,9 +63,8 @@ bun run checks                # spec:check, release:check, lint, typecheck, vali
 
 [telescope's docs/workflow.md](https://github.com/goodmustache/telescope/blob/main/docs/workflow.md) covers the board (GitHub Project [goodmustache #1](https://github.com/orgs/goodmustache/projects/1)), plans, reviews, subagents, commits and pull requests for all repos; the spec loop is [docs/specs/README.md](docs/specs/README.md).
 
-- Brainstorm, update the living spec first, plan, TDD, verify, with the Superpowers skills. Design docs go in `docs/superpowers/specs/`, plans in `docs/superpowers/plans/`; a plan's last task is "update living specs and run spec-gap-audit", followed only by spec compaction and the pre-PR review. Tests cite IDs as `[AREA-NNN]`.
-- Verify with `bun run spec:check`, the `spec-gap-audit` skill (or `spec-auditor` agent), `bun scripts/repo-guard.mjs` and CodeQL (`.github/workflows/codeql.yml`; no open alert in the PR's diff). Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
-- Classify each bug as _spec missing_, _spec wrong_ or _code violates spec_ before fixing it.
+- Spec first: update the living spec **before** code. Tests cite requirement IDs as `[AREA-NNN]`.
+- CodeQL (`.github/workflows/codeql.yml`) must report no open alert in the PR's diff. Run `legal-check` when game data, UI text, branding, network calls or dependencies change.
 - A schema change starts as an sf2e-schema spec and gets a semver tag; each consumer treats a pin bump as its own spec.
 - **Cite rules in code.** Code implementing a rule, modifier, adjustment or errata carries one `Rules: <book title> › <level> › … › <entry>` line per source (e.g. `Rules: Starfinder Player Core › Conditions Appendix › List of Conditions › Off-Guard`; `bun run corpus cite <id>` prints it). Every printed level in title case; a heading printed again below a same-named level is its own level; no level from the PDF bookmarks or table of contents alone (Chronicle Sheet is the one exception); parentheses kept; boxed sidebars count; chapter numbers and side tabs omitted; no page, line or gloss. The book title comes from `tools/extract/books.yaml`. Check each new proper-noun level against `reserved-terms.yaml` (DATA-016). Rule-shaped code with no book source says `Modelling choice: <why>`. Errata and Society rulings cite their document and section.
 - **Rulings log.** [telescope's `docs/rulings.md`](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md) is the single record of rulings against the official rules (books silent, ambiguous or conflicting, or a deliberate deviation). Work here that makes or depends on a ruling adds or updates its entry there, in a telescope PR. Data authored under a ruling (e.g. the "1 + Int (if it's positive)" language counts) links the ruling's heading (`https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-nnn`), never the bare `RULING-NNN` ID.

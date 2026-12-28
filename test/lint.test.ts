@@ -13,7 +13,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testEnv } from "./helpers/env.ts";
-import { committedPackageJson } from "./helpers/lock.ts";
+import { parseBunLock } from "../scripts/upstream.mjs";
+import { committedLock, committedPackageJson } from "./helpers/lock.ts";
 
 // Tests here start processes, which can take seconds on a slow CI runner.
 vi.setConfig({ testTimeout: 30_000 });
@@ -245,12 +246,35 @@ function oxlintDir(): string {
   return dir;
 }
 
+/** Whether `version` is one version, not a range, and `locked`, the lockfile's resolution, is that version of `name`. */
+function isExactlyLocked(name: string, version: string, locked: string) {
+  return (
+    /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version) &&
+    locked === `${name}@${version}`
+  );
+}
+
 describe("Oxlint", () => {
   it("[DATA-023] oxlint and tsrs are exact devDependencies, and typecheck runs tsrs", () => {
-    expect(pkg.devDependencies["oxlint"]).toBe("1.98.0");
-    expect(pkg.devDependencies["tsrs"]).toBe("7.1.0");
+    const { packages } = parseBunLock(committedLock(root)) as {
+      packages: Record<string, [string]>;
+    };
+    for (const name of ["oxlint", "tsrs"]) {
+      const version = pkg.devDependencies[name]!;
+      expect(isExactlyLocked(name, version, packages[name]![0]), name).toBe(
+        true,
+      );
+    }
     expect(pkg.devDependencies["oxlint-tsgolint"]).toBeUndefined();
     expect(pkg.scripts["typecheck"]).toBe("tsrs --noEmit -p tsconfig.json");
+  });
+
+  it("[DATA-023] a range, or a version the lockfile does not resolve to, is not exact", () => {
+    expect(isExactlyLocked("a", "1.2.3", "a@1.2.3")).toBe(true);
+    expect(isExactlyLocked("a", "1.2.3-rc.1", "a@1.2.3-rc.1")).toBe(true);
+    for (const range of ["^1.2.3", "~1.2.3", ">=1.2.3", "1.2", "1.x", "*"])
+      expect(isExactlyLocked("a", range, `a@${range}`), range).toBe(false);
+    expect(isExactlyLocked("a", "1.2.3", "a@1.2.4")).toBe(false);
   });
 
   it("[DATA-023] the config turns on correctness, the TypeScript plugin and the type-aware rules", () => {
@@ -531,7 +555,7 @@ describe("bun fmt", () => {
     },
   );
 
-  it("[DATA-022] [DATA-023] the Oxlint commands of lint and format skip guard-git/, which holds a config of its own", () => {
+  it("[DATA-039] [DATA-023] the Oxlint commands of lint and format skip guard-git/, which holds a config of its own", () => {
     for (const script of ["lint", "format"]) {
       const command = /\boxlint ([^&\x27]+)/.exec(pkg.scripts[script]!)![1]!;
       const args = command.split(" ").filter((a) => a !== "" && a !== "--fix");

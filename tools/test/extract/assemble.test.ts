@@ -162,7 +162,9 @@ describe("assemble ids", () => {
       heading: { level: 1, source: "outline" },
     });
     const loose = unit(3, "P", "text", { headings: [], entryPath: [] });
-    for (const id of ids([odd, loose]))
+    const made = ids([odd, loose]);
+    expect(made).toHaveLength(2);
+    for (const id of made)
       expect(id).toMatch(/^[a-z0-9][a-z0-9/@.-]*#[a-z-]+-\d+$/);
   });
 
@@ -612,6 +614,7 @@ describe("assemble kinds and fields", () => {
       entry,
       pageMap,
     );
+    expect(out.length).toBeGreaterThan(0);
     for (const b of out) {
       expect(b).toMatchObject({
         entryType: "FEAT",

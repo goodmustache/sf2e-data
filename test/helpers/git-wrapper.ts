@@ -1,4 +1,4 @@
-// A `git` to put first on PATH that records each call's argv and env names, then runs the real git (RELEASE-006).
+// A `git` to put first on PATH that records each call's argv and env names, then runs the real git (RELEASE-014).
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

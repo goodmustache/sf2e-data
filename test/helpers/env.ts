@@ -20,7 +20,7 @@ export function testEnv(
 }
 
 /**
- * Every name a network child may get under RELEASE-006, each with its own value, and an unrelated `SECRET`, to give a
+ * Every name a network child may get under RELEASE-014, each with its own value, and an unrelated `SECRET`, to give a
  * script whose network children must get only the ones their tool reads. The values reach no network: the children
  * are stubs or local.
  */
@@ -52,7 +52,7 @@ const PROXY = [
   "no_proxy",
 ];
 
-/** The names of `NETWORK_TEST_ENV` that `tool`'s child gets besides its own, as RELEASE-006 lists them. */
+/** The names of `NETWORK_TEST_ENV` that `tool`'s child gets besides its own, as RELEASE-014 lists them. */
 export function networkNames(tool: "gh" | "git" | "bun"): string[] {
   const own = {
     gh: ["SSL_CERT_FILE", "SSL_CERT_DIR", "GH_HOST", "GH_ENTERPRISE_TOKEN"],

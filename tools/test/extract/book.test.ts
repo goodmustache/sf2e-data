@@ -159,7 +159,9 @@ describe("extractBook tagged fixture", () => {
 
   it("[EXTRACT-013] no block text contains the side-tab or header strings", async () => {
     const { blocks } = await extractBook(ctxFor(taggedBook(), {}));
-    for (const b of blocks.filter((x) => x.kind !== "heading")) {
+    const body = blocks.filter((x) => x.kind !== "heading");
+    expect(body.length).toBeGreaterThan(0);
+    for (const b of body) {
       const all = [b.text ?? "", ...(b.cells ?? []).flat()].join(" ");
       expect(all).not.toContain("HAZARDS");
       expect(all).not.toContain("FIXTURE MANUAL");
@@ -187,6 +189,7 @@ describe("extractBook tagged fixture", () => {
 
   it("[EXTRACT-020] blocks are classified and carry stage, textSha and the book title", async () => {
     const { blocks } = await extractBook(ctxFor(taggedBook(), {}));
+    expect(blocks.length).toBeGreaterThan(0);
     for (const b of blocks) {
       expect(b.basis).not.toBe("");
       expect(b.stage).toMatch(/^[0-9a-f]{8}$/);
@@ -310,6 +313,7 @@ describe("extractBook tagged fixture", () => {
       ctxFor(taggedBook(), { profile: "sheet" }),
     );
     expect(images).toEqual([1, 2, 3, 4, 5].map((n) => `img/p${n}.png`));
+    expect(blocks.length).toBeGreaterThan(0);
     expect(blocks.every((b) => b.kind === "map-label")).toBe(true);
     const p3 = blocks.find((b) => b.pdfPage === 3);
     expect(p3?.headings).toEqual(["2"]);
@@ -394,6 +398,7 @@ describe("extractBook other profiles", () => {
     const { blocks } = await extractBook(
       ctxFor(scenarioDoc(), { profile: "scenario", kind: "scenario" }),
     );
+    expect(blocks.length).toBeGreaterThan(0);
     expect(
       blocks.every(
         (b) => b.page === "2" && b.headings.join("/") === "Chronicle Sheet",

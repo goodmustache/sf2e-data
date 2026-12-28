@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md: Bun is the runtime and package manager (RELEASE-007, RELEASE-010); and for
-// docs/specs/data-pipeline.md: the git and Claude Code hooks run on Bun without tree config (DATA-022).
+// docs/specs/data-pipeline.md: the git and Claude Code hooks run on Bun without tree config (DATA-037, DATA-038, DATA-039).
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -162,12 +162,12 @@ function plant(dir: string, tsconfig: (typeof TSCONFIGS)[number]) {
 }
 
 describe("hooks on Bun without tree config", () => {
-  it("[DATA-022] settings run each Claude Code hook on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
+  it("[DATA-037] settings run each Claude Code hook on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
     expect(preToolUse).toBe(PRE_TOOL_USE);
     expect(stop).toBe(STOP);
   });
 
-  it("[DATA-022] the guard-git hook command exits 2 when bun can't be started", () => {
+  it("[DATA-037] the guard-git hook command exits 2 when bun can't be started", () => {
     const dir = tempDir("toolchain-nobun-");
     const result = spawnSync("sh", ["-c", preToolUse], {
       cwd: dir,
@@ -180,7 +180,7 @@ describe("hooks on Bun without tree config", () => {
   });
 
   it.each(TSCONFIGS)(
-    "[DATA-022] the guard-git hook command blocks with planted config, BUN_INSPECT_PRELOAD and a %s paths mapping",
+    "[DATA-037] the guard-git hook command blocks with planted config, BUN_INSPECT_PRELOAD and a %s paths mapping",
     (tsconfig) => {
       const dir = tempDir("toolchain-guard-");
       expect(
@@ -230,14 +230,14 @@ describe("hooks on Bun without tree config", () => {
     },
   );
 
-  it("[DATA-022] the Stop command runs guard-git's hook with the options of spec:check", () => {
+  it("[DATA-037] the Stop command runs guard-git's hook with the options of spec:check", () => {
     const options = pkg.scripts["spec:check"]!.slice(
       "bun guard-git/spec-check.mjs".length,
     );
     expect(stop).toBe(`${STOP_PREFIX}${options}${STOP_SUFFIX}`);
   });
 
-  it("[DATA-022] the spec tooling is guard-git's, linked in and not copied", () => {
+  it("[DATA-037] the spec tooling is guard-git's, linked in and not copied", () => {
     const listed = spawnSync("git", ["ls-files"], {
       cwd: root,
       env: testEnv(),
@@ -277,7 +277,7 @@ describe("hooks on Bun without tree config", () => {
     }
   });
 
-  it("[DATA-022] the allowlist names each Bun command it allows", () => {
+  it("[DATA-038] the allowlist names each Bun command it allows", () => {
     const allow = settings.permissions.allow;
     expect(allow.filter((e) => e.startsWith("Bash(bun"))).toEqual([
       "Bash(bun install)",
@@ -339,7 +339,7 @@ describe("spec tooling in a host project", () => {
       encoding: "utf8",
     });
 
-  it("[DATA-022] the Stop command reports a failing spec check as one systemMessage and exits 0", () => {
+  it("[DATA-037] the Stop command reports a failing spec check as one systemMessage and exits 0", () => {
     const result = run(stop, specProject(false), "{}");
     expect(result.status).toBe(0);
     const out = JSON.parse(result.stdout) as Record<string, unknown>;
@@ -347,7 +347,7 @@ describe("spec tooling in a host project", () => {
     expect(result.stdout.trim().split("\n")).toHaveLength(1);
   });
 
-  it("[DATA-022] the Stop command is silent and exits 0 when the spec check passes", () => {
+  it("[DATA-037] the Stop command is silent and exits 0 when the spec check passes", () => {
     const result = run(stop, specProject(true), "{}");
     expect({ status: result.status, stdout: result.stdout }).toEqual({
       status: 0,
@@ -355,7 +355,7 @@ describe("spec tooling in a host project", () => {
     });
   });
 
-  it("[DATA-022] spec:check skips guard-git/ by default: a test there citing an unknown ID is ignored", () => {
+  it("[DATA-039] spec:check skips guard-git/ by default: a test there citing an unknown ID is ignored", () => {
     const dir = specProject(true);
     const command = pkg.scripts["spec:check"]!;
     expect(run(command, dir).status).toBe(0);

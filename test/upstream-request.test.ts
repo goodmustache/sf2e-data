@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for the schema request parsing in docs/specs/release.md (RELEASE-006) and the pin (DATA-017).
+// Tests for the schema request parsing in docs/specs/release.md (RELEASE-011) and the pin (DATA-017).
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { committedPackageJson } from "./helpers/lock.ts";
 import { root } from "./helpers/workflow.ts";
 import { escapeForLog } from "../scripts/cli.mjs";
@@ -15,6 +15,9 @@ import {
   validRepo,
 } from "../scripts/upstream-request.mjs";
 import { wording } from "./helpers/wording.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const pin = { repo: "goodmustache/sf2e-schema", tag: "v0.2.0" };
 

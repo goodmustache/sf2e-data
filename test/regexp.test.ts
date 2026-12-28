@@ -3,9 +3,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { escapeRegExp } from "../scripts/cli.mjs";
 import { scan, sourceFiles, violations } from "./helpers/regexp-scan.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const ALL = "\\.*+?^${}()|[]/-";
 const TAG = "/<\\/?[A-Za-z][^<>\\n]*>/g";

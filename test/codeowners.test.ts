@@ -2,8 +2,11 @@
 // Tests for docs/specs/data-pipeline.md: the code owners file (DATA-033).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { root } from "./helpers/workflow.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const file = join(root, ".github", "CODEOWNERS");
 const text = existsSync(file) ? readFileSync(file, "utf8") : "";

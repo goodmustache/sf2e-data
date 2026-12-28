@@ -122,9 +122,11 @@ describe("schema layers per file", () => {
           "id: feat.bad\nbogus: 1\n",
       }),
     );
-    expect(
-      errorsOf(root).every((e) => e.path === entityAt("feat.bad", root)),
-    ).toBe(true);
+    const errors = errorsOf(root);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.every((e) => e.path === entityAt("feat.bad", root))).toBe(
+      true,
+    );
   });
 });
 

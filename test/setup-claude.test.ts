@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// scripts/setup-claude.sh: core.hooksPath and the Claude Code plugins (DATA-022).
+// scripts/setup-claude.sh: core.hooksPath and the Claude Code plugins (DATA-040).
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -186,7 +186,7 @@ function setup(
 }
 
 describe("setup-claude.sh", () => {
-  it("[DATA-022] leaves an existing wrapper alone when Bun's global bin is not on PATH", () => {
+  it("[DATA-040] leaves an existing wrapper alone when Bun's global bin is not on PATH", () => {
     const globalBin = tempDir("setup-claude-globalbin-");
     const wrapper = join(globalBin, "typescript-language-server");
     const text = `#!/bin/sh\nexec bun "/somewhere/cli.mjs" "$@"\n`;
@@ -199,7 +199,7 @@ describe("setup-claude.sh", () => {
 
   const OURS = `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT bun '@GLOBAL@/node_modules/typescript-language-server/lib/cli.mjs' "$@"\n`;
 
-  it("[DATA-022] rewrites an outdated wrapper of its own even when typescript-language-server is on PATH", () => {
+  it("[DATA-040] rewrites an outdated wrapper of its own even when typescript-language-server is on PATH", () => {
     const { res, bin, globalDir } = setup(
       [],
       0,
@@ -222,7 +222,7 @@ describe("setup-claude.sh", () => {
     expect(existsSync(join(bin, "bun.log"))).toBe(false);
   });
 
-  it("[DATA-022] keeps a wrapper of its own whose global entry is not found, and warns on stderr naming it", () => {
+  it("[DATA-040] keeps a wrapper of its own whose global entry is not found, and warns on stderr naming it", () => {
     const { res, bin, globalDir } = setup(
       [],
       0,
@@ -244,7 +244,7 @@ describe("setup-claude.sh", () => {
     );
   });
 
-  it("[DATA-022] leaves a wrapper that is already current untouched", () => {
+  it("[DATA-040] leaves a wrapper that is already current untouched", () => {
     const current = `#!/bin/sh\nexec env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=/dev/null --tsconfig-override=/dev/null '@ENTRY@' "$@"\n`;
     const { res, bin, run } = setup(
       [],
@@ -267,7 +267,7 @@ describe("setup-claude.sh", () => {
     expect(readFileSync(wrapper, "utf8")).toBe(text);
   });
 
-  it("[DATA-022] replaces the link to the server on PATH with a wrapper that runs it on Bun", () => {
+  it("[DATA-040] replaces the link to the server on PATH with a wrapper that runs it on Bun", () => {
     const { res, bin, globalDir } = setup(
       [],
       0,
@@ -290,7 +290,7 @@ describe("setup-claude.sh", () => {
     expect(existsSync(join(bin, "bun.log"))).toBe(false);
   });
 
-  it("[DATA-022] leaves a file that is neither a link nor its wrapper alone when typescript-language-server is on PATH", () => {
+  it("[DATA-040] leaves a file that is neither a link nor its wrapper alone when typescript-language-server is on PATH", () => {
     const { res, bin } = setup([], 0, 0, true);
     expect(res.status, res.stderr).toBe(0);
     expect(readFileSync(join(bin, "typescript-language-server"), "utf8")).toBe(
@@ -299,13 +299,13 @@ describe("setup-claude.sh", () => {
     expect(existsSync(join(bin, "bun.log"))).toBe(false);
   });
 
-  it("[DATA-022] writes the sed expression of the spec to quote the entry", () => {
+  it("[DATA-040] writes the sed expression of the spec to quote the entry", () => {
     const script = readFileSync(join(REPO, "scripts/setup-claude.sh"), "utf8");
     expect(script).toContain(String.raw`sed "s/'/'\\\\''/g"`);
     expect(script).not.toContain("${entry//");
   });
 
-  it("[DATA-022] installs typescript-language-server with Bun and runs it on Bun", () => {
+  it("[DATA-040] installs typescript-language-server with Bun and runs it on Bun", () => {
     const { res, bin, globalDir } = setup([], 0, 0, false);
     expect(res.status, res.stderr).toBe(0);
     expect(readFileSync(join(bin, "bun.log"), "utf8")).toBe(
@@ -332,7 +332,7 @@ describe("setup-claude.sh", () => {
     ["a command substitution", "$(touch pwned)"],
   ])
     eachShell(
-      `[DATA-022] the typescript-language-server wrapper keeps an entry path with ${what} literal under %s`,
+      `[DATA-040] the typescript-language-server wrapper keeps an entry path with ${what} literal under %s`,
       (shell) => {
         const { res, bin, globalDir } = setup(
           [],
@@ -368,7 +368,7 @@ describe("setup-claude.sh", () => {
     );
 
   eachShell(
-    "[DATA-022] refuses an entry path that contains a newline under %s, leaving the link in place",
+    "[DATA-040] refuses an entry path that contains a newline under %s, leaving the link in place",
     (shell) => {
       const { res, bin } = setup(
         [],
@@ -414,7 +414,7 @@ describe("setup-claude.sh", () => {
     ["BUN_OPTIONS with a preload", {}, { BUN_OPTIONS: "--preload ./pre.js" }],
     ["BUN_INSPECT_PRELOAD", {}, "inspect"],
   ] as const)(
-    "[DATA-022] the typescript-language-server wrapper ignores %s in the project it runs in",
+    "[DATA-040] the typescript-language-server wrapper ignores %s in the project it runs in",
     (_case, files, extra) => {
       const { res, bin, globalDir } = setup([], 0, 0, false);
       expect(res.status, res.stderr).toBe(0);
@@ -446,7 +446,7 @@ describe("setup-claude.sh", () => {
     },
   );
 
-  it("[DATA-022] warns, naming the directory, when Bun's global bin is not on PATH, and still succeeds", () => {
+  it("[DATA-040] warns, naming the directory, when Bun's global bin is not on PATH, and still succeeds", () => {
     const globalBin = tempDir("setup-claude-globalbin-");
     const { res } = setup([], 0, 0, false, globalBin);
     expect(res.status, res.stderr).toBe(0);
@@ -455,13 +455,13 @@ describe("setup-claude.sh", () => {
     );
   });
 
-  it("[DATA-022] does not warn when Bun's global bin is on PATH", () => {
+  it("[DATA-040] does not warn when Bun's global bin is on PATH", () => {
     const { res } = setup([], 0, 0, false);
     expect(res.status, res.stderr).toBe(0);
     expect(res.stderr).not.toContain("Warning");
   });
 
-  it("[DATA-022] skips a plugin installed for the user from another marketplace and installs the rest", () => {
+  it("[DATA-040] skips a plugin installed for the user from another marketplace and installs the rest", () => {
     const { res, installs, hooksPath } = setup([
       { id: "superpowers@anthropic-plugin-directory", scope: "user" },
     ]);
@@ -475,7 +475,7 @@ describe("setup-claude.sh", () => {
     expect(hooksPath).toBe("guard-git/githooks\n");
   });
 
-  it("[DATA-022] installs both plugins when neither is installed for the user", () => {
+  it("[DATA-040] installs both plugins when neither is installed for the user", () => {
     const { res, installs, hooksPath } = setup([
       { id: "superpowers@claude-plugins-official", scope: "project" },
       { id: "superpowers-extra@claude-plugins-official", scope: "user" },
@@ -493,7 +493,7 @@ describe("setup-claude.sh", () => {
     ["prints text that isn't JSON", "Installed plugins:", 0],
     ["prints JSON that isn't a list", "{}", 0],
   ])(
-    "[DATA-022] installs both plugins when the plugin list %s",
+    "[DATA-040] installs both plugins when the plugin list %s",
     (_case, output, listRc) => {
       const { res, installs } = setup(output, 0, listRc);
       expect(res.status, res.stderr).toBe(0);
@@ -504,7 +504,7 @@ describe("setup-claude.sh", () => {
     },
   );
 
-  it("[DATA-022] reads the plugin list's output whatever its exit status", () => {
+  it("[DATA-040] reads the plugin list's output whatever its exit status", () => {
     const { res, installs } = setup(
       [{ id: "superpowers@anthropic-plugin-directory", scope: "user" }],
       0,
@@ -519,7 +519,7 @@ describe("setup-claude.sh", () => {
     ]);
   });
 
-  it("[DATA-022] stops when an install fails, after setting core.hooksPath", () => {
+  it("[DATA-040] stops when an install fails, after setting core.hooksPath", () => {
     const { res, installs, hooksPath } = setup([], 1);
     expect(res.status).not.toBe(0);
     expect(installs).toEqual([
@@ -528,7 +528,7 @@ describe("setup-claude.sh", () => {
     expect(hooksPath).toBe("guard-git/githooks\n");
   });
 
-  it("[DATA-022] exits 1 when the claude CLI is missing, after setting core.hooksPath and before installing anything", () => {
+  it("[DATA-040] exits 1 when the claude CLI is missing, after setting core.hooksPath and before installing anything", () => {
     const { res, installs, hooksPath, bin } = setup(
       [],
       0,

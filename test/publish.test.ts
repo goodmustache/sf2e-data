@@ -1814,7 +1814,7 @@ describe.concurrent.each(shells)(
         fail: [{ match: "^release create", status: 500, after: 1 }],
       });
       expect(r.ok).toBe(false);
-      expect(r.state.releases.every((x) => x.draft)).toBe(true);
+      expect(r.state.releases.map((x) => x.draft)).toEqual([true]);
       const again = await run({ ...r.state, fail: [] }, { attempt: "2" });
       expect(again.ok).toBe(true);
       expect(names(again.state, TAG)).toEqual([...ASSETS].sort());

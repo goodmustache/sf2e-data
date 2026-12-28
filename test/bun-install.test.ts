@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the flags of the schema install do on the real Bun (RELEASE-006). No network: the project has no dependencies.
+// What the flags of the schema install do on the real Bun (RELEASE-012). No network: the project has no dependencies.
 import { spawnSync } from "node:child_process";
 import {
   appendFileSync,

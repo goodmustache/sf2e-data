@@ -110,6 +110,7 @@ jobs:
         run: bun run bundle
 
   test:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -145,6 +146,7 @@ jobs:
         run: bun run test
 
   delta-schema:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

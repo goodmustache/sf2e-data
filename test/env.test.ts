@@ -8,12 +8,15 @@ import { testEnv } from "./helpers/env.ts";
 import { scan, violations } from "./helpers/env-scan.ts";
 import { sourceFiles } from "./helpers/regexp-scan.ts";
 
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("child process environments in test/ and tools/test/ [RELEASE-010]", () => {
   it("[RELEASE-010] every child process gets an env built from scratch", () => {
     expect(scan(["test", "tools/test"], [".ts"])).toEqual([]);
   });
 
-  // The default limit fails a scan that reads the whole text before each "(" or each child-process call.
+  // The 5 s limit fails a scan that reads the whole text before each "(" or each child-process call.
   it("[RELEASE-010] the scan reads a file of thousands of calls in linear time", () => {
     const calls = `f();${" ".repeat(60)}\n`.repeat(4_000);
     const children =
@@ -22,7 +25,7 @@ describe("child process environments in test/ and tools/test/ [RELEASE-010]", ()
     expect(violations(source)).toEqual([
       "spawnSync(…) with `env: e`, a `e` in a file where `e` is also a parameter name",
     ]);
-  });
+  }, 5_000);
 
   it("[RELEASE-010] testEnv passes DO_NOT_TRACK only when it is set", () => {
     vi.stubEnv("DO_NOT_TRACK", "1");

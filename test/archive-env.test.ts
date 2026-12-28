@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tests for docs/specs/release.md (RELEASE-006): the environment tar gets.
+// Tests for docs/specs/release.md (RELEASE-014): the environment tar gets.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const calls: { env: Record<string, string | undefined> }[] = [];
 vi.mock("node:child_process", () => ({

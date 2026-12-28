@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md: tests read package.json and bun.lock as committed, because an install that overrides
-// the schema rewrites the working tree's copies before CI's test step (RELEASE-006).
+// the schema rewrites the working tree's copies before CI's test step (RELEASE-013).
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scan, violations } from "./helpers/working-copy-scan.ts";
+
+// A module this file imports can start processes, which can take seconds on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("working-tree package.json and bun.lock in test/ and tools/test/ [RELEASE-013]", () => {
   it("[RELEASE-013] no test reads the working tree's package.json or bun.lock", () => {

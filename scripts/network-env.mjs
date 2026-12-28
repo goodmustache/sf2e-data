@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The variables a child process that reaches the network gets when set, so it works behind a proxy and with a CA its
-// runner trusts (RELEASE-006). Children are given an environment built by name; this file names these ones once, per
+// runner trusts (RELEASE-014). Children are given an environment built by name; this file names these ones once, per
 // tool, because each tool reads its own: gh and Bun read SSL_CERT_FILE and SSL_CERT_DIR, git also reads curl's
 // ALL_PROXY and all_proxy and takes its CA from GIT_SSL_CAINFO and GIT_SSL_CAPATH, and gh on a GitHub Enterprise Server
 // host (GH_HOST) takes its token from GH_ENTERPRISE_TOKEN.
