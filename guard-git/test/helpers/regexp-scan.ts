@@ -2,7 +2,7 @@
 // A static scan for regular expressions built from text (GUARD-010).
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { callArgs, lex, type Lexed } from "./source.ts";
+import { callArgs, lex, type Lexed } from "../../source.mjs";
 import { root } from "./repo.ts";
 
 /** A source file read as code: comments and the contents of literals blanked. */

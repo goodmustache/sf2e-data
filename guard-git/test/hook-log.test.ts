@@ -16,7 +16,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { errorForLog, escapeForLog } from "../log.mjs";
 import { testEnv } from "./helpers/env.ts";
 import { listedFiles, root } from "./helpers/repo.ts";
-import { lex } from "./helpers/source.ts";
+import { lex } from "../source.mjs";
 import { removeTempDirs, tempDir } from "./helpers/temp.ts";
 
 vi.setConfig({ testTimeout: 30_000 });
