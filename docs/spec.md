@@ -16,6 +16,11 @@ githooks/reference-transaction
 forbidden.mjs                 export const forbidden = (path) => ...
 log.mjs                       export escapeForLog, errorForLog
 forbidden.d.mts, log.d.mts      type declarations for the two modules
+source.mjs                    export lex, callArgs, splitTop (GUARD-048)
+scope.mjs                     export closing, expressionEnd, functionHead, initializerStart, resolve (GUARD-049)
+shell-env.mjs                 export shellScriptEnvReads (GUARD-050)
+source.d.mts, scope.d.mts, shell-env.d.mts
+                              type declarations for the three scanner modules
 spec-check.mjs                the spec check (GUARD-011 to GUARD-014)
 skills/spec-gap-audit/SKILL.md  the spec-gap-audit skill (GUARD-016)
 agents/<name>.md              the six workflow agents (GUARD-034)
@@ -26,7 +31,7 @@ test/                         guard-git's tests
 docs/spec.md                  this spec
 ```
 
-Subtree code reaches its own files by relative path (`./log.mjs`) and host files only through the host contract. `forbidden.mjs` and `log.mjs` import nothing, so a host can load them without the subtree's dependencies.
+Subtree code reaches its own files by relative path (`./log.mjs`) and host files only through the host contract. `forbidden.mjs`, `log.mjs`, `source.mjs`, `scope.mjs` and `shell-env.mjs` import nothing, so a host can load them without the subtree's dependencies.
 
 ## Host contract
 
@@ -263,7 +268,8 @@ The host provides:
   - a child process of a test or a fixture is started without an `env` option built by name (`testEnv(...)` or an object literal), the whole of `process.env` or `process` is used as a value, or Bun is started without `--no-env-file`;
   - code outside the tests reads an environment variable other than: `guard-git.mjs`'s `CLAUDE_PROJECT_DIR`, `HOME` and `PATH`; a fixture's `repo-guard.mjs`'s `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, `HOME` and `PATH`; and `wf/run.mjs`'s, which alone reads the environment for the workflow commands: the names GUARD-036 lists as passed on (`LANG` and each `LC_*` by name, `TMPDIR`), and, computed, the `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_VALUE_<n>` pairs;
   - a file other than `README.md` names the old hook directories `.git` + `hooks` or `.claude/` + `hooks`;
-  - `forbidden.mjs` or `log.mjs` imports anything.
+  - `forbidden.mjs`, `log.mjs`, `source.mjs`, `scope.mjs` or `shell-env.mjs` imports anything;
+  - `source.mjs`, `scope.mjs` or `shell-env.mjs` exports other names than the values its `.d.mts` declares.
 
 ### GUARD-011: the spec check's rules
 
@@ -566,3 +572,30 @@ The host provides:
 - **[GUARD-046]** A test file that starts processes sets a 30 s limit with `vi.setConfig({ testTimeout: 30_000 });` at the start of a line, because a child process on a loaded machine can outlast Vitest's 5 s default.
   - A file starts processes when it, or a file it reaches through relative imports (followed transitively), imports `child_process` (with or without `node:`; statically, with `import()` or with `require()`) or names `Bun.spawn`, `Bun.spawnSync` or `Bun.$`.
   - `test/time-limits.test.ts` checks every `*.test.ts` under `test/`, in time linear in the size of the files it reads. It reads text, so a spelling in a comment or string counts; a test file that only spells one is exempt by name, with the reason.
+
+### GUARD-048: the source tokenizer
+
+- **[GUARD-048]** `source.mjs` tokenizes JavaScript and TypeScript source for static scans, in one left-to-right pass, so that no comment, string, template or regex literal is read as code.
+  - `lex(source)` returns `stripped` and `masked`, each the length of the source in UTF-16 code units with every `\n` and `\r` where it was, so an offset means the same in all three. In `stripped`, line and block comments are spaces. In `masked`, so are comments and the contents of strings, template text and regex literals; their delimiters, and the code inside `${…}`, stay.
+  - A string ends at its quote or at the end of its line. A block comment or template left open runs to the end of the source.
+  - A `/` opens a regex literal at the start of the source, after one of `(,=:[!&|?{};+-*%<>~^` (but not after `++`, `--` or a non-null assertion's `!`), after `return`, `typeof`, `case`, `in`, `of`, `delete`, `void`, `throw`, `new`, `else`, `do`, `instanceof`, `yield`, `await` or `default`, and after the `)` that closes the parenthesis of an `if`, `while`, `for` or `with` statement (not of a method so named). Otherwise it divides. A regex not closed on its line is a plain `/`.
+  - `callArgs(lexed, open)` returns the arguments of the call whose `(` is at `open`, split at its top-level commas, each as `text` (from `stripped`) and `masked`, both trimmed, and `start`, the offset where they begin. A blank argument is left out. An unbalanced call takes the rest of the source.
+  - `splitTop(text)` returns the `[start, end)` ranges of the parts of a masked text between the commas outside its brackets.
+
+### GUARD-049: name resolution
+
+- **[GUARD-049]** `scope.mjs` answers which declaration of a name a use at a given offset sees, by JavaScript's scoping, over `lex`'s output (GUARD-048).
+  - `closing(masked, open)`: the offset after the bracket closing the one at `open`, or the text's length when none does.
+  - `expressionEnd(masked, start)`: the offset of the first `;`, `,`, line break or unopened closing bracket outside the brackets opened from `start`, or the text's length. A line break doesn't end an expression when the line ends in `=>`, one of `=+-*/%&|^<>!~?:.`, `in`, `instanceof`, `typeof`, `await`, `void` or `new` (but not in `++` or `--`), or when the next line starts with one of `.?:=&|*%^+-` (but not `...`, `++` or `--`), `in`, `instanceof`, `as` or `satisfies`.
+  - `functionHead(masked, close)`: for a parameter list closing just before `close`, `type`, the range of its return type from the `:` (empty, at what follows the parameters, when it has none), and `body`, the offset after its `=>` or of its `{`; `undefined` when no body follows.
+  - `initializerStart(masked, from)`: where the initializer of a name declared just before `from` starts, past an optional type and the `=`, however much white space lies between; `undefined` when there is none.
+  - `resolve(lexed, name, at)`: of the declarations of `name` whose scope holds `at`, the innermost; `undefined` when none does, or when two share the innermost scope. It returns the declaration's `kind` (`const`, `let`, `var`, `parameter`, `import`, or `declaration` for a function or class), its `scope` as `[start, end)` and, for `const`, `let` or `var` directly before the name with a value, its `init` text.
+    - `const`, `let`, functions and classes are scoped to their block or `for` statement, `var` to its function, a default or namespace import to the file, and a parameter to its parameter list and body. A name bound by a destructuring pattern or a rest element is a declaration; a key, a default value and a property after a `.` are not. A name is matched whole, `$` counting as part of it, and the empty name has no declaration.
+  - **Limit:** to tell what declares a name, only the 256 characters before it and after it are read, and a longer run there, such as wide white space or a long comment, hides the declaration. A function type whose `)` and `=>` are further apart than that is read as ending at its `)`; in a return type, when more than that lies between a function type and the body's `=>` or `{`, the type's own `=>` is taken for the function's, so `type` and `body` are wrong.
+  - **Limit:** a name inside the braces of an `import { … }` is not recognised as a declaration, nor is one in a parameter's destructuring pattern with a default value, a closing bracket, a parenthesis or a quote before it in that pattern (`{ b = 1, a }`, `[b = 1, a]`, `{ b: [c], a }`); a use of it resolves to an outer declaration of the same name, if there is one.
+
+### GUARD-050: shell environment reads
+
+- **[GUARD-050]** `shell-env.mjs` exports `shellScriptEnvReads(source)`: the names a shell script reads, sorted by code units, each once. A read is each `$NAME`, `${NAME…}`, `${#NAME}`, `${!NAME}`, name inside `(( ))` or `$(( ))` and `NAME+=`, for a name other than `_`, outside comments, single-quoted and `$'…'` text, escaped characters and the body of a here-document whose delimiter word has a quote or backslash (`<<'EOF'`, `<<"EOF"`, `<<\EOF`), unless an assignment of that name is in effect where the read occurs. The body of a here-document with an unquoted delimiter (`<<EOF`, or `<<-EOF`, which strips leading tabs) reads like double-quoted text, in which `'`, `"` and `#` are plain characters, and nothing in a here-document's body assigns.
+  - An assignment counts only as a whole command (`NAME=value`, `NAME[i]=value` or `NAME+=value`, several in a row, which a comment may follow, also as the first command of a `case` arm), as such a word after `local`, `export`, `readonly`, `declare` or `typeset` (a bare name there, as in `export NAME`, assigns nothing), or as a name after `read` or `for`. Each of those words counts only where a command starts (at the start of a line, after `;`, `&`, `|` or `(`, after a reserved word such as `then` or `do` or a `{`, after a `case` pattern's `)`, or after the `NAME=value` words that start a command), so `echo read NAME` assigns nothing, and a `NAME=value` before a command word or as an argument assigns nothing. A read in an assignment's own value, as in `NAME=${NAME:-default}`, counts.
+  - An assignment is in effect from its end to whichever comes first of the closing paren of the innermost `( )` or `$( )` around it, the end of its element of a pipeline of two or more commands (joined by `|` or `|&`, not `||`) and the end of a list item run with `&` (not the `&` of `&&`, `;&`, `<&`, `>&` or `&>`), since those run in a subshell, or to the end of the script if there is none (`(( ))` and `$(( ))` are not subshells, and the parens of a pattern of `case WORD in … esac`, nested or inside `$( )`, are not matched). One under `local`, or under `declare` or `typeset` without `-g`, inside a function body (`name() { … }`, `function name { … }` or `function name() { … }`) is in effect only to the end of that body.
