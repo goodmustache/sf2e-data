@@ -2,7 +2,7 @@
 
 guard-git is the Claude Code hook that stops a Bash command from committing a source PDF or `raw/` output, or from turning off the git hooks that refuse them. It ships with the git hooks that refuse such a commit and the shared helpers a host's own repo-guard script uses: `forbidden(path)`, the rule for which paths are refused, and `escapeForLog` and `errorForLog`, which quote a value for one log line.
 
-It also ships the spec tooling its hosts share: `spec-check.mjs`, the spec check; `stop-spec-check.mjs`, the Stop hook that reports a failing check; the `spec-gap-audit` skill and `spec-auditor` agent; and the six workflow agents (`corpus-runner`, `fix-wave`, `implementer`, `reviewer`, `rules-reviewer`, `task-reviewer`).
+It also ships the spec tooling its hosts share: `spec-check.mjs`, the spec check; the `spec-gap-audit` skill; the six workflow agents (`corpus-runner`, `fix-wave`, `implementer`, `reviewer`, `rules-reviewer`, `task-reviewer`); and `wf.mjs`, the workflow commands.
 
 It is added to a host repository with `git subtree` at the fixed prefix `guard-git/` at the host's top level, so one copy is fixed, tested and tagged here and pulled into each host. The behaviour is specified in `docs/spec.md`, and its tests in `test/` cite the requirement IDs there.
 
@@ -13,22 +13,36 @@ The host provides:
 - `scripts/repo-guard.mjs`, accepting `--staged` and `--commits <rev-args>`. The githooks run it, and it imports `forbidden` from `../guard-git/forbidden.mjs`. `--staged` reads `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, prints paths escaped and fails when git fails.
 - `scripts/cli.mjs`, which re-exports `escapeForLog` and `errorForLog` from `../guard-git/log.mjs`.
 - `scripts/setup-claude.sh`, which sets `core.hooksPath` to `guard-git/githooks`.
-- `.claude/settings.json`, whose PreToolUse command runs `guard-git/guard-git.mjs`, and whose Stop command runs `"${CLAUDE_PROJECT_DIR}/guard-git/stop-spec-check.mjs"` behind the host's hardened Bun prefix (`BUN_OPTIONS`, `BUN_INSPECT`, `BUN_INSPECT_PRELOAD` and `BUN_INSPECT_CONNECT_TO` unset; `--no-env-file`; an empty temporary file as `--config` and `--tsconfig-override`), followed by the options of `spec:check`, which the hook passes to the spec check.
+- `.claude/settings.json`, whose PreToolUse command runs `guard-git/guard-git.mjs`, and whose `ask` permission list holds `Bash(bun run wf ship*)`, `Bash(bun wf ship*)` and `Bash(bun guard-git/wf.mjs ship*)`, so `wf ship`, which pushes, asks first.
 - `docs/specs/*.md` (or the spec file the host names), its living specs: requirements are bullets that start with `**[ID]**`, and tests cite them as `[ID]`.
-- a `package.json` script `spec:check` that runs `bun guard-git/spec-check.mjs`, with the host's options, such as `--refs`. The skill and agent run it as `bun run spec:check`. The Stop command repeats the same options, so the hook checks what `spec:check` checks.
+- a `package.json` script `spec:check` that runs `bun guard-git/spec-check.mjs`, with the host's options, such as `--refs`. The skill runs it as `bun run spec:check`.
+- a `package.json` script `wf`, `"wf": "bun guard-git/wf.mjs"`, the workflow commands.
 - a `bunfig.toml` whose `[fmt].ignorePatterns` names `guard-git/`, so `bun fmt` leaves the subtree as released.
 - committed symbolic links, so the skill and agents load under their own names with no install step:
 
   | Link                               | Target                                     |
   | ---------------------------------- | ------------------------------------------ |
   | `.claude/skills/spec-gap-audit`    | `../../guard-git/skills/spec-gap-audit`    |
-  | `.claude/agents/spec-auditor.md`   | `../../guard-git/agents/spec-auditor.md`   |
   | `.claude/agents/corpus-runner.md`  | `../../guard-git/agents/corpus-runner.md`  |
   | `.claude/agents/fix-wave.md`       | `../../guard-git/agents/fix-wave.md`       |
   | `.claude/agents/implementer.md`    | `../../guard-git/agents/implementer.md`    |
   | `.claude/agents/reviewer.md`       | `../../guard-git/agents/reviewer.md`       |
   | `.claude/agents/rules-reviewer.md` | `../../guard-git/agents/rules-reviewer.md` |
   | `.claude/agents/task-reviewer.md`  | `../../guard-git/agents/task-reviewer.md`  |
+
+## Commands
+
+`bun run wf <command>` in a host; `bun run wf <command> --help` prints a command's usage. Paths given to a command are relative to the repository's top level, wherever it is run.
+
+- `wf gate [--no-test]`: the checks, the guard and the suite; one line per step, output only for failures, true exit code.
+- `wf t [files…] [-t name]`: a quiet test run under the machine-wide lock; prints failures, counts and the log path.
+- `wf show <ID…> [--tests]`: the text, location and word count of a requirement or ruling, and the tests citing it.
+- `wf mutate <list|--changed>`: applies each mutant in a scratch copy and runs the named tests; prints killed, SURVIVED or NOT APPLIED.
+- `wf commit (-F msg | --fixup sha) paths…`: checks the paths, runs the guard, commits unsigned and autosquashes; aborts cleanly on a conflict and says whether the tree changed. It never rebases across a subtree merge: it refuses a fixup target at or below the newest one.
+- `wf ship <description.md> --title <t> [--dry-run]`: checks that the changed requirement IDs are listed, signs, verifies `%G?`, runs the guard, pushes and opens the pull request.
+- `wf land <pr>`: waits for CI, requires no CodeQL alert and an up-to-date signed branch, writes the body file and prints the exact `gh pr merge` command (`--match-head-commit`, `--body-file`); it never merges.
+- `wf ci-fail <pr|run>`: the failing lines of failed jobs.
+- `wf wt new|status|rm <slug>`: worktrees across the repositories: set up, state, and removal only when merged and clean. `rm` lists ignored files other than `node_modules` and build output (review ledgers, `raw/`) and refuses without `--discard-ignored`.
 
 ## Adding and pulling
 
@@ -59,6 +73,23 @@ A host that had its own copies replaces them with the subtree:
 
 - `.githooks/` is removed; `core.hooksPath` is `guard-git/githooks`.
 - `.claude/hooks/guard-git.mjs` is removed; the PreToolUse command in `.claude/settings.json` runs `guard-git/guard-git.mjs`.
-- `scripts/spec-check.mjs`, `.claude/hooks/stop-spec-check.mjs`, `.claude/skills/spec-gap-audit/` and `.claude/agents/spec-auditor.md` are removed; the symbolic links in the host contract take their place.
-- The Stop command in `.claude/settings.json` runs `"${CLAUDE_PROJECT_DIR}/guard-git/stop-spec-check.mjs"` followed by the options of `spec:check`.
+- `scripts/spec-check.mjs` and `.claude/skills/spec-gap-audit/` are removed; the symbolic links in the host contract take their place.
 - `spec:check` in `package.json` runs `bun guard-git/spec-check.mjs` with the host's options, and `.claude/settings.json` allow entries that named the old script name the new one.
+
+## Migrating to v0.2.0
+
+A host on an earlier release removes:
+
+- the `Stop` block in `.claude/settings.json` that runs `guard-git/stop-spec-check.mjs`;
+- the symbolic link `.claude/agents/spec-auditor.md`, and its `Edit(.claude/agents/spec-auditor.md)` entry under `ask`.
+
+It adds:
+
+- the `package.json` script `"wf": "bun guard-git/wf.mjs"`;
+- `Bash(bun run wf ship*)`, `Bash(bun wf ship*)` and `Bash(bun guard-git/wf.mjs ship*)` under `ask` in `.claude/settings.json`.
+
+In the same pull request as the subtree pull, it also:
+
+- removes every reference to `GUARD-015`, the requirement for the spec audit the `Stop` hook ran, which `spec-check` now reports as not defined;
+- updates the tests and docs that expect the `Stop` hook, the `spec-auditor` agent or an exact `ask` list;
+- fixes what `spec-check` now reports as an ERROR: a requirement over 800 words (GUARD-014, also in docs that call it a warning), a test header naming an ID that no test in the file cites (GUARD-011), and a requirement and the ruling it cites that don't name each other (GUARD-013).

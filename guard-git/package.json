@@ -1,22 +1,24 @@
 {
   "name": "@goodmustache/guard-git",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.2.0",
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "bun": ">=1.4.5"
+    "bun": ">=1.5.0"
   },
   "scripts": {
     "test": "bun --bun vitest run",
-    "lint": "oxlint --type-aware && bun fmt --check",
+    "wf": "bun wf.mjs",
+    "lint": "bun run --parallel --no-exit-on-error 'oxlint --type-aware' 'bun fmt --check'",
     "format": "bun fmt && oxlint --type-aware --fix && bun fmt",
     "typecheck": "tsrs --noEmit -p tsconfig.json",
-    "spec:check": "bun spec-check.mjs --specs docs/spec.md --skip none --refs README.md"
+    "spec:check": "bun spec-check.mjs --specs docs/spec.md --skip none --refs README.md",
+    "checks": "bun run --parallel --no-exit-on-error spec:check lint typecheck"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "oxlint": "1.97.0",
+    "oxlint": "1.98.0",
     "tsrs": "7.1.0-rc.5",
     "vitest": "5.1.2"
   }

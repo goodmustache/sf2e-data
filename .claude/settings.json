@@ -43,6 +43,9 @@
     ],
     "ask": [
       "Bash(git push *)",
+      "Bash(bun run wf ship*)",
+      "Bash(bun wf ship*)",
+      "Bash(bun guard-git/wf.mjs ship*)",
       "Edit(LEGAL.md)",
       "Edit(LICENSE)",
       "Edit(NOTICE)",
@@ -53,7 +56,6 @@
       "Edit(.claude/agents/implementer.md)",
       "Edit(.claude/agents/reviewer.md)",
       "Edit(.claude/agents/rules-reviewer.md)",
-      "Edit(.claude/agents/spec-auditor.md)",
       "Edit(.claude/agents/task-reviewer.md)",
       "Edit(scripts/cli.mjs)",
       "Edit(scripts/repo-guard.mjs)",
@@ -110,16 +112,6 @@
           {
             "type": "command",
             "command": "f=$(mktemp) || exit 2; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=\"$f\" --tsconfig-override=\"$f\" \"${CLAUDE_PROJECT_DIR}/guard-git/guard-git.mjs\"; s=$?; rm -f \"$f\"; [ \"$s\" -eq 0 ] || exit 2"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config=\"$f\" --tsconfig-override=\"$f\" \"${CLAUDE_PROJECT_DIR}/guard-git/stop-spec-check.mjs\" --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md; s=$?; rm -f \"$f\"; exit $s"
           }
         ]
       }

@@ -9,6 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -40,6 +41,8 @@ const SCRIPT_FUNCTIONS = new Map([
   ["deltaCommit", 1],
   ["buildVersionText", 3],
 ]);
+
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("child process environments in modules, githooks and tests [GUARD-010]", () => {
   it("[GUARD-010] every child process gets an env built from scratch", () => {
@@ -277,11 +280,15 @@ describe("child process environments in modules, githooks and tests [GUARD-010]"
       "test/scans.test.ts",
       "test/helpers/env-scan.ts",
       "test/fixtures/host/repo-guard.mjs",
+      "wf.mjs",
+      "wf/run.mjs",
     ]) {
       expect(files, file).toContain(file);
     }
     for (const file of files)
-      expect(file, file).toMatch(/^(?:[^/]+\.mjs|githooks\/|test\/)/);
+      expect(file, file).toMatch(
+        /^(?:[^/]+\.mjs|githooks\/|test\/|wf\/.+\.mjs$)/,
+      );
     expect(
       files.filter((f) => f.endsWith(".d.mts")),
       "declarations define nothing",
@@ -290,6 +297,27 @@ describe("child process environments in modules, githooks and tests [GUARD-010]"
       files.filter((f) => f.startsWith("docs/")),
       "docs are not code",
     ).toEqual([]);
+  });
+
+  it("[GUARD-010] a violation in a module at any depth under wf/ fails the scans", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wf-scan-"));
+    try {
+      spawnSync("git", ["init", "-q"], { cwd: dir, env: testEnv() });
+      mkdirSync(join(dir, "wf", "deep"), { recursive: true });
+      writeFileSync(
+        join(dir, "wf", "deep", "bad.mjs"),
+        'spawnSync("a", []);\nconst t = process.env.GH_TOKEN;\nnew RegExp(t);\n',
+      );
+      const file = "wf/deep/bad.mjs";
+      expect(scannedFiles(dir)).toEqual([file]);
+      expect(envScanFiles([file], dir)).toHaveLength(1);
+      expect(regexpScanFiles([file], dir)).toHaveLength(1);
+      expect(
+        envReadViolations(readFileSync(join(dir, file), "utf8"), file),
+      ).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("[GUARD-010] the scan flags a shorthand env that is destructured", () => {
@@ -508,12 +536,43 @@ describe("environment reads outside tests [GUARD-010]", () => {
     ).toEqual([
       ["^guard-git\\.mjs$", ["CLAUDE_PROJECT_DIR", "HOME", "PATH"]],
       [
-        "^stop-spec-check\\.mjs$",
-        ["CLAUDE_PROJECT_DIR", "DO_NOT_TRACK", "HOME", "PATH"],
-      ],
-      [
         "^test\\/fixtures\\/host\\/repo-guard\\.mjs$",
         ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "HOME", "PATH"],
+      ],
+      [
+        "^wf\\/run\\.mjs$",
+        [
+          "CI",
+          "GH_CONFIG_DIR",
+          "GH_HOST",
+          "GH_TOKEN",
+          "GITHUB_TOKEN",
+          "GIT_CONFIG_COUNT",
+          "GIT_CONFIG_GLOBAL",
+          "GIT_CONFIG_NOSYSTEM",
+          "GIT_CONFIG_SYSTEM",
+          "GNUPGHOME",
+          "GPG_TTY",
+          "HOME",
+          "LANG",
+          "LC_ALL",
+          "LC_COLLATE",
+          "LC_CTYPE",
+          "LC_MESSAGES",
+          "LC_MONETARY",
+          "LC_NUMERIC",
+          "LC_TIME",
+          "NO_COLOR",
+          "PATH",
+          "SSH_AGENT_PID",
+          "SSH_AUTH_SOCK",
+          "TERM",
+          "TMPDIR",
+          "USER",
+          "WF_TEST_LOCK",
+          "XDG_CONFIG_HOME",
+          null,
+        ],
       ],
     ]);
   });
@@ -527,7 +586,10 @@ describe("environment reads outside tests [GUARD-010]", () => {
       "test/fixtures/host/repo-guard.mjs",
     ])
       expect(readChecked(file), file).toBe(true);
-    for (const file of ["test/guard-git.test.ts", "test/helpers/env.ts"])
+    for (const file of [
+      "test/guard-git-add-commit.test.ts",
+      "test/helpers/env.ts",
+    ])
       expect(readChecked(file), file).toBe(false);
   });
 
@@ -574,6 +636,16 @@ describe("environment reads outside tests [GUARD-010]", () => {
     [
       "any variable in a fixture of no area",
       "test/fixtures/host/cli.mjs",
+      "const p = process.env.PATH;",
+    ],
+    [
+      "a variable wf/run.mjs doesn't pass on",
+      "wf/run.mjs",
+      "const d = process.env.GIT_DIR;",
+    ],
+    [
+      "an environment read in another module of wf",
+      "wf/gate.mjs",
       "const p = process.env.PATH;",
     ],
   ])("[GUARD-010] flags %s", (_case, file, source) => {

@@ -14,5 +14,5 @@ You review; you never edit code. Write your report only to the report file you a
 
 - Report only findings backed by evidence: `file:line`, or a failing test you ran. Prefer few sure findings over many doubtful ones.
 - Known open issues you are given are already tracked. Don't report them, and don't treat them as hints about where to look. Review the whole target and report other instances or related defects of the same kind.
-- Use LSP for `.ts`/`.proto` and `rg` elsewhere; read only the parts of files you need.
+- Read only the parts of files you need.
 - Reply with a short summary: count of findings by severity, and the report file path.

@@ -112,6 +112,9 @@ describe("the host runs guard-git from the subtree", () => {
     };
     expect(permissions.ask).toEqual([
       "Bash(git push *)",
+      "Bash(bun run wf ship*)",
+      "Bash(bun wf ship*)",
+      "Bash(bun guard-git/wf.mjs ship*)",
       "Edit(LEGAL.md)",
       "Edit(LICENSE)",
       "Edit(NOTICE)",

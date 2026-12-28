@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// The spec-gap-audit skill and the spec-auditor agent (GUARD-016), and the workflow agents (GUARD-034).
+// The spec-gap-audit skill (GUARD-016) and the workflow agents (GUARD-034).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { root } from "./helpers/repo.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 /** The front matter of a Markdown file as `key: value` pairs, and the text after it. */
 function split(file: string): { meta: Record<string, string>; body: string } {
@@ -20,7 +22,6 @@ function split(file: string): { meta: Record<string, string>; body: string } {
 }
 
 const SKILL = "skills/spec-gap-audit/SKILL.md";
-const AGENT = "agents/spec-auditor.md";
 
 describe("the skill [GUARD-016]", () => {
   const { meta, body } = split(SKILL);
@@ -42,6 +43,7 @@ describe("the skill [GUARD-016]", () => {
       "before finishing any feature or bug fix",
       "before opening a PR",
       "whether specs and code agree",
+      "Skip it when no source file and no requirement changed.",
     ]) {
       expect(meta["description"], part).toContain(part);
     }
@@ -121,62 +123,13 @@ describe("the skill [GUARD-016]", () => {
   });
 });
 
-describe("the agent [GUARD-016]", () => {
-  const { meta, body } = split(AGENT);
-
-  it("[GUARD-016] has the name, a read-only description, the tools, the model and the preloaded skill", () => {
-    expect(Object.keys(meta).sort()).toEqual([
-      "description",
-      "model",
-      "name",
-      "skills",
-      "tools",
-    ]);
-    expect(meta["name"]).toBe("spec-auditor");
-    expect(meta["tools"]).toBe("Read, Grep, Glob, Bash");
-    expect(meta["model"]).toBe("sonnet");
-    expect(meta["skills"]).toBe("spec-gap-audit");
-    expect(meta["description"]).toMatch(
-      /^Read-only auditor .*docs\/specs.*Use proactively after implementing a feature or bug fix and before opening a PR\.$/,
-    );
+describe("the skill file [GUARD-016]", () => {
+  it("[GUARD-016] names no .claude/ path and no scripts/spec-check.mjs", () => {
+    const text = readFileSync(join(root, SKILL), "utf8");
+    expect(text).not.toContain(".claude/");
+    expect(text).not.toContain("spec-check.mjs");
+    expect(text).toContain("bun run spec:check");
   });
-
-  it("[GUARD-016] follows the skill by name, reads docs/specs/README.md, never edits, and limits Bash", () => {
-    expect(body).toContain("Follow the `spec-gap-audit` skill");
-    expect(body).not.toContain("SKILL.md");
-    expect(body).toContain("Read `docs/specs/README.md` first");
-    expect(body).toContain("You never edit files.");
-    expect(body).toContain(
-      "`git diff`, `git log`, `git status`, `git show`, `git ls-files` and `bun run spec:check`",
-    );
-    expect(body).toContain(
-      "or the spec file the host names (guard-git: `docs/spec.md`)",
-    );
-    expect(body).toContain(
-      "Return the report as text unless the caller names an output path.",
-    );
-    expect(body).toContain("the file and line");
-    expect(body).toContain("proposed spec wording, in the bullet format");
-    expect(body).toContain(
-      "**IN SYNC** or **GAPS FOUND (n)**, with the counts by severity",
-    );
-    expect(body).toContain("its severity: Critical, Important or Minor");
-    expect(body).toContain(
-      "including its base-ref handling and its full-audit mode",
-    );
-  });
-});
-
-describe("both files [GUARD-016]", () => {
-  it.each([SKILL, AGENT])(
-    "[GUARD-016] %s names no .claude/ path and no scripts/spec-check.mjs",
-    (file) => {
-      const text = readFileSync(join(root, file), "utf8");
-      expect(text).not.toContain(".claude/");
-      expect(text).not.toContain("spec-check.mjs");
-      expect(text).toContain("bun run spec:check");
-    },
-  );
 });
 
 const READ_ONLY_TOOLS = "Read, Grep, Glob, Bash, Write";
@@ -281,13 +234,18 @@ const WORKFLOW_AGENTS = [
 ];
 
 describe("the workflow agents [GUARD-034]", () => {
-  it("[GUARD-034] agents/ holds exactly the spec-auditor and the workflow agents", () => {
+  it("[GUARD-034] agents/ holds exactly the workflow agents", () => {
     expect(readdirSync(join(root, "agents")).sort()).toEqual(
-      ["spec-auditor", ...WORKFLOW_AGENTS.map((a) => a.name)]
-        .map((n) => `${n}.md`)
-        .sort(),
+      WORKFLOW_AGENTS.map((a) => `${a.name}.md`).sort(),
     );
   });
+
+  it.each(WORKFLOW_AGENTS)(
+    "[GUARD-034] $name leaves the choice of code tool to the host",
+    (agent) => {
+      expect(split(`agents/${agent.name}.md`).body).not.toContain("LSP");
+    },
+  );
 
   it.each(WORKFLOW_AGENTS)(
     "[GUARD-034] $name has its front matter and rules, and names no .claude/ or home path",

@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The spec check (GUARD-011 to GUARD-014). Requirements are bullets that start with a bold, bracketed ID in a definition
 // file, `- **[RULESET-003]** Later releases win…`; tests cite them as `[RULESET-003]` in a name or a comment. It fails on an ID
-// defined twice, an ID cited but not defined, an ID of an implemented spec that no test cites, and a broken reference in a
-// spec or a `--refs` file; it warns on an untested ID of a draft spec, an unverified cross-repo URL and a requirement over
-// the word budget. Usage: spec-check.mjs [--specs <dir|file>] [--refs <path>...] [--skip <dir>] [--guard-spec <file>]
+// defined twice or cited but not defined, an untested ID of an implemented spec, a broken reference in a spec or a
+// `--refs` file, a requirement over the word budget, a test file's header naming an ID of this repo that none of its tests
+// cites, and a cited ruling that does not name the requirement back; it warns on an untested ID of a draft spec and an unverified
+// cross-repo URL. Usage: spec-check.mjs [--specs <dir|file>] [--refs <path>...] [--skip <dir>] [--guard-spec <file>]
 // [--sibling <repo>=<dir>]... [--quiet]. Exit 0: no ERROR; 1: an ERROR or a failure; 2: a usage error.
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -27,6 +28,18 @@ const DEFINITION_RE = new RegExp(
   `^\\s*[-*]\\s+\\*\\*\\[(${ID_RE.source})\\]\\*\\*`,
 );
 const WHOLE_ID_RE = new RegExp(`^(?:${ID_RE.source})$`);
+// A span of requirement IDs, `ID to ID` or `ID..NNN`; both ends are in it.
+const RANGE_RE = new RegExp(
+  `(${ID_RE.source})\\s*(?:to\\s|\\.\\.)\\s*(?:(${ID_RE.source})|(\\d{3})(?![0-9A-Za-z]))`,
+  "g",
+);
+const RULING_RE = /RULING-\d{3}(?![0-9A-Za-z])/g;
+const WHOLE_RULING_RE = /^RULING-\d{3}$/;
+const RULING_HEADING_RE = /^ {0,3}### (RULING-\d{3})[ \t]*$/;
+const SECTION_END_RE = /^ {0,3}#{1,3}([ \t]|$)/;
+const IMPLEMENTED_IN = "- **Implemented in:**";
+// Where the rulings log is, under telescope's root.
+const RULINGS = "docs/rulings.md";
 const CITATION_RE = new RegExp(`\\[(${ID_RE.source})\\]`, "g");
 const TEST_FILE_RE =
   /\.(test|spec)\.[cm]?[jt]sx?$|^test_.*\.py$|_test\.(py|go)$/;
@@ -208,10 +221,11 @@ function linkDestination(s, open) {
   return s[i] === ")" ? { dest, end: i + 1 } : null;
 }
 
-/** The links and bare IDs of one line of Markdown, ignoring code spans and `~~...~~`; IDs of link text and destinations are not bare. */
+/** The links, bare IDs and cited rulings of one line of Markdown, ignoring code spans and `~~...~~`; IDs of link text and destinations are not bare. A code span cites a ruling when it holds nothing else. */
 function inline(line) {
   const links = [];
   let plain = "";
+  const rulings = [];
   let i = 0;
   while (i < line.length) {
     const c = line[i];
@@ -222,6 +236,8 @@ function inline(line) {
       let n = 0;
       while (line[i + n] === "`") n++;
       const end = closingRun(line, i + n, n);
+      const span = end === -1 ? "" : line.slice(i + n, end).trim();
+      if (WHOLE_RULING_RE.test(span)) rulings.push(span);
       plain += end === -1 ? line.slice(i, i + n) : " ";
       i = end === -1 ? i + n : end + n;
     } else if (
@@ -241,7 +257,9 @@ function inline(line) {
         plain += c;
         i++;
       } else {
-        links.push({ text: line.slice(i + 1, close), dest: target.dest });
+        const text = line.slice(i + 1, close);
+        links.push({ text, dest: target.dest });
+        rulings.push(...inline(text).rulings);
         plain += " ";
         i = target.end;
       }
@@ -250,7 +268,8 @@ function inline(line) {
       i++;
     }
   }
-  return { links, ids: plain.match(ID_RE) ?? [] };
+  rulings.push(...(plain.match(RULING_RE) ?? []));
+  return { links, ids: plain.match(ID_RE) ?? [], rulings };
 }
 
 /** The heading slug of ATX heading text, as GitHub makes it (without the `-n` suffix of a repeat). */
@@ -264,9 +283,141 @@ const slug = (text) =>
     .join("-");
 
 const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
-const HEADING_RE = /^ {0,3}#{1,6}(?:[ \t]+(.*?))?[ \t]*$/;
+const HEADING_RE = /^ {0,3}#{1,6}([ \t].*)?$/;
 
-/** What spec-check reads from one Markdown file: its status, definitions, requirement sizes, heading slugs, headings that are a whole ID, and references. */
+/** Takes a file's lines in order and tells whether each is a code fence or inside one. */
+function fenceReader() {
+  let fence = null;
+  return (line) => {
+    const f = FENCE_RE.exec(line);
+    if (fence !== null) {
+      if (
+        f !== null &&
+        f[1][0] === fence[0] &&
+        f[1].length >= fence.length &&
+        f[2].trim() === ""
+      )
+        fence = null;
+    } else if (f !== null && !(f[1][0] === "`" && f[2].includes("`")))
+      fence = f[1];
+    return fence !== null || f !== null;
+  };
+}
+
+/** The text of an ATX heading from what follows its opening marks, without a closing run of `#` after a space or tab. A scan, since a pattern anchored only at the end takes quadratic time. */
+function headingText(rest) {
+  const text = rest.trim();
+  let end = text.length;
+  while (text[end - 1] === "#") end--;
+  if (end === 0) return "";
+  return text[end - 1] === " " || text[end - 1] === "\t"
+    ? text.slice(0, end).trimEnd()
+    : text;
+}
+
+/** The IDs one line of a test file cites as `[ID]`, and the rulings it names. */
+const citedIds = (line) => [
+  ...[...line.matchAll(CITATION_RE)].map((m) => m[1]),
+  ...(line.match(RULING_RE) ?? []),
+];
+
+/** Adds one line to a requirement. */
+function extend(requirement, line) {
+  requirement.lines.push(line);
+  requirement.words += line.split(/\s+/).filter(Boolean).length;
+}
+
+/** The requirement IDs that `text` names, a range standing for every ID in it. */
+function namedIds(text) {
+  const ids = new Set(text.match(ID_RE));
+  for (const [, first, last, number] of text.matchAll(RANGE_RE)) {
+    const area = first.slice(0, -3);
+    const end = Number(number ?? (last.startsWith(area) ? last.slice(-3) : 0));
+    for (let n = Number(first.slice(-3)); n <= end; n++)
+      ids.add(area + String(n).padStart(3, "0"));
+  }
+  return ids;
+}
+
+/** The entries of a rulings log by ID: first line, text, and the requirements its "Implemented in" field names. */
+function parseRulings(text) {
+  const entries = new Map();
+  let entry = null;
+  let field = null;
+  const close = () => {
+    if (entry === null) return;
+    entry.implementedIn = namedIds(field?.join(" ") ?? "");
+    entry = null;
+    field = null;
+  };
+  let open = false;
+  const fenced = fenceReader();
+  for (const [n, line] of text.split(/\r?\n/).entries()) {
+    const code = fenced(line);
+    if (!code && SECTION_END_RE.test(line)) {
+      close();
+      const heading = RULING_HEADING_RE.exec(line);
+      if (heading !== null) {
+        entry = { line: n + 1, lines: [] };
+        entries.set(heading[1], entry);
+      }
+    }
+    if (entry === null) continue;
+    entry.lines.push(line);
+    if (!code && line.startsWith(IMPLEMENTED_IN)) {
+      field = [line.slice(IMPLEMENTED_IN.length)];
+      open = true;
+    } else if (!code && open && line.startsWith("  ")) field.push(line);
+    else open = false;
+  }
+  close();
+  return entries;
+}
+
+/** The rulings log: the project's own, else telescope's when its directory is known, else null. */
+function rulingsLog(root, telescope) {
+  const own = join(root, RULINGS);
+  if (isFile(own)) return own;
+  return telescope === null ? null : join(telescope, RULINGS);
+}
+
+/** The leading comments of a source file, without their markers, and everything after them. */
+function splitHeader(text, python) {
+  const comments = [];
+  let i = 0;
+  if (text.startsWith("#!")) i = lineEnd(text, 0);
+  for (;;) {
+    while (/\s/.test(text[i] ?? "")) i++;
+    let end;
+    if (python ? text[i] === "#" : text.startsWith("//", i)) {
+      end = lineEnd(text, i);
+      comments.push(text.slice(i + (python ? 1 : 2), end));
+    } else if (!python && text.startsWith("/*", i)) {
+      const close = text.indexOf("*/", i + 2);
+      end = close === -1 ? text.length : close + 2;
+      for (const line of text.slice(i + 2, close).split("\n"))
+        comments.push(line.replace(/^\s*\*/, ""));
+    } else break;
+    i = end;
+  }
+  return { header: comments.join(" "), rest: text.slice(i) };
+}
+
+const lineEnd = (text, from) => {
+  const end = text.indexOf("\n", from);
+  return end === -1 ? text.length : end;
+};
+
+/** The requirement IDs a test file's header names, ranges apart, that nothing after the header cites. */
+function staleHeaderIds(text, file) {
+  const { header, rest } = splitHeader(text, file.endsWith(".py"));
+  const cited = new Set([...rest.matchAll(CITATION_RE)].map((m) => m[1]));
+  return [...new Set(header.replace(RANGE_RE, " ").match(ID_RE))].filter(
+    (id) => !id.startsWith("RULING-") && !cited.has(id),
+  );
+}
+
+/** What spec-check reads from one Markdown file: its status, definitions, requirements (first line, size, text and cited rulings), heading slugs, headings that are a whole ID, and references. */
 function parse(text) {
   const lines = text.split(/\r?\n/);
   let status = "draft";
@@ -288,45 +439,44 @@ function parse(text) {
     items: [],
   };
   const repeats = new Map();
-  let fence = null;
+  const fenced = fenceReader();
   let requirement = null;
   for (let n = from; n < lines.length; n++) {
     const line = lines[n];
-    const f = FENCE_RE.exec(line);
-    if (fence !== null) {
-      if (
-        f !== null &&
-        f[1][0] === fence[0] &&
-        f[1].length >= fence.length &&
-        f[2].trim() === ""
-      )
-        fence = null;
-    } else if (f !== null && !(f[1][0] === "`" && f[2].includes("`")))
-      fence = f[1];
-    if (fence !== null || f !== null) {
-      if (requirement !== null)
-        requirement.words += line.split(/\s+/).filter(Boolean).length;
+    if (fenced(line)) {
+      if (requirement !== null) extend(requirement, line);
       continue;
     }
     const heading = HEADING_RE.exec(line);
     if (heading !== null) {
       requirement = null;
-      const title = (heading[1] ?? "").trim();
+      const title = headingText(heading[1] ?? "");
       if (WHOLE_ID_RE.test(title)) out.headingIds.add(title);
-      const base = slug(title);
-      const seen = repeats.get(base) ?? 0;
-      repeats.set(base, seen + 1);
-      out.slugs.add(seen === 0 ? base : `${base}-${seen}`);
+      if (title !== "") {
+        const base = slug(title);
+        const seen = repeats.get(base) ?? 0;
+        repeats.set(base, seen + 1);
+        out.slugs.add(seen === 0 ? base : `${base}-${seen}`);
+      }
     }
     const definition = DEFINITION_RE.exec(line);
     if (definition !== null) {
       out.definitions.push({ id: definition[1], line: n + 1 });
-      requirement = { id: definition[1], words: 0 };
+      requirement = {
+        id: definition[1],
+        line: n + 1,
+        words: 0,
+        lines: [],
+        rulings: new Set(),
+      };
       out.requirements.push(requirement);
     }
-    if (requirement !== null)
-      requirement.words += line.split(/\s+/).filter(Boolean).length;
-    out.items.push({ line: n + 1, ...inline(line) });
+    const item = inline(line);
+    if (requirement !== null) {
+      extend(requirement, line);
+      for (const r of item.rulings) requirement.rulings.add(r);
+    }
+    out.items.push({ line: n + 1, ...item });
   }
   return out;
 }
@@ -390,11 +540,21 @@ function main(argv) {
     isFile(guardSpec) ? read(guardSpec).definitions.map((d) => d.id) : [],
   );
 
+  // An ID is this repo's when a definition here has its prefix.
+  const prefix = (id) => id.slice(0, -3);
+  const prefixes = new Set([...defs.keys()].map(prefix));
+
   const cited = new Map();
   for (const file of walk(root, skip).filter((f) =>
     TEST_FILE_RE.test(basename(f)),
   )) {
-    for (const m of readFileSync(file, "utf8").matchAll(CITATION_RE)) {
+    const text = readFileSync(file, "utf8");
+    for (const id of staleHeaderIds(text, file))
+      if (prefixes.has(prefix(id)))
+        errors.push(
+          `${rel(file)}: the header names ${escapeForLog(id)}, which no test in it cites`,
+        );
+    for (const m of text.matchAll(CITATION_RE)) {
       if (!cited.has(m[1])) cited.set(m[1], new Set());
       cited.get(m[1]).add(file);
     }
@@ -411,12 +571,32 @@ function main(argv) {
       `${escapeForLog(id)} (${rel(file)}) has no test`,
     );
   }
+  const telescope = opt.siblings.get("telescope");
+  const log = rulingsLog(root, telescope === undefined ? null : at(telescope));
+  const rulings =
+    log !== null && isFile(log)
+      ? parseRulings(readFileSync(log, "utf8"))
+      : new Map();
   for (const file of definitionFiles) {
-    for (const { id, words } of read(file).requirements) {
-      if (defs.get(id)?.file === file && words > WORD_BUDGET)
-        warnings.push(
-          `${escapeForLog(id)} (${rel(file)}) has ${words} words, over the ${WORD_BUDGET}-word budget`,
+    for (const { id, words, rulings: cites } of read(file).requirements) {
+      if (defs.get(id)?.file !== file) continue;
+      const where = `${escapeForLog(id)} (${rel(file)})`;
+      if (words > WORD_BUDGET)
+        errors.push(
+          `${where} has ${words} words, over the ${WORD_BUDGET}-word budget`,
         );
+      if (log === null) continue;
+      for (const ruling of cites) {
+        const entry = rulings.get(ruling);
+        if (entry === undefined)
+          errors.push(
+            `${where} cites ${escapeForLog(ruling)}, which ${rel(log)} has no entry for`,
+          );
+        else if (!entry.implementedIn.has(id))
+          errors.push(
+            `${where} cites ${escapeForLog(ruling)}, whose "Implemented in" does not name it`,
+          );
+      }
     }
   }
 
@@ -495,10 +675,24 @@ function main(argv) {
   return errors.length > 0 ? 1 : 0;
 }
 
-try {
-  ({ errorForLog, escapeForLog } = await import("./log.mjs"));
-  process.exitCode = main(process.argv.slice(2));
-} catch (e) {
-  console.error(`spec-check: ${errorForLog(e)}`);
-  process.exitCode = e?.usage === true ? 2 : 1;
+export {
+  citedIds,
+  isDirectory,
+  isFile,
+  parse,
+  parseRulings,
+  rulingsLog,
+  TEST_FILE_RE,
+  walk,
+};
+
+// Imported, this file does nothing.
+if (import.meta.main) {
+  try {
+    ({ errorForLog, escapeForLog } = await import("./log.mjs"));
+    process.exitCode = main(process.argv.slice(2));
+  } catch (e) {
+    console.error(`spec-check: ${errorForLog(e)}`);
+    process.exitCode = e?.usage === true ? 2 : 1;
+  }
 }

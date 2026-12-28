@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests for docs/specs/release.md: Bun is the runtime and package manager (RELEASE-007, RELEASE-010); and for
-// docs/specs/data-pipeline.md: the git and Claude Code hooks run on Bun without tree config (DATA-037, DATA-038, DATA-039).
+// docs/specs/data-pipeline.md: the git and Claude Code hooks run on Bun without tree config (DATA-036, DATA-037, DATA-038, DATA-039).
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -133,20 +133,13 @@ afterAll(removeTempDirs);
 
 const PRE_TOOL_USE =
   'f=$(mktemp) || exit 2; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/guard-git/guard-git.mjs"; s=$?; rm -f "$f"; [ "$s" -eq 0 ] || exit 2';
-const STOP_PREFIX =
-  'f=$(mktemp) || exit 0; env -u BUN_OPTIONS -u BUN_INSPECT -u BUN_INSPECT_PRELOAD -u BUN_INSPECT_CONNECT_TO bun --no-env-file --config="$f" --tsconfig-override="$f" "${CLAUDE_PROJECT_DIR}/guard-git/stop-spec-check.mjs"';
-const STOP_SUFFIX = '; s=$?; rm -f "$f"; exit $s';
-const STOP = `${STOP_PREFIX} --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md${STOP_SUFFIX}`;
-
 const settings = JSON.parse(read(".claude/settings.json")) as {
   permissions: { allow: string[] };
   hooks: {
     PreToolUse: { hooks: { command: string }[] }[];
-    Stop: { hooks: { command: string }[] }[];
   };
 };
 const preToolUse = settings.hooks.PreToolUse[0]!.hooks[0]!.command;
-const stop = settings.hooks.Stop[0]!.hooks[0]!.command;
 
 /**
  * Plants with `plantBunConfig` what Bun would read from `dir`, with only `tsconfig` of the cwd configs (a tsconfig.json
@@ -162,9 +155,9 @@ function plant(dir: string, tsconfig: (typeof TSCONFIGS)[number]) {
 }
 
 describe("hooks on Bun without tree config", () => {
-  it("[DATA-037] settings run each Claude Code hook on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
+  it("[DATA-037] settings run the one Claude Code hook on Bun without BUN_OPTIONS, BUN_INSPECT*, .env or the tree's bunfig.toml and tsconfig", () => {
     expect(preToolUse).toBe(PRE_TOOL_USE);
-    expect(stop).toBe(STOP);
+    expect(Object.keys(settings.hooks)).toEqual(["PreToolUse"]);
   });
 
   it("[DATA-037] the guard-git hook command exits 2 when bun can't be started", () => {
@@ -230,11 +223,9 @@ describe("hooks on Bun without tree config", () => {
     },
   );
 
-  it("[DATA-037] the Stop command runs guard-git's hook with the options of spec:check", () => {
-    const options = pkg.scripts["spec:check"]!.slice(
-      "bun guard-git/spec-check.mjs".length,
-    );
-    expect(stop).toBe(`${STOP_PREFIX}${options}${STOP_SUFFIX}`);
+  it("[DATA-036] the wf script runs guard-git's workflow commands", () => {
+    expect(pkg.scripts["wf"]).toBe("bun guard-git/wf.mjs");
+    expect(existsSync(join(root, "guard-git/wf.mjs"))).toBe(true);
   });
 
   it("[DATA-037] the spec tooling is guard-git's, linked in and not copied", () => {
@@ -246,13 +237,11 @@ describe("hooks on Bun without tree config", () => {
     expect(listed.status).toBe(0);
     const tracked = listed.stdout.split("\n");
     const tooling = tracked.filter(
-      (f) =>
-        /(^|\/)(spec-check|stop-spec-check)\.mjs$/.test(f) &&
-        !f.startsWith("guard-git/"),
+      (f) => /(^|\/)spec-check\.mjs$/.test(f) && !f.startsWith("guard-git/"),
     );
     expect(tooling).toEqual([]);
     const agents = readdirSync(join(root, "guard-git/agents"));
-    expect(agents).toContain("spec-auditor.md");
+    expect(agents).toContain("reviewer.md");
     const links = {
       ".claude/skills/spec-gap-audit": "../../guard-git/skills/spec-gap-audit",
       ...Object.fromEntries(
@@ -303,8 +292,8 @@ describe("hooks on Bun without tree config", () => {
   });
 });
 
-/** A temp project with a copy of `guard-git/` (without node_modules), the empty `--refs` files of `spec:check`, and one requirement that a test cites unless `cited` is false. */
-function specProject(cited: boolean): string {
+/** A temp project with a copy of `guard-git/` (without node_modules), the empty `--refs` files of `spec:check`, and one requirement that a test cites. */
+function specProject(): string {
   const dir = tempDir("toolchain-spec-");
   cpSync(join(root, "guard-git"), join(dir, "guard-git"), {
     recursive: true,
@@ -325,38 +314,21 @@ function specProject(cited: boolean): string {
   );
   writeFileSync(
     join(dir, "test/x.test.ts"),
-    `it("${cited ? `[${"X"}-001] ` : ""}works", () => {});\n`,
+    `it("[${"X"}-001] works", () => {});\n`,
   );
   return dir;
 }
 
 describe("spec tooling in a host project", () => {
-  const run = (command: string, dir: string, input = "") =>
+  const run = (command: string, dir: string) =>
     spawnSync("sh", ["-c", command], {
       cwd: dir,
       env: testEnv({ HOME: process.env["HOME"], CLAUDE_PROJECT_DIR: dir }),
-      input,
       encoding: "utf8",
     });
 
-  it("[DATA-037] the Stop command reports a failing spec check as one systemMessage and exits 0", () => {
-    const result = run(stop, specProject(false), "{}");
-    expect(result.status).toBe(0);
-    const out = JSON.parse(result.stdout) as Record<string, unknown>;
-    expect(out["systemMessage"]).toEqual(expect.stringContaining(`${"X"}-001`));
-    expect(result.stdout.trim().split("\n")).toHaveLength(1);
-  });
-
-  it("[DATA-037] the Stop command is silent and exits 0 when the spec check passes", () => {
-    const result = run(stop, specProject(true), "{}");
-    expect({ status: result.status, stdout: result.stdout }).toEqual({
-      status: 0,
-      stdout: "",
-    });
-  });
-
   it("[DATA-039] spec:check skips guard-git/ by default: a test there citing an unknown ID is ignored", () => {
-    const dir = specProject(true);
+    const dir = specProject();
     const command = pkg.scripts["spec:check"]!;
     expect(run(command, dir).status).toBe(0);
     mkdirSync(join(dir, "guard-git/planted"));

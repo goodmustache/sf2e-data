@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Temporary projects for the tests of spec-check.mjs and stop-spec-check.mjs, written so that no test source holds a
+// Temporary projects for the tests of spec-check.mjs, written so that no test source holds a
 // `[ID]` that spec-check would count as a citation: every ID is spliced in.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";

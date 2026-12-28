@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { escapeForLog as q } from "../log.mjs";
 import { testEnv } from "./helpers/env.ts";
 import {
@@ -21,6 +21,8 @@ import {
 } from "./helpers/spec-project.ts";
 import { root } from "./helpers/repo.ts";
 import { removeTempDirs, tempDir } from "./helpers/temp.ts";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 afterAll(removeTempDirs);
 
@@ -630,6 +632,63 @@ describe("references [GUARD-013]", () => {
     ]);
   });
 
+  it("[GUARD-013] leaves a heading's closing marks out of its anchor", () => {
+    const dir = project({
+      ...base,
+      "docs/specs/t.md":
+        "## One ##\n## Two #\n## Three ##  \n## Four\t##\t\n## Five ## six\n",
+      // Only a heading whose whole text is the ID defines it for link text.
+      "docs/u.md": "### FIX-009\t##\n",
+      "docs/specs/b.md":
+        [
+          ...["one", "two", "three", "four", "five--six"].map((a) =>
+            link("t", `t.md#${a}`),
+          ),
+          link("FIX-009", "../u.md#fix-009"),
+        ].join("\n") + "\n",
+    });
+    expect(errors(dir)).toEqual([]);
+  });
+
+  it("[GUARD-013] keeps a # that no space or tab precedes in a heading's text", () => {
+    // Link text that names an ID is defined by a heading only when the whole text is that ID.
+    const dest = "t.md#fix-009";
+    const dir = project({
+      ...base,
+      "docs/specs/t.md": "### FIX-009#\n",
+      "docs/specs/u.md": "### FIX-009 \\#\n",
+      "docs/specs/b.md": `${link("FIX-009", dest)}\n${link("FIX-009", "u.md#fix-009-")}\n`,
+    });
+    expect(errors(dir)).toContain(
+      `  ERROR ${q("docs/specs/b.md")}:1: link text names ${q("FIX-009")}, which ${q(dest)} does not define`,
+    );
+    expect(errors(dir)).toContain(
+      `  ERROR ${q("docs/specs/b.md")}:2: link text names ${q("FIX-009")}, which ${q("u.md#fix-009-")} does not define`,
+    );
+  });
+
+  it("[GUARD-013] gives a heading of closing marks only no anchor", () => {
+    const dir = project(
+      doc("docs/specs/b.md", `## ##\n## ##\n${link("t", "#-1")}\n`),
+    );
+    expect(errors(dir)).toEqual([
+      `  ERROR ${q("docs/specs/b.md")}:3: link to ${q("#-1")}: no heading #${q("-1")}`,
+    ]);
+  });
+
+  it("[GUARD-013] reads a heading of 200,000 spaces and marks in linear time", () => {
+    // A quadratic pattern takes many times the test timeout at this size.
+    const gap = " ".repeat(200_000);
+    const marks = "#".repeat(200_000);
+    const dir = project(
+      doc(
+        "docs/specs/b.md",
+        `## a${gap}b\n## c${gap}${marks}d\n## e ${marks}${gap}\n${link("t", "#e")}\n`,
+      ),
+    );
+    expect(errors(dir)).toEqual([]);
+  });
+
   it("[GUARD-013] checks a link that is only an anchor against its own file", () => {
     const dir = project(
       doc(
@@ -676,6 +735,10 @@ describe("references [GUARD-013]", () => {
 
     it("[GUARD-013] defines the ID for link text", () => {
       expect(run(headed("### RULING-021\n"))).toEqual([]);
+    });
+
+    it("[GUARD-013] defines the ID of a heading with closing marks", () => {
+      expect(run(headed("### RULING-021 ###\n"))).toEqual([]);
     });
 
     it("[GUARD-013] defines no other ID", () => {
@@ -763,16 +826,16 @@ describe("the size budget [GUARD-014]", () => {
   const sized = (id: string, total: number) =>
     `- **[${id}]** ${words(total - 2)}\n`;
   const over = (id: string, n: number) =>
-    `  warn  ${q(id)} (${q(A)}) has ${n} words, over the 800-word budget`;
+    `  ERROR ${q(id)} (${q(A)}) has ${n} words, over the 800-word budget`;
 
-  it("[GUARD-014] warns above 800 words, counting the marker, and never fails", () => {
+  it("[GUARD-014] fails above 800 words, counting the marker", () => {
     const r = check(
       project({
         [A]: spec(sized("FIX-001", 801) + sized("FIX-002", 800)),
         [T]: cites("FIX-001", "FIX-002"),
       }),
     );
-    expect(r.status).toBe(0);
+    expect(r.status).toBe(1);
     expect(r.lines).toEqual([
       "spec-check: 2 requirement(s), 2 referenced by tests",
       over("FIX-001", 801),
@@ -790,11 +853,223 @@ describe("the size budget [GUARD-014]", () => {
       [T]: cites("FIX-001", "FIX-002", "FIX-003", "FIX-004"),
     });
     const r = check(dir);
-    expect(r.status).toBe(0);
+    expect(r.status).toBe(1);
     expect(r.lines).toEqual([
       "spec-check: 4 requirement(s), 4 referenced by tests",
-      `  warn  ${q("FIX-003")} (${q("docs/specs/b.md")}) has 811 words, over the 800-word budget`,
-      `  warn  ${q("FIX-004")} (${q("docs/specs/c.md")}) has 905 words, over the 800-word budget`,
+      `  ERROR ${q("FIX-003")} (${q("docs/specs/b.md")}) has 811 words, over the 800-word budget`,
+      `  ERROR ${q("FIX-004")} (${q("docs/specs/c.md")}) has 905 words, over the 800-word budget`,
     ]);
+  });
+});
+
+describe("test headers [GUARD-011]", () => {
+  const stale = (file: string, id: string) =>
+    `  ERROR ${q(file)}: the header names ${q(id)}, which no test in it cites`;
+  const run = (file: string, text: string, ids = ["FIX-001", "FIX-002"]) =>
+    check(
+      project({
+        [A]: spec(ids.map((id) => def(id)).join("")),
+        "test/all.test.ts": cites(...ids),
+        [file]: text,
+      }),
+      ["--quiet"],
+    );
+
+  it.each([
+    ["a bare ID", "// covers FIX-001\n"],
+    ["a bracketed ID", "// covers " + "[FIX" + "-001]\n"],
+    ["an ID in a block comment", "/**\n * covers FIX-001\n */\n"],
+    [
+      "an ID in a later comment",
+      "#!/usr/bin/env bun\n// a\n\n/* b */\n// FIX-001\n",
+    ],
+  ])(
+    "[GUARD-011] fails on a header that names %s no test cites",
+    (_, header) => {
+      const r = run(T, `${header}import x from "x";\n${cites("FIX-002")}`);
+      expect(r.lines).toEqual([stale(T, "FIX-001")]);
+      expect(r.status).toBe(1);
+    },
+  );
+
+  it("[GUARD-011] reads the hash comments of a Python test", () => {
+    const file = "test/test_a.py";
+    const r = run(file, `# FIX-001\nimport x\n# ${cites("FIX-002")}`);
+    expect(r.lines).toEqual([stale(file, "FIX-001")]);
+  });
+
+  it.each([
+    ["is cited by a later test", `// FIX-001\n${cites("FIX-001")}`],
+    [
+      "comes after the first statement",
+      "const a = 1; // FIX-001\n// FIX-001\n",
+    ],
+    ["is in a range with 'to'", '// FIX-001 to FIX-002\nimport x from "x";\n'],
+    ["is in a range with two dots", '// FIX-001..002\nimport x from "x";\n'],
+    [
+      "is in a range over two lines",
+      '// FIX-001 to\n// FIX-002\nimport x from "x";\n',
+    ],
+    ["is a ruling", '// RULING-001\nimport x from "x";\n'],
+  ])("[GUARD-011] accepts a header ID that %s", (_, text) => {
+    expect(run(T, text).lines).toEqual([]);
+  });
+
+  it.each([
+    ["no requirement's", "// Checks the SHA-256 digest of each file.\n"],
+    ["the guard spec's", "// The host side of GUARD-004.\n"],
+    ["a sibling's", "// The sibling rule MODEL-012 is checked there.\n"],
+  ])("[GUARD-011] ignores a header ID that is %s", (_, header) => {
+    const dir = project({
+      [A]: spec(def("FIX-001")),
+      "guard-git/docs/spec.md": def("GUARD-004"),
+      "sib/docs/specs/m.md": def("MODEL-012"),
+      [T]: `${header}${cites("FIX-001")}`,
+    });
+    expect(check(dir, ["--quiet", "--sibling", "other=sib"]).lines).toEqual([]);
+  });
+
+  it("[GUARD-011] fails on an undefined ID whose prefix a definition here uses", () => {
+    const r = run(T, `// Covers FIX-404.\n${cites("FIX-001")}`);
+    expect(r.lines).toEqual([stale(T, "FIX-404")]);
+  });
+
+  it("[GUARD-011] does not count the header's own citation as a test's", () => {
+    const r = run(T, `// ${cites("FIX-001")}`);
+    expect(r.lines).toEqual([stale(T, "FIX-001")]);
+  });
+});
+
+describe("ruling back-links [GUARD-013]", () => {
+  const RULINGS = "docs/rulings.md";
+  const entry = (ruling: string, implemented: string) =>
+    `### ${ruling}\n\nTitle.\n\n- **Implemented in:** ${implemented}\n- **Revisit when:** never; FIX-009.\n\n`;
+  const log = (implemented: string) =>
+    `# Rulings\n\n${entry("RULING-001", implemented)}`;
+  const missing = (id: string, ruling = "RULING-001", file = A) =>
+    `  ERROR ${q(id)} (${q(file)}) cites ${q(ruling)}, whose "Implemented in" does not name it`;
+  const run = (
+    body: string,
+    implemented: string,
+    ids = ["FIX-001"],
+    args: string[] = [],
+  ) =>
+    check(
+      project({
+        [A]: spec(body),
+        [RULINGS]: log(implemented),
+        [T]: cites(...ids),
+      }),
+      ["--quiet", ...args],
+    );
+  const toLog = link("RULING-001", "../rulings.md#ruling-001");
+
+  it.each([
+    ["a code span", "Choice (`RULING-001`)."],
+    ["a link", `See ${toLog}.`],
+    ["a sub-bullet", "text\n  - **Sub.** `RULING-001`"],
+  ])(
+    "[GUARD-013] fails on a ruling cited in %s that does not name the requirement",
+    (_, text) => {
+      const r = run(def("FIX-001", text), "FIX-002; other.");
+      expect(r.lines).toEqual([missing("FIX-001")]);
+      expect(r.status).toBe(1);
+    },
+  );
+
+  it.each([
+    ["alone", "FIX-001."],
+    [
+      "among other words and repositories",
+      "FIX-002; other-repo FIX-001 (the FIX check).",
+    ],
+    ["inside a range with 'to'", "FIX-000 to FIX-003."],
+    ["inside a range with two dots", "FIX-000..003."],
+    ["on a continuation line", "FIX-002,\n  and FIX-001."],
+  ])("[GUARD-013] accepts a requirement named %s", (_, implemented) => {
+    expect(run(def("FIX-001", "`RULING-001`"), implemented).lines).toEqual([]);
+  });
+
+  it.each([
+    ["a longer number", "FIX-001", "FIX-0011"],
+    ["another area with the same number", "FIX-001", "PRE-FIX-001"],
+  ])("[GUARD-013] does not take %s", (_, id, implemented) => {
+    const r = run(def(id, "`RULING-001`"), implemented, [id]);
+    expect(r.lines).toEqual([missing(id)]);
+  });
+
+  it.each([
+    ["a child for its parent", "FIX-001", "FIX-002"],
+    ["a parent for its child", "FIX-002", "FIX-001"],
+  ])("[GUARD-013] does not take %s", (_, citing, named) => {
+    const body = (id: string, text: string) =>
+      def(id, id === citing ? `${text} \`RULING-001\`` : text);
+    const r = run(
+      body("FIX-001", "Split into FIX-002.") + body("FIX-002", "One rule."),
+      `${named}.`,
+      ["FIX-001", "FIX-002"],
+    );
+    expect(r.lines).toEqual([missing(citing)]);
+  });
+
+  it.each([
+    ["a comment in a shell block", "```sh\n# a comment\n```"],
+    ["a heading in a tilde block", "~~~\n## Next\n### RULING-002\n~~~"],
+  ])("[GUARD-013] does not end an entry at %s", (_, block) => {
+    const r = run(
+      def("FIX-001", "`RULING-001`"),
+      `FIX-002.\n\n${block}\n\n- **Implemented in:** FIX-001.`,
+    );
+    expect(r.lines).toEqual([]);
+  });
+
+  it('[GUARD-013] reads no "Implemented in" line from a code fence', () => {
+    const r = run(
+      def("FIX-001", "`RULING-001`"),
+      "FIX-002.\n\n```\n- **Implemented in:** FIX-001.\n```",
+    );
+    expect(r.lines).toEqual([missing("FIX-001")]);
+  });
+
+  it.each([
+    ["a longer code span", "`### RULING-001: Title`"],
+    ["a longer number", "`RULING-0012`"],
+    ["a code fence", "\n```\nRULING-001\n```"],
+    ["strikethrough", "~~`RULING-001`~~"],
+    ["the next section", "\n## Next\n\n`RULING-001`"],
+  ])("[GUARD-013] reads no citation from %s", (_, text) => {
+    expect(run(def("FIX-001", text), "FIX-002.").lines).toEqual([]);
+  });
+
+  it("[GUARD-013] fails on a cited ruling that the log has no entry for", () => {
+    const r = run(def("FIX-001", "`RULING-002`"), "FIX-001.");
+    expect(r.lines).toEqual([
+      `  ERROR ${q("FIX-001")} (${q(A)}) cites ${q("RULING-002")}, which ${q(RULINGS)} has no entry for`,
+    ]);
+  });
+
+  it("[GUARD-013] ends an entry at the next heading of level 1 to 3", () => {
+    const r = check(
+      project({
+        [A]: spec(def("FIX-001", "`RULING-001`")),
+        [RULINGS]:
+          log("FIX-002.") + "## Other\n\n- **Implemented in:** FIX-001.\n",
+        [T]: cites("FIX-001"),
+      }),
+      ["--quiet"],
+    );
+    expect(r.lines).toEqual([missing("FIX-001")]);
+  });
+
+  it("[GUARD-013] reads the telescope sibling's log when the project has none, and nothing without it", () => {
+    const telescope = project({ [RULINGS]: log("FIX-002.") });
+    const dir = project({
+      [A]: spec(def("FIX-001", "`RULING-001`")),
+      [T]: cites("FIX-001"),
+    });
+    expect(check(dir, ["--quiet"]).lines).toEqual([]);
+    expect(
+      check(dir, ["--quiet", "--sibling", `telescope=${telescope}`]).lines,
+    ).toEqual([missing("FIX-001")]);
   });
 });

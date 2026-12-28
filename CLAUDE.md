@@ -43,6 +43,7 @@ bun install
 bun run validate              # validate sources/
 bun run validate:fixtures     # validate fixtures/sources/
 bun run test                  # vitest (tests cite [DATA-NNN] ids)
+bun run wf <command> [--help]  # guard-git's workflow commands: gate, t, show, mutate, commit, ship, land, ci-fail, wt
 bun run typecheck             # tsrs
 bun run lint                  # type-aware Oxlint and bun fmt --check together (fix: bun run format)
 bun run bundle                # dist/v1/ from sources/ (--include-fixtures for a preview)
@@ -87,6 +88,6 @@ bun run checks                # spec:check, release:check, lint, typecheck, vali
 
 ## Tooling
 
-- Set `DO_NOT_TRACK=1` in your shell so Bun uploads no crash reports (`bunfig.toml` sets `telemetry = false`, but the guards, the Claude Code hooks, the language-server wrapper and the schema install run Bun with an empty `--config` that skips it); CI sets it at workflow level.
+- Set `DO_NOT_TRACK=1` in your shell so Bun uploads no crash reports (`bunfig.toml` sets `telemetry = false`, but the guards, the Claude Code hook, the language-server wrapper and the schema install run Bun with an empty `--config` that skips it); CI sets it at workflow level.
 - Bun, Oxlint and tsrs (versions pinned in `package.json`; `tsrs-lint` runs the type-aware lint), `jq` and `bash` (the workflow tests), `/bin/dash` (the test stubs), `git`, `gh` and `tar` (the release scripts).
 - Run `scripts/setup-claude.sh` once per clone: it sets `core.hooksPath` to `guard-git/githooks` (the Claude Code hook blocks commits and branch moves until it is set) and installs the plugins enabled in `.claude/settings.json`.
