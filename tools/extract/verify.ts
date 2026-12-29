@@ -3,7 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
-import { headingLevelMatches, headingPrefixMatches } from "./book.ts";
+import {
+  headingLevelMatches,
+  headingPrefixMatches,
+  isEntryPath,
+} from "./book.ts";
+import { blocksDiffer } from "./profiles/excerpt.ts";
 import { DEFAULT_BOOKS_YAML, loadConfig } from "./config.ts";
 import { readManifest } from "./manifest.ts";
 import { defaultOut, mainRoot } from "./outdir.ts";
@@ -12,6 +17,7 @@ import type {
   Block,
   BlockKind,
   BooksConfig,
+  ExcerptEntry,
   ErrataLink,
   Glyph,
 } from "./types.ts";
@@ -368,6 +374,43 @@ function checkReserved(c: Corpus, config: BooksConfig): string[] {
   return failures;
 }
 
+/**
+ * With `config`, a built book that has `entries` holds a heading block of each, exactly the blocks its list pins, and no block outside them
+ * [EXTRACT-047]. Failures are `entries:<bookId>:<entry id> is not listed`, `entries:<bookId>:<heading> is missing` and
+ * `entries:<bookId>:<heading> differs from its listed blocks`.
+ */
+function checkEntries(c: Corpus, config: BooksConfig): string[] {
+  const failures = new Set<string>();
+  for (const book of config.books) {
+    const blocks = book.entries && c.blocks(book.id);
+    if (book.entries === undefined || blocks === undefined) continue;
+    const own = new Map<ExcerptEntry, Block[]>();
+    for (const b of blocks) {
+      const listed = book.entries.find(
+        (e) =>
+          isEntryPath(e, b.headings) &&
+          e.type === b.entryType &&
+          e.level === b.level &&
+          e.pdfPages.includes(b.pdfPage) &&
+          e.pdfPages.includes(b.pageEnd ?? b.pdfPage),
+      );
+      if (listed === undefined)
+        failures.add(`entries:${book.id}:${b.entry} is not listed`);
+      else own.set(listed, [...(own.get(listed) ?? []), b]);
+    }
+    for (const e of book.entries) {
+      const held = own.get(e) ?? [];
+      if (!held.some((b) => b.kind === "heading"))
+        failures.add(`entries:${book.id}:${e.heading} is missing`);
+      else if (blocksDiffer(held, e) !== undefined)
+        failures.add(
+          `entries:${book.id}:${e.heading} differs from its listed blocks`,
+        );
+    }
+  }
+  return [...failures];
+}
+
 /** Checks the built corpus at `corpus` against expectations; failures are `<name>: <what differed>` lines without corpus text. */
 export function verify(
   corpus: string,
@@ -376,17 +419,20 @@ export function verify(
   config?: BooksConfig,
 ): { passed: number; failures: string[] } {
   const c = new Corpus(corpus);
-  const reserved = config === undefined ? [] : checkReserved(c, config);
+  const fromConfig =
+    config === undefined
+      ? []
+      : [...checkReserved(c, config), ...checkEntries(c, config)];
   const failures = [
     ...expectations.map((e) => check(c, e)),
     ...text.map((t) => checkText(c, t)),
-    ...reserved,
+    ...fromConfig,
   ].filter((f): f is string => f !== undefined);
   return {
     passed:
       expectations.length +
       text.length -
-      failures.filter((f) => !reserved.includes(f)).length,
+      failures.filter((f) => !fromConfig.includes(f)).length,
     failures,
   };
 }

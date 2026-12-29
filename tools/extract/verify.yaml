@@ -1241,3 +1241,83 @@ expectations:
     pdfPage: 134
     kind: heading
     textSha: 4d61a4da
+  - name: excerpt-forager
+    book: pathfinder-player-core
+    find: "Forager"
+    headings: [Feats, Forager]
+    page: "256"
+    pdfPage: 257
+    kind: heading
+    textSha: "fe9102f2"
+  - name: excerpt-blessed-boundary
+    book: pathfinder-player-core
+    find: "Blessed Boundary"
+    headings: [Spells, Spells, Blessed Boundary]
+    page: "318"
+    pdfPage: 319
+    kind: heading
+    textSha: "7feee943"
+  - name: excerpt-divine-decree
+    book: pathfinder-player-core
+    find: "Divine Decree"
+    headings: [Spells, Spells, Divine Decree]
+    page: "325"
+    pdfPage: 326
+    kind: heading
+    textSha: "607a50c3"
+  - name: excerpt-ghostly-weapon
+    book: pathfinder-player-core
+    find: "Ghostly Weapon"
+    headings: [Spells, Spells, Ghostly Weapon]
+    page: "333"
+    pdfPage: 334
+    kind: heading
+    textSha: "dd821b63"
+  - name: excerpt-goblin-pox
+    book: pathfinder-player-core
+    find: "Goblin Pox"
+    headings: [Spells, Spells, Goblin Pox]
+    page: "333"
+    pdfPage: 334
+    kind: heading
+    textSha: "dfab99a0"
+  - name: excerpt-tangling-creepers
+    book: pathfinder-player-core
+    find: "Tangling Creepers"
+    headings: [Spells, Spells, Tangling Creepers]
+    page: "362"
+    pdfPage: 363
+    kind: heading
+    textSha: "4a21b393"
+  - name: excerpt-unfathomable-song
+    book: pathfinder-player-core
+    find: "Unfathomable Song"
+    headings: [Spells, Spells, Unfathomable Song]
+    page: "364"
+    pdfPage: 365
+    kind: heading
+    textSha: "22e0fc14"
+  - name: excerpt-wrathful-storm
+    book: pathfinder-player-core
+    find: "Wrathful Storm"
+    headings: [Spells, Spells, Wrathful Storm]
+    page: "369"
+    pdfPage: 370
+    kind: heading
+    textSha: "8cbcced9"
+  - name: excerpt-trait-table
+    book: pathfinder-player-core
+    id: pathfinder-player-core/spells/spells/unfathomable-song@p364#trait-line-1
+    headings: [Spells, Spells, Unfathomable Song]
+    page: "364"
+    pdfPage: 365
+    kind: trait-line
+    textSha: "2438f33a"
+  - name: excerpt-next-page
+    book: pathfinder-player-core
+    id: pathfinder-player-core/spells/spells/unfathomable-song@p364#rules-10
+    headings: [Spells, Spells, Unfathomable Song]
+    page: "365"
+    pdfPage: 366
+    kind: rules
+    textSha: "c7b149b6"

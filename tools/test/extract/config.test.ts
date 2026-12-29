@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { parse, stringify } from "yaml";
 import {
   bookFor,
   bookSettingsHash,
@@ -34,7 +35,7 @@ describe("books.yaml", () => {
 
   it("[EXTRACT-006] every entry has a 64-hex sha256, unique id and sha", () => {
     const { books, entryTypes } = loadConfig();
-    expect(books).toHaveLength(17);
+    expect(books).toHaveLength(18);
     expect(books.every((b) => /^[0-9a-f]{64}$/.test(b.sha256))).toBe(true);
     expect(new Set(books.map((b) => b.id)).size).toBe(books.length);
     expect(new Set(books.map((b) => b.sha256)).size).toBe(books.length);
@@ -69,6 +70,122 @@ describe("books.yaml keys", () => {
       ),
     );
     expect(() => loadConfig(file)).toThrow(/\.colour: expected a known key/);
+  });
+});
+
+describe("books.yaml entries", () => {
+  const bookId = "pathfinder-player-core";
+  /** books.yaml with the first listed entry of the excerpt book changed. */
+  const changed = (
+    change: (
+      first: Record<string, unknown>,
+      book: Record<string, unknown>,
+      books: Record<string, unknown>[],
+    ) => void,
+  ): (() => BooksConfig) => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
+    tmps.push(dir);
+    const doc = parse(readFileSync(YAML_PATH, "utf8")) as {
+      books: Record<string, Record<string, unknown>>;
+    };
+    const books = Object.values(doc.books);
+    const book = books.find((b) => b["id"] === bookId);
+    if (book === undefined) throw new Error("no excerpt book");
+    const entries = book["entries"] as Record<string, unknown>[];
+    change(entries[0] ?? {}, book, books);
+    const file = join(dir, "books.yaml");
+    writeFileSync(file, stringify(doc));
+    return () => loadConfig(file);
+  };
+
+  it("[EXTRACT-045] the Pathfinder Player Core lists its entries, each named by a registered book", () => {
+    const { books } = loadConfig();
+    const book = books.find((b) => b.id === bookId);
+    expect(book?.title).toBe("Pathfinder Player Core");
+    expect(book?.profile).toBe("excerpt");
+    expect(
+      book?.entries?.map((e) => `${e.heading} ${e.type} ${e.level}`).sort(),
+    ).toEqual([
+      "Blessed Boundary SPELL 6",
+      "Divine Decree SPELL 7",
+      "Forager FEAT 1",
+      "Ghostly Weapon SPELL 3",
+      "Goblin Pox SPELL 1",
+      "Tangling Creepers SPELL 6",
+      "Unfathomable Song SPELL 9",
+      "Wrathful Storm SPELL 9",
+    ]);
+    expect(books.filter((b) => b.entries !== undefined)).toEqual([book]);
+  });
+
+  it("[EXTRACT-045] an unchanged copy of the file loads", () => {
+    expect(changed(() => undefined)().books).toEqual(loadConfig().books);
+  });
+
+  it.each<[string, Record<string, unknown>, RegExp]>([
+    ["an unknown key", { note: "x" }, /entries\[0\]\.note: .*known key/],
+    ["no heading", { heading: undefined }, /entries\[0\]\.heading/],
+    ["an unknown type", { type: "SONG" }, /entries\[0\]\.type/],
+    ["a level that is not text", { level: 1 }, /entries\[0\]\.level/],
+    ["no pages", { pdfPages: [] }, /entries\[0\]\.pdfPages/],
+    ["pages with a gap", { pdfPages: [4, 6] }, /entries\[0\]\.pdfPages/],
+    ["pages out of order", { pdfPages: [5, 4] }, /entries\[0\]\.pdfPages/],
+    ["page 0", { pdfPages: [0] }, /entries\[0\]\.pdfPages/],
+    ["half a page", { pdfPages: [1.5] }, /entries\[0\]\.pdfPages/],
+    ["no level above it", { under: [] }, /entries\[0\]\.under/],
+    ["no block count", { blocks: undefined }, /entries\[0\]\.blocks:/],
+    ["no blocks", { blocks: 0 }, /entries\[0\]\.blocks:/],
+    ["half a block", { blocks: 1.5 }, /entries\[0\]\.blocks:/],
+    ["no hash", { blocksSha: undefined }, /entries\[0\]\.blocksSha:/],
+    ["a short hash", { blocksSha: "ab12" }, /entries\[0\]\.blocksSha:/],
+    ["no naming book", { namedIn: [] }, /entries\[0\]\.namedIn/],
+    [
+      "a naming book that is not registered",
+      { namedIn: [{ book: "lost-tome", page: "1" }] },
+      /entries\[0\]\.namedIn\[0\]\.book/,
+    ],
+    [
+      "the book itself as naming book",
+      { namedIn: [{ book: bookId, page: "1" }] },
+      /entries\[0\]\.namedIn\[0\]\.book/,
+    ],
+    [
+      "an errata document that is not registered",
+      { namedIn: [{ book: "player-core", page: "1", errata: "lost-tome" }] },
+      /entries\[0\]\.namedIn\[0\]\.errata/,
+    ],
+  ])("[EXTRACT-045] an entry with %s is rejected", (_, over, message) => {
+    expect(
+      changed((first) => {
+        Object.assign(first, over);
+        for (const k of Object.keys(first))
+          if (first[k] === undefined) delete first[k];
+      }),
+    ).toThrow(message);
+  });
+
+  it("[EXTRACT-045] a repeated heading is rejected", () => {
+    expect(
+      changed((first, book) => {
+        (book["entries"] as unknown[]).push({
+          ...first,
+          heading: (first["heading"] as string).toLowerCase(),
+        });
+      }),
+    ).toThrow(/entries\[8\]\.heading: .*repeats/);
+  });
+
+  it("[EXTRACT-045] entries go with the excerpt profile and with no other", () => {
+    expect(
+      changed((_, book) => {
+        delete book["entries"];
+      }),
+    ).toThrow(/\.entries/);
+    expect(
+      changed((_, book) => {
+        book["profile"] = "tagged";
+      }),
+    ).toThrow(/\.entries/);
   });
 });
 

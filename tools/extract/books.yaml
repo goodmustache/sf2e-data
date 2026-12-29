@@ -3,7 +3,8 @@
 # Folders under --pdfs that are never listed, hashed or read.
 skipDirs: [Supplement]
 
-# Registered PDFs, keyed by sha256. A PDF missing here still builds, with an id and title taken from its file name.
+# Registered PDFs, keyed by sha256. A PDF missing here still builds, with an id and title taken from its file name,
+# unless it is another copy of a book with `entries`, which is refused.
 books:
   3b63716ef53214ca0b19f8b5db3a696050ba442bfdfe88781b3a43b716bc4501:
     id: player-core
@@ -159,11 +160,104 @@ books:
     kind: scenario
     profile: scenario
 
+  # Only the listed entries are read. An entry is listed when a Starfinder book names it; `namedIn` says where.
+  cfd495629dafd2df653a57e6f8db51a128adeb6a0e48f9f03a3077b2a68ae175:
+    id: pathfinder-player-core
+    title: Pathfinder Player Core
+    kind: supplement
+    profile: excerpt
+    entries:
+      - heading: Forager
+        type: FEAT
+        level: "1"
+        pdfPages: [257]
+        under: [Feats]
+        blocks: 5
+        blocksSha: bf6fca091dca60b63cca555775fee8e660b9ecce312e182ff93575bc84601ed9
+        namedIn:
+          - { book: galactic-ancestries, page: "83" }
+      - heading: Blessed Boundary
+        type: SPELL
+        level: "6"
+        pdfPages: [319]
+        under: [Spells, Spells]
+        blocks: 12
+        blocksSha: 710786a112e1d76f69e3a53ede28d549a7244beb4962be9b94c6d17f6d6d92e9
+        namedIn:
+          - { book: player-core, page: "77" }
+      - heading: Divine Decree
+        type: SPELL
+        level: "7"
+        pdfPages: [326]
+        under: [Spells, Spells]
+        blocks: 11
+        blocksSha: b12b929011ed639a21266e1f248e37b5d9837186fcf61c10a54d74524893ac82
+        namedIn:
+          - { book: player-core, page: "77" }
+          - { book: player-core, page: "81" }
+      - heading: Ghostly Weapon
+        type: SPELL
+        level: "3"
+        pdfPages: [334]
+        under: [Spells, Spells]
+        blocks: 6
+        blocksSha: 51e2cbc5e6c90b24c4aa35ad0e2967e7b7fa9d7aff8fc9c353d1b04266e23ff6
+        namedIn:
+          - { book: player-core, page: "37", errata: player-core-errata }
+      - heading: Goblin Pox
+        type: SPELL
+        level: "1"
+        pdfPages: [334]
+        under: [Spells, Spells]
+        blocks: 11
+        blocksSha: 1275b0cc8fda2d9b7dbfc03522e5124cc1fa77d9dcfad25bc1bb0c1197478901
+        namedIn:
+          - { book: player-core, page: "38", errata: player-core-errata }
+      - heading: Tangling Creepers
+        type: SPELL
+        level: "6"
+        pdfPages: [363]
+        under: [Spells, Spells]
+        blocks: 6
+        blocksSha: 4284154c8b7c8c25972437c7b0171bc36dcb8831b88d99883b9346c238554024
+        namedIn:
+          - { book: galactic-ancestries, page: "79" }
+      - heading: Unfathomable Song
+        type: SPELL
+        level: "9"
+        pdfPages: [365, 366]
+        under: [Spells, Spells]
+        blocks: 16
+        blocksSha: 084e5466c5b0488d13194f742f63c49e390e0026e18064f1cddc1e55cb22e609
+        namedIn:
+          - { book: player-core, page: "120" }
+      - heading: Wrathful Storm
+        type: SPELL
+        level: "9"
+        pdfPages: [370]
+        under: [Spells, Spells]
+        blocks: 11
+        blocksSha: 7b425160358d11d3c373f6c8151eee21dd8374394bd91b201bd564b19c039a73
+        namedIn:
+          - { book: galaxy-guide, page: "123" }
+          - { book: player-core, page: "312" }
+
 # Per-profile settings. Geometry bands are fractions of page width (sideTabX) or height (the others) measured
 # from the bottom-left origin. The tagged bands are set for the 603x783 core page. The bands of the other
 # profiles are placeholders until a measurement run replaces them with the values their pages need.
 profiles:
   tagged:
+    bands:
+      {
+        sideTabX: 0.89,
+        headerY: 0.95785,
+        chapterTabY: 0.94508,
+        footerY: 0.05109,
+      }
+    glyphFont: Pathfinder-Icons
+    footerFont: Audiowide-Regular
+    styledHeadingFonts: [GoodOT-CondBold]
+  excerpt:
     bands:
       {
         sideTabX: 0.89,

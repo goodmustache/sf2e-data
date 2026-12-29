@@ -512,6 +512,70 @@ class PageB {
   }
 }
 
+/**
+ * A tagged book for the excerpt profile: 4 pages 603x783, printed 9 to 12. Page 1 is a chapter opening. Page 2 has the
+ * entries GLOW MITE SPELL 1, ASH VEIL SPELL 2 and MOON JAR CANTRIP 1. LAMP HYMN SPELL 3 starts on page 3, with its traits
+ * in a table, and ends on page 4 before NIGHT MOTH SPELL 5. `change` rewrites each printed heading and
+ * paragraph.
+ */
+export function excerptBook(
+  change: (text: string) => string = (t) => t,
+): FixtureDoc {
+  const pages = [1, 2, 3, 4].map((n) => new PageB(n));
+  const [p1, p2, p3, p4] = pages as [PageB, PageB, PageB, PageB];
+  const entry = (pb: PageB, text: string, y: number): FixtureStruct =>
+    pb.leaf("P", change(text), 60, y, "Heading", 12);
+  const body = (pb: PageB, text: string, y: number): FixtureStruct =>
+    pb.leaf("P", change(text), 60, y, "Body", 9);
+  const struct: FixtureStruct[] = [
+    p1.leaf("P", "HYMNS", 60, 600, "Heading", 24),
+    body(p1, "The opening page of the chapter is never read.", 500),
+    entry(p2, "GLOW MITE SPELL 1", 700),
+    p2.leaf("TraitLine", "LIGHT", 60, 685, "Heading", 7),
+    body(p2, "A mite of light circles the target until dawn.", 670),
+    entry(p2, "ASH VEIL SPELL 2", 600),
+    body(p2, "A veil of ash hides the target from every lamp.", 580),
+    entry(p2, "MOON JAR CANTRIP 1", 500),
+    body(p2, "The jar holds a sliver of moon for an hour.", 480),
+    entry(p3, "LAMP HYMN SPELL 3", 300),
+    {
+      role: "Table",
+      children: [
+        {
+          role: "TR",
+          children: [
+            p3.leaf("TD", "LIGHT", 60, 285, "Heading", 7),
+            p3.leaf("TD", "SONIC", 100, 285, "Heading", 7),
+          ],
+        },
+        {
+          role: "TR",
+          children: [
+            p3.leaf("TD", "UNCOMMON", 60, 273, "Heading", 7),
+            { role: "TD", children: [] },
+          ],
+        },
+      ],
+    },
+    body(p3, "Range 30 feet", 250),
+    body(p3, "You hum a tune that every lamp in the area repeats until", 235),
+    body(p4, "the lamps burn out.", 700),
+    body(p4, "Success The target hears one verse.", 685),
+    entry(p4, "NIGHT MOTH SPELL 5", 600),
+    body(p4, "A moth the size of a cart lands beside you.", 580),
+  ];
+  return {
+    tagged: true,
+    pages: pages.map((p) => ({ width: 603, height: 783, ops: p.ops })),
+    struct,
+    outline: [
+      { title: "Hymns", page: 1 },
+      { title: "Night Moth", page: 4 },
+    ],
+    pageLabels: [{ startPage: 1, first: 9 }],
+  };
+}
+
 const ONE = "\u0001";
 const TWO = "\u0002";
 

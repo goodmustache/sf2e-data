@@ -14,7 +14,13 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import { bookFor, bookSettingsHash, ID, settingsFor } from "./config.ts";
+import {
+  bookFor,
+  bookSettingsHash,
+  entriesHash,
+  ID,
+  settingsFor,
+} from "./config.ts";
 import { extractBook } from "./book.ts";
 import { linkErrata } from "./errata.ts";
 import {
@@ -27,6 +33,7 @@ import {
 import { guardOut } from "./outdir.ts";
 import { overridesHash, readOverrides } from "./overrides.ts";
 import { readPdf } from "./pdf/reader.ts";
+import { isCopyOf } from "./profiles/excerpt.ts";
 import { renderReadme } from "./readme.ts";
 import { STAGE_VERSIONS } from "./stages.ts";
 import { buildCorpusDb } from "./write/sqlite.ts";
@@ -50,6 +57,8 @@ export interface BuildDeps {
   probe: (
     pdf: string,
   ) => Promise<{ pages: number; width: number; height: number }>;
+  /** Every page's text, read only to recognise a copy of an excerpt book. */
+  text: (pdf: string) => Promise<string>;
 }
 
 export const realDeps: () => BuildDeps = () => ({
@@ -68,6 +77,10 @@ export const realDeps: () => BuildDeps = () => ({
       height: first?.height ?? 0,
     };
   },
+  text: async (pdf) =>
+    (await readPdf(pdf)).pages
+      .map((p) => p.items.map((i) => i.str).join(""))
+      .join("\n"),
 });
 
 export interface BuildOptions {
@@ -176,6 +189,21 @@ function buildKey(
     .digest("hex");
 }
 
+/** The excerpt book an unregistered PDF is another copy of, by its file name or else by its text, which is never read for a scenario [EXTRACT-046]. */
+async function copiedBook(
+  config: BooksConfig,
+  file: string,
+  derived: BookEntry,
+  text: () => Promise<string>,
+): Promise<BookEntry | undefined> {
+  const books = config.books.filter((b) => b.entries !== undefined);
+  if (books.length === 0) return undefined;
+  const named = books.find((b) => isCopyOf(b, file, ""));
+  if (named !== undefined || derived.profile === "scenario") return named;
+  const printed = await text();
+  return books.find((b) => isCopyOf(b, file, printed));
+}
+
 /** Builds the corpus: guard, scan, per-book extract with atomic renames, corpus-wide passes, README and manifest. */
 export async function build(
   opts: BuildOptions,
@@ -211,6 +239,29 @@ export async function build(
   const seenSha = new Map<string, string>();
   // Registered ids are claimed up front, so a registered book always keeps its id.
   const claimed = new Set(config.books.map((b) => b.id));
+  const excerpts = config.books.filter((b) => b.entries !== undefined);
+  const unrecorded = excerpts.filter(
+    ({ id }) => !before.has(id) && existsSync(join(out, id)),
+  );
+  const refused = new Set<BookEntry>();
+  const refusedFiles = new Set<string>();
+  /** Whether an earlier build may hold more of an excerpt book than its list allows now [EXTRACT-046]. */
+  const outsideList = (s: ManifestSource): boolean => {
+    const book = excerpts.find((b) => b.id === s.id);
+    if (book !== undefined)
+      return (
+        s.profile !== book.profile ||
+        s.entriesSha !== entriesHash(book.entries ?? [])
+      );
+    return (
+      refusedFiles.has(s.file) ||
+      excerpts.some(
+        (b) =>
+          b.sha256 === s.sha256 ||
+          (s.unregistered === true && isCopyOf(b, s.file, "")),
+      )
+    );
+  };
   let failed = false;
   const recordError = (file: string, message: string): void => {
     failed = true;
@@ -238,7 +289,25 @@ export async function build(
       let size: { pages: number; width: number; height: number } | undefined;
       if (entry === undefined) {
         size = await deps.probe(pdfPath);
-        entry = bookFor(config, sha256, file, size, realpathSync(pdfPath));
+        const derived = bookFor(
+          config,
+          sha256,
+          file,
+          size,
+          realpathSync(pdfPath),
+        );
+        const copied = await copiedBook(config, file, derived, () =>
+          deps.text(pdfPath),
+        );
+        if (copied !== undefined) {
+          refused.add(copied);
+          refusedFiles.add(file);
+          const message = `${file} is not built: it is a copy of ${copied.title} that is not registered, and only the entries listed for the registered copy may be read. Remove it from the PDF folder, or register its sha256 in tools/extract/books.yaml after checking each entry's page.`;
+          recordError(file, message);
+          log(`error ${file}: ${message}`);
+          continue;
+        }
+        entry = derived;
         if (claimed.has(entry.id))
           entry = { ...entry, id: `${entry.id}-${sha256.slice(0, 8)}` };
         claimed.add(entry.id);
@@ -298,6 +367,9 @@ export async function build(
           pdfPages: size.pages,
           pageMap: result.pageMap,
           buildKey: key,
+          ...(entry.entries === undefined
+            ? {}
+            : { entriesSha: entriesHash(entry.entries) }),
           stages: { ...STAGE_VERSIONS },
           counts,
           needsReview: result.report.needsReview,
@@ -320,17 +392,36 @@ export async function build(
         entry === undefined
           ? [...before.values()].find((s) => s.file === file)
           : before.get(entry.id);
-      if (keep !== undefined && !manifest.sources.some((s) => s.id === keep.id))
+      if (
+        keep !== undefined &&
+        !outsideList(keep) &&
+        !manifest.sources.some((s) => s.id === keep.id)
+      )
         manifest.sources.push(keep);
       recordError(file, messageOf(e));
       log(`error ${entry?.id ?? file}: ${messageOf(e)}`);
     }
   }
 
+  // The registered copy's folder stays when an unregistered copy has taken its file's place.
+  for (const { id } of refused) {
+    const old = before.get(id);
+    if (
+      old !== undefined &&
+      !outsideList(old) &&
+      !manifest.sources.some((s) => s.id === id)
+    )
+      manifest.sources.push(old);
+  }
   const present = new Set(manifest.sources.map((s) => s.id));
-  for (const id of before.keys()) {
+  for (const id of [...before.keys(), ...unrecorded.map((b) => b.id)]) {
     if (!present.has(id))
       rmSync(join(out, id), { recursive: true, force: true });
+  }
+  // The writers below replace these files only when they succeed, so text outside a list goes first.
+  if (unrecorded.length > 0 || [...before.values()].some(outsideList)) {
+    for (const f of ["corpus.sqlite", "errata.jsonl"])
+      rmSync(join(out, f), { force: true });
   }
 
   try {

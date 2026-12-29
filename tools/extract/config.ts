@@ -6,6 +6,8 @@ import { parse } from "yaml";
 import type {
   BookEntry,
   BooksConfig,
+  ExcerptEntry,
+  NamedIn,
   OutlineCorrection,
   OutlineRef,
   Profile,
@@ -19,6 +21,7 @@ const PROFILES: readonly Profile[] = [
   "web",
   "sheet",
   "map",
+  "excerpt",
 ];
 const KINDS: readonly SourceKind[] = [
   "core",
@@ -152,6 +155,103 @@ function correction(v: unknown, path: string): OutlineCorrection {
   return out;
 }
 
+/** One entry of an `excerpt` book, checked on its own. */
+function excerptEntry(v: unknown, path: string): ExcerptEntry {
+  const o = obj(v, path);
+  noExtra(o, path, [
+    "heading",
+    "type",
+    "level",
+    "pdfPages",
+    "under",
+    "blocks",
+    "blocksSha",
+    "namedIn",
+  ]);
+  const pdfPages = list(o["pdfPages"], `${path}.pdfPages`, num);
+  const first = pdfPages[0];
+  if (
+    first === undefined ||
+    !Number.isInteger(first) ||
+    first < 1 ||
+    pdfPages.some((p, i) => p !== first + i)
+  )
+    fail(`${path}.pdfPages`, "consecutive PDF page numbers, first to last");
+  const level = str(o["level"], `${path}.level`);
+  if (!/^\d+$/.test(level)) fail(`${path}.level`, "a whole number in quotes");
+  const under = list(o["under"], `${path}.under`, str);
+  if (under.length === 0) fail(`${path}.under`, "at least one printed level");
+  const blocks = num(o["blocks"], `${path}.blocks`);
+  if (!Number.isInteger(blocks) || blocks < 1)
+    fail(`${path}.blocks`, "how many blocks the entry has");
+  const blocksSha = str(o["blocksSha"], `${path}.blocksSha`);
+  if (!/^[0-9a-f]{64}$/.test(blocksSha))
+    fail(`${path}.blocksSha`, "a sha256 in lowercase hex");
+  const namedIn = list(o["namedIn"], `${path}.namedIn`, (x, p): NamedIn => {
+    const n = obj(x, p);
+    noExtra(n, p, ["book", "page", "errata"]);
+    return {
+      book: str(n["book"], `${p}.book`),
+      page: str(n["page"], `${p}.page`),
+      ...(n["errata"] === undefined
+        ? {}
+        : { errata: str(n["errata"], `${p}.errata`) }),
+    };
+  });
+  if (namedIn.length === 0)
+    fail(`${path}.namedIn`, "at least one book that names the entry");
+  return {
+    heading: str(o["heading"], `${path}.heading`),
+    type: str(o["type"], `${path}.type`),
+    level,
+    pdfPages,
+    under,
+    blocks,
+    blocksSha,
+    namedIn,
+  };
+}
+
+/** The `entries` of a book, which the `excerpt` profile needs and no other may have [EXTRACT-045]. */
+function excerptEntries(
+  v: unknown,
+  path: string,
+  profile: Profile,
+): ExcerptEntry[] | undefined {
+  if (profile !== "excerpt") {
+    if (v !== undefined) fail(path, "no entries unless the profile is excerpt");
+    return undefined;
+  }
+  const entries = list(v, path, excerptEntry);
+  if (entries.length === 0) fail(path, "at least one entry");
+  const seen = new Set<string>();
+  entries.forEach((e, i) => {
+    const key = slug(e.heading);
+    if (seen.has(key))
+      fail(`${path}[${i}].heading`, `a unique heading (${e.heading} repeats)`);
+    seen.add(key);
+  });
+  return entries;
+}
+
+/** Checks each listed entry's type and the books it names against the rest of the file. */
+function checkExcerpts(books: BookEntry[], entryTypes: string[]): void {
+  const naming = books.filter((b) => b.entries === undefined).map((b) => b.id);
+  for (const b of books) {
+    b.entries?.forEach((e, i) => {
+      const path = `books.${b.sha256}.entries[${i}]`;
+      oneOf(e.type, `${path}.type`, entryTypes);
+      e.namedIn.forEach((n, j) => {
+        for (const k of ["book", "errata"] as const) {
+          const id = n[k];
+          if (id !== undefined && !naming.includes(id))
+            fail(`${path}.namedIn[${j}].${k}`, "the id of a registered book");
+        }
+      });
+    });
+  }
+}
+
 function book(sha: string, v: unknown, path: string): BookEntry {
   if (!SHA.test(sha)) fail(path, "a 64-hex sha256 key");
   const o = obj(v, path);
@@ -167,6 +267,7 @@ function book(sha: string, v: unknown, path: string): BookEntry {
     "ocrPages",
     "outline",
     "settings",
+    "entries",
   ]);
   const id = str(o["id"], `${path}.id`);
   if (!ID.test(id)) fail(`${path}.id`, "only a-z, 0-9 and -");
@@ -190,6 +291,12 @@ function book(sha: string, v: unknown, path: string): BookEntry {
     entry.outline = list(o["outline"], `${path}.outline`, correction);
   if (o["settings"] !== undefined)
     entry.settings = settings(o["settings"], `${path}.settings`, true);
+  const entries = excerptEntries(
+    o["entries"],
+    `${path}.entries`,
+    entry.profile,
+  );
+  if (entries !== undefined) entry.entries = entries;
   return entry;
 }
 
@@ -216,10 +323,12 @@ export function loadConfig(path: string = DEFAULT_BOOKS_YAML): BooksConfig {
     ) as ProfileSettings;
   for (const k of Object.keys(profilesNode))
     oneOf(k, `profiles.${k}`, PROFILES);
+  const entryTypes = list(root["entryTypes"], "entryTypes", str);
+  checkExcerpts(books, entryTypes);
   return {
     books,
     profiles,
-    entryTypes: list(root["entryTypes"], "entryTypes", str),
+    entryTypes,
     keepCaps: list(root["keepCaps"], "keepCaps", str),
     reservedHeadings: list(root["reservedHeadings"], "reservedHeadings", str),
     skipDirs:
@@ -272,6 +381,11 @@ function canonical(v: unknown): string {
       .join(",")}}`;
   }
   return JSON.stringify(v) ?? "null";
+}
+
+/** Hash of an excerpt book's list of entries [EXTRACT-046]. */
+export function entriesHash(entries: readonly ExcerptEntry[]): string {
+  return createHash("sha256").update(canonical(entries)).digest("hex");
 }
 
 /** Hash of every books.yaml setting that applies to one book. */

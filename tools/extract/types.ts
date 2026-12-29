@@ -2,7 +2,8 @@
 export type Glyph =
   "one-action" | "two-actions" | "three-actions" | "reaction" | "free-action";
 export type Bbox = readonly [x0: number, y0: number, x1: number, y1: number]; // PDF user space, origin bottom-left
-export type Profile = "tagged" | "scenario" | "web" | "sheet" | "map";
+export type Profile =
+  "tagged" | "scenario" | "web" | "sheet" | "map" | "excerpt";
 export type SourceKind =
   "core" | "adventure" | "errata" | "faq" | "blog" | "scenario" | "supplement";
 export type BlockKind =
@@ -165,6 +166,23 @@ export interface OutlineCorrection extends OutlineRef {
   as?: string;
   under?: OutlineRef;
 }
+/** Where a Starfinder book names an excerpt entry; `errata` is the document that added the name to that page. */
+export interface NamedIn {
+  book: string;
+  page: string;
+  errata?: string;
+}
+/** One entry that the `excerpt` profile reads [EXTRACT-045]. */
+export interface ExcerptEntry {
+  heading: string;
+  type: string;
+  level: string;
+  pdfPages: number[];
+  /** The printed levels above the entry, in title case. */ under: string[];
+  /** How many blocks the entry has. */ blocks: number;
+  /** The hash of those blocks' kinds, text and table cells, in order. */ blocksSha: string;
+  namedIn: NamedIn[];
+}
 export interface BookEntry {
   sha256: string;
   id: string;
@@ -177,6 +195,7 @@ export interface BookEntry {
   sheetPages?: number[];
   ocrPages?: number[];
   outline?: OutlineCorrection[];
+  /** The only entries read from an `excerpt` book. */ entries?: ExcerptEntry[];
   /** Per-book values merged over the profile's (measured fonts, bands). */
   settings?: Partial<ProfileSettings>;
   unregistered?: boolean;
@@ -232,6 +251,7 @@ export interface ManifestSource {
   pdfPages: number;
   pageMap: PageMap;
   buildKey: string;
+  /** The hash of the `entries` an excerpt book was built with. */ entriesSha?: string;
   stages: Record<string, number>;
   counts: Record<string, number>;
   needsReview: number;
