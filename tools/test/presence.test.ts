@@ -106,6 +106,15 @@ describe("presence table", () => {
     ]);
   });
 
+  it("[DATA-002] a number set to 0 is present, and an unset one is missing", () => {
+    const slots = sample(messageDesc("SpellSlots"));
+    expect(presenceErrors("SpellSlots", { ...slots, rank: 0 })).toEqual([]);
+    delete slots["rank"];
+    expect(presenceErrors("SpellSlots", slots, { label: "x" })).toEqual([
+      "x is missing required field `rank`",
+    ]);
+  });
+
   it("[DATA-002] nested messages are walked, with the JSON path", () => {
     const entity = {
       id: "feat.a",

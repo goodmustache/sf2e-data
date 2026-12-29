@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027).
+// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027, DATA-041).
 //
 // Usage: bun tools/validate.ts <root> [--fixtures]
 //
@@ -50,6 +50,7 @@ import {
   itemSlotErrors,
   presetChoiceErrors,
   spellcastingErrors,
+  spellEntryErrors,
 } from "./refs.ts";
 import {
   applyPatch,
@@ -586,7 +587,7 @@ export function crossFileChecks(
     add(wholeEntityErrors(after).map((message) => ({ path, message })));
   }
 
-  // DATA-014: spellcasting ids in the final state.
+  // DATA-014 and DATA-041: spellcasting ids and the references to them, in the final state.
   const skippedEntities = skipped
     .flatMap((r) => [
       ...r.entities.map((e): unknown => e.data),
@@ -597,6 +598,7 @@ export function crossFileChecks(
   for (const e of skippedEntities)
     grantedSpellcastingIds(e).forEach((id) => tolerated.add(id));
   add(spellcastingErrors(final, tainted, tolerated));
+  add(spellEntryErrors(final, tainted, tolerated));
   // DATA-013: preset choice ids resolve in the granted entity or built-in item, in the final state.
   add(presetChoiceErrors(final, tainted));
   // DATA-015: items and the slots they go into, in the final state.
