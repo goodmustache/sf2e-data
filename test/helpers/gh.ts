@@ -21,6 +21,7 @@ export interface StubRelease {
   id: number;
   tag_name: string;
   draft?: boolean;
+  prerelease?: boolean;
   assets: StubAsset[];
 }
 
@@ -37,6 +38,8 @@ export interface GhState {
   repos: Record<string, StubRepo>;
   /** Calls whose argv, joined by spaces, matches `match` fail with this HTTP status. */
   fail?: { match: string; status: number; message?: string }[];
+  /** Fixed answers, printed as they are, by path without its query. */
+  raw?: Record<string, string>;
 }
 
 /**
@@ -77,6 +80,10 @@ for (let i = 1; i < argv.length; i++) {
   else die("unknown flag " + a);
 }
 const [url] = rest[0].split("?");
+if (state.raw && Object.hasOwn(state.raw, url)) {
+  process.stdout.write(state.raw[url]);
+  process.exit(0);
+}
 const m0 = /^repos\\/([^/]+\\/[^/]+)\\/(.+)$/.exec(url);
 if (!m0) die("unexpected path " + url);
 const key = Object.keys(state.repos).find((k) => k.toLowerCase() === m0[1].toLowerCase());
@@ -92,7 +99,11 @@ const pages = (items) => {
 };
 const published = (tag) => repo.releases.find((r) => !r.draft && r.tag_name === tag);
 let m;
-if ((m = /^git\\/ref\\/(.+)$/.exec(p))) {
+if ((m = /^git\\/matching-refs\\/(.+)$/.exec(p))) {
+  pages(Object.keys(repo.refs).filter((r) => r.startsWith(m[1])).map((r) => ({ ref: "refs/" + r, object: repo.refs[r] })));
+} else if (p === "releases") {
+  pages(repo.releases.map((r) => ({ ...r, assets: r.assets.map(({ text, ...a }) => a) })));
+} else if ((m = /^git\\/ref\\/(.+)$/.exec(p))) {
   if (!repo.refs[m[1]]) httpError(404, "Not Found");
   out({ ref: "refs/" + m[1], object: repo.refs[m[1]] });
 } else if ((m = /^git\\/tags\\/(.+)$/.exec(p))) {

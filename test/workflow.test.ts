@@ -76,6 +76,7 @@ const PIN_COMMIT = "c".repeat(40);
 const UPSTREAMS = '"$RUNNER_TEMP/upstreams.json"';
 const upstreamRun = (channel: string) =>
   `bun scripts/upstream.mjs install --channel ${channel} --out ${UPSTREAMS}`;
+const ORDER_RUN = `bun scripts/schema-order.mjs check --upstreams ${UPSTREAMS} --rebuild "$REBUILD"`;
 const UPSTREAM_ENV = {
   GH_TOKEN: "${{ github.token }}",
   SF2E_SCHEMA_REPO: "${{ vars.SF2E_SCHEMA_REPO }}",
@@ -708,20 +709,23 @@ describe("builds", () => {
       const job = jobs[`build-${channel}`]!;
       expect(job["timeout-minutes"]).toBe(15);
       const runs = job.steps.flatMap((s) => (s.run ? [s.run.trim()] : []));
-      expect(runs.slice(0, 6)).toEqual([
+      const before = [
         NO_NODE.trim(),
         REPO_GUARD,
         upstreamRun(channel),
+        ...(channel === "semver" ? [ORDER_RUN] : []),
         ...CHECKS,
-      ]);
-      expect(runs).toHaveLength(8);
+      ];
+      expect(runs.slice(0, before.length)).toEqual(before);
+      const [site, archive, ...rest] = runs.slice(before.length);
+      expect(rest).toEqual([]);
       expect(job.steps.find((s) => s.run === DATA_CHECKS)?.name).toBe(
         "Validate the data",
       );
-      expect(runs[6]).toContain(
+      expect(site).toContain(
         `bun scripts/build-site.mjs --channel ${channel} --commit "${channel === "delta" ? "$GITHUB_SHA" : "$commit"}" --upstreams ${UPSTREAMS} --out _site`,
       );
-      expect(runs[7]).toBe(
+      expect(archive).toBe(
         channel === "delta"
           ? 'bun scripts/build-archive.mjs --site _site --prefix "sf2e-data-$GITHUB_SHA" --out _out/sf2e-data.tar.gz'
           : 'bun scripts/build-archive.mjs --site _site --prefix "sf2e-data-$TAG" --out "_out/sf2e-data-$TAG.tar.gz"',
@@ -939,6 +943,114 @@ describe("builds", () => {
       );
     },
   );
+
+  it("[RELEASE-017] build-semver checks the release order right after the schema install", () => {
+    const steps = jobs["build-semver"]!.steps;
+    const i = steps.findIndex((s) => s.name === "Install the schema");
+    expect(steps[i + 1]).toEqual({
+      name: "Check the release order",
+      env: {
+        GH_TOKEN: "${{ github.token }}",
+        REBUILD:
+          "${{ needs.plan-semver.outputs.rebuild == 'true' && 'true' || 'false' }}",
+      },
+      run: ORDER_RUN,
+    });
+  });
+
+  it.each([
+    ["true", "true"],
+    ["false", "false"],
+    ["", "false"],
+  ])(
+    "[RELEASE-017] the rebuild output %j reaches the check as %s",
+    (rebuild, expected) => {
+      const step = jobs["build-semver"]!.steps.find(
+        (s) => s.name === "Check the release order",
+      )!;
+      expect(
+        interpolate(step.env!["REBUILD"], {
+          needs: { "plan-semver": { outputs: { rebuild } } },
+        }),
+      ).toBe(expected);
+    },
+  );
+
+  /** `o/telescope` with a live release built with the schema `ref`. */
+  const telescopeRepo = (ref: string): Partial<State> => ({
+    releases: [
+      {
+        id: 80,
+        tag_name: "v3.0.0",
+        draft: false,
+        prerelease: false,
+        assets: [
+          { id: 81, name: "site.tar.gz", state: "uploaded" },
+          {
+            id: 82,
+            name: "version.json",
+            state: "uploaded",
+            text: JSON.stringify({
+              channel: "semver",
+              version: "3.0.0",
+              commit: PIN_COMMIT,
+              upstreams: {
+                "sf2e-schema": { repo: SCHEMA, ref, commit: PIN_COMMIT },
+              },
+            }),
+          },
+        ],
+      },
+    ],
+  });
+  const line = (version: string) => version.split(".").slice(0, 2).join(".");
+  /** Runs build-semver with a telescope whose live release has the schema `ref`. */
+  const buildAgainst = async (ref: string, rebuild = "false") => {
+    const { work, runSha } = dataRepo();
+    return runJob({
+      job: "build-semver",
+      shell: shells[0]!,
+      work,
+      sha: runSha,
+      needs: {
+        "plan-semver": {
+          outputs: {
+            release: String(rebuild !== "true"),
+            rebuild,
+            tag: "v1.2.3",
+          },
+        },
+      },
+      state: {
+        repos: { [SCHEMA]: schemaRepo(), "o/telescope": telescopeRepo(ref) },
+      },
+    });
+  };
+
+  it("[RELEASE-017] build-semver builds a version on the schema line of o/telescope's live release", async () => {
+    const r = await buildAgainst(`v${INSTALLED}`);
+    expect(r.failed, r.output).toBeUndefined();
+    expect(r.output).not.toContain("::notice::");
+    expect(Object.keys(r.uploads)).toEqual(["semver"]);
+  });
+
+  it("[RELEASE-017] build-semver stops before the checks on a line o/telescope's live release doesn't support", async () => {
+    const r = await buildAgainst("v0.1.0");
+    expect(r.failed).toBe("Check the release order");
+    expect(r.output).toContain(
+      `schema-order: this version is built with schema ${line(INSTALLED)}, but telescope v3.0.0 supports only 0.1\n`,
+    );
+    expect(r.bun.at(-1)!.argv).toContain("install");
+    expect(r.uploads).toEqual({});
+  });
+
+  it("[RELEASE-017] build-semver rebuilds on any line", async () => {
+    const r = await buildAgainst("v0.1.0", "true");
+    expect(r.failed, r.output).toBeUndefined();
+    expect(r.output).toContain(
+      "::notice::the release order is not checked on a rebuild",
+    );
+  });
 
   it.each(["delta", "semver"])(
     "[RELEASE-011] build-%s stops before bun install when the schema can't be resolved",
@@ -2148,14 +2260,17 @@ describe("upstream steps [RELEASE-006]", () => {
     },
   );
 
-  it.each(["build-delta", "build-semver"])(
-    "[RELEASE-006] %s passes the upstream file to exactly one step",
-    (name) => {
+  it.each([
+    ["build-delta", ["Build the site"]],
+    ["build-semver", ["Check the release order", "Build the site"]],
+  ])(
+    "[RELEASE-006] [RELEASE-017] %s passes the upstream file only to the steps %j",
+    (name, steps) => {
       expect(
         jobs[name]!.steps.filter((s) =>
           s.run?.includes(`--upstreams ${UPSTREAMS}`),
-        ),
-      ).toHaveLength(1);
+        ).map((s) => s.name),
+      ).toEqual(steps);
     },
   );
 });
@@ -2293,6 +2408,11 @@ describe("fork independence [RELEASE-006]", () => {
         env: TOKEN,
         outside: false,
       },
+      {
+        at: "publish.yml build-semver: Check the release order",
+        env: TOKEN,
+        outside: false,
+      },
       { at: "publish.yml publish-semver", env: TOKEN, outside: false },
       {
         at: "publish.yml deploy: Assemble the site",
@@ -2332,6 +2452,7 @@ describe("fork independence [RELEASE-006]", () => {
         "delta.mjs",
         "pages.mjs",
         "release.mjs",
+        "schema-order.mjs",
         "upstream-request.mjs",
         "upstream.mjs",
       ]),

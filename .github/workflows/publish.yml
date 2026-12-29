@@ -432,6 +432,12 @@ jobs:
           SF2E_SCHEMA_VERSION: ${{ vars.SF2E_SCHEMA_VERSION }}
         run: bun scripts/upstream.mjs install --channel semver --out "$RUNNER_TEMP/upstreams.json"
 
+      - name: Check the release order
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBUILD: ${{ needs.plan-semver.outputs.rebuild == 'true' && 'true' || 'false' }}
+        run: bun scripts/schema-order.mjs check --upstreams "$RUNNER_TEMP/upstreams.json" --rebuild "$REBUILD"
+
       - name: Typecheck
         run: bun run typecheck
 
