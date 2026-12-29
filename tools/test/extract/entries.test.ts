@@ -44,6 +44,7 @@ const config = {
     web: settings,
     sheet: settings,
     map: settings,
+    excerpt: settings,
   },
   entryTypes: TYPES,
   keepCaps: [],

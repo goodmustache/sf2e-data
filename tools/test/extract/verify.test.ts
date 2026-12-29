@@ -39,10 +39,12 @@ import type {
   Block,
   BookEntry,
   BooksConfig,
+  ExcerptEntry,
   ProfileSettings,
   RunFn,
 } from "../../extract/types.ts";
 import { cleanupFixtures, taggedBook, writeFixture } from "../pdf-fixture.ts";
+import { EXCERPT, pinsOf } from "./helpers-corpus.ts";
 
 // Tests here start processes, which can take seconds on a slow CI runner.
 vi.setConfig({ testTimeout: 30_000 });
@@ -599,5 +601,134 @@ describe("extract:verify", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("extract:verify on an excerpt book", () => {
+  const [mite, hymn] = EXCERPT as [ExcerptEntry, ExcerptEntry];
+  const TABLE = [["a", "b"]];
+  const book: BookEntry = {
+    sha256: "1".repeat(64),
+    id: "hymnal",
+    title: "Fixture Hymnal",
+    kind: "supplement",
+    profile: "excerpt",
+    entries: [
+      { ...mite, ...pinsOf([["heading", "x"]]) },
+      {
+        ...hymn,
+        ...pinsOf([
+          ["heading", "x"],
+          ["rules", "y"],
+          ["table", "a b", TABLE],
+        ]),
+      },
+    ],
+  };
+  const heading = (
+    name: string,
+    over: Partial<Block> = {},
+  ): Partial<Block> => ({
+    id: `hymnal/hymns/hymns/${name}#heading-1`,
+    entry: `hymnal/hymns/hymns/${name}`,
+    headings: ["Hymns", "Hymns", name],
+    kind: "heading",
+    entryType: "SPELL",
+    level: "1",
+    pdfPage: 2,
+    text: "x",
+    ...over,
+  });
+  const listed = (): Partial<Block>[] => [
+    heading("Glow Mite"),
+    heading("Lamp Hymn", { level: "3", pdfPage: 3 }),
+    heading("Lamp Hymn", {
+      level: "3",
+      pdfPage: 4,
+      kind: "rules",
+      text: "y",
+    }),
+    heading("Lamp Hymn", {
+      level: "3",
+      pdfPage: 4,
+      kind: "table",
+      text: "a b",
+      cells: TABLE,
+    }),
+  ];
+  const DIFFERS = "entries:hymnal:Lamp Hymn differs from its listed blocks";
+  const failuresOf = (rows: Partial<Block>[] | undefined): string[] => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
+    try {
+      if (rows !== undefined) {
+        mkdirSync(join(dir, "hymnal"));
+        writeFileSync(
+          join(dir, "hymnal", "blocks.jsonl"),
+          rows.map((r) => `${JSON.stringify(r)}\n`).join(""),
+        );
+      }
+      return verify(dir, [], [], {
+        ...base,
+        reservedHeadings: [],
+        books: [book],
+      }).failures;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it("[EXTRACT-047] passes when the book holds its listed entries and nothing else, or isn't built", () => {
+    expect(failuresOf(listed())).toEqual([]);
+    expect(failuresOf(undefined)).toEqual([]);
+  });
+
+  it.each<[string, Partial<Block>]>([
+    ["another entry", heading("Ash Veil")],
+    [
+      "a listed name under another path",
+      heading("x", { headings: ["Hymns", "Glow Mite"] }),
+    ],
+    [
+      "a level below a listed entry",
+      heading("x", { headings: ["Hymns", "Hymns", "Glow Mite", "Verse"] }),
+    ],
+    ["another page", heading("Glow Mite", { pdfPage: 3 })],
+    ["a run onto another page", heading("Glow Mite", { pageEnd: 3 })],
+    ["another type", heading("Glow Mite", { entryType: "FEAT" })],
+    ["another level", heading("Glow Mite", { level: "2" })],
+  ])("[EXTRACT-047] a block of %s fails, by its entry id", (_, extra) => {
+    expect(failuresOf([...listed(), extra])).toEqual([
+      `entries:hymnal:${extra.entry} is not listed`,
+    ]);
+  });
+
+  it("[EXTRACT-047] a listed entry with no heading block fails", () => {
+    expect(failuresOf(listed().slice(1))).toEqual([
+      "entries:hymnal:Glow Mite is missing",
+    ]);
+    expect(failuresOf([])).toHaveLength(2);
+  });
+
+  it("[EXTRACT-047] a listed entry with text but no heading block is missing", () => {
+    const rows = listed();
+    rows.splice(1, 1);
+    expect(failuresOf(rows)).toEqual(["entries:hymnal:Lamp Hymn is missing"]);
+  });
+
+  it.each<[string, (rows: Partial<Block>[]) => void]>([
+    ["an added", (rows) => rows.push({ ...rows[2], text: "z" })],
+    ["a repeated", (rows) => rows.push({ ...rows[2] })],
+    ["a removed", (rows) => rows.pop()],
+    ["a moved", (rows) => rows.push(...rows.splice(2, 1))],
+    ["a reworded", (rows) => (rows[2] = { ...rows[2], text: "Y" })],
+    ["a reclassed", (rows) => (rows[2] = { ...rows[2], kind: "outcome" })],
+    [
+      "a table with changed cells and the same text",
+      (rows) => (rows[3] = { ...rows[3], cells: [["a b"]] }),
+    ],
+  ])("[EXTRACT-047] %s block fails, naming the entry only", (_, change) => {
+    const rows = listed();
+    change(rows);
+    expect(failuresOf(rows)).toEqual([DIFFERS]);
   });
 });

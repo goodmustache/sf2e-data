@@ -6,6 +6,8 @@ import { escapeForLog, escapeRegExp } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { quoted, wording } from "../../test/helpers/wording.ts";
 import { FIXTURE_ROOT } from "../bundle.ts";
+import type { loadConfig } from "../extract/config.ts";
+import type { ExcerptEntry } from "../extract/types.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
 import {
   asRoot,
@@ -25,6 +27,26 @@ import {
 vi.setConfig({ testTimeout: 30_000 });
 
 const REPO = join(import.meta.dirname, "..", "..");
+/** Entries that replace the excerpt books' own lists, while set. */
+const lists = vi.hoisted(() => ({
+  entries: undefined as ExcerptEntry[] | undefined,
+}));
+vi.mock("../extract/config.ts", async (original) => {
+  const real = await original<{ loadConfig: typeof loadConfig }>();
+  return {
+    ...real,
+    loadConfig: (...args: Parameters<typeof loadConfig>) => {
+      const config = real.loadConfig(...args);
+      const { entries } = lists;
+      if (entries === undefined) return config;
+      const books = config.books.map((b) =>
+        b.entries === undefined ? b : { ...b, entries },
+      );
+      return { ...config, books };
+    },
+  };
+});
+
 const errorsOf = (root: string, fixtures = false): ValidationError[] =>
   validateRoot(root, { fixtures });
 const messages = (root: string, fixtures = false): string[] =>
@@ -1146,5 +1168,129 @@ describe("text origin against source license", () => {
     const errors = errorsOf(root);
     expect(errors.length).toBeGreaterThan(0);
     expect(errors.some((e) => e.message.startsWith("Text origin"))).toBe(false);
+  });
+});
+
+describe("sources of an excerpt book", () => {
+  const LISTED = /list of entries|listed heading/;
+  const errors = (
+    id: string,
+    files: Record<string, string>,
+    source = SOURCE_OF(id),
+  ): ValidationError[] =>
+    errorsOf(
+      tempRoot(
+        validTree({
+          [`${id}/source.yaml`]: source,
+          [`${id}/2026-01-01/release.yaml`]: RELEASE_OF(id, "2026-01-01"),
+          ...Object.fromEntries(
+            Object.entries(files).map(([k, v]) => [
+              `${id}/2026-01-01/${k}`,
+              v.replace("sourceId: demo", `sourceId: ${id}`),
+            ]),
+          ),
+        }),
+      ),
+    ).filter((e) => LISTED.test(e.message));
+  const BOOK = "pathfinder-player-core";
+  const named = (id: string, name: string): string =>
+    ENTITY(id).replace("name: Example", `name: ${name}`);
+
+  it("[DATA-042] listed entries are allowed", () => {
+    expect(
+      errors(BOOK, {
+        "entities/feat/feat.forager.yaml": named("feat.forager", "Forager"),
+        "entities/spell/spell.goblin-pox.yaml": named(
+          "spell.goblin-pox",
+          "Goblin Pox",
+        ),
+      }),
+    ).toEqual([]);
+  });
+
+  it("[DATA-042] an entity that isn't listed is refused, by the source's id or its title", () => {
+    const files = {
+      "entities/feat/feat.other.yaml": ENTITY("feat.other"),
+      "entities/feat/feat.goblin-pox.yaml": named(
+        "feat.goblin-pox",
+        "Goblin Pox",
+      ),
+    };
+    const byId = errors(BOOK, files);
+    expect(byId.map((e) => e.path.split("/").at(-1) ?? "").sort()).toEqual([
+      "feat.goblin-pox.yaml",
+      "feat.other.yaml",
+    ]);
+    expect(byId[0]?.message).toContain("tools/extract/books.yaml");
+    const titled = SOURCE_OF("borrowed").replace(
+      "title: Demo Source",
+      "title: PATHFINDER player core",
+    );
+    expect(errors("borrowed", files, titled)).toHaveLength(2);
+    expect(errors("borrowed", files)).toEqual([]);
+  });
+
+  it("[DATA-042] a listed cantrip or focus spell is a spell, and a type without a prefix is refused", () => {
+    const listed = (heading: string, type: string): ExcerptEntry => ({
+      heading,
+      type,
+      level: "1",
+      pdfPages: [1],
+      under: ["Hymns"],
+      blocks: 1,
+      blocksSha: "0".repeat(64),
+      namedIn: [{ book: "player-core", page: "1" }],
+    });
+    lists.entries = [
+      listed("Moon Jar", "CANTRIP"),
+      listed("Night Hum", "FOCUS"),
+      listed("Tin Key", "ITEM"),
+    ];
+    try {
+      const found = errors(BOOK, {
+        "entities/spell/spell.moon-jar.yaml": named(
+          "spell.moon-jar",
+          "Moon Jar",
+        ),
+        "entities/spell/spell.night-hum.yaml": named(
+          "spell.night-hum",
+          "Night Hum",
+        ),
+        "entities/item/item.tin-key.yaml": named("item.tin-key", "Tin Key"),
+      });
+      expect(found.map((e) => e.path.split("/").at(-1))).toEqual([
+        "item.tin-key.yaml",
+      ]);
+    } finally {
+      lists.entries = undefined;
+    }
+  });
+
+  it("[DATA-042] a listed entry keeps its printed name", () => {
+    const found = errors(BOOK, {
+      "entities/feat/feat.forager.yaml": named("feat.forager", "Gatherer"),
+    });
+    expect(found.map((e) => e.message)).toEqual([
+      "name `Gatherer` is not the listed heading `Forager`",
+    ]);
+  });
+
+  it("[DATA-042] a PATCH or REPLACE needs a listed target, a REMOVE doesn't", () => {
+    const patch = (target: string, name: string): string =>
+      `${override(target, "OVERRIDE_OP_PATCH", `name: ${name}`)}fieldMask: name\n`;
+    expect(
+      errors(BOOK, {
+        "overrides/feat.other.yaml": patch("feat.other", "Other"),
+        "overrides/feat.forager.yaml": patch("feat.forager", "Gatherer"),
+        "overrides/feat.gone.yaml": override("feat.gone", "OVERRIDE_OP_REMOVE"),
+        "overrides/feat.swapped.yaml": override(
+          "feat.swapped",
+          "OVERRIDE_OP_REPLACE",
+          ENTITY("feat.swapped"),
+        ),
+      })
+        .map((e) => e.path.split("/").at(-1) ?? "")
+        .sort(),
+    ).toEqual(["feat.forager.yaml", "feat.other.yaml", "feat.swapped.yaml"]);
   });
 });

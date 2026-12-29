@@ -13,19 +13,22 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testEnv } from "../../../test/helpers/env.ts";
 import { loadConfig } from "../../extract/config.ts";
 import { realOps, type FileOps } from "../../extract/manifest.ts";
 import { build, type BuildDeps } from "../../extract/runner.ts";
 import type {
+  BookEntry,
   BookResult,
   BooksConfig,
   BuildContext,
+  ExcerptEntry,
   Manifest,
   RunFn,
 } from "../../extract/types.ts";
+import { EXCERPT } from "./helpers-corpus.ts";
 
 // Tests here start processes, which can take seconds on a slow CI runner.
 vi.setConfig({ testTimeout: 30_000 });
@@ -166,6 +169,7 @@ function makeRig(): Rig {
     readOverrides: () => [],
     overridesHash: (id) => r.overrides.get(id) ?? "none",
     probe: () => Promise.resolve({ pages: 4, width: 603, height: 783 }),
+    text: (pdf) => Promise.resolve(readFileSync(pdf, "utf8")),
   };
   return r;
 }
@@ -635,5 +639,263 @@ describe("corpus root", () => {
       /refusing --out/,
     );
     expect(rig.extracted).toEqual([]);
+  });
+});
+
+describe("other copies of an excerpt book", () => {
+  const hymnal = (): BookEntry => ({
+    sha256: sha(pdfBody("hymnal")),
+    id: "hymnal",
+    title: "Fixture Hymnal",
+    kind: "supplement",
+    profile: "excerpt",
+    entries: EXCERPT,
+  });
+  const NOTICE = "Fixture Hymnal © 2023, Paizo Inc.";
+  const folder = (id: string): boolean => existsSync(join(rig.out, id));
+
+  it("[EXTRACT-046] a copy known by its name or its notice is refused, and every other PDF builds", async () => {
+    rig.config.books.push(hymnal());
+    put("Hymnal.pdf", "hymnal");
+    put("Fixture Hymnal (2024).pdf", "another printing");
+    put("c.pdf", NOTICE);
+    put("odd.pdf", "oddball");
+    const r = await go();
+    expect(r.exitCode).toBe(1);
+    expect(rig.extracted.sort()).toEqual(["alpha", "beta", "hymnal", "odd"]);
+    expect(r.manifest.sources.map((s) => s.id).sort()).toEqual([
+      "alpha",
+      "beta",
+      "hymnal",
+      "odd",
+    ]);
+    expect(r.manifest.errors.map((e) => e.file).sort()).toEqual([
+      "Fixture Hymnal (2024).pdf",
+      "c.pdf",
+    ]);
+    for (const { file, message } of r.manifest.errors) {
+      expect(message).toContain(file);
+      expect(message).toContain("Fixture Hymnal");
+      expect(message).toContain("tools/extract/books.yaml");
+      expect(rig.logs).toContain(`error ${file}: ${message}`);
+    }
+    expect(folder("c")).toBe(false);
+    expect(folder("fixture-hymnal-2024")).toBe(false);
+  });
+
+  it("[EXTRACT-046] a scenario's text is never read for the notice, but its name is checked", async () => {
+    rig.config.books.push(hymnal());
+    const { text } = rig.deps;
+    const searched: string[] = [];
+    rig.deps.text = (pdf) => {
+      searched.push(basename(pdf));
+      return text(pdf);
+    };
+    put("Starfinder Society/Quiet Orchard.pdf", NOTICE);
+    put("Society Scenario Fixture Hymnal.pdf", "another printing");
+    put("odd.pdf", "oddball");
+    const r = await go();
+    expect(searched).toEqual(["odd.pdf"]);
+    expect(rig.extracted).toContain("quiet-orchard");
+    expect(r.manifest.errors.map((e) => e.file)).toEqual([
+      "Society Scenario Fixture Hymnal.pdf",
+    ]);
+  });
+
+  it("[EXTRACT-046] a folder built earlier from a copy is removed, though nothing in the file changed", async () => {
+    put("c.pdf", NOTICE);
+    await go();
+    expect(folder("c")).toBe(true);
+    rig.config.books.push(hymnal());
+    const r = await go();
+    expect(r.exitCode).toBe(1);
+    expect(folder("c")).toBe(false);
+    expect(r.manifest.sources.map((s) => s.id)).toEqual(["alpha", "beta"]);
+  });
+
+  it("[EXTRACT-046] the book's own folder stays when a copy has replaced its file", async () => {
+    rig.config.books.push(hymnal());
+    put("Fixture Hymnal.pdf", "hymnal");
+    await go();
+    put("Fixture Hymnal.pdf", "another printing");
+    const r = await go();
+    expect(r.exitCode).toBe(1);
+    expect(folder("hymnal")).toBe(true);
+    expect(r.manifest.sources.map((s) => s.id)).toContain("hymnal");
+  });
+
+  it("[EXTRACT-046] a folder that isn't an excerpt doesn't stay under the book's id", async () => {
+    put("hymnal.pdf", "another printing");
+    await go();
+    expect(folder("hymnal")).toBe(true);
+    rmSync(join(rig.pdfs, "hymnal.pdf"));
+    rig.config.books.push(hymnal());
+    put("Fixture Hymnal.pdf", "another printing");
+    await go();
+    expect(folder("hymnal")).toBe(false);
+  });
+
+  /** Corpus-wide files with an earlier build's text, and writers that fail. */
+  const staleFiles = (): void => {
+    for (const f of ["corpus.sqlite", "errata.jsonl"])
+      writeFileSync(join(rig.out, f), "earlier text");
+    const fail = (): Promise<never> => Promise.reject(new Error("no space"));
+    rig.deps.buildCorpusDb = fail;
+    rig.deps.linkErrata = fail;
+  };
+  const left = (): boolean[] => ["corpus.sqlite", "errata.jsonl"].map(folder);
+  const listing = (): string =>
+    ["README.md", "manifest.json"]
+      .map((f) => readFileSync(join(rig.out, f), "utf8"))
+      .join("\n");
+
+  /** The listed book built once, its list then changed by `change`. */
+  const builtThen = async (
+    change: (entries: ExcerptEntry[]) => ExcerptEntry[],
+  ): Promise<void> => {
+    rig.config.books.push(hymnal());
+    put("h.pdf", "hymnal");
+    await go();
+    expect(folder("hymnal")).toBe(true);
+    rig.config.books[2] = { ...hymnal(), entries: change(EXCERPT) };
+    staleFiles();
+  };
+
+  it("[EXTRACT-046] a failed build keeps the folder of the same list, and the corpus-wide files", async () => {
+    await builtThen((e) => e.map((x) => ({ ...x })));
+    rig.failing.add("hymnal");
+    const r = await go({ force: true });
+    expect(r.exitCode).toBe(1);
+    expect(folder("hymnal")).toBe(true);
+    expect(r.manifest.sources.map((s) => s.id)).toContain("hymnal");
+    expect(left()).toEqual([true, true]);
+  });
+
+  it("[EXTRACT-046] a skipped build of the same list still counts as built with it", async () => {
+    await builtThen((e) => e);
+    await go();
+    rig.failing.add("hymnal");
+    await go({ force: true });
+    expect(folder("hymnal")).toBe(true);
+  });
+
+  it.each<[string, (e: ExcerptEntry[]) => ExcerptEntry[]]>([
+    ["an entry dropped", (e) => e.slice(1)],
+    [
+      "an entry on other pages",
+      ([a, ...e]) => [{ ...a!, pdfPages: [1] }, ...e],
+    ],
+  ])(
+    "[EXTRACT-046] a failed build with %s from the list removes the earlier folder and its text",
+    async (_, change) => {
+      await builtThen(change);
+      rig.failing.add("hymnal");
+      const r = await go();
+      expect(folder("hymnal")).toBe(false);
+      expect(r.manifest.sources.map((s) => s.id)).toEqual(["alpha", "beta"]);
+      expect(left()).toEqual([false, false]);
+      expect(listing()).not.toMatch(/"id": "hymnal"/);
+    },
+  );
+
+  it("[EXTRACT-046] a build of the same list under another profile is removed when the book fails", async () => {
+    rig.config.books.push({ ...hymnal(), profile: "tagged" });
+    put("h.pdf", "hymnal");
+    await go();
+    expect(folder("hymnal")).toBe(true);
+    rig.config.books[2] = hymnal();
+    staleFiles();
+    rig.failing.add("hymnal");
+    await go();
+    expect(folder("hymnal")).toBe(false);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-046] a rebuild after a dropped entry leaves no earlier text when the database can't be written", async () => {
+    await builtThen((e) => e.slice(1));
+    const r = await go();
+    expect(folder("hymnal")).toBe(true);
+    expect(r.manifest.errors.map((e) => e.file)).toEqual([
+      "(errata)",
+      "(sqlite)",
+    ]);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-046] a refused copy with a changed list removes the earlier folder", async () => {
+    await builtThen((e) => e.slice(1));
+    rmSync(join(rig.pdfs, "h.pdf"));
+    put("Fixture Hymnal.pdf", "another printing");
+    await go();
+    expect(folder("hymnal")).toBe(false);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-046] a whole build under the book's id is removed when the book then fails", async () => {
+    put("hymnal.pdf", "hymnal");
+    await go();
+    expect(folder("hymnal")).toBe(true);
+    rig.config.books.push(hymnal());
+    rig.failing.add("hymnal");
+    staleFiles();
+    const r = await go();
+    expect(r.exitCode).toBe(1);
+    expect(folder("hymnal")).toBe(false);
+    expect(left()).toEqual([false, false]);
+    expect(listing()).not.toMatch(/"id": "hymnal"/);
+  });
+
+  it("[EXTRACT-046] a whole build under the file's own name is removed when the book then fails", async () => {
+    put("Fixture Hymnal 2e.pdf", "hymnal");
+    await go();
+    expect(folder("fixture-hymnal-2e")).toBe(true);
+    rig.config.books.push(hymnal());
+    rig.failing.add("hymnal");
+    staleFiles();
+    await go();
+    expect(folder("fixture-hymnal-2e")).toBe(false);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-046] a whole build of a copy that can no longer be read is removed", async () => {
+    put("Fixture Hymnal.pdf", "another printing");
+    await go();
+    rig.config.books.push(hymnal());
+    rig.deps.probe = (pdf) =>
+      basename(pdf) === "Fixture Hymnal.pdf"
+        ? Promise.reject(new Error("damaged"))
+        : Promise.resolve({ pages: 4, width: 603, height: 783 });
+    staleFiles();
+    await go();
+    expect(folder("fixture-hymnal")).toBe(false);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-046] a whole build of a copy known only by its notice leaves no text in the corpus-wide files", async () => {
+    put("c.pdf", NOTICE);
+    await go();
+    expect(folder("c")).toBe(true);
+    rig.config.books.push(hymnal());
+    staleFiles();
+    await go();
+    expect(folder("c")).toBe(false);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-046] a folder under the book's id that the manifest doesn't record is removed when the book fails", async () => {
+    await builtThen((e) => e);
+    rmSync(join(rig.out, "manifest.json"));
+    rig.failing.add("hymnal");
+    await go();
+    expect(folder("hymnal")).toBe(false);
+    expect(left()).toEqual([false, false]);
+  });
+
+  it("[EXTRACT-005] another book's failed build keeps its folder and the corpus-wide files", async () => {
+    await builtThen((e) => e);
+    rig.failing.add("alpha");
+    await go({ force: true });
+    expect(folder("alpha")).toBe(true);
+    expect(left()).toEqual([true, true]);
   });
 });

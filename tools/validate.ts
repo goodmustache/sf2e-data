@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027, DATA-041).
+// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027, DATA-041, DATA-042).
 //
 // Usage: bun tools/validate.ts <root> [--fixtures]
 //
@@ -18,6 +18,8 @@
 //   4. Cross-file: `crossFileChecks`.
 import { dirname, sep } from "node:path";
 import { errorForLog, escapeForLog } from "../scripts/cli.mjs";
+import { loadConfig, slug } from "./extract/config.ts";
+import type { BookEntry, ExcerptEntry } from "./extract/types.ts";
 import { assembleBundle, sortedEntities, sortedOverrides } from "./assemble.ts";
 import {
   type Json,
@@ -674,6 +676,58 @@ function originChecks(result: LoadResult, report: Report): void {
   }
 }
 
+/** Id prefix of the entities that an entry heading's TYPE becomes; no entity may come from another type. */
+const TYPE_PREFIX: Partial<Record<string, string>> = {
+  FEAT: "feat",
+  SPELL: "spell",
+  CANTRIP: "spell",
+  FOCUS: "spell",
+};
+const listedId = (e: ExcerptEntry): string | undefined => {
+  const prefix = TYPE_PREFIX[e.type];
+  return prefix === undefined ? undefined : `${prefix}.${slug(e.heading)}`;
+};
+
+/** DATA-042: a source of an excerpt book defines only that book's listed entries, under their printed names. */
+function excerptChecks(
+  source: LoadedSource,
+  books: readonly BookEntry[],
+  report: Report,
+): void {
+  const text = (v: unknown, fallback: string): string =>
+    typeof v === "string" ? v : fallback;
+  const title = text(source.data.title, "").trim().toLowerCase();
+  const book = books.find(
+    (b) =>
+      b.entries !== undefined &&
+      ([source.folder, source.data.id].includes(b.id) ||
+        b.title.toLowerCase() === title),
+  );
+  if (book === undefined) return;
+  const check = (path: string, id: string, name: unknown): void => {
+    const listed = book.entries?.find((e) => listedId(e) === id);
+    if (listed === undefined)
+      report(
+        path,
+        `\`${id}\` is not on the list of entries that may come from ${book.title} (tools/extract/books.yaml)`,
+      );
+    else if (isNonEmptyString(name) && name !== listed.heading)
+      report(
+        path,
+        `name \`${name}\` is not the listed heading \`${listed.heading}\``,
+      );
+  };
+  for (const release of source.releases) {
+    for (const e of release.entities)
+      check(e.path, text(e.data.id, e.fileId), e.data.name);
+    for (const o of release.overrides) {
+      if (o.data.op === "OVERRIDE_OP_REMOVE") continue;
+      const entity = isObj(o.data.entity) ? o.data.entity : {};
+      check(o.path, text(o.data.targetId, o.fileId), entity.name);
+    }
+  }
+}
+
 export function validateLoaded(
   result: LoadResult,
   options: ValidateOptions = {},
@@ -683,8 +737,10 @@ export function validateLoaded(
   const report: Report = (path, message) => errors.push({ path, message });
 
   // Per file.
+  const { books } = loadConfig();
   for (const source of result.sources) {
     checkSource(source, fixtures, report);
+    excerptChecks(source, books, report);
     for (const release of source.releases) {
       checkRelease(source, release, report);
       checkEntities(source, release, report);

@@ -23,6 +23,7 @@ const config = {
     web: settings,
     sheet: settings,
     map: settings,
+    excerpt: settings,
   },
   entryTypes: ["FEAT", "CREATURE", "HAZARD"],
   keepCaps: ["SRO", "ZO!", "VESK-8", "AbadarCorp"],

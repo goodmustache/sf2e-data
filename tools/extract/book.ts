@@ -16,12 +16,19 @@ import {
   chronicleUnits,
   ocrPages,
 } from "./profiles/scenario.ts";
+import {
+  blocksDiffer,
+  excerptPages,
+  excerptUnits,
+} from "./profiles/excerpt.ts";
 import { iconRunFlag, imagePages, sheetUnits } from "./profiles/sheet.ts";
 import { webUnits } from "./profiles/web.ts";
 import { mergeTables, pageTables, spliceTables } from "./tables.ts";
 import type {
   BuildContext,
+  ExcerptEntry,
   ExtractBook,
+  PageMap,
   Placed,
   RawDoc,
   Unit,
@@ -46,7 +53,7 @@ const byPage = (units: Unit[]): Unit[] =>
     .sort((a, b) => a.u.pdfPage - b.u.pdfPage || a.i - b.i)
     .map((x) => x.u);
 
-/** Rules 1-6 over every page of a tagged or scenario book, minus the pages that come from images or OCR. */
+/** Rules 1-6 over every page of a tagged, excerpt or scenario book, minus the pages that come from images or OCR. */
 function taggedUnits(
   doc: RawDoc,
   ctx: BuildContext,
@@ -64,7 +71,7 @@ function taggedUnits(
     flow.push(
       ...spliceTables(
         joinPage(page, kept, ctx.settings, {
-          joinLoose: ctx.entry.profile === "tagged",
+          joinLoose: ctx.entry.profile !== "scenario",
         }),
         pageTables(page, kept, ctx.settings),
       ),
@@ -73,7 +80,15 @@ function taggedUnits(
   return mergeTables(mergeDropCaps(flow));
 }
 
-/** One book from its PDF to classified, corrected blocks [EXTRACT-010]. */
+/** The page map without the printed numbers of pages outside `listed` [EXTRACT-045]. */
+const pagesOf = (map: PageMap, listed: number[] | undefined): PageMap =>
+  listed === undefined
+    ? map
+    : {
+        ...map,
+        printed: map.printed.map((p, i) => (listed.includes(i + 1) ? p : null)),
+      };
+
 const normHeading = (h: string): string =>
   h.replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -96,12 +111,32 @@ export function headingLevelMatches(
   return headings.some((h) => normHeading(h) === want);
 }
 
+/** Whether `headings` is the whole path of a listed entry, neither above nor below it. */
+export function isEntryPath(
+  listed: ExcerptEntry,
+  headings: readonly string[],
+): boolean {
+  const path = [...listed.under, listed.heading];
+  return (
+    path.length === headings.length && headingPrefixMatches(path, headings)
+  );
+}
+
+/** One book from its PDF to classified, corrected blocks [EXTRACT-010]. */
 export const extractBook: ExtractBook = async (ctx) => {
   const { entry, config, settings } = ctx;
-  const raw = await readPdf(ctx.pdfPath);
+  const listed =
+    entry.entries === undefined ? undefined : excerptPages(entry.entries);
+  const raw = await readPdf(
+    ctx.pdfPath,
+    listed === undefined ? undefined : { pages: listed },
+  );
   const read = {
     ...raw,
-    outline: correctOutline(raw.outline, entry.outline ?? []),
+    outline:
+      listed === undefined
+        ? correctOutline(raw.outline, entry.outline ?? [])
+        : [],
   };
   const warnings: string[] = [];
   let doc = read;
@@ -124,7 +159,9 @@ export const extractBook: ExtractBook = async (ctx) => {
   const footers: (string | undefined)[] = [];
   let units: Unit[];
 
-  if (entry.profile === "tagged" || entry.profile === "scenario") {
+  if (entry.profile === "excerpt") {
+    units = taggedUnits(doc, ctx, new Set(), footers, new Set());
+  } else if (entry.profile === "tagged" || entry.profile === "scenario") {
     const imageSet = new Set(imagePages(doc, entry).map((p) => p.pdfPage));
     const ocrList = new Set(entry.ocrPages ?? []);
     units = taggedUnits(
@@ -153,8 +190,8 @@ export const extractBook: ExtractBook = async (ctx) => {
     else units = (await sheetUnits(doc, entry, imageCtx)).units;
   }
 
-  const pageMap = buildPageMap(doc, entry, footers);
-  let placed: Placed[];
+  const pageMap = pagesOf(buildPageMap(doc, entry, footers), listed);
+  let placed: Placed[] = [];
   if (entry.profile === "scenario") {
     placed = chronicleUnits(units, doc);
   } else if (entry.profile === "sheet" || entry.profile === "map") {
@@ -162,10 +199,13 @@ export const extractBook: ExtractBook = async (ctx) => {
       ...u,
       headings: [pageMap.printed[u.pdfPage - 1] ?? `Page ${u.pdfPage}`],
     }));
-  } else {
+  } else if (entry.profile !== "excerpt") {
     placed = buildPaths(units, doc.outline, config, entry);
   }
-  const assigned = assignEntries(placed, config, entry);
+  const assigned =
+    entry.profile === "excerpt"
+      ? { units: excerptUnits(units, entry, config), unknownTypes: [] }
+      : assignEntries(placed, config, entry);
   const flagged = iconRunFlag(assigned.units);
   const entryUnits = assigned.units.map((u, i) => {
     const review = flagged[i]?.needsReview;
@@ -184,6 +224,14 @@ export const extractBook: ExtractBook = async (ctx) => {
     }),
   }));
   const { blocks, stale } = applyOverrides(classified, ctx.overrides);
+
+  for (const e of entry.entries ?? []) {
+    const what = blocksDiffer(
+      blocks.filter((b) => isEntryPath(e, b.headings)),
+      e,
+    );
+    if (what !== undefined) throw new Error(`${e.heading}: ${what}`);
+  }
 
   if (pageMap.mismatches.length > 0)
     warnings.push(
