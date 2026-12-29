@@ -8,6 +8,7 @@ import {
   itemSlotErrors,
   latestContributor,
   spellcastingErrors,
+  spellEntryErrors,
 } from "../refs.ts";
 import type { Json } from "../load.ts";
 import type { Contributor, Resolved } from "../state.ts";
@@ -558,7 +559,10 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
     expect(local(grant)).toEqual([
       "GrantSpellcasting choiceIds entry `c` names no ChoiceSet in this entity",
     ]);
-    expect(local(grant, choice("c"))).toEqual([]);
+    const spells = eff({
+      choiceSet: { id: "c", explicit: { ids: ["spell.a"] } },
+    });
+    expect(local(grant, spells)).toEqual([]);
   });
   it("Term.choiceId must name a ChoiceSet in the entity", () => {
     const t = term({
@@ -609,7 +613,7 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
   });
   it("a ChoiceSet on an effect without activation still counts", () => {
     const errs = local(
-      { choiceSet: { id: "rep", explicit: { ids: ["feat.a"] } } },
+      { choiceSet: { id: "rep", explicit: { ids: ["spell.a"] } } },
       eff({ grantSpellcasting: { id: "s", choiceIds: ["rep"] } }),
     );
     expect(errs).toEqual([]);
@@ -1314,7 +1318,7 @@ describe("PATCH results and partials", () => {
   it("[DATA-014] a duplicate GrantSpellcasting id is reported on the file that granted it, not on a later PATCH", () => {
     const g = (id: string): string =>
       ENTITY(id) +
-      "effects:\n  - activation: ACTIVATION_PASSIVE\n    grantSpellcasting: { id: s, traditionId: trait.general, kind: SPELLCASTING_KIND_PREPARED }\n";
+      "effects:\n  - activation: ACTIVATION_PASSIVE\n    grantSpellcasting: { id: s, traditionId: tradition.arcane, kind: SPELLCASTING_KIND_PREPARED }\n";
     const root = tempRoot(
       validTree({
         "demo/2026-01-01/entities/feat/feat.example.yaml": g("feat.example"),
@@ -3113,5 +3117,311 @@ describe("items in slots on the final state [DATA-015]", () => {
           "ChoicePreset choiceId `d` names no ChoiceSet of the built-in item `item.part`",
       },
     ]);
+  });
+});
+
+describe("spell references [DATA-041]", () => {
+  const at = (effects: unknown[]): Json => ({ id: "feat.b", effects });
+  const res = (...entities: unknown[][]): Map<string, Resolved> =>
+    new Map(
+      entities.map((effects, i) => [
+        `feat.e${i}`,
+        {
+          json: { id: `feat.e${i}`, effects },
+          path: `/p/e${i}.yaml`,
+          contributors: [],
+        },
+      ]),
+    );
+  const grant = eff({ grantSpellcasting: { id: "s" } });
+  const spells = (entryId: string): Record<string, unknown> =>
+    eff({ grantSpells: { entry: { entryId }, deitySpells: true } });
+  const match = (...entryIds: string[]): Record<string, unknown> =>
+    eff({ modifySpellcasting: { match: { entryIds } } });
+  const noEntry = (id: string): string =>
+    `spellcasting entry id \`${id}\` names no GrantSpellcasting id`;
+
+  it("an entryId and each of entryIds name a granted id", () => {
+    expect(
+      spellEntryErrors(res([grant], [spells("s"), match("s", "t")])),
+    ).toEqual([{ path: "/p/e1.yaml", message: noEntry("t") }]);
+    expect(spellEntryErrors(res([spells("nope")]))).toEqual([
+      { path: "/p/e0.yaml", message: noEntry("nope") },
+    ]);
+  });
+
+  it("an entry reference in a filter is checked, and classEntry is accepted", () => {
+    const filter = (ref: unknown): Record<string, unknown> =>
+      eff({ choiceSet: { id: "c", filter: { spell: { traditionOf: ref } } } });
+    expect(spellEntryErrors(res([filter({ classEntry: true })]))).toEqual([]);
+    expect(spellEntryErrors(res([filter({ entryId: "t" })]))).toEqual([
+      { path: "/p/e0.yaml", message: noEntry("t") },
+    ]);
+  });
+
+  it("a tolerated id and a tainted entity are not reported", () => {
+    const f = res([spells("s"), match("t")]);
+    expect(spellEntryErrors(f, new Set(["feat.e0"]))).toEqual([]);
+    expect(spellEntryErrors(f, new Set(), new Set(["s", "t"]))).toEqual([]);
+  });
+
+  it("an error is on the latest contributor that holds the id", () => {
+    const holding = at([spells("s")]);
+    const later: Json = { id: "feat.b", name: "Renamed" };
+    const final = new Map<string, Resolved>([
+      [
+        "feat.b",
+        {
+          json: { ...holding, name: "Renamed" },
+          path: "/p/later.yaml",
+          contributors: [
+            written("/p/holding.yaml", holding),
+            written("/p/later.yaml", later),
+          ],
+        },
+      ],
+    ]);
+    expect(spellEntryErrors(final).map((e) => e.path)).toEqual([
+      "/p/holding.yaml",
+    ]);
+  });
+
+  it("entryId and entryIds name no entity", () => {
+    expect(collectRefs(at([spells("s"), match("s")])).stray).toEqual([]);
+  });
+
+  it("choiceIds, replacesChoice and traditionChoice name a ChoiceSet of the entity", () => {
+    const set = eff({
+      choiceSet: { id: "c", optionList: { options: [{ id: "a" }] } },
+    });
+    const users = (cid: string): Record<string, unknown>[] => [
+      eff({ grantSpells: { choiceIds: [cid] } }),
+      eff({ grantSpells: { replacesChoice: cid } }),
+      eff({ grantSpellcasting: { id: "s", traditionChoice: cid } }),
+      eff({ modifySpellcasting: { traditionChoice: cid } }),
+      eff({
+        choiceSet: {
+          id: "f",
+          filter: { anyOf: [{ spell: { traditionChoice: cid } }] },
+        },
+      }),
+    ];
+    expect(entityLocalErrors(at([set, ...users("c")]))).toEqual([]);
+    expect(entityLocalErrors(at([set, ...users("d")]))).toEqual(
+      [
+        "GrantSpells choiceIds entry",
+        "GrantSpells replacesChoice",
+        "GrantSpellcasting traditionChoice",
+        "ModifySpellcasting traditionChoice",
+        "SpellFilter traditionChoice",
+      ].map((what) => `${what} \`d\` names no ChoiceSet in this entity`),
+    );
+    expect(entityLocalErrors(at(users("d")), { partial: true })).toEqual([]);
+  });
+
+  /** The errors of an effect that names choice `c`, made of `options`. */
+  const naming = (
+    effect: Record<string, unknown>,
+    options: Record<string, unknown>,
+  ): string[] =>
+    entityLocalErrors(
+      at([eff({ choiceSet: { id: "c", ...options } }), eff(effect)]),
+    );
+  const ids = (...list: string[]): Record<string, unknown> => ({
+    explicit: { ids: list },
+  });
+  const ofKind = (kind: string): Record<string, unknown> => ({
+    filter: { kind: `ENTITY_KIND_${kind}` },
+  });
+  /** Choices whose kind can't be told. */
+  const untold: Record<string, unknown>[] = [
+    { optionList: { options: [{ id: "a", label: "A" }] } },
+    { filter: { rarity: "RARITY_COMMON" } },
+    {
+      filter: {
+        anyOf: [
+          { kind: "ENTITY_KIND_TRADITION" },
+          { kind: "ENTITY_KIND_SPELL" },
+        ],
+      },
+    },
+  ];
+
+  it.each<[string, Record<string, unknown>]>([
+    [
+      "GrantSpellcasting",
+      { grantSpellcasting: { id: "s", traditionChoice: "c" } },
+    ],
+    ["ModifySpellcasting", { modifySpellcasting: { traditionChoice: "c" } }],
+    [
+      "SpellFilter",
+      { choiceSet: { id: "f", filter: { spell: { traditionChoice: "c" } } } },
+    ],
+  ])("%s traditionChoice names a choice of a tradition", (what, effect) => {
+    const problem = [
+      `${what} traditionChoice \`c\` names a ChoiceSet that does not pick a tradition`,
+    ];
+    for (const good of [
+      ids("tradition.a", "tradition.b"),
+      ofKind("TRADITION"),
+      ...untold,
+    ])
+      expect(naming(effect, good)).toEqual([]);
+    for (const bad of [
+      ids("spell.a"),
+      ids("tradition.a", "spell.a"),
+      ofKind("SPELL"),
+      {
+        filter: {
+          kind: "ENTITY_KIND_SPELL",
+          anyOf: [{ kind: "ENTITY_KIND_TRADITION" }],
+        },
+      },
+    ])
+      expect(naming(effect, bad)).toEqual(problem);
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    [
+      "GrantSpellcasting choiceIds entry",
+      { grantSpellcasting: { id: "s", choiceIds: ["c"] } },
+    ],
+    ["GrantSpells choiceIds entry", { grantSpells: { choiceIds: ["c"] } }],
+    ["GrantSpells replacesChoice", { grantSpells: { replacesChoice: "c" } }],
+  ])("%s names a choice of spells", (what, effect) => {
+    const problem = [
+      `${what} \`c\` names a ChoiceSet that does not pick a spell`,
+    ];
+    for (const good of [
+      ids("spell.a", "spell.b"),
+      ofKind("SPELL"),
+      { filter: { kind: "ENTITY_KIND_SPELL", spell: { pickRank: true } } },
+      ...untold,
+    ])
+      expect(naming(effect, good)).toEqual([]);
+    for (const bad of [
+      ids("tradition.a"),
+      ids("spell.a", "feat.a"),
+      ofKind("TRADITION"),
+    ])
+      expect(naming(effect, bad)).toEqual(problem);
+  });
+
+  it("spellId and each of spellIds are spell ids, also in a PATCH partial", () => {
+    const entity = (id: string): Json =>
+      at([
+        eff({ grantSpells: { spells: [{ spellId: id }] } }),
+        eff({ grantSpellcasting: { id: "s", spellIds: ["spell.a", id] } }),
+      ]);
+    expect(entityLocalErrors(entity("spell.b"))).toEqual([]);
+    const problems = [
+      "spellId `deity.a` is not a `spell.<x>` entity id",
+      "spellIds entry `deity.a` is not a `spell.<x>` entity id",
+    ];
+    expect(entityLocalErrors(entity("deity.a"))).toEqual(problems);
+    expect(entityLocalErrors(entity("deity.a"), { partial: true })).toEqual(
+      problems,
+    );
+  });
+
+  it.each<[string, (traditionId: string) => Record<string, unknown>]>([
+    [
+      "GrantSpellcasting",
+      (traditionId) => ({ grantSpellcasting: { id: "s", traditionId } }),
+    ],
+    [
+      "ModifySpellcasting",
+      (traditionId) => ({ modifySpellcasting: { traditionId } }),
+    ],
+    [
+      "ChoiceFilter",
+      (traditionId) => ({
+        choiceSet: { id: "c", filter: { anyOf: [{ traditionId }] } },
+      }),
+    ],
+  ])("%s traditionId is a tradition id", (_, effect) => {
+    const errors = (id: string): string[] =>
+      entityLocalErrors(at([eff(effect(id))]));
+    expect(errors("tradition.a")).toEqual([]);
+    expect(errors("skill.a")).toEqual([
+      "traditionId `skill.a` is not a `tradition.<x>` entity id",
+    ]);
+  });
+
+  it("each of SpellBody.traditions is a tradition id, also in a PATCH partial", () => {
+    const spell = (id: string): Json => ({
+      ...at([]),
+      spell: { rank: 1, traditions: ["tradition.a", id] },
+    });
+    expect(entityLocalErrors(spell("tradition.b"))).toEqual([]);
+    const problem = [
+      "traditions entry `skill.a` is not a `tradition.<x>` entity id",
+    ];
+    expect(entityLocalErrors(spell("skill.a"))).toEqual(problem);
+    expect(entityLocalErrors(spell("skill.a"), { partial: true })).toEqual(
+      problem,
+    );
+  });
+
+  const effects = (entryId: string, spellId: string): string =>
+    "effects:\n" +
+    "  - activation: ACTIVATION_PASSIVE\n    grantSpellcasting: { id: s, kind: SPELLCASTING_KIND_PREPARED }\n" +
+    `  - activation: ACTIVATION_PASSIVE\n    grantSpells: { entry: { entryId: ${entryId} }, spells: [{ spellId: ${spellId} }] }\n` +
+    `  - activation: ACTIVATION_PASSIVE\n    modifySpellcasting: { match: { entryIds: [s, ${entryId}] }, classStatistics: true }\n`;
+  const feat = (yaml: string): Record<string, string> =>
+    validTree({
+      "demo/2026-01-01/entities/feat/feat.example.yaml":
+        ENTITY("feat.example") + yaml,
+    });
+
+  it("end to end: an unknown entry id and an unknown spell are errors", () => {
+    expect(messages(feat(effects("t", "spell.nope")))).toEqual([
+      "references unknown id `spell.nope`",
+      noEntry("t"),
+    ]);
+  });
+
+  it("end to end: known entry ids and an existing spell give no error", () => {
+    expect(
+      messages({
+        ...feat(effects("s", "spell.invented")),
+        "demo/2026-01-01/entities/spell/spell.invented.yaml": ENTITY(
+          "spell.invented",
+          { body: "spell: { rank: 1 }" },
+        ),
+      }),
+    ).toEqual([]);
+  });
+
+  it("end to end: a skipped release's ids are tolerated and its entities are not reported", () => {
+    const entryProblems = (files: Record<string, string>): string[] =>
+      messages(files).filter((m) => m.includes("GrantSpellcasting id"));
+    const referring = feat(
+      "effects:\n  - activation: ACTIVATION_PASSIVE\n    grantSpells: { entry: { entryId: t }, deitySpells: true }\n",
+    );
+    const skipped = {
+      "demo/2026-02-01/release.yaml": RELEASE("2026-02-01"),
+      "demo/2026-02-01/entities/trait/trait.broken.yaml": "id: trait.broken\n",
+    };
+    expect(entryProblems({ ...referring, ...skipped })).toEqual([noEntry("t")]);
+    // The skipped release grants the id.
+    expect(
+      entryProblems({
+        ...referring,
+        ...skipped,
+        "demo/2026-02-01/entities/feat/feat.late.yaml":
+          ENTITY("feat.late", { date: "2026-02-01" }) +
+          "effects:\n  - activation: ACTIVATION_PASSIVE\n    grantSpellcasting: { id: t, kind: SPELLCASTING_KIND_PREPARED }\n",
+      }),
+    ).toEqual([]);
+    // The skipped release overrides the referring entity, so its final state is unknown.
+    expect(
+      entryProblems({
+        ...referring,
+        ...skipped,
+        "demo/2026-02-01/overrides/feat.example.yaml":
+          "targetId: feat.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: name\nentity: { id: feat.example, name: Other }\n",
+      }),
+    ).toEqual([]);
   });
 });

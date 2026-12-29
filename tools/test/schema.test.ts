@@ -204,6 +204,12 @@ describe("schema layers", () => {
     ["GrantSlot", "target", { slot: { id: "s", kind: "SLOT_KIND_STORAGE" } }],
     ["GrantHands", "amount", {}],
     ["SetSize", "to", {}],
+    ["SpellcastingRef", "ref", {}],
+    [
+      "ModifySpellcasting",
+      "change",
+      { match: { kind: "SPELLCASTING_KIND_INNATE" } },
+    ],
   ])("[DATA-003] %s.%s is a required oneof", (message, oneof, json) => {
     expect(checkMessage(message as MessageName, json)).toEqual([
       `${oneof}: exactly one field is required in oneof [required]`,
@@ -217,6 +223,23 @@ describe("schema layers", () => {
       effects: [{ id: "e", activation: "ACTIVATION_PASSIVE" }],
     });
     expect(problems.length).toBeGreaterThan(0);
+  });
+
+  it("[DATA-009] [DATA-041] a SpellGrant without a spellId needs a note and a rank", () => {
+    const note = {
+      origin: "TEXT_ORIGIN_ORIGINAL",
+      markdown: "A made-up spell.",
+    };
+    const check = (json: unknown) =>
+      checkMessage("SpellGrant" as MessageName, json);
+    const problem = [
+      expect.stringContaining("without spell_id, note and rank are set"),
+    ];
+    expect(check({})).toEqual(problem);
+    expect(check({ note })).toEqual(problem);
+    expect(check({ rank: 1 })).toEqual(problem);
+    expect(check({ note, rank: 1 })).toEqual([]);
+    expect(check({ spellId: "spell.a" })).toEqual([]);
   });
 
   it("[DATA-009] protovalidate rejects a REPLACE override whose entity has no body", () => {

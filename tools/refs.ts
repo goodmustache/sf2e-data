@@ -19,6 +19,7 @@ const CLOSURE_KEYS = [
   "conditionId",
   "featureIds",
   "spellIds",
+  "spellId",
   "traditions",
   "traditionId",
   "movementId",
@@ -53,6 +54,8 @@ const LOCAL_ID_KEYS = new Set([
   "choiceIds",
   "toggleId",
   "sourceId",
+  "entryId",
+  "entryIds",
 ]);
 // Selector targets whose key is an entity id.
 const ENTITY_KEY_TARGETS = new Set([
@@ -243,7 +246,7 @@ export function closureErrors(
 
 // ---------------------------------------------------------------------------
 // Entity-local rules and reference conventions (DATA-013, DATA-015), and
-// spellcasting ids (DATA-014). docs/model.md "Reference conventions", "Toggles",
+// spellcasting ids and references (DATA-014, DATA-041). docs/model.md "Reference conventions", "Toggles",
 // "Choices and spellcasting" are the authority.
 // ---------------------------------------------------------------------------
 
@@ -471,6 +474,12 @@ export function entityLocalErrors(
   return errors;
 }
 
+/** The message under each key that may set `traditionChoice`. */
+const TRADITION_CHOICE_HOLDERS: Readonly<Record<string, string>> = {
+  grantSpellcasting: "GrantSpellcasting",
+  modifySpellcasting: "ModifySpellcasting",
+  spell: "SpellFilter",
+};
 /** The keys that hold a `GrantEntity`. */
 const GRANT_KEYS = new Set(["grantEntity", "redundantGrant"]);
 /** The `GrantEntity` fields that apply only to an item. */
@@ -505,6 +514,17 @@ function conventionErrors(
     else if (ok && !sets.some(ok))
       errors.push(`${what} \`${cid}\` names a ChoiceSet ${problem}`);
   };
+  const needSpells = (cid: string, what: string): void =>
+    needChoice(
+      cid,
+      what,
+      (set) => mayPick(set, "ENTITY_KIND_SPELL", "spell"),
+      "that does not pick a spell",
+    );
+  const needPrefix = (id: string, what: string, prefix: string): void => {
+    if (id !== "" && !hasPrefix(id, prefix))
+      errors.push(`${what} \`${id}\` is not a \`${prefix}.<x>\` entity id`);
+  };
   const traitsChoice = (o: Json, what: string): void => {
     if (str(o.traitsChoice) !== "")
       needChoice(
@@ -518,14 +538,28 @@ function conventionErrors(
   const keyless = new Set<Json>();
   visit(node, (o, key) => {
     const kind = str(o.kind);
-    if (
-      isObj(o.grantSpellcasting) &&
-      Array.isArray(o.grantSpellcasting.choiceIds)
-    ) {
-      for (const c of o.grantSpellcasting.choiceIds)
-        if (typeof c === "string")
-          needChoice(c, "GrantSpellcasting choiceIds entry");
+    if (key === "grantSpellcasting")
+      for (const c of strings(o.choiceIds))
+        needSpells(c, "GrantSpellcasting choiceIds entry");
+    if (key === "grantSpells") {
+      for (const c of strings(o.choiceIds))
+        needSpells(c, "GrantSpells choiceIds entry");
+      if (str(o.replacesChoice) !== "")
+        needSpells(str(o.replacesChoice), "GrantSpells replacesChoice");
     }
+    needPrefix(str(o.spellId), "spellId", "spell");
+    for (const id of strings(o.spellIds))
+      needPrefix(id, "spellIds entry", "spell");
+    needPrefix(str(o.traditionId), "traditionId", "tradition");
+    for (const id of strings(o.traditions))
+      needPrefix(id, "traditions entry", "tradition");
+    if (str(o.traditionChoice) !== "")
+      needChoice(
+        str(o.traditionChoice),
+        `${TRADITION_CHOICE_HOLDERS[key]} traditionChoice`,
+        (set) => mayPick(set, "ENTITY_KIND_TRADITION", "tradition"),
+        "that does not pick a tradition",
+      );
     if (GRANT_KEYS.has(key)) {
       const cid = str(o.choiceId);
       if (cid !== "") needChoice(cid, "GrantEntity choiceId");
@@ -614,6 +648,18 @@ const explicitIds = (set: Json): string[] =>
   isObj(set.explicit) && Array.isArray(set.explicit.ids)
     ? set.explicit.ids.filter((id) => typeof id === "string")
     : [];
+
+/**
+ * Whether a ChoiceSet can pick entities of `kind`: false when an explicit id
+ * lacks the kind's id prefix, or the filter's `kind` is another. Not checked,
+ * and so true: an option list, a filter with no `kind` of its own (its `anyOf`
+ * may hold the kinds), and a ChoiceSet with no options.
+ */
+function mayPick(set: Json, kind: string, prefix: string): boolean {
+  if (isObj(set.filter) && str(set.filter.kind) !== "")
+    return set.filter.kind === kind;
+  return explicitIds(set).every((id) => hasPrefix(id, prefix));
+}
 
 /** A ChoiceSet picks an ancestry when its explicit ids are all `ancestry.<x>` or its filter's kind is ENTITY_KIND_ANCESTRY. */
 function picksAncestry(set: Json): boolean {
@@ -812,6 +858,43 @@ export function spellcastingErrors(
         path,
         message: `spell selector key \`${key}\` names no GrantSpellcasting id`,
       });
+  }
+  return errors;
+}
+
+/** Every `entryId` and `entryIds` string anywhere in `node`. */
+function entryRefs(node: unknown): Set<string> {
+  const ids = new Set<string>();
+  visit(node, (o) => {
+    for (const id of [str(o.entryId), ...strings(o.entryIds)])
+      if (id !== "") ids.add(id);
+  });
+  return ids;
+}
+
+/**
+ * DATA-041: `SpellcastingRef.entryId` and `SpellcastingMatch.entryIds` name a
+ * `GrantSpellcasting.id` of the final state. `tainted` and `toleratedIds` are as in
+ * `spellcastingErrors`; errors name the latest contributor whose own JSON holds the id.
+ */
+export function spellEntryErrors(
+  final: ReadonlyMap<string, Resolved>,
+  tainted: ReadonlySet<string> = new Set(),
+  toleratedIds: ReadonlySet<string> = new Set(),
+): ValidationError[] {
+  const granted = new Set(toleratedIds);
+  for (const { json } of final.values())
+    for (const id of grantedSpellcastingIds(json)) granted.add(id);
+  const errors: ValidationError[] = [];
+  for (const [entityId, resolved] of final) {
+    if (tainted.has(entityId)) continue;
+    for (const id of entryRefs(resolved.json)) {
+      if (granted.has(id)) continue;
+      errors.push({
+        path: latestContributor(resolved, (j) => entryRefs(j).has(id)),
+        message: `spellcasting entry id \`${id}\` names no GrantSpellcasting id`,
+      });
+    }
   }
   return errors;
 }

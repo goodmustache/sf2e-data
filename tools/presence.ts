@@ -29,7 +29,8 @@ import {
  * fields needed only for some kinds (`Ref.attribute`, `Term.rank`, `Term.selector`,
  * checked by DATA-015), optional metadata and filters (`Entity.rarity`,
  * `Entity.automation`, `ChoiceFilter.*`, `GrantProficiency.onRedundant`), and
- * numbers, where 0 is a real value.
+ * numbers whose unset value means the same as 0. A number that is listed
+ * (`SpellSlots.rank`) must be set, and a set 0 is present.
  */
 export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Source: ["id", "title", "kind", "publisher", "license", "attribution"],
@@ -52,7 +53,10 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   DamageAdjustment: ["damageTypeId", "value"],
   // RECHARGE_NEVER exists, so an unset recharge is ambiguous.
   Resource: ["max", "recharge"],
-  GrantSpellcasting: ["kind"],
+  SpellSlots: ["rank", "count"],
+  GrantSpellcasting: ["id", "kind"],
+  GrantSpells: ["entry"],
+  ModifySpellcasting: ["match"],
   GrantFeatSlot: ["category"],
   ChoicePreset: ["choiceId"],
   ChoiceOption: ["id", "label"],
