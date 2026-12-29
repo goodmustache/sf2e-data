@@ -2,11 +2,13 @@
 // Tests for name resolution (GUARD-049).
 import { describe, expect, it } from "vitest";
 import {
+  arrowEnd,
   closing,
   expressionEnd,
   functionHead,
   initializerStart,
   resolve,
+  statementEnd,
   type Binding,
 } from "../scope.mjs";
 import { lex } from "../source.mjs";
@@ -76,7 +78,239 @@ describe("brackets and heads [GUARD-049]", () => {
   );
 });
 
+describe("bodies and statements [GUARD-049]", () => {
+  // The body starts after the first `=>`.
+  it.each([
+    ["(a) => a, b", " a"],
+    ["(a) => { a }\n(b)", " { a }"],
+    ["(a) =>\n  a\nb", "\n  a"],
+    ["c ? (a) => 2 : a", " 2 "],
+    ["c ? (a) => 2\n  : a", " 2\n  "],
+    ["c ? (a) => { a } : a", " { a }"],
+    ["c ? d ? (a) => 1 : a : a", " 1 "],
+    ["c ? d ? 1 : (a) => 2 : a", " 2 "],
+    ["c ? (a) => (a ? 1 : 2) : a", " (a ? 1 : 2) "],
+    ["c ? (a) => a ? 1 : 2 : a", " a ? 1 : 2 "],
+    ["c ? (a) => a ?? b?.c : a", " a ?? b?.c "],
+    ["c ? (a) => (b): T => b : a", " (b): T => b "],
+    ["c ? (a): T => (b): Map<K, V> => b : a", " (b): Map<K, V> => b "],
+    ["c ? 1 : (a) => a, b", " a"],
+    ["(a) => new Map<K, V>(a), b", " new Map<K, V>(a)"],
+    ["(a) => `\n${a}\n`, b", " `\n${a}\n`"],
+    ["c ? (a) => class implements I, J {} : a", " class implements I, J {} "],
+    [
+      "c ? (a) => b ? class implements I, J {} : 1 : a",
+      " b ? class implements I, J {} : 1 ",
+    ],
+    // After a parenthesised return type, a class or function is the body.
+    [
+      "(a) => (b): (A | B) => class { c = a }",
+      " (b): (A | B) => class { c = a }",
+    ],
+    [
+      "(a) => (b): (A | B) => function () { a }",
+      " (b): (A | B) => function () { a }",
+    ],
+    ["(a) => (b): `a${`b`}` => a, c", " (b): `a${`b`}` => a"],
+  ])("[GUARD-049] ends the arrow function's body in %j", (source, body) => {
+    const from = source.indexOf("=>") + 2;
+    expect(source.slice(from, arrowEnd(lex(source), from))).toBe(body);
+  });
+
+  it.each([
+    "{ a; }",
+    ";",
+    "a;",
+    "a",
+    "a, b;",
+    "a\n  , b;",
+    "a,\n  b",
+    "a\n;",
+    "f<K, V>(a), b;",
+    "return",
+    "return a;",
+    "if (a) b;",
+    "if (a)\n  b;",
+    "if (a) { b }",
+    "if (a) b;\nelse c;",
+    "if (a) b\nelse c",
+    "if (a) { b } else { c }",
+    "if (a) b; else if (c) d; else e;",
+    "if (a) if (b) c; else d; else e;",
+    "if (a) for (const b of c) if (d) e; else f; else g;",
+    "for (;;) a;",
+    "for (const a of b) for (const c of a) c;",
+    "for await (const a of b) { a }",
+    "while (a) b;",
+    "while (a)\n  b;",
+    "with (a)\n  b;",
+    "for await (const a of b)\n  a;",
+    "elsewhile (a)",
+    "iffy (a)",
+    "with (a) b;",
+    "do a; while (b);",
+    "do a\nwhile (b)",
+    "do { a } while (b);",
+    "do do a; while (b); while (c);",
+    "do if (a) b; else c; while (d);",
+    "if (a) do b; while (c); else d;",
+    "switch (a) { case b: c; }",
+    "try { a } catch { b }",
+    "try { a } catch (b) { c } finally { d }",
+    "try { a } finally { b }",
+    "a: for (;;) b;",
+    "a:\nb: { c }",
+    "a ? b : c;",
+    "/a/.test(b);",
+  ])("[GUARD-049] ends the statement %j before the next one", (statement) => {
+    for (const lead of ["", " ", "\n  "])
+      for (const next of ["\nnext;", "\n{ next }", " }", ""]) {
+        const source = lead + statement + next;
+        // An expression runs up to the bracket that ends it, the space before it included.
+        expect(
+          source.slice(0, statementEnd(lex(source), 0)).replace(/ $/, ""),
+        ).toBe(lead + statement);
+      }
+  });
+
+  it.each([
+    "{ a }",
+    "a: { b }",
+    "if (a) { b }",
+    "switch (a) { case b: c; }",
+    "try { a } catch (b) { c }",
+    "try { a } catch { b } finally { c }",
+  ])("[GUARD-049] ends the statement %j at its block", (statement) => {
+    expect(statementEnd(lex(`${statement}\n(next)`), 0)).toBe(statement.length);
+  });
+
+  it.each(["A<B<C>>", "A<() => void>", "<T=[]>() => void"])(
+    "[GUARD-049] finds the initializer after the type %j",
+    (type) => {
+      const source = `: ${type} = 1`;
+      expect(initializerStart(source, 0)).toBe(source.length - 1);
+    },
+  );
+
+  it("[GUARD-049] gives an unfinished statement a place to end", () => {
+    for (const source of [
+      "",
+      "if",
+      "if (a)",
+      "if (a) b; else",
+      "do",
+      "do a;",
+      "do a; b",
+      "for",
+      "switch (a)",
+      "try",
+      "try { a",
+      "try { a } catch",
+      "a:",
+      "a,",
+    ]) {
+      const end = statementEnd(lex(source), 0);
+      expect(end).toBeGreaterThanOrEqual(0);
+      expect(end).toBeLessThanOrEqual(source.length);
+    }
+  });
+
+  it("[GUARD-049] finds an end in time linear in the statement's length", () => {
+    const n = 50_000;
+    const start = performance.now();
+    for (const statement of [
+      "if (a) b; else ".repeat(n) + "c;",
+      "if (a) ".repeat(n) + "c;",
+      "do ".repeat(n) + "a;" + " while (b);".repeat(n),
+      "a: ".repeat(n) + "b;",
+      "a, ".repeat(n) + "b;",
+      "for (;;) ".repeat(n) + "b;",
+    ])
+      expect(statementEnd(lex(`${statement}\nnext`), 0)).toBe(statement.length);
+    const arrows = "a => ".repeat(n) + "a";
+    expect(arrowEnd(lex(`${arrows}, b`), 4)).toBe(arrows.length);
+    expect(performance.now() - start).toBeLessThan(5_000);
+  });
+});
+
 describe("resolve [GUARD-049]", () => {
+  // The use is in the body.
+  it.each([
+    "f((a) => new Map<K, V>(@a));",
+    "f((a) => `\n${@a}`);",
+    "f((a) => `\n${b}\n` + @a);",
+    "f((a) => b\n  (@a));",
+    "f((a) => b as Record<K, V>[] + @a);",
+    "f(c ? (a) => b ? 1 : @a : 2);",
+    "f(c ? (a) => (b): T => @a : 2);",
+    "for (const a of b)\n  if (c)\n    @a;",
+    "for (const a of b) if (c) d; else @a;",
+    "for (const a of b) if (c) d; else if (e) f;\n  else @a;",
+    "for (const a of b) c, @a;",
+    "for (const a of b) c<K, V>(d), @a;",
+    "for (const a of b) do c; while (@a);",
+    "for (const a of b) try { c } catch { d } finally { @a }",
+    "for (const a of b) c: @a;",
+    "for (const a of b) for (const d of e) while (f) @a;",
+    "for (const a of b) switch (c) { default: @a }",
+  ])("[GUARD-049] sees the name of the body in %j", (source) => {
+    expect(seen(`let a = 1;\n${source}`, "a")?.kind).toMatch(
+      /^(?:parameter|const)$/,
+    );
+  });
+
+  // The use is just after it.
+  it.each([
+    "f(c ? (a) => 2 : @a);",
+    "f(c ? a => 2 : @a);",
+    "f(c ? (a) => (b): T => b : @a);",
+    "f(c ? d ? (a) => 1 : @a : 2);",
+    "f(c ? d ? 1 : (a) => 2 : @a);",
+    "f((a) => a < b, c > @a);",
+    "f((a) => b, c >= @a);",
+    "f = (a) => { g(a) }\n(@a)",
+    "f = (a) => { g(a) }\n[@a]",
+    "f = (a) => `\n${a}`\n@a",
+    "for (const a of b) c, d;\n@a",
+    "for (const a of b) if (c) d;\n@a",
+    "for (const a of b) if (c) d; else e;\n@a",
+    "for (const a of b) if (c) { d } else { e }\n@a",
+    "for (const a of b) do c; while (d)\n@a",
+    "for (const a of b) try { c } catch { d }\n@a",
+    "for (const a of b) c: d;\n@a",
+    "for (const a of b) for (const d of e) f;\n@a",
+    "for (const a of b) switch (c) { default: d }\n@a",
+    "for (const a of b);\n@a",
+  ])("[GUARD-049] sees past the body in %j", (source) => {
+    expect(seen(`let a = 1;\n${source}`, "a")?.kind).toBe("let");
+  });
+
+  it.each([
+    "new Map<K, V>()",
+    "new Map<K, V>([\n  [k, v],\n])",
+    "{} as Record<K, V>",
+    "`p\n${q}\nr`",
+    "`p\n${`s\n${q}`}\n${r}`.t",
+    "(b): Map<K, V> => b",
+    "class extends B<K, V> {}",
+    "p\n  [q]",
+    "b < c",
+  ])("[GUARD-049] gives the whole initializer %j", (init) => {
+    for (const after of [";", ", b = 2;", "\nnext;"])
+      expect(seen(`const a = ${init}${after}\n@a`, "a")?.init).toBe(init);
+  });
+
+  it("[GUARD-049] tells comparisons from type arguments in elements and conditionals", () => {
+    const outer = "const a = 1;\n";
+    expect(
+      seen(`${outer}function f(b = c < d, a = e, g = h > i) { @a }`, "a")?.kind,
+    ).toBe("parameter");
+    expect(seen(`${outer}function f(b = c < d, a > e) { @a }`, "a")?.kind).toBe(
+      "parameter",
+    );
+    expect(seen(`${outer}{ let x = p < q, a > r; @a }`, "a")?.kind).toBe("let");
+  });
+
   it("[GUARD-049] takes the innermost declaration, and its initializer's text", () => {
     const source = 'const a = "out"; { const a = "in"; @a; }';
     expect(seen(source, "a")).toMatchObject({ kind: "const", init: '"in"' });
@@ -640,7 +874,15 @@ describe("resolve [GUARD-049]", () => {
     expect(seen(text, "a")).toMatchObject({ kind: "const", init: "1" });
   });
 
-  it.each(["return {", "throw {", "try {", "do {", "yield {"])(
+  it.each([
+    "return {",
+    "throw {",
+    "try {",
+    "do {",
+    "yield {",
+    "class K {",
+    "function h() {",
+  ])(
     "[GUARD-049] reads a case's call before %j as no function",
     (statement) => {
       const source = `const a = 1; function* g() { switch (x) { case f(a): ${statement} v: @a } } }`;
@@ -711,6 +953,10 @@ describe("resolve [GUARD-049]", () => {
       expect(
         seen(`let b = ${operand.repeat(50_000)}y, a = 2;\n@a`, "a")?.kind,
       ).toBe("let");
+    for (const operand of ["x < ", "f(x) < ", "x < y > (z) < "]) {
+      const source = `${operand.repeat(20_000)}y`;
+      expect(expressionEnd(`${source}, a`, 0)).toBe(source.length);
+    }
     expect(performance.now() - start).toBeLessThan(5_000);
   });
 

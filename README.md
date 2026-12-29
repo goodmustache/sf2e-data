@@ -4,7 +4,7 @@ guard-git is the Claude Code hook that stops a Bash command from committing a so
 
 It also ships the spec tooling its hosts share: `spec-check.mjs`, the spec check; the `spec-gap-audit` skill; the six workflow agents (`corpus-runner`, `fix-wave`, `implementer`, `reviewer`, `rules-reviewer`, `task-reviewer`); and `wf.mjs`, the workflow commands.
 
-It also ships the source scanners its hosts' static code checks share, which import nothing: `source.mjs`, a tokenizer that keeps comments and literals from being read as code (GUARD-048); `scope.mjs`, which answers what declaration of a name a use sees (GUARD-049); and `shell-env.mjs`, the environment variables a shell script reads (GUARD-050). Each has a `.d.mts` with its types.
+It also ships the source scanners its hosts' static code checks share, which import nothing: `source.mjs`, a tokenizer that keeps comments and literals from being read as code (GUARD-048); `scope.mjs`, which answers what declaration of a name a use sees (GUARD-049); and `shell-env.mjs`, the environment variables a shell script reads (GUARD-050). Each has a `.d.mts` with its types. `oxlint-scanner.mjs` is an Oxlint plugin whose rule, `guard-git/scanner-agrees`, reports code that the tokenizer or `scope.mjs` misreads (GUARD-051).
 
 It is added to a host repository with `git subtree` at the fixed prefix `guard-git/` at the host's top level, so one copy is fixed, tested and tagged here and pulled into each host. The behaviour is specified in `docs/spec.md`, and its tests in `test/` cite the requirement IDs there.
 
@@ -105,3 +105,28 @@ A host with its own copies of the source scanners may delete them and import the
 - the shell-read helper (`shell-env.ts`): `guard-git/shell-env.mjs`.
 
 The tokenizer's own tests (`source.test.ts`) and the table of shell sources go with them. A test that reads the host's own `scripts/*.sh` stays. Requirements that stated the shell-read rules refer to GUARD-050.
+
+## Migrating to v0.4.0
+
+A host turns on the lint rule that reports code the source scanners misread, in its `.oxlintrc.json`:
+
+```json
+{
+  "jsPlugins": ["./guard-git/oxlint-scanner.mjs"],
+  "rules": { "guard-git/scanner-agrees": "error" }
+}
+```
+
+The plugin loads although `ignorePatterns` names `guard-git/`. JS plugins are alpha in Oxlint, so the host also adds a test that lints a file with its real config and expects the rule's report, as `test/oxlint-scanner.test.ts` does here. The scanner misreads this one, which the rule reports as an arrow function body that ends too late:
+
+```ts
+export const f = [(a: number) => a < b, c > [d]];
+```
+
+Where the rule reports a host's code, write that code another way, such as with the comparison in a `const` of its own. Parentheses around it don't help: `bun fmt` removes them.
+
+In the same pull request, the host updates what covers its lint config:
+
+- a test that copies `.oxlintrc.json` to another directory also links `guard-git/` there, or Oxlint can't load the config;
+- tests that pin `jsPlugins` or the list of rules;
+- the requirement that describes its lint.

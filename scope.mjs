@@ -61,8 +61,10 @@ const TYPE_PREFIX = new Set([
   "import",
   "const",
 ]);
-/** Words that start a statement, which a `case f(a):` may come before, and are no type. */
-const STATEMENT = new Set([
+/** Words that are no type: those that start a statement, which a `case f(a):` may come before, or a value. */
+const NO_TYPE = new Set([
+  "class",
+  "function",
   "return",
   "throw",
   "try",
@@ -74,25 +76,36 @@ const STATEMENT = new Set([
 /** Words between two types: `x is T`, `A extends B ? C : D`. */
 const TYPE_INFIX = new Set(["is", "extends"]);
 
-/** The index after the `>` closing the type arguments or parameters opened by the `<` at `open`. */
-function angleEnd(masked, open, close) {
-  let depth = 0;
-  for (let i = open; i < masked.length; i++) {
+/**
+ * Adds to `ends` the index after the `>` closing the type arguments or parameters opened by the `<` at `open`, and by
+ * each `<` inside them, but not in brackets.
+ */
+function angleEnds(masked, open, close, ends) {
+  const angles = [];
+  let i = open;
+  for (; i < masked.length; i++) {
     const c = masked[i];
     if ("([{".includes(c)) i = close(i) - 1;
     else if (c === "=" && masked[i + 1] === ">") i++;
-    else if (c === "<") depth++;
-    else if (c === ">" && --depth === 0) return i + 1;
-    else if (";)]}".includes(c)) return i;
+    else if (c === "<") angles.push(i);
+    else if (c === ">") {
+      ends.set(angles.pop(), i + 1);
+      if (angles.length === 0) return;
+    } else if (";)]}".includes(c)) break;
   }
-  return masked.length;
+  for (const angle of angles) ends.set(angle, i);
 }
 
 /** The index after the partner of the bracket or type list opened at `open`. */
-const partner = (masked) => (open) =>
-  masked[open] === "<"
-    ? angleEnd(masked, open, (i) => closing(masked, i))
-    : closing(masked, open);
+function partner(masked) {
+  const ends = new Map();
+  const close = (open) => {
+    if (masked[open] !== "<") return closing(masked, open);
+    if (!ends.has(open)) angleEnds(masked, open, close, ends);
+    return ends.get(open);
+  };
+  return close;
+}
 
 /**
  * The end of the type annotation starting at `start` (just after its `:`): the type, through brackets, type arguments
@@ -134,25 +147,40 @@ function typeEnd(
     } else if (c === "<") {
       i = close(i);
       if (!operand) end = i;
-    } else if (c === '"' || c === "'" || c === "`") {
+    } else if (c === "`") {
+      if (!operand) return end;
+      [i, operand] = [templateEnd(masked, i, close), false];
+      end = i;
+    } else if (c === '"' || c === "'") {
       if (!operand) return end;
       const q = masked.indexOf(c, i + 1);
       [i, operand] = [q === -1 ? masked.length : q + 1, false];
       end = i;
     } else if (word > i) {
       const text = masked.slice(i, word);
-      if (STATEMENT.has(text)) return end;
+      // A name in a namespace or of a property, whatever the word.
+      const member = operand && /\.\s?$/.test(before(masked, i));
+      if (!member && NO_TYPE.has(text)) return end;
+      // Before a class's name, `new` makes a value.
+      if (
+        !member &&
+        text === "new" &&
+        !/[(<]/.test(masked[skipSpace(masked, word)] ?? "")
+      )
+        return end;
       if (!operand) {
         if (!TYPE_INFIX.has(text)) return end;
         if (text === "extends") conditions++;
         operand = true;
-      } else if (!TYPE_PREFIX.has(text)) operand = false;
+      } else if (member || !TYPE_PREFIX.has(text)) operand = false;
       i = word;
       if (!operand) end = i;
     } else if (
-      "|&".includes(c) ||
-      (c === "-" && operand) ||
-      (c === "." && !operand) ||
+      // A `||` or `&&` is no type's.
+      ("|&".includes(c) && masked[i + 1] !== c) ||
+      (c === "-" && operand && /\d/.test(masked[i + 1] ?? "")) ||
+      // Only a name, or an `import(…)`, has members.
+      (c === "." && !operand && !/[\]}>"'`]\s?$/.test(before(masked, i))) ||
       ("?:".includes(c) && !operand && conditions > 0)
     ) {
       if (c === ":") conditions--;
@@ -166,11 +194,23 @@ const TYPE_PARAMETERS =
   /(?:[=?:>]|(?<![\w$.])(?:async|(?:class|function\s?\*?)(?:\s?[\w$]+)?))\s?$/;
 
 /**
+ * What after a list's `>` makes it a comparison, as no type arguments come before it: a `=` or `>` that touches it, or a
+ * value on the same line, but not a word that may follow a type.
+ */
+const COMPARED =
+  /=(?!>)|>|[^\S\n]*(?:["'+\-~]|!(?!=)|\.\d|(?!(?:in|instanceof|as|satisfies|is|extends|implements|of)(?![$\w\p{ID_Continue}]))[$\w\p{ID_Continue}])/uy;
+
+/**
  * The index after the `>` closing the type arguments or parameters that the `<` at `open` starts in an expression, or
  * undefined when that `<` compares or shifts. Only a list of types counts, so `x < y, a = 2 > 1` holds none; a `=` in
- * one is a type parameter's default.
+ * one is a type parameter's default. `parameters` is whether it is a list of type parameters, or a type assertion.
  */
-function typeListEnd(masked, open, close) {
+function typeListEnd(
+  masked,
+  open,
+  close,
+  parameters = TYPE_PARAMETERS.test(before(masked, open)),
+) {
   // A `<<` is a shift, unless the second `<` starts a generic function type.
   if (masked[open + 1] === "<") {
     const list = skipSpace(masked, close(open + 1));
@@ -180,13 +220,15 @@ function typeListEnd(masked, open, close) {
     )
       return undefined;
   }
-  const parameters = TYPE_PARAMETERS.test(before(masked, open));
   for (let i = open + 1; ;) {
     const end = typeEnd(masked, i, close);
     let next = skipSpace(masked, end);
     if (parameters && masked[next] === "=")
       next = skipSpace(masked, typeEnd(masked, next + 1, close));
-    if (masked[next] === ">") return next + 1;
+    if (masked[next] === ">")
+      return parameters || skip(COMPARED, masked, next + 1) === next + 1
+        ? next + 1
+        : undefined;
     if (masked[next] !== ",") return undefined;
     i = next + 1;
   }
@@ -222,39 +264,195 @@ export function initializerStart(masked, from, closeAt = partner(masked)) {
   return skipSpace(masked, eq + 1);
 }
 
+/** Words after which a value is still to come, so that no statement ends at a line break there. */
+const VALUE_PREFIX = new Set([
+  "await",
+  "delete",
+  "in",
+  "instanceof",
+  "keyof",
+  "new",
+  "typeof",
+  "void",
+]);
+/** Such words only after a value; elsewhere they are names. */
+const TYPE_OPERATOR = new Set(["as", "extends", "is", "satisfies"]);
+/** Words that a line break ends, though a value may follow them on their line. */
+const RESTRICTED = new Set(["break", "continue", "return", "throw", "yield"]);
+/** A string or regex literal, whose content is masked, but not a regex's flags. A `/` after a complete value starts none. */
+const STRING = /(["'])\s*\1/y;
+const REGEX = /\/[^\S\n]*\/[a-z]*/y;
+
+// What may start a line for an expression to go on there, by what comes before the line break.
+/** After an operator, or a word that takes a value: anything. */
+const AFTER_OPERATOR = /[^]/y;
+/** After a complete value: what goes on with it, where no statement can end. */
+const AFTER_VALUE =
+  /[([`=*/%&|^<>?:]|\.(?!\.\.)|!=|\+(?!\+)|-(?!-)|(?:in|instanceof)(?![\w$])/y;
+/** Before the first token, as a scan may start just after a value: an operator that only comes after one. */
+const AT_START =
+  /[=*%&|^<>?:]|\/(?![^\S\n]*\/)|\.(?!\.\.)|!=|\+(?!\+)|-(?!-)|(?:in|instanceof)(?![\w$])/y;
+/** After an arrow function's block, or a word of RESTRICTED: the `:` of a conditional around it. */
+const AFTER_END = /:/y;
+
 /**
- * The end of the expression starting at `start`: the first `;`, `,` or line break outside brackets that completes it.
- * A line break doesn't complete an expression a formatter wrapped: one whose line ends in an operator, or whose next line
- * starts with one. The operators are those of TRAILING and LEADING.
+ * The end of the expression starting at `start`: the first `;`, `,` or closing bracket after it, or the line break that
+ * ends its statement, outside brackets, type arguments, templates and the heads of functions and classes.
  */
 export function expressionEnd(masked, start, close = partner(masked)) {
-  for (let i = start; i < masked.length; i++) {
+  let goesOn = AT_START;
+  // Whether the body of a function or class is still to come.
+  let head = false;
+  for (let i = start; i < masked.length;) {
     const c = masked[i];
-    if ("([{".includes(c)) i = close(i) - 1;
-    else if (")]};,".includes(c)) return i;
-    else if (c === "\n") {
-      if (!continues(masked, start, i)) return i;
-      i = skipSpace(masked, i) - 1;
+    const space = skipSpace(masked, i);
+    const word = wordEnd(masked, i);
+    let list;
+    if (space > i) {
+      const line = masked.slice(i, space).indexOf("\n");
+      if (line !== -1 && !head && skip(goesOn, masked, space) === space)
+        return i + line;
+      i = space;
+    } else if (";)]}".includes(c) || (c === "," && !head)) return i;
+    else if ("([{".includes(c)) {
+      const block = c === "{" && /=>\s?$/.test(before(masked, i));
+      goesOn = block ? AFTER_END : AFTER_VALUE;
+      if (c === "{") head = false;
+      i = close(i);
+    } else if (c === "`") {
+      i = templateEnd(masked, i, close);
+      goesOn = AFTER_VALUE;
+    } else if (skip(STRING, masked, i) > i) {
+      i = skip(STRING, masked, i);
+      goesOn = AFTER_VALUE;
+    } else if (goesOn !== AFTER_VALUE && skip(REGEX, masked, i) > i) {
+      i = skip(REGEX, masked, i);
+      goesOn = AFTER_VALUE;
+    } else if (word > i) {
+      const text = masked.slice(i, word);
+      const operator = goesOn === AFTER_VALUE && TYPE_OPERATOR.has(text);
+      goesOn = AFTER_VALUE;
+      // Not a property named as a keyword.
+      if (!/(?:(?<!\.\.)\.|#)\s?$/.test(before(masked, i))) {
+        if (operator || VALUE_PREFIX.has(text)) goesOn = AFTER_OPERATOR;
+        else if (RESTRICTED.has(text)) goesOn = AFTER_END;
+        else if (text === "function" || text === "class") head = true;
+      }
+      i = word;
+    } else if (
+      c === "<" &&
+      // Where a value is still to come, no `<` compares.
+      (list = typeListEnd(
+        masked,
+        i,
+        close,
+        goesOn === AFTER_OPERATOR || goesOn === AFTER_END || undefined,
+      )) !== undefined
+    ) {
+      i = list;
+    } else if (c === ":" && head) {
+      i = typeEnd(masked, i + 1, close);
+    } else if (/^(?:\+\+|--|!)/.test(masked.slice(i, i + 2))) {
+      // After a value, it stays complete; before one, it is still to come. A scan may start just after a value.
+      if (goesOn === AT_START && c !== "!") goesOn = AFTER_VALUE;
+      else if (goesOn !== AFTER_VALUE) goesOn = AFTER_OPERATOR;
+      i += c === "!" ? 1 : 2;
+    } else {
+      // A decorator's class is still to come.
+      if (c === "@") head = true;
+      goesOn = AFTER_OPERATOR;
+      // The second `<` of a shift starts no list.
+      i += masked.startsWith("<<", i) ? 2 : 1;
     }
   }
   return masked.length;
 }
 
-/** The operators that end a line before its expression's remainder, and those that start the remainder's line. */
-const TRAILING =
-  /(?:=>|[=+\-*/%&|^<>!~?:.]|\bin|\binstanceof|\btypeof|\bawait|\bvoid|\bnew)\s*$/;
-const LEADING =
-  /^\s*(?:\.(?!\.\.)|\?[.?]?|&&?|\|\|?|\*|%|\^|=|:|\+(?!\+)|-(?!-)|in\b|instanceof\b|as\b|satisfies\b)/;
+/** The index after the template literal at `at`. */
+function templateEnd(masked, at, close) {
+  let i = skipSpace(masked, at + 1);
+  while (masked.startsWith("${", i)) i = skipSpace(masked, close(i + 1));
+  return Math.min(i + 1, masked.length);
+}
 
-/** Whether the line break at `at`, the first of its run of white space, sits inside an expression that began at `start`. */
-function continues(masked, start, at) {
-  let end = at;
-  while (end > start && /\s/.test(masked[end - 1])) end--;
-  // Longer than any operator of TRAILING and the character before it.
-  const last = masked.slice(Math.max(start, end - 16), end);
-  if (/(?:\+\+|--)$/.test(last)) return false;
-  const next = skipSpace(masked, at);
-  return TRAILING.test(last) || LEADING.test(masked.slice(next, next + 16));
+/** Where the statement starting at or after `from` ends: after its `;` or last bracket, or where its last expression does. */
+function endOfStatement(masked, from, close) {
+  // The `if` and `do` whose statement is being read, whose `else` or `while` may follow it.
+  const open = [];
+  const wordAt = (at) => masked.slice(at, wordEnd(masked, at));
+  /** The index after the bracket pair `bracket` opens at or after `at`, or `at` when there is none. */
+  const pair = (bracket, at) => {
+    const i = skipSpace(masked, at);
+    return masked[i] === bracket ? close(i) : at;
+  };
+  const semicolon = (at) => {
+    const i = skipSpace(masked, at);
+    return masked[i] === ";" ? i + 1 : at;
+  };
+  for (let i = skipSpace(masked, from); ; i = skipSpace(masked, i)) {
+    const word = wordAt(i);
+    const next = skipSpace(masked, i + word.length);
+    if (word === "do" || word === "if") open.push(word);
+    if (word === "do") {
+      i = next;
+      continue;
+    }
+    if (/^(?:if|for|while|with)$/.test(word)) {
+      i = pair("(", wordAt(next) === "await" ? next + 5 : next);
+      continue;
+    }
+    if (word !== "" && masked[next] === ":") {
+      i = next + 1;
+      continue;
+    }
+    if (masked[i] === "{") i = close(i);
+    else if (word === "switch") i = pair("{", pair("(", next));
+    else if (word === "try") {
+      i = pair("{", next);
+      for (const clause of ["catch", "finally"]) {
+        const at = skipSpace(masked, i);
+        if (wordAt(at) === clause) i = pair("{", pair("(", at + clause.length));
+      }
+    } else {
+      i = expressionEnd(masked, i, close);
+      for (
+        let comma = skipSpace(masked, i);
+        masked[comma] === ",";
+        comma = skipSpace(masked, i)
+      )
+        i = expressionEnd(masked, skipSpace(masked, comma + 1), close);
+      i = semicolon(i);
+    }
+    // The statement is also the end of those around it, up to an `if` with an `else`.
+    let other = false;
+    while (!other && open.length > 0) {
+      const at = skipSpace(masked, i);
+      if (open.pop() === "if") {
+        other = wordAt(at) === "else";
+        if (other) i = at + 4;
+      } else if (wordAt(at) === "while") i = semicolon(pair("(", at + 5));
+    }
+    if (!other) return i;
+  }
+}
+
+/**
+ * The end of the statement starting at or after `from`: a block, an expression with its commas, or an `if` with its
+ * `else`, `for`, `while`, `with`, `do`, `switch`, `try` or labelled statement. It includes the `;`.
+ */
+export function statementEnd(lexed, from) {
+  const s = structure(lexed);
+  return endOfStatement(s.masked, from, s.closeAt);
+}
+
+/**
+ * The end of the body of the arrow function whose `=>` ends at `from`: its block, or its expression up to the `:` of a
+ * conditional around it.
+ */
+export function arrowEnd(lexed, from) {
+  const s = structure(lexed);
+  s.scan();
+  return s.bodyEnd(from);
 }
 
 const CONTROL = /(?<![\w$])(?:if|for(?:\s+await)?|while|switch|with)\s*$/;
@@ -280,26 +478,6 @@ const PARAMETER_PREFIX =
 const ELEMENT_PREFIX = /\s*(?:\.\.\.)?\s*/y;
 /** What comes before a `const` that starts no declaration: `as const`, or a type parameter's `<const T>`. */
 const NO_DECLARATION = /(?:[<,]|(?<![\w$.])as)\s?$/;
-/** Words after which a value is still to come, so that no statement ends at a line break there. */
-const VALUE_PREFIX = new Set([
-  "as",
-  "await",
-  "delete",
-  "extends",
-  "in",
-  "instanceof",
-  "is",
-  "keyof",
-  "new",
-  "satisfies",
-  "typeof",
-  "void",
-]);
-/** What starts a line that goes on with the complete value before it, where no statement can end. */
-const CONTINUATION =
-  /[([`=*/%&|^<>?:.]|!=|\+(?!\+)|-(?!-)|(?:in|instanceof)(?![\w$])/y;
-/** A string or regex literal, whose content is masked. */
-const LITERAL = /(["'/])\s*\1/y;
 
 /** The index after what the sticky `pattern` matches at `from`, or `from`. */
 function skip(pattern, masked, from) {
@@ -311,7 +489,7 @@ function skip(pattern, masked, from) {
 class Structure {
   masked;
   stripped;
-  /** For an open bracket, the index after its partner; for a `<`, its `angleEnd`. */
+  /** For an open bracket, the index after its partner; for a `<`, the index after its `>`. */
   close;
   /** For each position, the innermost open bracket before it and still open, or -1. */
   inner;
@@ -394,6 +572,13 @@ class Structure {
     return typeEnd(this.masked, start, this.closeAt);
   }
 
+  /** What follows the initializer starting at or after `from`. */
+  initializerEnd(from) {
+    const { masked } = this;
+    const start = skipSpace(masked, from);
+    return skipSpace(masked, expressionEnd(masked, start, this.closeAt));
+  }
+
   /** Where the initializer of a name declared just before `from` starts, if it has one. */
   initializerStart(from) {
     return initializerStart(this.masked, from, this.closeAt);
@@ -410,12 +595,16 @@ class Structure {
     return out;
   }
 
-  /** The end of the body of the function whose head ends at `from` (just after its parameters or `=>`). */
+  /**
+   * The end of the body of the function whose head ends at `from` (just after its parameters or `=>`): also the `:` of
+   * a conditional around it. Needs the types that `scan` marks.
+   */
   bodyEnd(from) {
-    const start = skipSpace(this.masked, from);
-    return this.masked[start] === "{"
-      ? this.closing(start)
-      : expressionEnd(this.masked, start, this.closeAt);
+    const { masked } = this;
+    const start = skipSpace(masked, from);
+    if (masked[start] === "{") return this.closing(start);
+    const end = expressionEnd(masked, start, this.closeAt);
+    return this.conditionals(start, end, "head").colon ?? end;
   }
 
   /**
@@ -505,72 +694,6 @@ class Structure {
       if (masked[next] !== ",") return;
       at = skipSpace(masked, next + 1);
     }
-  }
-
-  /**
-   * The end of the initializer starting at `from`: the `,`, `;` or closing bracket after it, or what follows the line
-   * break that ends its statement. A line break does so after a complete value, unless the next line goes on with it.
-   */
-  initializerEnd(from) {
-    const { masked } = this;
-    let complete = false;
-    // Whether the body of a function or class is still to come.
-    let head = false;
-    for (let i = from; i < masked.length;) {
-      const c = masked[i];
-      const space = skipSpace(masked, i);
-      const word = wordEnd(masked, i);
-      if (space > i) {
-        const ends =
-          complete &&
-          !head &&
-          masked.slice(i, space).includes("\n") &&
-          skip(CONTINUATION, masked, space) === space;
-        i = space;
-        if (ends) return i;
-      } else if (";)]}".includes(c) || (c === "," && !head)) return i;
-      else if ("([{".includes(c)) {
-        i = this.closing(i);
-        complete = true;
-        if (c === "{") head = false;
-      } else if (c === "`") {
-        i = this.templateEnd(i);
-        complete = true;
-      } else if (skip(LITERAL, masked, i) > i) {
-        i = skip(LITERAL, masked, i);
-        complete = true;
-      } else if (word > i) {
-        const text = masked.slice(i, word);
-        if (/[.#]\s?$/.test(before(masked, i))) complete = true;
-        else {
-          complete = !VALUE_PREFIX.has(text);
-          if (text === "function" || text === "class") head = true;
-        }
-        i = word;
-      } else if (c === "<" && this.typeListEnd(i) !== undefined) {
-        i = this.typeListEnd(i);
-      } else if (c === ":" && head) {
-        i = this.typeEnd(i + 1);
-      } else if (/^(?:\+\+|--|!)/.test(masked.slice(i, i + 2))) {
-        // Before or after a value, neither completes it nor asks for another.
-        i += c === "!" ? 1 : 2;
-      } else {
-        // A decorator's class is still to come.
-        if (c === "@") head = true;
-        complete = false;
-        i++;
-      }
-    }
-    return masked.length;
-  }
-
-  /** The index after the template literal at `at`. */
-  templateEnd(at) {
-    const { masked } = this;
-    let i = skipSpace(masked, at + 1);
-    while (masked.startsWith("${", i))
-      i = skipSpace(masked, this.closing(i + 1));
-    return i + 1;
   }
 
   /** Binds the names of the parameter list at `paren`, whose scope `scope` gives. */
@@ -734,28 +857,30 @@ class Structure {
     const pending = this.conditionals(
       this.statementStart(open),
       open,
-      false,
+      "next",
     ).open;
     if (pending === 0) return false;
     if (arrow && FOR_OPERAND.test(before(masked, open))) return true;
-    return this.conditionals(head.body, masked.length, true).closed < pending;
+    return this.conditionals(head.body, masked.length, "end").closed < pending;
   }
 
   /**
    * Walks the expression from `from` to `to` at its own depth, skipping brackets, type arguments and the types found:
-   * how many conditionals' `?` are left without their `:`, and how many `:` close conditionals that opened before
-   * `from`. A `,` starts a new expression; when `stop` is set, it, a `;` or a closing bracket ends the walk.
+   * how many conditionals' `?` are left without their `:`, how many `:` close conditionals that opened before `from`,
+   * and where the first of those is. A `;` or a closing bracket ends the walk; `comma` is whether a `,` does too (`end`),
+   * starts the next expression (`next`), or is in the head of a class (`head`).
    */
-  conditionals(from, to, stop) {
+  conditionals(from, to, comma) {
     const { masked } = this;
     let [open, closed] = [0, 0];
+    let colon;
     for (let i = from; i < to; i++) {
       const c = masked[i];
       if (this.types[i] === 1) continue;
       if ("([{".includes(c)) i = this.closing(i) - 1;
       else if (c === "<") i = (this.typeListEnd(i) ?? i + 1) - 1;
-      else if (")]};".includes(c) || (c === "," && stop)) break;
-      else if (c === ",") open = 0;
+      else if (")]};".includes(c) || (c === "," && comma === "end")) break;
+      else if (c === "," && comma === "next") open = 0;
       else if (
         c === "?" &&
         masked[i - 1] !== "?" &&
@@ -767,10 +892,13 @@ class Structure {
         )
       )
         open++;
-      else if (c === ":")
-        [open, closed] = open > 0 ? [open - 1, closed] : [open, closed + 1];
+      else if (c === ":" && open > 0) open--;
+      else if (c === ":") {
+        closed++;
+        colon ??= i;
+      }
     }
-    return { open, closed };
+    return { open, closed, colon };
   }
 
   /** Whether the `{` at `open` is a function's body or a class's static block, which scope a `var`. */
@@ -788,7 +916,10 @@ class Structure {
       this.masked[inner] === "(" &&
       /(?<![\w$.])for\s*(?:await\s*)?$/.test(before(this.masked, inner))
     )
-      return [inner, this.bodyEnd(this.closing(inner))];
+      return [
+        inner,
+        endOfStatement(this.masked, this.closing(inner), this.closeAt),
+      ];
     return [inner, this.closing(inner)];
   }
 }

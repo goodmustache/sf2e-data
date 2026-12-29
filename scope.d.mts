@@ -10,6 +10,7 @@ export interface Binding {
   init?: string;
 }
 
+export function arrowEnd(lexed: Lexed, from: number): number;
 export function closing(masked: string, open: number): number;
 export function expressionEnd(masked: string, start: number): number;
 export function functionHead(
@@ -25,3 +26,5 @@ export function resolve(
   name: string,
   at: number,
 ): Binding | undefined;
+/** For a statement that can be a body, as after `if (…)`: not a function, class, type or import declaration. */
+export function statementEnd(lexed: Lexed, from: number): number;

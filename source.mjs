@@ -18,44 +18,80 @@ const KEYWORDS_BEFORE_REGEX = new Set([
   "yield",
   "await",
   "default",
+  "break",
+  "continue",
+  "debugger",
 ]);
 const KEYWORDS_BEFORE_PAREN = new Set(["if", "while", "for", "with"]);
-const CHARS_BEFORE_REGEX = "(,=:[!&|?{};+-*%<>~^";
+// The `#` is a hashbang's: `#!/usr/bin/env` masks as `#!/   /bin/env`.
+const CHARS_BEFORE_REGEX = "(,=:[&|?{};+-*%<>~^#";
 
 const blank = (c) => (c === "\n" || c === "\r" ? c : " ");
 
-/** The word that ends at `end` in `code`, and whether a `.` precedes it. */
+/** The end of the code before `end`, without the white space there. */
+function trimmedEnd(code, end) {
+  let at = end;
+  while (at > 0 && /\s/.test(code[at - 1])) at--;
+  return at;
+}
+
+/** How many code units the name character that ends at `end` in `code` takes; 0 when none does. */
+function nameCharBefore(code, end) {
+  const c = code[end - 1];
+  if (c === undefined) return 0;
+  if (c < "\x80") return /[\w$]/.test(c) ? 1 : 0;
+  if (/\p{ID_Continue}/u.test(c)) return 1;
+  // Two code units, as a letter may take both.
+  return /^\p{ID_Continue}$/u.test(code[end - 2] + c) ? 2 : 0;
+}
+
+/** The word that ends at `end` in `code`, the end of the code `before` it, and whether it is a `member`: a name after `.` or `#`, but not after `...`. */
 function wordBefore(code, end) {
   let start = end;
-  while (start > 0 && /[\w$]/.test(code[start - 1])) start--;
-  let before = start;
-  while (before > 0 && /\s/.test(code[before - 1])) before--;
+  for (let n; (n = nameCharBefore(code, start)) > 0;) start -= n;
+  const before = trimmedEnd(code, start);
+  const p = code[before - 1];
   return {
     word: code.slice(start, end).join(""),
-    member: code[before - 1] === ".",
+    before,
+    member: p === "#" || (p === "." && !endsInSpread(code, before)),
   };
 }
 
-/** True if a `/` after `code` (the masked text so far) opens a regex literal, not a division. `closedStatementParen` is true when the last `)` closed the parenthesis of `if`, `while`, `for` or `with`. */
-function regexAllowed(code, closedStatementParen) {
-  let end = code.length;
-  while (end > 0 && /\s/.test(code[end - 1])) end--;
+const endsInSpread = (code, end) =>
+  code.slice(Math.max(0, end - 3), end).join("") === "...";
+
+/** True if the word that ends at `end` in `code` is a keyword that a value follows, not a property so named. */
+function keywordBeforeRegex(code, end) {
+  const { word, member } = wordBefore(code, end);
+  return !member && KEYWORDS_BEFORE_REGEX.has(word);
+}
+
+/** True if a `(` after `code` opens the parenthesis of `if`, `while`, `for`, `for await` or `with`. */
+function opensStatementParen(code) {
+  let found = wordBefore(code, trimmedEnd(code, code.length));
+  if (found.word === "await") found = wordBefore(code, found.before);
+  return !found.member && KEYWORDS_BEFORE_PAREN.has(found.word);
+}
+
+/** True if a `/` after `code` (the masked text so far) opens a regex literal, not a division. `closedStatementParen` is true when the last `)` closed the parenthesis of `if`, `while`, `for` or `with`; `regexEnd` is where the last regex literal's closing `/` ends. */
+function regexAllowed(code, closedStatementParen, regexEnd) {
+  let end = trimmedEnd(code, code.length);
+  // A postfix `!` (`a.length! / 2`) follows a value on its line; any other `!` starts one. So a `!` on the same line as the code before it changes nothing.
+  while (code[end - 1] === "!") {
+    const before = trimmedEnd(code, end - 1);
+    if (code.slice(before, end).some((c) => c === "\n" || c === "\r"))
+      return true;
+    end = before;
+  }
   if (end === 0) return true;
   const c = code[end - 1];
   if (c === ")") return closedStatementParen;
-  if (c === "!") {
-    // A postfix non-null assertion (`a.length! / 2`) ends an expression; a prefix `!` starts one.
-    let before = end - 1;
-    while (before > 0 && /\s/.test(code[before - 1])) before--;
-    const p = code[before - 1];
-    if (p === ")" || p === "]") return false;
-    if (p !== undefined && /[\w$]/.test(p))
-      return KEYWORDS_BEFORE_REGEX.has(wordBefore(code, before).word);
-  }
+  if (c === "/") return end !== regexEnd;
+  if (c === ".") return endsInSpread(code, end);
   if ((c === "+" || c === "-") && code[end - 2] === c) return false;
   if (CHARS_BEFORE_REGEX.includes(c)) return true;
-  if (!/[\w$]/.test(c)) return false;
-  return KEYWORDS_BEFORE_REGEX.has(wordBefore(code, end).word);
+  return keywordBeforeRegex(code, end);
 }
 
 /** Blanks comments, and the contents of string, template and regex literals, in one pass. */
@@ -68,6 +104,7 @@ export function lex(source) {
   /** For each open `(`, whether it follows `if`, `while`, `for` or `with`. */
   const parens = [];
   let closedStatementParen = false;
+  let regexEnd = -1;
   // Both walk UTF-16 code units, not code points, so each output keeps the source's offsets past a surrogate pair.
   const emit = (text, literal) => {
     for (const c of text.split("")) {
@@ -128,7 +165,10 @@ export function lex(source) {
     } else if (c === "`") {
       emit(c, false);
       i = templateText(i + 1);
-    } else if (c === "/" && regexAllowed(masked, closedStatementParen)) {
+    } else if (
+      c === "/" &&
+      regexAllowed(masked, closedStatementParen, regexEnd)
+    ) {
       let j = i + 1;
       let inClass = false;
       for (
@@ -145,6 +185,7 @@ export function lex(source) {
         emit(source.slice(i + 1, j), true);
         emit("/", false);
         i = j + 1;
+        regexEnd = i;
       } else {
         emit(c, false);
         i++;
@@ -158,12 +199,8 @@ export function lex(source) {
       emit(c, false);
       i = templateText(i + 1);
     } else {
-      if (c === "(") {
-        let end = masked.length;
-        while (end > 0 && /\s/.test(masked[end - 1])) end--;
-        const { word, member } = wordBefore(masked, end);
-        parens.push(!member && KEYWORDS_BEFORE_PAREN.has(word));
-      } else if (c === ")") closedStatementParen = parens.pop() ?? false;
+      if (c === "(") parens.push(opensStatementParen(masked));
+      else if (c === ")") closedStatementParen = parens.pop() ?? false;
       if (braces.length > 0 && c === "{") braces[braces.length - 1]++;
       else if (braces.length > 0 && c === "}") braces[braces.length - 1]--;
       emit(c, false);
