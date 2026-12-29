@@ -85,6 +85,7 @@ const TOP_RULES: [string, unknown][] = [
   ["constructor-super", "error"],
   ["for-direction", "error"],
   ["getter-return", "error"],
+  ["guard-git/scanner-agrees", "error"],
   ["no-array-constructor", "error"],
   ["no-async-promise-executor", "error"],
   ["no-case-declarations", "error"],
@@ -233,7 +234,7 @@ function oxlint(cwd: string, args: string[]) {
   );
 }
 
-/** A directory holding the repository's `.oxlintrc.json`, its `node_modules` and a strict `tsconfig.json`. */
+/** A directory holding the repository's `.oxlintrc.json`, its `node_modules`, the `guard-git/` that the config loads a plugin from, and a strict `tsconfig.json`. */
 function oxlintDir(): string {
   const dir = mkdtempSync(join(tmpdir(), "oxlint-"));
   dirs.push(dir);
@@ -243,6 +244,7 @@ function oxlintDir(): string {
     '{"compilerOptions":{"strict":true,"module":"nodenext","target":"es2023","noEmit":true},"include":["**/*.ts"]}',
   );
   symlinkSync(join(root, "node_modules"), join(dir, "node_modules"));
+  symlinkSync(join(root, "guard-git"), join(dir, "guard-git"));
   return dir;
 }
 
@@ -286,7 +288,8 @@ describe("Oxlint", () => {
     expect(config.rules["typescript/no-explicit-any"]).toBe("error");
     const ts = config.overrides.find((o) => o.files.includes("**/*.ts"));
     expect(ts?.rules["prefer-const"]).toBe("error");
-    expect(config.jsPlugins ?? []).toEqual([]);
+    expect(config.jsPlugins).toEqual(["./guard-git/oxlint-scanner.mjs"]);
+    expect(config.rules["guard-git/scanner-agrees"]).toBe("error");
   });
 
   it("[DATA-023] the top-level rules are exactly the pinned list, with their levels", () => {
@@ -352,6 +355,33 @@ describe("Oxlint", () => {
           o.files.length === 1 && o.files[0] === "test/helpers/workflow.ts",
       ),
     ).toBe(true);
+  });
+
+  it("[DATA-023] the installed Oxlint reports code that guard-git's source scanner misreads, in JS and TS files", () => {
+    const dir = oxlintDir();
+    // The scanner takes `< b, c >` for type arguments, so the inner arrow function's body ends too late.
+    const js = "export const f = (b, c, d) => [(a) => a < b, c > [d]];\n";
+    const ts =
+      "export const f = (b: number, c: number, d: number) => [(a: number) => a < b, c > [d]];\n";
+    writeFileSync(join(dir, "misread.mjs"), js);
+    writeFileSync(join(dir, "misread.ts"), ts);
+    const res = oxlint(dir, [
+      "--type-aware",
+      "--disable-nested-config",
+      "--format=json",
+      "misread.mjs",
+      "misread.ts",
+    ]);
+    expect(res.status, res.stdout + res.stderr).toBe(1);
+    const { diagnostics } = JSON.parse(res.stdout) as {
+      diagnostics: { code?: string; filename: string }[];
+    };
+    expect(
+      diagnostics
+        .filter((d) => d.code === "guard-git(scanner-agrees)")
+        .map((d) => d.filename)
+        .sort(),
+    ).toEqual(["misread.mjs", "misread.ts"]);
   });
 
   it("[DATA-023] a rule has options only when a test pins what they do", () => {
