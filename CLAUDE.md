@@ -34,6 +34,7 @@ Specified in [DATA-001](docs/specs/data-pipeline.md) (one file per entity, id `<
   - **Differs:** store the book text as `TEXT_ORIGIN_VERBATIM_ORC` and log the difference; it may be an errata or FAQ change to triage.
   - **Paraphrase** only Reserved Material and text that can't be verified.
   - Aim for the most `TEXT_ORIGIN_VERBATIM_ORC` coverage, tracked per release. AoN is never the source of a text the book doesn't contain.
+- **Pathfinder data is limited to a list.** The Pathfinder Player Core is read only for the entries listed in `tools/extract/books.yaml` ([EXTRACT-045](docs/specs/extraction.md), [DATA-042](docs/specs/data-pipeline.md)). An entry joins the list only when a Starfinder book names it; `namedIn` records where.
 - Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
 
 ## Commands
