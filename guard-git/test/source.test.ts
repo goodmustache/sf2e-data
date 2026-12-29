@@ -101,14 +101,86 @@ describe("source tokenizer [GUARD-048]", () => {
   });
 
   it.each([
+    '[.../"/]; y("d");',
+    'f(.../"/.exec(s)); y("d");',
+    '[...await /"/]; y("d");',
+    'p / /"/; y("d");',
+    'p / /* c */ /"/; y("d");',
+    'p / !/"/; y("d");',
+    '/"/ / /"/; y("d");',
+    'for await (const a of b) /"/.test(s); y("d");',
+    'for /* c */ await\n(const a of b) /"/.test(s); y("d");',
+    'if (ok) !/"/.test(s); y("d");',
+    'while (ok) !/"/.test(s); y("d");',
+    'for (const a of b) !/"/.test(s); y("d");',
+    'for await (const a of b) !/"/.test(s); y("d");',
+    'with (o) ! /"/.test(s); y("d");',
+    'a\n!/"/.test(s); y("d");',
+    'f(a)\r\n  ! /"/.test(s); y("d");',
+    'a[0] /* c */\n!!/"/.test(s); y("d");',
+    'a = b!\n!/"/.test(s); y("d");',
+    'a\r!/"/.test(s); y("d");',
+    'while (ok) { break\n/"/.test(s); y("d"); }',
+    'while (ok) { continue\n/"/.test(s); y("d"); }',
+    'debugger\n/"/.test(s); y("d");',
+    'function f() { return\u00a0/"/.test(s); } y("d");',
+    'function f() { \u00a0return /"/.test(s); } y("d");',
+    'function f() { if (a) b(); else\u00a0return /"/.test(s); } y("d");',
+    'a = !!/"/.test(s); y("d");',
+  ])(
+    "[GUARD-048] the last slashes before the call open a regex in %j",
+    (source) => {
+      expect(lex(source).masked).toBe(
+        source
+          .replace("/* c */", "       ")
+          .replaceAll('/"/', "/ /")
+          .replace('"d"', '" "'),
+      );
+    },
+  );
+
+  it.each([
     'i++ / 2; c("d") / 1;',
     'i-- / 2; c("d") / 1;',
     'x.if(a) / 2; c("d") / 1;',
+    'x.if(a)! / 2; c("d") / 1;',
+    'this.#if(a) / 2; c("d") / 1;',
+    'await (a) / 2; c("d") / 1;',
+    'o.for.await (a) / 2; c("d") / 1;',
+    'o.for\nawait (a) / 2; c("d") / 1;',
+    'o.default / 2; c("d") / 1;',
+    'o\n  . default / 2; c("d") / 1;',
+    'o?.in / 2; c("d") / 1;',
+    '1. / 2; c("d") / 1;',
+    '1..in / 2; c("d") / 1;',
+    'this.#in / 2; c("d") / 1;',
+    'o.default! / 2; c("d") / 1;',
+    'this.#in! / 2; c("d") / 1;',
+    'o.break / 2; c("d") / 1;',
+    'é / 2; c("d") / 1;',
+    'é! / 2; c("d") / 1;',
+    'éin / 2; c("d") / 1;',
+    '\u{1d49c}! / 2; c("d") / 1;',
+    '\u{1d49c}in / 2; c("d") / 1;',
+    'a\u{1d49c}in! / 2; c("d") / 1;',
+    'éif(a) / 2; c("d") / 1;',
+    'a!! / 2; c("d") / 1;',
+    'a ! ! / 2; c("d") / 1;',
+    '" "! / 2; c("d") / 1;',
+    "' '! / 2; c(\"d\") / 1;",
+    '` `! / 2; c("d") / 1;',
+    '/ /! / 2; c("d") / 1;',
+    'a!\n/ 2; c("d") / 1;',
+    '/ / / 2; c("d") / 1;',
+    '/ /\n  / 2; c("d") / 1;',
+    '/ /g / 2; c("d") / 1;',
+    '/ /.exec(s) / 2; c("d") / 1;',
   ])("[GUARD-048] a slash divides in %j", (source) => {
     expect(lex(source).masked).toBe(source.replace('"d"', '" "'));
   });
 
   it.each([
+    ["#!/usr/bin/env bun\ny();", "#!/   /bin/env bun\ny();"],
     ["x = 'a\ny();", "x = ' \ny();"],
     ["a = /b\ny();", "a = /b\ny();"],
     ["a /* b c", "a       "],
@@ -131,8 +203,8 @@ describe("expression end [GUARD-049]", () => {
     ["a instanceof\n  B\nnext", "a instanceof\n  B"],
     ["a\n  instanceof B\nnext", "a\n  instanceof B"],
     ["a >\n  b\nnext", "a >\n  b"],
-    ["a\n  as T\nnext", "a\n  as T"],
-    ["a\n  satisfies T\nnext", "a\n  satisfies T"],
+    ["a\n  as T\nnext", "a"],
+    ["a\n  satisfies T\nnext", "a"],
     ["await\n  f()\nnext", "await\n  f()"],
     ["new\n  Foo()\nnext", "new\n  Foo()"],
     ["typeof\n  a\nnext", "typeof\n  a"],
@@ -155,23 +227,167 @@ describe("expression end [GUARD-049]", () => {
     // A line that ends in one of these goes on.
     ...[
       "=>",
-      ..."=+-*/%&|^<>!~?:.".split(""),
+      ..."=+-*/%&|^<>~?:.".split(""),
+      "as",
+      "satisfies",
       "in",
       "instanceof",
       "typeof",
       "await",
+      "delete",
       "void",
       "new",
     ].map((end): [string, string] => [`a ${end}\n  b\nnext`, `a ${end}\n  b`]),
     // So does a line before one that starts with one of these.
-    ...[...".?:=&|*%^+-".split(""), "in", "instanceof", "as", "satisfies"].map(
-      (start): [string, string] => [`a\n  ${start} b\nnext`, `a\n  ${start} b`],
+    ...[...".?:=&|*%^+-/<>([`".split(""), "!=", "!==", "in", "instanceof"].map(
+      (start): [string, string] => {
+        const close = { "(": ")", "[": "]", "`": "`" }[start] ?? "";
+        const text = `a\n  ${start} b${close}`;
+        return [`${text}\nnext`, text];
+      },
     ),
-    ...["!==", "<", ">", "/", "...", "++", "--"].map(
+    ...["...", "++", "--", "!", "as", "satisfies", "inner"].map(
       (start): [string, string] => [`a\n  ${start} b\nnext`, "a"],
     ),
-    ["a as\n  T\nnext", "a as"],
-    ["delete\n  a\nnext", "delete"],
+    // A postfix `!` completes a value, a prefix one asks for it.
+    ["a!\nnext", "a!"],
+    ["!\n  a\nnext", "!\n  a"],
+    ["a.delete\nnext", "a.delete"],
+    ["...typeof\n  a\nnext", "...typeof\n  a"],
+    // Words that are operators only after a value.
+    ...["as", "satisfies", "is", "extends"].flatMap(
+      (word): [string, string][] => [
+        [`a = ${word}\nnext`, `a = ${word}`],
+        [`${word}\nnext`, word],
+        [`a ${word}\n  b\nnext`, `a ${word}\n  b`],
+      ],
+    ),
+    // Before the first token, only an operator after a value goes on.
+    ["\na", ""],
+    ["\n(a)", ""],
+    ["\n[a]", ""],
+    ["\n`a`", ""],
+    ["\n/a/", ""],
+    ["\n...a", ""],
+    ["\n++a", ""],
+    // There, `++` and `--` complete it.
+    ["++\nnext", "++"],
+    ["--\n(a)", "--\n(a)"],
+    ['\n  === "a"\nnext', '\n  === "a"'],
+    ...[...".?:=&|*%^+-/<>".split(""), "!=", "in", "instanceof"].map(
+      (start): [string, string] => [`\n  ${start} b\nnext`, `\n  ${start} b`],
+    ),
+    ["\n--a", ""],
+    ["\nin$ = 2", ""],
+    ["\ninner", ""],
+    // A `return` and the like take no value from the next line.
+    ...["return", "throw", "yield", "break", "continue"].flatMap(
+      (word): [string, string][] => [
+        [`${word}\n(a)`, word],
+        [`${word} b\nnext`, `${word} b`],
+      ],
+    ),
+    // An arrow function's block ends it, a function expression's is a value.
+    ["(b) => { g(b) }\n(a)", "(b) => { g(b) }"],
+    ["(b) => { g(b) }\n[a]", "(b) => { g(b) }"],
+    ["(b) => { g(b) }\n`a`", "(b) => { g(b) }"],
+    ["(b) => { g(b) }\n/a/.b", "(b) => { g(b) }"],
+    ["c ? (b) => { g(b) }\n  : d\nnext", "c ? (b) => { g(b) }\n  : d"],
+    ["function () {}\n(a)", "function () {}\n(a)"],
+    ["function f(): T\n{}, a", "function f(): T\n{}"],
+    ["class implements I, J {}, a", "class implements I, J {}"],
+    // Templates.
+    ["`a\n${b}\nc`, d", "`a\n${b}\nc`"],
+    ["`a\n${`b\n${c}`}\n`.d\nnext", "`a\n${`b\n${c}`}\n`.d"],
+    // Type arguments.
+    ["new Map<K, V>(), a", "new Map<K, V>()"],
+    ["f<K, V>`b`, a", "f<K, V>`b`"],
+    ["f<K, V>\nnext", "f<K, V>"],
+    ["f<K, V>.b, a", "f<K, V>.b"],
+    ["b as Record<K, V>[], a", "b as Record<K, V>[]"],
+    ["(b): Map<K, V> => c, a", "(b): Map<K, V> => c"],
+    ["(b): Map<K, V>=> c, a", "(b): Map<K, V>=> c"],
+    ["class extends B<K, V> {}, a", "class extends B<K, V> {}"],
+    ["(<K, V>b), a", "(<K, V>b)"],
+    ["return <K, V = K>(b: K) => b, a", "return <K, V = K>(b: K) => b"],
+    ["return /b/\nnext", "return /b/"],
+    ["yield /b/\nnext", "yield /b/"],
+    ["b || <K, V = K>(c: K) => c, a", "b || <K, V = K>(c: K) => c"],
+    ["c ? <K, V>b : d, a", "c ? <K, V>b : d"],
+    ...[
+      "in",
+      "instanceof",
+      "as",
+      "satisfies",
+      "is",
+      "extends",
+      "implements",
+      "of",
+      "!=",
+      "===",
+      "||",
+    ].map((after): [string, string] => [
+      `b as M<K, V> ${after} c, a`,
+      `b as M<K, V> ${after} c`,
+    ]),
+    // Comparisons.
+    ...["d", "é", "1", ".5", "'d'", '"d"', "+d", "-d", "!d", "~d"].map(
+      (after): [string, string] => [`a < b, c > ${after}`, "a < b"],
+    ),
+    ["a < b, c >= d", "a < b"],
+    ["a < b, c >> d", "a < b"],
+    ["a < b, c > inner", "a < b"],
+    ...["|| c", "&& c", "|| c || d", "| -c", "| --c", "| new C"].map(
+      (rest): [string, string] => [
+        `a < b ${rest} >\n  d\nnext`,
+        `a < b ${rest} >\n  d`,
+      ],
+    ),
+    [
+      "f<\n  | b\n  | -1\n  | (new () => c)\n>\nnext",
+      "f<\n  | b\n  | -1\n  | (new () => c)\n>",
+    ],
+    ...["class", "function", "new", "return", "keyof"].map(
+      (name): [string, string] => [
+        `f<typeof a.${name}, K>\nnext`,
+        `f<typeof a.${name}, K>`,
+      ],
+    ),
+    // Only a name, or an import, has members in a type.
+    ...["b[0].c", "'b'.c", "`b`.c", "b<c>.d"].map((value): [string, string] => [
+      `a < ${value} >\n  d\nnext`,
+      `a < ${value} >\n  d`,
+    ]),
+    [
+      "f<b.c.d, 1.5, typeof import('b').c>\nnext",
+      "f<b.c.d, 1.5, typeof import('b').c>",
+    ],
+    ["a = x<y, z>as$", "a = x<y"],
+    ["a = x<y, z>$b", "a = x<y"],
+    // A bracket or `;` ends the search for a `<`'s partner.
+    ...[")", "]", "}", ";"].flatMap((end): [string, string][] => [
+      [`a < b < c${end} d >> (1)`, "a < b < c"],
+      [`function f(): A<b${end} c`, "function f(): A<b"],
+    ]),
+    ["(b) => (c)\n/ 2", "(b) => (c)\n/ 2"],
+    ["`a`\n!b", "`a`"],
+    ["a\nin$ = 2", "a"],
+    // A regex's flags are part of it.
+    ["/a/is\nnext", "/a/is"],
+    ["return /a/is\nnext", "return /a/is"],
+  ];
+
+  // Masked text, as `lex` gives it once it reads the regex after a division.
+  const divisions: [string, string][] = [
+    ["i / / /\nnext", "i / / /"],
+    ["i / / /g / 2\nnext", "i / / /g / 2"],
+    ["f() / / /\nnext", "f() / / /"],
+    ["i! / / /\nnext", "i! / / /"],
+    ["/ / / 2\nnext", "/ / / 2"],
+    ["/ / / / /\nnext", "/ / / / /"],
+    ["i = / /\nnext", "i = / /"],
+    ["\n/\n/ /\nnext", "\n/\n/ /"],
+    ["i\n/\n/ /\nnext", "i\n/\n/ /"],
   ];
 
   it.each(rows)(
@@ -180,6 +396,13 @@ describe("expression end [GUARD-049]", () => {
       expect(source.slice(0, expressionEnd(lex(source).masked, 0))).toBe(
         expected,
       );
+    },
+  );
+
+  it.each(divisions)(
+    "[GUARD-049] tells the divisions from the regexes in the masked text %j",
+    (masked, expected) => {
+      expect(masked.slice(0, expressionEnd(masked, 0))).toBe(expected);
     },
   );
 });
