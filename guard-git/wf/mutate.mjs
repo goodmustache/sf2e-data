@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// `wf mutate`: whether the named tests fail for each mutant, run in a scratch copy of the working tree (GUARD-039).
+// `wf mutate`: whether the named tests fail for each mutant, run in a scratch copy of the working tree (GUARD-039, GUARD-052).
 import {
   chmodSync,
   constants,
@@ -19,6 +19,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import {
+  basename,
   dirname,
   extname,
   isAbsolute,
@@ -40,10 +41,11 @@ import {
 } from "./run.mjs";
 
 export const usage = `usage: wf mutate <list.json|-> [--timeout seconds]
-       wf mutate --changed [--base ref] [--max n] [--dry-run] [--timeout seconds]
+       wf mutate --changed [files…] [--base ref] [--max n] [--dry-run] [--timeout seconds]
 A list entry is { label?, file, find, replace, tests: [files], name? }; paths are relative to the repository's top level, and
 name is Vitest's test name pattern. --timeout (default 120) is for each test run. --changed mutates the lines added since base
-(default origin/HEAD, origin/main or main); --max (default 20) caps its list.`;
+(default origin/HEAD, origin/main or main), in the files if any are given; --max (default 20) caps its list, and a run that
+leaves mutants out exits 1.`;
 
 const DEFAULT_TIMEOUT = 120;
 const DEFAULT_MAX = 20;
@@ -310,7 +312,11 @@ async function selected(context, { dir, files }) {
   return found;
 }
 
-/** One Vitest run of the named files under one test lock slot, on a pristine copy that `apply` then changes. */
+/**
+ * One Vitest run of the named files under one test lock slot, on a pristine copy that `apply` then changes. `outside` is
+ * the first file that failed though none of its tests did, and some passed, with the `message` of its error, which is empty when
+ * a describe failed. Vitest reports a worker that died after them the same way, but counts it as an unhandled error.
+ */
 async function runTests(context, one, apply) {
   const { dir, files, name } = one;
   const { copy, logs } = context;
@@ -339,22 +345,69 @@ async function runTests(context, one, apply) {
     }
     const passed = new Map(files.map((f) => [f, 0]));
     const failed = [];
-    for (const { name: path, assertionResults } of results?.testResults ?? []) {
+    let outside;
+    for (const {
+      name: path,
+      status: state,
+      message,
+      assertionResults,
+    } of results?.testResults ?? []) {
       const file = named.get(path);
       if (file === undefined) continue;
+      const has = (status) => assertionResults.some((t) => t.status === status);
+      if (
+        state === "failed" &&
+        has("passed") &&
+        !has("failed") &&
+        !has("pending")
+      )
+        outside ??= { file, message };
       for (const { status, fullName } of assertionResults)
         if (status === "failed") failed.push(fullName.trim());
         else if (status === "passed") passed.set(file, passed.get(file) + 1);
     }
-    return { ...result, passed, failed, missing: [] };
+    const { counts } = failures(readFileSync(result.log, "utf8"));
+    if (counts.some((line) => line.startsWith("Errors"))) outside = undefined;
+    return { ...result, passed, failed, outside, missing: [] };
   });
 }
 
-/** The first line of a run's output that says why it failed. */
-function reason({ log, code, passed }) {
+/**
+ * The error under the first `FAIL` line of `file` in Vitest's summary, or
+ * undefined. Vitest prints a project's name before the path, and the path
+ * relative to its own root, so the longest end of `file` that is printed counts.
+ */
+function errorOf(text, file) {
+  // What the tests print comes before the summary.
+  const summary = text.lastIndexOf(" Failed Suites ");
+  if (summary === -1) return undefined;
+  const { lines } = failures(text.slice(summary));
+  const printed = lines.map((line) =>
+    line.startsWith(" FAIL ") ? line.split(/ (?:>|\[) /, 1)[0] : "",
+  );
+  for (const parts = file.split("/"); parts.length > 0; parts.shift()) {
+    const path = parts.join("/");
+    const at = printed.findIndex(
+      (p) => p.endsWith(` ${path}`) || p.endsWith(`/${path}`),
+    );
+    // Files that fail with the same error share the line after their `FAIL` lines.
+    if (at !== -1)
+      return lines.find((l, i) => i > at && !l.startsWith(" FAIL "));
+  }
+  return undefined;
+}
+
+/** The first line of a run's output that says why it failed, or why `outside` did. */
+function reason({ log, code, passed, outside }) {
+  // A thrown value need not be an Error, so its message can be anything.
+  const thrown = typeof outside?.message === "string" ? outside.message : "";
+  const message = stripVTControlCharacters(thrown).trim();
+  if (message !== "") return escapeForLog(message.split("\n", 1)[0].trim());
   const text = stripVTControlCharacters(readFileSync(log, "utf8"));
+  const { lines } = failures(text);
   const line =
-    failures(text).lines.find((l) => /Error\b/.test(l)) ??
+    (outside && errorOf(text, outside.file)) ??
+    lines.find((l) => /Error\b/.test(l)) ??
     text.split("\n").find((l) => /Error\b|No test files found/.test(l));
   if (line !== undefined) return escapeForLog(line.trim());
   return code === 0 && total(passed) === 0 ? "no test ran" : `exit ${code}`;
@@ -390,6 +443,11 @@ async function verdict(context, mutant, apply) {
       return ["killed", `: timed out after ${context.timeout} s`];
     if (result.failed.length > 0)
       return ["killed", `: ${named(result.failed)}`];
+    if (result.outside !== undefined)
+      return [
+        "killed",
+        `: ${shown(result.outside.file)} failed outside its tests: ${reason(result)}`,
+      ];
     if (result.code !== 0) error ??= `: ${reason(result)}; log: ${result.log}`;
     passed += total(result.passed);
   }
@@ -416,14 +474,34 @@ const LOADERS = {
   tsx: "tsx",
 };
 
-/** Why `source` does not parse as `file`, null when it does, or undefined when there is no parser for the file. */
-function syntaxError(file, source) {
+/** The shell that reads `source`, which a `#!` line names before the extension does, or undefined when it is neither sh nor bash. */
+function shellOf(file, source) {
+  if (!source.startsWith("#!"))
+    return /\.(?:ba)?sh$/.test(file) ? "bash" : undefined;
+  const words = source.slice(2).split("\n", 1)[0].split(/\s+/);
+  return words
+    .map((word) => basename(word))
+    .find((word) => word === "sh" || word === "bash");
+}
+
+/** Why `source` does not parse as `file`, null when it does, or undefined when nothing here can parse the file. */
+async function syntaxError(file, source) {
   const kind = extname(file).slice(1);
   try {
     if (kind === "json") JSON.parse(source);
+    else if (kind === "yml" || kind === "yaml") Bun.YAML.parse(source);
     else if (Object.hasOwn(LOADERS, kind))
       new Bun.Transpiler({ loader: LOADERS[kind] }).transformSync(source);
-    else return undefined;
+    else {
+      const shell = shellOf(file, source);
+      if (shell === undefined) return undefined;
+      const result = await start(shell, ["-n"], { input: source }).catch(
+        () => ({ code: null }),
+      );
+      if (result.code === null) return undefined;
+      if (result.code !== 0)
+        return escapeForLog(result.stderr.trim().split("\n")[0]);
+    }
   } catch (e) {
     return escapeForLog(String(e.errors?.[0]?.message ?? e.message));
   }
@@ -477,8 +555,8 @@ async function mutateAll({ copy, list, timeout, every, out }) {
         source.slice(0, at) + replace + source.slice(at + find.length);
       // Only a parser that takes the file as it is can tell whether the mutant broke it.
       const broken =
-        syntaxError(file, source) === null
-          ? syntaxError(file, mutated)
+        (await syntaxError(file, source)) === null
+          ? await syntaxError(file, mutated)
           : undefined;
       if (typeof broken === "string")
         result = ["ERROR", `: ${shown(file)} does not parse: ${broken}`];
@@ -713,10 +791,23 @@ function testsOf(by, file) {
     .sort((a, b) => a.localeCompare(b));
 }
 
-/** The list `--changed` builds, and the changed modules with mutations that no test imports. */
-async function changedList(root, base) {
+/**
+ * The list `--changed` builds, and the changed modules with mutations that no test imports; of the `named` files alone, if
+ * there are any.
+ */
+async function changedList(root, base, named) {
   const since = await baseCommit(root, base);
   const files = await treeFiles(root);
+  const wanted = new Map(named.map((path) => [normalize(path), path]));
+  for (const [file, path] of wanted)
+    if (!files.includes(file))
+      throw new Refused(`${shown(path)} is not a file of the working tree`);
+  const unread = (file) => {
+    if (wanted.has(file))
+      throw new Refused(
+        `--changed reads no lines of ${shown(wanted.get(file))}`,
+      );
+  };
   const names = async (args) => {
     const { code, stdout, stderr } = await tryGit(args, { cwd: root });
     if (code !== 0) throw new Error(`git failed: ${escapeForLog(stderr)}`);
@@ -740,9 +831,15 @@ async function changedList(root, base) {
   const list = [];
   const untested = [];
   for (const file of files.sort((a, b) => a.localeCompare(b))) {
-    if (!isSource(file) || !(changed.has(file) || untracked.has(file)))
+    if (wanted.size > 0 && !wanted.has(file)) continue;
+    if (
+      !isSource(file) ||
+      !(changed.has(file) || untracked.has(file)) ||
+      !lstatSync(join(root, file)).isFile()
+    ) {
+      unread(file);
       continue;
-    if (!lstatSync(join(root, file)).isFile()) continue;
+    }
     const text = readFileSync(join(root, file), "utf8");
     const lines = text.split("\n");
     const added = await addedLines(
@@ -752,6 +849,7 @@ async function changedList(root, base) {
       untracked.has(file),
       lines.length,
     );
+    if (text === "" || added.length === 0) unread(file);
     const mutants = added.flatMap((i) =>
       mutations(lines[i] ?? "").map(([what, mutated]) => ({
         label: `${file}:${i + 1} ${what}`,
@@ -793,7 +891,7 @@ function parse(args) {
     throw new Refused(errorForLog(e));
   }
   const { values, positionals } = parsed;
-  if (positionals.length !== (values.changed ? 0 : 1))
+  if (!values.changed && positionals.length !== 1)
     throw new Refused("give one list, or --changed");
   if (
     !values.changed &&
@@ -803,6 +901,7 @@ function parse(args) {
   return {
     ...values,
     source: positionals[0],
+    files: positionals,
     timeout: positive(values.timeout, DEFAULT_TIMEOUT, "--timeout"),
     max: Math.floor(positive(values.max, DEFAULT_MAX, "--max")),
   };
@@ -830,7 +929,11 @@ export async function run(args, { root, out, err }) {
     let untested = [];
     let over = 0;
     if (options.changed) {
-      ({ list, untested } = await changedList(root, options.base));
+      ({ list, untested } = await changedList(
+        root,
+        options.base,
+        options.files,
+      ));
       over = Math.max(0, list.length - max);
       list = list.slice(0, max);
     } else list = readList(root, options.source);
@@ -849,7 +952,7 @@ export async function run(args, { root, out, err }) {
     for (const line of skipped) out(line);
     if (list.length === 0) {
       out("no mutants to run: nothing was checked");
-      return untested.length === 0 ? 0 : 1;
+      return untested.length === 0 && over === 0 ? 0 : 1;
     }
     const copy = await copyTree(root);
     const entries = list.map((entry, i) => checkEntry(copy, entry, i));
@@ -860,7 +963,7 @@ export async function run(args, { root, out, err }) {
       every: !options.changed,
       out,
     });
-    return all && untested.length === 0 ? 0 : 1;
+    return all && untested.length === 0 && over === 0 ? 0 : 1;
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
     err(`${e.message}\n${usage}`);

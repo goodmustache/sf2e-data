@@ -210,13 +210,6 @@ export async function run(args, { root, out, err }) {
       }
       const staged = await list("diff", "--cached", "--name-only", "-z");
       if (staged.length === 0) refuse("nothing to commit in these paths");
-      if (options.fixup !== undefined) {
-        const others = await list("diff", "--name-only", "-z");
-        if (others.length > 0)
-          refuse(
-            `a fixup needs every other change committed or set aside: ${others.map(escapeForLog).join(", ")}`,
-          );
-      }
       await guard();
       if (signals.arrived() !== undefined) refuse("interrupted");
       const r = await step(
