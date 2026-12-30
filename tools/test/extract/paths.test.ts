@@ -576,6 +576,34 @@ describe("buildPaths numbered Sects", () => {
     expect(placed[8]?.sidebar).toBeUndefined();
   });
 
+  it("[EXTRACT-010] a page reference at the end of a box's title or subheading is not part of the level's name", () => {
+    const placed = buildPaths(
+      [
+        heading(3, "H1", "LIST OF HAZARDS"),
+        unit(3, "P", BODY),
+        boxed(3, 2, "LAMP CARE (PAGE 12)", [97, 450, 526, 462], { size: 12 }),
+        boxed(3, 2, "Keep the glass clean.", [97, 400, 526, 440]),
+        sub(3, "Oil (page 214)", [97, 380, 180, 392]),
+        boxed(3, 3, "Use only clean oil.", [97, 300, 303, 370]),
+      ],
+      outline(false),
+      config,
+      entry,
+    );
+    const box = ["List of Hazards", "Lamp Care"];
+    expect(placed.slice(2).map((p) => p.headings)).toEqual([
+      box,
+      box,
+      [...box, "Oil"],
+      [...box, "Oil"],
+    ]);
+    expect(placed.slice(2).map((p) => p.sidebar)).toEqual(
+      Array(4).fill("Lamp Care"),
+    );
+    expect(placed[2]?.text).toBe("LAMP CARE (PAGE 12)");
+    expect(placed[4]?.text).toBe("Oil (page 214)");
+  });
+
   it("[EXTRACT-032] a heading and text below a box, in the box's column, are the main flow and not part of the box", () => {
     const us = [
       heading(3, "H1", "LIST OF HAZARDS"),
@@ -1085,6 +1113,76 @@ describe("buildPaths numbered Sects", () => {
         headings: ["Wick Row", "Odd Glows"],
       });
       expect(find(placed, last.text)?.sidebar).toBe("Wick Row");
+    });
+
+    describe("with number labels read inside it", () => {
+      const label = (
+        n: number,
+        text: string,
+        extra: Partial<Unit> = {},
+      ): Unit =>
+        boxed(3, n, text, [320, 540, 340, 552], {
+          font: "FixtureLabel",
+          size: 20,
+          ...extra,
+        });
+      const goesOn = (placed: Placed[]): void =>
+        expect(find(placed, last.text)).toMatchObject({
+          headings: ["Wick Row", "Wick Row"],
+          sidebar: "Wick Row",
+        });
+
+      it("[EXTRACT-032] goes on after them, and they take the main flow's path", () => {
+        const labels = [
+          label(4, "3"),
+          label(5, "4 5"),
+          label(6, "10 feet"),
+          label(7, "7", { structPath: ["Document"], sect: undefined }),
+        ];
+        const placed = read([...beforeMost, boxTitle, first, ...labels, last]);
+        for (const u of labels)
+          expect(find(placed, u.text)).toMatchObject({
+            caption: true,
+            headings: ["Wick Row", "Odd Glows"],
+          });
+        goesOn(placed);
+      });
+
+      it("[EXTRACT-032] goes on after one of its own Sect, set as a heading below it", () => {
+        const own = label(2, "10 feet", {
+          font: "FixtureHeading",
+          bbox: [320, 100, 340, 120],
+        });
+        const placed = read([
+          ...beforeMost,
+          boxTitle,
+          first,
+          label(4, "3"),
+          label(5, "4"),
+          own,
+          last,
+        ]);
+        expect(find(placed, "10 feet")).toMatchObject({
+          caption: true,
+          headings: ["Wick Row", "Wick Row"],
+        });
+        goesOn(placed);
+      });
+
+      it("[EXTRACT-032] ends at a name label in its column", () => {
+        const placed = read([
+          ...beforeMost,
+          boxTitle,
+          first,
+          label(4, "3"),
+          label(5, "4"),
+          label(6, "5"),
+          label(7, "Husk", { size: 12 }),
+          last,
+        ]);
+        expect(find(placed, "Husk")?.caption).toBe(true);
+        expect(find(placed, last.text)?.sidebar).toBeUndefined();
+      });
     });
 
     it("[EXTRACT-032] is directly under the deepest open level with its name", () => {
@@ -2788,6 +2886,29 @@ describe("buildPaths glyph tokens in headings", () => {
     expect(placed[5]?.headings).toEqual(["Dim Wick"]);
     expect(placed[5]?.actions).toEqual(["one-action", "three-actions"]);
   });
+
+  it.each([
+    ["LAMP CARE Page 102", "Lamp Care"],
+    ["LAMP CARE (page 7)", "Lamp Care"],
+    ["LAMP CARE(PAGE 7)", "Lamp Care"],
+    ["PAGE 102", "Page 102"],
+    ["(PAGE 102)", "(Page 102)"],
+    ["PAGE 7 NOTES", "Page 7 Notes"],
+    ["LAMP CARE PAGE SEVEN", "Lamp Care Page Seven"],
+    ["LAMP RAMPAGE 7", "Lamp Rampage 7"],
+  ])(
+    "[EXTRACT-010] the level of a heading %s is %s, and its text is as printed",
+    (text, name) => {
+      const placed = buildPaths(
+        [heading(2, "P", text), unit(2, "P", BODY)],
+        [],
+        config,
+        entry,
+      );
+      expect(placed.map((p) => p.headings)).toEqual([[name], [name]]);
+      expect(placed[0]?.text).toBe(text);
+    },
+  );
 
   it("[EXTRACT-010] [EXTRACT-030] a title wrapped over stacked lines is one path level", () => {
     const line = (text: string, y: number, x0 = 200): Unit =>

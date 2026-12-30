@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { replaceUntilStable } from "../../scripts/cli.mjs";
 import { titleCase } from "./case.ts";
 import { settingsFor } from "./config.ts";
 import {
@@ -161,6 +162,9 @@ const outranks = (a: Unit, b: Unit): boolean =>
 
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
+
+/** A reference to the page of what a heading names, printed at its end: "Page 102", "(page 209)". */
+const PAGE_REFERENCE = /(?<=\S)(?: ?\(page \d+\)| page \d+)$/i;
 
 /** A paragraph that is only a printed level divider: "1st LEVEL", "20TH LEVEL". */
 const LEVEL_LINE = /^(\d+)(st|nd|rd|th) level$/i;
@@ -1159,6 +1163,14 @@ export function buildPaths(
     return levels;
   };
 
+  /** A heading's text as the name of its level: in title case, without a page reference at its end. */
+  const levelName = (text: string, reference?: string): string =>
+    replaceUntilStable(
+      titleCase(text, reference, keepCaps),
+      PAGE_REFERENCE,
+      "",
+    );
+
   /** Pushes a level after closing the running levels at its depth or deeper. */
   const push = (level: Level): void => {
     while (
@@ -1420,8 +1432,10 @@ export function buildPaths(
     const headLike =
       (structLevel(u.role) > 0 || candidate || isBoxSubheading(u, body)) &&
       /\p{L}{2}/u.test(clean(u.text));
+    const numberLabel = labels.has(u) && NUMBER_LABEL.test(clean(u.text));
     const mainHeading =
       headLike &&
+      !numberLabel &&
       ((!within && sidebar?.bare !== true) ||
         structLevel(u.role) > 0 ||
         overTitle);
@@ -1447,10 +1461,13 @@ export function buildPaths(
     const soloArt = !candidate && isSoloArt(u, i);
     const art = (candidate || captionSized) && isCaption(u, i, body);
     // An art caption printed beside the box but placed inside it is no part of the box, which goes on after it.
+    // Nor is a number label printed in another Sect, wherever it stands.
     const besideCaption =
-      (soloArt || art) &&
       sidebar !== undefined &&
-      (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right);
+      (numberLabel
+        ? !inSect || u.sect !== sidebar.sectNo
+        : (soloArt || art) &&
+          (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right));
     if (
       sidebar?.sect &&
       !sidebar.page &&
@@ -1617,7 +1634,7 @@ export function buildPaths(
           node.used = true;
           if (!titledBy.has(node)) titledBy.set(node, u);
         }
-        const title = titleCase(text, node?.node.title, keepCaps);
+        const title = levelName(text, node?.node.title);
         // A box found by its face whose outline node sits under a level printed earlier is placed under that level.
         const home =
           node || fontTitle || afterMain
@@ -1705,7 +1722,7 @@ export function buildPaths(
     if (sidebar) {
       // Inside a boxed sidebar a heading is a level under the sidebar's title; the text after it keeps the sidebar.
       if (subhead && sidebar.sect) {
-        sidebar.sub = titleCase(clean(u.text), undefined, keepCaps);
+        sidebar.sub = levelName(clean(u.text));
         out.push({
           ...u,
           headings: [...boxPath(), sidebar.title, sidebar.sub],
@@ -1832,7 +1849,7 @@ export function buildPaths(
     let depth: number;
     let anchor: Flat | undefined;
     let source: "outline" | "struct" | "styled";
-    const cased = titleCase(text, hit?.node.title, keepCaps);
+    const cased = levelName(text, hit?.node.title);
     const title = classFeature(cased)?.name ?? cased;
     // A chapter's title is its own outline node's heading, or that of a child of the chapter's name printed before the chapter has a level.
     const parent = hit?.parent;
