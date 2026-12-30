@@ -146,6 +146,17 @@ describe("extractBook tagged fixture", () => {
     ]);
   });
 
+  it("[EXTRACT-020] a notReserved path that matches no block is a warning", async () => {
+    const { report } = await extractBook(
+      ctxFor(taggedBook(), {
+        notReserved: [["Hazard Appendix"], ["Nowhere Chapter"]],
+      }),
+    );
+    expect(report.warnings.filter((w) => w.includes("eserved"))).toEqual([
+      `notReserved path "Nowhere Chapter" matches no block`,
+    ]);
+  });
+
   it("[EXTRACT-014] a split table is one block with pageEnd 5", async () => {
     const { blocks } = await extractBook(ctxFor(taggedBook(), {}));
     const tables = byKind(blocks, "table");

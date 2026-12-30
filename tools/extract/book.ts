@@ -254,10 +254,10 @@ export const extractBook: ExtractBook = async (ctx) => {
       `printed page differs from the footer on PDF pages ${pageMap.mismatches.join(", ")}`,
     );
   const heads = blocks.map((b) => b.headings);
-  for (const p of entry.reserved ?? []) {
-    if (!heads.some((h) => headingPrefixMatches(p, h)))
-      warnings.push(`reserved path "${p.join(" / ")}" matches no block`);
-  }
+  for (const key of ["reserved", "notReserved"] as const)
+    for (const p of entry[key] ?? [])
+      if (!heads.some((h) => headingPrefixMatches(p, h)))
+        warnings.push(`${key} path "${p.join(" / ")}" matches no block`);
   return {
     blocks,
     pageMap,
