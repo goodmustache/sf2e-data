@@ -11,7 +11,8 @@ import { normalizeForSearch } from "../extract/normalize.ts";
 import type { Block, ErrataLink } from "../extract/types.ts";
 import type { RefContext } from "./crossref.ts";
 import { normalizeLabel } from "./normalize.ts";
-import type { BookBlock, BookItem, Heading } from "./types.ts";
+import { findRows } from "./rows.ts";
+import type { BookBlock, BookItem, Heading, LinkedErratum } from "./types.ts";
 
 const squash = (s: string): string => s.replace(/\s+/g, " ").trim();
 const traitKey = (s: string): string => squash(s).toUpperCase();
@@ -22,6 +23,8 @@ const booksConfig = (): ReturnType<typeof loadConfig> =>
 
 interface Book {
   stamp: string;
+  /** Every block, in printed order. */
+  blocks: Block[];
   /** The blocks of each entry, in printed order. */
   entries: Map<string, Block[]>;
   /** Keys of the traits on the book's blocks. */
@@ -43,8 +46,14 @@ function readBook(corpus: string, name: string): Book | undefined {
   if (stamp === undefined) return undefined;
   const cached = books.get(path);
   if (cached?.stamp === stamp) return cached;
-  const book: Book = { stamp, entries: new Map(), traits: new Set() };
-  for (const b of readBlocksFile(path)) {
+  const all = readBlocksFile(path);
+  const book: Book = {
+    stamp,
+    blocks: all,
+    entries: new Map(),
+    traits: new Set(),
+  };
+  for (const b of all) {
     const blocks = book.entries.get(b.entry);
     if (blocks === undefined) book.entries.set(b.entry, [b]);
     else blocks.push(b);
@@ -266,7 +275,7 @@ export function loadItem(corpus: string, id: string): BookItem {
 
   const known = knownTraits(corpus);
   const wanted = normalizeForSearch(name);
-  return {
+  const item: BookItem = {
     id,
     book: folder,
     bookTitle: all[0]?.book ?? "",
@@ -292,6 +301,17 @@ export function loadItem(corpus: string, id: string): BookItem {
     children: byBlock ? [] : childrenOf(book, entryId, types),
     byBlock,
   };
+  // A paragraph of a feat names no equipment either.
+  const type = (main ?? mainHeading(all, types))?.type;
+  const rows = findRows(
+    { ...item, ...(type === undefined ? {} : { entryType: type }) },
+    {
+      blocks: book.blocks,
+      playerCore: readBook(corpus, "player-core")?.blocks ?? [],
+      known,
+    },
+  );
+  return rows === undefined ? item : { ...item, rows };
 }
 
 let references: { from: Book[]; context: RefContext } | undefined;
@@ -369,14 +389,21 @@ function linksOf(corpus: string): Links["entries"] {
   return entries;
 }
 
-/** The errata linked to a block of the item's entry; `fuzzy` when every such link of the erratum is. */
-export function errataFor(
-  corpus: string,
-  item: BookItem,
-): { id: string; fuzzy: boolean }[] {
+/** The errata linked to a block of the item's entry or to one of its rows; `fuzzy` when every such link of the erratum is. */
+export function errataFor(corpus: string, item: BookItem): LinkedErratum[] {
+  const links = linksOf(corpus);
   const entry = item.id.split("#")[0] ?? "";
-  const found = new Map<string, boolean>();
-  for (const link of linksOf(corpus).get(entry) ?? [])
-    found.set(link.errata, link.fuzzy && (found.get(link.errata) ?? true));
-  return [...found].map(([id, fuzzy]) => ({ id, fuzzy }));
+  const found = new Map<string, LinkedErratum>();
+  const add = ({ errata: id, fuzzy, row }: ErrataLink): void => {
+    const known = found.get(id);
+    if (known === undefined)
+      found.set(id, { id, fuzzy, ...(row === undefined ? {} : { row }) });
+    else known.fuzzy &&= fuzzy;
+  };
+  for (const link of links.get(entry) ?? [])
+    if (link.row === undefined) add(link);
+  for (const { block, cell } of item.rows?.rows ?? [])
+    for (const link of links.get(block.entry) ?? [])
+      if (link.target === block.id && link.row === cell) add(link);
+  return [...found.values()];
 }
