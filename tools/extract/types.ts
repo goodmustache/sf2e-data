@@ -191,6 +191,7 @@ export interface BookEntry {
   profile: Profile;
   errataFor?: string[];
   reserved?: string[][];
+  /** Heading paths whose blocks a `reserved` path does not make reserved [EXTRACT-020]. */ notReserved?: string[][];
   mapPages?: number[];
   sheetPages?: number[];
   ocrPages?: number[];
@@ -264,6 +265,7 @@ export interface Manifest {
   sources: ManifestSource[];
   duplicates: { file: string; sameAs: string }[];
   unlinked: string[];
+  /** The entries of `errata-links.yaml` that match nothing, each `<item> <textSha>` [EXTRACT-023]. */ staleErrataLinks?: string[];
   errors: { file: string; message: string }[];
 }
 export interface ErrataLink {
@@ -271,6 +273,18 @@ export interface ErrataLink {
   target: string;
   primary: boolean;
   fuzzy: boolean;
+  /** The first cell, as printed, of the one row of the target table that the item is about. */ row?: string;
+}
+/** A target of a hand-kept link: a block id and, for one row of a table, the row's first cell as printed. */
+export interface ErrataLinkTarget {
+  target: string;
+  row?: string;
+}
+/** One entry of `errata-links.yaml`: the full list of an item's targets, the first one primary [EXTRACT-023]. */
+export interface ErrataLinkEntry {
+  /** The block id of the errata item or FAQ answer. */ item: string;
+  /** A prefix of the item's `textSha`. */ textSha: string;
+  targets: ErrataLinkTarget[];
 }
 
 export type RunFn = (
