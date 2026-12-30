@@ -27,7 +27,8 @@
     "extract": "bun tools/extract/extract.ts",
     "corpus": "bun tools/extract/cli.ts",
     "reserved:sweep": "bun tools/reserved-sweep/sweep.ts",
-    "extract:verify": "bun tools/extract/verify.ts"
+    "extract:verify": "bun tools/extract/verify.ts",
+    "aon-check": "bun tools/aon-check/cli.ts"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",
