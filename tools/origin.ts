@@ -3,18 +3,19 @@
 import { walkDocument } from "./reserved.ts";
 import type { MessageName } from "./schema.ts";
 
-/** Every set `TextBlock` of a schema-valid `name` document, named by the field that holds it, with its origin as the enum name used in JSON. */
+/** Every set `TextBlock` of a schema-valid `name` document, named by the field that holds it, with its JSON path and its origin as the enum name used in JSON. */
 export function textOrigins(
   name: MessageName,
   json: unknown,
-): { field: string; origin: string }[] {
-  const found: { field: string; origin: string }[] = [];
+): { field: string; path: string; origin: string }[] {
+  const found: { field: string; path: string; origin: string }[] = [];
   walkDocument(name, json, {
-    text: (field, _markdown, block) => {
+    text: (field, _markdown, block, path) => {
       const f = block.desc.field.origin!;
       const n = block.get(f) as number;
       found.push({
         field,
+        path,
         origin: f.enum!.values.find((v) => v.number === n)?.name ?? String(n),
       });
     },

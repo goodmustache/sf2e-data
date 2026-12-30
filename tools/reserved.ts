@@ -351,8 +351,13 @@ export function proseVariants(raw: string): string[] {
 }
 
 export interface DocumentVisitor {
-  /** A set `TextBlock`, named by the field that holds it (`Entity.text`, `Note.text`, `FeatBody.trigger`), not `TextBlock.markdown`. */
-  text(field: string, markdown: string, block: ReflectMessage): void;
+  /** A set `TextBlock`, named by the field that holds it (`Entity.text`, `Note.text`, `FeatBody.trigger`), not `TextBlock.markdown`; `path` is its JSON path in the document (`feat.trigger`, `text[0]`). */
+  text(
+    field: string,
+    markdown: string,
+    block: ReflectMessage,
+    path: string,
+  ): void;
   /** A set string field outside a `TextBlock` (`<Message>.<proto_field>`). */
   string(field: string, value: string): void;
 }
@@ -363,29 +368,40 @@ export function walkDocument(
   json: unknown,
   visit: DocumentVisitor,
 ): void {
-  const walkMessage = (r: ReflectMessage, field: string): void => {
+  const walkMessage = (
+    r: ReflectMessage,
+    field: string,
+    path: string,
+  ): void => {
     if (r.desc.typeName === "sf2e.v1.TextBlock") {
       const markdown = r.get(r.desc.field.markdown!);
-      if (typeof markdown === "string") visit.text(field, markdown, r);
-    } else walk(r);
+      if (typeof markdown === "string") visit.text(field, markdown, r, path);
+    } else walk(r, `${path}.`);
   };
-  const walk = (r: ReflectMessage): void => {
+  const walk = (r: ReflectMessage, prefix: string): void => {
     for (const f of r.sortedFields) {
       if (!r.isSet(f)) continue;
       const field = `${r.desc.name}.${f.name}`;
+      const path = `${prefix}${f.jsonName}`;
       const value = r.get(f);
       if (f.fieldKind === "message")
-        walkMessage(value as ReflectMessage, field);
+        walkMessage(value as ReflectMessage, field, path);
       else if (f.fieldKind === "list") {
+        let i = 0;
         for (const item of value as Iterable<unknown>) {
           if (f.listKind === "message")
-            walkMessage(item as ReflectMessage, field);
+            walkMessage(item as ReflectMessage, field, `${path}[${i}]`);
           else if (typeof item === "string") visit.string(field, item);
+          i++;
         }
       } else if (f.fieldKind === "map") {
-        for (const [, item] of value as Iterable<[unknown, unknown]>) {
+        for (const [key, item] of value as Iterable<[unknown, unknown]>) {
           if (f.mapKind === "message")
-            walkMessage(item as ReflectMessage, field);
+            walkMessage(
+              item as ReflectMessage,
+              field,
+              `${path}.${String(key)}`,
+            );
           else if (typeof item === "string") visit.string(field, item);
         }
       } else if (f.scalar === ScalarType.STRING)
@@ -394,6 +410,7 @@ export function walkDocument(
   };
   walk(
     reflect(messageDesc(name), fromJson(messageDesc(name), json as JsonValue)),
+    "",
   );
 }
 
