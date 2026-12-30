@@ -211,6 +211,44 @@ function untagText(units: Unit[], config: BooksConfig): Unit[] {
   );
 }
 
+/** The box around two boxes. */
+const union = (a: Unit["bbox"], b: Unit["bbox"]): Unit["bbox"] => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+];
+
+/**
+ * Makes one unit of a badge (EXTRACT-030): a struct heading of digits alone and the smaller struct heading with a letter
+ * printed directly below it, an ancestry's Hit Points. The label comes first ("HP 8"); the type is that of the digits.
+ */
+function joinBadges(units: Unit[]): Unit[] {
+  const isBadge = (n: Unit, label: Unit): boolean =>
+    n.pdfPage === label.pdfPage &&
+    structLevel(n.role) > 0 &&
+    structLevel(label.role) > 0 &&
+    /^\d+$/.test(clean(n.text)) &&
+    hasLetter(label.text) &&
+    label.size < n.size &&
+    label.bbox[0] < n.bbox[2] &&
+    label.bbox[2] > n.bbox[0] &&
+    Math.abs(n.bbox[1] - label.bbox[3]) <= label.size;
+  const out: Unit[] = [];
+  for (const u of units) {
+    const prev = out.at(-1);
+    if (prev !== undefined && isBadge(prev, u))
+      out[out.length - 1] = {
+        ...prev,
+        role: "Badge",
+        text: `${clean(u.text)} ${clean(prev.text)}`,
+        bbox: union(prev.bbox, u.bbox),
+      };
+    else out.push(u);
+  }
+  return out;
+}
+
 /** The widest a margin Sect may be, as a share of the main flow's width. */
 const MARGIN_WIDTH = 0.6;
 
@@ -274,12 +312,6 @@ function joinWrappedTitles(
     title(a) &&
     title(b) &&
     !LABEL_VALUE.test(b.text.trim());
-  const union = (a: Unit["bbox"], b: Unit["bbox"]): Unit["bbox"] => [
-    Math.min(a[0], b[0]),
-    Math.min(a[1], b[1]),
-    Math.max(a[2], b[2]),
-    Math.max(a[3], b[3]),
-  ];
   const out: Unit[] = [];
   /** The box of each joined title's last line, for a piece printed later on that line. */
   const lastLine = new Map<Unit, Unit["bbox"]>();
@@ -596,7 +628,7 @@ export function buildPaths(
     0,
   );
   const skip = skipPages(outline, lastPage);
-  const prelim = units.filter((u) => !skip.has(u.pdfPage));
+  const prelim = joinBadges(units.filter((u) => !skip.has(u.pdfPage)));
   const prelimMode = sizeMode(prelim) ?? 0;
   const kept = untagText(
     joinWrappedTitles(prelim, styledFonts, prelimMode, config),
@@ -1721,8 +1753,8 @@ export function buildPaths(
       });
       continue;
     }
-    // A struct heading of digits alone (an HP value set large atop an ancestry's stat panel) opens no level, but it still closes the levels it is set larger than, at any ratio.
-    if (structLevel(u.role) > 0 && !hasLetter(u.text)) {
+    // A struct heading of digits alone, or a badge, opens no level, but it still closes the levels it is set larger than, at any ratio.
+    if (u.role === "Badge" || (structLevel(u.role) > 0 && !hasLetter(u.text))) {
       const closed = stack.findIndex(
         (l) => l.chapter !== true && l.size !== undefined && u.size > l.size,
       );

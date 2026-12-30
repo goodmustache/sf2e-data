@@ -343,6 +343,8 @@ export function assignEntries(
       continue;
     }
     box = undefined;
+    // A badge opens an ancestry's stat panel, which is never part of the entry printed before it.
+    if (u.role === "Badge") current = undefined;
     const styled = isStyled(u);
 
     if (styled && u.heading === undefined) {

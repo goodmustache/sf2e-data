@@ -5866,7 +5866,6 @@ describe("buildPaths number labels and diagram keys", () => {
         heading(2, "H1", "WICKS", { size: 13 }),
         unit(2, "P", BODY),
         heading(2, "H3", "10", { size: 16 }),
-        heading(2, "H3", "HP", { size: 8 }),
         unit(2, "P", "SIZE: SMALL"),
       ],
       ol,
@@ -5876,8 +5875,96 @@ describe("buildPaths number labels and diagram keys", () => {
     expect([find(placed, "10")?.heading, find(placed, "10")?.headings]).toEqual(
       [undefined, []],
     );
-    expect(find(placed, "HP")?.headings).toEqual(["HP"]);
-    expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["HP"]);
+    expect(find(placed, "SIZE: SMALL")?.headings).toEqual([]);
+  });
+
+  describe("a number over its label", () => {
+    const number = (extra: Partial<Unit> = {}): Unit =>
+      heading(2, "H3", "10", {
+        size: 16,
+        bbox: [100, 580, 130, 596],
+        ...extra,
+      });
+    const name = (extra: Partial<Unit> = {}): Unit =>
+      heading(2, "H3", "HP", { size: 8, bbox: [105, 570, 145, 578], ...extra });
+    const place = (...us: Unit[]): Placed[] =>
+      buildPaths(
+        [
+          heading(2, "H1", "WICKS", { size: 18 }),
+          unit(2, "P", BODY),
+          heading(2, "H2", "TRIMMING", { size: 13 }),
+          unit(2, "P", "A trimmed wick burns evenly."),
+          ...us,
+          unit(2, "P", "SIZE: SMALL"),
+        ],
+        ol,
+        config,
+        entry,
+      );
+    const texts = (...us: Unit[]): string[] =>
+      place(...us)
+        .slice(4, -1)
+        .map((p) => p.text);
+
+    it("[EXTRACT-030] is one badge: a body unit, label first, that opens no level and closes those the digits are larger than", () => {
+      const placed = place(number(), name());
+      expect(texts(number(), name())).toEqual(["HP 10"]);
+      const badge = find(placed, "HP 10");
+      expect(badge?.heading).toBeUndefined();
+      expect(badge?.headings).toEqual(["Wicks"]);
+      expect(badge?.bbox).toEqual([100, 570, 145, 596]);
+      expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["Wicks"]);
+    });
+
+    it("[EXTRACT-030] is a badge up to the label's size away, overlapping or apart", () => {
+      expect(texts(number(), name({ bbox: [105, 564, 145, 572] }))).toEqual([
+        "HP 10",
+      ]);
+      expect(texts(number(), name({ bbox: [105, 580, 145, 588] }))).toEqual([
+        "HP 10",
+      ]);
+    });
+
+    it("[EXTRACT-030] is no badge unless the label is a smaller struct heading with a letter directly below it", () => {
+      const apart: [string, Unit, Unit][] = [
+        ["too far below", number(), name({ bbox: [105, 563, 145, 571] })],
+        ["printed above", number(), name({ bbox: [105, 597, 145, 605] })],
+        ["to the right", number(), name({ bbox: [130, 570, 150, 578] })],
+        ["to the left", number(), name({ bbox: [80, 570, 100, 578] })],
+        ["as large", number(), name({ size: 16 })],
+        ["a plain line", number(), name({ role: "P" })],
+        ["no letter", number(), name({ text: "20" })],
+        ["not digits alone", number({ text: "10 FEET" }), name()],
+        ["a plain number", number({ role: "P" }), name()],
+        ["on the next page", number(), name({ pdfPage: 3 })],
+      ];
+      for (const [why, a, b] of apart)
+        expect(
+          place(a, b).filter((p) => /^\S+ 10/.test(p.text)),
+          why,
+        ).toEqual([]);
+      expect(texts(number(), unit(2, "P", "Soot."), name())).toEqual([
+        "10",
+        "Soot.",
+        "HP",
+      ]);
+    });
+
+    it("[EXTRACT-030] closes no chapter level", () => {
+      const placed = buildPaths(
+        [
+          heading(2, "P", "HAZARD APPENDIX", { size: 14 }),
+          heading(3, "H1", "LIST OF HAZARDS", { size: 12 }),
+          unit(3, "P", BODY),
+          number({ pdfPage: 3 }),
+          name({ pdfPage: 3 }),
+        ],
+        outline(),
+        config,
+        entry,
+      );
+      expect(find(placed, "HP 10")?.headings).toEqual(["Hazard Appendix"]);
+    });
   });
 
   it("[EXTRACT-030] a struct heading of digits closes a level it is larger than at any ratio, not one of its size", () => {

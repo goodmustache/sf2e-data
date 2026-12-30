@@ -403,6 +403,46 @@ describe("assignEntries", () => {
       ["S"],
     ]);
   });
+  it("[EXTRACT-030] [EXTRACT-011] a badge closes the open entry", () => {
+    const r = assignEntries(
+      [
+        styledEntry("A FEAT 1", ["S"]),
+        u("P", BODY, ["S"]),
+        u("Badge", "HP 10", ["S"]),
+        u("P", BODY, ["S"]),
+      ],
+      config,
+      bookEntry,
+    );
+    expect(r.units.map((x) => x.entry?.name)).toEqual([
+      "A",
+      "A",
+      undefined,
+      undefined,
+    ]);
+    expect(r.units.slice(2).map((x) => x.entryPath)).toEqual([["S"], ["S"]]);
+  });
+  it("[EXTRACT-030] [EXTRACT-011] a badge in a box closes neither the box's entry nor the one open before the box", () => {
+    const boxed = { sidebar: "Lamp Box" };
+    const r = assignEntries(
+      [
+        styledEntry("A FEAT 1", ["S"]),
+        { ...styledEntry("B FEAT 2", ["S", "Lamp Box"]), ...boxed },
+        u("Badge", "HP 10", ["S", "Lamp Box"], boxed),
+        u("P", BODY, ["S", "Lamp Box"], boxed),
+        u("P", BODY, ["S"]),
+      ],
+      config,
+      bookEntry,
+    );
+    expect(r.units.map((x) => x.entry?.name)).toEqual([
+      "A",
+      "B",
+      "B",
+      "B",
+      "A",
+    ]);
+  });
   it("[EXTRACT-011] a next entry ends the previous one", () => {
     const r = assignEntries(
       [
