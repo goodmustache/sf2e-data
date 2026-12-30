@@ -16,6 +16,7 @@ import {
   type Socket,
 } from "node:net";
 import { join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { lex } from "../../../guard-git/source.mjs";
 import { type Store, readPage, writePage } from "../../aon-check/cache.ts";
@@ -56,10 +57,12 @@ class FakeNet implements Net {
     this.answer = answer;
   }
   now = () => this.time;
-  sleep = (ms: number) => {
+  /** Ends after whatever is already waiting, such as an answer that needs no time. */
+  sleep = async (ms: number) => {
     this.slept.push(ms);
-    this.time += ms;
-    return Promise.resolve();
+    const end = this.time + ms;
+    await nextTurn();
+    this.time = Math.max(this.time, end);
   };
   alive = (pid: number) => this.living.has(pid);
   request = (async (input: string, init: RequestInit = {}) => {
@@ -83,7 +86,7 @@ const lines = (...entries: object[]) =>
   entries.map((e) => `${JSON.stringify(e)}\n`).join("");
 /** `count` requests sent at `at`. */
 const sentAt = (at: number, count: number) =>
-  lines(...urls(count, 1000).map(({ key }) => ({ at, key })));
+  lines(...urls(count, 5000).map(({ key }) => ({ at, key })));
 
 /** The reason a page has no result, or undefined when it was read. */
 function reasonOf(
@@ -102,10 +105,8 @@ afterEach(() => {
 describe("pace and limits [AON-002]", () => {
   it("[AON-002] keeps the limits the spec names", () => {
     expect(LIMITS).toEqual({
-      gapMs: 5_000,
-      perRun: 25,
-      perDay: 100,
-      dayMs: 24 * 60 * 60 * 1000,
+      gapMs: 500,
+      perRun: 300,
       timeoutMs: 20_000,
       maxBytes: 5_000_000,
       serverErrorWaitMs: 60 * 60 * 1000,
@@ -113,7 +114,7 @@ describe("pace and limits [AON-002]", () => {
     });
   });
 
-  it("[AON-002] sends requests one at a time, at least 5 seconds apart, also across two runs", async () => {
+  it("[AON-002] sends requests one at a time, at least half a second apart, also across two runs", async () => {
     const store = newStore();
     const net = new FakeNet();
     let open = 0;
@@ -133,6 +134,20 @@ describe("pace and limits [AON-002]", () => {
       expect(net.sent[i]!.at - net.sent[i - 1]!.at).toBeGreaterThanOrEqual(
         LIMITS.gapMs,
       );
+  });
+
+  it.each([
+    ["counts the time of an answer toward the gap", 300, LIMITS.gapMs],
+    ["sends the next request at once after a slow answer", 2000, 2000],
+  ])("[AON-002] %s", async (_, answerMs, apart) => {
+    const net = new FakeNet();
+    net.answer = async ({ at }) => {
+      await nextTurn();
+      net.time = Math.max(net.time, at + answerMs);
+      return html();
+    };
+    await fetchPages(newStore(), urls(3), "cache", net);
+    expect(net.sent.map(({ at }) => at - START)).toEqual([0, apart, 2 * apart]);
   });
 
   it("[AON-002] waits the whole gap when the clock jumps ahead between two requests", async () => {
@@ -163,16 +178,54 @@ describe("pace and limits [AON-002]", () => {
     expect(net.slept).toEqual([LIMITS.gapMs]);
   });
 
-  it("[AON-002] stops when the clock goes back during a wait", async () => {
+  it("[AON-002] sends the next request only when the wait has ended, though the clock has jumped ahead", async () => {
+    let end = () => {};
+    const net = new FakeNet(() => {
+      net.time += 3_600_000;
+      return html();
+    });
+    net.sleep = () => new Promise((resolve) => (end = resolve));
+    const run = fetchPages(newStore(), urls(2), "cache", net);
+    for (let i = 0; i < 20; i++) await nextTurn();
+    expect(net.sent).toHaveLength(1);
+    end();
+    await run;
+    expect(net.sent).toHaveLength(2);
+  });
+
+  it("[AON-002] refuses when the clock goes back during the wait after another run", async () => {
+    const store = newStore({ "requests.jsonl": sentAt(START - 100, 1) });
     const net = new FakeNet();
     net.sleep = (ms) => {
       net.slept.push(ms);
-      net.time += net.slept.length === 1 ? -3_600_000 : ms;
+      net.time -= 3_600_000;
       return Promise.resolve();
     };
-    const { stopped } = await fetchPages(newStore(), urls(2), "cache", net);
-    expect(stopped).toMatch(/later than the clock/);
-    expect(net.slept).toEqual([LIMITS.gapMs]);
+    await expect(fetchPages(store, urls(1), "cache", net)).rejects.toThrow(
+      /later than the clock/,
+    );
+    expect(net.slept).toEqual([LIMITS.gapMs - 100]);
+    expect(net.sent).toEqual([]);
+  });
+
+  it("[AON-002] has no limit over several runs", async () => {
+    const store = newStore();
+    const net = new FakeNet();
+    for (let i = 0; i < 6; i++)
+      await fetchPages(store, urls(300), "refresh", net);
+    expect(net.sent).toHaveLength(1800);
+  });
+
+  it("[AON-002] refuses while the log holds times later than the clock's", async () => {
+    const later = START + 1000;
+    const store = newStore({ "requests.jsonl": sentAt(later, 1) });
+    const net = new FakeNet();
+    await expect(fetchPages(store, urls(1), "cache", net)).rejects.toThrow(
+      /later than the clock/,
+    );
+    expect(net.sent).toEqual([]);
+    net.time = later;
+    await fetchPages(store, urls(1), "cache", net);
     expect(net.sent).toHaveLength(1);
   });
 
@@ -196,83 +249,34 @@ describe("pace and limits [AON-002]", () => {
     expect(net.sent).toHaveLength(1);
   });
 
-  it("[AON-002] refuses the 26th page of a run before any request", async () => {
+  it("[AON-002] refuses the 301st page of a run before any request", async () => {
     const net = new FakeNet();
     await expect(
-      fetchPages(newStore(), urls(26), "cache", net),
-    ).rejects.toThrow(/26 pages.*25/);
+      fetchPages(newStore(), urls(301), "cache", net),
+    ).rejects.toThrow(/301 pages.*300/);
     expect(net.sent).toEqual([]);
-    await fetchPages(newStore(), urls(25), "cache", net);
-    expect(net.sent).toHaveLength(25);
-  });
-
-  it("[AON-002] refuses the 101st page in 24 hours before any request", async () => {
-    const store = newStore({
-      "requests.jsonl": sentAt(START - LIMITS.dayMs + 60_000, 98),
-    });
-    const net = new FakeNet();
-    await expect(fetchPages(store, urls(3), "cache", net)).rejects.toThrow(
-      /24 hours/,
-    );
-    expect(net.sent).toEqual([]);
-    expect(readLog(store)).toHaveLength(98);
-    await fetchPages(store, urls(2), "cache", net);
-    expect(net.sent).toHaveLength(2);
-  });
-
-  it("[AON-002] refuses over the 24-hour limit without a wait first", async () => {
-    const store = newStore({ "requests.jsonl": sentAt(START, 100) });
-    const net = new FakeNet();
-    await expect(fetchPages(store, urls(1), "cache", net)).rejects.toThrow(
-      /24 hours/,
-    );
-    expect(net.slept).toEqual([]);
-  });
-
-  it("[AON-002] stops counting a request after 24 hours", async () => {
-    const store = newStore({
-      "requests.jsonl": sentAt(START - LIMITS.dayMs, 100),
-    });
-    const net = new FakeNet();
-    await fetchPages(store, urls(1), "cache", net);
-    expect(net.sent).toHaveLength(1);
-  });
-
-  it("[AON-002] counts a request once, not its answer too", async () => {
-    const at = START - 60_000;
-    const { key } = url(1);
-    const store = newStore({
-      "requests.jsonl":
-        sentAt(at, 60) +
-        lines(...Array.from({ length: 60 }, () => ({ at, key, status: 200 }))),
-    });
-    const net = new FakeNet();
-    await fetchPages(store, urls(1), "cache", net);
-    expect(net.sent).toHaveLength(1);
+    await fetchPages(newStore(), urls(300), "cache", net);
+    expect(net.sent).toHaveLength(300);
   });
 
   it("[AON-002] doesn't count pages read from the cache", async () => {
-    const store = newStore({ "requests.jsonl": sentAt(START - 60_000, 75) });
+    const store = newStore();
     for (const u of urls(30))
       writePage(store, { url: u, fetchedOn: "2026-01-01", html: "kept" });
     const net = new FakeNet();
-    const { pages } = await fetchPages(store, urls(55), "cache", net);
-    expect(net.sent).toHaveLength(25);
-    expect(pages.size).toBe(55);
+    const { pages } = await fetchPages(store, urls(330), "cache", net);
+    expect(net.sent).toHaveLength(300);
+    expect(pages.size).toBe(330);
     expect(pages.get(url(1).key)).toMatchObject({ page: { html: "kept" } });
   });
 
   it("[AON-002] counts every page of a refresh, cached or not, before any request", async () => {
     const store = newStore();
-    for (const u of urls(26))
+    for (const u of urls(301))
       writePage(store, { url: u, fetchedOn: "2026-01-01", html: "kept" });
     const net = new FakeNet();
-    await expect(fetchPages(store, urls(26), "refresh", net)).rejects.toThrow(
-      /26 pages.*25/,
-    );
-    writeFileSync(logFile(store), sentAt(START - 60_000, 99));
-    await expect(fetchPages(store, urls(2), "refresh", net)).rejects.toThrow(
-      /24 hours/,
+    await expect(fetchPages(store, urls(301), "refresh", net)).rejects.toThrow(
+      /301 pages.*300/,
     );
     expect(net.sent).toEqual([]);
   });
@@ -280,12 +284,12 @@ describe("pace and limits [AON-002]", () => {
   it("[AON-002] requests and counts a page that several items name once", async () => {
     const store = newStore();
     const net = new FakeNet();
-    const same = [...urls(25), ...urls(25)];
+    const same = [...urls(300), ...urls(300)];
     const { pages } = await fetchPages(store, same, "cache", net);
-    expect(net.sent).toHaveLength(25);
-    expect(pages.size).toBe(25);
+    expect(net.sent).toHaveLength(300);
+    expect(pages.size).toBe(300);
     await fetchPages(store, [url(1), url(1)], "refresh", net);
-    expect(net.sent).toHaveLength(26);
+    expect(net.sent).toHaveLength(301);
   });
 
   it("[AON-002] refuses an address outside AoN before any request", async () => {
@@ -727,28 +731,6 @@ describe("request log [AON-002]", () => {
     expect(net.sent).toEqual([]);
   });
 
-  it("[AON-002] refuses while the log holds times later than the clock's, then counts them", async () => {
-    const later = START + 1000;
-    const store = newStore({
-      "requests.jsonl":
-        sentAt(later, 100) + sentAt(START - 5 * LIMITS.dayMs, 1),
-    });
-    const net = new FakeNet();
-    await expect(fetchPages(store, urls(1), "cache", net)).rejects.toThrow(
-      /later than the clock/,
-    );
-    for (const time of [later, later + LIMITS.dayMs - 1]) {
-      net.time = time;
-      await expect(fetchPages(store, urls(1), "cache", net)).rejects.toThrow(
-        /24 hours/,
-      );
-    }
-    expect(net.sent).toEqual([]);
-    net.time = later + LIMITS.dayMs;
-    await fetchPages(store, urls(1), "cache", net);
-    expect(net.sent).toHaveLength(1);
-  });
-
   it("[AON-002] refuses on a later time in an answer's line too", async () => {
     const key = "feats/9-example";
     const store = newStore({
@@ -780,11 +762,11 @@ describe("request log [AON-002]", () => {
   it("[AON-002] sends nothing when the request can't be logged", async () => {
     const store = newStore();
     const net = new FakeNet();
-    net.sleep = (ms) => {
+    net.sleep = async (ms) => {
+      await nextTurn();
       net.time += ms;
       rmSync(logFile(store));
       mkdirSync(logFile(store));
-      return Promise.resolve();
     };
     const { pages, stopped } = await fetchPages(store, urls(2), "cache", net);
     expect(stopped).toBeDefined();
@@ -828,11 +810,11 @@ describe("lock [AON-002]", () => {
     expect(readFileSync(lockFile(store), "utf8")).toBe("77\n");
   });
 
-  it("[AON-002] takes over the lock of a killed run, whose page is absent and whose request counts", async () => {
+  it("[AON-002] takes over the lock of a killed run, whose page is absent, and waits after its request", async () => {
     const { key } = url(1);
     const store = newStore({
       lock: "77\n",
-      "requests.jsonl": sentAt(START, 98) + lines({ at: START, key }),
+      "requests.jsonl": lines({ at: START, key }),
       "pages/feats__1-example.json.tmp-77-1": '{"href":"',
     });
     const net = new FakeNet();
@@ -840,9 +822,6 @@ describe("lock [AON-002]", () => {
     expect(net.sent.map((s) => s.at)).toEqual([START + LIMITS.gapMs]);
     expect(readPage(store, url(1))).toBeDefined();
     expect(existsSync(lockFile(store))).toBe(false);
-    await expect(fetchPages(store, urls(1, 2), "cache", net)).rejects.toThrow(
-      /24 hours/,
-    );
   });
 
   it.each(["", "abc\n", "0\n", "-1\n", "77 78\n"])(
@@ -949,8 +928,8 @@ describe("lock [AON-002]", () => {
   it("[AON-002] frees the lock after a refusal and leaves no takeover file", async () => {
     const store = newStore({ lock: "77\n" });
     const net = new FakeNet();
-    await expect(fetchPages(store, urls(26), "cache", net)).rejects.toThrow(
-      /26 pages/,
+    await expect(fetchPages(store, urls(301), "cache", net)).rejects.toThrow(
+      /301 pages/,
     );
     await fetchPages(store, urls(1), "cache", net);
     expect(readdirSync(store.root).sort()).toEqual(["pages", "requests.jsonl"]);
