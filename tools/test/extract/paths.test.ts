@@ -1179,6 +1179,159 @@ describe("buildPaths numbered Sects", () => {
     ]);
   });
 
+  describe("a margin heading that closes a main-flow level", () => {
+    const line = { font: "FixtureHeading", size: 12 };
+    const lead = [
+      wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }),
+      wide(3, 1, BODY),
+      wide(3, 1, "TRIMMING", line),
+      wide(3, 1, BODY),
+      narrow(3, 2, "SOOT NOTES", line),
+      narrow(3, 2, "Soot gathers where a wick is trimmed badly."),
+    ];
+    const next = wide(4, 1, "The trimming text goes on over the page.");
+    const paths = (us: Unit[], ol = wickOutline): string[][] =>
+      buildPaths([...lead, ...us], ol, config, entry)
+        .slice(4)
+        .map((u) => u.headings);
+    const notes = ["Wick Care", "Soot Notes"];
+
+    it("[EXTRACT-032] gives it back at the page break when the margin Sect is the last thing read on its page", () => {
+      expect(paths([next])).toEqual([notes, notes, ["Wick Care", "Trimming"]]);
+    });
+
+    it("[EXTRACT-032] gives back the levels open before the Sect's first heading, whatever headings follow in it", () => {
+      const more = [
+        narrow(3, 2, "ASH NOTES", line),
+        narrow(3, 2, "Short Ash", { font: "FixtureHeading", size: 10.5 }),
+        narrow(3, 2, "Ash falls."),
+      ];
+      expect(paths([...more, next]).at(-1)).toEqual(["Wick Care", "Trimming"]);
+    });
+
+    it("[EXTRACT-032] gives nothing back once main-flow text, or a heading after it, is read on the page", () => {
+      const text = wide(3, 1, "Main text read after the margin.");
+      expect(paths([text, next]).slice(2)).toEqual([
+        ["Wick Care"],
+        ["Wick Care"],
+      ]);
+      expect(
+        paths([text, wide(3, 1, "LIGHTING", line), text, next]).slice(2),
+      ).toEqual([
+        ["Wick Care"],
+        ["Wick Care", "Lighting"],
+        ["Wick Care", "Lighting"],
+        ["Wick Care", "Lighting"],
+      ]);
+    });
+
+    it("[EXTRACT-032] leaves no level open when the main flow had none before the margin Sect", () => {
+      const us = [
+        wide(3, 1, BODY),
+        wide(3, 1, BODY),
+        narrow(3, 2, "SOOT NOTES", line),
+        narrow(3, 2, "Soot gathers where a wick is trimmed badly."),
+        next,
+      ];
+      expect(
+        buildPaths(us, wickOutline, config, entry).map((u) => u.headings),
+      ).toEqual([[], [], ["Soot Notes"], ["Soot Notes"], []]);
+      const after = [...us.slice(0, 4), wide(3, 1, "Main text."), next];
+      expect(
+        buildPaths(after, wickOutline, config, entry)
+          .slice(4)
+          .map((u) => u.headings),
+      ).toEqual([[], []]);
+    });
+
+    it("[EXTRACT-032] gives nothing back when a new chapter starts", () => {
+      const chapters = [
+        ...wickOutline,
+        { title: "Chapter 2: Oils", pdfPage: 4, children: [] },
+      ];
+      expect(paths([next], chapters).at(-1)).toEqual([]);
+      expect(
+        paths(
+          [
+            wide(4, 1, "OILS", {
+              role: "H1",
+              font: "FixtureHeading",
+              size: 24,
+            }),
+            next,
+          ],
+          chapters,
+        ).at(-1),
+      ).toEqual(["Oils"]);
+    });
+  });
+
+  describe("a panel nearly as wide as the main flow beside it", () => {
+    const line = { font: "FixtureHeading", size: 12 };
+    const panel = (n: number, text: string, extra: Partial<Unit> = {}): Unit =>
+      wide(3, n, text, { bbox: [0, 300, 230, 380], ...extra });
+    const main = [
+      wide(3, 1, "WICK CARE", { role: "H1", font: "FixtureHeading", size: 16 }),
+      wide(3, 1, BODY),
+      wide(3, 1, "TRIMMING", line),
+      wide(3, 1, BODY),
+    ];
+    const next = wide(4, 1, "The trimming text goes on over the page.");
+    const last = (us: Unit[]): string[] | undefined =>
+      buildPaths(us, wickOutline, config, entry).at(-1)?.headings;
+
+    it("[EXTRACT-032] gives the main flow its levels back at the page break when it is the last thing read on its page", () => {
+      expect(
+        last([
+          ...main,
+          panel(2, "SOOT NOTES", line),
+          panel(2, "Soot gathers."),
+          next,
+        ]),
+      ).toEqual(["Wick Care", "Trimming"]);
+    });
+
+    it("[EXTRACT-032] gives back the levels open before its first text, over several Sects and text in no numbered Sect", () => {
+      const loose = panel(2, "GRIMY");
+      delete loose.sect;
+      expect(
+        last([
+          ...main,
+          panel(2, "SOOT NOTES", line),
+          loose,
+          panel(2, "ASH NOTES", line),
+          panel(3, "EMBER NOTES", line),
+          panel(3, "Embers glow."),
+          next,
+        ]),
+      ).toEqual(["Wick Care", "Trimming"]);
+    });
+
+    it("[EXTRACT-032] keeps its heading as a level once main-flow text is read after it", () => {
+      expect(
+        last([
+          ...main,
+          panel(2, "SOOT NOTES", line),
+          panel(2, "Soot gathers."),
+          wide(3, 1, "Main text read after the panel."),
+          next,
+        ]),
+      ).toEqual(["Wick Care", "Soot Notes"]);
+    });
+
+    it("[EXTRACT-032] is a margin Sect, whose heading ends with it, when it is exactly 0.6 x the main flow's width", () => {
+      const edge = { bbox: [50, 300, 230, 380] } satisfies Partial<Unit>;
+      expect(
+        last([
+          ...main,
+          panel(2, "SOOT NOTES", { ...line, ...edge }),
+          panel(2, "Soot gathers.", edge),
+          wide(3, 1, "Main text read after the panel."),
+        ]),
+      ).toEqual(["Wick Care"]);
+    });
+  });
+
   it("[EXTRACT-032] a heading in a margin Sect set smaller than the Sect's open heading, with no outline node, is a level under it", () => {
     const lampOutline: OutlineNode[] = [
       {

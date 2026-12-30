@@ -1000,6 +1000,10 @@ export function buildPaths(
   let bodyFont = "";
   let sidebar: Sidebar | undefined;
   let margins = new Set<number>();
+  /** The page's Sects beside the main flow, whatever their width. */
+  let panels = new Set<number>();
+  /** While a panel is read, the levels the main flow had before it. */
+  let beforePanel: Level[] | undefined;
   /** The font and size of the page's units printed with an outline sidebar's name. */
   let boxFaces = new Set<string>();
   /** How many of the page's units each numbered Sect holds. */
@@ -1167,10 +1171,10 @@ export function buildPaths(
   };
 
   /**
-   * On a page whose text is all in Sects, the margin Sects: those other than the main flow's (the Sect with the most
-   * text) that lie wholly beside it, left or right, and whose widest unit is at most MARGIN_WIDTH x the main flow's widest.
+   * On a page whose text is all in Sects, the panels: the Sects other than the main flow's (the Sect with the most text)
+   * that lie wholly beside it, left or right, and whose widest unit is at most `share` x the main flow's widest.
    */
-  const marginSects = (pageUnits: Unit[]): Set<number> => {
+  const sectsBeside = (pageUnits: Unit[], share: number): Set<number> => {
     const sects = new Map<
       number,
       { chars: number; widest: number; left: number; right: number }
@@ -1198,8 +1202,7 @@ export function buildPaths(
     return new Set(
       [...sects]
         .filter(
-          ([, s]) =>
-            s !== main && beside(s) && s.widest <= MARGIN_WIDTH * main.widest,
+          ([, s]) => s !== main && beside(s) && s.widest <= share * main.widest,
         )
         .map(([n]) => n),
     );
@@ -1322,7 +1325,11 @@ export function buildPaths(
           ? first
           : undefined;
       sidebar = undefined;
-      margins = marginSects(pageUnits);
+      // A panel was the last thing read on its page: the main flow resumes at the levels it had before the panel.
+      if (beforePanel !== undefined) stack = beforePanel;
+      beforePanel = undefined;
+      panels = sectsBeside(pageUnits, Infinity);
+      margins = sectsBeside(pageUnits, MARGIN_WIDTH);
       sectUnits = new Map();
       for (const p of pageUnits)
         if (p.sect !== undefined)
@@ -1371,6 +1378,10 @@ export function buildPaths(
         ];
       }
     }
+    if (u.sect !== undefined)
+      beforePanel = panels.has(u.sect)
+        ? (beforePanel ?? [...stack])
+        : undefined;
     // The levels the main flow had where a moved box begins.
     if (order.starts.has(u) && resume === undefined) resume = [...stack];
     // A margin section's levels end at the next unit of another numbered Sect and at the page break.
@@ -1879,6 +1890,8 @@ export function buildPaths(
       source = structLevel(u.role) > 0 ? "struct" : "styled";
       stack = before.slice(0, before.indexOf(marginHead) + 1);
     } else {
+      // Known limit: a margin box tagged after its page's main column takes the level open at the end of that column, so it can
+      // sit under a creature printed below it. Print does not say which creature the box belongs to.
       const cur = positional(u);
       depth = cur ? cur.depth + 1 : 0;
       anchor = cur;
