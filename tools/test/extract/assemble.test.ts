@@ -1186,6 +1186,33 @@ describe("assemble page-break joins", () => {
     });
   }
 
+  it("[EXTRACT-009] a bold continuation never joins a sidebar or an outcome block", () => {
+    const h = feat();
+    const side = {
+      sidebar: "Lamp Safety",
+      entryPath: [...SECTION, "Lamp Safety"],
+    };
+    const font = "Body-Bold";
+    const texts = (...units: EntryUnit[]): [string, string][] =>
+      assemble(units, entry, pageMap).map((b) => [b.kind, b.text ?? ""]);
+    expect(
+      texts(
+        unit(3, "P", START, side),
+        unit(4, "P", "water and dust.", { ...side, font }),
+      ),
+    ).toEqual([
+      ["sidebar", START],
+      ["sidebar", "water and dust."],
+    ]);
+    expect(
+      texts(h, body(h, `Success ${START}`), body(h, "room.", 4, { font })),
+    ).toEqual([
+      ["heading", "QUICK TINKER FEAT 3"],
+      ["outcome", `Success ${START}`],
+      ["rules", "room."],
+    ]);
+  });
+
   it("[EXTRACT-009] a stat-block block that opens in a bold font is a new stat line, not a continuation", () => {
     const h = head("Glowmoth Swarm", "CREATURE");
     expect(

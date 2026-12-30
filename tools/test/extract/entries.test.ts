@@ -403,7 +403,7 @@ describe("assignEntries", () => {
       ["S"],
     ]);
   });
-  it("[EXTRACT-030] [EXTRACT-011] a badge closes the open entry", () => {
+  it("[EXTRACT-030] a badge closes the open entry", () => {
     const r = assignEntries(
       [
         styledEntry("A FEAT 1", ["S"]),
@@ -422,7 +422,7 @@ describe("assignEntries", () => {
     ]);
     expect(r.units.slice(2).map((x) => x.entryPath)).toEqual([["S"], ["S"]]);
   });
-  it("[EXTRACT-030] [EXTRACT-011] a badge in a box closes neither the box's entry nor the one open before the box", () => {
+  it("[EXTRACT-030] a badge in a box closes neither the box's entry nor the one open before the box", () => {
     const boxed = { sidebar: "Lamp Box" };
     const r = assignEntries(
       [

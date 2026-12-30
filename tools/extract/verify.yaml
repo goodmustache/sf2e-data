@@ -379,13 +379,47 @@ expectations:
     textSha: e5f5e101
   - name: tech-core-ancestry-rule-released
     book: tech-core
-    id: tech-core/tech-ancestries/living-hologram/hp@p9#rules-1
-    headings: [Tech Ancestries, Living Hologram, HP]
+    id: tech-core/tech-ancestries/living-hologram#rules-6
+    headings: [Tech Ancestries, Living Hologram]
     page: "9"
     pdfPage: 10
     kind: rules
     class: unknown
-    textSha: a5937634
+    textSha: "080b63a6"
+  - name: player-core-hit-points-badge
+    book: player-core
+    id: player-core/ancestries-backgrounds/android#rules-4
+    headings: [Ancestries & Backgrounds, Android]
+    page: "42"
+    pdfPage: 43
+    kind: rules
+    textSha: "738a87d2"
+  - name: player-core-trait-table-before-text
+    book: player-core
+    id: player-core/skills/skills/performance-cha/performance-traits#table-1
+    headings: [Skills, Skills, Performance (Cha), Performance Traits]
+    page: "204"
+    pdfPage: 205
+    kind: table
+    class: orc
+  - name: galaxy-guide-after-margin-sect
+    book: galaxy-guide
+    id: galaxy-guide/ancestries/dragonkin/society#rules-5
+    headings: [Ancestries, Dragonkin, Society]
+    page: "146"
+    pdfPage: 147
+    kind: rules
+    class: reserved
+    textSha: fed9448e
+  - name: alien-core-stat-block-page-turn
+    book: alien-core
+    id: alien-core/elemental/flarysca#stat-block-8
+    headings: [Elemental, Flarysca]
+    page: "66"
+    pdfPage: 67
+    pageEnd: 68
+    kind: stat-block
+    textSha: 513afa5b
   - name: living-hologram-names-reserved
     book: tech-core
     id: tech-core/tech-ancestries/living-hologram/others-probably@p9#rules-4

@@ -581,7 +581,7 @@ describe("buildPaths numbered Sects", () => {
     expect(placed[8]?.sidebar).toBeUndefined();
   });
 
-  it("[EXTRACT-010] a page reference at the end of a box's title or subheading is not part of the level's name", () => {
+  it("[EXTRACT-030] a page reference at the end of a box's title or subheading is not part of the level's name", () => {
     const placed = buildPaths(
       [
         heading(3, "H1", "LIST OF HAZARDS"),
@@ -1137,7 +1137,7 @@ describe("buildPaths numbered Sects", () => {
           sidebar: "Wick Row",
         });
 
-      it("[EXTRACT-032] goes on after them, and they take the main flow's path", () => {
+      it("[EXTRACT-032] [EXTRACT-039] goes on after them, and they take the main flow's path", () => {
         const labels = [
           label(4, "3"),
           label(5, "4 5"),
@@ -1153,7 +1153,7 @@ describe("buildPaths numbered Sects", () => {
         goesOn(placed);
       });
 
-      it("[EXTRACT-032] goes on after one of its own Sect, set as a heading below it", () => {
+      it("[EXTRACT-032] [EXTRACT-039] goes on after one of its own Sect, set as a heading below it", () => {
         const own = label(2, "10 feet", {
           font: "FixtureHeading",
           bbox: [320, 100, 340, 120],
@@ -1405,6 +1405,20 @@ describe("buildPaths numbered Sects", () => {
           panel(2, "ASH NOTES", line),
           panel(3, "EMBER NOTES", line),
           panel(3, "Embers glow."),
+          next,
+        ]),
+      ).toEqual(["Wick Care", "Trimming"]);
+    });
+
+    it("[EXTRACT-032] gives the levels back when text in no numbered Sect is read after it on its page", () => {
+      const loose = panel(2, "GRIMY");
+      delete loose.sect;
+      expect(
+        last([
+          ...main,
+          panel(2, "SOOT NOTES", line),
+          panel(2, "Soot gathers."),
+          loose,
           next,
         ]),
       ).toEqual(["Wick Care", "Trimming"]);
@@ -2907,7 +2921,7 @@ describe("buildPaths glyph tokens in headings", () => {
     ["LAMP CARE PAGE SEVEN", "Lamp Care Page Seven"],
     ["LAMP RAMPAGE 7", "Lamp Rampage 7"],
   ])(
-    "[EXTRACT-010] the level of a heading %s is %s, and its text is as printed",
+    "[EXTRACT-030] the level of a heading %s is %s, and its text is as printed",
     (text, name) => {
       const placed = buildPaths(
         [heading(2, "P", text), unit(2, "P", BODY)],
@@ -5784,7 +5798,7 @@ describe("buildPaths number labels and diagram keys", () => {
     expect(find(two, "1")?.role).toBe("P");
   });
 
-  it("[EXTRACT-032] number labels in a box outside every Sect keep the box's path", () => {
+  it("[EXTRACT-032] [EXTRACT-039] number labels in a box outside every Sect keep the box's path", () => {
     const placed = buildPaths(
       [
         heading(2, "H1", "WICKS"),
@@ -5794,15 +5808,17 @@ describe("buildPaths number labels and diagram keys", () => {
         label("1"),
         label("3 4 5"),
         label("10 feet"),
+        { ...label("20 feet"), sect: 2 },
         unit(2, "P", "Keep the oil dry."),
       ],
       [...ol, { title: "Sidebar: Lamp Care", pdfPage: 2, children: [] }],
       config,
       entry,
     );
-    expect(captions(placed)).toEqual(["1", "3 4 5", "10 feet"]);
-    for (const text of [...captions(placed), "Keep the oil dry."])
+    expect(captions(placed)).toEqual(["1", "3 4 5", "10 feet", "20 feet"]);
+    for (const text of ["1", "3 4 5", "10 feet", "Keep the oil dry."])
       expect(find(placed, text)?.headings).toEqual(["Lamp Care"]);
+    expect(find(placed, "20 feet")?.headings).toEqual(["Wicks"]);
   });
 
   it("[EXTRACT-039] on a page of number labels, a short line alone in its Sect in a label's font is a name label: a caption", () => {
@@ -6219,6 +6235,13 @@ describe("buildPaths number labels and diagram keys", () => {
       expect(badge?.headings).toEqual(["Wicks"]);
       expect(badge?.bbox).toEqual([100, 570, 145, 596]);
       expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["Wicks"]);
+    });
+
+    it("[EXTRACT-030] closes a level it is larger than at any ratio, not one of its size", () => {
+      const after = (size: number): string[] | undefined =>
+        find(place(number({ size }), name()), "SIZE: SMALL")?.headings;
+      expect(after(13.5)).toEqual(["Wicks"]);
+      expect(after(13)).toEqual(["Wicks", "Trimming"]);
     });
 
     it("[EXTRACT-030] is a badge up to the label's size away, overlapping or apart", () => {
