@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Matches an entry's blocks with a page's segments (AON-007, AON-009).
+// Matches an entry's blocks with a page's segments (AON-007, AON-009, AON-014).
+import { escapeRegExp } from "../../scripts/cli.mjs";
 import type { Block } from "../extract/types.ts";
 import { equalParts, pageRefs } from "./crossref.ts";
 import type { RefContext } from "./crossref.ts";
@@ -73,6 +74,7 @@ interface Page {
   >;
   heading: Heading;
   /** The part of `heading`. */ headingAt: number;
+  /** The names of the grades that have a heading. */ grades: string[];
 }
 
 /** Letters and digits only: a quick test before the exact comparison. */
@@ -338,6 +340,9 @@ function pageOf(item: BookItem, located: Located): Page {
     runs: sortableRuns(parts, sections),
     heading: parts[headingAt]?.segment.heading ?? heading,
     headingAt,
+    grades: segments.flatMap(({ grade }) =>
+      grade === undefined ? [] : [normalizeLabel(grade)],
+    ),
   };
 }
 
@@ -594,6 +599,159 @@ function joined(
   return equal && refs.length === 0 ? run : [];
 }
 
+/** Words that end with a period inside a sentence. A single letter, as in "e.g.", counts too. */
+const ABBREVIATIONS: ReadonlySet<string> = new Set(
+  (
+    "approx assn ave bros capt ch co col corp cu dept dr ed eds esp est etc " +
+    "fig figs ft gen hr hrs inc incl jr lb lbs lt ltd max mi min mr mrs ms " +
+    "no nos oz p pg pp prof rev sec sgt sq sr st vol vols vs"
+  ).split(" "),
+);
+
+/** The sentences of normalized text. A doubtful end, such as one after an abbreviation, doesn't count. */
+function sentencesOf(text: string): string[] {
+  const sentences: string[] = [];
+  let from = 0;
+  for (const { index } of text.matchAll(
+    /(?<=[.!?]["')\]]*) (?=["'([]*\p{Lu})/gu,
+  )) {
+    const before = text.slice(from, index).replace(/["')\]]+$/, "");
+    const word = /(\p{L}+)\.$/u.exec(before)?.[1]?.toLowerCase();
+    if (before.endsWith("..")) continue;
+    if (word !== undefined && (word.length === 1 || ABBREVIATIONS.has(word)))
+      continue;
+    sentences.push(text.slice(from, index));
+    from = index + 1;
+  }
+  return [...sentences, text.slice(from)];
+}
+
+/** What follows the item's name at the start of `text`; undefined without the name. "Medkit" is also printed as "medical toolkit", the two words that it contracts. */
+function afterName(text: string, name: string): string | undefined {
+  if (text.startsWith(name)) return text.slice(name.length);
+  const words = /^(\p{L}+) (\p{L}+?)(?=s?(?!\p{L}))/u.exec(text);
+  if (words === null) return undefined;
+  const [both, first, second] = words;
+  for (let i = 3; i <= name.length - 3; i++)
+    if (first!.startsWith(name.slice(0, i)) && second!.endsWith(name.slice(i)))
+      return text.slice(both.length);
+  return undefined;
+}
+
+/** Whether text is about the item in `grade`, such as "A tactical claw kit adds …", and names none of the page's other grades. */
+function isAbout(
+  text: string,
+  item: string,
+  grade: string,
+  grades: string[],
+): boolean {
+  const words = normalizeLabel(text);
+  const subject = words.replace(/^(?:an?|the) /, "");
+  if (!subject.startsWith(`${grade} `)) return false;
+  // The book prints "field scientist toolkit" for "Field Scientist's Toolkit".
+  const plain = (s: string): string => s.replace(/'s(?!\p{L})/gu, "");
+  const after = afterName(
+    plain(subject.slice(grade.length + 1)),
+    plain(normalizeLabel(item)),
+  );
+  // An "or" may add a grade that has no heading on the page.
+  if (after === undefined || !/^(?:e?s)?'? (?!and |or |\()/.test(after))
+    return false;
+  return !grades.some(
+    (g) =>
+      g !== grade &&
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])${escapeRegExp(g)}(?![\\p{L}\\p{N}])`,
+        "u",
+      ).test(words),
+  );
+}
+
+/** The ways, by their first part, to split a block of the common part into whole paragraphs that the page prints under the grades they name. */
+function splits(
+  unit: Unit,
+  page: Page,
+  context: RefContext,
+): Map<number, Take> {
+  const found = new Map<number, Take>();
+  if (page.grades.length === 0) return found;
+  if (unit.group !== COMMON || !isJoinable(unit)) return found;
+  const { parts, grades } = page;
+  const sentences = sentencesOf(normalizeText(unit.text));
+  /** Of each sentence, the letters before its first reference, and how many there are with and without references. */
+  const sizes = sentences.map((sentence) => {
+    const all = compact(sentence);
+    const refs = pageRefs(sentence, context);
+    const start = refs[0]?.start ?? sentence.length;
+    return {
+      sure: compact(sentence.slice(0, start)),
+      most: all.length,
+      least: refs.reduce((n, ref) => n - compact(ref.text).length, all.length),
+    };
+  });
+  const fits = (text: string, group: string, isFirst: boolean): boolean => {
+    if (group === COMMON) return isFirst;
+    const grade = /^grade \d+ (.+)$/.exec(group)?.[1];
+    return (
+      grade !== undefined &&
+      grades.includes(grade) &&
+      isAbout(text, page.heading.name, grade, grades)
+    );
+  };
+  /** By sentence and stretch, the first part from which on no split goes on, so that each place is tried once. */
+  const limits = new Map<string, number>();
+  /** The rest of a split, from sentence `from` on, in the part `at` and later ones. */
+  const rest = (
+    from: number,
+    at: number,
+  ): Pick<Take, "parts" | "refs"> | undefined => {
+    const { segment, group, stretch, compact: whole } = parts[at]!;
+    if (segment.kind !== "paragraph" || whole === "") return undefined;
+    if (!whole.startsWith(sizes[from]!.sure)) return undefined;
+    let most = 0;
+    let least = 0;
+    for (let end = from + 1; end <= sentences.length; end++) {
+      most += sizes[end - 1]!.most;
+      least += sizes[end - 1]!.least;
+      if (most < whole.length) continue;
+      if (least > whole.length) break;
+      const text = sentences.slice(from, end).join(" ");
+      const { equal, refs } = equalParts(text, [segment], context);
+      if (!equal || !fits(text, group, from === 0)) continue;
+      if (end === sentences.length)
+        return from === 0 ? undefined : { parts: [at], refs };
+      const key = `${end} ${stretch}`;
+      const limit = limits.get(key) ?? parts.length;
+      for (let next = at + 1; next < limit; next++) {
+        if (parts[next]!.stretch !== stretch) continue;
+        const later = rest(end, next);
+        if (later === undefined) continue;
+        return {
+          parts: [at, ...later.parts],
+          refs: [...refs, ...later.refs],
+        };
+      }
+      limits.set(key, Math.min(limit, at + 1));
+    }
+    return undefined;
+  };
+  parts.forEach((_, first) => {
+    const split = rest(0, first);
+    if (split === undefined) return;
+    found.set(first, {
+      ...split,
+      next: { at: split.parts.at(-1)! + 1 },
+      note: "split into paragraphs that the page prints under its grades",
+    });
+  });
+  if (found.size === 0) return found;
+  const accept: Accept = (i) => parts[i]?.group === unit.group;
+  const isWhole = parts.some(
+    (_, at) => takeText(unit, page, { at }, context, accept).length > 0,
+  );
+  return isWhole ? new Map() : found;
+}
+
 interface Match {
   unit: number;
   take: Take;
@@ -610,6 +768,7 @@ function align(units: Unit[], page: Page, context: RefContext): Match[] {
     { matches: Match[]; unit: number; part: number }
   >();
   for (let u = units.length - 1; u >= 0; u--) {
+    const split = splits(units[u]!, page, context);
     for (let p = parts.length - 1; p >= 0; p--) {
       const key = `${u} ${p}`;
       best[u]![p] = Math.max(best[u + 1]![p]!, best[u]![p + 1]!);
@@ -645,6 +804,14 @@ function align(units: Unit[], page: Page, context: RefContext): Match[] {
         }
       };
       chain(u, { at: p }, [], 0);
+      const pieces = split.get(p);
+      if (pieces !== undefined)
+        offer(
+          [{ unit: u, take: pieces }],
+          0.5 + units[u]!.compact.length,
+          u + 1,
+          pieces.next.at,
+        );
       const run = joined(units, u, parts[p]!, context);
       if (run.length === 0) continue;
       const take: Take = {

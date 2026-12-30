@@ -2115,3 +2115,372 @@ describe("paragraphs that the page prints as one", () => {
     expect(performance.now() - start).toBeLessThan(5000);
   });
 });
+
+describe("a paragraph that covers several grades", () => {
+  const NOTE = "split into paragraphs that the page prints under its grades";
+  const A = "You need a claw kit to dig.";
+  const B = "A tactical test crab adds a +1 item bonus.";
+  const C = "An advanced test crab adds a +2 item bonus.";
+  const top = h(NAME, { type: "Item", level: "0+" });
+  const commercial = grade(NAME, "Commercial", "0");
+  const tactical = grade(NAME, "Tactical", "3");
+  const advanced = grade(NAME, "Advanced", "5");
+  const split = (text: string, segments: Segment[]): ItemResult =>
+    compare([para(`${NAME}: ${text}`)], [top, ...segments], { byBlock: true });
+  const expectSplit = (result: ItemResult, ...pieces: string[]): void => {
+    expect(result.results[0]).toMatchObject({
+      block: "b0",
+      result: "match",
+      aon: pieces.join("\n"),
+    });
+    expect(result.results[0]!.note).toContain(NOTE);
+    expect(result.confirmed).toBe(true);
+  };
+  const expectDiffers = (result: ItemResult): void => {
+    expect(result.confirmed).toBe(false);
+    expect(ofBlocks(result)).toEqual(["differs"]);
+    expect(result.results[0]!.note ?? "").not.toContain(NOTE);
+  };
+
+  it("[AON-014] matches when each part stands under the grade it names", () => {
+    expectSplit(
+      split(`${A} ${B} ${C}`, [
+        f("Hands", "2"),
+        p(A),
+        commercial,
+        f("Price", "30 credits"),
+        tactical,
+        f("Price", "500 credits"),
+        p(B),
+        advanced,
+        p(C),
+      ]),
+      A,
+      B,
+      C,
+    );
+  });
+
+  it("[AON-014] matches parts of several sentences", () => {
+    const more = `${B} It hums.`;
+    expectSplit(
+      split(`${A} It is red. ${more}`, [
+        p(`${A} It is red.`),
+        tactical,
+        p(more),
+      ]),
+      `${A} It is red.`,
+      more,
+    );
+  });
+
+  it("[AON-014] matches a first part under the grade it names", () => {
+    expectSplit(split(`${B} ${C}`, [tactical, p(B), advanced, p(C)]), B, C);
+    expectDiffers(split(`${A} ${C}`, [tactical, p(A), advanced, p(C)]));
+  });
+
+  it("[AON-014] reads signs in a grade's name as printed", () => {
+    const other = "A crab-king's (mk.2) test crab hums.";
+    const king = grade(NAME, "Crab-King's (Mk.2)", "9");
+    expectSplit(split(`${A} ${other}`, [p(A), king, p(other)]), A, other);
+    const wrong = "A crab-king's (mkx2) test crab hums.";
+    expectDiffers(split(`${A} ${wrong}`, [p(A), king, p(wrong)]));
+  });
+
+  it("[AON-014] matches in an entry's own paragraph", () => {
+    const result = compare(
+      [title(NAME, { type: "Item", level: "0+" }), para(`${A} ${B}`)],
+      [top, p(A), tactical, p(B)],
+    );
+    expect(result.results[1]).toMatchObject({ result: "match", note: NOTE });
+  });
+
+  it("[AON-008] lists the references that a part leaves out", () => {
+    const result = split(`${A.slice(0, -1)} (page 12). ${B}`, [
+      p(A),
+      tactical,
+      p(B),
+    ]);
+    expect(result.results[0]).toMatchObject({
+      result: "match-ref",
+      refs: ["(page 12)"],
+    });
+    expect(result.results[0]!.note).toContain(NOTE);
+  });
+
+  it("[AON-014] prefers the match of the whole paragraph", () => {
+    const { results } = split(`${B} ${C}`, [
+      p(`${B} ${C}`),
+      tactical,
+      p(B),
+      advanced,
+      p(C),
+    ]);
+    expect(results[0]).toMatchObject({ result: "match", aon: `${B} ${C}` });
+    expect(results[0]!.note).not.toContain(NOTE);
+  });
+
+  it.each<[string, string, Segment[]]>([
+    ["under the wrong grade", `${A} ${B}`, [p(A), commercial, p(B), tactical]],
+    [
+      "under each other's grades",
+      `${A} ${B} ${C}`,
+      [p(A), advanced, p(B), tactical, p(C)],
+    ],
+    [
+      "that names no grade",
+      `${A} It adds a +1 item bonus.`,
+      [p(A), tactical, p("It adds a +1 item bonus.")],
+    ],
+    [
+      "that names its grade only inside another word",
+      `${A} A non-tactical test crab hums.`,
+      [p(A), tactical, p("A non-tactical test crab hums.")],
+    ],
+    [
+      "that names another grade too",
+      `${A} A tactical test crab beats an advanced one.`,
+      [
+        p(A),
+        tactical,
+        p("A tactical test crab beats an advanced one."),
+        advanced,
+      ],
+    ],
+    [
+      "that names a later grade but stands in the common part",
+      `${A} ${B}`,
+      [p(A), p("Other text."), p(B), tactical],
+    ],
+    [
+      "in another order",
+      `${A} ${B} ${C}`,
+      [p(A), advanced, p(C), tactical, p(B)],
+    ],
+    [
+      "that is only part of the page's paragraph",
+      `${A} ${B}`,
+      [p(A), tactical, p(`${B} It hums.`)],
+    ],
+    [
+      "whose first one is only part of the page's paragraph",
+      `${A} ${B}`,
+      [p(`It is red. ${A}`), tactical, p(B)],
+    ],
+    [
+      "whose signs differ",
+      `${A} ${B}`,
+      [p(A), tactical, p(B.replace("+1", "-1"))],
+    ],
+    ["that is the whole paragraph", B, [p(A), tactical, p(B)]],
+    [
+      "with text left over at the end",
+      `${A} ${B} It hums.`,
+      [p(A), tactical, p(B)],
+    ],
+    [
+      "with text left over in the middle",
+      `${A} It hums. ${B}`,
+      [p(A), tactical, p(B)],
+    ],
+    [
+      "with text left over at the start",
+      `It hums. ${A} ${B}`,
+      [p(A), tactical, p(B)],
+    ],
+    ["that isn't a paragraph", `${A} ${B}`, [p(A), tactical, li(B)]],
+    [
+      "under another heading after the grade",
+      `${A} ${B}`,
+      [p(A), tactical, h("Rust", { depth: 3 }), p(B)],
+    ],
+    [
+      "after an abbreviation",
+      "The kit digs 30 ft. Tactical test crabs dig more.",
+      [p("The kit digs 30 ft."), tactical, p("Tactical test crabs dig more.")],
+    ],
+    [
+      "after initials",
+      "The kit is by C.R. Tactical test crabs dig more.",
+      [p("The kit is by C.R."), tactical, p("Tactical test crabs dig more.")],
+    ],
+    [
+      "after an ellipsis",
+      "The kit digs… Tactical test crabs dig more.",
+      [p("The kit digs…"), tactical, p("Tactical test crabs dig more.")],
+    ],
+    [
+      "inside a sentence",
+      "The kit digs, Tactical test crabs dig more.",
+      [p("The kit digs,"), tactical, p("Tactical test crabs dig more.")],
+    ],
+    [
+      "before a lower-case word",
+      "The kit digs. tactical test crabs dig more.",
+      [p("The kit digs."), tactical, p("tactical test crabs dig more.")],
+    ],
+  ])("[AON-014] differs with a part %s", (_, text, segments) => {
+    expectDiffers(split(text, segments));
+  });
+
+  it("[AON-014] doesn't split a paragraph that matches whole at another place", () => {
+    const other = "It is a red kit that hums and digs.";
+    const result = compare(
+      [
+        title(NAME, { type: "Item", level: "0+" }),
+        para(other),
+        para(`${B} ${C}`),
+      ],
+      [top, p(`${B} ${C}`), p(other), tactical, p(B), advanced, p(C)],
+    );
+    expect(result.confirmed).toBe(false);
+    for (const { note } of result.results)
+      expect(note ?? "").not.toContain(NOTE);
+  });
+
+  it("[AON-014] stays under one second on parts that repeat", () => {
+    const start = performance.now();
+    const result = split(`${A}${` ${B}`.repeat(24)} It hums.`, [
+      p(A),
+      tactical,
+      ...Array.from({ length: 48 }, () => p(B)),
+    ]);
+    expect(performance.now() - start).toBeLessThan(1000);
+    expectDiffers(result);
+  });
+
+  it.each<[string, string, string]>([
+    ["the plural", NAME, "Tactical test crabs dig."],
+    ["the possessive", NAME, "The tactical test crab's claws dig."],
+    [
+      "a name that prints a possessive",
+      "Crab's Claw",
+      "A tactical crab's claw digs.",
+    ],
+    [
+      "a possessive that the text leaves out",
+      "Crab's Claw",
+      "A tactical crab claw digs.",
+    ],
+    [
+      "the two words that the name contracts",
+      "Crabkit",
+      "Tactical crabby toolkits dig.",
+    ],
+  ])("[AON-014] reads the grade before %s", (_, name, text) => {
+    const result = compare(
+      [para(`${name}: ${A} ${text}`)],
+      [
+        h(name, { type: "Item", level: "0+" }),
+        p(A),
+        grade(name, "Tactical", "3"),
+        p(text),
+      ],
+      { byBlock: true, name },
+    );
+    expectSplit(result, A, text);
+  });
+
+  it.each<[string, string, string]>([
+    ["of something else", NAME, "You can fit it to tactical weapons."],
+    ["of something else at the start", NAME, "Tactical weapons fit it."],
+    ["of a longer word", NAME, "A tactical test crabber digs."],
+    ["at the end of a sentence", NAME, "It digs like a tactical test crab."],
+    [
+      "after another subject",
+      NAME,
+      "It adds +2. A tactical test crab adds +1.",
+    ],
+    ["in a comparison", NAME, "Unlike a tactical test crab, all others hum."],
+    [
+      "after the item in another form",
+      NAME,
+      "An official test crab beats a tactical one.",
+    ],
+    ["beside another grade", NAME, "A tactical or superior test crab hums."],
+    [
+      "before another grade",
+      NAME,
+      "A tactical test crab or superior one hums.",
+    ],
+    [
+      "that belongs to the item's name",
+      "Tactical Crab",
+      "The tactical crab hums.",
+    ],
+    [
+      "of words that the name doesn't contract",
+      "Crabkit",
+      "Tactical crabby tools dig.",
+    ],
+  ])("[AON-014] differs with a grade's word %s", (_, name, text) => {
+    const result = compare(
+      [para(`${name}: ${A} ${text}`)],
+      [
+        h(name, { type: "Item", level: "0+" }),
+        p(A),
+        grade(name, "Tactical", "3"),
+        p(text),
+      ],
+      { byBlock: true, name },
+    );
+    expectDiffers(result);
+  });
+
+  it.each(["Ltd", "Inc", "Corp", "Co", "Prof"])(
+    "[AON-014] doesn't split after %s.",
+    (word) => {
+      const first = `The kit is by Crab ${word}.`;
+      expectDiffers(split(`${first} ${B}`, [p(first), tactical, p(B)]));
+    },
+  );
+
+  it("[AON-014] stays under one second on many parts and a reference", () => {
+    const pieces = Array.from(
+      { length: 200 },
+      (_, i) => `${B.slice(0, -1)} on day ${i}.`,
+    );
+    const start = performance.now();
+    const result = split(`${A} ${pieces.join(" ")} It hums (page 12).`, [
+      p(A),
+      tactical,
+      ...pieces.map((text) => p(text)),
+    ]);
+    expect(performance.now() - start).toBeLessThan(1000);
+    expectDiffers(result);
+  });
+
+  it("[AON-014] reports the page's text that no part covers", () => {
+    const { confirmed, results } = split(`${A} ${B}`, [
+      p(A),
+      p("It hums."),
+      tactical,
+      p(B),
+    ]);
+    expect(confirmed).toBe(false);
+    expect(results.filter((r) => r.block === undefined)).toContainEqual(
+      expect.objectContaining({ result: "aon-only", aon: "It hums." }),
+    );
+  });
+
+  it("[AON-014] doesn't split a paragraph that the book prints under a grade", () => {
+    const result = compare(
+      [
+        title(NAME, { type: "Item", level: "0+" }),
+        para("Type tactical; Level 3"),
+        para(`${B} ${C}`),
+      ],
+      [top, tactical, p(B), advanced, p(C)],
+    );
+    expect(ofBlocks(result)).toEqual(["match", "match", "differs"]);
+  });
+
+  it("[AON-014] doesn't split between an entry's page and an action's", () => {
+    const result = split(`${A} ${B}`, [
+      p(A),
+      tactical,
+      { ...p(B), stretch: 1 },
+    ]);
+    expectDiffers(result);
+  });
+});
