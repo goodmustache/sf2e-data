@@ -13,7 +13,6 @@ import type {
 const settings: ProfileSettings = {
   bands: { sideTabX: 0.9, headerY: 0.96, chapterTabY: 0.95, footerY: 0.05 },
   styledHeadingFonts: ["FixtureHeading"],
-  sidebarTitleFont: "FixtureSidebar",
 };
 const config = {
   books: [],
@@ -74,7 +73,8 @@ const sidebarUnit = (
 const find = (placed: Placed[], text: string, nth = 0): Placed | undefined =>
   placed.filter((p) => p.text === text)[nth];
 
-const outline = (sidebarNode = true): OutlineNode[] => [
+/** The outline of `units()`; `boxes` are the titles of more boxes, on page 4 under "Lamp Tables". */
+const outline = (sidebarNode = true, boxes: string[] = []): OutlineNode[] => [
   { title: "Contents", pdfPage: 1, children: [] },
   {
     title: "Chapter 2: Playing Along",
@@ -91,7 +91,15 @@ const outline = (sidebarNode = true): OutlineNode[] => [
               ? [{ title: "Sidebar: Lamp Safety", pdfPage: 3, children: [] }]
               : [],
           },
-          { title: "Lamp Tables", pdfPage: 4, children: [] },
+          {
+            title: "Lamp Tables",
+            pdfPage: 4,
+            children: boxes.map((title) => ({
+              title: `Sidebar: ${title}`,
+              pdfPage: 4,
+              children: [],
+            })),
+          },
         ],
       },
     ],
@@ -144,10 +152,7 @@ describe("buildPaths", () => {
   });
 
   it("[EXTRACT-032] structural sidebar without outline node", () => {
-    const noFont = units().map((u) =>
-      u.font === "FixtureSidebar" ? { ...u, font: "FixtureBody" } : u,
-    );
-    const placed = buildPaths(noFont, outline(false), config, entry);
+    const placed = buildPaths(units(), outline(false), config, entry);
     const body = placed.find((p) => p.text.startsWith("Never leave"));
     expect(body?.headings).toEqual([
       "Hazard Appendix",
@@ -441,7 +446,7 @@ describe("buildPaths unmatched headings and sidebars", () => {
       sidebarUnit(4, "WICK CARE", { font: "FixtureSidebar" }),
       sidebarUnit(4, "Use sharp shears."),
     ];
-    const placed = buildPaths(us, outline(), config, entry);
+    const placed = buildPaths(us, outline(true, ["Wick Care"]), config, entry);
     expect(
       placed.find((p) => p.text === "Trim the wick weekly.")?.headings.at(-1),
     ).toBe("List of Hazards");
@@ -1590,7 +1595,7 @@ describe("buildPaths printed order", () => {
       }),
       at(2, "Never leave a lamp burning.", [301, 600, 506, 665]),
     ];
-    const placed = buildPaths(us, outline(false), config, entry);
+    const placed = buildPaths(us, outline(), config, entry);
     expect(placed.map((p) => p.text)).toEqual([
       "WICK CARE",
       LONG,
@@ -1909,7 +1914,12 @@ describe("buildPaths printed order", () => {
         bbox: [86, 450, 224, 495],
       }),
     ];
-    const placed = buildPaths(us, outline(false), config, entry);
+    const placed = buildPaths(
+      us,
+      outline(false, ["Oil Notes", "Wick Notes"]),
+      config,
+      entry,
+    );
     expect(find(placed, "WICK NOTES")?.headings).toEqual([
       "Lamp Tables",
       "Wick Notes",
@@ -6323,6 +6333,11 @@ describe("buildPaths number labels and diagram keys", () => {
     "2. The right wick is not.",
     "3. Neither is the third.",
   ];
+  const boxNode = (title: string): OutlineNode => ({
+    title: `Sidebar: ${title}`,
+    pdfPage: 2,
+    children: [],
+  });
 
   it("[EXTRACT-039] a box titled like a level on the path, holding a numbered key, is a diagram key: no level, all captions", () => {
     const placed = buildPaths(
@@ -6477,7 +6492,7 @@ describe("buildPaths number labels and diagram keys", () => {
     ]) {
       const placed = buildPaths(
         [head, main(BODY), ...key("WICKS", items)],
-        ol,
+        [...ol, boxNode("Wicks")],
         config,
         entry,
       );
@@ -6496,7 +6511,7 @@ describe("buildPaths number labels and diagram keys", () => {
         main(BODY),
         ...key("WICK CARE", numbered),
       ],
-      ol,
+      [...ol, boxNode("Wick Care")],
       config,
       entry,
     );
@@ -6513,7 +6528,7 @@ describe("buildPaths number labels and diagram keys", () => {
         main(BODY),
         ...key("WICKS", plain),
       ],
-      ol,
+      [...ol, boxNode("Wicks")],
       config,
       entry,
     );

@@ -1587,11 +1587,6 @@ export function buildPaths(
           sameName(f.key, key(text)) &&
           !boxTitled(f),
       );
-      const fontTitle =
-        settings.sidebarTitleFont !== undefined &&
-        u.font === settings.sidebarTitleFont &&
-        text !== "" &&
-        !isSentence(text);
       // On a page all in Sects, a later Sect that opens with a heading, and holds more than that heading, is a box when the
       // heading is in the face of the page's box titles, or has the name of an open level: that box is directly under the level.
       const opensSect =
@@ -1611,14 +1606,7 @@ export function buildPaths(
         text !== "" &&
         text.length <= MAX_HEADING &&
         !isSentence(text);
-      if (
-        runStart &&
-        afterMain &&
-        !sidebar &&
-        !sectTitle &&
-        !node &&
-        !fontTitle
-      ) {
+      if (runStart && afterMain && !sidebar && !sectTitle && !node) {
         sidebar = {
           title: "",
           sect: true,
@@ -1629,7 +1617,7 @@ export function buildPaths(
           top: u.bbox[3],
           ...(u.sect === undefined ? {} : { sectNo: u.sect }),
         };
-      } else if (node || fontTitle || sectTitle) {
+      } else if (node || sectTitle) {
         if (node) {
           node.used = true;
           if (!titledBy.has(node)) titledBy.set(node, u);
@@ -1637,7 +1625,7 @@ export function buildPaths(
         const title = levelName(text, node?.node.title);
         // A box found by its face whose outline node sits under a level printed earlier is placed under that level.
         const home =
-          node || fontTitle || afterMain
+          node || afterMain
             ? undefined
             : flat.find(
                 (f) =>
