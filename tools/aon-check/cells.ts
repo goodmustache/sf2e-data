@@ -9,9 +9,11 @@ import {
   splitTraits,
   VALUE_PIECE,
 } from "./normalize.ts";
+import { EQUIPMENT, isGraded, meaningOf, type Meaning } from "./rows.ts";
 import type {
   BlockResult,
   BookItem,
+  GradedFamily,
   Improvements,
   ItemRows,
   ResultCell,
@@ -42,60 +44,6 @@ export interface RowComparison {
   /** Indexes in `parts` of the grade table's rows of which every cell was compared with a value of the book. */ gradeRows: Set<number>;
 }
 
-/** What a column or a field means, whatever its label is. */
-type Meaning =
-  | "ac bonus"
-  | "bt"
-  | "bulk"
-  | "category"
-  | "check penalty"
-  | "damage"
-  | "dex cap"
-  | "expend"
-  | "group"
-  | "hands"
-  | "hardness"
-  | "hp"
-  | "level"
-  | "magazine"
-  | "price"
-  | "range"
-  | "reload"
-  | "speed penalty"
-  | "strength"
-  | "traits"
-  | "type"
-  | "upgrades";
-
-const COLUMNS: ReadonlyMap<string, Meaning> = new Map([
-  ["ac bonus", "ac bonus"],
-  ["armor traits", "traits"],
-  ["bt", "bt"],
-  ["bulk", "bulk"],
-  ["category", "category"],
-  ["check penalty", "check penalty"],
-  ["damage", "damage"],
-  ["dex cap", "dex cap"],
-  ["expend", "expend"],
-  ["group", "group"],
-  ["hands", "hands"],
-  ["hardness", "hardness"],
-  ["hp", "hp"],
-  ["item level", "level"],
-  ["level", "level"],
-  ["magazine", "magazine"],
-  ["price", "price"],
-  ["range", "range"],
-  ["reload", "reload"],
-  ["shield traits", "traits"],
-  ["speed penalty", "speed penalty"],
-  ["strength", "strength"],
-  ["traits", "traits"],
-  ["type", "type"],
-  ["upgrades", "upgrades"],
-  ["weapon traits", "traits"],
-]);
-
 /** A dash says something in these: "negligible", "can't be bought". */
 const DASH_COUNTS: ReadonlySet<Meaning | undefined> = new Set<Meaning>([
   "bulk",
@@ -104,8 +52,6 @@ const DASH_COUNTS: ReadonlySet<Meaning | undefined> = new Set<Meaning>([
   "reload",
 ]);
 
-const meaningOf = (label: string): Meaning | undefined =>
-  COLUMNS.get(normalizeLabel(label));
 const isDash = (value: string): boolean => normalizeCell(value) === "—";
 
 /** A trait whose value is one number, bonus, distance, die or word in parentheses. */
@@ -242,7 +188,7 @@ const GRADE_COLUMNS: ReadonlyMap<string, GradeColumn> = new Map([
   ["upgrades", "upgrades"],
 ]);
 /** The columns that the page's grade table must have, with their labels for a result about a missing one. */
-const NEEDED: Readonly<Record<Graded, readonly string[]>> = {
+const NEEDED: Readonly<Record<GradedFamily, readonly string[]>> = {
   weapon: [
     "Level",
     "Upgrade Price",
@@ -261,7 +207,6 @@ const NEEDED: Readonly<Record<Graded, readonly string[]>> = {
   ],
   shield: ["Level", "Upgrade Price", "Total Price", "Hardness", "HP", "BT"],
 };
-type Graded = "weapon" | "armor" | "shield";
 
 /** Whether a row of the page holds statistics, whatever its table is about. */
 const isStatisticsRow = ({ segment }: RowPart): boolean =>
@@ -346,7 +291,7 @@ function valueAt(
   grades: readonly ImprovementRow[],
   at: number,
   column: GradeColumn,
-  family: Graded,
+  family: GradedFamily,
 ): string | undefined {
   const start = grades[0]!;
   const row = grades[at]!;
@@ -414,12 +359,6 @@ interface Expected {
 const keyOf = (...names: (string | undefined)[]): string =>
   normalizeLabel(names.filter((name) => name !== undefined).join(" "));
 
-const EQUIPMENT: ReadonlySet<string> = new Set([
-  "ITEM",
-  "UPGRADE",
-  "AUGMENTATION",
-  "CRYSTAL",
-]);
 /** Traits that only magic items have. */
 const MAGIC: ReadonlySet<string> = new Set([
   "arcane",
@@ -428,9 +367,6 @@ const MAGIC: ReadonlySet<string> = new Set([
   "occult",
   "primal",
 ]);
-
-const isGraded = (family: ItemRows["family"]): family is Graded =>
-  family === "weapon" || family === "armor" || family === "shield";
 
 /** Why the page of an item of this kind may be laid out in a way that isn't known. */
 function unknownLayout(
@@ -836,7 +772,7 @@ class Comparison {
   }
 
   /** Compares the page's table of grades with what the improvement table gives. */
-  #gradeTable(rows: ItemRows, family: Graded): void {
+  #gradeTable(rows: ItemRows, family: GradedFamily): void {
     const { improvements, start } = rows;
     const row = rows.rows[0]!;
     if (rows.rows.length > 1 || rows.printed !== undefined) return;

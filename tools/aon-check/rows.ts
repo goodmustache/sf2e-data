@@ -4,6 +4,7 @@ import type { Block } from "../extract/types.ts";
 import { normalizeLabel } from "./normalize.ts";
 import type {
   BookItem,
+  GradedFamily,
   Improvements,
   ItemFamily,
   ItemRows,
@@ -33,7 +34,12 @@ const isGrade = (word: string): boolean =>
   GRADES.includes(normalizeLabel(word));
 
 /** The entry types that can have a row; an entry without one may be equipment too. */
-const EQUIPMENT = new Set(["ITEM", "UPGRADE", "AUGMENTATION", "CRYSTAL"]);
+export const EQUIPMENT: ReadonlySet<string> = new Set([
+  "ITEM",
+  "UPGRADE",
+  "AUGMENTATION",
+  "CRYSTAL",
+]);
 /** The rules of the weapon groups, some of which have the name of a weapon. */
 const GROUP_RULES = /\/critical-specialization-effects\b/;
 
@@ -51,32 +57,66 @@ const FIRST_COLUMNS: [RegExp, ItemFamily][] = [
   [/^items?$/, "gear"],
 ];
 
-const COLUMNS = new Set([
-  "level",
-  "item level",
-  "price",
-  "damage",
-  "bulk",
-  "hands",
-  "range",
-  "reload",
-  "magazine",
-  "expend",
-  "upgrades",
-  "group",
-  "traits",
-  "weapon traits",
-  "armor traits",
-  "ac bonus",
-  "dex cap",
-  "check penalty",
-  "speed penalty",
-  "strength",
-  "hardness",
-  "hp",
-  "bt",
-  "hp (bt)",
+/** What a column or a field means, whatever its label is. */
+export type Meaning =
+  | "ac bonus"
+  | "bt"
+  | "bulk"
+  | "category"
+  | "check penalty"
+  | "damage"
+  | "dex cap"
+  | "expend"
+  | "group"
+  | "hands"
+  | "hardness"
+  | "hp"
+  | "level"
+  | "magazine"
+  | "price"
+  | "range"
+  | "reload"
+  | "speed penalty"
+  | "strength"
+  | "traits"
+  | "type"
+  | "upgrades";
+
+const COLUMNS: ReadonlyMap<string, Meaning> = new Map([
+  ["ac bonus", "ac bonus"],
+  ["armor traits", "traits"],
+  ["bt", "bt"],
+  ["bulk", "bulk"],
+  ["category", "category"],
+  ["check penalty", "check penalty"],
+  ["damage", "damage"],
+  ["dex cap", "dex cap"],
+  ["expend", "expend"],
+  ["group", "group"],
+  ["hands", "hands"],
+  ["hardness", "hardness"],
+  ["hp", "hp"],
+  ["item level", "level"],
+  ["level", "level"],
+  ["magazine", "magazine"],
+  ["price", "price"],
+  ["range", "range"],
+  ["reload", "reload"],
+  ["shield traits", "traits"],
+  ["speed penalty", "speed penalty"],
+  ["strength", "strength"],
+  ["traits", "traits"],
+  ["type", "type"],
+  ["upgrades", "upgrades"],
+  ["weapon traits", "traits"],
 ]);
+
+/** The meaning of a label; undefined for one that isn't known. */
+export const meaningOf = (label: string): Meaning | undefined =>
+  COLUMNS.get(normalizeLabel(label));
+
+/** A column that holds two statistics. */
+const HP_AND_BT = "hp (bt)";
 
 const DASH = /^[-–—]$/;
 
@@ -119,16 +159,16 @@ const markAtEnd = (
   return match === null ? undefined : { text: match[1]!, mark: match[2]! };
 };
 
+const isKnown = (label: string): boolean =>
+  meaningOf(label) !== undefined || normalizeLabel(label) === HP_AND_BT;
 const columnOf = (cell: string): Column => {
   const text = cell.trim();
-  if (COLUMNS.has(normalizeLabel(text))) return { cell: text, label: text };
+  if (isKnown(text)) return { cell: text, label: text };
   const marked = markAtEnd(text);
   return marked === undefined
     ? { cell: text, label: text }
     : { cell: text, label: marked.text, mark: marked.mark };
 };
-const isKnown = ({ label }: Column): boolean =>
-  COLUMNS.has(normalizeLabel(label));
 
 function headerOf(cells: readonly string[]): Header | undefined {
   const [cell = "", ...rest] = cells;
@@ -138,7 +178,10 @@ function headerOf(cells: readonly string[]): Header | undefined {
   const label = normalizeLabel(first);
   const family = FIRST_COLUMNS.find(([name]) => name.test(label))?.[1];
   const columns = rest.map(columnOf);
-  if (family === undefined || columns.filter(isKnown).length < 2)
+  if (
+    family === undefined ||
+    columns.filter(({ label }) => isKnown(label)).length < 2
+  )
     return undefined;
   if (grade !== undefined && !isGrade(grade)) return undefined;
   return { family, first, ...(grade === undefined ? {} : { grade }), columns };
@@ -368,9 +411,8 @@ function namesTrait(text: string, known: ReadonlySet<string>): boolean {
 }
 
 const isTraits = ({ label }: Statistic): boolean =>
-  /^(?:\w+ )?traits$/i.test(label);
-const isLevel = ({ label }: Statistic): boolean =>
-  /^(?:item )?level$/i.test(label);
+  meaningOf(label) === "traits";
+const isLevel = ({ label }: Statistic): boolean => meaningOf(label) === "level";
 
 function rowOf(
   shared: SharedRow,
@@ -425,7 +467,7 @@ function rowOf(
   else
     header.columns.forEach((column, i) => {
       if (column.mark !== undefined) use(column.mark, column.cell, false);
-      if (!isKnown(column))
+      if (!isKnown(column.label))
         problems.push(`the column "${column.label}" isn't known`);
       const statistic = readCell(cells[i + 1] ?? "", column.label);
       const { label, value, marks = [] } = statistic;
@@ -434,7 +476,7 @@ function rowOf(
         return;
       }
       for (const mark of marks) use(mark, label, true);
-      if (normalizeLabel(label) !== "hp (bt)") {
+      if (normalizeLabel(label) !== HP_AND_BT) {
         statistics.push(statistic);
         return;
       }
@@ -593,8 +635,10 @@ const gradeLines = (
     }),
   );
 
-type Improved = "weapon" | "armor" | "shield";
-const isImproved = (family: ItemFamily | undefined): family is Improved =>
+/** Whether the item's higher grades come from an improvement table. */
+export const isGraded = (
+  family: ItemFamily | undefined,
+): family is GradedFamily =>
   family === "weapon" || family === "armor" || family === "shield";
 
 /** Player Core's tables that hold every grade in order, by what they improve. */
@@ -650,7 +694,7 @@ const valueOf = (
 function fits(
   { statistics }: TableRow,
   grade: string,
-  family: Improved,
+  family: GradedFamily,
   { rows }: Improvements,
 ): boolean {
   const at = GRADES.indexOf(grade);
@@ -673,7 +717,7 @@ function fits(
     : traits.split(/,\s*/).includes(`${trait} ${inTable}`);
 }
 
-const LACKING: Record<Improved, string> = {
+const LACKING: Record<GradedFamily, string> = {
   weapon: "a weapon",
   armor: "armor",
   shield: "a shield",
@@ -682,7 +726,7 @@ const LACKING: Record<Improved, string> = {
 /** The starting grade and the table for the others, of a weapon, armor or shield. */
 function gradesOf(
   rows: TableRow[],
-  family: Improved,
+  family: GradedFamily,
   source: RowSource,
   lines: { grade: string }[],
   printed: PrintedGrade[],
@@ -800,7 +844,7 @@ export function findRows(
   const [family] = families.size === 1 ? families : [];
   if (family === undefined)
     problems.push("tables of different kinds name the item");
-  const grades = isImproved(family)
+  const grades = isGraded(family)
     ? gradesOf(rows, family, source, lines, printed)
     : { problems: [] };
   return {

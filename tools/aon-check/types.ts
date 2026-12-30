@@ -120,9 +120,11 @@ export interface Improvements {
     /** Without the grade; a dash stays a dash. */ statistics: Statistic[];
   }[];
 }
-/** What the item's kind of table is; only the first three have improvement tables. */
+/** The kinds of table that have an improvement table. */
+export type GradedFamily = "weapon" | "armor" | "shield";
+/** What the item's kind of table is. */
 export type ItemFamily =
-  "weapon" | "armor" | "shield" | "grenade" | "ammunition" | "unarmed" | "gear";
+  GradedFamily | "grenade" | "ammunition" | "unarmed" | "gear";
 export interface ItemRows {
   /** Unset when no row tells it. */ family?: ItemFamily;
   /** In printed order; rows equal in every cell are one. Empty only when `problems` isn't. */ rows: TableRow[];

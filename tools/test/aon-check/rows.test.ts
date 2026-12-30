@@ -493,6 +493,18 @@ describe("findRows: marks", () => {
     },
   );
 
+  it.each([
+    ["Weapon", "Weapon Traits"],
+    ["Armor", "Armor Traits"],
+    ["Shield", "Shield Traits"],
+  ])('[AON-011] knows the column of traits of a table "%s"', (first, label) => {
+    const rows = find("Glowplate", [
+      tableOf("t", [`${first}|Level|${label}`, "Glowplate|0|Tech"]),
+    ]);
+    expect(rows?.rows[0]?.statistics.at(-1)).toEqual({ label, value: "Tech" });
+    expect(problemsOf(rows)).not.toContain(`the column "${label}" isn't known`);
+  });
+
   it("[AON-011] reads the digit after a second AC bonus as a mark, and no other digit", () => {
     const row = find("Glowplate", [
       tableOf("t", [
