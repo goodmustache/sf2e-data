@@ -3,7 +3,18 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRoot } from "../load.ts";
 import { FIXTURE_ROOT } from "../bundle.ts";
+import { validateLoaded } from "../validate.ts";
 import { ENTITY, RELEASE, tempRoot, validTree } from "./helpers.ts";
+
+const TEN = (alias: string): string => `[${Array(10).fill(alias).join(", ")}]`;
+
+/** A YAML mapping with more nested aliases than the parser resolves. */
+const ALIAS_BOMB = `a: &a x
+b: &b ${TEN("*a")}
+c: &c ${TEN("*b")}
+d: &d ${TEN("*c")}
+e: ${TEN("*d")}
+`;
 
 describe("loader", () => {
   it("[DATA-001] reads sources, releases, entities and overrides from the layout", () => {
@@ -217,6 +228,30 @@ supersedes:
       "unexpected entry in `feat/` (expected only `<id>.yaml` files)",
     );
   });
+
+  it.each([
+    ["an unresolved alias", "title: *Zorblax\n"],
+    ["too many aliases", ALIAS_BOMB],
+  ])(
+    "[DATA-001] a file with %s is reported by path and the others still load",
+    (_what, contents) => {
+      const file = "demo/2026-01-01/entities/feat/feat.example.yaml";
+      const root = tempRoot(validTree({ [file]: contents }));
+      const { sources, issues } = loadRoot(root);
+      expect(issues).toEqual([
+        {
+          path: join(root, file),
+          message: expect.stringMatching(/^YAML parse error: .*alias/i),
+        },
+      ]);
+      expect(sources[0]!.releases[0]!.entities.map((e) => e.fileId)).toEqual([
+        "trait.general",
+      ]);
+      expect(validateLoaded(loadRoot(root)).map((e) => e.path)).toContain(
+        join(root, file),
+      );
+    },
+  );
 
   it("[DATA-001] a stray file at the data root is reported; README.md and dotfiles are allowed", () => {
     const root = tempRoot(

@@ -142,16 +142,22 @@ function readYaml(path: string, issues: LoadIssue[]): Doc | undefined {
     issues.push({ path, message: `cannot read file: ${(e as Error).message}` });
     return undefined;
   }
-  const doc = parseDocument(text, { prettyErrors: true, uniqueKeys: true });
-  const first = doc.errors[0];
-  if (first) {
+  const notParsed = (e: Error): undefined => {
     issues.push({
       path,
-      message: `YAML parse error: ${first.message.split("\n")[0]}`,
+      message: `YAML parse error: ${e.message.split("\n")[0]}`,
     });
-    return undefined;
+  };
+  const doc = parseDocument(text, { prettyErrors: true, uniqueKeys: true });
+  const first = doc.errors[0];
+  if (first) return notParsed(first);
+  let data: unknown;
+  try {
+    data = doc.toJS();
+  } catch (e) {
+    // The parser resolves aliases here, not in `parseDocument`.
+    return notParsed(e as Error);
   }
-  const data = doc.toJS() as unknown;
   if (data === null || typeof data !== "object" || Array.isArray(data)) {
     issues.push({ path, message: "YAML document must be a mapping" });
     return undefined;
