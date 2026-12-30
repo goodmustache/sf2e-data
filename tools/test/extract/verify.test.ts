@@ -417,6 +417,23 @@ describe("extract:verify", () => {
     ).toEqual({ passed: 1, failures: ["reserved:fixture-manual:Nowhere"] });
   });
 
+  it("[EXTRACT-028] verify fails on a notReserved prefix that matches no block of a built book", () => {
+    const cfg: BooksConfig = {
+      ...config,
+      books: [
+        {
+          ...entry,
+          notReserved: [["hazard  APPENDIX"], ["Nowhere Chapter", "Deeper"]],
+        },
+        { ...entry, id: "unbuilt-book", notReserved: [["Nowhere"]] },
+      ],
+      reservedHeadings: [],
+    };
+    expect(verify(corpus, [], [], cfg).failures).toEqual([
+      "notReserved:fixture-manual:Nowhere Chapter / Deeper",
+    ]);
+  });
+
   it("[EXTRACT-028] a reservedHeadings level may appear in only one of the built books", () => {
     const other = join(corpus, "second-book");
     mkdirSync(other, { recursive: true });

@@ -343,8 +343,8 @@ function checkText(c: Corpus, t: TextExpectation): string | undefined {
 }
 
 /**
- * With `config`, every `reserved` prefix of a built book must match a block of that book, and every `reservedHeadings` level a block of some built book
- * (EXTRACT-028); the built books are the corpus manifest's sources that have a `blocks.jsonl`. Failures are `reserved:<bookId>:<prefix>` and `reservedHeadings:<level>`.
+ * With `config`, every `reserved` and `notReserved` prefix of a built book must match a block of that book, and every `reservedHeadings` level a block of some built book
+ * (EXTRACT-028); the built books are the corpus manifest's sources that have a `blocks.jsonl`. Failures are `reserved:<bookId>:<prefix>`, `notReserved:<bookId>:<prefix>` and `reservedHeadings:<level>`.
  */
 function checkReserved(c: Corpus, config: BooksConfig): string[] {
   const path = join(c.dir, "manifest.json");
@@ -357,10 +357,12 @@ function checkReserved(c: Corpus, config: BooksConfig): string[] {
   });
   const failures: string[] = [];
   for (const b of built) {
-    for (const prefix of config.books.find((e) => e.id === b.id)?.reserved ??
-      []) {
-      if (!b.blocks.some((x) => headingPrefixMatches(prefix, x.headings)))
-        failures.push(`reserved:${b.id}:${prefix.join(" / ")}`);
+    const book = config.books.find((e) => e.id === b.id);
+    for (const key of ["reserved", "notReserved"] as const) {
+      for (const prefix of book?.[key] ?? []) {
+        if (!b.blocks.some((x) => headingPrefixMatches(prefix, x.headings)))
+          failures.push(`${key}:${b.id}:${prefix.join(" / ")}`);
+      }
     }
   }
   for (const level of config.reservedHeadings) {

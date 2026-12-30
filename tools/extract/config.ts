@@ -262,6 +262,7 @@ function book(sha: string, v: unknown, path: string): BookEntry {
     "profile",
     "errataFor",
     "reserved",
+    "notReserved",
     "mapPages",
     "sheetPages",
     "ocrPages",
@@ -280,10 +281,10 @@ function book(sha: string, v: unknown, path: string): BookEntry {
   };
   if (o["errataFor"] !== undefined)
     entry.errataFor = list(o["errataFor"], `${path}.errataFor`, str);
-  if (o["reserved"] !== undefined)
-    entry.reserved = list(o["reserved"], `${path}.reserved`, (x, p) =>
-      list(x, p, str),
-    );
+  for (const k of ["reserved", "notReserved"] as const) {
+    if (o[k] !== undefined)
+      entry[k] = list(o[k], `${path}.${k}`, (x, p) => list(x, p, str));
+  }
   for (const k of ["mapPages", "sheetPages", "ocrPages"] as const) {
     if (o[k] !== undefined) entry[k] = list(o[k], `${path}.${k}`, num);
   }

@@ -1721,13 +1721,10 @@ export function buildPaths(
       });
       continue;
     }
-    // A struct heading of digits alone (an HP value set large atop an ancestry's stat panel) opens no level, but its type still closes the levels it is set larger than.
+    // A struct heading of digits alone (an HP value set large atop an ancestry's stat panel) opens no level, but it still closes the levels it is set larger than, at any ratio.
     if (structLevel(u.role) > 0 && !hasLetter(u.text)) {
       const closed = stack.findIndex(
-        (l) =>
-          l.chapter !== true &&
-          l.size !== undefined &&
-          u.size >= LARGER * l.size,
+        (l) => l.chapter !== true && l.size !== undefined && u.size > l.size,
       );
       if (closed >= 0) {
         for (const l of stack.slice(closed))

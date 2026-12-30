@@ -5880,6 +5880,46 @@ describe("buildPaths number labels and diagram keys", () => {
     expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["HP"]);
   });
 
+  it("[EXTRACT-030] a struct heading of digits closes a level it is larger than at any ratio, not one of its size", () => {
+    const after = (size: number): string[] | undefined =>
+      find(
+        buildPaths(
+          [
+            heading(2, "H1", "WICKS", { size: 14 }),
+            unit(2, "P", BODY),
+            heading(2, "H3", "10", { size }),
+            unit(2, "P", "SIZE: SMALL"),
+          ],
+          ol,
+          config,
+          entry,
+        ),
+        "SIZE: SMALL",
+      )?.headings;
+    expect(after(14.5)).toEqual([]);
+    expect(after(14)).toEqual(["Wicks"]);
+  });
+
+  it("[EXTRACT-030] a struct heading of digits never closes a chapter level it is larger than", () => {
+    const placed = buildPaths(
+      [
+        heading(2, "P", "HAZARD APPENDIX", { size: 14 }),
+        heading(3, "H1", "LIST OF HAZARDS", { size: 12 }),
+        unit(3, "P", BODY),
+        heading(3, "H3", "10", { size: 16 }),
+        unit(3, "P", "SIZE: SMALL"),
+      ],
+      outline(),
+      config,
+      entry,
+    );
+    expect(find(placed, BODY)?.headings).toEqual([
+      "Hazard Appendix",
+      "List of Hazards",
+    ]);
+    expect(find(placed, "SIZE: SMALL")?.headings).toEqual(["Hazard Appendix"]);
+  });
+
   it("[EXTRACT-039] numbers in the body type, or each the only text under its own heading, are not number labels", () => {
     const body = buildPaths(
       [

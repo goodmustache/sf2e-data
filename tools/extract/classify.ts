@@ -11,13 +11,14 @@ function reservedPath(
   config: BooksConfig,
 ): boolean {
   const path = block.headings.map(norm);
-  const prefixed = (entry.reserved ?? []).some(
-    (p) =>
-      p.length > 0 &&
-      p.length <= path.length &&
-      p.every((level, i) => norm(level) === path[i]),
-  );
-  if (prefixed) return true;
+  const under = (prefixes: string[][] = []): boolean =>
+    prefixes.some(
+      (p) =>
+        p.length > 0 &&
+        p.length <= path.length &&
+        p.every((level, i) => norm(level) === path[i]),
+    );
+  if (!under(entry.notReserved) && under(entry.reserved)) return true;
   const names = new Set(config.reservedHeadings.map(norm));
   return path.some((level) => names.has(level));
 }
