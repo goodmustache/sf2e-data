@@ -359,6 +359,14 @@ function readCell(cell: string, label: string): Statistic {
     : { label, value, marks: [mark] };
 }
 
+/** Whether a text has the name of a known trait as whole words. */
+function namesTrait(text: string, known: ReadonlySet<string>): boolean {
+  const words = text.toUpperCase().match(/[\p{L}\d]+(?:['’-][\p{L}\d]+)*/gu);
+  return (words ?? []).some((_, i, all) =>
+    [1, 2, 3].some((n) => known.has(all.slice(i, i + n).join(" "))),
+  );
+}
+
 const isTraits = ({ label }: Statistic): boolean =>
   /^(?:\w+ )?traits$/i.test(label);
 const isLevel = ({ label }: Statistic): boolean =>
@@ -381,7 +389,8 @@ function rowOf(
       return;
     }
     if (note.block !== block) others.add(note.block);
-    if (!/\btraits?\b/i.test(note.text)) return;
+    if (!/\btraits?\b/i.test(note.text) && !namesTrait(note.text, known))
+      return;
     const value = /^this \w+ has the ([^.]+?) trait\.?$/i.exec(note.text)?.[1];
     if (states && value !== undefined && known.has(value.toUpperCase()))
       traits.push({ value, mark });

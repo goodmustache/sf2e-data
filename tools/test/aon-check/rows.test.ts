@@ -475,6 +475,24 @@ describe("findRows: marks", () => {
     ]);
   });
 
+  it.each(["This item is tech.", "A Rare find, if you can get it."])(
+    "[AON-011] reports a note that names a known trait without calling it one: %s",
+    (note) => {
+      const rows = find("Glowbox", [gear("GlowboxT|1|2|L|1", `T ${note}||||`)]);
+      expect(problemsOf(rows)).toEqual([
+        'the note of the mark "T" may state a trait',
+      ]);
+    },
+  );
+
+  it.each(["Low-tech, and technical.", "A rare thing to find."])(
+    "[AON-011] finds no trait in a part of a word or name: %s",
+    (note) => {
+      const rows = find("Glowbox", [gear("GlowboxT|1|2|L|1", `T ${note}||||`)]);
+      expect(problemsOf(rows)).toEqual([]);
+    },
+  );
+
   it("[AON-011] reads the digit after a second AC bonus as a mark, and no other digit", () => {
     const row = find("Glowplate", [
       tableOf("t", [
