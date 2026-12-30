@@ -34,6 +34,16 @@ export function normalizeCell(text: string): string {
   return normal === "-" ? "—" : normal;
 }
 
+/** A price of a shared table: "N credits" is "N", with or without a sign (AON-012). */
+export function normalizePrice(text: string): string {
+  return normalizeCell(text).replace(/^(\+?\d+) credits$/, "$1");
+}
+
+/** A distance of a shared table, alone or in a trait: "N feet" is "N ft." (AON-012). */
+export function normalizeDistance(text: string): string {
+  return normalizeCell(text).replace(/(?<=\d) feet(?!\p{L})/gu, " ft.");
+}
+
 /** Type names that AoN prints as Item. */
 const ITEM_TYPES: ReadonlySet<string> = new Set([
   "upgrade",
@@ -92,7 +102,7 @@ export function sameHeading(
 }
 
 /** A piece that belongs to the trait before it, such as "or F" of "switchable A, B, or F" or the 6 of "capacity 4, 6". */
-const VALUE_PIECE = /^(?:(?:and|or) .*|\p{L}|\d.*)$/u;
+export const VALUE_PIECE = /^(?:(?:and|or) .*|\p{L}|\d.*)$/u;
 
 export function sameTraits(
   book: string[],

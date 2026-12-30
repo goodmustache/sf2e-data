@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Matches an entry's blocks with a page's segments (AON-007, AON-009).
+// Matches an entry's blocks with a page's segments (AON-007, AON-009, AON-014) and adds the results of its rows (AON-012).
+import { escapeRegExp } from "../../scripts/cli.mjs";
 import type { Block } from "../extract/types.ts";
+import { compareRows, namesGrade } from "./cells.ts";
+import type { RowPart } from "./cells.ts";
 import { equalParts, pageRefs } from "./crossref.ts";
 import type { RefContext } from "./crossref.ts";
 import type { Located } from "./locate.ts";
@@ -10,8 +13,9 @@ import {
   sameHeading,
   sameTraits,
 } from "./normalize.ts";
+import { GRADES, meaningOf } from "./rows.ts";
 import { sameTable } from "./tables.ts";
-import { SORTABLE_LABELS } from "./types.ts";
+import { SORTABLE_LABELS, UNCLEAR_TABLE } from "./types.ts";
 import type {
   BlockResult,
   BookBlock,
@@ -29,9 +33,14 @@ const COMMON = "";
 const OUTSIDE = "outside";
 /** Bounds the search for one block from one starting place; the matches found within it still count. */
 const MAX_STEPS = 2000;
-/** Fields that hold rules text, so a block id's paragraphs must cover them. */
-const RULES_LABEL =
-  /^(?:(?:critical )?(?:success|failure)|effect|special|heightened\b.*)$/;
+/** Labels of an activation. On equipment they limit what the item does, so its blocks should have them. */
+const ACTIVATION_LABELS: ReadonlySet<string> = new Set([
+  "duration",
+  "frequency",
+  "requirements",
+  "targets",
+  "trigger",
+]);
 
 interface Part {
   segment: Segment;
@@ -73,6 +82,7 @@ interface Page {
   >;
   heading: Heading;
   /** The part of `heading`. */ headingAt: number;
+  /** The names of the grades that have a heading. */ grades: string[];
 }
 
 /** Letters and digits only: a quick test before the exact comparison. */
@@ -338,6 +348,9 @@ function pageOf(item: BookItem, located: Located): Page {
     runs: sortableRuns(parts, sections),
     heading: parts[headingAt]?.segment.heading ?? heading,
     headingAt,
+    grades: segments.flatMap(({ grade }) =>
+      grade === undefined ? [] : [normalizeLabel(grade)],
+    ),
   };
 }
 
@@ -594,6 +607,155 @@ function joined(
   return equal && refs.length === 0 ? run : [];
 }
 
+/** Words that end with a period inside a sentence. A single letter, as in "e.g.", counts too. */
+const ABBREVIATIONS: ReadonlySet<string> = new Set(
+  (
+    "approx assn ave bros capt ch co col corp cu dept dr ed eds esp est etc " +
+    "fig figs ft gen hr hrs inc incl jr lb lbs lt ltd max mi min mr mrs ms " +
+    "no nos oz p pg pp prof rev sec sgt sq sr st vol vols vs"
+  ).split(" "),
+);
+
+/** The sentences of normalized text. A doubtful end, such as one after an abbreviation, doesn't count. */
+function sentencesOf(text: string): string[] {
+  const sentences: string[] = [];
+  let from = 0;
+  for (const { index } of text.matchAll(
+    /(?<=[.!?]["')\]]*) (?=["'([]*\p{Lu})/gu,
+  )) {
+    const before = text.slice(from, index).replace(/["')\]]+$/, "");
+    const word = /(\p{L}+)\.$/u.exec(before)?.[1]?.toLowerCase();
+    if (before.endsWith("..")) continue;
+    if (word !== undefined && (word.length === 1 || ABBREVIATIONS.has(word)))
+      continue;
+    sentences.push(text.slice(from, index));
+    from = index + 1;
+  }
+  return [...sentences, text.slice(from)];
+}
+
+/** Another name that the book's text uses for an item, by the item's name. */
+const OTHER_NAMES: ReadonlyMap<string, string> = new Map([
+  ["medkit", "medical toolkit"],
+]);
+/** The words that show that the item's name ended before them. Any other word may belong to the name of another item, as "can" in "test crab can". */
+const AFTER_NAME =
+  /^(?:e?s)? (?:is|are|has|have|adds?|gives?|grants?|provides?|emits?|counteracts?) /;
+
+/** Whether text is about the item in `grade`, such as "A tactical claw kit adds …", and names no other grade, whether or not the page has a heading for it. */
+function isAbout(
+  text: string,
+  item: string,
+  grade: string,
+  grades: string[],
+): boolean {
+  const words = normalizeLabel(text);
+  const subject = words.replace(/^(?:an?|the) /, "");
+  if (!subject.startsWith(`${grade} `)) return false;
+  const name = normalizeLabel(item);
+  const about = subject.slice(grade.length + 1);
+  const isNamed = [name, OTHER_NAMES.get(name)].some(
+    (form) =>
+      form !== undefined &&
+      about.startsWith(form) &&
+      AFTER_NAME.test(about.slice(form.length)),
+  );
+  if (!isNamed) return false;
+  return ![...GRADES, ...grades].some(
+    (g) =>
+      g !== grade &&
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])${escapeRegExp(g)}(?![\\p{L}\\p{N}])`,
+        "u",
+      ).test(words),
+  );
+}
+
+/** The ways, by their first part, to split a block of the common part into whole paragraphs that the page prints under the grades they name. */
+function splits(
+  unit: Unit,
+  page: Page,
+  context: RefContext,
+): Map<number, Take> {
+  const found = new Map<number, Take>();
+  if (page.grades.length === 0) return found;
+  if (unit.group !== COMMON || !isJoinable(unit)) return found;
+  const { parts, grades } = page;
+  const sentences = sentencesOf(normalizeText(unit.text));
+  /** Of each sentence, the letters before its first reference, and how many there are with and without references. */
+  const sizes = sentences.map((sentence) => {
+    const all = compact(sentence);
+    const refs = pageRefs(sentence, context);
+    const start = refs[0]?.start ?? sentence.length;
+    return {
+      sure: compact(sentence.slice(0, start)),
+      most: all.length,
+      least: refs.reduce((n, ref) => n - compact(ref.text).length, all.length),
+    };
+  });
+  const fits = (text: string, group: string, isFirst: boolean): boolean => {
+    if (group === COMMON) return isFirst;
+    const grade = /^grade \d+ (.+)$/.exec(group)?.[1];
+    return (
+      grade !== undefined &&
+      grades.includes(grade) &&
+      isAbout(text, page.heading.name, grade, grades)
+    );
+  };
+  /** By sentence and stretch, the first part from which on no split goes on, so that each place is tried once. */
+  const limits = new Map<string, number>();
+  /** The rest of a split, from sentence `from` on, in the part `at` and later ones. */
+  const rest = (
+    from: number,
+    at: number,
+  ): Pick<Take, "parts" | "refs"> | undefined => {
+    const { segment, group, stretch, compact: whole } = parts[at]!;
+    if (segment.kind !== "paragraph" || whole === "") return undefined;
+    if (!whole.startsWith(sizes[from]!.sure)) return undefined;
+    let most = 0;
+    let least = 0;
+    for (let end = from + 1; end <= sentences.length; end++) {
+      most += sizes[end - 1]!.most;
+      least += sizes[end - 1]!.least;
+      if (most < whole.length) continue;
+      if (least > whole.length) break;
+      const text = sentences.slice(from, end).join(" ");
+      const { equal, refs } = equalParts(text, [segment], context);
+      if (!equal || !fits(text, group, from === 0)) continue;
+      if (end === sentences.length)
+        return from === 0 ? undefined : { parts: [at], refs };
+      const key = `${end} ${stretch}`;
+      const limit = limits.get(key) ?? parts.length;
+      for (let next = at + 1; next < limit; next++) {
+        if (parts[next]!.stretch !== stretch) continue;
+        const later = rest(end, next);
+        if (later === undefined) continue;
+        return {
+          parts: [at, ...later.parts],
+          refs: [...refs, ...later.refs],
+        };
+      }
+      limits.set(key, Math.min(limit, at + 1));
+    }
+    return undefined;
+  };
+  parts.forEach((_, first) => {
+    const split = rest(0, first);
+    if (split === undefined) return;
+    found.set(first, {
+      ...split,
+      next: { at: split.parts.at(-1)! + 1 },
+      note: "split into paragraphs that the page prints under its grades",
+    });
+  });
+  if (found.size === 0) return found;
+  const accept: Accept = (i) => parts[i]?.group === unit.group;
+  const isWhole = parts.some(
+    (_, at) => takeText(unit, page, { at }, context, accept).length > 0,
+  );
+  return isWhole ? new Map() : found;
+}
+
 interface Match {
   unit: number;
   take: Take;
@@ -610,6 +772,7 @@ function align(units: Unit[], page: Page, context: RefContext): Match[] {
     { matches: Match[]; unit: number; part: number }
   >();
   for (let u = units.length - 1; u >= 0; u--) {
+    const split = splits(units[u]!, page, context);
     for (let p = parts.length - 1; p >= 0; p--) {
       const key = `${u} ${p}`;
       best[u]![p] = Math.max(best[u + 1]![p]!, best[u]![p + 1]!);
@@ -645,6 +808,14 @@ function align(units: Unit[], page: Page, context: RefContext): Match[] {
         }
       };
       chain(u, { at: p }, [], 0);
+      const pieces = split.get(p);
+      if (pieces !== undefined)
+        offer(
+          [{ unit: u, take: pieces }],
+          0.5 + units[u]!.compact.length,
+          u + 1,
+          pieces.next.at,
+        );
       const run = joined(units, u, parts[p]!, context);
       if (run.length === 0) continue;
       const take: Take = {
@@ -805,11 +976,24 @@ function onlyBetween(
   return true;
 }
 
-/** Why an unused part doesn't stop the entry from being confirmed. */
+/** Whether a block id's page may show a field that its blocks and rows lack. */
+function isHarmless(part: RowPart, equipment: boolean): boolean {
+  const label = part.segment.field?.label ?? "";
+  return (
+    namesGrade(part) ||
+    (!equipment &&
+      (ACTIVATION_LABELS.has(normalizeLabel(label)) ||
+        SORTABLE.has(normalizeLabel(label)) ||
+        meaningOf(label) !== undefined))
+  );
+}
+
+/** Why an unused part doesn't stop the entry from being confirmed. For a block id, a table or an unknown label always does. */
 function noteOf(
   index: number,
   page: Page,
   byBlock: boolean,
+  harmless: boolean,
   matched: MatchedHeading[],
   used: ReadonlySet<number>,
   namedTwice: boolean,
@@ -840,16 +1024,34 @@ function noteOf(
     return "a field without a value";
   if (repeatsCommon(part, page)) return "repeats the common part's field";
   if (!byBlock) return undefined;
-  // Beside a part that a block used, it is text that the blocks lack.
-  if (
-    (kind === "table-row" || kind === "field") &&
-    isPartlyUsed(index, page.parts, used)
-  )
+  if (kind === "table-row" || part.segment.text.startsWith(UNCLEAR_TABLE))
     return undefined;
-  if (kind === "table-row") return "a table of the page";
-  if (field !== undefined && !RULES_LABEL.test(normalizeLabel(field.label)))
-    return "a labelled field of the page";
+  if (field !== undefined)
+    // Beside a field that a block used, it is text that the blocks lack.
+    return harmless && !isPartlyUsed(index, page.parts, used)
+      ? "a labelled field of the page"
+      : undefined;
   return part.elsewhere ? "under another heading" : undefined;
+}
+
+/** Whether a part is only the title of the grade table below it: no text of its own, and every row in `compared`. */
+function titlesGradeTable(
+  index: number,
+  parts: Part[],
+  compared: ReadonlySet<number>,
+): boolean {
+  const { segment, stretch } = parts[index]!;
+  const title = segment.heading;
+  if (segment.kind !== "heading" || title === undefined) return false;
+  if (title.name !== "Improvements" || !isBare(title)) return false;
+  let end = index + 1;
+  while (compared.has(end) && parts[end]!.stretch === stretch) end++;
+  if (end === index + 1) return false;
+  const next = parts[end]?.segment;
+  return (
+    next === undefined ||
+    (next.heading !== undefined && next.heading.depth <= title.depth)
+  );
 }
 
 interface Outcome {
@@ -867,11 +1069,31 @@ const unusedResult = (item: BookItem, segment: Segment): BlockResult => ({
   ...(segment.page !== undefined && { url: segment.page.url.href }),
 });
 
+/** A part as the comparison of the item's rows needs it. */
+function rowPart(
+  part: Part,
+  page: Page,
+  used: boolean,
+  reported: boolean,
+): RowPart {
+  const { segment, group, url } = part;
+  const grade = /^grade \d+ ([^/]*)$/.exec(group)?.[1];
+  return {
+    segment,
+    used,
+    reported: reported || repeatsCommon(part, page),
+    group,
+    statistic: group !== OUTSIDE && statistics(page, group).includes(part),
+    ...(grade !== undefined && { grade }),
+    ...(url !== undefined && { url }),
+  };
+}
+
 function comparePart(
   item: BookItem,
   located: Located,
   context: RefContext,
-): ItemResult {
+): { result: ItemResult; matches: number } {
   const page = pageOf(item, located);
   const { parts } = page;
   const graded = located.segments.some((s) => s.grade !== undefined);
@@ -900,6 +1122,7 @@ function comparePart(
     taken.set(unit, take);
     use(take.parts);
   }
+  const byBlocks = new Set(used);
   /** The text of parts of one page and, for an action's page, its address. */
   const shown = (indexes: number[]): { aon: string; url?: string } => {
     const url = parts[indexes[0]!]!.url;
@@ -1051,22 +1274,43 @@ function comparePart(
         ...outcome,
       });
   });
+  const matches = results.filter(isMatch).length;
+  const rowParts = parts.map((part, p) =>
+    rowPart(part, page, byBlocks.has(p), used.has(p)),
+  );
+  const rows = compareRows(item, rowParts);
+  results.push(...rows.results);
   // The name that starts the book's entry was set aside, so the page's may be too.
   const namedTwice = outcomes.get(0)?.result === "book-only";
   parts.forEach(({ segment }, p) => {
-    if (used.has(p)) return;
-    const note = noteOf(p, page, item.byBlock, matched, used, namedTwice);
+    if (used.has(p) || rows.used.has(p)) return;
+    const note =
+      noteOf(
+        p,
+        page,
+        item.byBlock,
+        isHarmless(rowParts[p]!, rows.equipment),
+        matched,
+        used,
+        namedTwice,
+      ) ??
+      (titlesGradeTable(p, parts, rows.gradeRows)
+        ? "the heading of the grade table, which was compared"
+        : undefined);
     results.push({
       ...unusedResult(item, segment),
       ...(note !== undefined && { note }),
     });
   });
   return {
-    id: item.id,
-    confirmed: taken.size > 0 && results.every(isConfirmed),
-    results,
-    notes: [...located.notes],
-    clarifications: [],
+    result: {
+      id: item.id,
+      confirmed: taken.size > 0 && results.every(isConfirmed),
+      results,
+      notes: [...located.notes],
+      clarifications: [],
+    },
+    matches,
   };
 }
 
@@ -1074,9 +1318,10 @@ const isMatch = ({ result }: BlockResult): boolean =>
   result === "match" || result === "match-ref";
 
 const isConfirmed = (r: BlockResult): boolean =>
-  isMatch(r) ||
-  (r.note !== undefined &&
-    (r.result === "book-only" || r.result === "aon-only"));
+  r.blocking !== true &&
+  (isMatch(r) ||
+    (r.note !== undefined &&
+      (r.result === "book-only" || r.result === "aon-only")));
 
 /** The parts that no other part holds: text around an inner heading of the same name belongs to the entry too. */
 function outermost(located: Located[]): Located[] {
@@ -1118,7 +1363,7 @@ function isOtherEntry(part: Located, used: Located): boolean {
   );
 }
 
-/** Tries each separate part in `located` and keeps the one with the most confirmed blocks. The others' text is reported unless they are other entries. `used` is the index in `located` of the part compared, -1 without one. */
+/** Tries each separate part in `located` and keeps the one with the most confirmed blocks; cells of its rows don't count, because another item's page may agree with them. The others' text is reported unless they are other entries. `used` is the index in `located` of the part compared, -1 without one. */
 export function compareItem(
   item: BookItem,
   located: Located[],
@@ -1129,8 +1374,7 @@ export function compareItem(
     | undefined;
   const separate = outermost(located);
   for (const part of separate) {
-    const result = comparePart(item, part, context);
-    const matches = result.results.filter(isMatch).length;
+    const { result, matches } = comparePart(item, part, context);
     const open = result.results.filter((r) => !isConfirmed(r)).length;
     if (
       best === undefined ||

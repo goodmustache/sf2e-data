@@ -8,6 +8,7 @@ import {
   type PageUrl,
   type Segment,
   SORTABLE_LABELS,
+  UNCLEAR_TABLE,
 } from "./types.ts";
 
 type Element = {
@@ -211,6 +212,8 @@ const FIELD_LABELS: ReadonlySet<string> = new Set(
     "Special",
     "Heightened",
     "Damage",
+    // Armor prints it outside its lists of statistics.
+    "Upgrades",
     "Critical Success",
     "Success",
     "Failure",
@@ -1062,7 +1065,7 @@ class Reader {
         this.flush();
       } else if (!isClear) {
         // No book prints this, so the row is a difference.
-        this.#emit({ kind: "paragraph", text: `[unclear table] ${text}` });
+        this.#emit({ kind: "paragraph", text: `${UNCLEAR_TABLE} ${text}` });
       } else if (row.group.tag === "tfoot") {
         this.#emit({ kind: "paragraph", text: squash(own.join(" ")) });
       } else if (row !== heading) {

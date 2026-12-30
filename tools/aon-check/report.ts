@@ -12,6 +12,7 @@ import {
   NotAnItem,
   NotInCorpus,
 } from "./item.ts";
+import { sourcesOf } from "./rows.ts";
 import type { BlockResult, BookItem, ItemResult } from "./types.ts";
 
 export const CLOSING =
@@ -85,21 +86,46 @@ export const blockStates = (item: BookItem): Record<string, string> =>
     ]),
   );
 
+/** The value of `ItemResult.sources`: `<kind> <textSha>` by block id of what the item's rows depend on. */
+export function sourceStates(
+  item: BookItem,
+): Record<string, string> | undefined {
+  const sources = sourcesOf(item.rows);
+  return sources.length === 0
+    ? undefined
+    : Object.fromEntries(sources.map((b) => [b.id, `${b.kind} ${b.textSha}`]));
+}
+
 const GONE = "gone from the corpus";
 const UNCHECKABLE = "can no longer be checked under this id";
 /** What follows the id of an item that no later check can replace. */
 const deleteNote = (why: string, book: string): string =>
   ` (${why}; its line in results/${book}.jsonl can be deleted)`;
 
-/** The blocks that changed, came, went or moved, or the item's own id when it can't be compared. */
+/** The ids whose state differs, is new or is missing. */
+const differing = (
+  then: ReadonlyMap<string, string>,
+  now: ReadonlyMap<string, string>,
+): string[] =>
+  unique([...then.keys(), ...now.keys()]).filter(
+    (id) => then.get(id) !== now.get(id),
+  );
+
+/**
+ * The blocks that changed, came, went or moved, the tables of its rows included, or the item's own id when it can't be
+ * compared.
+ */
 function changedBlocks(
   corpus: string,
   book: string,
   item: ItemResult,
 ): string[] {
   let states: Record<string, string>;
+  let sources: Record<string, string> | undefined;
   try {
-    states = blockStates(loadItem(corpus, item.id));
+    const loaded = loadItem(corpus, item.id);
+    states = blockStates(loaded);
+    sources = sourceStates(loaded);
   } catch (e) {
     if (e instanceof NotInCorpus) return [item.id + deleteNote(GONE, book)];
     if (e instanceof NotAnItem)
@@ -110,17 +136,20 @@ function changedBlocks(
   const then = new Map(Object.entries(item.blocks));
   const now = new Map(Object.entries(states));
   const order = [...now.keys()].filter((id) => then.has(id));
+  const tables = differing(
+    new Map(Object.entries(item.sources ?? {})),
+    new Map(Object.entries(sources ?? {})),
+  );
   const changed = unique([
-    ...[...then.keys(), ...now.keys()].filter(
-      (id) => then.get(id) !== now.get(id),
-    ),
+    ...differing(then, now),
     ...[...then.keys()]
       .filter((id) => now.has(id))
       .filter((id, i) => id !== order[i]),
+    ...tables,
   ]);
-  // The id of an added block doesn't tell which paragraph of the entry it joined.
-  return changed.length > 0 && item.id.includes("#")
-    ? [...changed, item.id]
+  // Neither a table's id nor an added block's tells which item it belongs to.
+  return tables.length > 0 || (changed.length > 0 && item.id.includes("#"))
+    ? unique([...changed, item.id])
     : changed;
 }
 
@@ -170,8 +199,21 @@ function remarks(r: BlockResult): string[] {
   ];
 }
 
+/** The row, column and both values of a result about a row of a shared table. */
+function cellLine({ cell, book, aon }: BlockResult): string[] {
+  if (cell === undefined) return [];
+  const value = (v: string | undefined): string =>
+    v === undefined ? "none" : escapeLine(v);
+  const grade =
+    cell.grade === undefined ? "" : `, grade ${escapeLine(cell.grade)}`;
+  return [
+    `row ${escapeLine(cell.name)}, column ${escapeLine(cell.column)}${grade}: book ${value(book)}, AoN ${value(aon)}`,
+  ];
+}
+
 /** The remarks and the address of the page. */
 const remarksAndPage = (r: BlockResult): string[] => [
+  ...cellLine(r),
   ...remarks(r),
   ...(r.url === undefined ? [] : [`page: ${escapeLine(r.url)}`]),
 ];
@@ -188,7 +230,9 @@ const isMatch = (r: BlockResult): boolean =>
 
 /** The diff of a result that has text to read; its words are joined by single spaces, so it is one line. */
 const diffOf = (r: BlockResult): string | undefined =>
-  isMatch(r) || (r.book === undefined && r.aon === undefined)
+  isMatch(r) ||
+  r.cell !== undefined ||
+  (r.book === undefined && r.aon === undefined)
     ? undefined
     : wordDiff(r.book ?? "", r.aon ?? "");
 

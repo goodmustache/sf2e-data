@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Shared types of aon-check: addresses, page segments, book items and results (AON-001 to AON-009).
+// Shared types of aon-check: addresses, page segments, book items and results (AON-001 to AON-014).
 import type { Block } from "../extract/types.ts";
 
 /** `key` is `<section>/<id>-<slug>[/<sub-page>]`: the page's identity, and its cache name with `/` as `__`. */
@@ -81,6 +81,62 @@ export interface BookItem {
     name: string;
   }[];
   byBlock: boolean;
+  /** Its rows in shared tables; unset when no table has one and nothing is wrong with looking for one. */ rows?: ItemRows;
+}
+
+/** One statistic of a row; a column such as "HP (BT)" gives two. */
+export interface Statistic {
+  /** The column's heading as printed, without a footnote mark; "HP" and "BT" for a column of both. */ label: string;
+  /** The cell as printed, without footnote marks. An empty cell is a problem of its row and gives no statistic. */ value: string;
+  /** The footnote marks removed from the cell, as printed. */ marks?: string[];
+  /** Traits that only the notes of marks state: the table has no column of traits, or a dash in it. */ fromMarks?: true;
+}
+/** A row of a shared table that names the item (AON-011). */
+export interface TableRow {
+  /** The table. */ block: Block;
+  /** The row's index in `block.cells`. */ row: number;
+  /** The first cell as printed, marks included: the `row` of an erratum's link. */ cell: string;
+  /** The first cell without marks, "Lock, commercial". */ name: string;
+  /** The grade that the row's name or the table's header states, as printed. */ grade?: string;
+  /** The variant or quantity in the name, as printed without its parentheses. */ variant?: string;
+  /** "Martial"; unset for a table without categories. */ category?: string;
+  /** "Ranged"; unset for a table without types. */ type?: string;
+  /** In the order of the columns, without the name; a mark that states a trait is a "Traits" statistic, added to the column's when there is one. */ statistics: Statistic[];
+  /** Other blocks that the row depends on: a table with an equal row, and a block whose note defines a mark. */ notes?: Block[];
+  /** Why the row can't match, one line each without book text beyond names; empty when nothing is wrong. */ problems: string[];
+}
+/** A grade that the item's own text states with its values ("Type …; Level …; Price …"). */
+export interface PrintedGrade {
+  /** The block of the item that holds the line. */ block: string;
+  grade: string;
+  /** The line's fields other than the type. */ statistics: Statistic[];
+}
+/** One of Player Core's three improvement tables (AON-013). */
+export interface Improvements {
+  block: Block;
+  /** The grades in printed order, the commercial one included. */ rows: {
+    /** The row's index in `block.cells`. */ row: number;
+    grade: string;
+    /** Without the grade; a dash stays a dash. */ statistics: Statistic[];
+  }[];
+}
+/** The kinds of table that have an improvement table. */
+export type GradedFamily = "weapon" | "armor" | "shield";
+/** What the item's kind of table is. */
+export type ItemFamily =
+  GradedFamily | "grenade" | "ammunition" | "unarmed" | "gear";
+export interface ItemRows {
+  /** Unset when no row tells it. */ family?: ItemFamily;
+  /** In printed order; rows equal in every cell are one. Empty only when `problems` isn't. */ rows: TableRow[];
+  /** The grade lines in the item's own text, which win over every table; unset when it has none. */ printed?: PrintedGrade[];
+  /** The grade that a weapon's, armor's or shield's row stands for; unset for other items, and when it is uncertain, which is then a problem. */ start?: string;
+  /** The table that gives the other grades; unset when none applies to the item. */ improvements?: Improvements;
+  /** Why the item as a whole can't match, such as an uncertain starting grade or a base weapon in another book. */ problems: string[];
+}
+/** An erratum linked to the item's entry or to one of its rows. */
+export interface LinkedErratum {
+  id: string;
+  /** Every link of the erratum to the item is. */ fuzzy: boolean;
 }
 
 export type ResultName =
@@ -93,6 +149,13 @@ export type ResultName =
   | "no-page"
   | "placeholder";
 export type Mark = "moved" | "trait-value";
+/** Which statistic of which row a result is about. */
+export interface ResultCell {
+  /** The row's index in the cells of the result's `block`. */ row: number;
+  /** The row's name without marks. */ name: string;
+  /** The label of the statistic, "Category" or "Type". */ column: string;
+  /** The grade that the value is for, when the item has grades. */ grade?: string;
+}
 export interface BlockResult {
   item: string;
   block?: string;
@@ -102,6 +165,8 @@ export interface BlockResult {
   note?: string;
   mark?: Mark;
   /** For `match-ref`, the references left out. */ refs?: string[];
+  /** For a row of a shared table, whose id is then `block`. */ cell?: ResultCell;
+  /** The result keeps the item from being confirmed although it has a note. */ blocking?: true;
   book?: string;
   aon?: string;
   url?: string;
@@ -115,10 +180,17 @@ export interface ItemResult {
     string,
     string
   >;
+  /** `<kind> <textSha>` by block id, of every block that its rows depend on (`sourcesOf`); unset when there is none. */ sources?: Record<
+    string,
+    string
+  >;
   results: BlockResult[];
   notes: string[];
   clarifications: string[];
 }
+
+/** Starts each row of a table whose columns can't be resolved. */
+export const UNCLEAR_TABLE = "[unclear table]";
 
 /** Field labels whose order may differ from the book's. Any other bold text ends a run of them. */
 export const SORTABLE_LABELS: readonly string[] = [

@@ -8,7 +8,7 @@ import {
   refContext,
   traitsOf,
 } from "../../aon-check/item.ts";
-import type { Heading } from "../../aon-check/types.ts";
+import type { BookItem, Heading } from "../../aon-check/types.ts";
 import { loadConfig } from "../../extract/config.ts";
 import { GLYPHS } from "../../extract/glyphs.ts";
 import type { Block } from "../../extract/types.ts";
@@ -596,5 +596,173 @@ describe("errataFor", () => {
     });
     const item = loadItem(corpus, "test-book/x");
     expect(() => errataFor(corpus, item)).toThrow(/errata\.jsonl/);
+  });
+
+  it("[AON-012] finds the links to the item's row, and none to the table or its other rows", () => {
+    const table = (...cells: string[]): Row => ({
+      kind: "table",
+      cells: [
+        ["Item", "Level", "Price", "Bulk"],
+        ...cells.map((c) => c.split("|")),
+      ],
+    });
+    const corpus = corpusOf(
+      {
+        "test-book": [
+          ...entry("test-book/gear", "Gear", [
+            table("Glowbox, elite*|1|2|L", "Moth|1|2|L", "* It hums.|||"),
+          ]),
+          ...entry("test-book/glowbox", "Glowbox", [
+            { kind: "rules", text: "It glows." },
+          ]),
+        ],
+      },
+      [
+        link("e#1", "test-book/gear#table-1", false),
+        {
+          ...(link("e#2", "test-book/gear#table-1", false) as object),
+          row: "Moth",
+        },
+        ...["e#3", "e#4"].map((id) => ({
+          ...(link(id, "test-book/gear#table-1", true) as object),
+          row: "Glowbox, elite*",
+        })),
+        link("e#4", "test-book/glowbox#rules-1", false),
+        {
+          ...(link("e#5", "test-book/glowbox#rules-1", false) as object),
+          row: "Moth",
+        },
+      ],
+    );
+    const item = loadItem(corpus, "test-book/glowbox");
+    expect(errataFor(corpus, item)).toEqual([
+      { id: "e#4", fuzzy: false },
+      { id: "e#5", fuzzy: false },
+      { id: "e#3", fuzzy: true },
+    ]);
+  });
+
+  it("[AON-009] finds a link to one row of the entry's own table", () => {
+    const corpus = corpusOf(
+      {
+        "test-book": entry("test-book/diver", "Diver", [
+          { kind: "rules", text: "It dives." },
+          {
+            kind: "table",
+            cells: [
+              ["Level", "Depth"],
+              ["2", "10"],
+            ],
+          },
+        ]),
+      },
+      [
+        {
+          ...(link("e#1", "test-book/diver#table-1", false) as object),
+          row: "2",
+        },
+        link("e#2", "test-book/diver#rules-1", false),
+      ],
+    );
+    const errata = [
+      { id: "e#1", fuzzy: false },
+      { id: "e#2", fuzzy: false },
+    ];
+    expect(errataFor(corpus, loadItem(corpus, "test-book/diver"))).toEqual(
+      errata,
+    );
+  });
+
+  it("[AON-012] finds the links to an equal row in another table", () => {
+    const table: Row = {
+      kind: "table",
+      cells: [
+        ["Item", "Level", "Price", "Bulk"],
+        ["Glowbox", "1", "2", "L"],
+      ],
+    };
+    const corpus = corpusOf(
+      {
+        "test-book": [
+          ...entry("test-book/gear", "Gear", [table, table]),
+          ...entry("test-book/glowbox", "Glowbox", [
+            { kind: "rules", text: "It glows." },
+          ]),
+        ],
+      },
+      ["1", "2"].map((n) => ({
+        ...(link(`e#${n}`, `test-book/gear#table-${n}`, false) as object),
+        row: "Glowbox",
+      })),
+    );
+    expect(errataFor(corpus, loadItem(corpus, "test-book/glowbox"))).toEqual([
+      { id: "e#1", fuzzy: false },
+      { id: "e#2", fuzzy: false },
+    ]);
+  });
+});
+
+describe("loadItem on an item with a row in a shared table", () => {
+  const shared = entry("test-book/gear", "Gear", [
+    {
+      kind: "table",
+      cells: [
+        ["Armor (Commercial)", "Item Level", "Price", "Bulk", "Armor Traits"],
+        ["Light Armor", "", "", "", ""],
+        ["Glowsuit", "0", "2", "L", "Agile"],
+      ],
+    },
+  ]);
+  const improved = entry("player-core/armor", "Armor Improvements", [
+    {
+      kind: "table",
+      cells: [
+        ["Grade", "Level", "Traits"],
+        ["Commercial", "0", "—"],
+        ["Tactical", "5", "—"],
+        ["Advanced", "8", "Resilient +1"],
+        ["Superior", "11", "Resilient +1"],
+        ["Elite", "14", "Resilient +2"],
+        ["Ultimate", "18", "Resilient +2"],
+        ["Paragon", "20", "Resilient +3"],
+      ],
+    },
+  ]);
+  const load = (text: string, id = ""): BookItem =>
+    loadItem(
+      corpusOf({
+        "test-book": [
+          ...entry("test-book/glowsuit", id === "" ? "Glowsuit" : "Suits", [
+            { kind: "heading", text },
+            { kind: "rules", text: "Glowsuit: It glows." },
+          ]),
+          ...shared,
+        ],
+        "player-core": improved,
+      }),
+      `test-book/glowsuit${id}`,
+    );
+
+  it.each([
+    ["an entry", "GLOWSUIT", ""],
+    ["a block id", "SUITS", "#rules-1"],
+  ])(
+    "[AON-011] finds the row for %s, with Player Core's table",
+    (_, text, id) => {
+      const { rows, blocks } = load(text, id);
+      expect(rows).toMatchObject({
+        family: "armor",
+        start: "commercial",
+        improvements: { block: { id: "player-core/armor#table-1" } },
+        rows: [{ cell: "Glowsuit", category: "Light", problems: [] }],
+        problems: [],
+      });
+      expect(blocks.some(({ block: b }) => b.kind === "table")).toBe(false);
+    },
+  );
+
+  it("[AON-011] gives no rows to a feat, nor to a paragraph of one", () => {
+    expect(load("GLOWSUIT FEAT 1")).not.toHaveProperty("rows");
+    expect(load("SUITS FEAT 1", "#rules-1")).not.toHaveProperty("rows");
   });
 });
