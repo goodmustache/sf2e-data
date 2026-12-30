@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from "node:path";
+import { dropGeometry } from "../geometry.ts";
 import { isGlyph } from "../glyphs.ts";
 import { renderPage } from "../images.ts";
 import { normalizeOutline, type Outlined } from "../outline.ts";
@@ -33,6 +34,10 @@ function median(values: number[]): number {
     : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
+/** The page area from which a page is larger than core size [EXTRACT-019]. */
+const oversize = (doc: RawDoc): number =>
+  AREA_FACTOR * median(doc.pages.map((p) => p.width * p.height));
+
 /** Pages shown as images: every page of a `sheet`/`map` book, else listed pages, outline Map:/Chart: marks and oversize pages [EXTRACT-019]. */
 export function imagePages(doc: RawDoc, entry: BookEntry): RawPage[] {
   if (entry.profile === "sheet" || entry.profile === "map") return doc.pages;
@@ -41,10 +46,33 @@ export function imagePages(doc: RawDoc, entry: BookEntry): RawPage[] {
     ...(entry.sheetPages ?? []),
   ]);
   markedPages(normalizeOutline(doc.outline), chosen);
-  const med = median(doc.pages.map((p) => p.width * p.height));
+  const large = oversize(doc);
   for (const p of doc.pages)
-    if (p.width * p.height >= AREA_FACTOR * med) chosen.add(p.pdfPage);
+    if (p.width * p.height >= large) chosen.add(p.pdfPage);
   return doc.pages.filter((p) => chosen.has(p.pdfPage));
+}
+
+/** The image pages of a tagged book that are also read as text: core-size map pages with tagged text in the page's body [EXTRACT-019]. */
+export function textMapPages(
+  doc: RawDoc,
+  entry: BookEntry,
+  settings: ProfileSettings,
+): Set<number> {
+  if (entry.profile !== "tagged") return new Set();
+  const large = oversize(doc);
+  return new Set(
+    imagePages(doc, entry)
+      .filter(
+        (p) =>
+          entry.sheetPages?.includes(p.pdfPage) !== true &&
+          p.width * p.height < large &&
+          p.struct !== undefined &&
+          dropGeometry(p, settings, { map: false }).kept.some(
+            (i) => i.mcid !== undefined && i.str.trim() !== "",
+          ),
+      )
+      .map((p) => p.pdfPage),
+  );
 }
 
 /** A string of at least 4 characters with a letter that is two equal halves ("LampLamp") collapses to one half. */
@@ -134,8 +162,9 @@ function labels(
 }
 
 /**
- * Page images and de-duplicated labels for map and sheet pages. A page whose image cannot be rendered keeps
- * its labels flagged `image-unavailable` [EXTRACT-019] [EXTRACT-026].
+ * Page images and de-duplicated labels for map and sheet pages; a page read as text gives its image only. A page
+ * whose image cannot be rendered keeps its labels flagged `image-unavailable`, or is listed in `noImage` when it
+ * is read as text [EXTRACT-019] [EXTRACT-026].
  */
 export async function sheetUnits(
   doc: RawDoc,
@@ -147,13 +176,19 @@ export async function sheetUnits(
     run: RunFn;
     settings: ProfileSettings;
   },
-): Promise<{ units: Unit[]; images: string[] }> {
+): Promise<{ units: Unit[]; images: string[]; noImage: Set<number> }> {
   const units: Unit[] = [];
   const images: string[] = [];
+  const noImage = new Set<number>();
+  const asText = textMapPages(doc, entry, ctx.settings);
   for (const page of imagePages(doc, entry)) {
     const png = join(ctx.imgDir, `p${page.pdfPage}.png`);
     const rendered = await renderPage(ctx.pdfPath, page.pdfPage, png, ctx.run);
     if (rendered) images.push(png);
+    if (asText.has(page.pdfPage)) {
+      if (!rendered) noImage.add(page.pdfPage);
+      continue;
+    }
     const pageUnits: Unit[] = labels(page, ctx.settings).map((l) => ({
       pdfPage: page.pdfPage,
       role: "MapLabel",
@@ -178,7 +213,7 @@ export async function sheetUnits(
     }
     units.push(...pageUnits);
   }
-  return { units, images };
+  return { units, images, noImage };
 }
 
 function hasIconRun(text: string): boolean {

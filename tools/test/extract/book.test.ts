@@ -272,9 +272,18 @@ describe("extractBook tagged fixture", () => {
     expect(p6.every((b) => b.ocr === true)).toBe(true);
   });
 
-  it("[EXTRACT-019] map pages of a tagged book produce only map labels and an image", async () => {
+  it("[EXTRACT-019] a map page with tagged text reads as any other page and also gets its image", async () => {
+    const plain = await extractBook(ctxFor(taggedBook(), {}));
     const { blocks, images } = await extractBook(
-      ctxFor(taggedBook(), { mapPages: [4] }),
+      ctxFor(taggedBook(), { mapPages: [4], ocrPages: [4] }),
+    );
+    expect(blocks).toEqual(plain.blocks);
+    expect(images).toEqual(["img/p4.png"]);
+  });
+
+  it("[EXTRACT-019] a sheet page of a tagged book produces only map labels and an image", async () => {
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), { sheetPages: [4] }),
     );
     const p4 = blocks.filter((b) => b.pdfPage === 4 || b.pageEnd === 4);
     expect(p4.length).toBeGreaterThan(0);
@@ -286,6 +295,23 @@ describe("extractBook tagged fixture", () => {
     const labels = p4.map((b) => `${b.text}@${JSON.stringify(b.bbox)}`);
     expect(new Set(labels).size).toBe(labels.length);
     expect(images).toEqual(["img/p4.png"]);
+  });
+
+  it("[EXTRACT-026] a map page with tagged text whose image can't be rendered keeps its text, flagged", async () => {
+    const noImage: RunFn = async () => ({ code: 127, stdout: "", stderr: "" });
+    const plain = await extractBook(ctxFor(taggedBook(), {}));
+    const { blocks, images } = await extractBook(
+      ctxFor(taggedBook(), { mapPages: [4] }, [], noImage),
+    );
+    expect(images).toEqual([]);
+    expect(blocks.map((b) => [b.id, b.text])).toEqual(
+      plain.blocks.map((b) => [b.id, b.text]),
+    );
+    const flagged = blocks.filter((b) =>
+      b.needsReview?.includes("image-unavailable"),
+    );
+    expect(flagged.length).toBeGreaterThan(0);
+    expect(flagged).toEqual(blocks.filter((b) => b.pdfPage === 4));
   });
 
   it("[EXTRACT-010] the book's outline corrections reach the paths and the page images", async () => {

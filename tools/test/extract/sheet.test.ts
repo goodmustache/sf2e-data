@@ -3,7 +3,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { iconRunFlag, sheetUnits } from "../../extract/profiles/sheet.ts";
+import {
+  iconRunFlag,
+  sheetUnits,
+  textMapPages,
+} from "../../extract/profiles/sheet.ts";
 import type {
   BookEntry,
   OutlineNode,
@@ -183,6 +187,56 @@ describe("sheetUnits", () => {
       mk(),
     );
     expect(units.map((u) => u.pdfPage)).toEqual([1, 3]);
+  });
+  const tagged = (n: number, width = 612, height = 792): RawPage => ({
+    ...page(n, [{ ...item(`t${n}`, 300, 400), mcid: 0 }], width, height),
+    struct: { role: "Document", mcids: [0], children: [] },
+  });
+  it("[EXTRACT-019] a core-size map page with tagged text gets its image and makes no labels", async () => {
+    const d = doc(
+      [tagged(1), tagged(2), page(3, [item("Door", 1, 1)]), tagged(4)],
+      [{ title: "Chart: Fuel", pdfPage: 2, children: [] }],
+    );
+    const e = entry("tagged", { mapPages: [1, 3] });
+    expect([...textMapPages(d, e, settings)]).toEqual([1, 2]);
+    const { units, images } = await sheetUnits(d, e, mk());
+    expect(units.map((u) => u.text)).toEqual(["Door"]);
+    expect(images.map((i) => i.split("/").at(-1))).toEqual([
+      "p1.png",
+      "p2.png",
+      "p3.png",
+    ]);
+  });
+  it("[EXTRACT-019] sheet pages, larger pages and books of another profile keep their labels only", () => {
+    const d = doc([tagged(1), tagged(2), tagged(3), tagged(4, 918, 792)]);
+    const of = (e: BookEntry): number[] => [...textMapPages(d, e, settings)];
+    expect(
+      of(entry("tagged", { mapPages: [2, 4], sheetPages: [1, 2] })),
+    ).toEqual([]);
+    expect(of(entry("map", { mapPages: [1] }))).toEqual([]);
+  });
+  it("[EXTRACT-019] a page of exactly 1.5 x the median area is an image page, a smaller one is not", async () => {
+    const d = doc([tagged(1), tagged(2), tagged(3), tagged(4, 918, 792)]);
+    const { units } = await sheetUnits(d, entry("tagged"), mk());
+    expect(units.map((u) => u.pdfPage)).toEqual([4]);
+    const under = doc([tagged(1), tagged(2), tagged(3), tagged(4, 917, 792)]);
+    expect((await sheetUnits(under, entry("tagged"), mk())).units).toEqual([]);
+  });
+  it("[EXTRACT-019] tagged text outside the page's body doesn't make a map page a text page", () => {
+    const bands = {
+      sideTabX: 0.9,
+      headerY: 0.96,
+      chapterTabY: 0.95,
+      footerY: 0.05,
+    };
+    const header = tagged(1);
+    header.items = [
+      { ...item("LAMPS", 300, 780), mcid: 0 },
+      { ...item(" ", 300, 400), mcid: 0 },
+      item("Door", 300, 400),
+    ];
+    const e = entry("tagged", { mapPages: [1] });
+    expect([...textMapPages(doc([header]), e, { bands })]).toEqual([]);
   });
   it("[EXTRACT-026] missing pdftoppm flags image-unavailable and keeps labels", async () => {
     const d = doc([page(1, [item("Door", 1, 1)])]);

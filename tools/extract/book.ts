@@ -21,7 +21,12 @@ import {
   excerptPages,
   excerptUnits,
 } from "./profiles/excerpt.ts";
-import { iconRunFlag, imagePages, sheetUnits } from "./profiles/sheet.ts";
+import {
+  iconRunFlag,
+  imagePages,
+  sheetUnits,
+  textMapPages,
+} from "./profiles/sheet.ts";
 import { webUnits } from "./profiles/web.ts";
 import { mergeTables, pageTables, spliceTables } from "./tables.ts";
 import type {
@@ -53,18 +58,18 @@ const byPage = (units: Unit[]): Unit[] =>
     .sort((a, b) => a.u.pdfPage - b.u.pdfPage || a.i - b.i)
     .map((x) => x.u);
 
-/** Rules 1-6 over every page of a tagged, excerpt or scenario book, minus the pages that come from images or OCR. */
+/** Rules 1-6 over every page of a tagged, excerpt or scenario book, minus the pages that come from labels or OCR. */
 function taggedUnits(
   doc: RawDoc,
   ctx: BuildContext,
   skip: Set<number>,
   footers: (string | undefined)[],
-  imageSet: Set<number>,
+  labelSet: Set<number>,
 ): Unit[] {
   const flow: Unit[] = [];
   for (const page of doc.pages) {
     const { kept, footer } = dropGeometry(page, ctx.settings, {
-      map: imageSet.has(page.pdfPage),
+      map: labelSet.has(page.pdfPage),
     });
     footers[page.pdfPage - 1] = footer;
     if (skip.has(page.pdfPage)) continue;
@@ -163,17 +168,28 @@ export const extractBook: ExtractBook = async (ctx) => {
     units = taggedUnits(doc, ctx, new Set(), footers, new Set());
   } else if (entry.profile === "tagged" || entry.profile === "scenario") {
     const imageSet = new Set(imagePages(doc, entry).map((p) => p.pdfPage));
-    const ocrList = new Set(entry.ocrPages ?? []);
+    const labelSet = imageSet.difference(textMapPages(doc, entry, settings));
+    const ocrList = new Set(entry.ocrPages ?? []).difference(imageSet);
     units = taggedUnits(
       doc,
       ctx,
-      new Set([...imageSet, ...ocrList]),
+      new Set([...labelSet, ...ocrList]),
       footers,
-      imageSet,
+      labelSet,
     );
     const extra: Unit[] = [];
-    if (imageSet.size > 0)
-      extra.push(...(await sheetUnits(doc, entry, imageCtx)).units);
+    if (imageSet.size > 0) {
+      const sheet = await sheetUnits(doc, entry, imageCtx);
+      extra.push(...sheet.units);
+      units = units.map((u) =>
+        sheet.noImage.has(u.pdfPage)
+          ? {
+              ...u,
+              needsReview: [...(u.needsReview ?? []), "image-unavailable"],
+            }
+          : u,
+      );
+    }
     if (ocrList.size > 0)
       extra.push(
         ...(await ocrPages(doc, entry, imageCtx)).filter(
