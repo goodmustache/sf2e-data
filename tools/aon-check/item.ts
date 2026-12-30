@@ -389,7 +389,7 @@ function linksOf(corpus: string): Links["entries"] {
   return entries;
 }
 
-/** The errata linked to the item's entry, to a row of a table in it or to one of the item's rows; `fuzzy` when every such link of the erratum is. */
+/** The errata linked to the item's entry, to a row of a table among its blocks or to one of the item's rows; `fuzzy` when every such link of the erratum is. */
 export function errataFor(corpus: string, item: BookItem): LinkedErratum[] {
   const links = linksOf(corpus);
   const entry = item.id.split("#")[0] ?? "";
