@@ -13,6 +13,7 @@ import {
   sameHeading,
   sameTraits,
 } from "./normalize.ts";
+import { GRADES } from "./rows.ts";
 import { sameTable } from "./tables.ts";
 import { SORTABLE_LABELS } from "./types.ts";
 import type {
@@ -640,7 +641,7 @@ function afterName(text: string, name: string): string | undefined {
   return undefined;
 }
 
-/** Whether text is about the item in `grade`, such as "A tactical claw kit adds …", and names none of the page's other grades. */
+/** Whether text is about the item in `grade`, such as "A tactical claw kit adds …", and names no other grade, whether or not the page has a heading for it. */
 function isAbout(
   text: string,
   item: string,
@@ -659,7 +660,7 @@ function isAbout(
   // An "or" may add a grade that has no heading on the page.
   if (after === undefined || !/^(?:e?s)?'? (?!and |or |\()/.test(after))
     return false;
-  return !grades.some(
+  return ![...GRADES, ...grades].some(
     (g) =>
       g !== grade &&
       new RegExp(

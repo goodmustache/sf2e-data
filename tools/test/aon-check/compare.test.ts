@@ -2455,6 +2455,16 @@ describe("a paragraph that covers several grades", () => {
       "A tactical test crab or superior one hums.",
     ],
     [
+      "before a sentence about a grade without a heading",
+      NAME,
+      "A tactical test crab adds +1. A superior test crab adds +3.",
+    ],
+    [
+      "in a sentence that adds a grade without a heading",
+      NAME,
+      "A tactical test crab adds +1, as well as a superior one.",
+    ],
+    [
       "that belongs to the item's name",
       "Tactical Crab",
       "The tactical crab hums.",

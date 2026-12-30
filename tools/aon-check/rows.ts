@@ -19,7 +19,8 @@ export interface RowSource {
   /** The traits of every book, in capitals. */ known: ReadonlySet<string>;
 }
 
-const GRADES = [
+/** The grades of equipment, lowest first. */
+export const GRADES: readonly string[] = [
   "commercial",
   "tactical",
   "advanced",

@@ -140,7 +140,7 @@ owner: goodmustache
 - **[AON-014]** A paragraph of the book that covers several grades may be split where AoN prints its parts under the grades' headings.
   - It is split only at the ends of sentences, and only when every piece equals one whole AoN paragraph, in printed order, with nothing left over in the block. A period inside an abbreviation such as "ft." doesn't end a sentence.
   - The first piece stands in the common part or under a grade it names. Each later piece names its grade and stands under that grade's heading on AoN.
-  - A piece names a grade only when its first sentence starts with the grade and the item's name, such as "A tactical claw kit adds …". The article is optional, and the name may be plural or possessive, lack the possessive of its printed form, or be the two words that it contracts ("medical toolkit" for "Medkit"). A grade's word anywhere else doesn't count. A piece that joins the name to another with "and", "or" or a parenthesis, or that also names another of the page's grades, names none.
+  - A piece names a grade only when its first sentence starts with the grade and the item's name, such as "A tactical claw kit adds …". The article is optional, and the name may be plural or possessive, lack the possessive of its printed form, or be the two words that it contracts ("medical toolkit" for "Medkit"). A grade's word anywhere else doesn't count. A piece that joins the name to another with "and", "or" or a parenthesis, or that also names another grade, with or without a heading on the page, names none.
   - The `match` has a note that says so. When the whole paragraph also matches without splitting, that is preferred. When any condition fails, the paragraph is `differs`.
 
 ## Limits
