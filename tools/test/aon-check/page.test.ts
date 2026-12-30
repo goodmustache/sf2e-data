@@ -871,7 +871,7 @@ describe("[AON-004] placeholders", () => {
   ])("isn't lost in %s", async (_, markup, line) => {
     const action =
       '<div class="template-build-action" data-url="/actions/7-nap"></div>';
-    const lines = await linesOf(markup.replace("%", action));
+    const lines = await linesOf(markup.replaceAll("%", action));
     expect(lines).toHaveLength(2);
     expect(lines).toContain(line);
     expect(lines).toContain("placeholder: actions/7-nap");
