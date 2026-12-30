@@ -53,24 +53,61 @@ function dropGlyphResidue(items: TextItem[], glyphFont: string): TextItem[] {
 export const eolSeparator = (text: string): string =>
   /[-–—]$/.test(text) ? "" : " ";
 
+/** The least width, in sizes, at which an item of control characters only is a space (a fallback font's space glyph). */
+const CONTROL_SPACE_WIDTH = 0.2;
+
+/** An item's text without control characters, or a space for a wide item of nothing else. */
+const itemText = (item: TextItem): string =>
+  /^\p{Cc}+$/u.test(item.str) && item.w >= CONTROL_SPACE_WIDTH * item.size
+    ? " "
+    : item.str.replace(/\p{Cc}/gu, "");
+
+/**
+ * Whether `b` starts a new line away from `a`. pdfjs can put the `hasEOL` between two columns on a header or footer
+ * item that is dropped. A raised mark also sits on another baseline, but its size differs.
+ */
+const jumpsLine = (a: TextItem, b: TextItem): boolean =>
+  a.size === b.size &&
+  Math.abs(b.y - a.y) > 2 &&
+  Math.abs(b.x - (a.x + a.w)) > 0.5 * b.size;
+
 /**
  * Joins items in order [EXTRACT-009]: no separator between items; `" "` items are kept;
- * `hasEOL` adds one space unless the text so far ends in `-`, `–` or `—` (no dehyphenation);
+ * `hasEOL`, or a line jump with no space at it, adds one space unless the text so far ends in `-`, `–` or `—` (no dehyphenation);
+ * a hyphen before "and " or "or " gets a space; kerning spaces inside brackets and before a comma are dropped;
  * control characters are stripped; NFKC applies to U+FB00-U+FB06 only; runs of spaces collapse and the result is trimmed.
+ *
+ * Known limits, left as they are because no safe rule tells them from text that is right:
+ * - A letter-spaced word stays split ("l a m p"): pdfjs adds the spaces, and real single letters look the same.
+ * - A drop cap that is a word of its own ("A") can lose the space after it: its geometry is that of a split word.
+ * - A space glyph that a negative kern hides inside one item is lost.
+ * - A raised mark (a footnote letter or digit, a trademark sign) stays against its word, as printed: set apart, a
+ *   footnote number would read as a value.
  */
 export function joinItems(
   items: TextItem[],
   settings: ProfileSettings,
 ): string {
   let text = "";
+  let last: TextItem | undefined;
   for (const item of settings.glyphFont === undefined
     ? items
     : dropGlyphResidue(items, settings.glyphFont)) {
-    text += item.str;
+    const str = itemText(item);
+    if (str.trim() !== "") {
+      if (
+        last &&
+        !/\s$/.test(text) &&
+        !/^\s/.test(str) &&
+        jumpsLine(last, item)
+      )
+        text += eolSeparator(text);
+      last = item;
+    }
+    text += str;
     if (item.hasEOL) text += eolSeparator(text);
   }
   return text
-    .replace(/\p{Cc}/gu, "")
     .replace(/[\uFB00-\uFB06]/g, (c) => c.normalize("NFKC"))
     .replace(
       /\[(?:one-action|two-actions|three-actions|reaction|free-action)\]/gi,
@@ -81,6 +118,9 @@ export function joinItems(
       "$1 $2",
     )
     .replace(/ {2,}/g, " ")
+    .replace(/(?<=\() (?=[\p{L}\p{N}])/gu, "")
+    .replace(/(?<=[\p{L}\p{N}]) (?=[,)])/gu, "")
+    .replace(/(?<=\p{L}-)(?=(?:and|or) )/gu, " ")
     .trim();
 }
 

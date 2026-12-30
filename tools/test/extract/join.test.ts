@@ -60,6 +60,71 @@ describe("joinItems", () => {
       "a–b",
     );
   });
+  describe("two items on different lines with no space or hasEOL between them", () => {
+    const pair = (a: Partial<TextItem>, b: Partial<TextItem>): string =>
+      joinItems(
+        [it_("lamp", { x: 50, w: 20, ...a }), it_("glows", { x: 300, ...b })],
+        settings,
+      );
+    it("[EXTRACT-009] are separated when they are over 2 pt apart in height and more than 0.5 x the size apart across", () => {
+      expect(pair({ y: 100 }, { y: 700 })).toBe("lamp glows");
+      expect(pair({ y: 100 }, { y: 97.9 })).toBe("lamp glows");
+      expect(pair({ y: 100 }, { y: 98 })).toBe("lampglows");
+      expect(pair({ y: 100 }, { y: 90, x: 75.1 })).toBe("lamp glows");
+      expect(pair({ y: 100 }, { y: 90, x: 75 })).toBe("lampglows");
+      expect(pair({ y: 100, x: 300 }, { y: 90, x: 50 })).toBe("lamp glows");
+    });
+    it("[EXTRACT-009] join when their sizes differ (a raised mark)", () => {
+      expect(pair({ y: 100 }, { y: 104, size: 6 })).toBe("lampglows");
+    });
+    it("[EXTRACT-009] join after a hyphen, and get one space where there is one already", () => {
+      const far = { x: 300, y: 700 };
+      const text = (...items: TextItem[]): string => joinItems(items, settings);
+      expect(text(it_("well-"), it_("lit", far))).toBe("well-lit");
+      expect(text(it_("(see"), it_(" page 4)", far))).toBe("(see page 4)");
+      expect(text(it_("lamp"), it_(" "), it_("glows", far))).toBe("lamp glows");
+    });
+    it("[EXTRACT-009] are measured from the last visible item, not from a blank one", () => {
+      expect(
+        joinItems(
+          [
+            it_("lamp", { x: 50, w: 20 }),
+            it_("", { x: 300, y: 700, w: 0 }),
+            it_("\u0007", { x: 300, y: 700, w: 0 }),
+            it_("glows", { x: 300, y: 700 }),
+          ],
+          settings,
+        ),
+      ).toBe("lamp glows");
+    });
+  });
+  it("[EXTRACT-009] a suspended hyphen before 'and' or 'or' gets a space", () => {
+    const text = (a: string, b: string): string =>
+      joinItems([it_(a, { hasEOL: true }), it_(b)], settings);
+    expect(text("oil-", "and gas-fed lamps")).toBe("oil- and gas-fed lamps");
+    expect(text("oil-", "or gas-fed lamps")).toBe("oil- or gas-fed lamps");
+    expect(text("trim-", "and-light drill")).toBe("trim-and-light drill");
+    expect(text("oil-", "orange lamp")).toBe("oil-orange lamp");
+    expect(text("2-", "and 3-wick lamps")).toBe("2-and 3-wick lamps");
+  });
+  it("[EXTRACT-009] a kerning space inside brackets or before a comma is dropped", () => {
+    const text = (str: string): string => joinItems([it_(str)], settings);
+    expect(text("lamp ( jade) and ( 2 wicks)")).toBe(
+      "lamp (jade) and (2 wicks)",
+    );
+    expect(text("lamp (jade ) , wick , oil 2 , end")).toBe(
+      "lamp (jade) , wick, oil 2, end",
+    );
+    expect(text("( [one-action] ) ( +1 )")).toBe("( [one-action] ) ( +1)");
+  });
+  it("[EXTRACT-009] an item of control characters only is a space when at least 0.2 x its size wide", () => {
+    const text = (str: string, w: number): string =>
+      joinItems([it_("lamp"), it_(str, { w }), it_("grade")], settings);
+    expect(text("\u0001", 2)).toBe("lamp grade");
+    expect(text("\u0001\u0001", 3.3)).toBe("lamp grade");
+    expect(text("\u0001", 1.9)).toBe("lampgrade");
+    expect(text("\u0001s", 9)).toBe("lampsgrade");
+  });
   it("[EXTRACT-009] control chars are stripped and only ligatures get NFKC", () => {
     expect(joinItems([it_("ﬁre\u0007")], settings)).toBe("fire");
     expect(joinItems([it_("①")], settings)).toBe("①");
@@ -125,9 +190,9 @@ describe("joinItems icon font residue", () => {
         gs,
       ),
     ).toBe("[one-action] Light the lamp");
-    expect(joinItems([it_("Lamp"), it_("\u0008"), it_("light")], gs)).toBe(
-      "Lamplight",
-    );
+    expect(
+      joinItems([it_("Lamp"), it_("\u0008", { w: 0 }), it_("light")], gs),
+    ).toBe("Lamplight");
   });
   it("[EXTRACT-009] a wide glyph-font item keeps only its whole tokens and spaces", () => {
     expect(
