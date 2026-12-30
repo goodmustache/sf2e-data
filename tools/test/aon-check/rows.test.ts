@@ -924,15 +924,17 @@ describe("findRows: grades", () => {
     expect(rows?.improvements?.block).toBe(improvements[2]);
   });
 
-  it("[AON-013] gives gear the grade of its only row, and no improvement table", () => {
-    const one = gear("Glowbox, tactical|1|2|L|1");
-    expect(find("Glowbox", [one])).toMatchObject({ start: "tactical" });
-    const more = find("Glowbox", [
-      gear("Glowbox, tactical|1|2|L|1", "Glowbox, elite|1|2|L|1"),
-    ]);
-    expect(more).not.toHaveProperty("start");
-    expect(more).not.toHaveProperty("improvements");
-    expect(problemsOf(more)).toEqual([]);
+  it("[AON-013] gives gear neither a starting grade nor an improvement table", () => {
+    for (const lines of [
+      ["Glowbox, tactical|1|2|L|1"],
+      ["Glowbox, tactical|1|2|L|1", "Glowbox, elite|1|2|L|1"],
+    ]) {
+      const rows = find("Glowbox", [gear(...lines)]);
+      expect(rows?.rows).toHaveLength(lines.length);
+      expect(rows).not.toHaveProperty("start");
+      expect(rows).not.toHaveProperty("improvements");
+      expect(problemsOf(rows)).toEqual([]);
+    }
   });
 
   it("[AON-013] says nothing about an item that prints its grades and has no row", () => {

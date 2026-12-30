@@ -529,7 +529,7 @@ class Comparison {
 
     const groups = this.#gradeGroups();
     const expected = [
-      ...rows.rows.map((row) => this.#expectedRow(row, rows, groups.size > 0)),
+      ...rows.rows.map((row) => this.#expectedRow(row, rows)),
       ...this.#expectedLines(rows),
     ];
     if (isGraded(rows.family)) {
@@ -559,13 +559,9 @@ class Comparison {
     return groups;
   }
 
-  #expectedRow(row: TableRow, rows: ItemRows, graded: boolean): Expected {
-    const start =
-      graded && rows.rows.length === 1 && row.variant === undefined
-        ? rows.start
-        : undefined;
+  #expectedRow(row: TableRow, { family }: ItemRows): Expected {
     // In its own family a weapon, armor or shield has its grade from the table's header or its level.
-    const grade = isGraded(rows.family) ? undefined : (row.grade ?? start);
+    const grade = isGraded(family) ? undefined : row.grade;
     const key = keyOf(grade, row.variant);
     const add = (label: string, value: string | undefined): Statistic[] =>
       value === undefined ? [] : [{ label, value }];
@@ -800,7 +796,7 @@ class Comparison {
     return sameRowTraits(book, aon);
   }
 
-  /** The level of the starting grade: AoN prints it in the heading, and leaves out a 0 that its grade table shows. */
+  /** The level that AoN prints in the heading. When the heading has none, as at level 0, the first row of the page's grade table stands for it. */
   #ownLevel(value: string, about: ReturnType<Expected["about"]>): void {
     const shown = this.#headingLevel();
     const graded =

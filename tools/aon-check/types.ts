@@ -127,7 +127,7 @@ export interface ItemRows {
   /** Unset when no row tells it. */ family?: ItemFamily;
   /** In printed order; rows equal in every cell are one. Empty only when `problems` isn't. */ rows: TableRow[];
   /** The grade lines in the item's own text, which win over every table; unset when it has none. */ printed?: PrintedGrade[];
-  /** The grade that the statistics of a single row stand for; unset when the item has none or it is uncertain, which is then a problem. */ start?: string;
+  /** The grade that a weapon's, armor's or shield's row stands for; unset for other items, and when it is uncertain, which is then a problem. */ start?: string;
   /** The table that gives the other grades; unset when none applies to the item. */ improvements?: Improvements;
   /** Why the item as a whole can't match, such as an uncertain starting grade or a base weapon in another book. */ problems: string[];
 }

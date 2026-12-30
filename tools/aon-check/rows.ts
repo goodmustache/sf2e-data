@@ -800,13 +800,9 @@ export function findRows(
   const [family] = families.size === 1 ? families : [];
   if (family === undefined)
     problems.push("tables of different kinds name the item");
-  const only = rows.length === 1 ? rows[0]?.grade : undefined;
   const grades = isImproved(family)
     ? gradesOf(rows, family, source, lines, printed)
-    : {
-        ...(only === undefined ? {} : { start: normalizeLabel(only) }),
-        problems: [],
-      };
+    : { problems: [] };
   return {
     ...(family === undefined ? {} : { family }),
     rows,

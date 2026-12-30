@@ -757,18 +757,6 @@ describe("[AON-013] grades under headings of their own", () => {
     expect(faults(compareRows(plain, gearPage()))).toContain("differs");
   });
 
-  it("reads the grade of a single row from the start", () => {
-    const item = itemOf({
-      family: "gear",
-      rows: [{ ...HIGH, grade: undefined }],
-      start: "tactical",
-      problems: [],
-    });
-    expect(confirmed(compareRows(item, [heading("3"), ...HIGH_PAGE]))).toBe(
-      true,
-    );
-  });
-
   it("compares the grade lines of the text", () => {
     const text = block("zq#zap/2");
     const item = itemOf(
