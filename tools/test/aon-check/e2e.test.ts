@@ -1862,12 +1862,20 @@ describe("an item with rows in shared tables", () => {
       expect(faults(r)).toEqual(["aon-only"]);
     });
 
-    it("[AON-009] notes the labels of an activation", async () => {
-      const body =
-        PAGE_OF_ROW +
-        h2("Dim Crab") +
-        line(field("Frequency", "once per day")) +
-        line(field("Trigger", "A crab glows."));
+    it.each(["Duration", "Frequency", "Requirements", "Targets", "Trigger"])(
+      "[AON-009] isn't confirmed for a %s that the book lacks",
+      async (label) => {
+        const extra = line(field(label, "A crab glows."));
+        for (const body of [extra, h2("Dim Crab") + extra]) {
+          const r = await listed([HEADER, ROW], PAGE_OF_ROW + body);
+          expectOpen(r);
+          expect(faults(r)).toEqual(["aon-only"]);
+        }
+      },
+    );
+
+    it("[AON-012] notes the level in a heading with another item's name", async () => {
+      const body = PAGE_OF_ROW + h2("Dim Crab", "Item 9");
       expectConfirmed(await listed([HEADER, ROW], body));
     });
 
@@ -1878,6 +1886,7 @@ describe("an item with rows in shared tables", () => {
       const body =
         heading +
         line(field("Range", "30 feet")) +
+        line(field("Requirements", "You glow.")) +
         p(ABOUT) +
         h2("Dim Crab") +
         line(field("Damage", "1d6"));

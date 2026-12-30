@@ -33,7 +33,7 @@ const COMMON = "";
 const OUTSIDE = "outside";
 /** Bounds the search for one block from one starting place; the matches found within it still count. */
 const MAX_STEPS = 2000;
-/** Labels of an activation, which state no statistic of the item. */
+/** Labels of an activation. On equipment they limit what the item does, so its blocks should have them. */
 const ACTIVATION_LABELS: ReadonlySet<string> = new Set([
   "duration",
   "frequency",
@@ -976,14 +976,15 @@ function onlyBetween(
   return true;
 }
 
-/** Whether a field says nothing about the item that its blocks and rows should have. */
+/** Whether a block id's page may show a field that its blocks and rows lack. */
 function isHarmless(part: RowPart, equipment: boolean): boolean {
   const label = part.segment.field?.label ?? "";
   return (
-    ACTIVATION_LABELS.has(normalizeLabel(label)) ||
     namesGrade(part) ||
     (!equipment &&
-      (SORTABLE.has(normalizeLabel(label)) || meaningOf(label) !== undefined))
+      (ACTIVATION_LABELS.has(normalizeLabel(label)) ||
+        SORTABLE.has(normalizeLabel(label)) ||
+        meaningOf(label) !== undefined))
   );
 }
 
