@@ -146,7 +146,7 @@ owner: goodmustache
 - Class and ancestry statistic boxes (Hit Points, boosts, key attribute) are worded differently on AoN and mostly report `differs`.
 - Creature abilities that the book prints as "As <creature>, but …" are written out on AoN and report `differs`.
 - A background's training line, a run-in paragraph that names several grades in one sentence, and vehicles and hazards may be worded or split differently and report `differs`.
-- The layout of afflictions, factions, settlements and starship scenes on AoN is unknown. An unknown layout gives `differs`, not a wrong `match`.
+- The layout of afflictions, factions, settlements, starship scenes and starship weapons on AoN is unknown. An unknown layout gives `differs`, not a wrong `match`.
 - An item with grades that the book prints as a run-in paragraph reports `differs`: the block id doesn't cover the grade lines after it.
 - AoN adds text to some entries that the book prints elsewhere or not at all: a condition's sidebar rules, an ancestry's mechanics, names and heritages, and a class's key terms. It stays `aon-only`.
 - An action that AoN prints as an activation has its traits in parentheses and an "Effect" label, and reports `differs`.
