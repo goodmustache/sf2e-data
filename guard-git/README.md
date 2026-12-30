@@ -39,12 +39,12 @@ The host provides:
 - `wf gate [--no-test]`: the checks, the guard and the suite; one line per step, output only for failures, true exit code.
 - `wf t [files…] [-t name]`: a quiet test run under the machine-wide lock; prints failures, counts and the log path.
 - `wf show <ID…> [--tests]`: the text, location and word count of a requirement or ruling, and the tests citing it.
-- `wf mutate <list|--changed>`: applies each mutant in a scratch copy and runs the named tests; prints killed, SURVIVED or NOT APPLIED.
-- `wf commit (-F msg | --fixup sha) paths…`: checks the paths, runs the guard, commits unsigned and autosquashes; aborts cleanly on a conflict and says whether the tree changed. It never rebases across a subtree merge: it refuses a fixup target at or below the newest one.
+- `wf mutate <list|--changed [files…]>`: applies each mutant in a scratch copy and runs the named tests; prints killed, SURVIVED or NOT APPLIED. `--changed` builds the list from the lines the branch adds, in all changed files or the named ones, and fails when `--max` leaves mutants out.
+- `wf commit (-F msg | --fixup sha) paths…`: checks the paths, runs the guard, commits unsigned and autosquashes; aborts cleanly on a conflict and says whether the tree changed. A fixup leaves other modified files alone. It never rebases across a subtree merge: it refuses a fixup target at or below the newest one.
 - `wf ship <description.md> --title <t> [--dry-run]`: checks that the changed requirement IDs are listed, signs, verifies `%G?`, runs the guard, pushes and opens the pull request.
 - `wf land <pr>`: waits for CI, requires no CodeQL alert and an up-to-date signed branch, writes the body file and prints the exact `gh pr merge` command (`--match-head-commit`, `--body-file`); it never merges.
 - `wf ci-fail <pr|run>`: the failing lines of failed jobs.
-- `wf wt new|status|rm <slug>`: worktrees across the repositories: set up, state, and removal only when merged and clean. `rm` lists ignored files other than `node_modules` and build output (review ledgers, `raw/`) and refuses without `--discard-ignored`.
+- `wf wt new|status|rm <slug>`: worktrees across the repositories: set up, state, and removal only when merged and clean. `rm` lists ignored files other than `node_modules` and build output (review ledgers, `raw/`) and refuses without `--discard-ignored`. For a scratch worktree whose work reached `main` as other commits, `--discard-commits` lists the commits not in `main` and removes it.
 
 ## Adding and pulling
 
