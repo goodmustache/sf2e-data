@@ -9,6 +9,7 @@ import {
   reservedHits,
   SCANNED_FIELDS,
   SKIPPED_STRING_FIELDS,
+  termsIn,
 } from "../reserved.ts";
 import { allMessages } from "../schema.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
@@ -809,6 +810,78 @@ describe("Reserved-term check", () => {
     expect(
       reservedHits("Entity", entity, [{ term: "Zed", allowAsName: false }]),
     ).toEqual([{ term: "Zed", field: "Entity.text" }]);
+  });
+});
+
+describe("termsIn", () => {
+  const term = (t: string, allowAsName = false) => ({ term: t, allowAsName });
+
+  it("[DATA-016] names each listed term once, in list order, allowed names included", () => {
+    expect(
+      termsIn("The Quill Order met Zed. Zed left.", [
+        term("Zed"),
+        term("Quill Order", true),
+        term("Absent"),
+      ]),
+    ).toEqual(["Zed", "Quill Order"]);
+  });
+
+  it("[DATA-016] reports a term inside a longer allowed name", () => {
+    expect(
+      termsIn("The Order of Zed", [term("Zed"), term("Order of Zed", true)]),
+    ).toEqual(["Zed", "Order of Zed"]);
+  });
+
+  it("[DATA-016] matches whole words with their case", () => {
+    expect(termsIn("Zedling, zed and unZed", [term("Zed")])).toEqual([]);
+  });
+
+  it("[DATA-016] finds a term behind markup, a line break or a curly apostrophe", () => {
+    const terms = [term("Zed's Gate")];
+    for (const text of [
+      "Zed's\nGate",
+      "Zed\u2019s Gate",
+      "**Zed's** Gate",
+      "Zed&#39;s Gate",
+      "Z\u00aded's Gate",
+    ])
+      expect(termsIn(text, terms), text).toEqual(["Zed's Gate"]);
+  });
+
+  it("[AON-009] finds a term printed all in capitals", () => {
+    const terms = [term("Zed's Gate"), term("quill order")];
+    expect(termsIn("ZED\u2019S GATE AND THE QUILL ORDER", terms)).toEqual([
+      "Zed's Gate",
+      "quill order",
+    ]);
+  });
+
+  it("[AON-009] matches no other change of case", () => {
+    const terms = [term("quill order"), term("McZed")];
+    const text = "Quill Order, QUILL Order, Mczed, mczed and MCZEDS";
+    expect(termsIn(text, terms)).toEqual([]);
+  });
+
+  it("[DATA-016] gives the same answer on every call", () => {
+    // Only the raw text holds a term with a marker character, so no other variant can hide a kept position.
+    const terms = [term("Zed_Gate")];
+    for (const text of ["A tale of Zed_Gate", "Zed_Gate", "ZED_GATE"])
+      expect(termsIn(text, terms), text).toEqual(["Zed_Gate"]);
+  });
+
+  it("[DATA-016] leaves the field check case-sensitive", () => {
+    const entity = { id: "feat.x", name: "X", feat: {}, effects: [] };
+    const note = {
+      selector: { key: "attack" },
+      text: { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "About ZED." },
+    };
+    expect(
+      reservedHits("Entity", { ...entity, effects: [{ note }] }, [term("Zed")]),
+    ).toEqual([]);
+  });
+
+  it("[DATA-016] finds nothing without terms", () => {
+    expect(termsIn("Zed", [])).toEqual([]);
   });
 });
 
