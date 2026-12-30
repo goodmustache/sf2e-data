@@ -15,7 +15,7 @@ import { gh, run as start, scratchDir, tryGit } from "./run.mjs";
 
 export const usage = `usage: wf wt status [slug] [--prs]
        wf wt new <slug> [repos…]
-       wf wt rm <slug> [repos…] [--discard-ignored]`;
+       wf wt rm <slug> [repos…] [--discard-ignored] [--discard-commits]`;
 
 /**
  * Ignored directories of dependencies or build output, which `rm` discards without asking where one sits beside a
@@ -50,11 +50,15 @@ const OPERATIONS = [
   "NOTES_MERGE_WORKTREE",
 ];
 
-/** The first items, a line each, and the number of the rest. */
-const some = (items, line) => [
-  ...items.slice(0, SHOWN).map((item) => line(escapeForLog(item))),
-  ...(items.length > SHOWN ? [`and ${items.length - SHOWN} more`] : []),
+/** The first lines, and the number of the rest. */
+const first = (lines) => [
+  ...lines.slice(0, SHOWN),
+  ...(lines.length > SHOWN ? [`and ${lines.length - SHOWN} more`] : []),
 ];
+
+/** The first items, escaped, a line each, and the number of the rest. */
+const some = (items, line) =>
+  first(items.map((item) => line(escapeForLog(item))));
 
 function parse(args) {
   let parsed;
@@ -64,6 +68,7 @@ function parse(args) {
       options: {
         prs: { type: "boolean" },
         "discard-ignored": { type: "boolean" },
+        "discard-commits": { type: "boolean" },
       },
       allowPositionals: true,
     });
@@ -72,11 +77,13 @@ function parse(args) {
   }
   const [action, slug, ...repos] = parsed.positionals;
   const flags = Object.keys(parsed.values);
-  const only = (flag) => flags.every((f) => f === flag);
+  const only = (...allowed) => flags.every((f) => allowed.includes(f));
   const valid =
     (action === "status" && only("prs") && repos.length === 0) ||
     (action === "new" && flags.length === 0 && slug !== undefined) ||
-    (action === "rm" && only("discard-ignored") && slug !== undefined);
+    (action === "rm" &&
+      only("discard-ignored", "discard-commits") &&
+      slug !== undefined);
   if (!valid) return undefined;
   if (slug !== undefined && !/^[A-Za-z0-9][\w.-]*$/.test(slug))
     return undefined;
@@ -388,8 +395,27 @@ async function holds(dir) {
   return reasons;
 }
 
-/** Why the worktree at `dir` must stay, one line each; `tree` is its entry when it is a linked worktree of the repository. */
-async function obstacles(repo, dir, cwd, discard) {
+/** The commits of `tip` that are not in origin/main, a line each. */
+const unmerged = async (dir, tip) =>
+  (
+    await entries(
+      dir,
+      "log",
+      "--no-show-signature",
+      "-z",
+      "--format=%H %s",
+      `refs/remotes/origin/main..${tip}`,
+    )
+  ).map((entry) => {
+    const space = entry.indexOf(" ");
+    return `commit: ${entry.slice(0, space)} ${escapeForLog(entry.slice(space + 1))}`;
+  });
+
+/**
+ * Why the worktree at `dir` must stay, one line each; `tree` is its entry when it is a linked worktree of the repository,
+ * `tip` its HEAD and `commits` the lines of those not in origin/main.
+ */
+async function obstacles(repo, dir, cwd, options) {
   if (lstatSync(dir, { throwIfNoEntry: false }) === undefined)
     return { reasons: ["there is no worktree of this name"] };
   const [, ...linked] = await worktrees(repo);
@@ -403,11 +429,23 @@ async function obstacles(repo, dir, cwd, discard) {
   if (inside(realpathSync(cwd), dir)) reasons.push("this command runs in it");
   const fetched = await tryGit(["fetch", "-q", "origin"], { cwd: repo });
   if (fetched.code !== 0) reasons.push(`git fetch failed: ${why(fetched)}`);
+  const head = await tryGit(["rev-parse", "-q", "--verify", "HEAD"], {
+    cwd: dir,
+  });
+  // A branch without a commit has no hash, and the comparison below then fails.
+  const tip = head.stdout.trim() || "HEAD";
   const merged = await tryGit(
-    ["merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/main"],
+    ["merge-base", "--is-ancestor", tip, "refs/remotes/origin/main"],
     { cwd: dir },
   );
-  if (merged.code !== 0) reasons.push("its HEAD is not in origin/main");
+  const commits = merged.code === 1 ? await unmerged(dir, tip) : [];
+  if (merged.code !== 0 && merged.code !== 1)
+    reasons.push(`its HEAD can't be compared with origin/main: ${why(merged)}`);
+  else if (merged.code === 1 && !options["discard-commits"])
+    reasons.push(
+      "its HEAD is not in origin/main; --discard-commits gives up its commits",
+      ...first(commits),
+    );
   const changes = await read(
     dir,
     "status",
@@ -418,11 +456,11 @@ async function obstacles(repo, dir, cwd, discard) {
   if (changes !== "") reasons.push("it has uncommitted changes");
   reasons.push(...(await holds(dir)));
   const files = await ignored(dir);
-  if (!discard && files.length > 0) {
+  if (!options["discard-ignored"] && files.length > 0) {
     reasons.push("it has ignored files; --discard-ignored deletes them");
     reasons.push(...some(files, (file) => `ignored: ${file}`));
   }
-  return { tree, files, reasons };
+  return { tree, tip, commits, files, reasons };
 }
 
 async function remove({ repos, workspace }, options, cwd, out, log, note) {
@@ -443,26 +481,39 @@ async function remove({ repos, workspace }, options, cwd, out, log, note) {
   let refused = false;
   for (const name of chosen) {
     const repo = join(workspace, name);
-    const { tree, files, reasons } = await obstacles(
+    const { reasons, ...found } = await obstacles(
       repo,
       dirOf(name),
       cwd,
-      options["discard-ignored"],
+      options,
     );
     reasons.forEach((reason, i) =>
       out(i === 0 ? `${name}: refused: ${reason}` : `  ${reason}`),
     );
-    for (const file of files ?? [])
+    for (const line of found.commits ?? []) note(`${name}: ${line}\n`);
+    for (const file of found.files ?? [])
       note(`${name}: ignored: ${escapeForLog(file)}\n`);
     if (reasons.length > 0) refused = true;
-    else trees.push({ name, repo, tree, files });
+    else trees.push({ name, repo, ...found });
   }
   if (refused) {
     out("nothing removed");
     return 1;
   }
   let code = 0;
-  for (const { name, repo, tree, files } of trees) {
+  for (const { name, repo, tree, tip, commits, files } of trees) {
+    // Printed before anything goes, so the hashes are known however this ends.
+    if (commits.length > 0) out(`${name}: not in origin/main:`);
+    for (const line of first(commits)) out(`  ${line}`);
+    const isAt = async (dir, rev) =>
+      (
+        await tryGit(["rev-parse", "-q", "--verify", rev], { cwd: dir })
+      ).stdout.trim() === tip;
+    if (!(await isAt(tree.path, "HEAD"))) {
+      out(`${name}: worktree: not removed: its HEAD is no longer ${tip}`);
+      code = 1;
+      continue;
+    }
     const removed = await log("git", ["worktree", "remove", tree.path], repo);
     if (removed.code !== 0) {
       out(`${name}: worktree: not removed: ${why(removed)}`);
@@ -473,18 +524,31 @@ async function remove({ repos, workspace }, options, cwd, out, log, note) {
     for (const line of some(files, (file) => `deleted ignored: ${file}`))
       out(`  ${line}`);
     const { branch } = tree;
-    if (branch === undefined || branch === "main") {
+    // Where file names ignore case, a branch `MAIN` can be `main`.
+    if (branch === undefined || branch.toLowerCase() === "main") {
       out(`${name}: branch: none to delete`);
       continue;
     }
-    // `branch -d` compares with the upstream, and the main checkout's HEAD may be behind origin/main.
-    let deleted = await log(
-      "git",
-      ["branch", "--set-upstream-to=refs/remotes/origin/main", branch],
-      repo,
-    );
-    if (deleted.code === 0)
-      deleted = await log("git", ["branch", "-d", branch], repo);
+    let deleted;
+    if (commits.length > 0) {
+      if (!(await isAt(repo, `refs/heads/${branch}`))) {
+        out(
+          `${name}: branch ${escapeForLog(branch)} kept: it is no longer at ${tip}`,
+        );
+        code = 1;
+        continue;
+      }
+      deleted = await log("git", ["branch", "-D", branch], repo);
+    } else {
+      // `branch -d` compares with the upstream, and the main checkout's HEAD may be behind origin/main.
+      deleted = await log(
+        "git",
+        ["branch", "--set-upstream-to=refs/remotes/origin/main", branch],
+        repo,
+      );
+      if (deleted.code === 0)
+        deleted = await log("git", ["branch", "-d", branch], repo);
+    }
     if (deleted.code === 0)
       out(`${name}: branch ${escapeForLog(branch)} deleted`);
     else {

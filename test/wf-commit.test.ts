@@ -276,6 +276,17 @@ describe("wf commit [GUARD-040]", () => {
     expect(status(repo)).toBe("?? a.txt");
   });
 
+  it("[GUARD-040] refuses a staged file that only a pattern would match", () => {
+    const repo = makeRepo();
+    write(repo, "*", "star\n");
+    write(repo, "a.txt", "a\n");
+    git(repo, "add", "a.txt");
+    const r = wf(repo, ["-F", "-", "*"], "m\n");
+    expect(r.status).toBe(1);
+    expect(r.out).toContain('"a.txt"');
+    expect(status(repo)).toBe("A  a.txt\n?? *");
+  });
+
   it("[GUARD-040] refuses when the paths hold no change", () => {
     const repo = makeRepo();
     const r = wf(repo, ["-F", "-", "base.txt"], "m\n");
@@ -389,16 +400,64 @@ describe("wf commit --fixup [GUARD-040]", () => {
     expect(git(repo, "rev-parse", "HEAD^")).toBe(merge);
   });
 
-  it("[GUARD-040] refuses other uncommitted changes before committing", () => {
+  it("[GUARD-040] folds in beside another modified file, which it leaves as it was", () => {
     const repo = makeRepo();
     const target = commit(repo, "one.txt", "1\n", "one");
     write(repo, "one.txt", "2\n");
     write(repo, "base.txt", "changed\n");
+    utimesSync(join(repo, "base.txt"), 1_700_000_000, 1_700_000_000);
+    const written = statSync(join(repo, "base.txt")).mtimeMs;
+    const r = wf(repo, ["--fixup", target, "one.txt"]);
+    expect(r.status, r.out).toBe(0);
+    expect(subjects(repo)).toEqual(["one"]);
+    expect(git(repo, "show", "HEAD:one.txt")).toBe("2");
+    expect(r.out).toContain('\n   M "base.txt"\n');
+    expect(readFileSync(join(repo, "base.txt"), "utf8")).toBe("changed\n");
+    expect(statSync(join(repo, "base.txt")).mtimeMs).toBe(written);
+    expect(status(repo)).toBe(" M base.txt");
+  });
+
+  it("[GUARD-040] makes two fixups in a row, each beside a change to the other's file", () => {
+    const repo = makeRepo();
+    const one = commit(repo, "one.txt", "1\n", "one");
+    commit(repo, "two.txt", "2\n", "two");
+    write(repo, "one.txt", "1 fixed\n");
+    write(repo, "two.txt", "2 fixed\n");
+    const first = wf(repo, ["--fixup", one, "one.txt"]);
+    expect(first.status, first.out).toBe(0);
+    write(repo, "one.txt", "1 again\n");
+    const second = wf(repo, ["--fixup", head(repo), "two.txt"]);
+    expect(second.status, second.out).toBe(0);
+    expect(subjects(repo)).toEqual(["two", "one"]);
+    expect(git(repo, "show", "HEAD~1:one.txt")).toBe("1 fixed");
+    expect(git(repo, "show", "HEAD:two.txt")).toBe("2 fixed");
+    expect(readFileSync(join(repo, "one.txt"), "utf8")).toBe("1 again\n");
+    expect(status(repo)).toBe(" M one.txt");
+  });
+
+  it("[GUARD-040] leaves an unstaged deletion of another file", () => {
+    const repo = makeRepo();
+    const target = commit(repo, "one.txt", "1\n", "one");
+    write(repo, "one.txt", "2\n");
+    rmSync(join(repo, "gone.txt"));
+    const r = wf(repo, ["--fixup", target, "one.txt"]);
+    expect(r.status, r.out).toBe(0);
+    expect(subjects(repo)).toEqual(["one"]);
+    expect(existsSync(join(repo, "gone.txt"))).toBe(false);
+    expect(status(repo)).toBe(" D gone.txt");
+  });
+
+  it("[GUARD-040] refuses a fixup when something else is already staged", () => {
+    const repo = makeRepo();
+    const target = commit(repo, "one.txt", "1\n", "one");
+    write(repo, "one.txt", "2\n");
+    write(repo, "staged.txt", "s\n");
+    git(repo, "add", "staged.txt");
     const r = wf(repo, ["--fixup", target, "one.txt"]);
     expect(r.status).toBe(1);
-    expect(r.out).toContain('"base.txt"');
+    expect(r.out).toContain('already staged: "staged.txt"');
     expect(head(repo)).toBe(target);
-    expect(status(repo)).toBe(" M base.txt\n M one.txt");
+    expect(status(repo)).toBe(" M one.txt\nA  staged.txt");
   });
 
   it("[GUARD-040] puts the index back with its time, so git still sees an edit as old as the index", () => {
@@ -413,10 +472,11 @@ describe("wf commit --fixup [GUARD-040]", () => {
     write(repo, "one.txt", "2\n");
     utimesSync(join(repo, "one.txt"), time, time);
     utimesSync(join(repo, ".git", "index"), time, time);
-    write(repo, "base.txt", "changed\n");
+    hook(repo, "pre-commit", "exit 1");
     const r = wf(repo, ["--fixup", "HEAD", "one.txt"]);
     expect(r.status).toBe(1);
-    expect(status(repo)).toBe(" M base.txt\n M one.txt");
+    expect(r.out).toContain("refused: nothing committed");
+    expect(status(repo)).toBe(" M one.txt");
   });
 
   it("[GUARD-040] aborts a conflicting rebase, keeps the fixup commit and names the files", () => {
