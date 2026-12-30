@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import {
   normalizeCell,
+  normalizeDistance,
   normalizeLabel,
+  normalizePrice,
   normalizeText,
   sameHeading,
   sameTraits,
@@ -276,5 +278,42 @@ describe("traits", () => {
         ),
       ).equal,
     ).toBe(false);
+  });
+});
+
+describe("prices and distances of a shared table", () => {
+  it.each([
+    ["1,200", "1200 credits"],
+    ["+650", "+650 credits"],
+    ["–", "—"],
+  ])("[AON-012] reads %s and %s as one price", (book, aon) => {
+    expect(normalizePrice(book)).toBe(normalizePrice(aon));
+  });
+
+  it.each([
+    ["12", "13 credits"],
+    ["12", "+12 credits"],
+    ["12", "12 credits each"],
+    ["12", "12 Credits"],
+    ["", "credits"],
+  ])("[AON-012] keeps the prices %s and %s apart", (book, aon) => {
+    expect(normalizePrice(book)).not.toBe(normalizePrice(aon));
+  });
+
+  it.each([
+    ["15 feet", "15 ft."],
+    ["–5 feet", "-5 ft."],
+    ["thrown 1,200 feet", "thrown 1200 ft."],
+  ])("[AON-012] reads %s and %s as one distance", (book, aon) => {
+    expect(normalizeDistance(book)).toBe(normalizeDistance(aon));
+  });
+
+  it.each([
+    ["15 feet", "16 ft."],
+    ["15 feet", "15 ft"],
+    ["six feet", "six ft."],
+    ["15 feetless", "15 ft.less"],
+  ])("[AON-012] keeps the distances %s and %s apart", (book, aon) => {
+    expect(normalizeDistance(book)).not.toBe(normalizeDistance(aon));
   });
 });

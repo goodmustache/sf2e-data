@@ -318,6 +318,7 @@ describe("[AON-004] fields and abilities", () => {
     "Effect",
     "Special",
     "Damage",
+    "Upgrades",
     "Heightened (+1)",
     "Heightened (3rd)",
     "Critical Success",

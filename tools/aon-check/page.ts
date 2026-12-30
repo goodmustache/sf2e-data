@@ -211,6 +211,8 @@ const FIELD_LABELS: ReadonlySet<string> = new Set(
     "Special",
     "Heightened",
     "Damage",
+    // Armor prints it outside its lists of statistics.
+    "Upgrades",
     "Critical Success",
     "Success",
     "Failure",
