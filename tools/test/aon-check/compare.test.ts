@@ -1228,7 +1228,7 @@ describe("a block id's item", () => {
     const result = byBlock(
       [para("Copper Shell: It glows.")],
       [
-        h("Copper Shell", { type: "Item", level: "1" }),
+        h("Copper Shell", { type: "Spell", level: "1" }),
         f("Usage", "held"),
         p("It glows."),
         row(["Depth", "Speed"], "Deep", "20"),
@@ -2181,7 +2181,11 @@ describe("a paragraph that covers several grades", () => {
       aon: pieces.join("\n"),
     });
     expect(result.results[0]!.note).toContain(NOTE);
-    expect(result.confirmed).toBe(true);
+    // No table has the item here, so its statistics differ, and nothing else keeps it from being confirmed.
+    for (const { result: kind, note } of result.results.slice(1))
+      if (kind === "differs")
+        expect(note).toMatch(/: no row or matching block/);
+      else expect([kind, note]).toEqual(["aon-only", expect.any(String)]);
   };
   const expectDiffers = (result: ItemResult): void => {
     expect(result.confirmed).toBe(false);

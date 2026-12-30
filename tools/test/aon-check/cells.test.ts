@@ -355,6 +355,10 @@ describe("[AON-012] a row and the page's statistics", () => {
   it("takes no field from below the statistics", () => {
     const parts = gearPage().map((p, i) => ({ ...p, statistic: i < 3 }));
     expect(faults(compareRows(gear(), parts))).toEqual(["book-only Hands"]);
+    // The caller keeps an entry from being confirmed for it, and only notes it for a block id.
+    const found = compareRows({ ...gear(), byBlock: true }, parts);
+    expect(faults(found)).toEqual(["book-only Hands", "differs"]);
+    expect(found.results.at(-1)).toMatchObject({ aon: "Hands 1" });
   });
 
   it("differs when the page has two values", () => {

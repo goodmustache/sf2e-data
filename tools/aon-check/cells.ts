@@ -151,6 +151,21 @@ function sameValue(meaning: Meaning, book: string, aon: string): boolean {
 // ---------------------------------------------------------------------------
 // The page
 
+/** What only equipment has, so a page with one of these is about equipment. */
+const ONLY_EQUIPMENT: ReadonlySet<Meaning> = new Set<Meaning>([
+  "ac bonus",
+  "bulk",
+  "check penalty",
+  "dex cap",
+  "expend",
+  "hands",
+  "magazine",
+  "price",
+  "reload",
+  "speed penalty",
+  "upgrades",
+]);
+
 /** A statistic of the page. */
 interface Field {
   index: number;
@@ -168,8 +183,7 @@ const namesGrade = ({ segment, grade }: RowPart): boolean =>
 
 /** A field gives one statistic, except "HP (BT)". */
 function fieldsOf(part: RowPart, index: number): Field[] {
-  const { segment, statistic } = part;
-  if (!statistic) return [];
+  const { segment } = part;
   const one = (meaning: Meaning, value: string): Field => ({
     index,
     meaning,
@@ -243,6 +257,13 @@ const NEEDED: Readonly<Record<Graded, readonly string[]>> = {
   shield: ["Level", "Upgrade Price", "Total Price", "Hardness", "HP", "BT"],
 };
 type Graded = "weapon" | "armor" | "shield";
+
+/** Whether a row of the page holds statistics, whatever its table is about. */
+const isStatisticsRow = ({ segment }: RowPart): boolean =>
+  segment.kind === "table-row" &&
+  (segment.row?.columns ?? []).some(
+    (column) => meaningOf(column) !== undefined,
+  );
 
 const isGradeRow = ({ segment }: RowPart): boolean =>
   segment.kind === "table-row" &&
@@ -449,13 +470,15 @@ class Comparison {
   readonly gradeRows = new Set<number>();
   readonly #item: BookItem;
   readonly #parts: readonly RowPart[];
-  readonly #fields: readonly Field[];
+  /** The statistics of the common part and of the grades, which are compared. */ readonly #fields: readonly Field[];
+  /** Every statistic of the page, those below an ability or another heading included. */ readonly #shown: readonly Field[];
   readonly #compared = new Set<Field>();
 
   constructor(item: BookItem, parts: readonly RowPart[]) {
     this.#item = item;
     this.#parts = parts;
-    this.#fields = parts.flatMap(fieldsOf);
+    this.#shown = parts.flatMap(fieldsOf);
+    this.#fields = this.#shown.filter(({ part }) => part.statistic);
   }
 
   #add(result: Omit<BlockResult, "item">): void {
@@ -467,10 +490,18 @@ class Comparison {
     this.#add({ ...more, result: "differs", note });
   }
 
-  /** Whether an item without rows or a type is one that has them. */
+  /** Whether an item without rows or a type is one that has them. For a block id nothing else reports its statistics, so the type in the page's heading says it too. */
   looksLikeEquipment(): boolean {
-    return this.#fields.some(
-      ({ meaning }) => meaning === "price" || meaning === "bulk",
+    if (this.#item.byBlock !== true)
+      return this.#fields.some(
+        ({ meaning }) => meaning === "price" || meaning === "bulk",
+      );
+    const type = this.#parts.find(
+      ({ segment: { heading } }) => heading?.type !== undefined,
+    )?.segment.heading?.type;
+    return (
+      (type !== undefined && EQUIPMENT.has(type.toUpperCase())) ||
+      this.#shown.some(({ meaning }) => ONLY_EQUIPMENT.has(meaning))
     );
   }
 
@@ -942,15 +973,19 @@ class Comparison {
       );
   }
 
-  /** Reports the page's statistics and grade tables that neither a row nor a block of the item has. */
+  /**
+   * Reports the page's statistics that neither a row nor a block of the item has. For a block id those are all that the
+   * page shows; an entry's other fields stay with the caller, which confirms no item that has one left.
+   */
   leftovers(): void {
+    const all = this.#item.byBlock === true;
     const reported = new Set<number>();
-    for (const field of this.#fields) {
+    for (const field of all ? this.#shown : this.#fields) {
       const { index, meaning, value, part } = field;
-      const { segment, url, grade } = part;
+      if (!all && meaning === "level" && part.grade !== undefined) continue;
+      const { segment, url } = part;
       if (part.used || part.reported || this.#compared.has(field)) continue;
-      // The level of a grade that the text prints, and a field without a value, are the caller's.
-      if (meaning === "level" && grade !== undefined) continue;
+      // A field without a value is the caller's.
       if (isDash(value) && !DASH_COUNTS.has(meaning)) continue;
       if (reported.has(index)) continue;
       reported.add(index);
@@ -962,13 +997,19 @@ class Comparison {
       });
     }
     for (const [index, part] of this.#parts.entries()) {
-      if (!isGradeRow(part) || part.used || part.reported) continue;
-      if (this.used.has(index)) continue;
+      const inGradeTable = isGradeRow(part);
+      if (!inGradeTable && !(all && isStatisticsRow(part))) continue;
+      if (part.used || part.reported || this.used.has(index)) continue;
       this.used.add(index);
-      this.differs("a row of the page's grade table that the book lacks", {
-        aon: part.segment.text,
-        ...(part.url !== undefined && { url: part.url }),
-      });
+      this.differs(
+        inGradeTable
+          ? "a row of the page's grade table that the book lacks"
+          : "a row of statistics: no matching block of the item has it",
+        {
+          aon: part.segment.text,
+          ...(part.url !== undefined && { url: part.url }),
+        },
+      );
     }
   }
 }

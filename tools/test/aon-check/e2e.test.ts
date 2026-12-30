@@ -181,6 +181,8 @@ const icon = (name: string): string =>
   `<span class="action" title="x" role="img">[${name}]</span>`;
 const h1 = (name: string, level = "", action = ""): string =>
   `<h1 class="title"><a>${name}</a> ${action && `<span class="header-action">${icon(action)}</span>`}${level && `<span class="feature-level">${level}</span>`}</h1>`;
+const h2 = (name: string, level = ""): string =>
+  h1(name, level).replaceAll("h1", "h2");
 const p = (text: string): string => `<p>${text}</p>`;
 const field = (label: string, value: string): string =>
   `<b>${label}</b> ${value}`;
@@ -859,10 +861,7 @@ describe("the parts of a page", () => {
   describe("for a book that prints the name above the description and again with the level", () => {
     const twice: Row[] = [["heading", "GLOW MITE"], rules(LORE), ...rows];
     const page = (first: string, second: string): string =>
-      h1("Glow Mite", first) +
-      p(LORE) +
-      h1("Glow Mite", second).replaceAll("h1", "h2") +
-      p(DIM);
+      h1("Glow Mite", first) + p(LORE) + h2("Glow Mite", second) + p(DIM);
 
     it.each([
       ["only the name", ""],
@@ -1100,7 +1099,7 @@ describe("the text of an action's page", () => {
         list: [{ id: BLOCK, urls: [PAGE, NAP] }],
         pages: {
           [PAGE]:
-            h1("Copper Shell", "Item 1") + GLOWS + placeholder(NAP) + after,
+            h1("Copper Shell", "Spell 1") + GLOWS + placeholder(NAP) + after,
           [NAP]: action,
         },
       });
@@ -1126,7 +1125,7 @@ describe("the text of an action's page", () => {
 
     it("[AON-009] keeps a section's text a note after an action in it", async () => {
       const page = (section: string): string =>
-        h1("Copper Shell", "Item 1") +
+        h1("Copper Shell", "Spell 1") +
         GLOWS +
         section +
         placeholder(NAP) +
@@ -1700,6 +1699,120 @@ describe("an item with rows in shared tables", () => {
       expect(faults(r)).toContain(
         "differs Bulk: no row or matching block of the item has it",
       );
+    });
+  });
+
+  describe("a paragraph of gear", () => {
+    const HEADER = ["Item", "Level", "Price", "Bulk"];
+    const ROW = ["Glow Mite", "2", "30", "3"];
+    const item = (level: string): string => h1("Glow Mite", `Item ${level}`);
+    const cost = (price: string): string =>
+      line(field("Price", price), field("Bulk", "3"));
+    const PAGE_OF_ROW = item("2") + cost("30") + p(ABOUT);
+    const listed = (cells: string[][], body: string): Promise<Run> =>
+      run({
+        blocks: [
+          ...entry(
+            [
+              ["heading", "MITES"],
+              ["rules", `Glow Mite: ${ABOUT}`],
+            ],
+            `${ID}s`,
+            "Mites",
+          ),
+          ...tables("manual", { Lamps: cells }),
+        ],
+        list: [{ id: `${ID}s#rules-1`, urls: [GEAR] }],
+        pages: { [GEAR]: body },
+      });
+
+    it("[AON-012] is confirmed with its row", async () => {
+      expectConfirmed(await listed([HEADER, ROW], PAGE_OF_ROW));
+    });
+
+    const NO_ROWS = [HEADER, ["Dim Crab", ...ROW.slice(1)]];
+    const GRADES_HEADER = ["Item", "Price", "Bulk"];
+    const cases: [what: string, cells: string[][], body: string, string[]][] = [
+      [
+        "a grade's level that no row has",
+        [
+          GRADES_HEADER,
+          ["Glow Mite, commercial", "30", "3"],
+          ["Glow Mite, tactical", "70", "3"],
+        ],
+        h1("Glow Mite", "Item") +
+          p(ABOUT) +
+          h2("Glow Mite (Commercial)", "Item 2") +
+          cost("30") +
+          h2("Glow Mite (Tactical)", "Item 5") +
+          cost("70"),
+        ["Level", "Level"],
+      ],
+      [
+        "a level, Hands and Damage without a row",
+        NO_ROWS,
+        item("2") +
+          line(field("Hands", "2")) +
+          line(field("Damage", "1d6")) +
+          p(ABOUT),
+        ["the heading's level", "Hands", "Damage"],
+      ],
+      [
+        "Hands without a row, below a heading without a type",
+        NO_ROWS,
+        h1("Glow Mite") + line(field("Hands", "2")) + p(ABOUT),
+        ["Hands"],
+      ],
+      ["a level alone", NO_ROWS, item("2") + p(ABOUT), ["the heading's level"]],
+      [
+        "statistics below another heading",
+        [HEADER, ROW],
+        PAGE_OF_ROW +
+          h2("Statistics") +
+          line(field("Hands", "2"), field("Price", "77")),
+        ["Hands", "Price"],
+      ],
+      [
+        "traits below another heading",
+        [HEADER, ROW],
+        PAGE_OF_ROW + h2("Statistics") + traits("Bright"),
+        ["Traits"],
+      ],
+      [
+        "a table of statistics",
+        [HEADER, ROW],
+        PAGE_OF_ROW + table(["Type", "Level", "Price"], ["Dim", "5", "90"]),
+        ["a row of statistics"],
+      ],
+      [
+        "a table with one statistic",
+        [HEADER, ROW],
+        PAGE_OF_ROW + table(["Size", "Price"], ["Small", "90"]),
+        ["a row of statistics"],
+      ],
+    ];
+    it.each(cases)(
+      "[AON-012] isn't confirmed for %s",
+      async (_, cells, body, starts) => {
+        const r = await listed(cells, body);
+        expectOpen(r);
+        expect(faults(r).map((fault) => fault.split(":")[0])).toEqual(
+          starts.map((start) => `differs ${start}`),
+        );
+      },
+    );
+
+    it.each([
+      ["a spell", h1("Glow Mite", "Spell 2")],
+      ["a rule", h1("Glow Mite")],
+    ])("[AON-009] keeps the fields of %s a note", async (_, heading) => {
+      const body =
+        heading +
+        line(field("Range", "30 feet")) +
+        p(ABOUT) +
+        h2("Dim Crab") +
+        line(field("Damage", "1d6"));
+      expectConfirmed(await listed(NO_ROWS, body));
     });
   });
 
