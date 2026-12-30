@@ -78,7 +78,7 @@ describe("joinItems icon font residue", () => {
   const residue = "[one-action"
     .split("")
     .flatMap((c) => [icon(c, 0), icon(" ", 0.1)]);
-  it("[EXTRACT-009] zero-width glyph-font items and the spaces between them are dropped, not joined into a token", () => {
+  it("[EXTRACT-009] zero-width glyph-font residue is dropped, not joined into a token", () => {
     const items = [
       it_("NAME", { hasEOL: false }),
       it_(" ", { hasEOL: false }),
@@ -101,6 +101,52 @@ describe("joinItems icon font residue", () => {
         gs,
       ),
     ).toBe("Aid [reaction](basic)");
+  });
+  it("[EXTRACT-009] a glyph-font item 0.2 wide is no residue, a narrower one is", () => {
+    const text = (w: number): string =>
+      joinItems([icon("[reaction]", w), it_(" Lamp")], gs);
+    expect(text(0.2)).toBe("[reaction] Lamp");
+    expect(text(0.19)).toBe("Lamp");
+  });
+  it("[EXTRACT-009] a glyph-font item of only spaces is kept at any width", () => {
+    for (const w of [0, 0.1]) {
+      expect(
+        joinItems(
+          [icon("[one-action]"), icon(" ", w), it_("Light the lamp")],
+          gs,
+        ),
+      ).toBe("[one-action] Light the lamp");
+    }
+  });
+  it("[EXTRACT-009] U+0008 in the glyph font is read as a space, and stripped elsewhere", () => {
+    expect(
+      joinItems(
+        [icon("[one-action]"), icon("\u0008", 0), it_("Light the lamp")],
+        gs,
+      ),
+    ).toBe("[one-action] Light the lamp");
+    expect(joinItems([it_("Lamp"), it_("\u0008"), it_("light")], gs)).toBe(
+      "Lamplight",
+    );
+  });
+  it("[EXTRACT-009] a wide glyph-font item keeps only its whole tokens and spaces", () => {
+    expect(
+      joinItems(
+        [
+          icon("[two-actions]"),
+          icon(" ", 0.6),
+          icon("two-action", 3),
+          it_("Lamp"),
+        ],
+        gs,
+      ),
+    ).toBe("[two-actions] Lamp");
+    expect(
+      joinItems(
+        [icon("[one-action] on [REACTION]e-action", 3), it_(" Lamp")],
+        gs,
+      ),
+    ).toBe("[one-action] [reaction] Lamp");
   });
   it("[EXTRACT-009] a whole-token icon, and text with no glyph font set, are left alone", () => {
     const items = [

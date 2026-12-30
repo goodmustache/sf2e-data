@@ -26,19 +26,25 @@ const INLINE_ROLES = new Set(["Span", "Em", "Strong", "Link", "NonStruct"]);
 
 /**
  * The glyph font leaves zero-width residue beside an icon: a character at a time ("[", "o", "n" ...) with spaces
- * between, the icon itself being the next whole-token item at that x. Items of the glyph font under RESIDUE_WIDTH
- * wide go, and a trailing unclosed "[..." goes from a token item.
+ * between, the icon itself being the next whole-token item at that x. Of its items, one holding only spaces stays
+ * (U+0008 is a space in this font); any other under RESIDUE_WIDTH wide goes, and a wider one keeps only its whole
+ * tokens and spaces.
  */
 const RESIDUE_WIDTH = 0.2;
+const TOKEN_OR_SPACES =
+  /\[(?:one-action|two-actions|three-actions|reaction|free-action)\]| +/gi;
 function dropGlyphResidue(items: TextItem[], glyphFont: string): TextItem[] {
   const out: TextItem[] = [];
   for (const item of items) {
     if (item.font !== glyphFont) {
       out.push(item);
-    } else if (item.w >= RESIDUE_WIDTH) {
-      const str = item.str.replace(/\[[a-z-]*$/, "");
-      if (str !== "") out.push(str === item.str ? item : { ...item, str });
+      continue;
     }
+    const spaced = item.str.replaceAll("\u0008", " ");
+    const spacesOnly = /^ +$/.test(spaced);
+    if (!spacesOnly && item.w < RESIDUE_WIDTH) continue;
+    const str = spaced.match(TOKEN_OR_SPACES)?.join("") ?? "";
+    if (str !== "") out.push({ ...item, str });
   }
   return out;
 }
