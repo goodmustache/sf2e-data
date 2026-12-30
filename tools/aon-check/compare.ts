@@ -629,17 +629,13 @@ function sentencesOf(text: string): string[] {
   return [...sentences, text.slice(from)];
 }
 
-/** What follows the item's name at the start of `text`; undefined without the name. "Medkit" is also printed as "medical toolkit", the two words that it contracts. */
-function afterName(text: string, name: string): string | undefined {
-  if (text.startsWith(name)) return text.slice(name.length);
-  const words = /^(\p{L}+) (\p{L}+?)(?=s?(?!\p{L}))/u.exec(text);
-  if (words === null) return undefined;
-  const [both, first, second] = words;
-  for (let i = 3; i <= name.length - 3; i++)
-    if (first!.startsWith(name.slice(0, i)) && second!.endsWith(name.slice(i)))
-      return text.slice(both.length);
-  return undefined;
-}
+/** Another name that the book's text uses for an item, by the item's name. */
+const OTHER_NAMES: ReadonlyMap<string, string> = new Map([
+  ["medkit", "medical toolkit"],
+]);
+/** The words that show that the item's name ended before them. Any other word may belong to the name of another item, as "can" in "test crab can". */
+const AFTER_NAME =
+  /^(?:e?s)? (?:is|are|has|have|adds?|gives?|grants?|provides?|emits?|counteracts?) /;
 
 /** Whether text is about the item in `grade`, such as "A tactical claw kit adds …", and names no other grade, whether or not the page has a heading for it. */
 function isAbout(
@@ -651,15 +647,15 @@ function isAbout(
   const words = normalizeLabel(text);
   const subject = words.replace(/^(?:an?|the) /, "");
   if (!subject.startsWith(`${grade} `)) return false;
-  // The book prints "field scientist toolkit" for "Field Scientist's Toolkit".
-  const plain = (s: string): string => s.replace(/'s(?!\p{L})/gu, "");
-  const after = afterName(
-    plain(subject.slice(grade.length + 1)),
-    plain(normalizeLabel(item)),
+  const name = normalizeLabel(item);
+  const about = subject.slice(grade.length + 1);
+  const isNamed = [name, OTHER_NAMES.get(name)].some(
+    (form) =>
+      form !== undefined &&
+      about.startsWith(form) &&
+      AFTER_NAME.test(about.slice(form.length)),
   );
-  // An "or" may add a grade that has no heading on the page.
-  if (after === undefined || !/^(?:e?s)?'? (?!and |or |\()/.test(after))
-    return false;
+  if (!isNamed) return false;
   return ![...GRADES, ...grades].some(
     (g) =>
       g !== grade &&

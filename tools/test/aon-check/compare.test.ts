@@ -2227,10 +2227,10 @@ describe("a paragraph that covers several grades", () => {
   });
 
   it("[AON-014] reads signs in a grade's name as printed", () => {
-    const other = "A crab-king's (mk.2) test crab hums.";
+    const other = "A crab-king's (mk.2) test crab has claws.";
     const king = grade(NAME, "Crab-King's (Mk.2)", "9");
     expectSplit(split(`${A} ${other}`, [p(A), king, p(other)]), A, other);
-    const wrong = "A crab-king's (mkx2) test crab hums.";
+    const wrong = "A crab-king's (mkx2) test crab has claws.";
     expectDiffers(split(`${A} ${wrong}`, [p(A), king, p(wrong)]));
   });
 
@@ -2281,16 +2281,16 @@ describe("a paragraph that covers several grades", () => {
     ],
     [
       "that names its grade only inside another word",
-      `${A} A non-tactical test crab hums.`,
-      [p(A), tactical, p("A non-tactical test crab hums.")],
+      `${A} A non-tactical test crab has claws.`,
+      [p(A), tactical, p("A non-tactical test crab has claws.")],
     ],
     [
       "that names another grade too",
-      `${A} A tactical test crab beats an advanced one.`,
+      `${A} A tactical test crab adds more than an advanced one.`,
       [
         p(A),
         tactical,
-        p("A tactical test crab beats an advanced one."),
+        p("A tactical test crab adds more than an advanced one."),
         advanced,
       ],
     ],
@@ -2343,28 +2343,28 @@ describe("a paragraph that covers several grades", () => {
     ],
     [
       "after an abbreviation",
-      "The kit digs 30 ft. Tactical test crabs dig more.",
-      [p("The kit digs 30 ft."), tactical, p("Tactical test crabs dig more.")],
+      "The kit digs 30 ft. Tactical test crabs add more.",
+      [p("The kit digs 30 ft."), tactical, p("Tactical test crabs add more.")],
     ],
     [
       "after initials",
-      "The kit is by C.R. Tactical test crabs dig more.",
-      [p("The kit is by C.R."), tactical, p("Tactical test crabs dig more.")],
+      "The kit is by C.R. Tactical test crabs add more.",
+      [p("The kit is by C.R."), tactical, p("Tactical test crabs add more.")],
     ],
     [
       "after an ellipsis",
-      "The kit digs… Tactical test crabs dig more.",
-      [p("The kit digs…"), tactical, p("Tactical test crabs dig more.")],
+      "The kit digs… Tactical test crabs add more.",
+      [p("The kit digs…"), tactical, p("Tactical test crabs add more.")],
     ],
     [
       "inside a sentence",
-      "The kit digs, Tactical test crabs dig more.",
-      [p("The kit digs,"), tactical, p("Tactical test crabs dig more.")],
+      "The kit digs, Tactical test crabs add more.",
+      [p("The kit digs,"), tactical, p("Tactical test crabs add more.")],
     ],
     [
       "before a lower-case word",
-      "The kit digs. tactical test crabs dig more.",
-      [p("The kit digs."), tactical, p("tactical test crabs dig more.")],
+      "The kit digs. tactical test crabs add more.",
+      [p("The kit digs."), tactical, p("tactical test crabs add more.")],
     ],
   ])("[AON-014] differs with a part %s", (_, text, segments) => {
     expectDiffers(split(text, segments));
@@ -2401,22 +2401,22 @@ describe("a paragraph that covers several grades", () => {
   );
 
   it.each<[string, string, string]>([
-    ["the plural", NAME, "Tactical test crabs dig."],
-    ["the possessive", NAME, "The tactical test crab's claws dig."],
+    ["the name", NAME, "The tactical test crab is red."],
+    ["the plural", NAME, "Tactical test crabs have claws."],
     [
-      "a name that prints a possessive",
+      "a name with a possessive",
       "Crab's Claw",
-      "A tactical crab's claw digs.",
+      "A tactical crab's claw adds +1.",
     ],
     [
-      "a possessive that the text leaves out",
-      "Crab's Claw",
-      "A tactical crab claw digs.",
+      "the two words of Medkit",
+      "Medkit",
+      "A tactical medical toolkit adds +1.",
     ],
     [
-      "the two words that the name contracts",
-      "Crabkit",
-      "Tactical crabby toolkits dig.",
+      "the plural of the two words",
+      "Medkit",
+      "Tactical medical toolkits add +1.",
     ],
   ])("[AON-014] reads the grade before %s", (_, name, text) => {
     const result = compare(
@@ -2435,7 +2435,7 @@ describe("a paragraph that covers several grades", () => {
   it.each<[string, string, string]>([
     ["of something else", NAME, "You can fit it to tactical weapons."],
     ["of something else at the start", NAME, "Tactical weapons fit it."],
-    ["of a longer word", NAME, "A tactical test crabber digs."],
+    ["of a longer word", NAME, "A tactical test crabber has claws."],
     ["at the end of a sentence", NAME, "It digs like a tactical test crab."],
     [
       "after another subject",
@@ -2448,7 +2448,11 @@ describe("a paragraph that covers several grades", () => {
       NAME,
       "An official test crab beats a tactical one.",
     ],
-    ["beside another grade", NAME, "A tactical or superior test crab hums."],
+    [
+      "beside another grade",
+      NAME,
+      "A tactical or superior test crab has claws.",
+    ],
     [
       "before another grade",
       NAME,
@@ -2467,12 +2471,36 @@ describe("a paragraph that covers several grades", () => {
     [
       "that belongs to the item's name",
       "Tactical Crab",
-      "The tactical crab hums.",
+      "The tactical crab has claws.",
+    ],
+    ["before a longer name", NAME, "A tactical test crab cage has claws."],
+    ["before a longer plural", NAME, "Tactical test crabs cage has claws."],
+    [
+      "before a longer name with a hyphen",
+      NAME,
+      "A tactical test crab-cage has claws.",
     ],
     [
-      "of words that the name doesn't contract",
+      "before a word that may be part of a name",
+      NAME,
+      "A tactical test crab can adds +1.",
+    ],
+    ["before a possessive", NAME, "The tactical test crab's cage has claws."],
+    [
+      "before a name without its possessive",
+      "Crab's Claw",
+      "A tactical crab claw adds +1.",
+    ],
+    [
+      "before words like Medkit's",
+      "Medkit",
+      "Tactical medium toolkits add +1.",
+    ],
+    ["before another kit", "Medkit", "A tactical medic kit adds +1."],
+    [
+      "before words that a name contracts",
       "Crabkit",
-      "Tactical crabby tools dig.",
+      "Tactical crabby toolkits add +1.",
     ],
   ])("[AON-014] differs with a grade's word %s", (_, name, text) => {
     const result = compare(
