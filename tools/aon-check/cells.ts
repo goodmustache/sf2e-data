@@ -42,6 +42,7 @@ export interface RowComparison {
   results: BlockResult[];
   /** Indexes in `parts` of what was compared, whether or not a block had used it. The caller reports none of them again. */ used: Set<number>;
   /** Indexes in `parts` of the grade table's rows of which every cell was compared with a value of the book. */ gradeRows: Set<number>;
+  /** The item is a piece of equipment, so its rows and statistics were compared. */ equipment: boolean;
 }
 
 /** A dash says something in these: "negligible", "can't be bought". */
@@ -127,7 +128,7 @@ interface Field {
 }
 
 /** Whether a part is the field "Type" that holds the grade of the heading it stands under. */
-const namesGrade = ({ segment, grade }: RowPart): boolean =>
+export const namesGrade = ({ segment, grade }: RowPart): boolean =>
   grade !== undefined &&
   normalizeLabel(segment.field?.label ?? "") === "type" &&
   normalizeLabel(segment.field?.value ?? "") === normalizeLabel(grade);
@@ -207,13 +208,6 @@ const NEEDED: Readonly<Record<GradedFamily, readonly string[]>> = {
   ],
   shield: ["Level", "Upgrade Price", "Total Price", "Hardness", "HP", "BT"],
 };
-
-/** Whether a row of the page holds statistics, whatever its table is about. */
-const isStatisticsRow = ({ segment }: RowPart): boolean =>
-  segment.kind === "table-row" &&
-  (segment.row?.columns ?? []).some(
-    (column) => meaningOf(column) !== undefined,
-  );
 
 const isGradeRow = ({ segment }: RowPart): boolean =>
   segment.kind === "table-row" &&
@@ -918,13 +912,21 @@ class Comparison {
 
   /**
    * Reports the page's statistics that neither a row nor a block of the item has. For a block id those are all that the
-   * page shows; an entry's other fields stay with the caller, which confirms no item that has one left.
+   * page shows, with every row of a table, whatever it is about; an entry's other fields stay with the caller, which
+   * confirms no item that has one left.
    */
   leftovers(): void {
     const all = this.#item.byBlock === true;
     const reported = new Set<number>();
-    for (const field of all ? this.#shown : this.#fields) {
+    for (const field of this.#shown) {
       const { index, meaning, value, part } = field;
+      // The caller would only note a dash that says something.
+      if (
+        !all &&
+        !part.statistic &&
+        !(isDash(value) && DASH_COUNTS.has(meaning))
+      )
+        continue;
       if (!all && meaning === "level" && part.grade !== undefined) continue;
       const { segment, url } = part;
       if (part.used || part.reported || this.#compared.has(field)) continue;
@@ -941,13 +943,14 @@ class Comparison {
     }
     for (const [index, part] of this.#parts.entries()) {
       const inGradeTable = isGradeRow(part);
-      if (!inGradeTable && !(all && isStatisticsRow(part))) continue;
+      if (!inGradeTable && !(all && part.segment.kind === "table-row"))
+        continue;
       if (part.used || part.reported || this.used.has(index)) continue;
       this.used.add(index);
       this.differs(
         inGradeTable
           ? "a row of the page's grade table that the book lacks"
-          : "a row of statistics: no matching block of the item has it",
+          : "a row of a table: no matching block of the item has it",
         {
           aon: part.segment.text,
           ...(part.url !== undefined && { url: part.url }),
@@ -993,9 +996,9 @@ export function compareRows(
     (type === undefined
       ? comparison.looksLikeEquipment()
       : EQUIPMENT.has(type));
-  if (!equipment) return { results, used, gradeRows };
+  if (!equipment) return { results, used, gradeRows, equipment };
   if (item.rows !== undefined) comparison.withRows(item.rows);
   comparison.headingLevel();
   comparison.leftovers();
-  return { results, used, gradeRows };
+  return { results, used, gradeRows, equipment };
 }

@@ -2,7 +2,7 @@
 // Matches an entry's blocks with a page's segments (AON-007, AON-009, AON-014) and adds the results of its rows (AON-012).
 import { escapeRegExp } from "../../scripts/cli.mjs";
 import type { Block } from "../extract/types.ts";
-import { compareRows } from "./cells.ts";
+import { compareRows, namesGrade } from "./cells.ts";
 import type { RowPart } from "./cells.ts";
 import { equalParts, pageRefs } from "./crossref.ts";
 import type { RefContext } from "./crossref.ts";
@@ -13,9 +13,9 @@ import {
   sameHeading,
   sameTraits,
 } from "./normalize.ts";
-import { GRADES } from "./rows.ts";
+import { GRADES, meaningOf } from "./rows.ts";
 import { sameTable } from "./tables.ts";
-import { SORTABLE_LABELS } from "./types.ts";
+import { SORTABLE_LABELS, UNCLEAR_TABLE } from "./types.ts";
 import type {
   BlockResult,
   BookBlock,
@@ -33,9 +33,14 @@ const COMMON = "";
 const OUTSIDE = "outside";
 /** Bounds the search for one block from one starting place; the matches found within it still count. */
 const MAX_STEPS = 2000;
-/** Fields that hold rules text, so a block id's paragraphs must cover them. */
-const RULES_LABEL =
-  /^(?:(?:critical )?(?:success|failure)|effect|special|heightened\b.*)$/;
+/** Labels of an activation, which state no statistic of the item. */
+const ACTIVATION_LABELS: ReadonlySet<string> = new Set([
+  "duration",
+  "frequency",
+  "requirements",
+  "targets",
+  "trigger",
+]);
 
 interface Part {
   segment: Segment;
@@ -971,11 +976,23 @@ function onlyBetween(
   return true;
 }
 
-/** Why an unused part doesn't stop the entry from being confirmed. */
+/** Whether a field says nothing about the item that its blocks and rows should have. */
+function isHarmless(part: RowPart, equipment: boolean): boolean {
+  const label = part.segment.field?.label ?? "";
+  return (
+    ACTIVATION_LABELS.has(normalizeLabel(label)) ||
+    namesGrade(part) ||
+    (!equipment &&
+      (SORTABLE.has(normalizeLabel(label)) || meaningOf(label) !== undefined))
+  );
+}
+
+/** Why an unused part doesn't stop the entry from being confirmed. For a block id, a table or an unknown label always does. */
 function noteOf(
   index: number,
   page: Page,
   byBlock: boolean,
+  harmless: boolean,
   matched: MatchedHeading[],
   used: ReadonlySet<number>,
   namedTwice: boolean,
@@ -1006,15 +1023,13 @@ function noteOf(
     return "a field without a value";
   if (repeatsCommon(part, page)) return "repeats the common part's field";
   if (!byBlock) return undefined;
-  // Beside a part that a block used, it is text that the blocks lack.
-  if (
-    (kind === "table-row" || kind === "field") &&
-    isPartlyUsed(index, page.parts, used)
-  )
+  if (kind === "table-row" || part.segment.text.startsWith(UNCLEAR_TABLE))
     return undefined;
-  if (kind === "table-row") return "a table of the page";
-  if (field !== undefined && !RULES_LABEL.test(normalizeLabel(field.label)))
-    return "a labelled field of the page";
+  if (field !== undefined)
+    // Beside a field that a block used, it is text that the blocks lack.
+    return harmless && !isPartlyUsed(index, page.parts, used)
+      ? "a labelled field of the page"
+      : undefined;
   return part.elsewhere ? "under another heading" : undefined;
 }
 
@@ -1259,17 +1274,25 @@ function comparePart(
       });
   });
   const matches = results.filter(isMatch).length;
-  const rows = compareRows(
-    item,
-    parts.map((part, p) => rowPart(part, page, byBlocks.has(p), used.has(p))),
+  const rowParts = parts.map((part, p) =>
+    rowPart(part, page, byBlocks.has(p), used.has(p)),
   );
+  const rows = compareRows(item, rowParts);
   results.push(...rows.results);
   // The name that starts the book's entry was set aside, so the page's may be too.
   const namedTwice = outcomes.get(0)?.result === "book-only";
   parts.forEach(({ segment }, p) => {
     if (used.has(p) || rows.used.has(p)) return;
     const note =
-      noteOf(p, page, item.byBlock, matched, used, namedTwice) ??
+      noteOf(
+        p,
+        page,
+        item.byBlock,
+        isHarmless(rowParts[p]!, rows.equipment),
+        matched,
+        used,
+        namedTwice,
+      ) ??
       (titlesGradeTable(p, parts, rows.gradeRows)
         ? "the heading of the grade table, which was compared"
         : undefined);

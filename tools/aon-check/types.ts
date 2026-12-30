@@ -189,6 +189,9 @@ export interface ItemResult {
   clarifications: string[];
 }
 
+/** Starts each row of a table whose columns can't be resolved. */
+export const UNCLEAR_TABLE = "[unclear table]";
+
 /** Field labels whose order may differ from the book's. Any other bold text ends a run of them. */
 export const SORTABLE_LABELS: readonly string[] = [
   "Access",

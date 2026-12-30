@@ -1224,20 +1224,33 @@ describe("a block id's item", () => {
     for (const { note } of results) expect(note).toBeUndefined();
   });
 
-  it("[AON-009] notes the page's fields, tables and other sections", () => {
+  it("[AON-009] notes the page's fields and other sections", () => {
     const result = byBlock(
       [para("Copper Shell: It glows.")],
       [
         h("Copper Shell", { type: "Spell", level: "1" }),
         f("Usage", "held"),
         p("It glows."),
-        row(["Depth", "Speed"], "Deep", "20"),
         h("Tin Shell"),
         p("It hums."),
       ],
     );
-    expect(names(result)).toEqual(["match", ...Array(4).fill("aon-only")]);
+    expect(names(result)).toEqual(["match", ...Array(3).fill("aon-only")]);
     expectAll(result);
+  });
+
+  it("[AON-009] never notes a table or a label that it doesn't know", () => {
+    for (const extra of [
+      row(["Depth", "Speed"], "Deep", "20"),
+      f("Glow", "bright"),
+    ]) {
+      const result = byBlock(
+        [para("Copper Shell: It glows.")],
+        [h("Copper Shell", { type: "Spell" }), p("It glows."), extra],
+      );
+      expect(result.results.at(-1)!.note).toBeUndefined();
+      expect(result.confirmed).toBe(false);
+    }
   });
 
   it("[AON-007] doesn't match text under another heading", () => {
@@ -1551,7 +1564,9 @@ describe("nothing on the page or in the book goes unreported", () => {
     expect(open(more)).toEqual(["Abyss | 30"]);
     expect(more.confirmed).toBe(false);
     expect(open(run([rows[2]!, ...rows.slice(0, 2)]))).toEqual(["Abyss | 30"]);
-    expectAll(run([rows[2]!, f("Usage", "held"), ...rows.slice(0, 2)]));
+    expect(
+      open(run([rows[2]!, f("Trigger", "a crab"), ...rows.slice(0, 2)])),
+    ).toEqual(["Abyss | 30"]);
   });
 
   it("[AON-009] reports the other fields of a run that a block matched", () => {
@@ -2199,9 +2214,9 @@ describe("a paragraph that covers several grades", () => {
         f("Hands", "2"),
         p(A),
         commercial,
-        f("Access", "one reef"),
+        f("Frequency", "one reef"),
         tactical,
-        f("Access", "every reef"),
+        f("Frequency", "every reef"),
         p(B),
         advanced,
         p(C),
@@ -2720,6 +2735,24 @@ describe("[AON-012] an item's rows beside its blocks", () => {
     expect(of("30 credits", "30").confirmed).toBe(true);
     expect(of("31 credits", "30").confirmed).toBe(false);
     expect(of("30 credits", "31").confirmed).toBe(false);
+  });
+
+  it("[AON-009] reports a dash that says something below an ability too", () => {
+    const run = (label: string) =>
+      compare(
+        blocks(),
+        [...page(), h("Reef", { depth: 3 }), f(label, "—")],
+        equipment(rowsOf()),
+      );
+    for (const label of ["Hands", "Reload"]) {
+      const result = run(label);
+      expect(result.confirmed).toBe(false);
+      expect(result.results.filter(({ aon }) => aon === `${label} —`)).toEqual([
+        expect.objectContaining({ result: "differs" }),
+      ]);
+    }
+    const [note] = open(run("Range")).filter(({ aon }) => aon === "Range —");
+    expect(note).toBeUndefined();
   });
 
   it("compares no field below an ability or another heading", () => {

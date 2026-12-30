@@ -1782,13 +1782,42 @@ describe("an item with rows in shared tables", () => {
         "a table of statistics",
         [HEADER, ROW],
         PAGE_OF_ROW + table(["Type", "Level", "Price"], ["Dim", "5", "90"]),
-        ["a row of statistics"],
+        ["a row of a table"],
       ],
       [
         "a table with one statistic",
         [HEADER, ROW],
         PAGE_OF_ROW + table(["Size", "Price"], ["Small", "90"]),
-        ["a row of statistics"],
+        ["a row of a table"],
+      ],
+      [
+        "a table with two statistics in one column",
+        [HEADER, ROW],
+        PAGE_OF_ROW + table(["Form", "HP (BT)"], ["Big", "20 (10)"]),
+        ["a row of a table"],
+      ],
+      [
+        "a table with its labels in the first column",
+        [HEADER, ROW],
+        PAGE_OF_ROW +
+          "<table><tr><th>Price</th><td>77</td></tr><tr><th>Hands</th><td>2</td></tr></table>",
+        ["a row of a table", "a row of a table"],
+      ],
+      [
+        "a table with the prices of the grades",
+        [HEADER, ROW],
+        PAGE_OF_ROW +
+          table(
+            ["Version", "Upgrade Price", "Total Price"],
+            ["Tactical", "9", "14"],
+          ),
+        ["a row of a table"],
+      ],
+      [
+        "a table that says nothing known, below another heading",
+        [HEADER, ROW],
+        PAGE_OF_ROW + h2("Dim Crab") + table(["Hue", "Glow"], ["Red", "4"]),
+        ["a row of a table"],
       ],
     ];
     it.each(cases)(
@@ -1801,6 +1830,46 @@ describe("an item with rows in shared tables", () => {
         );
       },
     );
+
+    it.each<[string, string, number?]>([
+      [
+        "a table of one row",
+        `<table><tr><th>Price</th><th>77</th></tr></table>`,
+      ],
+      [
+        "an unclear table below another heading",
+        h2("Dim Crab") + table(["Hue", "Glow"], ["Red", "4", "Price 77"]),
+        2,
+      ],
+      ["a label that isn't known", line(field("Glow", "77"))],
+      [
+        "a label below another heading",
+        h2("Dim Crab") + line(field("Cost", "77")),
+      ],
+      ["the total price of a grade", line(field("Total Price", "77"))],
+    ])("[AON-009] isn't confirmed for %s", async (_, extra, count = 1) => {
+      const r = await listed([HEADER, ROW], PAGE_OF_ROW + extra);
+      expectOpen(r);
+      expect(faults(r)).toHaveLength(count);
+    });
+
+    it("[AON-009] isn't confirmed for a table when nothing says what the page is about", async () => {
+      const r = await listed(
+        NO_ROWS,
+        h1("Glow Mite") + p(ABOUT) + table(["Price", "77"], ["Bulk", "2"]),
+      );
+      expectOpen(r);
+      expect(faults(r)).toEqual(["aon-only"]);
+    });
+
+    it("[AON-009] notes the labels of an activation", async () => {
+      const body =
+        PAGE_OF_ROW +
+        h2("Dim Crab") +
+        line(field("Frequency", "once per day")) +
+        line(field("Trigger", "A crab glows."));
+      expectConfirmed(await listed([HEADER, ROW], body));
+    });
 
     it.each([
       ["a spell", h1("Glow Mite", "Spell 2")],

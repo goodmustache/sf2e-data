@@ -355,7 +355,7 @@ describe("[AON-012] a row and the page's statistics", () => {
   it("takes no field from below the statistics", () => {
     const parts = gearPage().map((p, i) => ({ ...p, statistic: i < 3 }));
     expect(faults(compareRows(gear(), parts))).toEqual(["book-only Hands"]);
-    // The caller keeps an entry from being confirmed for it, and only notes it for a block id.
+    // The caller keeps an entry from being confirmed for it; for a block id it differs here.
     const found = compareRows({ ...gear(), byBlock: true }, parts);
     expect(faults(found)).toEqual(["book-only Hands", "differs"]);
     expect(found.results.at(-1)).toMatchObject({ aon: "Hands 1" });
@@ -549,6 +549,7 @@ describe("[AON-012] an item without rows", () => {
       results: [],
       used: new Set(),
       gradeRows: new Set(),
+      equipment: false,
     });
   });
 
