@@ -476,10 +476,13 @@ function rowOf(
   };
 }
 
-/** Rows equal in every cell count as one; rows for the same thing that aren't get a problem. */
+/**
+ * Rows equal in every cell count as one, which depends on every table and has the problems of all; rows for the same
+ * thing that aren't equal get a problem.
+ */
 function distinct(rows: TableRow[]): TableRow[] {
-  const contents = new Set<string>();
-  const kept = rows.filter((row) => {
+  const contents = new Map<string, TableRow>();
+  for (const row of rows) {
     const content = JSON.stringify([
       row.block.cells?.[row.row],
       row.statistics,
@@ -487,10 +490,24 @@ function distinct(rows: TableRow[]): TableRow[] {
       row.type,
       row.grade,
     ]);
-    if (contents.has(content)) return false;
-    contents.add(content);
-    return true;
-  });
+    const known = contents.get(content);
+    if (known === undefined) {
+      contents.set(content, row);
+      continue;
+    }
+    const others = new Set([
+      ...(known.notes ?? []),
+      row.block,
+      ...(row.notes ?? []),
+    ]);
+    others.delete(known.block);
+    contents.set(content, {
+      ...known,
+      ...(others.size === 0 ? {} : { notes: [...others] }),
+      problems: [...new Set([...known.problems, ...row.problems])],
+    });
+  }
+  const kept = [...contents.values()];
   const keyOf = ({ name, grade, variant }: TableRow): string =>
     grade === undefined && variant === undefined
       ? normalizeLabel(name)
@@ -655,10 +672,11 @@ function gradesOf(
   lines: { grade: string }[],
   printed: PrintedGrade[],
 ): Pick<ItemRows, "start" | "improvements" | "problems"> {
-  if (rows.some(({ block }) => /starship/i.test(block.headings.at(-1) ?? "")))
+  const tables = rows.flatMap(({ block, notes = [] }) => [block, ...notes]);
+  if (tables.some(({ headings }) => /starship/i.test(headings.at(-1) ?? "")))
     return { problems: ["a starship weapon's layout on AoN isn't known"] };
-  const specific = rows.some(({ block }) =>
-    block.cells?.some((c) => /^specific shields/i.test(c[0] ?? "")),
+  const specific = tables.some(({ cells = [] }) =>
+    cells.some((c) => /^specific shields/i.test(c[0] ?? "")),
   );
   const improvements =
     printed.length > 0 && !specific

@@ -537,6 +537,53 @@ describe("findRows: problems", () => {
     ]);
   });
 
+  it("[AON-011] keeps the problems and the tables of every equal row, in any order", () => {
+    const row = "Glowbox*|1|5|L|1";
+    const plain = {
+      ...tableOf("plain", ["Item|Level|Price|Bulk|Hands", row]),
+      headings: ["Gear", "Plain"],
+    };
+    const plainNote = {
+      ...textBlock("n-1", "* Costs vary."),
+      headings: ["Gear", "Plain"],
+    };
+    const other = {
+      ...tableOf("other", ["Item|Level|Price|Bulk|Hands", row]),
+      headings: ["Gear", "Other"],
+    };
+    const otherNote = {
+      ...textBlock("n-2", "* This item has the glow and hum traits."),
+      headings: ["Gear", "Other"],
+    };
+    for (const blocks of [
+      [plain, plainNote, other, otherNote],
+      [other, otherNote, plain, plainNote],
+    ]) {
+      const rows = find("Glowbox", blocks);
+      expect(rows?.rows).toHaveLength(1);
+      expect(problemsOf(rows)).toEqual([
+        'the note of the mark "*" may state a trait',
+      ]);
+      expect(new Set(sourcesOf(rows))).toEqual(new Set(blocks));
+    }
+  });
+
+  it("[AON-011] reports a starship weapon's table in any order", () => {
+    const table = (id: string, heading: string): Block => ({
+      ...tableOf(id, [
+        "Weapon|Level|Price|Damage|Hands",
+        "Simple Ranged Weapons||||",
+        "Glowgun|1|5|1d4 F|1",
+      ]),
+      headings: ["Gear", heading],
+    });
+    const blocks = [table("a", "Weapons"), table("b", "Starship Weapons")];
+    for (const list of [blocks, blocks.toReversed()])
+      expect(problemsOf(find("Glowgun", list))).toEqual([
+        "a starship weapon's layout on AoN isn't known",
+      ]);
+  });
+
   it("[AON-011] reports a capital apart from the name that no note defines", () => {
     const rows = find("Glowbox", [gear("Glowbox U|1|2|L|1")]);
     expect(problemsOf(rows)).toEqual([

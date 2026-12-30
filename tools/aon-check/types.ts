@@ -101,7 +101,7 @@ export interface TableRow {
   /** "Martial"; unset for a table without categories. */ category?: string;
   /** "Ranged"; unset for a table without types. */ type?: string;
   /** In the order of the columns, without the name; a mark that states a trait is a "Traits" statistic, added to the column's when there is one. */ statistics: Statistic[];
-  /** Other blocks whose note defines a mark of this row. */ notes?: Block[];
+  /** Other blocks that the row depends on: a table with an equal row, and a block whose note defines a mark. */ notes?: Block[];
   /** Why the row can't match, one line each without book text beyond names; empty when nothing is wrong. */ problems: string[];
 }
 /** A grade that the item's own text states with its values ("Type …; Level …; Price …"). */
