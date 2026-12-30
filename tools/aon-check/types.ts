@@ -134,7 +134,6 @@ export interface ItemRows {
 export interface LinkedErratum {
   id: string;
   /** Every link of the erratum to the item is. */ fuzzy: boolean;
-  /** The `cell` of the row, when the erratum is linked to rows only. */ row?: string;
 }
 
 export type ResultName =

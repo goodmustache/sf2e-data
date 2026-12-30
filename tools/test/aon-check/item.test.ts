@@ -637,7 +637,67 @@ describe("errataFor", () => {
     const item = loadItem(corpus, "test-book/glowbox");
     expect(errataFor(corpus, item)).toEqual([
       { id: "e#4", fuzzy: false },
-      { id: "e#3", fuzzy: true, row: "Glowbox, elite*" },
+      { id: "e#5", fuzzy: false },
+      { id: "e#3", fuzzy: true },
+    ]);
+  });
+
+  it("[AON-009] finds a link to one row of the entry's own table", () => {
+    const corpus = corpusOf(
+      {
+        "test-book": entry("test-book/diver", "Diver", [
+          { kind: "rules", text: "It dives." },
+          {
+            kind: "table",
+            cells: [
+              ["Level", "Depth"],
+              ["2", "10"],
+            ],
+          },
+        ]),
+      },
+      [
+        {
+          ...(link("e#1", "test-book/diver#table-1", false) as object),
+          row: "2",
+        },
+        link("e#2", "test-book/diver#rules-1", false),
+      ],
+    );
+    const errata = [
+      { id: "e#1", fuzzy: false },
+      { id: "e#2", fuzzy: false },
+    ];
+    expect(errataFor(corpus, loadItem(corpus, "test-book/diver"))).toEqual(
+      errata,
+    );
+  });
+
+  it("[AON-012] finds the links to an equal row in another table", () => {
+    const table: Row = {
+      kind: "table",
+      cells: [
+        ["Item", "Level", "Price", "Bulk"],
+        ["Glowbox", "1", "2", "L"],
+      ],
+    };
+    const corpus = corpusOf(
+      {
+        "test-book": [
+          ...entry("test-book/gear", "Gear", [table, table]),
+          ...entry("test-book/glowbox", "Glowbox", [
+            { kind: "rules", text: "It glows." },
+          ]),
+        ],
+      },
+      ["1", "2"].map((n) => ({
+        ...(link(`e#${n}`, `test-book/gear#table-${n}`, false) as object),
+        row: "Glowbox",
+      })),
+    );
+    expect(errataFor(corpus, loadItem(corpus, "test-book/glowbox"))).toEqual([
+      { id: "e#1", fuzzy: false },
+      { id: "e#2", fuzzy: false },
     ]);
   });
 });

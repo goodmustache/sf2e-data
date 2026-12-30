@@ -137,7 +137,7 @@ describe("checkPairs", () => {
 
   it("[AON-012] notes an erratum linked to a row on every result", async () => {
     const r = await check([priced()], {
-      errata: [{ id: "errata/one#item-1", fuzzy: true, row: "Moth Lamp" }],
+      errata: [{ id: "errata/one#item-1", fuzzy: true }],
     });
     expect(r.results[0]!.errata).toEqual(["errata/one#item-1 (fuzzy)"]);
   });
@@ -146,7 +146,7 @@ describe("checkPairs", () => {
     const r = await check([], {
       as: "Dim Lamp",
       heading: "Dim Lamp",
-      errata: [{ id: "errata/one#item-1", fuzzy: false, row: "Moth Lamp" }],
+      errata: [{ id: "errata/one#item-1", fuzzy: false }],
     });
     expect(r.confirmed).toBe(false);
     expect(r.results.map((x) => [x.result, x.book, x.aon])).toEqual([

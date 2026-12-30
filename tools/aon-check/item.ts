@@ -389,21 +389,22 @@ function linksOf(corpus: string): Links["entries"] {
   return entries;
 }
 
-/** The errata linked to a block of the item's entry or to one of its rows; `fuzzy` when every such link of the erratum is. */
+/** The errata linked to the item's entry, to a row of a table in it or to one of the item's rows; `fuzzy` when every such link of the erratum is. */
 export function errataFor(corpus: string, item: BookItem): LinkedErratum[] {
   const links = linksOf(corpus);
   const entry = item.id.split("#")[0] ?? "";
   const found = new Map<string, LinkedErratum>();
-  const add = ({ errata: id, fuzzy, row }: ErrataLink): void => {
+  const add = ({ errata: id, fuzzy }: ErrataLink): void => {
     const known = found.get(id);
-    if (known === undefined)
-      found.set(id, { id, fuzzy, ...(row === undefined ? {} : { row }) });
+    if (known === undefined) found.set(id, { id, fuzzy });
     else known.fuzzy &&= fuzzy;
   };
+  const own = new Set(item.blocks.map(({ block }) => block.id));
   for (const link of links.get(entry) ?? [])
-    if (link.row === undefined) add(link);
-  for (const { block, cell } of item.rows?.rows ?? [])
-    for (const link of links.get(block.entry) ?? [])
-      if (link.target === block.id && link.row === cell) add(link);
+    if (link.row === undefined || own.has(link.target)) add(link);
+  for (const { block, cell, notes = [] } of item.rows?.rows ?? [])
+    for (const { id, entry } of [block, ...notes])
+      for (const link of links.get(entry) ?? [])
+        if (link.target === id && link.row === cell) add(link);
   return [...found.values()];
 }
