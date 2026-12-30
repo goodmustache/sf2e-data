@@ -20,12 +20,12 @@ LEGAL.md is the reference. These rules are not optional.
    - Proper nouns appear only as names and descriptive references. Flag any verbatim passage that contains a proper noun so a human can review it.
    - Every new source has a verbatim attribution line (title, ©, authors) and a trademark notice, and the generated attribution is regenerated.
    - Boons keep their official name and ID.
-   - Archives of Nethys (AoN) is read one page at a time, with no bulk crawling. Copy only ORC mechanics text that matches the book. Never copy AoN's own additions (rewritten cross-references, summaries, tables) or Reserved lore that AoN hosts under the Community Use Policy.
+   - Archives of Nethys (AoN) is read by hand, or with `bun run aon-check` in small paced batches from a hand-written list of the entries being worked on, within the limits of AON-002. Never crawl it, generate lists or addresses by script, run batches in a loop, or change those limits without the maintainer's approval. Hand-written includes a list that a Claude session writes item by item for the work at hand. Copy only ORC mechanics text that matches the book. Never copy AoN's own additions (rewritten cross-references, summaries, tables) or Reserved lore that AoN hosts by its own arrangement with Paizo.
 4. **No Paizo art, logos or trade dress.** No images copied from books or from paizo.com, no hotlinked Paizo images, and no styling that imitates Paizo products. Only unmodified Community Use Package assets are allowed.
 5. **Free and ungated.** No paywalls, accounts, email capture or other gates.
 6. **Privacy.**
    - No analytics, telemetry, error-reporting SDKs, ad scripts, third-party fonts or CDNs.
-   - No new network origins: the app may only contact `'self'` and `goodmustache.github.io`.
+   - No new network origins: the app may only contact `'self'` and `goodmustache.github.io`. The local `aon-check` command may read `2e.aonsrd.com` within AON-002.
    - Inspect new dependencies for phone-home behavior.
 7. **Companion scope.** Telescope calculates the character's values and tracks state the player enters. It doesn't adjudicate outcomes against the GM's numbers, and it doesn't run NPCs or encounters.
 

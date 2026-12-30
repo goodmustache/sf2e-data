@@ -13,7 +13,7 @@ Versioned, machine-readable Starfinder Second Edition game data, authored as YAM
 - `tools/`: TypeScript tooling (load, validate, bundle, attribution, extract, corpus), run directly by Bun; book titles in `tools/extract/books.yaml`.
 - `scripts/`, `test/`: scripts and their tests (Apache-2.0); `.github/workflows/publish.yml` runs the release scripts.
 - `docs/specs/`: living specs (`data-pipeline.md`, `release.md`, …); `docs/versioning.md` covers releases.
-- `raw/`: local extraction output; `raw/corpus/` is the rules corpus (`<book>/blocks.jsonl`, `toc.md`, per-section pages) built by `bun run extract`. Gitignored, never committed.
+- `raw/`: local extraction output; `raw/corpus/` is the rules corpus (`<book>/blocks.jsonl`, `toc.md`, per-section pages) built by `bun run extract`. Gitignored, never committed. `raw/aon/` holds the lists, cached pages and results of `bun run aon-check` ([docs/specs/aon-check.md](docs/specs/aon-check.md)).
 
 Record shapes follow the schema version pinned in `package.json`; see `sources/README.md`.
 
@@ -29,10 +29,11 @@ Specified in [DATA-001](docs/specs/data-pipeline.md) (one file per entity, id `<
 - **Verbatim text is mechanics only.** Lore, flavor, story, dialogue and setting description are Reserved Material: leave them out or paraphrase them. Proper nouns appear only as names and descriptive references. Boons keep their official names and ids.
 - **Extraction output goes to `raw/`.** Book text comes from `raw/corpus/<book>/blocks.jsonl`. Compare it against AoN (next rule) before reviewing it, keep the comparison report in `raw/` too, and review both before anything moves into `sources/`.
 - **Use as much official text as possible, confirmed against Archives of Nethys** (AoN, https://2e.aonsrd.com). The book is the source of truth. For every mechanics text block:
-  - Compare the book text with the matching AoN page after normalizing whitespace, PDF hyphenation and line or page breaks, curly quotes, dashes and action glyphs. AoN rewrites the book's page cross-references ("see page 23") as links or chapter and step names; treat those as matching, but store the book's own wording.
+  - Compare the book text with the matching AoN page as [docs/specs/aon-check.md](docs/specs/aon-check.md) sets out.
   - **Match:** store it as `TEXT_ORIGIN_VERBATIM_ORC`, using the book's wording with AoN's rendering for layout clean-up only, with the book page in `page`. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
-  - **Differs:** store the book text as `TEXT_ORIGIN_VERBATIM_ORC` and log the difference; it may be an errata or FAQ change to triage.
+  - **Differs:** check the book text against the PDF, then store it as `TEXT_ORIGIN_VERBATIM_ORC` and log the difference; it may be an errata or FAQ change to triage.
   - **Paraphrase** only Reserved Material and text that can't be verified.
+  - Text that AoN lacks, or that wasn't compared, is stored as `TEXT_ORIGIN_VERBATIM_ORC` only after a check against the PDF, and the pull request says so.
   - Aim for the most `TEXT_ORIGIN_VERBATIM_ORC` coverage, tracked per release. AoN is never the source of a text the book doesn't contain.
 - **Pathfinder data is limited to a list.** The Pathfinder Player Core is read only for the entries listed in `tools/extract/books.yaml` ([EXTRACT-045](docs/specs/extraction.md), [DATA-042](docs/specs/data-pipeline.md)). An entry joins the list only when a Starfinder book names it; `namedIn` records where.
 - Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
@@ -54,6 +55,7 @@ bun run spec:check            # spec traceability
 bun run extract [--pdfs <dir>] [--out <dir>] [--force]   # build raw/corpus/ from the PDFs
 bun run corpus find|grep|blocks|show|page|cite|errata|check-citations   # read the corpus; -e takes several queries, --brief/--width shorten; cite prints the Rules: line
 bun run extract:verify        # check the built corpus
+bun run aon-check --list <file> | <corpus id> <url>… [--refresh | --offline] [--show]   # compare corpus text with its AoN pages (limits: AON-002)
 bun run reserved:sweep [--check]   # recompute reserved-terms.yaml from raw/corpus (pins kept); --check only reports
 bun run guard                 # no PDFs/raw tracked, legal notices present
 bun run release:check         # package.json version vs. tags and CHANGELOG.md
@@ -76,14 +78,14 @@ bun run checks                # spec:check, release:check, lint, typecheck, vali
 
 - **Never commit source PDFs** or raw extraction output (`*.pdf`, `raw/`). The books live in `Starfinder PDFs/` beside the repo checkouts. Hooks and CI gate: GUARD-001, GUARD-004, [DATA-006](docs/specs/data-pipeline.md), [DATA-022](docs/specs/data-pipeline.md).
 - **Read rules from the corpus** (`raw/corpus/`); PDFs are the fallback for tables, icons and `needsReview` blocks.
-  - Never paste corpus text into repos, issues or PRs; a block's `class` is a heuristic, not legal clearance.
+  - Never paste corpus text, AoN text or `raw/aon/` reports into repos, issues or PRs; a block's `class` is a heuristic, not legal clearance.
   - Never read the PDF folder's `Supplement/` subfolder (`extract` skips it via books.yaml `skipDirs`).
   - Society scenario PDFs contribute only their Chronicle Sheet pages (pages with a Chronicle Code); never extract or read the other pages, except that a scenario's ORC attribution may be read from any page.
   - Run from a linked worktree, `bun run extract` still writes the main checkout's `raw/corpus/`; copy that folder first if you need the old one.
   - A PDF added to the folder has its date (`YYYY-MM-DD`) in the filename when it is an errata, FAQ or web page, and one saved from the web carries its source URL in its metadata.
 - **Never edit `guard-git/`** (a subtree shared with the other repos), and never run `bun install` in it. CI's `bun scripts/guard-git-drift.mjs` checks it is the tree of a guard-git tag; the maintainer pulls releases with `git subtree pull -S` (`guard-git/README.md`).
 - **Legal.** Keep the Paizo Community Use Policy notice, the ORC notice and attribution in `LEGAL.md` verbatim. Mechanics text may be reproduced verbatim under ORC, with attribution; Reserved Material (proper nouns beyond names, lore, flavor, story, dialogue, art, trade dress) can't be copied. No Paizo art, logos or trade dress.
-- **Free, with no tracking.** No analytics, telemetry, ads, accounts, gates, third-party fonts or CDNs. No network origins beyond `'self'` and `goodmustache.github.io`.
+- **Free, with no tracking.** No analytics, telemetry, ads, accounts, gates, third-party fonts or CDNs. The app, the published site and the data contact no network origins beyond `'self'` and `goodmustache.github.io`. Of the local tools, only `bun run aon-check` reads a third-party rules site: Archives of Nethys, within the limits of AON-002. Development and release tools (`git`, `gh`, `bun install`) are outside this origin limit, not outside the ban on tracking. Any other new origin needs the maintainer's approval.
 - **Companion, not a game engine.** Telescope calculates the character's numbers with breakdowns and tracks state the player enters; it doesn't adjudicate outcomes or run encounters or NPCs.
 - **Never force-push `main`.** On a pull request branch, `git push --force-with-lease` may replace pushed commits, never plain `--force`. Push only when the user asks.
 - `docs/superpowers/**` are dated cycle records, not current behaviour; `docs/specs` wins on conflict.

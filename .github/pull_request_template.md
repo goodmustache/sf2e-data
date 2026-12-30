@@ -13,7 +13,7 @@
 - [ ] Living spec(s) in `docs/specs/` updated **before** code
 - [ ] `spec-gap-audit` run: IN SYNC, or skipped because no source file and no requirement changed
 - [ ] `legal-check` run if game data, UI text, branding, network calls or dependencies changed
-- [ ] No new network origins, analytics, or tracking
+- [ ] No new network origins (AON-002 covers `aon-check`), analytics, or tracking
 
 ## Extended merge description
 
