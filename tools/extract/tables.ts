@@ -2,6 +2,7 @@
 import { unionBbox } from "./geometry.ts";
 import { inlineMcids, joinItems, kidsInOrder, walkChildren } from "./join.ts";
 import type {
+  Bbox,
   ProfileSettings,
   RawPage,
   StructNode,
@@ -173,23 +174,27 @@ export function pageTables(
     if (isTraits || (oneRow && nested)) {
       const cells = [...all];
       const extra: TextItem[] = [];
+      let text = "";
       if (para && !absorbed.has(para)) {
         absorbed.add(para);
         const m: number[] = [];
         inlineMcids(para, m);
         extra.push(...itemsOf(m));
-        const t = joinItems(extra, settings);
-        if (isTraitText(t)) cells.push(t);
+        text = joinItems(extra, settings);
+        if (isTraitText(text)) cells.push(text);
         else extra.length = 0;
       }
       const traits = cells.map((c) => c.trim()).filter((c) => c !== "");
-      return wrap({
+      const line: Unit = {
         ...base,
         role: "TraitLine",
         text: traits.join(" "),
         cells: [traits],
         bbox: unionBbox([...used, ...extra]),
-      });
+      };
+      if (extra.length > 0)
+        absorbedText.set(line, { text, bbox: unionBbox(extra) });
+      return wrap(line);
     }
 
     const width = Math.max(0, ...rows.map((r) => r.cells.length));
@@ -241,8 +246,20 @@ export function pageTables(
   return out;
 }
 
+/** The inline text of its `P` that a trait line of `pageTables` absorbed, and where it is printed. */
+const absorbedText = new WeakMap<Unit, Pick<Unit, "text" | "bbox">>();
+
+const contains = (outer: Bbox, inner: Bbox): boolean =>
+  outer[0] <= inner[0] &&
+  outer[1] <= inner[1] &&
+  outer[2] >= inner[2] &&
+  outer[3] >= inner[3];
+
 const isTable = (u: Unit): boolean =>
   u.role === "Table" && u.cells !== undefined;
+/** A Table unit of `joinPage`, which `spliceTables` replaces. */
+const isPlaceholder = (u: Unit): boolean =>
+  u.role === "Table" && u.cells === undefined;
 
 /** A table's own caption from `pageTables`: its structPath ends in "Table" then "before" or "after". */
 function isTableCaption(u: Unit): boolean {
@@ -338,8 +355,8 @@ function canMerge(a: Unit, b: Unit): boolean {
  * Replaces each `Table` placeholder of `joined` (from `joinPage`) with the next unit of `tables`
  * from the same page, in order [EXTRACT-014]; a placeholder with no table left is dropped, as is a
  * table with no rows (its captions stay, before and after the table's place). A `TraitLine` that came from a Table nested in a `P` also removes the `P`'s
- * own unit directly before the placeholder when that unit's text is the trait line's trailing
- * text (the inline sibling the table absorbed).
+ * own unit when the trait line absorbed its text: the unit directly before the placeholder, or the first one after it
+ * that is no placeholder. A neighboring paragraph that only reads the same is printed elsewhere, and stays.
  */
 export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
   const queue = [...tables];
@@ -348,8 +365,10 @@ export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
     u !== undefined &&
     u.role === "Caption" &&
     u.structPath[u.structPath.length - 1] === where;
-  for (const u of joined) {
-    if (u.role !== "Table" || u.cells !== undefined) {
+  let absorbed: Unit | undefined;
+  for (const [n, u] of joined.entries()) {
+    if (u === absorbed) continue;
+    if (!isPlaceholder(u)) {
       out.push(u);
       continue;
     }
@@ -369,16 +388,19 @@ export function spliceTables(joined: Unit[], tables: Unit[]): Unit[] {
       t.role === "TraitLine" &&
       u.structPath[u.structPath.length - 1] === "P"
     ) {
-      const prev = out[out.length - 1];
-      if (
-        prev &&
-        prev.role === "P" &&
-        prev.pdfPage === u.pdfPage &&
-        prev.text !== "" &&
-        prev.structPath.join("/") === u.structPath.slice(0, -1).join("/") &&
-        t.text.endsWith(` ${prev.text}`)
-      )
-        out.pop();
+      const own = absorbedText.get(t);
+      const isAbsorbed = (x: Unit | undefined): boolean =>
+        x !== undefined &&
+        own !== undefined &&
+        x.role === "P" &&
+        x.pdfPage === u.pdfPage &&
+        x.structPath.join("/") === u.structPath.slice(0, -1).join("/") &&
+        x.text === own.text &&
+        contains(own.bbox, x.bbox);
+      let next = n + 1;
+      while (joined[next] && isPlaceholder(joined[next] as Unit)) next++;
+      if (isAbsorbed(out[out.length - 1])) out.pop();
+      else if (isAbsorbed(joined[next])) absorbed = joined[next];
     }
     out.push(...before);
     if (!(t.role === "Table" && (t.cells ?? []).length === 0)) out.push(t);

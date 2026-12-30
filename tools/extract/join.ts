@@ -256,6 +256,22 @@ export function joinPage(
     };
   };
 
+  /** A leaf's block children before its first own text (a trait table atop its paragraph): they are read before it. */
+  const leadingBlocks = (node: StructNode): StructNode[] => {
+    const lead: StructNode[] = [];
+    for (const k of kidsInOrder(node)) {
+      if ("child" in k && isStructChild(k.child)) {
+        lead.push(k.child);
+        continue;
+      }
+      const own: number[] = [];
+      if ("mcid" in k) own.push(k.mcid);
+      else inlineMcids(k.child, own, true);
+      if (joinItems(itemsOfMcids(own, byMcid), settings) !== "") break;
+    }
+    return lead;
+  };
+
   let sects = 0;
   const walk = (node: StructNode, path: string[], enclosing?: number): void => {
     const sect = node.role === "Sect" ? ++sects : enclosing;
@@ -274,8 +290,11 @@ export function joinPage(
       inlineMcids(node, mcids);
       const items = itemsOfMcids(mcids, byMcid);
       const unit = make(node.role, path, items, sect);
+      const lead = leadingBlocks(node);
+      for (const c of lead) walk(c, childPath, sect);
       if (unit.text !== "") units.push(unit);
-      for (const c of walkChildren(node)) walk(c, childPath, sect);
+      for (const c of walkChildren(node).slice(lead.length))
+        walk(c, childPath, sect);
       return;
     }
     // Own MCIDs and consecutive inline children, in /K order, form one run; a structural child ends it.

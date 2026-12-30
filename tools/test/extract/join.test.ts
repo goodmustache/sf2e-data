@@ -246,6 +246,48 @@ describe("joinPage", () => {
       "see page 4 now",
     ]);
   });
+  it("[EXTRACT-009] a leaf's block children before its first own text are read before it, the others after it", () => {
+    const cell = (mcid: number): StructNode =>
+      node("Table", [], [node("TR", [], [node("TD", [mcid])])]);
+    const order = (p: StructNode, own: TextItem[]): string[] =>
+      joinPage(
+        {
+          pdfPage: 1,
+          width: 600,
+          height: 800,
+          items: [],
+          struct: node("Root", [], [p]),
+        },
+        [it_("CELL", { mcid: 9 }), ...own],
+        settings,
+      ).map((u) => u.text || u.role);
+    const lamp = it_("The lamp glows.", { mcid: 1 });
+    const span = node("Span", [1]);
+    expect(order(node("P", [], [cell(9), span]), [lamp])).toEqual([
+      "Table",
+      "The lamp glows.",
+    ]);
+    expect(order(node("P", [1], [cell(9)], [1]), [lamp])).toEqual([
+      "Table",
+      "The lamp glows.",
+    ]);
+    expect(order(node("P", [], [span, cell(9)]), [lamp])).toEqual([
+      "The lamp glows.",
+      "Table",
+    ]);
+    // A blank run before the table is no text; a second table after the text stays after it.
+    expect(
+      order(node("P", [0], [cell(9), span, node("Div", [2])], [0]), [
+        it_(" ", { mcid: 0 }),
+        lamp,
+        it_("Oil it daily.", { mcid: 2 }),
+      ]),
+    ).toEqual(["Table", "The lamp glows.", "Oil it daily."]);
+    // A table inside a Span is the leaf's own text.
+    expect(
+      order(node("P", [], [node("Span", [], [cell(1)]), cell(9)]), [lamp]),
+    ).toEqual(["The lamp glows.", "Table"]);
+  });
   it("[EXTRACT-009] a non-leaf node's own MCIDs and inline children join in /K order around a block child", () => {
     const page: RawPage = {
       pdfPage: 1,
@@ -349,6 +391,11 @@ describe("joinPage", () => {
           node("P", [0]),
           node("Sect", [], [node("P", [1]), node("Table", [])]),
           node("Sect", [], [node("P", [2], [node("Span", [3])])]),
+          node(
+            "Sect",
+            [],
+            [node("P", [4], [node("Table", []), node("Table", [])], [1])],
+          ),
         ],
       ),
     };
@@ -357,6 +404,7 @@ describe("joinPage", () => {
       it_("b", { mcid: 1 }),
       it_("c", { mcid: 2 }),
       it_("d", { mcid: 3 }),
+      it_("e", { mcid: 4 }),
     ];
     expect(joinPage(page, kept, settings).map((u) => [u.text, u.sect])).toEqual(
       [
@@ -364,6 +412,9 @@ describe("joinPage", () => {
         ["b", 1],
         ["", 1],
         ["cd", 2],
+        ["", 3],
+        ["e", 3],
+        ["", 3],
       ],
     );
   });
@@ -516,7 +567,7 @@ describe("joinPage", () => {
     expect(texts.some((t) => t.includes("tinkered"))).toBe(true);
     const trait = units.findIndex((u) => u.role === "P" && u.text === "TOOL");
     expect(trait).toBeGreaterThanOrEqual(0);
-    expect(units[trait + 1]).toMatchObject({ role: "Table", text: "" });
+    expect(units[trait - 1]).toMatchObject({ role: "Table", text: "" });
     expect(texts.some((t) => t.includes("well-made"))).toBe(true);
     expect(texts.some((t) => t.includes("lamp glows"))).toBe(true);
     expect(texts.some((t) => t.startsWith("The lamp"))).toBe(true);
