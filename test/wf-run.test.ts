@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// wf/run.mjs: the child environment, child processes, the test lock, scratch directories (GUARD-036) and Vitest's output (GUARD-047).
+// wf/run.mjs: the child environment, child processes, the test lock, scratch directories (GUARD-036), the shell check (GUARD-039) and Vitest's output (GUARD-047).
 import {
   execFileSync,
   spawn,
@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
+  checkShell,
   childEnv,
   failures,
   gh,
@@ -128,6 +129,42 @@ describe("childEnv [GUARD-036]", () => {
     "BUN_INSPECT_PRELOAD",
   ])("[GUARD-036] throws on %s in extra", (name) => {
     expect(() => childEnv({ [name]: "x" })).toThrow(name);
+  });
+});
+
+describe("checkShell [GUARD-039]", () => {
+  it("[GUARD-039] says whether the shell can read the text, without running it", () => {
+    const made = join(tempDir("wf-run-"), "made");
+    expect(checkShell("sh", `echo >'${made}'\n`)).toEqual({
+      code: 0,
+      stderr: "",
+    });
+    expect(existsSync(made)).toBe(false);
+    const broken = checkShell("sh", "echo '\n");
+    expect(broken.code).toBeGreaterThan(0);
+    expect(broken.stderr).not.toBe("");
+  });
+
+  it("[GUARD-039] builds the shell's env by name", () => {
+    const bin = tempDir("wf-run-");
+    writeFileSync(join(bin, "bash"), "#!/usr/bin/env sh\nenv >&2\n", {
+      mode: 0o755,
+    });
+    vi.stubEnv("PATH", `${bin}:${process.env.PATH}`);
+    vi.stubEnv("SOMETHING_ELSE", "1");
+    const { stderr } = checkShell("bash", "");
+    expect(stderr).toContain("DO_NOT_TRACK=1\n");
+    expect(stderr).not.toContain("SOMETHING_ELSE");
+  });
+
+  it("[GUARD-039] gives the code of a shell that quotes a very long line", () => {
+    const { code } = checkShell("bash", `echo ) ${"a".repeat(8_000_000)}\n`);
+    expect(code).toBeGreaterThan(0);
+  });
+
+  it("[GUARD-039] gives a null code when the shell can't be started", () => {
+    vi.stubEnv("PATH", tempDir("wf-run-"));
+    expect(checkShell("bash", "").code).toBeNull();
   });
 });
 
