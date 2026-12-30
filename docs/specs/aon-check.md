@@ -109,26 +109,29 @@ owner: goodmustache
   - **Problems.** Each of these is `differs`, with a note that says why: a statistic that AoN shows and no row or block of the item holds, two rows that disagree, an unknown column, a row of the wrong width, and an empty cell. Rows that are equal in every cell count as one.
 
 - **[AON-012]** Each cell of a row is compared with AoN's field of the same meaning, by a fixed list of column names. A column that holds two statistics, such as "HP (BT)", is compared as two. The level compares with the page's heading, and category and type with AoN's fields of those names.
-  - Beyond AON-006, only these forms are equal: "N" and "N credits" in a price, and "ft." and "feet" in a distance, also in a Speed Penalty and in traits.
-  - Traits compare as a set, each together with its value, because AoN sorts them in another order. When a piece may belong to another trait's value, the cell is compared as printed, order included.
-  - An AoN statistic without a book cell is `differs`. A book value without an AoN field is `book-only` and the item isn't confirmed.
+  - Beyond AON-006, only these forms are equal: "N" and "N credits" in a price, "ft." and "feet" in a distance, also in a Speed Penalty and in traits, and "4" and "+4" in a Dex Cap. AoN's dash is equal to 0 in its Upgrades field and in the Upgrades column of its grade table, and nowhere else.
+  - Traits compare as a set, each together with its value, because AoN sorts them in another order. The order means nothing while every value is a single number, bonus, distance or die, or one word in parentheses, such as "tracking +1", "volley 30 ft.", "deadly d8" or "area (cone)". When two or more traits hold a value and one of them is a letter, another word or a list, or when a piece may belong to another trait's value ("capacity 4, 6"), the cell is compared as printed, order included.
+  - An AoN statistic without a book cell is `differs`, and so is a level in the page's heading that no heading, row or grade line of the item gives. A book value without an AoN field is `book-only` and the item isn't confirmed.
   - A dash in the book without an AoN field is only a note, except in Bulk, Price, Reload and Hands, where a dash has a meaning ("negligible", "can't be bought"): there it is `book-only` and the item isn't confirmed.
   - A statistic that the book prints both in the item's text and in a table must agree with AoN in both places.
   - Each result names the table's block, the row and the column. A field that was compared with a cell is not also reported as unused, nor noted as a labelled field of the page.
   - A kind of item whose layout on AoN the tool doesn't know is `differs`.
   - AON-009 applies to rows with these changes. Reserved terms are looked for in the item's row, not in the whole table. Errata linked to a row of the item are noted like those linked to the entry. The results also store the kind and `textSha` of every table that was used, an improvement table of another book included, and of every block whose note defined a mark. They are stale when one of these changes or the item uses others. For a block id, a statistic or grade table of the page that these rules cover is never a note.
 
-- **[AON-013]** The grades of an item pair one to one with AoN's, whether AoN prints them under headings of their own or as rows of a grade table. A different set of grades is `differs`, and a cell matches only under its own grade.
+- **[AON-013]** The grades of an item pair one to one with AoN's, whether AoN prints them under headings of their own or as rows of a grade table. A field "Type" under a grade's heading that holds anything but the grade is a statistic. A different set of grades is `differs`, and a cell matches only under its own grade.
   - **Printed grades win.** The book's grade lines ("Type …; Level …; Price …") are used before any improvement table, also where the two disagree. An item with such lines takes nothing from the improvement tables, except a specific shield of Tech Core, whose other grades do. A "Grade" line that only names a grade, such as "Grade superior knife", states the starting grade.
   - **Improvement tables.** Otherwise the higher grades of a weapon, armor or shield are computed from the three improvement tables, for armor, shields and weapons. Only Player Core prints them, and they serve the items of every book:
 
-    | Statistic                                                     | Value at a higher grade                                                                              |
-    | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-    | Price, upgrades, AC bonus, Hardness, HP, BT                   | the item's own value plus the difference between the table's rows; a dash in the Commercial row is 0 |
-    | Level, number of damage dice, tracking value, resilient value | the table's value                                                                                    |
-    | Bulk and every other statistic                                | unchanged                                                                                            |
+    | Statistic                                                         | Value at a higher grade                                                                                                          |
+    | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+    | Price of armor                                                    | the table's total price for armor that starts at commercial; for other armor no total is certain, so it is `differs` with a note |
+    | Price of a weapon or shield; upgrades, AC bonus, Hardness, HP, BT | the item's own value plus the difference between the table's rows; a dash in the Commercial row is 0                             |
+    | Level, number of damage dice, tracking value, resilient value     | the table's value                                                                                                                |
+    | Bulk and every other statistic                                    | unchanged                                                                                                                        |
 
-    So an item that costs 450 at its starting grade costs 1,100 at the next when the table's totals are 350 and 1,000.
+    So a weapon that costs 450 at its starting grade costs 1,100 at the next when the table's totals are 350 and 1,000. The weapon and shield tables say in a note that their totals leave out the base item's price (Player Core 267 and 251).
+
+    AoN's upgrade price of a grade is compared with the price step that the table prints for it, not with a difference of totals. The starting grade has a dash there.
 
   - **Starting grade.** It comes from the row's name, the table's header, a "Grade" line, or level 0, which is commercial. Anything else, such as a grade named only in prose, is uncertain and `differs`. So is a named grade that doesn't fit the item's level and its tracking or resilient value.
   - An item whose base weapon is in another book is `differs`.
@@ -142,6 +145,7 @@ owner: goodmustache
 ## Limits
 
 - A kind of equipment whose AoN layout the tool doesn't know reports `differs`; its numbers are checked by hand.
+- A grenade reports `differs`: the tool doesn't know the column "Critical" of its table, and AoN gives the damage only in its text, so the row's damage stays `book-only`.
 - An item whose base weapon is in another book, and one whose starting grade is stated only in prose or doesn't fit its level, report `differs`.
 - Class and ancestry statistic boxes (Hit Points, boosts, key attribute) are worded differently on AoN and mostly report `differs`.
 - Creature abilities that the book prints as "As <creature>, but …" are written out on AoN and report `differs`.
