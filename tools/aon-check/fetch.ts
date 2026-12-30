@@ -23,10 +23,9 @@ export interface Net {
 
 /** Changed only with the maintainer's approval (AON-002). */
 export const LIMITS = {
-  gapMs: 5_000,
-  perRun: 25,
-  perDay: 100,
-  dayMs: 86_400_000,
+  /** Between the starts of two requests: 120 a minute. */
+  gapMs: 500,
+  perRun: 300,
   timeoutMs: 20_000,
   maxBytes: 5_000_000,
   serverErrorWaitMs: 3_600_000,
@@ -99,12 +98,8 @@ const appendLog = (store: Store, entry: LogEntry) => {
   appendFileSync(logPath(store), `${JSON.stringify(entry)}\n`);
 };
 
-/** Why `count` more requests may not be sent now, or undefined. */
-function refusal(
-  log: LogEntry[],
-  now: number,
-  count: number,
-): string | undefined {
+/** Why no request may be sent now, or undefined. */
+function refusal(log: LogEntry[], now: number): string | undefined {
   if (log.some(({ at }) => at > now)) return LATER;
   for (const { at, status } of log) {
     if (status === undefined) continue;
@@ -116,11 +111,6 @@ function refusal(
     if (now - at < wait)
       return `AoN answered ${status}: no request before ${new Date(at + wait).toISOString()}`;
   }
-  const sent = log.filter(
-    ({ at, status }) => status === undefined && now - at < LIMITS.dayMs,
-  ).length;
-  if (sent + count > LIMITS.perDay)
-    return `${count} pages to request after ${sent} in the last 24 hours: the limit is ${LIMITS.perDay}`;
   return undefined;
 }
 
@@ -189,15 +179,12 @@ function freeLock(path: string, net: Net): void {
   rmSync(path, { force: true });
 }
 
-/** Waits until `LIMITS.gapMs` have passed since the last line of the log. Throws when the clock goes back. */
-async function pace(
-  log: LogEntry[],
-  net: Net,
-  isFirst: boolean,
-): Promise<void> {
-  const last = log.reduce((max, { at }) => Math.max(max, at), -Infinity);
-  // The previous answer has just arrived, so its whole gap is due even if the clock has jumped.
-  if (!isFirst) await net.sleep(LIMITS.gapMs);
+/** Waits until `LIMITS.gapMs` have passed since the last request of the log. Throws when the clock goes back. */
+async function pace(log: LogEntry[], net: Net): Promise<void> {
+  const last = log.reduce(
+    (max, { at, status }) => (status === undefined ? Math.max(max, at) : max),
+    -Infinity,
+  );
   for (let i = 0; i < MAX_SLEEPS; i++) {
     const now = net.now();
     if (now < last) throw new Error(LATER);
@@ -322,21 +309,26 @@ async function requestAll(
     throw new Error(
       `${needed.length} pages to request: the limit is ${LIMITS.perRun} in a run`,
     );
-  const check = (log: LogEntry[], count: number) => {
-    const reason = refusal(log, net.now(), count);
+  const check = (log: LogEntry[]) => {
+    const reason = refusal(log, net.now());
     if (reason) throw new Error(reason);
   };
   let sent = 0;
+  // A timer that starts with each request, so a clock that jumps ahead can't shorten the gap.
+  let gap: Promise<void> | undefined;
   for (const [i, url] of needed.entries()) {
     try {
+      await gap;
       const log = readLog(store);
-      check(log, needed.length - i);
-      await pace(log, net, sent === 0);
-      check(log, needed.length - i);
+      check(log);
+      await pace(log, net);
+      check(log);
       const at = net.now();
       appendLog(store, { at, key: url.key });
       sent++;
-      pages.set(url.key, await requestPage(store, url, net, at));
+      const answer = requestPage(store, url, net, at);
+      if (i + 1 < needed.length) gap = net.sleep(LIMITS.gapMs);
+      pages.set(url.key, await answer);
     } catch (e) {
       if (sent === 0) throw e;
       return `${url.key}: ${errorForLog(e)}`;
