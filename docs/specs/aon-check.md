@@ -1,5 +1,5 @@
 ---
-status: implemented
+status: draft
 owner: goodmustache
 ---
 
@@ -62,15 +62,15 @@ owner: goodmustache
   - Printed name of a run-in paragraph: "Name:" is compared with the heading, the rest with the text.
   - Punctuation at the end of a labelled field is ignored in two cases: one comma or semicolon before another field, degrees of success included; and a run of full stops, commas and semicolons at the end of the block or before another labelled field that isn't a degree of success. Everywhere else, as before a paragraph, a list item or an ability's name and at the end of a degree of success, it is compared as printed.
 
-  Everything else is compared as printed: every word, digit, sign, die, unit and hyphen, punctuation and case inside prose, and an icon's kind and presence.
+  Everything else is compared as printed: every word, digit, sign, die, unit and hyphen, punctuation and case inside prose, and an icon's kind and presence. The cells of a shared table have a few more equal forms (AON-012).
 
-- **[AON-007]** Blocks and segments are aligned in printed order. A block matches when it equals one or more whole neighbouring segments. Part of a segment is never enough, a segment is used once, and an equal segment out of order is `differs`, marked `moved`.
+- **[AON-007]** Blocks and segments are aligned in printed order. A block matches when it equals one or more whole neighbouring segments. Only AON-014 splits a block. Part of a segment is never enough, a segment is used once, and an equal segment out of order is `differs`, marked `moved`.
   - **Joined paragraphs.** Two or more neighbouring blocks also match when their texts, joined by one space in printed order, equal exactly one whole paragraph of the page. Each of these blocks must be plain text, of kind `rules`, `flavor` or `sidebar`: any other kind, such as a heading, trait line, table, caption, map label, list or degree of success, ends the run, and so do a bullet and another grade. No page reference may be missing, and closing punctuation is compared as printed. Each block's `match` has a note that says so. When all of these blocks also match without joining, that is preferred.
   - **Field order.** Within one unbroken run of labelled fields, a label may be in another place when it is a known statistic or activation label (`SORTABLE_LABELS`) and occurs once under its heading; a run that repeats any label keeps its order. A heading, an ability's name or an activation ends the run, so a field never moves to another ability. Repeated labels and degrees of success keep the printed order and stay with their ability.
-  - **Grades.** In an item with grades, a block matches only under its own grade. The book's "Type …; Level …; Price …" line compares with the grade's heading and fields; one line that covers several of AoN's grades is `differs`.
+  - **Grades.** In an item with grades, a block matches only under its own grade. The book's "Type …; Level …; Price …" line compares with the grade's heading and fields; one such line that covers several of AoN's grades is `differs`. A paragraph that covers several grades follows AON-014, and a row with a grade AON-013.
   - **Headings** compare name, level and actions by their parsed parts, not as words: "3rd" is "Level 3". Two differences are only a note: "2" against "2+", and Upgrade, Augmentation or Crystal in the book against Item on AoN. Any other level or type is a difference; Cantrip against Spell is a rule.
-  - **Traits** compare as a set of whole traits with their values ("tether 30 ft."), split at commas outside brackets, and as one string when a trait's own value holds commas ("switchable A, B, or C"). When two or more traits hold a value, the lines compare as printed, order included. A value on one side only is `differs`, marked `trait-value`.
-  - **Tables** compare each cell with its column heading and row label, so swapped headings are a difference. A table that holds only traits is a trait line.
+  - **Traits** compare as a set of whole traits with their values ("tether 30 ft."), split at commas outside brackets, and as one string when a trait's own value holds commas ("switchable A, B, or C"). When two or more traits hold a value, the lines compare as printed, order included, except in a row of a shared table (AON-012). A value on one side only is `differs`, marked `trait-value`.
+  - **Tables** compare each cell with its column heading and row label, so swapped headings are a difference. A table that holds only traits is a trait line. A shared table isn't a block of the item: its rows follow AON-011 to AON-013.
   - Each of these prevents a `match`: a changed digit, die, sign, unit, hyphen, comma or capital in prose; a removed "not"; another, missing or extra action icon; a changed, added or removed trait or trait value; swapped sentences; the effects of two grades swapped, or one moved to the next grade; a grade's field that differs from the common part's; swapped column headings; a dash against an empty cell; a changed level, also on the second of two headings; a degree of success swapped between two abilities; and a Frequency, Trigger or Requirements field moved to the next ability.
 
 - **[AON-008]** A block whose only differences are page references is `match-ref`, and the report lists each reference. The accepted forms are exact:
@@ -81,7 +81,7 @@ owner: goodmustache
 
   On the AoN side the reference may be missing, or be replaced by words that are all in the book's own reference. The words left keep the book's order and its parentheses, and at least one of them must name something (not only "see" or "page"). Several pages are read as a reference only in rising order, and a list that ends in "and N" only before punctuation or the end, because N may count something. Any other link text is `differs`, as is anything added that holds a number, and any change beside a reference. "(needing a DC 40 test, as described on page 12)" holds a rule and is not a reference. A missing whole sentence, a chapter, a title alone, or a block that is only a reference stays `differs`.
 
-- **[AON-009]** Every block is compared and reported, whatever its class or kind, because rules text is sometimes classed `reserved` or read as a caption or map label.
+- **[AON-009]** Every block is compared and reported (rows of shared tables as in AON-012), whatever its class or kind, because rules text is sometimes classed `reserved` or read as a caption or map label.
   - Results: `match`, equal after normalizing; `match-ref`, equal but for the listed page references; `differs`, with a word diff against the closest segment; `book-only`, no similar segment on the page; `aon-only`, a segment that no block used; `wrong-page`, `no-page` and `placeholder`, not compared because identity failed, the page couldn't be read, or a nested action's page wasn't listed. `aon-only` text was lost by the extraction, is Reserved Material or is AoN's own addition: look it up in the PDF, never copy it.
   - Each result shows the block's class and every `reserved-terms.yaml` term in its text (DATA-016), also one printed all in capitals, and an entry's results store the kind and `textSha` of each of its blocks in order. Stored results of every book, whichever books the run checks, are reported as stale, and no longer as confirmed, when a later extraction changes a block's text, kind or place, adds or removes a block, or drops the entry. Results made in the current run are fresh.
   - An entry is confirmed when at least one block matched and all its results other than notes are `match` or `match-ref`. These are notes:
@@ -101,14 +101,53 @@ owner: goodmustache
 
 - **[AON-010]** Only `tools/aon-check/fetch.ts` reaches the network. The request function, clock and sleep are passed in, so tests don't wait and make no request, except to a server they start on 127.0.0.1 to prove that the runtime sends no request twice. Tests use invented pages and blocks only. The command adds no dependency: pages are parsed with Bun's `HTMLRewriter`.
 
+- **[AON-011]** Weapons, armor, shields and gear print their statistics as rows of shared tables. The rows of an item, whether it is named by entry id or block id, are found in its own book and kept apart from its blocks.
+  - **Tables.** Only a table whose header consists of known equipment columns counts, from a fixed list. Lists of feats, creatures and hazards share names with entries and are never used.
+  - **Name.** A row belongs to the item when its first cell is "Name", "Name, grade" or "Name (grade)". A variant or a quantity, such as "(handheld)" or "(10)", is part of the row's identity and never dropped. A row that names the item in another form is `differs`.
+  - **Header.** The columns come from the nearest header row above, also when a header is repeated in mid-table. Category and type ("Martial", "Ranged") come from the nearest band row (a row with one filled cell that names them), else from the table's header, else from the section's heading. When none gives them, the row is `differs`.
+  - **Footnote marks.** A mark is removed only when a note defines it, in the same table or in the next table or block under the same heading. A mark whose note states a trait, such as a "T" for tech, is a statistic and is compared as that trait. In the AC Bonus column a digit after the second bonus is a mark, so "+3/+42" is +3/+4 with note 2. Anywhere else a digit after a digit stays.
+  - **Problems.** Each of these is `differs`, with a note that says why: a statistic that AoN shows and no row or block of the item holds, two rows that disagree, an unknown column, a row of the wrong width, and an empty cell. Rows that are equal in every cell count as one.
+
+- **[AON-012]** Each cell of a row is compared with AoN's field of the same meaning, by a fixed list of column names. A column that holds two statistics, such as "HP (BT)", is compared as two. The level compares with the page's heading, and category and type with AoN's fields of those names.
+  - Beyond AON-006, only these forms are equal: "N" and "N credits" in a price, and "ft." and "feet" in a distance, also in a Speed Penalty and in traits.
+  - Traits compare as a set, each together with its value, because AoN sorts them in another order. When a piece may belong to another trait's value, the cell is compared as printed, order included.
+  - An AoN statistic without a book cell is `differs`. A book value without an AoN field is `book-only` and the item isn't confirmed.
+  - A dash in the book without an AoN field is only a note, except in Bulk, Price, Reload and Hands, where a dash has a meaning ("negligible", "can't be bought"): there it is `book-only` and the item isn't confirmed.
+  - A statistic that the book prints both in the item's text and in a table must agree with AoN in both places.
+  - Each result names the table's block, the row and the column. A field that was compared with a cell is not also reported as unused, nor noted as a labelled field of the page.
+  - A kind of item whose layout on AoN the tool doesn't know is `differs`.
+  - AON-009 applies to rows with these changes. Reserved terms are looked for in the item's row, not in the whole table. Errata linked to a row of the item are noted like those linked to the entry. The results also store the kind and `textSha` of every table that was used, an improvement table of another book included, and are stale when one of them changes or the item uses other tables. For a block id, a statistic or grade table of the page that these rules cover is never a note.
+
+- **[AON-013]** The grades of an item pair one to one with AoN's, whether AoN prints them under headings of their own or as rows of a grade table. A different set of grades is `differs`, and a cell matches only under its own grade.
+  - **Printed grades win.** The book's grade lines ("Type …; Level …; Price …") are used before any improvement table, also where the two disagree. An item with such lines takes nothing from the improvement tables, except a specific shield of Tech Core, whose other grades do. A "Grade" line that only names a grade, such as "Grade superior knife", states the starting grade.
+  - **Improvement tables.** Otherwise the higher grades of a weapon, armor or shield are computed from the three improvement tables, for armor, shields and weapons. Only Player Core prints them, and they serve the items of every book:
+
+    | Statistic                                                     | Value at a higher grade                                                                              |
+    | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+    | Price, upgrades, AC bonus, Hardness, HP, BT                   | the item's own value plus the difference between the table's rows; a dash in the Commercial row is 0 |
+    | Level, number of damage dice, tracking value, resilient value | the table's value                                                                                    |
+    | Bulk and every other statistic                                | unchanged                                                                                            |
+
+    So an item that costs 450 at its starting grade costs 1,100 at the next when the table's totals are 350 and 1,000.
+
+  - **Starting grade.** It comes from the row's name, the table's header, a "Grade" line, or level 0, which is commercial. Anything else, such as a grade named only in prose, is uncertain and `differs`. So is a named grade that doesn't fit the item's level and its tracking or resilient value.
+  - An item whose base weapon is in another book is `differs`.
+  - Any row or cell of AoN's grade table that wasn't compared keeps the item from being confirmed.
+
+- **[AON-014]** A paragraph of the book that covers several grades may be split where AoN prints its parts under the grades' headings.
+  - It is split only at the ends of sentences, and only when every piece equals one whole AoN paragraph, in printed order, with nothing left over in the block. A period inside an abbreviation such as "ft." doesn't end a sentence.
+  - The first piece stands in the common part or under a grade it names. Each later piece names its grade and stands under that grade's heading on AoN.
+  - The `match` has a note that says so. When the whole paragraph also matches without splitting, that is preferred. When any condition fails, the paragraph is `differs`.
+
 ## Limits
 
-- Base weapons, armor and shields print their statistics as rows of shared tables, in a different form from AoN's fields. Their descriptions can be checked by block id; their numbers are checked by hand.
+- A kind of equipment whose AoN layout the tool doesn't know reports `differs`; its numbers are checked by hand.
+- An item whose base weapon is in another book, and one whose starting grade is stated only in prose or doesn't fit its level, report `differs`.
 - Class and ancestry statistic boxes (Hit Points, boosts, key attribute) are worded differently on AoN and mostly report `differs`.
 - Creature abilities that the book prints as "As <creature>, but …" are written out on AoN and report `differs`.
-- A background's training line, a run-in paragraph that names several grades, and vehicles and hazards may be worded or split differently and report `differs`.
+- A background's training line, a run-in paragraph that names several grades in one sentence, and vehicles and hazards may be worded or split differently and report `differs`.
 - The layout of afflictions, factions, settlements and starship scenes on AoN is unknown. An unknown layout gives `differs`, not a wrong `match`.
-- An item with grades that the book prints as a run-in paragraph reports `differs`: the block id doesn't cover the grade lines after it, and AoN prints a sentence about a later grade below the grades.
+- An item with grades that the book prints as a run-in paragraph reports `differs`: the block id doesn't cover the grade lines after it.
 - AoN adds text to some entries that the book prints elsewhere or not at all: a condition's sidebar rules, an ancestry's mechanics, names and heritages, and a class's key terms. It stays `aon-only`.
 - An action that AoN prints as an activation has its traits in parentheses and an "Effect" label, and reports `differs`.
 - An ancestry's or class's sections are mostly entries of their own and are checked by their own ids; one check of the whole page is rarely confirmed.
