@@ -94,12 +94,12 @@ const improvements = [
       "Weapon Improvements",
       "Grade|Level|Total Value1|Damage Dice|Traits",
       "Commercial|0|–|1|–",
-      "Tactical|2|300 credits|1|Tracking +1",
-      "Advanced|4|900 credits|2|Tracking +1",
-      "Superior|10|9,000 credits|2|Tracking +2",
-      "Elite|12|19,000 credits|3|Tracking +2",
-      "Ultimate|16|90,000 credits|3|Tracking +3",
-      "Paragon|19|300,000 credits|4|Tracking +3",
+      "Tactical|3|300 credits|1|Tracking +1",
+      "Advanced|5|800 credits|2|Tracking +1",
+      "Superior|9|7,000 credits|3|Tracking +2",
+      "Elite|13|19,000 credits|3|Tracking +3",
+      "Ultimate|17|60,000 credits|5|Tracking +3",
+      "Paragon|18|210,000 credits|6|Tracking +5",
       "1 Add the price of the weapon.||||",
     ],
     ["Gear", "Weapons"],
@@ -110,12 +110,12 @@ const improvements = [
       [
         "Grade|Level|Total Price|Traits",
         "Commercial|0|—|—",
-        "Tactical|5|900 credits|—",
-        `Advanced|8|2,000 credits|${kind === "Armor" ? "Resilient +1" : "—"}`,
-        `Superior|11|9,000 credits|${kind === "Armor" ? "Resilient +1" : "—"}`,
-        `Elite|14|20,000 credits|${kind === "Armor" ? "Resilient +2" : "—"}`,
-        `Ultimate|18|80,000 credits|${kind === "Armor" ? "Resilient +2" : "—"}`,
-        `Paragon|20|300,000 credits|${kind === "Armor" ? "Resilient +3" : "—"}`,
+        "Tactical|4|900 credits|—",
+        `Advanced|9|2,000 credits|${kind === "Armor" ? "Resilient +1" : "—"}`,
+        `Superior|12|7,000 credits|${kind === "Armor" ? "Resilient +2" : "—"}`,
+        `Elite|13|21,000 credits|${kind === "Armor" ? "Resilient +2" : "—"}`,
+        `Ultimate|16|60,000 credits|${kind === "Armor" ? "Resilient +3" : "—"}`,
+        `Paragon|19|210,000 credits|${kind === "Armor" ? "Resilient +5" : "—"}`,
       ],
       ["Gear", `${kind} Improvements`],
     ),
@@ -761,7 +761,7 @@ describe("findRows: grades", () => {
       row: 3,
       grade: "Tactical",
       statistics: [
-        { label: "Level", value: "2" },
+        { label: "Level", value: "3" },
         { label: "Total Value", value: "300 credits" },
         { label: "Damage Dice", value: "1" },
         { label: "Traits", value: "Tracking +1" },
@@ -821,7 +821,7 @@ describe("findRows: grades", () => {
     expect(prose?.problems).toEqual(["nothing states the starting grade"]);
     const two = find(
       itemOf("Glowblade", ["Price 950 credits; Grade advanced glowblade"]),
-      [bare("Glowblade (tactical)|2|950|2d4 S|Tracking +1")],
+      [bare("Glowblade (tactical)|3|950|2d4 S|Tracking +1")],
     );
     expect(two).not.toHaveProperty("start");
     expect(two?.problems).toEqual([
@@ -871,11 +871,11 @@ describe("findRows: grades", () => {
 
   it("[AON-013] keeps the item's own grade lines and no improvement table", () => {
     const item = itemOf("Glowblade", [
-      "Type tactical; Level 3; Price 1,280 credits",
+      "Type tactical; Level 3; Price 1,270 credits",
       "It hums.",
-      "Type superior; Level 11; Price 9,530 credits; Critical blinded, then dazzled",
+      "Type superior; Level 10; Price 9,310 credits; Critical blinded, then dazzled",
     ]);
-    const rows = find(item, [bare("Glowblade (tactical)|3|1,280|2d4 S|Agile")]);
+    const rows = find(item, [bare("Glowblade (tactical)|3|1,270|2d4 S|Agile")]);
     expect(rows).toEqual({
       family: "weapon",
       rows: [expect.objectContaining({ grade: "tactical" })],
@@ -885,15 +885,15 @@ describe("findRows: grades", () => {
           grade: "tactical",
           statistics: [
             { label: "Level", value: "3" },
-            { label: "Price", value: "1,280 credits" },
+            { label: "Price", value: "1,270 credits" },
           ],
         },
         {
           block: "own-3",
           grade: "superior",
           statistics: [
-            { label: "Level", value: "11" },
-            { label: "Price", value: "9,530 credits" },
+            { label: "Level", value: "10" },
+            { label: "Price", value: "9,310 credits" },
             { label: "Critical", value: "blinded, then dazzled" },
           ],
         },

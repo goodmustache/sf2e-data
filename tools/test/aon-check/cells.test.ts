@@ -810,7 +810,7 @@ const WEAPON_STEPS = improvements([
       Level: "0",
       "Upgrade Price": "—",
       "Total Value": "—",
-      Upgrades: "1",
+      Upgrades: "2",
       "Damage Dice": "1",
       Traits: "—",
     },
@@ -818,10 +818,10 @@ const WEAPON_STEPS = improvements([
   [
     "Tactical",
     {
-      Level: "2",
-      "Upgrade Price": "+350 credits",
-      "Total Value": "350",
-      Upgrades: "1",
+      Level: "3",
+      "Upgrade Price": "+240 credits",
+      "Total Value": "240",
+      Upgrades: "2",
       "Damage Dice": "1",
       Traits: "Tracking +1",
     },
@@ -829,33 +829,33 @@ const WEAPON_STEPS = improvements([
   [
     "Advanced",
     {
-      Level: "4",
-      "Upgrade Price": "+650 credits",
-      "Total Value": "1,000",
-      Upgrades: "2",
-      "Damage Dice": "2",
-      Traits: "Tracking +1",
+      Level: "7",
+      "Upgrade Price": "+910 credits",
+      "Total Value": "1,150",
+      Upgrades: "5",
+      "Damage Dice": "3",
+      Traits: "Tracking +3",
     },
   ],
 ]);
 const WEAPON: Values = {
-  "Item Level": "2",
-  Price: "450",
+  "Item Level": "3",
+  Price: "310",
   Damage: "1d8 F",
   Bulk: "1",
   Hands: "2",
-  Upgrades: "1",
+  Upgrades: "2",
   "Weapon Traits": "Tech, tracking +1",
 };
 const WEAPON_PAGE = (): RowPart[] => [
-  heading("2+"),
+  heading("3+"),
   part(traits("tracking +1", "Tech")),
   ...fields({
-    Price: "450 credits",
+    Price: "310 credits",
     Damage: "1d8 F",
     Bulk: "1",
     Hands: "2",
-    Upgrades: "1",
+    Upgrades: "2",
   }),
 ];
 const WEAPON_COLUMNS = [
@@ -868,8 +868,8 @@ const WEAPON_COLUMNS = [
   "Tracking",
 ];
 const WEAPON_CELLS = [
-  ["Tactical Zap", "2", "—", "450 credits", "1", "1d8", "+1"],
-  ["Advanced Zap", "4", "+650 credits", "1100 credits", "2", "2d8", "+1"],
+  ["Tactical Zap", "3", "—", "310 credits", "2", "1d8", "+1"],
+  ["Advanced Zap", "7", "+910 credits", "1220 credits", "5", "3d8", "+3"],
 ];
 const improved = (
   family: "weapon" | "armor" | "shield",
@@ -900,9 +900,9 @@ describe("[AON-013] grades from an improvement table", () => {
     expect(faults(found)).toEqual([]);
     expect(confirmed(found)).toBe(true);
     expect(found.used).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8]));
-    expect(found.results.find((r) => r.aon === "1100 credits")).toMatchObject({
+    expect(found.results.find((r) => r.aon === "1220 credits")).toMatchObject({
       block: "zq#table-1",
-      book: "1100",
+      book: "1220",
       cell: { row: 3, name: "Zap", column: "Total Price", grade: "Advanced" },
     });
   });
@@ -921,7 +921,7 @@ describe("[AON-013] grades from an improvement table", () => {
     const values = {
       ...WEAPON,
       "Item Level": "0",
-      Price: "30",
+      Price: "40",
       "Weapon Traits": "Tech",
     };
     const parts = [
@@ -931,13 +931,13 @@ describe("[AON-013] grades from an improvement table", () => {
         .slice(2)
         .map((p) =>
           p.segment.field?.label === "Price"
-            ? part(field("Price", "30 credits"))
+            ? part(field("Price", "40 credits"))
             : p,
         ),
       ...gradeTable(WEAPON_COLUMNS, [
-        ["Commercial Zap", "0", "—", "30 credits", "1", "1d8", "—"],
-        ["Tactical Zap", "2", "+350 credits", "380 credits", "1", "1d8", "+1"],
-        ["Advanced Zap", "4", "+650 credits", "1030 credits", "2", "2d8", "+1"],
+        ["Commercial Zap", "0", "—", "40 credits", "2", "1d8", "—"],
+        ["Tactical Zap", "3", "+240 credits", "280 credits", "2", "1d8", "+1"],
+        ["Advanced Zap", "7", "+910 credits", "1190 credits", "5", "3d8", "+3"],
       ]),
     ];
     const found = compareRows(weapon(values, "commercial"), parts);
@@ -946,21 +946,21 @@ describe("[AON-013] grades from an improvement table", () => {
   });
 
   it.each<[number, number, string]>([
-    [0, 1, "3"],
-    [0, 2, "+350 credits"],
-    [0, 3, "451 credits"],
-    [0, 4, "2"],
+    [0, 1, "4"],
+    [0, 2, "+240 credits"],
+    [0, 3, "311 credits"],
+    [0, 4, "3"],
     [0, 5, "2d8"],
     [0, 6, "—"],
-    [1, 1, "5"],
-    [1, 2, "+651 credits"],
-    [1, 2, "650 credits"],
-    [1, 3, "1101 credits"],
-    [1, 3, "1000 credits"],
-    [1, 4, "3"],
-    [1, 5, "3d8"],
-    [1, 5, "2d6"],
-    [1, 6, "+2"],
+    [1, 1, "8"],
+    [1, 2, "+911 credits"],
+    [1, 2, "910 credits"],
+    [1, 3, "1221 credits"],
+    [1, 3, "1150 credits"],
+    [1, 4, "6"],
+    [1, 5, "4d8"],
+    [1, 5, "3d6"],
+    [1, 6, "+4"],
   ])("differs in row %i, column %i, %s", (r, c, value) => {
     const cells = changed(WEAPON_CELLS, r, c, value);
     const found = compareRows(weapon(), [
@@ -988,7 +988,7 @@ describe("[AON-013] grades from an improvement table", () => {
       [
         "Tactical",
         {
-          Level: "5",
+          Level: "4",
           "Improvement Price": "+160 credits",
           "Total Price": "160",
           Upgrades: "1",
@@ -1014,7 +1014,7 @@ describe("[AON-013] grades from an improvement table", () => {
     ];
     const cells = [
       ["Commercial Zap", "0", "—", "20 credits", "—", "+2", "—"],
-      ["Tactical Zap", "5", "+160 credits", "160 credits", "1", "+3", "+1"],
+      ["Tactical Zap", "4", "+160 credits", "160 credits", "1", "+3", "+1"],
     ];
     const page = (c: string[][]) => [
       heading(),
@@ -1051,7 +1051,7 @@ describe("[AON-013] grades from an improvement table", () => {
     const item = improved(
       "armor",
       {
-        "Item Level": "5",
+        "Item Level": "4",
         Price: "200",
         "AC Bonus": "+3",
         Upgrades: "1",
@@ -1059,8 +1059,8 @@ describe("[AON-013] grades from an improvement table", () => {
       },
       improvements([
         ["Commercial", step("0", "—", "—")],
-        ["Tactical", step("5", "+160 credits", "160")],
-        ["Advanced", step("8", "+300 credits", "460")],
+        ["Tactical", step("4", "+160 credits", "160")],
+        ["Advanced", step("9", "+300 credits", "460")],
       ]),
       "tactical",
     );
@@ -1076,12 +1076,12 @@ describe("[AON-013] grades from an improvement table", () => {
     // The table's total, the item's price with the difference or with the step, and the step.
     for (const total of ["460", "500", "300"]) {
       const found = compareRows(item, [
-        heading("5+"),
+        heading("4+"),
         part(traits("Resilient +1")),
         ...fields({ Price: "200", "AC Bonus": "+3", Upgrades: "1" }),
         ...gradeTable(columns, [
-          ["Tactical Zap", "5", "—", "200", "1", "+3", "+1"],
-          ["Advanced Zap", "8", "+300", total, "1", "+3", "+1"],
+          ["Tactical Zap", "4", "—", "200", "1", "+3", "+1"],
+          ["Advanced Zap", "9", "+300", total, "1", "+3", "+1"],
         ]),
       ]);
       expect(faults(found)).toEqual(["differs Total Price Advanced"]);
@@ -1129,18 +1129,18 @@ describe("[AON-013] grades from an improvement table", () => {
       [
         "Tactical",
         {
-          Level: "5",
-          "Upgrade Price": "+750 credits",
-          "Total Value": "750",
-          Hardness: "+3",
-          HP: "+46",
-          BT: "+23",
+          Level: "6",
+          "Upgrade Price": "+410 credits",
+          "Total Value": "410",
+          Hardness: "+5",
+          HP: "+34",
+          BT: "+15",
         },
       ],
     ]);
     const item = improved(
       "shield",
-      { Level: "0", Price: "25", Hardness: "5", HP: "20", BT: "10" },
+      { Level: "0", Price: "30", Hardness: "4", HP: "18", BT: "7" },
       steps,
       "commercial",
     );
@@ -1154,19 +1154,19 @@ describe("[AON-013] grades from an improvement table", () => {
       "BT",
     ];
     const cells = [
-      ["Commercial Zap", "0", "—", "25 credits", "5", "20", "10"],
-      ["Tactical Zap", "5", "+750 credits", "775 credits", "8", "66", "33"],
+      ["Commercial Zap", "0", "—", "30 credits", "4", "18", "7"],
+      ["Tactical Zap", "6", "+410 credits", "440 credits", "9", "52", "22"],
     ];
     const page = (c: string[][]) => [
       heading(),
-      ...fields({ Price: "25", Hardness: "5", "HP (BT)": "20 (10)" }),
+      ...fields({ Price: "30", Hardness: "4", "HP (BT)": "18 (7)" }),
       ...gradeTable(columns, c),
     ];
     expect(faults(compareRows(item, page(cells)))).toEqual([]);
     for (const [c, value] of [
-      [4, "9"],
-      [5, "67"],
-      [6, "32"],
+      [4, "10"],
+      [5, "53"],
+      [6, "21"],
     ] as const)
       expect(
         faults(compareRows(item, page(changed(cells, 1, c, value)))),
