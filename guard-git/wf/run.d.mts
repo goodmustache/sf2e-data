@@ -20,6 +20,10 @@ export function run(
   args?: string[],
   options?: RunOptions,
 ): Promise<Result>;
+export function checkShell(
+  shell: "sh" | "bash",
+  source: string,
+): { code: number | null; stderr: string };
 export function git(args: string[], options?: RunOptions): Promise<string>;
 export function gh(args: string[], options?: RunOptions): Promise<string>;
 export function tryGit(args: string[], options?: RunOptions): Promise<Result>;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the workflow commands share: child processes, the test lock, scratch directories (GUARD-036) and Vitest's output (GUARD-047).
+// What the workflow commands share: child processes, the test lock, scratch directories (GUARD-036), the shell check (GUARD-039) and Vitest's output (GUARD-047).
 // The only module of the commands that reads the environment (GUARD-010).
 import { AsyncLocalStorage } from "node:async_hooks";
 import { spawn, spawnSync } from "node:child_process";
@@ -395,6 +395,21 @@ export function run(cmd, args = [], options = {}) {
       }
     });
   });
+}
+
+/**
+ * Has `shell` read `source` without running it; `code` is null when the shell can't be started. Apart from `run`, so that no
+ * shell is ever the command of a call that takes its arguments from elsewhere.
+ */
+export function checkShell(shell, source) {
+  const { status, stderr } = spawnSync(shell, ["-n"], {
+    env: { ...childEnv() },
+    input: source,
+    encoding: "utf8",
+    // An error quotes the line it is in.
+    maxBuffer: 1 << 26,
+  });
+  return { code: status, stderr: stderr ?? "" };
 }
 
 /** An argument as it is written in an error message. */
