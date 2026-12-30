@@ -114,7 +114,7 @@ beforeAll(async () => {
           fuzzy: false,
         };
         writeFileSync(join(out, "errata.jsonl"), `${JSON.stringify(link)}\n`);
-        return Promise.resolve({ unlinked: [] });
+        return Promise.resolve({ unlinked: [], stale: [] });
       },
     },
   });

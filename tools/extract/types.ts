@@ -265,7 +265,7 @@ export interface Manifest {
   sources: ManifestSource[];
   duplicates: { file: string; sameAs: string }[];
   unlinked: string[];
-  /** The entries of `errata-links.yaml` that match nothing, each `<item> <textSha>` [EXTRACT-023]. */ staleErrataLinks?: string[];
+  /** The stale entries of `errata-links.yaml`, each `<item> <textSha>` [EXTRACT-023]. */ staleErrataLinks?: string[];
   errors: { file: string; message: string }[];
 }
 export interface ErrataLink {
@@ -275,10 +275,11 @@ export interface ErrataLink {
   fuzzy: boolean;
   /** The first cell, as printed, of the one row of the target table that the item is about. */ row?: string;
 }
-/** A target of a hand-kept link: a block id and, for one row of a table, the row's first cell as printed. */
+/** A target of a hand-kept link. */
 export interface ErrataLinkTarget {
-  target: string;
-  row?: string;
+  /** A block id. */ target: string;
+  /** For one row of a table, the row's first cell as printed. */ row?: string;
+  /** A prefix of the target's `textSha`; only a heading target can go without one. */ textSha?: string;
 }
 /** One entry of `errata-links.yaml`: the full list of an item's targets, the first one primary [EXTRACT-023]. */
 export interface ErrataLinkEntry {

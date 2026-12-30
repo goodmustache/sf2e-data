@@ -134,15 +134,23 @@ describe("corpus database", () => {
     expect(q(join(out, "corpus.sqlite"), "SELECT * FROM errata")).toEqual([]);
     writeFileSync(
       join(out, "errata.jsonl"),
-      `${JSON.stringify({ errata: "e", target: "t", primary: true, fuzzy: false })}\n`,
+      [
+        { errata: "e", target: "t", primary: true, fuzzy: false },
+        { errata: "e", target: "u", primary: false, fuzzy: true, row: "Saw" },
+      ]
+        .map((l) => `${JSON.stringify(l)}\n`)
+        .join(""),
     );
     await buildCorpusDb(out, manifest);
     expect(
       q(
         join(out, "corpus.sqlite"),
-        'SELECT errata, target, "primary", fuzzy FROM errata',
+        'SELECT errata, target, "primary", fuzzy, row FROM errata',
       ),
-    ).toEqual([{ errata: "e", target: "t", primary: 1, fuzzy: 0 }]);
+    ).toEqual([
+      { errata: "e", target: "t", primary: 1, fuzzy: 0, row: null },
+      { errata: "e", target: "u", primary: 0, fuzzy: 1, row: "Saw" },
+    ]);
     expect(
       q(join(out, "corpus.sqlite"), "SELECT id, title, kind, file FROM books"),
     ).toEqual([{ id: "tb", title: "Test Book", kind: "core", file: "tb.pdf" }]);

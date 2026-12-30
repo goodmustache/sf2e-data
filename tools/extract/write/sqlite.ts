@@ -10,7 +10,7 @@ const SCHEMA = `
 CREATE TABLE blocks(id TEXT PRIMARY KEY, book TEXT, title TEXT, entry TEXT, kind TEXT, page TEXT, pdf_page INTEGER, headings TEXT, class TEXT, needs_review INTEGER, file TEXT, line INTEGER);
 CREATE VIRTUAL TABLE blocks_fts USING fts5(id UNINDEXED, text, tokenize = 'unicode61 remove_diacritics 2');
 CREATE TABLE entries(id TEXT PRIMARY KEY, book TEXT, name TEXT, aliases TEXT, headings TEXT, page TEXT, file TEXT, line INTEGER);
-CREATE TABLE errata(errata TEXT, target TEXT, "primary" INTEGER, fuzzy INTEGER);
+CREATE TABLE errata(errata TEXT, target TEXT, "primary" INTEGER, fuzzy INTEGER, row TEXT);
 CREATE TABLE books(id TEXT, title TEXT, kind TEXT, file TEXT);
 `;
 
@@ -107,13 +107,19 @@ export async function buildCorpusDb(
       }
     }
     const insErrata = db.prepare(
-      'INSERT INTO errata (errata, target, "primary", fuzzy) VALUES (?,?,?,?)',
+      'INSERT INTO errata (errata, target, "primary", fuzzy, row) VALUES (?,?,?,?,?)',
     );
     for (const l of readLines(
       join(out, "errata.jsonl"),
       (x) => JSON.parse(x) as ErrataLink,
     )) {
-      insErrata.run(l.errata, l.target, l.primary ? 1 : 0, l.fuzzy ? 1 : 0);
+      insErrata.run(
+        l.errata,
+        l.target,
+        l.primary ? 1 : 0,
+        l.fuzzy ? 1 : 0,
+        l.row ?? null,
+      );
     }
     db.exec("COMMIT");
   } catch (e) {

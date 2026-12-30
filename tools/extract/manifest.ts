@@ -49,6 +49,9 @@ export function readManifest(data: string): Manifest | undefined {
           sources: m.sources,
           duplicates: m.duplicates ?? [],
           unlinked: m.unlinked ?? [],
+          ...(m.staleErrataLinks === undefined
+            ? {}
+            : { staleErrataLinks: m.staleErrataLinks }),
           errors: m.errors ?? [],
         }
       : undefined;
