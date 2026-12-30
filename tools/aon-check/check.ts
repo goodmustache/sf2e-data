@@ -8,11 +8,13 @@ import { escapeC1, escapeLine } from "./item.ts";
 import { fillPlaceholders, locate, pageNames } from "./locate.ts";
 import { normalizeLabel } from "./normalize.ts";
 import { parsePage } from "./page.ts";
-import { blockStates } from "./report.ts";
+import { blockStates, sourceStates } from "./report.ts";
+import { rowText, sourcesOf } from "./rows.ts";
 import type {
   BlockResult,
   BookItem,
   ItemResult,
+  LinkedErratum,
   PageModel,
   PageResult,
   PageUrl,
@@ -28,7 +30,7 @@ export interface CheckDeps {
 export interface Check {
   pair: Pair;
   item: BookItem;
-  errata: { id: string; fuzzy: boolean }[];
+  errata: LinkedErratum[];
 }
 
 /** A page is cached whatever it holds, and the notes can't tell a cached one from one just read. */
@@ -151,7 +153,25 @@ async function compareEntry(
   };
 }
 
-/** Adds the state of the entry's blocks, and the address, the linked errata and the Reserved terms that each result shows. */
+/**
+ * The text of the rows that a result is about: the row that it names, else the item's rows in its table; undefined for
+ * a result that is about no row.
+ */
+function rowsText(
+  { block, cell }: BlockResult,
+  item: BookItem,
+): string | undefined {
+  const rows = (item.rows?.rows ?? []).filter(
+    (r) => r.block.id === block && (cell === undefined || r.row === cell.row),
+  );
+  if (rows.length > 0) return rows.map(rowText).join("\n");
+  if (cell === undefined) return undefined;
+  // A row that doesn't name the item, such as one of an improvement table.
+  const table = sourcesOf(item.rows).find((b) => b.id === block);
+  return table?.cells?.[cell.row]?.join("\n");
+}
+
+/** Adds the state of the entry's blocks and tables, and the address, the linked errata and the Reserved terms that each result shows. */
 function annotate(
   result: ItemResult,
   { pair, item, errata: linked }: Check,
@@ -164,12 +184,17 @@ function annotate(
       [text, ...(block.cells ?? []).flat()].join("\n"),
     ]),
   );
+  const sources = sourceStates(item);
   return {
     ...result,
     blocks: blockStates(item),
+    ...(sources && { sources }),
     results: result.results.map((r) => {
       const blockText = r.block === undefined ? undefined : texts.get(r.block);
-      const text = blockText ?? [r.book, r.aon].filter(Boolean).join("\n");
+      const text =
+        (r.cell === undefined ? blockText : undefined) ??
+        rowsText(r, item) ??
+        [r.book, r.aon].filter(Boolean).join("\n");
       const reserved = termsIn(text, deps.terms);
       const url = r.url ?? pair.urls[0]?.href;
       return {

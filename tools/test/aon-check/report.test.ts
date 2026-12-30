@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { escapeForLog } from "../../../scripts/cli.mjs";
 import { checkPairs } from "../../aon-check/check.ts";
 import { loadItem } from "../../aon-check/item.ts";
@@ -9,15 +9,38 @@ import {
   blockStates,
   CLOSING,
   details,
+  sourceStates,
   staleBlocks,
   summary,
   writeDifferences,
   writeResults,
 } from "../../aon-check/report.ts";
-import type { BlockResult, ItemResult } from "../../aon-check/types.ts";
+import type * as ItemModule from "../../aon-check/item.ts";
+import type {
+  BlockResult,
+  ItemResult,
+  ItemRows,
+} from "../../aon-check/types.ts";
 import type { BlockKind } from "../../extract/types.ts";
 import { block } from "../extract/helpers-corpus.ts";
 import { HOSTILE_NAME, tempTree } from "../helpers.ts";
+
+/** The rows that `loadItem` gives an item of an invented corpus, by id. */
+const rowsOf = vi.hoisted(() => new Map<string, ItemRows>());
+vi.mock("../../aon-check/item.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof ItemModule>();
+  return {
+    ...actual,
+    loadItem: (corpus: string, id: string) => {
+      const loaded = actual.loadItem(corpus, id);
+      const rows = rowsOf.get(id);
+      return rows === undefined ? loaded : { ...loaded, rows };
+    },
+  };
+});
+beforeEach(() => {
+  rowsOf.clear();
+});
 
 const NO_ERRATUM = "No linked erratum doesn't mean there is none.";
 
@@ -314,6 +337,160 @@ describe("staleBlocks", () => {
     const bare = { ...wing };
     delete bare.blocks;
     expect(check([bare], [wing1])).toEqual(["test-book/wing"]);
+  });
+});
+
+/** A shared table of an invented book. */
+const table = (textSha: string, id = "test-book/gear#table-1") =>
+  block({
+    id,
+    entry: id.split("#")[0]!,
+    kind: "table",
+    textSha,
+    cells: [
+      ["Name", "Price"],
+      ["Moth Lamp", "4"],
+    ],
+  });
+const rowsIn = (
+  textSha: string,
+  over: { id?: string; improvements?: string } = {},
+): ItemRows => ({
+  rows: [
+    {
+      block: table(textSha, over.id),
+      row: 1,
+      cell: "Moth Lamp",
+      name: "Moth Lamp",
+      statistics: [{ label: "Price", value: "4" }],
+      problems: [],
+    },
+  ],
+  ...(over.improvements !== undefined && {
+    improvements: {
+      block: table(over.improvements, "player-core/gear#table-9"),
+      rows: [],
+    },
+  }),
+  problems: [],
+});
+
+describe("the tables of an item's rows", () => {
+  const moth1: Row = ["test-book/moth#rules-1", "s1"];
+  const ID = "test-book/moth";
+  const corpus = (): string => corpusOf([moth1]);
+  /** The entry as checked with `rows`, then judged with `now`. */
+  const stale = (
+    rows: ItemRows | undefined,
+    now: ItemRows | undefined,
+  ): string[] => {
+    rowsOf.clear();
+    const from = corpus();
+    if (rows !== undefined) rowsOf.set(ID, rows);
+    const loaded = loadItem(from, ID);
+    const sources = sourceStates(loaded);
+    const s = store();
+    writeResults(s, "test-book", [
+      item(ID, [], {
+        blocks: blockStates(loaded),
+        ...(sources !== undefined && { sources }),
+      }),
+    ]);
+    rowsOf.clear();
+    if (now !== undefined) rowsOf.set(ID, now);
+    return staleBlocks(s, from, "test-book");
+  };
+
+  it("[AON-012] gives the kind and textSha of each table used, and nothing without rows", () => {
+    rowsOf.set(ID, rowsIn("t1", { improvements: "i1" }));
+    expect(sourceStates(loadItem(corpus(), ID))).toEqual({
+      "test-book/gear#table-1": "table t1",
+      "player-core/gear#table-9": "table i1",
+    });
+    rowsOf.clear();
+    expect(sourceStates(loadItem(corpus(), ID))).toBeUndefined();
+  });
+
+  it("[AON-012] keeps a result fresh while its tables are the same", () => {
+    expect(stale(rowsIn("t1"), rowsIn("t1"))).toEqual([]);
+    expect(stale(undefined, undefined)).toEqual([]);
+  });
+
+  it("[AON-012] counts a changed table as stale, and names the item", () => {
+    expect(stale(rowsIn("t1"), rowsIn("t2"))).toEqual([
+      "test-book/gear#table-1",
+      ID,
+    ]);
+  });
+
+  it("[AON-012] counts a changed improvement table of another book", () => {
+    expect(
+      stale(
+        rowsIn("t1", { improvements: "i1" }),
+        rowsIn("t1", { improvements: "i2" }),
+      ),
+    ).toEqual(["player-core/gear#table-9", ID]);
+  });
+
+  it("[AON-012] counts an item that uses other tables now", () => {
+    expect(
+      stale(rowsIn("t1"), rowsIn("t1", { id: "test-book/gear#table-2" })),
+    ).toEqual(["test-book/gear#table-1", "test-book/gear#table-2", ID]);
+    expect(stale(rowsIn("t1"), undefined)).toEqual([
+      "test-book/gear#table-1",
+      ID,
+    ]);
+  });
+
+  it("[AON-012] counts a result stored without tables as stale only when the item has rows now", () => {
+    expect(stale(undefined, rowsIn("t1"))).toEqual([
+      "test-book/gear#table-1",
+      ID,
+    ]);
+  });
+});
+
+describe("a result of a row", () => {
+  const priced = item("test-book/moth", [
+    {
+      block: "test-book/gear#table-1",
+      result: "differs",
+      cell: { row: 1, name: "Moth Lamp", column: "Price" },
+      book: "4",
+      aon: "5",
+    },
+    {
+      block: "test-book/gear#table-1",
+      result: "book-only",
+      cell: { row: 1, name: "Moth Lamp", column: "Level", grade: "tactical" },
+      book: "3",
+    },
+    {
+      block: "test-book/gear#table-1",
+      result: "aon-only",
+      cell: { row: 1, name: "Moth Lamp", column: "Bulk" },
+      aon: HOSTILE_NAME,
+    },
+  ]);
+  const lines = [
+    'row "Moth Lamp", column "Price": book "4", AoN "5"',
+    'row "Moth Lamp", column "Level", grade "tactical": book "3", AoN none',
+    `row "Moth Lamp", column "Bulk": book none, AoN ${escapeForLog(HOSTILE_NAME)}`,
+  ];
+
+  it("[AON-012] is shown with its row, column and both values, not as a diff", () => {
+    const shown = details([priced]);
+    for (const line of lines) expect(shown).toContain(`    ${line}`);
+    expect(shown.join("\n")).not.toMatch(/\[-|\{\+/);
+  });
+
+  it("[AON-012] is listed that way in differences.md", () => {
+    const s = store();
+    writeResults(s, "test-book", [priced]);
+    writeDifferences(s);
+    const text = differences(s.root);
+    for (const line of lines) expect(text).toContain(`  - ${line}\n`);
+    expect(text).not.toMatch(/\[-|\{\+/);
   });
 });
 
