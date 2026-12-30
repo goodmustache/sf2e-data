@@ -261,6 +261,72 @@ describe("trait lines and discovery", () => {
     expect(m[0]?.role).toBe("Table");
   });
 
+  /** A table of `rows`, each cell's MCID counted from 0 in reading order, with the items of its filled cells. */
+  const grid = (rows: string[][]): { page: RawPage; kept: TextItem[] } => {
+    let mcid = 0;
+    const kept: TextItem[] = [];
+    const trs = rows.map((r, i) =>
+      node(
+        "TR",
+        [],
+        r.map((str) => {
+          if (str !== "") kept.push(item(str, mcid, 700 - 12 * i));
+          return node("TD", [mcid++]);
+        }),
+      ),
+    );
+    return {
+      page: pageOf(node("Document", [], [node("Table", [], trs)])),
+      kept,
+    };
+  };
+
+  it("[EXTRACT-014] a table of several rows whose filled cells are all traits is a trait line, read row by row", () => {
+    const { page, kept } = grid([
+      ["RARE", "LAMP LIGHT"],
+      ["", "TIER 2"],
+      ["GLOW", ""],
+    ]);
+    const units = pageTables(page, kept, settings);
+    expect(units).toHaveLength(1);
+    expect(units[0]).toMatchObject({
+      role: "TraitLine",
+      text: "RARE LAMP LIGHT TIER 2 GLOW",
+      cells: [["RARE", "LAMP LIGHT", "TIER 2", "GLOW"]],
+      bbox: [10, 676, 50, 710],
+    });
+  });
+
+  it.each([
+    ["a word in small letters", "Lamp"],
+    ["no capital", "12"],
+    ["four words", "A LAMP THAT GLOWS"],
+  ])(
+    "[EXTRACT-014] a table of several rows stays a table when a cell has %s",
+    (_, cell) => {
+      const { page, kept } = grid([
+        ["RARE", "GLOW"],
+        ["LIGHT", cell],
+      ]);
+      expect(pageTables(page, kept, settings)[0]).toMatchObject({
+        role: "Table",
+        cells: [
+          ["RARE", "GLOW"],
+          ["LIGHT", cell],
+        ],
+      });
+    },
+  );
+
+  it("[EXTRACT-014] a table of several rows with only blank cells stays a table", () => {
+    const { page } = grid([
+      ["", ""],
+      ["", ""],
+    ]);
+    const blank = [0, 2].map((m) => item(" ", m, 700));
+    expect(pageTables(page, blank, settings)[0]?.role).toBe("Table");
+  });
+
   it("[EXTRACT-014] every kept item with an MCID on taggedBook p3 lands in at least one unit", async () => {
     const doc = await load();
     const kept = keptOf(doc, 3);
