@@ -1018,6 +1018,26 @@ function noteOf(
   return part.elsewhere ? "under another heading" : undefined;
 }
 
+/** Whether a part is only the title of the grade table below it: no text of its own, and every row in `compared`. */
+function titlesGradeTable(
+  index: number,
+  parts: Part[],
+  compared: ReadonlySet<number>,
+): boolean {
+  const { segment, stretch } = parts[index]!;
+  const title = segment.heading;
+  if (segment.kind !== "heading" || title === undefined) return false;
+  if (title.name !== "Improvements" || !isBare(title)) return false;
+  let end = index + 1;
+  while (compared.has(end) && parts[end]!.stretch === stretch) end++;
+  if (end === index + 1) return false;
+  const next = parts[end]?.segment;
+  return (
+    next === undefined ||
+    (next.heading !== undefined && next.heading.depth <= title.depth)
+  );
+}
+
 interface Outcome {
   result: "differs" | "book-only";
   aon?: string;
@@ -1248,7 +1268,11 @@ function comparePart(
   const namedTwice = outcomes.get(0)?.result === "book-only";
   parts.forEach(({ segment }, p) => {
     if (used.has(p) || rows.used.has(p)) return;
-    const note = noteOf(p, page, item.byBlock, matched, used, namedTwice);
+    const note =
+      noteOf(p, page, item.byBlock, matched, used, namedTwice) ??
+      (titlesGradeTable(p, parts, rows.gradeRows)
+        ? "the heading of the grade table, which was compared"
+        : undefined);
     results.push({
       ...unusedResult(item, segment),
       ...(note !== undefined && { note }),

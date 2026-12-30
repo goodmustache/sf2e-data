@@ -1703,6 +1703,92 @@ describe("an item with rows in shared tables", () => {
     });
   });
 
+  describe("listed by entry id, with a heading above the page's grade table", () => {
+    const weapon = KINDS.weapon!;
+    const TITLE = `<h2 class="title">Improvements</h2>`;
+    const GRADE_TABLE = TITLE + table(...weapon.grades!);
+    const listed = (section: string): Promise<Run> => {
+      const page = pageFor(weapon);
+      expect(page).toContain(GRADE_TABLE);
+      return checked(weapon, weapon, {
+        blocks: [
+          ...entry([["heading", "GLOW MITE"], rules(ABOUT)]),
+          ...tables("manual", { Lamps: weapon.table }),
+        ],
+        list: [{ id: ID, urls: [GEAR] }],
+        pages: { [GEAR]: page.replace(GRADE_TABLE, section) },
+      });
+    };
+    const headingOf = ({ items }: Run, name: string): unknown[] =>
+      items[0]!.results
+        .filter(({ aon }) => aon === name)
+        .map(({ result, note }) => [result, note]);
+
+    it("[AON-013] confirms the item with a note on the heading", async () => {
+      const r = await listed(GRADE_TABLE);
+      expect(faults(r)).toEqual([]);
+      expectConfirmed(r);
+      expect(headingOf(r, "Improvements")).toEqual([
+        ["aon-only", "the heading of the grade table, which was compared"],
+      ]);
+    });
+
+    const [names, ...grades] = weapon.grades!;
+    const cases: [what: string, section: string, name?: string][] = [
+      [
+        "with text between it and the table",
+        TITLE + p(DIM) + table(...weapon.grades!),
+      ],
+      ["with text below the table", GRADE_TABLE + p(DIM)],
+      [
+        "with a section of its own below the table",
+        `${GRADE_TABLE}<h3 class="title">Lamps</h3>${p(DIM)}`,
+      ],
+      [
+        "with another word",
+        GRADE_TABLE.replace("Improvements", "Upgrades"),
+        "Upgrades",
+      ],
+      [
+        "with a further word",
+        GRADE_TABLE.replace("Improvements", "Weapon Improvements"),
+        "Weapon Improvements",
+      ],
+      [
+        "in other capitals",
+        GRADE_TABLE.replace("Improvements", "IMPROVEMENTS"),
+        "IMPROVEMENTS",
+      ],
+      ["without a table", TITLE],
+      ["with another table", TITLE + table(["Lamp", "Glow"], ["Dim", "2"])],
+      [
+        "with another table below the grade table",
+        GRADE_TABLE + table(["Lamp", "Glow"], ["Dim", "2"]),
+      ],
+      [
+        "with a row that the book lacks",
+        TITLE + table(...weapon.grades!, grades[1]!.with(0, "Final Glow Mite")),
+      ],
+      [
+        "with two rows of one grade",
+        TITLE + table(...weapon.grades!, grades[1]!),
+      ],
+      [
+        "with a column that the book lacks",
+        TITLE +
+          table([...names!, "Glow"], ...grades.map((cells) => [...cells, "1"])),
+      ],
+    ];
+    it.each(cases)(
+      "[AON-013] keeps the heading without a note %s",
+      async (_, section, name = "Improvements") => {
+        const r = await listed(section);
+        expectOpen(r);
+        expect(headingOf(r, name)).toEqual([["aon-only", undefined]]);
+      },
+    );
+  });
+
   it("[AON-011] confirms a feat whose name is also in a table of items", async () => {
     const r = await run({
       blocks: [

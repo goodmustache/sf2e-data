@@ -136,6 +136,7 @@ owner: goodmustache
   - **Starting grade.** It comes from the row's name, the table's header, a "Grade" line, or level 0, which is commercial. Anything else, such as a grade named only in prose, is uncertain and `differs`. So is a named grade that doesn't fit the item's level and its tracking or resilient value.
   - An item whose base weapon is in another book is `differs`.
   - Any row or cell of AoN's grade table that wasn't compared keeps the item from being confirmed.
+  - For an item listed by entry id, AoN's heading above the grade table is a note only when it is exactly "Improvements", the table follows it directly, its section holds nothing else, and every cell of the table was compared with a value of the book. Otherwise it stays `aon-only`.
 
 - **[AON-014]** A paragraph of the book that covers several grades may be split where AoN prints its parts under the grades' headings.
   - It is split only at the ends of sentences, and only when every piece equals one whole AoN paragraph, in printed order, with nothing left over in the block. A period inside an abbreviation such as "ft." doesn't end a sentence.
@@ -148,7 +149,6 @@ owner: goodmustache
 - A kind of equipment whose AoN layout the tool doesn't know reports `differs`; its numbers are checked by hand.
 - A grenade reports `differs`: the tool doesn't know the column "Critical" of its table, and AoN gives the damage only in its text, so the row's damage stays `book-only`.
 - An item whose base weapon is in another book, and one whose starting grade is stated only in prose or doesn't fit its level, report `differs`.
-- A weapon, armor or shield that is listed by entry id isn't confirmed when AoN prints a heading above its grade table, because that heading stays `aon-only`. Listed by block id, the heading is a note.
 - Class and ancestry statistic boxes (Hit Points, boosts, key attribute) are worded differently on AoN and mostly report `differs`.
 - Creature abilities that the book prints as "As <creature>, but …" are written out on AoN and report `differs`.
 - A background's training line, a run-in paragraph that names several grades in one sentence, and vehicles and hazards may be worded or split differently and report `differs`.

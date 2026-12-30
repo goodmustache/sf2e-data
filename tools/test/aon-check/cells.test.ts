@@ -511,6 +511,7 @@ describe("[AON-012] an item without rows", () => {
     expect(compareRows(item, gearPage())).toEqual({
       results: [],
       used: new Set(),
+      gradeRows: new Set(),
     });
   });
 

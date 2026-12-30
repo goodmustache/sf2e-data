@@ -38,6 +38,7 @@ export interface RowComparison {
    */
   results: BlockResult[];
   /** Indexes in `parts` of what was compared, whether or not a block had used it. The caller reports none of them again. */ used: Set<number>;
+  /** Indexes in `parts` of the grade table's rows of which every cell was compared with a value of the book. */ gradeRows: Set<number>;
 }
 
 /** What a column or a field means, whatever its label is. */
@@ -445,6 +446,7 @@ function unknownLayout(
 class Comparison {
   readonly results: BlockResult[] = [];
   readonly used = new Set<number>();
+  readonly gradeRows = new Set<number>();
   readonly #item: BookItem;
   readonly #parts: readonly RowPart[];
   readonly #fields: readonly Field[];
@@ -830,16 +832,18 @@ class Comparison {
           normalizeLabel(part.segment.row?.cells[0] ?? "") === name,
       );
       for (const [index] of found) this.used.add(index);
-      if (found.length === 1)
-        this.#gradeRow(
+      if (found.length === 1) {
+        const [index, part] = found[0]!;
+        const whole = this.#gradeRow(
           row,
           grade,
           NEEDED[family],
-          found[0]![1],
+          part,
           (column) => valueAt(own, grades, i, column, family),
           improvements,
         );
-      else
+        if (whole) this.gradeRows.add(index);
+      } else
         this.differs(
           found.length === 0
             ? `the page's grade table has no row "${grade}"`
@@ -849,6 +853,7 @@ class Comparison {
     }
   }
 
+  /** Whether the book gives a value for every cell of the row. */
   #gradeRow(
     row: TableRow,
     grade: string,
@@ -856,7 +861,7 @@ class Comparison {
     { segment, url }: RowPart,
     valueOf: (column: GradeColumn) => string | undefined,
     improvements: Improvements,
-  ): void {
+  ): boolean {
     const { columns, cells } = segment.row!;
     const source = sourceOf(row);
     const page = url !== undefined && { url };
@@ -865,8 +870,9 @@ class Comparison {
         `the page's row "${grade}" has another width than its header`,
         { ...source, book: row.name, aon: segment.text, ...page },
       );
-      return;
+      return false;
     }
+    let whole = true;
     const shown = new Set<GradeColumn>();
     for (const [i, label] of columns.entries()) {
       if (i === 0) continue;
@@ -881,6 +887,7 @@ class Comparison {
       const value =
         column === undefined || shown.has(column) ? undefined : valueOf(column);
       if (column !== undefined) shown.add(column);
+      if (value === undefined) whole = false;
       const equal =
         value !== undefined &&
         sameValue(
@@ -914,6 +921,7 @@ class Comparison {
           result: "book-only",
           book: valueOf(GRADE_COLUMNS.get(normalizeLabel(label))!) ?? "",
         });
+    return whole;
   }
 
   /** Reports a level in the page's heading when neither the entry's heading nor a row or grade line has one. */
@@ -994,16 +1002,16 @@ export function compareRows(
   parts: readonly RowPart[],
 ): RowComparison {
   const comparison = new Comparison(item, parts);
-  const { results, used } = comparison;
+  const { results, used, gradeRows } = comparison;
   const type = item.entryType?.toUpperCase();
   const equipment =
     item.rows !== undefined ||
     (type === undefined
       ? comparison.looksLikeEquipment()
       : EQUIPMENT.has(type));
-  if (!equipment) return { results, used };
+  if (!equipment) return { results, used, gradeRows };
   if (item.rows !== undefined) comparison.withRows(item.rows);
   comparison.headingLevel();
   comparison.leftovers();
-  return { results, used };
+  return { results, used, gradeRows };
 }
