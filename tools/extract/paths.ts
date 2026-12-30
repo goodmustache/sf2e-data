@@ -1465,7 +1465,7 @@ export function buildPaths(
     const besideCaption =
       sidebar !== undefined &&
       (numberLabel
-        ? !inSect || u.sect !== sidebar.sectNo
+        ? u.sect !== sidebar.sectNo
         : (soloArt || art) &&
           (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right));
     if (

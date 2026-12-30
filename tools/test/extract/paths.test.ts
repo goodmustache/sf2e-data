@@ -5784,6 +5784,27 @@ describe("buildPaths number labels and diagram keys", () => {
     expect(find(two, "1")?.role).toBe("P");
   });
 
+  it("[EXTRACT-032] number labels in a box outside every Sect keep the box's path", () => {
+    const placed = buildPaths(
+      [
+        heading(2, "H1", "WICKS"),
+        unit(2, "P", BODY),
+        unit(2, "P", "LAMP CARE", { font: "FixtureSidebar", size: 12 }),
+        unit(2, "P", "Trim the wick each night."),
+        label("1"),
+        label("3 4 5"),
+        label("10 feet"),
+        unit(2, "P", "Keep the oil dry."),
+      ],
+      [...ol, { title: "Sidebar: Lamp Care", pdfPage: 2, children: [] }],
+      config,
+      entry,
+    );
+    expect(captions(placed)).toEqual(["1", "3 4 5", "10 feet"]);
+    for (const text of [...captions(placed), "Keep the oil dry."])
+      expect(find(placed, text)?.headings).toEqual(["Lamp Care"]);
+  });
+
   it("[EXTRACT-039] on a page of number labels, a short line alone in its Sect in a label's font is a name label: a caption", () => {
     const tag = (text: string, sect: number, size = 20): Unit =>
       unit(2, "P", text, {
