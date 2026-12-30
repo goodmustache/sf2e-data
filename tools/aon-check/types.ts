@@ -89,6 +89,7 @@ export interface Statistic {
   /** The column's heading as printed, without a footnote mark; "HP" and "BT" for a column of both. */ label: string;
   /** The cell as printed, without footnote marks. An empty cell is a problem of its row and gives no statistic. */ value: string;
   /** The footnote marks removed from the cell, as printed. */ marks?: string[];
+  /** Traits that only the notes of marks state: the table has no column of traits, or a dash in it. */ fromMarks?: true;
 }
 /** A row of a shared table that names the item (AON-011). */
 export interface TableRow {

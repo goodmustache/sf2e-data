@@ -7,6 +7,7 @@ import {
   normalizePrice,
   sameTraits,
   splitTraits,
+  VALUE_PIECE,
 } from "./normalize.ts";
 import type {
   BlockResult,
@@ -120,7 +121,11 @@ function sameRowTraits(
   if (
     same.equal ||
     !all.every((trait) => !trait.includes(" ") || SINGLE_VALUE.test(trait)) ||
-    all.some((trait) => /^(?:[+-]?\d|d\d)/.test(trait))
+    all.some(
+      (trait) =>
+        VALUE_PIECE.test(normalizeLabel(trait)) ||
+        /^(?:\P{L}|d\d)/u.test(trait),
+    )
   )
     return same;
   // Without the space, a value is part of its trait's name, and no piece can move.
@@ -705,7 +710,7 @@ class Comparison {
 
   /** Compares each statistic with the fields of the grade's groups and of the common part. */
   #statistics(one: Expected, own: readonly string[]): void {
-    for (const { label, value } of one.statistics) {
+    for (const { label, value, fromMarks } of one.statistics) {
       const about = one.about(label);
       const meaning = meaningOf(label);
       if (meaning === undefined) {
@@ -722,7 +727,8 @@ class Comparison {
           field.meaning === meaning &&
           (field.part.group === "" || own.includes(field.part.group)),
       );
-      if (fields.length > 0) this.#cell(meaning, value, about, fields);
+      if (fields.length > 0)
+        this.#cell(meaning, value, about, fields, fromMarks);
       if (
         meaning === "level" &&
         own.length === 0 &&
@@ -738,6 +744,7 @@ class Comparison {
     value: string,
     about: ReturnType<Expected["about"]>,
     fields: readonly Field[],
+    fromMarks = false,
   ): void {
     let mark: BlockResult["mark"];
     const equal = fields.map((field) => {
@@ -745,7 +752,7 @@ class Comparison {
       this.used.add(field.index);
       if (meaning !== "traits")
         return field.unclear !== true && sameValue(meaning, value, field.value);
-      const same = this.#traits(value, field.part);
+      const same = this.#traits(value, field.part, fromMarks);
       mark ??= same.mark;
       return same.equal;
     });
@@ -769,12 +776,16 @@ class Comparison {
     });
   }
 
-  #traits(value: string, part: RowPart): ReturnType<typeof sameTraits> {
+  #traits(
+    value: string,
+    part: RowPart,
+    fromMarks: boolean,
+  ): ReturnType<typeof sameTraits> {
     const book = splitTraits(value).map(normalizeDistance);
     const aon = (part.segment.traits ?? []).map(normalizeDistance);
     const family = this.#item.rows?.family;
-    // These tables only mark a trait or two; the text has them all, and a block of it matched the page's.
-    if (part.used && (family === "gear" || family === "grenade")) {
+    // Marks state a trait or two; the text has them all, and a block of it matched the page's.
+    if (fromMarks && part.used && (family === "gear" || family === "grenade")) {
       const has = book.map((trait) =>
         aon.filter((other) => sameTraits([trait], [other]).equal),
       );

@@ -445,7 +445,12 @@ function rowOf(
     const at = statistics.findIndex(isTraits);
     const column = statistics[at];
     if (column === undefined) {
-      statistics.push({ label: "Traits", value, marks: [mark] });
+      statistics.push({
+        label: "Traits",
+        value,
+        marks: [mark],
+        fromMarks: true,
+      });
       continue;
     }
     const printed = DASH.test(column.value) ? [] : column.value.split(/,\s*/);
@@ -456,6 +461,7 @@ function rowOf(
       ...column,
       value: (stated ? printed : [...printed, value]).join(", "),
       marks: [...new Set([...(column.marks ?? []), mark])],
+      ...(printed.length === 0 ? { fromMarks: true as const } : {}),
     };
   }
 

@@ -385,7 +385,7 @@ describe("findRows: marks", () => {
     });
     expect(row?.statistics.slice(3)).toEqual([
       { label: "Hands", value: "1 or 2", marks: ["*"] },
-      { label: "Traits", value: "tech", marks: ["T"] },
+      { label: "Traits", value: "tech", marks: ["T"], fromMarks: true },
     ]);
     expect(row).not.toHaveProperty("notes");
   });
@@ -403,6 +403,22 @@ describe("findRows: marks", () => {
       label: "Traits",
       value: "Agile, reach, tech",
       marks: ["T"],
+    });
+  });
+
+  it("[AON-011] tells a column of traits that only marks state", () => {
+    const row = find("Glowbox", [
+      tableOf("t", [
+        "Item|Level|Price|Traits",
+        "GlowboxT|1|2*|—",
+        "* This item has the rare find trait. T This item has the tech trait.|||",
+      ]),
+    ])?.rows[0];
+    expect(row?.statistics.at(-1)).toEqual({
+      label: "Traits",
+      value: "tech, rare find",
+      marks: ["T", "*"],
+      fromMarks: true,
     });
   });
 

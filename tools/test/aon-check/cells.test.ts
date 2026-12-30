@@ -394,12 +394,32 @@ describe("[AON-012] a row and the page's statistics", () => {
 });
 
 describe("[AON-012] traits of a row", () => {
-  const compare = (book: string | undefined, aon: string[], used = false) =>
+  const compare = (
+    book: string | undefined,
+    aon: string[],
+    { used = false, fromMarks = false } = {},
+  ) =>
     compareRows(
       itemOf({
         family: "gear",
         rows: [
-          row({ Price: "1", ...(book !== undefined && { Traits: book }) }),
+          row(
+            {},
+            {
+              statistics: [
+                { label: "Price", value: "1" },
+                ...(book === undefined
+                  ? []
+                  : [
+                      {
+                        label: "Traits",
+                        value: book,
+                        ...(fromMarks && { fromMarks }),
+                      },
+                    ]),
+              ],
+            },
+          ),
         ],
         problems: [],
       }),
@@ -456,6 +476,14 @@ describe("[AON-012] traits of a row", () => {
     ["Recoil +1, +2, Tracking +3", ["tracking +3", "+2", "recoil +1"]],
     ["Deadly d8, d10, Recoil 2", ["recoil 2", "d10", "deadly d8"]],
     [
+      "Thrown 20 ft., or 30 ft., Volley 10 ft.",
+      ["thrown 20 ft.", "volley 10 ft.", "or 30 ft."],
+    ],
+    ["Recoil 1, And +2, Tracking +3", ["recoil 1", "tracking +3", "and +2"]],
+    ["Zap (wide), or (thin), Hum 2", ["zap (wide)", "hum 2", "or (thin)"]],
+    ["Recoil 1, F, Tracking +3", ["recoil 1", "tracking +3", "F"]],
+    ["Recoil 1, (thin), Hum 2", ["recoil 1", "hum 2", "(thin)"]],
+    [
       "Switchable A, B, or C, Recoil 2",
       ["recoil 2", "switchable A", "B", "or C"],
     ],
@@ -472,14 +500,19 @@ describe("[AON-012] traits of a row", () => {
   });
 
   it("finds the trait of a mark in a trait line that a block matched", () => {
-    expect(confirmed(compare("tech", ["Consumable", "Tech"], true))).toBe(true);
-    expect(faults(compare("tech", ["Consumable", "Tech"]))).toEqual([
-      "differs Traits",
-    ]);
-    expect(faults(compare("tech", ["Consumable"], true))).toEqual([
-      "differs Traits",
-    ]);
-    expect(faults(compare("tech", ["zap A", "or B", "tech"], true))).toEqual([
+    const both = { used: true, fromMarks: true };
+    const page = ["Consumable", "Tech"];
+    expect(confirmed(compare("tech", page, both))).toBe(true);
+    for (const found of [
+      compare("tech", page, { fromMarks: true }),
+      compare("tech", ["Consumable"], both),
+      compare("tech", ["zap A", "or B", "tech"], both),
+    ])
+      expect(faults(found)).toEqual(["differs Traits"]);
+  });
+
+  it("compares a printed column of traits as a whole", () => {
+    expect(faults(compare("Damp", ["Damp", "Tech"], { used: true }))).toEqual([
       "differs Traits",
     ]);
   });

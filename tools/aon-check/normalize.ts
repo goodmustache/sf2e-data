@@ -102,7 +102,7 @@ export function sameHeading(
 }
 
 /** A piece that belongs to the trait before it, such as "or F" of "switchable A, B, or F" or the 6 of "capacity 4, 6". */
-const VALUE_PIECE = /^(?:(?:and|or) .*|\p{L}|\d.*)$/u;
+export const VALUE_PIECE = /^(?:(?:and|or) .*|\p{L}|\d.*)$/u;
 
 export function sameTraits(
   book: string[],
