@@ -147,3 +147,12 @@
   set:
     kind: caption
     headings: [Tactical Starship Combat, Starship Combat Structure]
+# Two paragraphs about names, which are setting text.
+- entry: tech-core/tech-ancestries/living-hologram/others-probably@p9
+  textSha: "f4dc69b6"
+  set:
+    class: reserved
+- entry: tech-core/tech-ancestries/living-hologram/others-probably@p9
+  textSha: "0fa66f11"
+  set:
+    class: reserved

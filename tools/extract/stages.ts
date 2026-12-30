@@ -5,15 +5,15 @@ import { createHash } from "node:crypto";
 export const STAGE_VERSIONS: Record<string, number> = {
   reader: 2,
   pages: 3,
-  join: 6,
-  paths: 18,
+  join: 7,
+  paths: 19,
   entries: 6,
-  tables: 2,
-  profiles: 5,
-  assemble: 4,
-  classify: 2,
+  tables: 3,
+  profiles: 6,
+  assemble: 5,
+  classify: 3,
   overrides: 1,
-  write: 2,
+  write: 3,
 };
 
 export const STAGE = createHash("sha256")
