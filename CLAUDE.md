@@ -27,14 +27,18 @@ Record shapes follow the schema version pinned in `package.json`; see `sources/R
 Specified in [DATA-001](docs/specs/data-pipeline.md) (one file per entity, id `<id-prefix>.<slug>`, e.g. `feat.quick-reload`), [DATA-003](docs/specs/data-pipeline.md) (`origin` on every text block), [DATA-004](docs/specs/data-pipeline.md) (verbatim `attribution` and `trademarkNotice` per source; run `bun run attribution` after changing a `source.yaml` and commit `ATTRIBUTION.md`) and [DATA-016](docs/specs/data-pipeline.md) (Reserved terms in `reserved-terms.yaml`; add terms when Reserved Material is identified).
 
 - **Verbatim text is mechanics only.** Lore, flavor, story, dialogue and setting description are Reserved Material: leave them out or paraphrase them. Proper nouns appear only as names and descriptive references. Boons keep their official names and ids.
-- **Extraction output goes to `raw/`.** Book text comes from `raw/corpus/<book>/blocks.jsonl`. Compare it against AoN (next rule) before reviewing it, keep the comparison report in `raw/` too, and review both before anything moves into `sources/`.
-- **Use as much official text as possible, confirmed against Archives of Nethys** (AoN, https://2e.aonsrd.com). The book is the source of truth. For every mechanics text block:
-  - Compare the book text with the matching AoN page as [docs/specs/aon-check.md](docs/specs/aon-check.md) sets out.
-  - **Match:** store it as `TEXT_ORIGIN_VERBATIM_ORC`, using the book's wording with AoN's rendering for layout clean-up only, with the book page in `page`. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
-  - **Differs:** check the book text against the PDF, then store it as `TEXT_ORIGIN_VERBATIM_ORC` and log the difference; it may be an errata or FAQ change to triage.
-  - **Paraphrase** only Reserved Material and text that can't be verified.
-  - Text that AoN lacks, or that wasn't compared, is stored as `TEXT_ORIGIN_VERBATIM_ORC` only after a check against the PDF, and the pull request says so.
-  - Aim for the most `TEXT_ORIGIN_VERBATIM_ORC` coverage, tracked per release. AoN is never the source of a text the book doesn't contain.
+- **Extraction output goes to `raw/`.** Book text comes from `raw/corpus/<book>/blocks.jsonl`. Review it before anything moves into `sources/`, and compare questionable text with AoN first (next rule). Comparison reports stay in `raw/` too.
+- **Use as much official text as possible.** The book is the source of truth. Mechanics text is stored as `TEXT_ORIGIN_VERBATIM_ORC` in the book's wording, with the book page in `page`. Aim for the most such coverage, tracked per release.
+  - **Text that isn't questionable** is stored from the corpus without a comparison.
+  - **Questionable text** is compared with Archives of Nethys (AoN, https://2e.aonsrd.com) as [docs/specs/aon-check.md](docs/specs/aon-check.md) sets out. Text is questionable when one of these holds; don't compare whole books or chapters.
+    - Its block is marked `needsReview`, it reads wrong (a broken or misplaced sentence, a glued or split word, a missing or odd action icon), a value looks wrong for its level or beside its neighbors, or a reviewer doubts it.
+    - It takes numbers from a table, such as the statistics of a weapon or armor. Numbers that the tool can't compare are checked against the PDF.
+    - Its entry may hold Reserved words: a term of `reserved-terms.yaml` with `allowAsName: false`, or a proper noun the list lacks.
+  - After the comparison:
+    - **Match:** store it, using AoN's rendering for layout clean-up only. AoN reproduces the book faithfully, typos included, so don't silently fix a typo.
+    - **Differs, or AoN lacks it:** check the book text against the PDF, then store it and log the difference; it may be an errata or FAQ change to triage. The pull request names text that AoN lacks.
+    - **Possibly Reserved words:** that AoN prints a word is evidence, not permission. The pull request names the entry, each word and whether AoN prints it, and the maintainer decides if the verbatim text is allowed. An allowed word is recorded in `reserved-terms.yaml` (DATA-016); until then, paraphrase the text without it.
+  - **Paraphrase** only Reserved Material and text that can't be verified. AoN is never the source of a text the book doesn't contain.
 - **Pathfinder data is limited to a list.** The Pathfinder Player Core is read only for the entries listed in `tools/extract/books.yaml` ([EXTRACT-045](docs/specs/extraction.md), [DATA-042](docs/specs/data-pipeline.md)). An entry joins the list only when a Starfinder book names it; `namedIn` records where.
 - Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
 
