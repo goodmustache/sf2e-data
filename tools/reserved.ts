@@ -414,6 +414,37 @@ export function walkDocument(
   );
 }
 
+/** Every whole-word, case-sensitive occurrence of `term` in one of the `proseVariants`. */
+const wholeWord = (term: string, flags = "gu"): RegExp =>
+  new RegExp(
+    `(?<![\\p{L}\\p{N}])${termPattern(clean(term))}(?![\\p{L}\\p{N}])`,
+    flags,
+  );
+
+/** `termsIn`'s patterns by term: as listed and all in capitals. No `g` flag, so `test` keeps no position between calls. */
+const termPatterns = new Map<string, RegExp[]>();
+
+const patternsOf = (term: string): RegExp[] => {
+  let patterns = termPatterns.get(term);
+  if (!patterns) {
+    patterns = [...new Set([term, term.toUpperCase()])].map((form) =>
+      wholeWord(form, "u"),
+    );
+    termPatterns.set(term, patterns);
+  }
+  return patterns;
+};
+
+/** The listed terms that occur in `text`, as listed or all in capitals, in list order, whatever their `allowAsName`; a term inside a longer allowed name counts too. */
+export function termsIn(text: string, terms: ReservedTerm[]): string[] {
+  const variants = proseVariants(text);
+  return terms
+    .map((t) => t.term)
+    .filter((term) =>
+      patternsOf(term).some((re) => variants.some((v) => re.test(v))),
+    );
+}
+
 /**
  * The scanned-field hits of `json` (a schema-valid `name` document) against the
  * `allowAsName: false` terms. Walks the parsed message by descriptor.
@@ -423,17 +454,12 @@ export function reservedHits(
   json: unknown,
   terms: ReservedTerm[],
 ): { term: string; field: string }[] {
-  const pattern = (term: string): RegExp =>
-    new RegExp(
-      `(?<![\\p{L}\\p{N}])${termPattern(clean(term))}(?![\\p{L}\\p{N}])`,
-      "gu",
-    );
   const banned = terms
     .filter((t) => !t.allowAsName)
-    .map((t) => ({ term: t.term, re: pattern(t.term) }));
+    .map((t) => ({ term: t.term, re: wholeWord(t.term) }));
   const allowed = terms
     .filter((t) => t.allowAsName)
-    .map((t) => pattern(t.term));
+    .map((t) => wholeWord(t.term));
   if (banned.length === 0) return [];
   const spans = (regex: RegExp, text: string): [number, number][] =>
     [...text.matchAll(regex)].map((m) => [m.index, m.index + m[0].length]);
