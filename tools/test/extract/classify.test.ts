@@ -149,10 +149,52 @@ describe("classify", () => {
     ).toMatchObject({ class: "unknown" });
   });
 
+  it("[EXTRACT-020] an empty path in entry.reserved or entry.notReserved covers nothing", () => {
+    const all = { ...entry, reserved: [[]] };
+    expect(classify(block(), ctx({ entry: all }))).toMatchObject({
+      class: "unknown",
+    });
+    const none = { ...entry, reserved: [["Chapter"]], notReserved: [[]] };
+    expect(classify(block(), ctx({ entry: none }))).toMatchObject({
+      class: "reserved",
+    });
+  });
+
   it("[EXTRACT-020] a reservedHeadings level anywhere in the path is reserved 0.7, case ignored", () => {
     expect(
       classify(block({ headings: ["A", "setting lore", "B"] }), ctx()),
     ).toEqual({ class: "reserved", conf: 0.7, basis: "reserved-section" });
+  });
+
+  it("[EXTRACT-020] a path at or below an entry.notReserved path is released: unknown, never orc", () => {
+    const e = {
+      ...entry,
+      reserved: [["Chapter"]],
+      notReserved: [["chapter", " section "]],
+    };
+    for (const headings of [
+      ["Chapter", "Section"],
+      ["Chapter", "Section", "Sub"],
+    ])
+      expect(classify(block({ headings }), ctx({ entry: e }))).toEqual({
+        class: "unknown",
+        conf: 0.3,
+        basis: "default",
+      });
+    for (const headings of [["Chapter"], ["Chapter", "Other"]])
+      expect(classify(block({ headings }), ctx({ entry: e }))).toMatchObject({
+        class: "reserved",
+      });
+  });
+
+  it("[EXTRACT-020] a reservedHeadings level stays reserved under a notReserved path", () => {
+    const e = { ...entry, notReserved: [["Chapter"]] };
+    expect(
+      classify(
+        block({ headings: ["Chapter", "Setting Lore"] }),
+        ctx({ entry: e }),
+      ),
+    ).toMatchObject({ class: "reserved" });
   });
 
   it("[EXTRACT-020] errata and faq items are mixed 0.5", () => {

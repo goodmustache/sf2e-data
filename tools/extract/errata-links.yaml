@@ -1,0 +1,225 @@
+# Names in this file belong to Paizo Inc. and are used as descriptive references under the Paizo Community Use Policy. They are not covered by the Apache-2.0 grant of tools/LICENSE.
+
+# Links of errata, FAQ and blog items that the name rules get wrong or miss [EXTRACT-023]. targets is the item's full list, the
+# first one primary. textSha is the start of the textSha of the item or, for a target that is no heading, of
+# the target.
+
+# The item cites page 57, but the feat it names is printed on page 73: the link follows the name.
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-8
+  textSha: f7c2ee0b47
+  targets:
+    - target: player-core/ancestries-backgrounds/skittermander/skittermander-ancestry-feats/9th-level/all-hands-on-deck@p73#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-41
+  textSha: 23c51944f7
+  targets:
+    - target: player-core/classes/witchwarper/witchwarper-feats/6th-level/predict-outcome@p171#heading-1
+    - target: player-core/classes/witchwarper/witchwarper-feats/8th-level/danger-zone@p171#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-43
+  textSha: 9aa214ffe5
+  targets:
+    - target: player-core/classes/archetypes/solarian/multiclass-solarian-characters/solarian-dedication@p178#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-44
+  textSha: 6e1fa7c0c1
+  targets:
+    - target: player-core/classes/archetypes/solarian/multiclass-solarian-characters/solar-manifestation-expert@p178#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-59
+  textSha: b224e10e3c
+  targets:
+    - target: player-core/equipment/augmentations/implantation#heading-1
+    - target: player-core/equipment/augmentations#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-68
+  textSha: 866f100261
+  targets:
+    - target: player-core/spells/spells/mystic-epiphany-spells/shadow/shadow-snap@p376#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-69
+  textSha: 48fe4779b9
+  targets:
+    - target: player-core/spells/spells/mystic-epiphany-spells/healing/vitality-nova@p376#heading-1
+
+- item: player-core-errata/starfinder-player-core-errata@pdf1#errata-item-70
+  textSha: d332cc9b64
+  targets:
+    - target: player-core/spells/spells/mystic-epiphany-spells/healing/vital-rebirth@p376#heading-1
+
+- item: galaxy-guide-errata/starfinder-galaxy-guide-errata@pdf1#errata-item-4
+  textSha: 6ee1ecc247
+  targets:
+    - target: galaxy-guide/factions-in-the-galaxy/knights-of-golarion/knight-of-golarion/knight-of-golarion-dedication@p117#heading-1
+
+- item: player-core-faq/does-limited-telepathy-allow-for-two-way-conversations@pdf1#faq-item-1
+  textSha: bcc7eb31fa
+  targets:
+    - target: player-core/ancestries-backgrounds/barathu/limited-telepathy@p46#heading-1
+    - target: player-core/ancestries-backgrounds/lashunta/limited-telepathy@p58#heading-1
+    - target: player-core/ancestries-backgrounds/shirren/limited-telepathy@p66#heading-1
+
+- item: player-core-faq/what-can-ancestries-with-multiple-limbs-do-with-inactivate-hands@pdf1#faq-item-1
+  textSha: 5da0654d74
+  targets:
+    - target: player-core/equipment/weapons/weapon-statistics/hands#heading-1
+
+- item: player-core-faq/are-you-limited-to-only-three-manifestations-even-if-you-have-additional-manifestations-from-feats-like-solar-shield@pdf1#faq-item-1
+  textSha: c362b08153
+  targets:
+    - target: player-core/classes/solarian/class-features/solar-manifestations#heading-1
+    - target: player-core/classes/solarian/solarian-feats/1st-level/solar-shield@p143#heading-1
+
+- item: player-core-faq/can-manifestations-like-solar-weapons-be-dropped-or-disarmed@pdf1#faq-item-1
+  textSha: 21eb50dbe0
+  targets:
+    - target: player-core/classes/solarian/class-features/solar-manifestations/solar-weapon#heading-1
+
+- item: player-core-faq/does-primary-fire-use-additional-ammunition-how-does-boost-interact-with-primary-fire-and-auto-fire@pdf1#faq-item-1
+  textSha: b8df9914ce
+  targets:
+    - target: player-core/classes/soldier/class-features/primary-target#heading-1
+    - target: player-core/equipment/weapons/weapon-traits#rules-13
+      textSha: 77b2aabad7
+    - target: player-core/playing-the-game/actions/basic-actions/specialty-basic-actions/auto-fire@p410#heading-1
+
+- item: player-core-faq/how-can-a-soldier-use-primary-target-if-the-area-trait-says-the-weapons-can-only-fire-using-the-area-fire-action-and-those-weapons-have-unwieldy@pdf1#faq-item-1
+  textSha: 6b52fa2f97
+  targets:
+    - target: player-core/classes/soldier/class-features/primary-target#heading-1
+    - target: player-core/equipment/weapons/weapon-traits#rules-7
+      textSha: ea357fc250
+    - target: player-core/equipment/weapons/weapon-traits#rules-49
+      textSha: f787ea72ed
+
+- item: player-core-faq/how-does-auto-fire-work-if-there-are-more-targets-in-the-area-than-ammunition-expended@pdf1#faq-item-1
+  textSha: f9ec1aad15
+  targets:
+    - target: player-core/playing-the-game/actions/basic-actions/specialty-basic-actions/auto-fire@p410#heading-1
+
+- item: player-core-faq/what-happens-when-a-close-quarters-soldier-uses-a-reach-weapon@pdf2#faq-item-1
+  textSha: 1afa80fe79
+  targets:
+    - target: player-core/classes/soldier/class-features/soldier-fighting-style/close-quarters#heading-1
+    - target: player-core/classes/soldier/soldier-feats/1st-level/whirling-swipe@p155#heading-1
+
+- item: player-core-faq/can-a-soldier-use-primary-target-with-grenades-and-grenade-launchers@pdf2#faq-item-1
+  textSha: 5e9503a198
+  targets:
+    - target: player-core/classes/soldier/class-features/primary-target#heading-1
+
+- item: player-core-faq/can-archaic-equipment-get-upgrades-and-runes@pdf2#faq-item-1
+  textSha: e1f2ee523f
+  targets:
+    - target: player-core/equipment/weapons/weapon-traits#rules-6
+      textSha: 40e337de46
+    - target: player-core/equipment/armor/armor-traits#rules-3
+      textSha: 885e15f9e6
+
+- item: player-core-faq/can-we-load-different-types-of-ammunition-into-the-same-magazine-how-do-we-track-which-projectile-is-going-to-fire-next@pdf2#faq-item-1
+  textSha: fec7ce8fbc
+  targets:
+    - target: player-core/equipment/weapons/weapon-statistics/magazine#heading-1
+    - target: player-core/equipment/weapons/weapon-traits#rules-9
+      textSha: ce3be04fd3
+
+- item: player-core-faq/can-i-loot-augmentations@pdf2#faq-item-1
+  textSha: 1e967686d3
+  targets:
+    - target: player-core/equipment/augmentations#heading-1
+    - target: player-core/feats/monster-crafting@p224#heading-1
+
+- item: player-core-faq/can-i-use-jetpacks-and-jump-jets-in-space@pdf2#faq-item-1
+  textSha: cb78ae258b
+  targets:
+    - target: player-core/equipment/armor-upgrades/armor-upgrades/jetpack@p270#heading-1
+    - target: player-core/equipment/armor-upgrades/armor-upgrades/jump-jets@p270#heading-1
+
+- item: winter-2025-errata/ancestries@pdf1#rules-1
+  textSha: fbea29baa1
+  targets:
+    - target: galaxy-guide/ancestries/contemplative/contemplative-heritages/thoughtseeker-contemplative#heading-1
+
+- item: winter-2025-errata/ancestries@pdf1#rules-2
+  textSha: 864d85ec4c
+  targets:
+    - target: galaxy-guide/ancestries/kalo/kalo-ancestry-feats/5th-level/dazzling-glare@p157#heading-1
+
+- item: winter-2025-errata/ancestries@pdf1#rules-4
+  textSha: e3b8087b1e
+  targets:
+    - target: galaxy-guide/ancestries/vlaka/ancestry-feats/9th-level/menacing-snarl@p174#heading-1
+    - target: galaxy-guide/ancestries/vlaka/ancestry-feats/17th-level/unleash-sota-s-flame@p175#heading-1
+
+- item: winter-2025-errata/classes@pdf1#rules-3
+  textSha: 946b588cec
+  targets:
+    - target: player-core/classes/operative/class-features/sharpshooter/aim@p128#heading-1
+    - target: player-core/classes/operative/class-features/operative-s-specialization/striker#heading-1
+    - target: player-core/classes/operative/class-features/operative-s-specialization/sniper#heading-1
+
+- item: winter-2025-errata/classes@pdf1#rules-4
+  textSha: 4bd5b306f4
+  targets:
+    - target: player-core/classes/solarian/class-features/solar-manifestations#heading-1
+    - target: player-core/classes/solarian/class-features/solar-manifestations/solar-weapon#heading-1
+    - target: player-core/classes/solarian/class-features/solar-manifestations/solar-flare#heading-1
+
+- item: winter-2025-errata/classes@pdf1#rules-5
+  textSha: e47193c91e
+  targets:
+    - target: player-core/classes/soldier/class-features/soldier-fighting-style/close-quarters#heading-1
+    - target: player-core/classes/operative/operative-feats/2nd-level/kill-steal@p132#heading-1
+    - target: player-core/classes/soldier/class-features/primary-target#heading-1
+    - target: player-core/classes/soldier/soldier-feats/6th-level/offensive-defense@p158#heading-1
+
+- item: winter-2025-errata/archetypes@pdf2#rules-1
+  textSha: e21c92ea2e
+  targets:
+    - target: player-core/classes/archetypes/solarian/multiclass-solarian-characters/solarian-dedication@p178#heading-1
+
+- item: winter-2025-errata/archetypes@pdf2#rules-2
+  textSha: cd0398e74f
+  targets:
+    - target: galaxy-guide/factions-in-the-galaxy/free-captains/space-pirate/space-pirate-dedication@p111#heading-1
+    - target: galaxy-guide/factions-in-the-galaxy/free-captains/space-pirate/press-gang-the-soul@p111#heading-1
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264#table-2
+      row: Phase cutlass
+      textSha: 128ae7562d
+
+- item: winter-2025-errata/other-rules@pdf2#rules-2
+  textSha: 9235af99bf
+  targets:
+    - target: player-core/equipment/weapons/weapon-traits#rules-13
+      textSha: 77b2aabad7
+
+- item: winter-2025-errata/other-rules@pdf2#rules-3
+  textSha: df64956138
+  targets:
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264#table-2
+      row: Battle ribbon
+      textSha: 128ae7562d
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/melee-weapons@p264#table-2
+      row: Phase cutlass
+      textSha: 128ae7562d
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-2
+      row: Assassin rifle
+      textSha: 273ae13786
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-2
+      row: Shirren-eye rifle
+      textSha: 273ae13786
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-1
+      row: Zero pistol
+      textSha: bbccbf4581
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-2
+      row: Flamethrower
+      textSha: 273ae13786
+    - target: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-2
+      row: Zero cannon
+      textSha: 273ae13786
+    - target: player-core/equipment/grenades/grenades/frag-grenade@p280#heading-1
+
+- item: winter-2025-errata/other-rules@pdf2#rules-4
+  textSha: 148f7d0d24
+  targets:
+    - target: player-core/playing-the-game/exploration-mode/exploration-activities/recharge@p432#heading-1

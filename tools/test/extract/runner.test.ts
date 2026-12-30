@@ -17,7 +17,7 @@ import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testEnv } from "../../../test/helpers/env.ts";
 import { loadConfig } from "../../extract/config.ts";
-import { realOps, type FileOps } from "../../extract/manifest.ts";
+import { readManifest, realOps, type FileOps } from "../../extract/manifest.ts";
 import { build, type BuildDeps } from "../../extract/runner.ts";
 import type {
   BookEntry,
@@ -164,7 +164,7 @@ function makeRig(): Rig {
     },
     linkErrata: () => {
       r.linked += 1;
-      return Promise.resolve({ unlinked: [] });
+      return Promise.resolve({ unlinked: [], stale: [] });
     },
     readOverrides: () => [],
     overridesHash: (id) => r.overrides.get(id) ?? "none",
@@ -263,6 +263,19 @@ describe("incremental build", () => {
     await go();
     await go();
     expect([rig.linked, rig.dbs]).toEqual([2, 2]);
+  });
+
+  it("[EXTRACT-004] linkErrata gets the output folder and the manifest of the build", async () => {
+    const linked: unknown[] = [];
+    rig.deps.linkErrata = (out, manifest) => {
+      linked.push(
+        out,
+        manifest.sources.map((s) => s.id),
+      );
+      return Promise.resolve({ unlinked: [], stale: [] });
+    };
+    await go();
+    expect(linked).toEqual([rig.out, ["alpha", "beta"]]);
   });
 
   it("[EXTRACT-004] a removed PDF's folder and manifest entry are pruned", async () => {
@@ -588,6 +601,23 @@ describe("ids", () => {
     const r = await go();
     expect(rig.dbs).toBe(1);
     expect(r.manifest.errors.map((e) => e.message)).toEqual(["link"]);
+  });
+
+  it("[EXTRACT-023] [EXTRACT-003] the manifest lists the unlinked items and the stale hand-kept links", async () => {
+    rig.deps = {
+      ...rig.deps,
+      linkErrata: () =>
+        Promise.resolve({ unlinked: ["er/e#rules-1"], stale: ["er/x abcd"] }),
+    };
+    await go();
+    const written = readManifest(
+      readFileSync(join(rig.out, "manifest.json"), "utf8"),
+    );
+    expect(written).toMatchObject({
+      unlinked: ["er/e#rules-1"],
+      staleErrataLinks: ["er/x abcd"],
+    });
+    expect(rig.logs).toContain("warning stale errata link entry: er/x abcd");
   });
 });
 

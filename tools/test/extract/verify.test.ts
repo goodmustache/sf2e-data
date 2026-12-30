@@ -290,6 +290,71 @@ describe("extract:verify", () => {
     ).toEqual(["expectations[0].variants: expected a variant count"]);
   });
 
+  it("[EXTRACT-028] verify checks a block's class", () => {
+    const wrong = glow().class === "reserved" ? "unknown" : "reserved";
+    expect(
+      verify(corpus, [
+        { ...good(), class: glow().class },
+        { ...good(), name: "class", class: wrong },
+      ]),
+    ).toEqual({
+      passed: 1,
+      failures: [`class: class expected ${wrong}, got ${glow().class}`],
+    });
+    const schema = (value: unknown): string[] =>
+      validateExpectations({
+        expectations: [{ name: "c", book: "b", find: "x", class: value }],
+      });
+    for (const c of ["orc", "reserved", "mixed", "unknown"])
+      expect(schema(c)).toEqual([]);
+    for (const c of ["lore", 1])
+      expect(schema(c)).toEqual(["expectations[0].class: unknown class"]);
+  });
+
+  it("[EXTRACT-028] verify checks the table row an erratum links to", () => {
+    const path = join(corpus, "errata.jsonl");
+    const before = readFileSync(path, "utf8");
+    const link = {
+      errata: "other-book/e2",
+      target: glow().id,
+      primary: true,
+      fuzzy: false,
+    };
+    writeFileSync(
+      path,
+      `${before}${JSON.stringify({ ...link, row: "Moth lamp" })}\n`,
+    );
+    try {
+      const r = verify(corpus, [
+        { ...good(), erratum: "other-book/e2" },
+        { ...good(), erratum: "other-book/e2", row: "Moth lamp" },
+        { ...good(), name: "row", erratum: "other-book/e2", row: "Moth net" },
+        { ...good(), name: "no row", row: "Moth lamp" },
+      ]);
+      expect(r).toEqual({
+        passed: 2,
+        failures: [
+          'row: erratum other-book/e2 is not linked to row "Moth net"',
+          'no row: erratum other-book/e1 is not linked to row "Moth lamp"',
+        ],
+      });
+    } finally {
+      writeFileSync(path, before);
+    }
+    expect(
+      validateExpectations({
+        expectations: [
+          { name: "a", book: "b", find: "x", erratum: "e", row: "Moth lamp" },
+          { name: "b", book: "b", find: "x", row: "Moth lamp" },
+          { name: "c", book: "b", find: "x", erratum: "e", row: "One. Two" },
+        ],
+      }),
+    ).toEqual([
+      "expectations[1]: row needs erratum",
+      "expectations[2].row: sentence punctuation",
+    ]);
+  });
+
   it("[EXTRACT-028] verify reports a wrong page as a failure", () => {
     const r = verify(corpus, [
       { ...good(), name: "wrong page", page: "9" },
@@ -415,6 +480,23 @@ describe("extract:verify", () => {
         withReserved([["Nowhere"]], ["Hazard Appendix"]),
       ),
     ).toEqual({ passed: 1, failures: ["reserved:fixture-manual:Nowhere"] });
+  });
+
+  it("[EXTRACT-028] verify fails on a notReserved prefix that matches no block of a built book", () => {
+    const cfg: BooksConfig = {
+      ...config,
+      books: [
+        {
+          ...entry,
+          notReserved: [["hazard  APPENDIX"], ["Nowhere Chapter", "Deeper"]],
+        },
+        { ...entry, id: "unbuilt-book", notReserved: [["Nowhere"]] },
+      ],
+      reservedHeadings: [],
+    };
+    expect(verify(corpus, [], [], cfg).failures).toEqual([
+      "notReserved:fixture-manual:Nowhere Chapter / Deeper",
+    ]);
   });
 
   it("[EXTRACT-028] a reservedHeadings level may appear in only one of the built books", () => {

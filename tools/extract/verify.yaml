@@ -361,13 +361,53 @@ expectations:
     image: true
   - name: tech-core-map-page
     book: tech-core
-    id: tech-core/tactical-starship-combat/what-you-ll-need/starship-map#map-label-1
+    id: tech-core/tactical-starship-combat/what-you-ll-need/starship-map#caption-1
     headings: [Tactical Starship Combat, What You’ll Need, Starship Map]
     page: "168"
     pdfPage: 169
-    kind: map-label
+    kind: caption
     textSha: c9b3b579
     image: true
+  - name: planar-rule-released
+    book: gm-core
+    id: gm-core/the-pact-worlds/the-planes/planar-traits/gravity-traits#rules-1
+    headings: [The Pact Worlds, The Planes, Planar Traits, Gravity Traits]
+    page: "182"
+    pdfPage: 183
+    kind: rules
+    class: unknown
+    textSha: e5f5e101
+  - name: tech-core-ancestry-rule-released
+    book: tech-core
+    id: tech-core/tech-ancestries/living-hologram/hp@p9#rules-1
+    headings: [Tech Ancestries, Living Hologram, HP]
+    page: "9"
+    pdfPage: 10
+    kind: rules
+    class: unknown
+    textSha: a5937634
+  - name: living-hologram-names-reserved
+    book: tech-core
+    id: tech-core/tech-ancestries/living-hologram/others-probably@p9#rules-4
+    page: "10"
+    pdfPage: 11
+    kind: rules
+    class: reserved
+    textSha: f4dc69b6
+  - name: galaxy-guide-map-page-text-reserved
+    book: galaxy-guide
+    id: galaxy-guide/welcome-to-the-galaxy/the-birth-of-the-newborn/the-newborn-in-campaigns#rules-1
+    page: "8"
+    pdfPage: 9
+    kind: rules
+    class: reserved
+    textSha: 0bc6f4b3
+  - name: weapon-table-row-erratum
+    book: player-core
+    id: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/ranged-weapons@p265#table-2
+    kind: table
+    erratum: winter-2025-errata/other-rules@pdf2#rules-3
+    row: Flamethrower
   - name: galaxy-guide-map-page-outside-entry
     book: galaxy-guide
     id: galaxy-guide/back-matter@p176#map-label-1

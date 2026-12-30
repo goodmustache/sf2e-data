@@ -18,6 +18,16 @@ books:
     profile: tagged
     reserved:
       - [The Pact Worlds]
+    notReserved:
+      - [The Pact Worlds, The Planes, Planar Traits]
+      - [
+          The Pact Worlds,
+          The Planes,
+          Planar Stat Blocks,
+          Inner Sphere Planes,
+          Plane of Air Plane,
+          Enhanced and Impeded Magic,
+        ]
   4e7f5ec1123b91e4476257ef6e96d8440e49e7f8b99de6bd00d53059a0437485:
     id: alien-core
     title: Starfinder Alien Core

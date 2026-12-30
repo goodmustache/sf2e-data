@@ -425,7 +425,10 @@ export async function build(
   }
 
   try {
-    manifest.unlinked = (await deps.linkErrata(out, manifest)).unlinked;
+    const linked = await deps.linkErrata(out, manifest);
+    manifest.unlinked = linked.unlinked;
+    manifest.staleErrataLinks = linked.stale;
+    for (const s of linked.stale) log(`warning stale errata link entry: ${s}`);
   } catch (e) {
     recordError("(errata)", messageOf(e));
     log(`error errata linking: ${messageOf(e)}`);

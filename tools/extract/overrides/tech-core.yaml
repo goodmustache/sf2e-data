@@ -68,3 +68,91 @@
   textSha: fe2dbd11
   set:
     headings: [Tech Gear, Weapons, Ranged Weapons]
+# The labels of the two diagrams, on pages 168 and 170.
+- entry: tech-core/tactical-starship-combat/what-you-ll-need/starship-map
+  textSha: "f8dceacc"
+  set:
+    kind: caption
+- entry: tech-core/tactical-starship-combat/what-you-ll-need/sensor-map
+  textSha: "44f88243"
+  set:
+    headings: [Tactical Starship Combat, What You’ll Need, Starship Map]
+- entry: tech-core/tactical-starship-combat/areas-on-the-sensor-map
+  textSha: "b1e18c48"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/areas-on-the-sensor-map
+  textSha: "0e4385ad"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/areas-on-the-sensor-map
+  textSha: "e89de0eb"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/areas-on-the-sensor-map
+  textSha: "003a7c3d"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/areas-on-the-sensor-map
+  textSha: "a266d2a7"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "a21bf6c5"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "090ec30f"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "cf6c77da"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "02214080"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "2eb1c000"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "e5cc37e7"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "430cc34b"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "7e84f924"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+- entry: tech-core/tactical-starship-combat/new-rules
+  textSha: "b8f8812e"
+  set:
+    kind: caption
+    headings: [Tactical Starship Combat, Starship Combat Structure]
+# Two paragraphs about names, which are setting text.
+- entry: tech-core/tech-ancestries/living-hologram/others-probably@p9
+  textSha: "f4dc69b6"
+  set:
+    class: reserved
+- entry: tech-core/tech-ancestries/living-hologram/others-probably@p9
+  textSha: "0fa66f11"
+  set:
+    class: reserved

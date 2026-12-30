@@ -207,18 +207,27 @@ function printBlock(ctx: Ctx, row: Row, header: boolean): void {
   if (row["text"] !== "") io.out(cutLines(str(row["text"]), ctx.flags.width));
 }
 
+/** What a link says besides its two ends: its rank, whether its name matched fuzzily and its table row. */
+const linkInfo = (r: Row): Row => ({
+  primary: r["primary"] === 1,
+  fuzzy: r["fuzzy"] === 1,
+  ...(typeof r["row"] === "string" ? { row: r["row"] } : {}),
+});
+
+const linkMarks = (r: Row): string =>
+  `[${r["primary"] === true ? "primary" : "secondary"}]${r["fuzzy"] === true ? " fuzzy" : ""}${r["row"] === undefined ? "" : ` row ${JSON.stringify(r["row"])}`}`;
+
 /** Links whose target is the entry (or section) id or the id of one of its blocks. */
 function errataOf(ctx: Ctx, entry: string, blockIds: string[] = []): Row[] {
   const ids = [entry, ...blockIds];
   const marks = ids.map(() => "?").join(",");
   return all(
     ctx,
-    `SELECT errata, "primary", fuzzy FROM errata WHERE target IN (${marks}) ORDER BY rowid`,
+    `SELECT errata, "primary", fuzzy, row FROM errata WHERE target IN (${marks}) ORDER BY rowid`,
     ...ids,
   ).map((r) => ({
     errata: str(r["errata"]),
-    primary: r["primary"] === 1,
-    fuzzy: r["fuzzy"] === 1,
+    ...linkInfo(r),
   }));
 }
 
@@ -234,7 +243,7 @@ function entryClass(blocks: Row[]): string {
 }
 
 const errataLine = (r: Row): string =>
-  `errata: ${str(r["errata"])} [${r["primary"] === true ? "primary" : "secondary"}]${r["fuzzy"] === true ? " fuzzy" : ""}`;
+  `errata: ${str(r["errata"])} ${linkMarks(r)}`;
 
 const BLOCKS =
   "SELECT id, title, headings, page, pdf_page, file, line, kind, class FROM blocks";
@@ -571,18 +580,17 @@ const QUERIES = new Map<string, Command>(
       const id = ctx.flags.args[0] ?? "";
       const rows = all(
         ctx,
-        'SELECT errata, target, "primary", fuzzy FROM errata WHERE errata = ?1 OR target = ?1 ORDER BY rowid',
+        'SELECT errata, target, "primary", fuzzy, row FROM errata WHERE errata = ?1 OR target = ?1 ORDER BY rowid',
         id,
       ).map((r) => ({
         errata: str(r["errata"]),
         target: str(r["target"]),
-        primary: r["primary"] === 1,
-        fuzzy: r["fuzzy"] === 1,
+        ...linkInfo(r),
       }));
       if (rows.length === 0) return fail(ctx, `no errata links for "${id}"`);
       emit(ctx, rows, (r) =>
         ctx.io.out(
-          `${str(r["errata"])} -> ${str(r["target"])} [${r["primary"] === true ? "primary" : "secondary"}]${r["fuzzy"] === true ? " fuzzy" : ""}`,
+          `${str(r["errata"])} -> ${str(r["target"])} ${linkMarks(r)}`,
         ),
       );
       return true;

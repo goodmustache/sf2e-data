@@ -72,6 +72,7 @@ const ERRATA = {
   target: "alpha/hand-tools",
   primary: true,
   fuzzy: false,
+  row: "Saw",
 };
 
 beforeAll(async () => {
@@ -109,6 +110,21 @@ const ids = (lines: string[]): string[] =>
   lines
     .filter((l) => /^\S+ p(\d+|\?) /.test(l))
     .map((l) => l.split(" ")[0] ?? "");
+
+describe("corpus errata links to a table row", () => {
+  it("[EXTRACT-023] errata, show and find print the row with the link", async () => {
+    const line = `errata: ${ERRATA.errata} [primary] row "Saw"`;
+    expect((await cli("errata", ERRATA.target)).lines).toEqual([
+      `${ERRATA.errata} -> ${ERRATA.target} [primary] row "Saw"`,
+    ]);
+    expect((await cli("show", ERRATA.target)).lines.at(-1)).toBe(line);
+    expect((await cli("find", "Hand Tools")).lines.at(-1)).toBe(line);
+    for (const command of ["errata", "show"])
+      expect(
+        (await cli(command, ERRATA.target, "--json")).lines.join("\n"),
+      ).toContain('"row": "Saw"');
+  });
+});
 
 describe("corpus grep and find options", () => {
   it("[EXTRACT-041] grep -e groups results per phrase and says when one has none", async () => {
@@ -256,7 +272,9 @@ describe("corpus grep and find options", () => {
   it("[EXTRACT-042] --width cuts the text of an entry's blocks under find", async () => {
     const plain = await cli("find", "Hand Tools", "--width", "3");
     expect(plain.lines.at(-2)).toBe("Saw…\nAwl…");
-    expect(plain.lines.at(-1)).toBe(`errata: ${ERRATA.errata} [primary]`);
+    expect(plain.lines.at(-1)).toBe(
+      `errata: ${ERRATA.errata} [primary] row "Saw"`,
+    );
     const json = await cli("find", "Hand Tools", "--width", "3", "--json");
     expect(JSON.parse(json.lines.join("\n"))).toMatchObject([
       { blocks: [{ text: "Saw…\nAwl…" }] },

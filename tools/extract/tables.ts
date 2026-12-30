@@ -58,7 +58,8 @@ interface Row {
  * a later run of rows equal to them (the header reprinted at a column break) is dropped.
  * A one-row table whose every cell is 1-3 uppercase words, or that is nested in a `P`, becomes
  * `{ role: "TraitLine", text }` with the cells joined by a space; a nested table also absorbs the
- * text of its `P`'s inline siblings (Span, Em, ...) as trailing cells. A table with no kept row
+ * text of its `P`'s inline siblings (Span, Em, ...) as trailing cells. A table of several rows whose every
+ * filled cell is 1-3 uppercase words becomes a `TraitLine` too, read row by row. A table with no kept row
  * yields a Table unit with empty `cells`. Text in the table outside TR > TH/TD (Caption, MCIDs of
  * Table/THead/TBody/TR or of non-cell TR children) becomes `Caption` units joined with `joinItems`,
  * before the table unit when it precedes the first TR and after it otherwise; their `structPath`
@@ -163,10 +164,14 @@ export function pageTables(
       font: first?.font ?? "",
       size: first?.size ?? 0,
     };
-    const oneRow = rows.length === 1 ? (rows[0] as Row).cells : undefined;
+    const all = rows.flatMap((r) => r.cells);
+    const oneRow = rows.length === 1;
     const nested = para !== undefined;
-    if (oneRow && (nested || isTraitRow(oneRow))) {
-      const cells = [...oneRow];
+    const isTraits = isTraitRow(
+      oneRow ? all : all.filter((c) => c.trim() !== ""),
+    );
+    if (isTraits || (oneRow && nested)) {
+      const cells = [...all];
       const extra: TextItem[] = [];
       if (para && !absorbed.has(para)) {
         absorbed.add(para);

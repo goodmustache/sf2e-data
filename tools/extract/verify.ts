@@ -17,6 +17,7 @@ import type {
   Block,
   BlockKind,
   BooksConfig,
+  Class,
   ExcerptEntry,
   ErrataLink,
   Glyph,
@@ -25,9 +26,10 @@ import { entryName } from "./write/markdown.ts";
 import { aliasesOf } from "./write/sqlite.ts";
 
 /**
- * Committed expectations hold ids, heading paths, pages, kinds, glyph tokens and `textSha` prefixes only.
+ * Committed expectations hold ids, heading paths, pages, kinds, classes, glyph tokens, the names of table rows and `textSha` prefixes only.
  * `book` is a book id (the corpus folder); a block is named by `id` or by `find`, an entry name looked up in that book.
- * Every present field must match one block: `textSha` as a prefix, `variants` as the number of variant lines, `erratum` as an errata id linked to the block's entry,
+ * Every present field must match one block: `textSha` as a prefix, `variants` as the number of variant lines, `erratum` as an errata id linked to the block's entry
+ * (with `row`, to that row of the block, a table),
  * `pageEnd` as the last page of a block joined across pages, `ocr: true` as a block read by OCR, `image: true` as a page image `img/p<pdfPage>.png` in the book's folder.
  */
 export interface Expectation {
@@ -40,10 +42,12 @@ export interface Expectation {
   pdfPage?: number;
   pageEnd?: number;
   kind?: BlockKind;
+  class?: Class;
   actions?: Glyph[];
   textSha?: string;
   variants?: number;
   erratum?: string;
+  row?: string;
   ocr?: true;
   image?: true;
 }
@@ -71,6 +75,7 @@ const KINDS: readonly string[] = [
   "boilerplate",
   "caption",
 ];
+const CLASSES: readonly string[] = ["orc", "reserved", "mixed", "unknown"];
 const GLYPHS: readonly string[] = [
   "one-action",
   "two-actions",
@@ -88,10 +93,12 @@ const KEYS: readonly string[] = [
   "pdfPage",
   "pageEnd",
   "kind",
+  "class",
   "actions",
   "textSha",
   "variants",
   "erratum",
+  "row",
   "ocr",
   "image",
 ];
@@ -162,6 +169,9 @@ export function validateExpectations(doc: unknown): string[] {
       } else if (key === "kind") {
         if (typeof v !== "string" || !KINDS.includes(v))
           problems.push(`${where}: unknown block kind`);
+      } else if (key === "class") {
+        if (typeof v !== "string" || !CLASSES.includes(v))
+          problems.push(`${where}: unknown class`);
       } else if (key === "textSha") {
         if (typeof v !== "string" || !/^[0-9a-f]{4,64}$/.test(v))
           problems.push(`${where}: expected a hex prefix`);
@@ -178,6 +188,8 @@ export function validateExpectations(doc: unknown): string[] {
       if (!(required in item)) problems.push(`${at}: ${required} is required`);
     if (!("id" in item) && !("find" in item))
       problems.push(`${at}: one of id or find is required`);
+    if ("row" in item && !("erratum" in item))
+      problems.push(`${at}: row needs erratum`);
   });
   return problems;
 }
@@ -268,6 +280,8 @@ function diffs(c: Corpus, e: Expectation, b: Block): string[] {
     out.push(`pageEnd expected ${e.pageEnd}, got ${b.pageEnd ?? "none"}`);
   if (e.kind !== undefined && e.kind !== b.kind)
     out.push(`kind expected ${e.kind}, got ${b.kind}`);
+  if (e.class !== undefined && e.class !== b.class)
+    out.push(`class expected ${e.class}, got ${b.class}`);
   if (e.actions !== undefined && !same(e.actions, b.actions ?? []))
     out.push(
       `actions expected ${JSON.stringify(e.actions)}, got ${JSON.stringify(b.actions ?? [])}`,
@@ -289,9 +303,14 @@ function diffs(c: Corpus, e: Expectation, b: Block): string[] {
       .errata()
       .some(
         (l) =>
-          l.errata === e.erratum && (l.target === b.id || l.target === b.entry),
+          l.errata === e.erratum &&
+          (l.target === b.id || l.target === b.entry) &&
+          (e.row === undefined || l.row === e.row),
       );
-    if (!linked) out.push(`erratum ${e.erratum} is not linked`);
+    if (!linked)
+      out.push(
+        `erratum ${e.erratum} is not linked${e.row === undefined ? "" : ` to row ${JSON.stringify(e.row)}`}`,
+      );
   }
   return out;
 }
@@ -343,8 +362,8 @@ function checkText(c: Corpus, t: TextExpectation): string | undefined {
 }
 
 /**
- * With `config`, every `reserved` prefix of a built book must match a block of that book, and every `reservedHeadings` level a block of some built book
- * (EXTRACT-028); the built books are the corpus manifest's sources that have a `blocks.jsonl`. Failures are `reserved:<bookId>:<prefix>` and `reservedHeadings:<level>`.
+ * With `config`, every `reserved` and `notReserved` prefix of a built book must match a block of that book, and every `reservedHeadings` level a block of some built book
+ * (EXTRACT-028); the built books are the corpus manifest's sources that have a `blocks.jsonl`. Failures are `reserved:<bookId>:<prefix>`, `notReserved:<bookId>:<prefix>` and `reservedHeadings:<level>`.
  */
 function checkReserved(c: Corpus, config: BooksConfig): string[] {
   const path = join(c.dir, "manifest.json");
@@ -357,10 +376,12 @@ function checkReserved(c: Corpus, config: BooksConfig): string[] {
   });
   const failures: string[] = [];
   for (const b of built) {
-    for (const prefix of config.books.find((e) => e.id === b.id)?.reserved ??
-      []) {
-      if (!b.blocks.some((x) => headingPrefixMatches(prefix, x.headings)))
-        failures.push(`reserved:${b.id}:${prefix.join(" / ")}`);
+    const book = config.books.find((e) => e.id === b.id);
+    for (const key of ["reserved", "notReserved"] as const) {
+      for (const prefix of book?.[key] ?? []) {
+        if (!b.blocks.some((x) => headingPrefixMatches(prefix, x.headings)))
+          failures.push(`${key}:${b.id}:${prefix.join(" / ")}`);
+      }
     }
   }
   for (const level of config.reservedHeadings) {

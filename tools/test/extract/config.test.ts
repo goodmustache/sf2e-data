@@ -73,6 +73,37 @@ describe("books.yaml keys", () => {
   });
 });
 
+describe("books.yaml notReserved", () => {
+  it("[EXTRACT-020] GM Core releases its planar rules inside the reserved chapter", () => {
+    const book = loadConfig().books.find((b) => b.id === "gm-core");
+    expect(book?.notReserved).toEqual([
+      ["The Pact Worlds", "The Planes", "Planar Traits"],
+      [
+        "The Pact Worlds",
+        "The Planes",
+        "Planar Stat Blocks",
+        "Inner Sphere Planes",
+        "Plane of Air Plane",
+        "Enhanced and Impeded Magic",
+      ],
+    ]);
+  });
+
+  it("[EXTRACT-006] a notReserved path that is not a list of names is reported with its path", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
+    tmps.push(dir);
+    const file = join(dir, "books.yaml");
+    writeFileSync(
+      file,
+      readFileSync(YAML_PATH, "utf8").replace(
+        "id: player-core\n",
+        "id: player-core\n    notReserved: [Chapter]\n",
+      ),
+    );
+    expect(() => loadConfig(file)).toThrow(/\.notReserved\[0\]: expected/);
+  });
+});
+
 describe("books.yaml entries", () => {
   const bookId = "pathfinder-player-core";
   /** books.yaml with the first listed entry of the excerpt book changed. */
