@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { escapeForLog } from "../../../scripts/cli.mjs";
+import { checkPairs } from "../../aon-check/check.ts";
 import { loadItem } from "../../aon-check/item.ts";
 import {
   blockStates,
@@ -190,6 +191,15 @@ describe("staleBlocks", () => {
   it("[AON-009] is empty while the corpus holds the checked blocks", () => {
     expect(staleBlocks(store(), corpusOf([moth1]), "test-book")).toEqual([]);
     expect(check([moth, wing], [moth1, moth2, wing1])).toEqual([]);
+  });
+
+  it("[AON-009] leaves out the entries that are fresh", () => {
+    const s = store();
+    writeResults(s, "test-book", [moth, wing]);
+    const now = corpusOf([["test-book/moth#rules-1", "s9"], moth2]);
+    expect(
+      staleBlocks(s, now, "test-book", new Set(["test-book/wing"])),
+    ).toEqual(["test-book/moth#rules-1"]);
   });
 
   it("[AON-009] names a block whose text changed, with or without a result", () => {
@@ -507,6 +517,92 @@ describe("a note", () => {
 });
 
 describe("writeDifferences", () => {
+  describe("with a result that check makes", () => {
+    const id = "test-book/moth";
+    const rules = `${id}#rules-1`;
+    const page = {
+      href: "https://example.test/moths/1-moth",
+      key: "moths/1-moth",
+    };
+    /** `differences.md` for an entry whose page prints its one block in the same words. */
+    async function written(
+      terms: string[] = [],
+      errata: string[] = [],
+      change: (r: BlockResult) => BlockResult = (r) => r,
+    ): Promise<string> {
+      const corpus = corpusOf([
+        [`${id}#heading-1`, "s0", "MOTH", "heading"],
+        [rules, "s1", "It hums."],
+      ]);
+      const html =
+        '<html><body><main id="main"><h1 class="title"><a>Moth</a></h1><p>It hums.</p></main></body></html>';
+      const [made] = await checkPairs(
+        [
+          {
+            pair: { id, urls: [page] },
+            item: loadItem(corpus, id),
+            errata: errata.map((e) => ({ id: e, fuzzy: false })),
+          },
+        ],
+        new Map([
+          [page.key, { page: { url: page, fetchedOn: "2026-01-01", html } }],
+        ]),
+        {
+          context: { titles: [], headings: new Set() },
+          terms: terms.map((term) => ({ term, allowAsName: false })),
+        },
+      );
+      const found = made!.results.find((r) => r.block === rules);
+      expect(found).toMatchObject({ result: "match", url: page.href });
+      const s = store();
+      writeResults(s, "test-book", [
+        { ...made!, results: made!.results.map(change) },
+      ]);
+      writeDifferences(s);
+      return differences(s.root);
+    }
+
+    it("[AON-003] leaves out a match with nothing beside its address", async () => {
+      const md = await written();
+      expect(md).toContain(`### ${id}`);
+      expect(md).toContain("- 2 of 2 results equal");
+      expect(md).not.toContain(rules);
+      expect(md).not.toContain(page.href);
+    });
+
+    it.each(["reserved", "mixed", "unknown"] as const)(
+      "[AON-003] lists a match of class %s, which the maintainer reads",
+      async (kind) => {
+        const md = await written([], [], (r) => ({ ...r, class: kind }));
+        expect(md).toContain(`**match, ${rules}`);
+        expect(md).toContain(kind);
+      },
+    );
+
+    it.each<[string, () => Promise<string>, string]>([
+      ["a Reserved term", () => written(["hums"]), "Reserved terms: "],
+      ["an erratum", () => written([], ["doc#item-1"]), "doc#item-1"],
+      [
+        "a note",
+        () => written([], [], (r) => ({ ...r, note: "read it" })),
+        "note: read it",
+      ],
+      [
+        "a mark",
+        () => written([], [], (r) => ({ ...r, mark: "moved" })),
+        "mark: moved",
+      ],
+    ])(
+      "[AON-003] lists a match with %s, and its address",
+      async (_, make, remark) => {
+        const md = await make();
+        expect(md).toContain(`**match, ${rules}`);
+        expect(md).toContain(remark);
+        expect(md).toContain(`page: "${page.href}"`);
+      },
+    );
+  });
+
   it("[AON-003] covers the stored results of every book", () => {
     const s = store();
     writeResults(s, "test-book", [moth, wing]);

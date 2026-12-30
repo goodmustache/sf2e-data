@@ -26,7 +26,13 @@ import {
   writeDifferences,
   writeResults,
 } from "./report.ts";
-import type { ItemResult, PageResult, PageUrl, Pair } from "./types.ts";
+import type {
+  BlockResult,
+  ItemResult,
+  PageResult,
+  PageUrl,
+  Pair,
+} from "./types.ts";
 
 const USAGE = `usage: aon-check --list <file> [--refresh | --offline] [--show]
        aon-check <corpus id> <url> [<url>...] [--refresh | --offline] [--show]`;
@@ -236,18 +242,58 @@ function readTerms(): ReservedTerm[] {
   return terms;
 }
 
-const staleOf = (store: Store, corpus: string, book: string): string[] =>
+const staleOf = (
+  store: Store,
+  corpus: string,
+  book: string,
+  fresh?: ReadonlySet<string>,
+): string[] =>
   using("read", `raw/aon/results/${book}.jsonl`, () =>
-    staleBlocks(store, corpus, book),
+    staleBlocks(store, corpus, book, fresh),
   );
 
-/** Reads the stored results of every book, all of which `differences.md` needs, so a damaged file is found before a request. */
-function checkStored(store: Store, corpus: string): void {
+const isTexts = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((v) => typeof v === "string");
+
+/** Whether a stored line has the parts that a report reads; one without blocks is only stale. */
+function isStored(value: unknown): boolean {
+  const { id, confirmed, results, notes, clarifications } = (value ??
+    {}) as Partial<ItemResult>;
+  return (
+    typeof id === "string" &&
+    typeof confirmed === "boolean" &&
+    Array.isArray(results) &&
+    results.every(
+      (r: Partial<BlockResult> | null) => typeof r?.result === "string",
+    ) &&
+    isTexts(notes) &&
+    isTexts(clarifications)
+  );
+}
+
+/**
+ * Reads the stored results of every book, all of which `differences.md` needs, so a damaged file is found before a
+ * request. Returns the books.
+ */
+function checkStored(store: Store, corpus: string): string[] {
   const dir = join(store.root, "results");
-  if (!existsSync(dir)) return;
+  if (!existsSync(dir)) return [];
+  const books: string[] = [];
   for (const file of using("read", "raw/aon/results", () => readdirSync(dir)))
-    if (file.endsWith(".jsonl"))
-      staleOf(store, corpus, file.slice(0, -".jsonl".length));
+    if (file.endsWith(".jsonl")) {
+      const name = `raw/aon/results/${file}`;
+      const whole = using("read", name, () =>
+        readFileSync(join(dir, file), "utf8")
+          .split("\n")
+          .filter((line) => line !== "")
+          .every((line) => isStored(JSON.parse(line))),
+      );
+      if (!whole) throw new Error(`${escapeLine(name)} is damaged; delete it`);
+      const book = file.slice(0, -".jsonl".length);
+      staleOf(store, corpus, book);
+      books.push(book);
+    }
+  return books;
 }
 
 function processAlive(pid: number): boolean {
@@ -271,8 +317,9 @@ const DEFAULT_NET: Net = {
 };
 
 /**
- * Stores the results by book and returns what is stale in those books, which can only be results of earlier runs. An
- * entry with a page that was neither requested nor cached isn't stored, so its earlier results stay.
+ * Stores the results by book, then returns what is stale in those books and in `earlier`, the books that had stored
+ * results before. The results just stored are fresh, never stale. An entry with a page that was neither requested nor
+ * cached isn't stored, so its earlier results stay.
  */
 function store(
   to: Store,
@@ -280,6 +327,7 @@ function store(
   checks: Check[],
   results: ItemResult[],
   pages: Map<string, PageResult>,
+  earlier: string[],
 ): string[] {
   const books = new Map<string, ItemResult[]>();
   for (const [i, { pair, item }] of checks.entries()) {
@@ -292,7 +340,10 @@ function store(
       using("write", `raw/aon/results/${book}.jsonl`, () =>
         writeResults(to, book, items),
       );
-  const stale = [...books.keys()].flatMap((b) => staleOf(to, corpus, b));
+  const fresh = new Set([...books.values()].flat().map((item) => item.id));
+  const stale = [...new Set([...earlier, ...books.keys()])]
+    .sort()
+    .flatMap((b) => staleOf(to, corpus, b, fresh));
   using("write", "raw/aon/differences.md", () => writeDifferences(to));
   return stale;
 }
@@ -318,7 +369,7 @@ export async function main(
       () => damagedFile(corpus),
       () => refContext(corpus),
     );
-    checkStored(aon, corpus);
+    const earlier = checkStored(aon, corpus);
 
     const { pages, stopped } = await fetchPages(
       aon,
@@ -327,7 +378,7 @@ export async function main(
       { ...DEFAULT_NET, ...io.net },
     );
     const items = await checkPairs(checks, pages, { context, terms });
-    const stale = store(aon, corpus, checks, items, pages);
+    const stale = store(aon, corpus, checks, items, pages, earlier);
 
     if (show)
       for (const s of ["Read, never paste", ...details(items)]) io.out(s);

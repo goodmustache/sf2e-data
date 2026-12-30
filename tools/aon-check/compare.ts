@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Matches an entry's blocks with a page's segments (AON-007, AON-009).
+import type { Block } from "../extract/types.ts";
 import { equalParts, pageRefs } from "./crossref.ts";
 import type { RefContext } from "./crossref.ts";
 import type { Located } from "./locate.ts";
@@ -15,6 +16,7 @@ import type {
   BlockResult,
   BookBlock,
   BookItem,
+  FilledPage,
   Heading,
   ItemResult,
   Mark,
@@ -35,6 +37,9 @@ interface Part {
   segment: Segment;
   group: string;
   compact: string;
+  /** No take and no run of fields holds parts of two stretches. */ stretch: number;
+  /** Address of the action's page that the part is from. */ url?: string;
+  /** The part stands under a heading that is neither the entry's nor a grade's. */ elsewhere: boolean;
 }
 interface Unit {
   /** A block, after the bullet-only blocks that belong to it. */ blocks: BookBlock[];
@@ -104,6 +109,13 @@ const isBulletOnly = (text: string): boolean =>
   !/[\p{L}\p{N}]/u.test(text) &&
   normalizeText(`${text.trim()} x`) === "x";
 
+/** Kinds of blocks that print a paragraph. */
+const PLAIN: ReadonlySet<Block["kind"]> = new Set([
+  "rules",
+  "flavor",
+  "sidebar",
+]);
+
 const isTextKind = ({ kind }: Segment): boolean =>
   kind === "ability" ||
   kind === "field" ||
@@ -118,23 +130,19 @@ function gradeOf(text: string): string | undefined {
 }
 
 /** Names the grades of one side; a repeated name gets another group. */
-function grouper(): { open(grade: string): string; close(): string } {
+function grouper(): (grade: string) => string {
   const seen = new Map<string, number>();
-  let current = COMMON;
-  return {
-    open(grade) {
-      const label = normalizeLabel(grade);
-      const count = (seen.get(label) ?? 0) + 1;
-      seen.set(label, count);
-      return (current = `grade ${count} ${label}`);
-    },
-    close() {
-      if (current !== COMMON && !current.endsWith("/after"))
-        current += "/after";
-      return current;
-    },
+  return (grade) => {
+    const label = normalizeLabel(grade);
+    const count = (seen.get(label) ?? 0) + 1;
+    seen.set(label, count);
+    return `grade ${count} ${label}`;
   };
 }
+
+/** The group of what stands under another heading after `group`. */
+const closed = (group: string): string =>
+  group === COMMON || group.endsWith("/after") ? group : `${group}/after`;
 
 function kindOf({ block, heading, traits }: BookBlock): Unit["kind"] {
   if (heading !== undefined || block.kind === "heading") return "heading";
@@ -144,7 +152,7 @@ function kindOf({ block, heading, traits }: BookBlock): Unit["kind"] {
 
 function unitsOf(item: BookItem, page: Heading, graded: boolean): Unit[] {
   const units: Unit[] = [];
-  const groups = grouper();
+  const open = grouper();
   let group = COMMON;
   let bullets: BookBlock[] = [];
   item.blocks.forEach((bb, i) => {
@@ -160,8 +168,8 @@ function unitsOf(item: BookItem, page: Heading, graded: boolean): Unit[] {
     }
     if (graded) {
       const grade = kind === "text" ? gradeOf(bb.text) : undefined;
-      if (grade !== undefined) group = groups.open(grade);
-      else if (kind === "heading") group = groups.close();
+      if (grade !== undefined) group = open(grade);
+      else if (kind === "heading") group = closed(group);
     }
     const cells = bb.block.cells ?? [];
     const text = bb.text || cells.map((row) => row.join(" | ")).join("\n");
@@ -228,6 +236,16 @@ function gradeFields(
   ];
 }
 
+/** What the headings so far say about the text that follows on one page. */
+interface Under {
+  group: string;
+  /** The grade's heading can't be compared, so nothing shows which grade the text belongs to. */ unclear: boolean;
+  /** For a block id, a heading other than the entry's. */ outside: boolean;
+  elsewhere: boolean;
+  /** The number of the printed heading. */ section: number;
+  /** The grades below repeat the type of the last heading that has one. */ typed: Heading;
+}
+
 function pageOf(item: BookItem, located: Located): Page {
   const { heading } = located;
   const segments = [...located.segments];
@@ -247,38 +265,62 @@ function pageOf(item: BookItem, located: Located): Page {
   const parts: Part[] = [];
   /** For each part, the number of the printed heading that it stands under. */
   const sections: number[] = [];
-  const groups = grouper();
-  let group = COMMON;
-  let section = 0;
-  let outside = false;
-  /** The grades below repeat the type of the last heading that has one. */
-  let typed = heading;
-  const add = (segment: Segment): void => {
-    parts.push({
-      segment,
-      group: outside ? OUTSIDE : group,
-      compact: compact(partText(segment)),
-    });
-    sections.push(section);
+  const open = grouper();
+  let printed = 0;
+  const states = new Map<FilledPage | undefined, Under>([
+    [
+      undefined,
+      {
+        group: COMMON,
+        unclear: false,
+        outside: false,
+        elsewhere: false,
+        section: printed,
+        typed: heading,
+      },
+    ],
+  ]);
+  /** A filled page starts with what holds at its placeholder, and its headings change nothing for the text after it. */
+  const stateOf = (from: FilledPage | undefined): Under => {
+    const known = states.get(from);
+    if (known !== undefined) return known;
+    const state = { ...stateOf(from?.outer) };
+    states.set(from, state);
+    return state;
   };
   for (const segment of segments) {
-    if (segment.grade !== undefined) {
-      section++;
-      group = groups.open(segment.grade);
-      const fields = gradeFields(segment, typed, types);
-      // Without its heading's fields, nothing shows which grade the text below belongs to.
-      if (fields === undefined) group = OUTSIDE;
-      (fields ?? [segment]).forEach(add);
-      continue;
+    const { page, stretch = 0, grade } = segment;
+    const under = stateOf(page);
+    let shown = [segment];
+    if (grade !== undefined) {
+      under.section = ++printed;
+      under.group = open(grade);
+      under.elsewhere = false;
+      const fields = gradeFields(segment, under.typed, types);
+      under.unclear = fields === undefined;
+      shown = fields ?? shown;
     }
     const h = segment.kind === "heading" ? segment.heading : undefined;
-    if (h !== undefined && !isActivation(h)) {
-      section++;
-      group = groups.close();
-      if (item.byBlock) outside = !sameName(h, heading);
-      if (h.type !== undefined && sameName(h, heading)) typed = h;
+    if (grade === undefined && h !== undefined && !isActivation(h)) {
+      const isOwn = sameName(h, heading);
+      under.section = ++printed;
+      under.group = closed(under.group);
+      under.unclear = false;
+      under.elsewhere = !isOwn;
+      under.outside = item.byBlock && !isOwn;
+      if (h.type !== undefined && isOwn) under.typed = h;
     }
-    add(segment);
+    for (const s of shown) {
+      parts.push({
+        segment: s,
+        group: under.outside || under.unclear ? OUTSIDE : under.group,
+        compact: compact(partText(s)),
+        stretch,
+        url: page?.url.href,
+        elsewhere: under.elsewhere,
+      });
+      sections.push(under.section);
+    }
   }
   // Of headings printed right after each other, the first that says more than the name.
   const first = parts.findIndex(({ segment }) => segment.kind === "heading");
@@ -286,6 +328,7 @@ function pageOf(item: BookItem, located: Located): Page {
   for (let i = first; ; i++) {
     const h = parts[i]?.segment.heading;
     if (h === undefined || !sameName(h, heading)) break;
+    if (parts[i]!.stretch !== parts[first]!.stretch) break;
     if (isBare(h)) continue;
     headingAt = i;
     break;
@@ -319,7 +362,12 @@ function sortableRuns(parts: Part[], sections: number[]): Map<number, number> {
   for (let start = 0; start < parts.length; start++) {
     if (!sortable(start)) continue;
     let end = start;
-    while (sortable(end + 1) && sections[end + 1] === sections[start]) end++;
+    while (
+      sortable(end + 1) &&
+      sections[end + 1] === sections[start] &&
+      parts[end + 1]!.stretch === parts[start]!.stretch
+    )
+      end++;
     const run = labels.slice(start, end + 1);
     if (new Set(run).size === run.length) {
       // A label that stands elsewhere under the heading keeps its place, so it splits the run.
@@ -394,9 +442,10 @@ function takes(
   const found: Take[] = [];
   const rows: Segment[] = [];
   for (let i = at; accept(i); i++) {
-    const row = page.parts[i]?.segment;
-    if (row?.kind !== "table-row") break;
-    rows.push(row);
+    const part = page.parts[i];
+    if (part?.segment.kind !== "table-row") break;
+    if (part.stretch !== page.parts[at]!.stretch) break;
+    rows.push(part.segment);
     if (sameTable(bb.block.cells!, rows))
       found.push({
         parts: rows.map((_, n) => at + n),
@@ -483,7 +532,9 @@ function takeText(
       next.sort((a, b) => position(a.part) - position(b.part));
     for (const step of next) {
       if (budget-- <= 0) return;
-      const { segment, compact: piece } = page.parts[step.part]!;
+      const { segment, compact: piece, stretch } = page.parts[step.part]!;
+      const first = page.parts[parts[0] ?? step.part]!;
+      if (stretch !== first.stretch) continue;
       const opens =
         parts.length === 0 &&
         segment.kind === "heading" &&
@@ -508,12 +559,47 @@ function takeText(
   return found;
 }
 
+const BULLET = /^\s*[•●▪◦‣·]/;
+
+/** Whether a block is plain text that may match together with its neighbours. */
+const isJoinable = ({ kind, blocks, text, compact, blocked }: Unit): boolean =>
+  kind === "text" &&
+  blocks.length === 1 &&
+  PLAIN.has(blocks[0]!.block.kind) &&
+  compact !== "" &&
+  !BULLET.test(text) &&
+  !blocked;
+
+/** The neighbouring blocks from `first` on that together print the text of one whole paragraph. */
+function joined(
+  units: Unit[],
+  first: number,
+  part: Part,
+  context: RefContext,
+): Unit[] {
+  if (part.segment.kind !== "paragraph") return [];
+  const run: Unit[] = [];
+  let length = 0;
+  while (length < part.compact.length) {
+    const unit = units[first + run.length];
+    if (unit === undefined || !isJoinable(unit)) return [];
+    if (unit.group !== part.group) return [];
+    if (!part.compact.startsWith(unit.compact, length)) return [];
+    run.push(unit);
+    length += unit.compact.length;
+  }
+  if (run.length < 2) return [];
+  const text = run.map((unit) => unit.text).join(" ");
+  const { equal, refs } = equalParts(text, [part.segment], context);
+  return equal && refs.length === 0 ? run : [];
+}
+
 interface Match {
   unit: number;
   take: Take;
 }
 
-/** The matches in printed order that cover the most text. */
+/** The matches in printed order that cover the most text. Blocks matched as one paragraph share their take. */
 function align(units: Unit[], page: Page, context: RefContext): Match[] {
   const { parts } = page;
   const best = Array.from({ length: units.length + 1 }, () =>
@@ -527,6 +613,18 @@ function align(units: Unit[], page: Page, context: RefContext): Match[] {
     for (let p = parts.length - 1; p >= 0; p--) {
       const key = `${u} ${p}`;
       best[u]![p] = Math.max(best[u + 1]![p]!, best[u]![p + 1]!);
+      const offer = (
+        matches: Match[],
+        weight: number,
+        unit: number,
+        part: number,
+      ): void => {
+        const value = weight + best[unit]![part]!;
+        if (value < best[u]![p]!) return;
+        if (value === best[u]![p] && chosen.has(key)) return;
+        best[u]![p] = value;
+        chosen.set(key, { matches, unit, part });
+      };
       // Neighbouring blocks may share a sorted run, so a chain goes on until the run is used up.
       const chain = (
         at: number,
@@ -541,21 +639,27 @@ function align(units: Unit[], page: Page, context: RefContext): Match[] {
           const all = [...matches, { unit: at, take }];
           const weight = sum + 1 + unit.compact.length;
           const part = resume(take.next);
-          if (part !== undefined) {
-            const value = weight + best[at + 1]![part]!;
-            if (
-              value > best[u]![p]! ||
-              (value === best[u]![p] && !chosen.has(key))
-            ) {
-              best[u]![p] = value;
-              chosen.set(key, { matches: all, unit: at + 1, part });
-            }
-          }
+          if (part !== undefined) offer(all, weight, at + 1, part);
           if (take.next.left !== undefined)
             chain(at + 1, take.next, all, weight);
         }
       };
       chain(u, { at: p }, [], 0);
+      const run = joined(units, u, parts[p]!, context);
+      if (run.length === 0) continue;
+      const take: Take = {
+        parts: [p],
+        next: { at: p + 1 },
+        refs: [],
+        note: "printed as one paragraph with its neighbours",
+      };
+      // It weighs less than any match of the same text without joining, and more than one that leaves out a block.
+      offer(
+        run.map((_, i) => ({ unit: u + i, take })),
+        0.5 + parts[p]!.compact.length,
+        u + run.length,
+        p + 1,
+      );
     }
   }
   const matches: Match[] = [];
@@ -581,9 +685,10 @@ interface Near {
   score: number;
 }
 
-/** The neighbouring free parts in `[from, to)` that share the most words with `text`, at least one half. */
+/** The neighbouring free parts in `[from, to)` of one page that share the most words with `text`, at least one half. */
 function mostSimilar(
   text: string,
+  parts: Part[],
   words: string[][],
   from: number,
   to: number,
@@ -598,6 +703,7 @@ function mostSimilar(
     let shared = 0;
     let size = 0;
     for (let end = start; end < to && free(end); end++) {
+      if (parts[end]!.stretch !== parts[start]!.stretch) break;
       for (const w of words[end]!) {
         size++;
         const n = left.get(w) ?? 0;
@@ -640,41 +746,32 @@ function isLabel(text: string): boolean {
   );
 }
 
-/** The parts of a group before its first ability or nested action. */
-function statistics(parts: Part[], group: string): Part[] {
+/** The parts of a group before its first ability, nested action or section. */
+function statistics({ parts, heading }: Page, group: string): Part[] {
   const own = parts.filter((p) => p.group === group);
   const end = own.findIndex(
-    ({ segment: { kind, heading } }) =>
+    ({ segment: { kind, heading: h }, stretch }) =>
       kind === "ability" ||
       kind === "placeholder" ||
-      (heading !== undefined && isActivation(heading)),
+      stretch !== own[0]!.stretch ||
+      (h !== undefined && (isActivation(h) || !sameName(h, heading))),
   );
   return end < 0 ? own : own.slice(0, end);
 }
 
 /** Whether a field under a grade repeats the common part's field word for word. */
-function repeatsCommon(part: Part, parts: Part[]): boolean {
+function repeatsCommon(part: Part, page: Page): boolean {
   const { field } = part.segment;
   if (field === undefined || !part.group.startsWith("grade ")) return false;
-  if (!statistics(parts, part.group).includes(part)) return false;
+  if (!statistics(page, part.group).includes(part)) return false;
   const label = normalizeLabel(field.label);
-  const common = statistics(parts, COMMON).flatMap(({ segment }) =>
+  const common = statistics(page, COMMON).flatMap(({ segment }) =>
     segment.field !== undefined && normalizeLabel(segment.field.label) === label
       ? [normalizeText(segment.field.value)]
       : [],
   );
   const value = normalizeText(field.value);
   return common.length > 0 && common.every((c) => c === value);
-}
-
-/** Whether a part stands under a heading that is neither the entry's nor a grade's. */
-function isElsewhere(index: number, { parts, heading }: Page): boolean {
-  for (let i = index; i >= 0; i--) {
-    const { grade, heading: h } = parts[i]!.segment;
-    if (grade !== undefined) return false;
-    if (h !== undefined && !isActivation(h)) return !sameName(h, heading);
-  }
-  return false;
 }
 
 /** Whether a block used another part of the unbroken run of parts of one kind around `index`. */
@@ -741,7 +838,7 @@ function noteOf(
     /^[-\u2010-\u2015\u2212]$/.test(field.value.trim())
   )
     return "a field without a value";
-  if (repeatsCommon(part, page.parts)) return "repeats the common part's field";
+  if (repeatsCommon(part, page)) return "repeats the common part's field";
   if (!byBlock) return undefined;
   // Beside a part that a block used, it is text that the blocks lack.
   if (
@@ -752,12 +849,13 @@ function noteOf(
   if (kind === "table-row") return "a table of the page";
   if (field !== undefined && !RULES_LABEL.test(normalizeLabel(field.label)))
     return "a labelled field of the page";
-  return isElsewhere(index, page) ? "under another heading" : undefined;
+  return part.elsewhere ? "under another heading" : undefined;
 }
 
 interface Outcome {
   result: "differs" | "book-only";
   aon?: string;
+  url?: string;
   mark?: Mark;
   note?: string;
 }
@@ -766,6 +864,7 @@ const unusedResult = (item: BookItem, segment: Segment): BlockResult => ({
   item: item.id,
   result: segment.kind === "placeholder" ? "placeholder" : "aon-only",
   aon: segment.action?.key ?? segment.text,
+  ...(segment.page !== undefined && { url: segment.page.url.href }),
 });
 
 function comparePart(
@@ -801,8 +900,14 @@ function comparePart(
     taken.set(unit, take);
     use(take.parts);
   }
-  const shown = (indexes: number[]): string =>
-    indexes.map((p) => parts[p]!.segment.text).join("\n");
+  /** The text of parts of one page and, for an action's page, its address. */
+  const shown = (indexes: number[]): { aon: string; url?: string } => {
+    const url = parts[indexes[0]!]!.url;
+    return {
+      aon: indexes.map((p) => parts[p]!.segment.text).join("\n"),
+      ...(url !== undefined && { url }),
+    };
+  };
 
   const matched: MatchedHeading[] = [];
   for (const [unit, take] of taken) {
@@ -862,7 +967,7 @@ function comparePart(
       outcomes.set(u, {
         result: "differs",
         mark: "moved",
-        aon: shown(take.parts),
+        ...shown(take.parts),
       });
       return;
     }
@@ -876,7 +981,7 @@ function comparePart(
       if (other < u) from = Math.max(from, Math.max(...take.parts) + 1);
       else to = Math.min(to, ...take.parts);
     }
-    return mostSimilar(units[u]!.text, words, from, to, free);
+    return mostSimilar(units[u]!.text, parts, words, from, to, free);
   };
   const open = new Map<number, Near>();
   units.forEach((_, u) => {
@@ -902,7 +1007,7 @@ function comparePart(
       traits !== undefined && aonTraits !== undefined
         ? sameTraits(traits, aonTraits).mark
         : undefined;
-    outcomes.set(u, { result: "differs", mark, aon: shown(near.parts) });
+    outcomes.set(u, { result: "differs", mark, ...shown(near.parts) });
   }
 
   const results: BlockResult[] = [];
@@ -914,12 +1019,12 @@ function comparePart(
       const note = [take.note, unit.note].filter(Boolean).join("; ");
       outcome = {
         result: take.refs.length > 0 ? "match-ref" : "match",
-        aon: shown(take.parts),
+        ...shown(take.parts),
         ...(take.refs.length > 0 && { refs: take.refs }),
         ...(note !== "" && { note }),
       };
     } else {
-      const { result, aon, mark, note }: Outcome = outcomes.get(u) ?? {
+      const { result, aon, url, mark, note }: Outcome = outcomes.get(u) ?? {
         result: "book-only",
         note:
           !item.byBlock &&
@@ -931,6 +1036,7 @@ function comparePart(
       outcome = {
         result,
         ...(aon !== undefined && { aon }),
+        ...(url !== undefined && { url }),
         ...(mark !== undefined && { mark }),
         ...(note !== undefined && { note }),
       };
@@ -975,7 +1081,7 @@ const isConfirmed = (r: BlockResult): boolean =>
 /** The parts that no other part holds: text around an inner heading of the same name belongs to the entry too. */
 function outermost(located: Located[]): Located[] {
   const texts = located.map((part) =>
-    part.segments.map((s) => JSON.stringify(s)),
+    part.segments.map((s) => JSON.stringify({ ...s, stretch: undefined })),
   );
   const holds = (outer: string[], inner: string[]): boolean =>
     outer.some((_, from) => inner.every((s, i) => outer[from + i] === s));

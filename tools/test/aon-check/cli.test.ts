@@ -107,8 +107,10 @@ const part = (): Located => ({
   notes: [],
 });
 
+/** The comparison of an item with the part `used` of a page. */
 const compared = (
   item: BookItem,
+  used: Located | undefined,
   results: ResultName[] = ["match", "match"],
 ): ItemResult => ({
   id: item.id,
@@ -118,7 +120,7 @@ const compared = (
     block: item.blocks[i]!.block.id,
     result,
   })),
-  notes: [],
+  notes: used?.notes ?? [],
   clarifications: [],
 });
 
@@ -217,7 +219,10 @@ beforeEach(() => {
     notes: [],
     unused: [],
   }));
-  vi.mocked(compareItem).mockImplementation((item) => compared(item));
+  vi.mocked(compareItem).mockImplementation((item, [first]) => ({
+    result: compared(item, first),
+    used: 0,
+  }));
   vi.mocked(blockStates).mockImplementation((item) => ({
     [`${item.id}#state`]: "s2",
   }));
@@ -460,6 +465,45 @@ describe("a local file that can't be read [AON-009]", () => {
     expect(await refused(c)).toContain("raw/aon/results/atlas.jsonl");
   });
 
+  describe("in a stored line", () => {
+    const line = {
+      id: "atlas/zorblax",
+      confirmed: false,
+      results: [{ item: "atlas/zorblax", result: "no-page" }],
+      notes: [],
+      clarifications: [],
+    };
+    const storing = (...lines: unknown[]): ReturnType<typeof checkout> => {
+      const c = checkout();
+      const dir = join(c.root, "raw", "aon", "results");
+      mkdirSync(dir);
+      const text = lines.map((l) => `${JSON.stringify(l)}\n`).join("");
+      writeFileSync(join(dir, "atlas.jsonl"), text);
+      return c;
+    };
+
+    it.each<[string, unknown]>([
+      ["that is no object", null],
+      ["without an id", { ...line, id: undefined }],
+      ["without its state", { ...line, confirmed: undefined }],
+      ["without results", { ...line, results: undefined }],
+      ["whose results are no list", { ...line, results: "Zorblax" }],
+      ["with a result that is no object", { ...line, results: [null] }],
+      ["with a result without its name", { ...line, results: [{ item: "a" }] }],
+      ["without notes", { ...line, notes: undefined }],
+      ["with a note that is no text", { ...line, notes: [{}] }],
+      ["without clarifications", { ...line, clarifications: undefined }],
+    ])("is named before the first request, %s", async (_, damaged) => {
+      const message = await refused(storing(line, damaged));
+      expect(message).toContain("raw/aon/results/atlas.jsonl");
+    });
+
+    it("is none when the line has every part, with or without blocks", async () => {
+      const c = storing(line, { ...line, blocks: {} });
+      expect(await c.run(["--list", c.list])).toBe(0);
+    });
+  });
+
   it.each([
     ["results/manual.jsonl", writeResults],
     ["differences.md", writeDifferences],
@@ -566,9 +610,14 @@ describe("exit codes and output [AON-009]", () => {
       { id: "manual/glow", urls: [GLOW] },
       { id: "manual/hum", urls: [HUM] },
     );
-    vi.mocked(compareItem).mockImplementation((item) =>
-      compared(item, item.id === "manual/hum" ? ["match", result] : undefined),
-    );
+    vi.mocked(compareItem).mockImplementation((item, [first]) => ({
+      result: compared(
+        item,
+        first,
+        item.id === "manual/hum" ? ["match", result] : undefined,
+      ),
+      used: 0,
+    }));
     const c = checkout();
     expect(await c.run(["--list", c.list])).toBe(1);
   });
@@ -591,7 +640,7 @@ describe("exit codes and output [AON-009]", () => {
     expect(stored().map((i) => i.id)).toEqual(["manual/glow"]);
     expect(reported().map((i) => i.confirmed)).toEqual([true, false, false]);
     expect(reported()[1]!.results).toMatchObject([
-      { result: "no-page", url: HUM.href },
+      { result: "no-page", url: HUM.href, note: "not read in this run" },
     ]);
     expect(reported()[2]!.results.at(-1)).toMatchObject({
       result: "no-page",
@@ -641,6 +690,36 @@ describe("exit codes and output [AON-009]", () => {
       expect(reported()[0]).toMatchObject({ confirmed: true, notes: [] });
     },
   );
+
+  it("lists what is stale in every stored book, as it is after this run's results are stored", async () => {
+    const c = checkout();
+    const dir = join(c.root, "raw", "aon", "results");
+    mkdirSync(dir);
+    for (const book of ["manual", "annex"])
+      writeFileSync(join(dir, `${book}.jsonl`), "");
+    vi.mocked(staleBlocks).mockImplementation((_, __, book) =>
+      book === "manual" && vi.mocked(writeResults).mock.calls.length > 0
+        ? []
+        : [`${book}/hum#b`],
+    );
+    expect(await c.run(["--list", c.list])).toBe(0);
+    expect(vi.mocked(summary).mock.calls[0]![1]).toEqual(["annex/hum#b"]);
+    expect(reported().map((i) => i.id)).toEqual(["manual/glow"]);
+  });
+
+  it("counts only the entries stored in this run as fresh", async () => {
+    list(
+      { id: "manual/glow", urls: [GLOW] },
+      { id: "manual/buzz", urls: [ACTION] },
+    );
+    vi.mocked(fetchPages).mockResolvedValue({ pages: fetched([GLOW]) });
+    const c = checkout();
+    await c.run(["--list", c.list]);
+    expect(vi.mocked(staleBlocks).mock.lastCall!.slice(2)).toEqual([
+      "manual",
+      new Set(["manual/glow"]),
+    ]);
+  });
 
   it("stores the state of the blocks with every entry, compared or not", async () => {
     list(
@@ -757,7 +836,10 @@ describe("an entry and its pages [AON-005]", () => {
         : Promise.resolve(model(page.url)),
     );
     expect((await check()).results).toMatchObject([
-      { result: "no-page", note: "no main element" },
+      {
+        result: "no-page",
+        note: "no main element; if the page was cached, `--refresh` reads it again",
+      },
     ]);
     expect(stored()[1]!.confirmed).toBe(true);
   });
@@ -771,11 +853,13 @@ describe("an entry and its pages [AON-005]", () => {
       notes: ["filled"],
       unused: [],
     });
-    expect((await check()).confirmed).toBe(true);
+    const r = await check();
+    expect(r.confirmed).toBe(true);
+    expect(r.notes).toEqual(["located", "filled"]);
     const [, pages] = vi.mocked(fillPlaceholders).mock.calls[0]!;
     expect(pages.map((p) => p.url)).toEqual([ACTION]);
-    expect(vi.mocked(compareItem).mock.calls[0]![1]).toEqual([
-      { ...part(), segments: filled, notes: ["located", "filled"] },
+    expect(vi.mocked(compareItem).mock.calls[0]![1]).toMatchObject([
+      { heading: part().heading, segments: filled },
     ]);
   });
 
@@ -795,19 +879,39 @@ describe("an entry and its pages [AON-005]", () => {
     ]);
   });
 
-  it("compares only the parts that name the most further pages", async () => {
-    list({ id: "manual/glow", urls: [GLOW, ACTION] });
-    vi.mocked(locate).mockReturnValue([
-      part(),
-      { ...part(), notes: ["second"] },
-    ]);
-    vi.mocked(fillPlaceholders)
-      .mockReturnValueOnce({ segments: [], notes: [], unused: [ACTION] })
-      .mockReturnValueOnce({ segments: [], notes: [], unused: [] });
-    expect((await check()).confirmed).toBe(true);
-    expect(
-      vi.mocked(compareItem).mock.calls[0]![1].map((l) => l.notes),
-    ).toEqual([["second"]]);
+  describe("with a further page that only the second part names", () => {
+    const named = { segments: [], notes: [], unused: [] };
+    beforeEach(() => {
+      list({ id: "manual/glow", urls: [GLOW, ACTION] });
+      vi.mocked(locate).mockReturnValue([
+        { ...part(), notes: ["first"] },
+        { ...part(), notes: ["second"] },
+      ]);
+      vi.mocked(fillPlaceholders)
+        .mockReturnValueOnce({ ...named, unused: [ACTION] })
+        .mockReturnValueOnce(named);
+    });
+
+    it("tries every part, that one first", async () => {
+      const r = await check();
+      expect(vi.mocked(compareItem).mock.calls[0]![1]).toHaveLength(2);
+      expect(r.notes).toEqual(["second"]);
+      expect(r.confirmed).toBe(true);
+    });
+
+    it("reports the page as wrong when the first part is the best", async () => {
+      vi.mocked(compareItem).mockImplementation((item, located) => ({
+        result: compared(item, located[1]),
+        used: 1,
+      }));
+      const r = await check();
+      expect(r.notes).toEqual(["first"]);
+      expect(r.confirmed).toBe(false);
+      expect(r.results[2]).toMatchObject({
+        result: "wrong-page",
+        url: ACTION.href,
+      });
+    });
   });
 
   it("reports a further page that couldn't be read and compares the rest", async () => {
@@ -885,12 +989,15 @@ describe("what each result shows [AON-009]", () => {
       { id: "errata/2", fuzzy: true },
     ]);
     vi.mocked(parsePage).mockResolvedValue(model(GLOW, ["a hint"]));
-    vi.mocked(compareItem).mockImplementation((item) => ({
-      ...compared(item),
-      results: [
-        ...compared(item).results,
-        { item: item.id, result: "aon-only", aon: "Ask Quibnar." },
-      ],
+    vi.mocked(compareItem).mockImplementation((item, [first]) => ({
+      result: {
+        ...compared(item, first),
+        results: [
+          ...compared(item, first).results,
+          { item: item.id, result: "aon-only", aon: "Ask Quibnar." },
+        ],
+      },
+      used: 0,
     }));
     const c = checkout();
     await c.run(["--list", c.list]);

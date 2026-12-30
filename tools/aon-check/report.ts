@@ -126,17 +126,19 @@ function changedBlocks(
 
 /**
  * What is stale in a book's stored results, each item judged by its own stored blocks only: ids of blocks and items. An
- * item whose id is gone or can't be checked any more is its id with `deleteNote` after it.
+ * item whose id is gone or can't be checked any more is its id with `deleteNote` after it. The items in `fresh`, made
+ * in the current run, are never stale.
  */
 export function staleBlocks(
   store: Store,
   corpus: string,
   book: string,
+  fresh: ReadonlySet<string> = new Set(),
 ): string[] {
   return unique(
-    readResults(store, book).flatMap((item) =>
-      changedBlocks(corpus, book, item),
-    ),
+    readResults(store, book)
+      .filter((item) => !fresh.has(item.id))
+      .flatMap((item) => changedBlocks(corpus, book, item)),
   );
 }
 
@@ -151,7 +153,7 @@ function showStale(stale: string): string {
     : showId(stale.slice(0, -note.length)) + note;
 }
 
-/** What a result says beside its text, one line each. */
+/** What a result says beside its text and its address, one line each. */
 function remarks(r: BlockResult): string[] {
   const list = (label: string, values: string[] | undefined): string[] =>
     values === undefined || values.length === 0
@@ -165,9 +167,14 @@ function remarks(r: BlockResult): string[] {
     ...(r.errata === undefined || r.errata.length === 0
       ? []
       : [`linked errata: ${r.errata.map(showId).join(", ")}`]),
-    ...(r.url === undefined ? [] : [`page: ${escapeLine(r.url)}`]),
   ];
 }
+
+/** The remarks and the address of the page. */
+const remarksAndPage = (r: BlockResult): string[] => [
+  ...remarks(r),
+  ...(r.url === undefined ? [] : [`page: ${escapeLine(r.url)}`]),
+];
 
 const titleOf = (r: BlockResult): string =>
   [
@@ -192,7 +199,7 @@ const itemRemarks = (item: ItemResult): string[] => [
   ),
 ];
 
-/** Writes `differences.md` from all stored results. */
+/** Writes `differences.md` from all stored results; a `match` is listed only when it has a remark or its class isn't `orc`. */
 export function writeDifferences(store: Store): void {
   const dir = join(store.root, "results");
   const books = existsSync(dir)
@@ -223,8 +230,14 @@ export function writeDifferences(store: Store): void {
         "",
       );
       for (const r of item.results) {
-        if (r.result === "match" && remarks(r).length === 0) continue;
-        out.push(`- **${titleOf(r)}**`, ...remarks(r).map((l) => `  - ${l}`));
+        // Text that may be Reserved Material is listed, also when it matches.
+        const isPlain = r.class === undefined || r.class === "orc";
+        if (r.result === "match" && isPlain && remarks(r).length === 0)
+          continue;
+        out.push(
+          `- **${titleOf(r)}**`,
+          ...remarksAndPage(r).map((l) => `  - ${l}`),
+        );
         const diff = diffOf(r);
         if (diff !== undefined)
           out.push("", `      ${diff.replace(/\p{Cc}/gu, "\uFFFD")}`, "");
@@ -297,7 +310,7 @@ export function details(items: ItemResult[]): string[] {
         const diff = diffOf(r);
         return [
           `  ${titleOf(r)}`,
-          ...remarks(r).map((l) => `    ${l}`),
+          ...remarksAndPage(r).map((l) => `    ${l}`),
           ...(diff === undefined ? [] : [`    ${escapeLine(diff)}`]),
         ];
       }),

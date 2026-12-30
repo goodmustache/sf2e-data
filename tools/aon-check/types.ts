@@ -37,6 +37,11 @@ export type SegmentKind =
   | "list-item"
   | "table-row"
   | "placeholder";
+/** An action's page whose text took a placeholder's position. */
+export interface FilledPage {
+  url: PageUrl;
+  /** The filled page that holds the placeholder; unset when the entry's first page does. */ outer?: FilledPage;
+}
 export interface Segment {
   kind: SegmentKind;
   /** Decoded text as printed, with action icons as `[one-action]` tokens. */ text: string;
@@ -46,6 +51,8 @@ export interface Segment {
   field?: { label: string; value: string };
   row?: { columns: string[]; cells: string[] };
   /** For a placeholder, the action's page. */ action?: PageUrl;
+  /** The page that the segment is from, unless it is the entry's first page; one object for each filled placeholder. */ page?: FilledPage;
+  /** Another number than the segment before means that a page's text begins or ends between the two; unset before the first such place. */ stretch?: number;
 }
 export interface PageModel {
   url: PageUrl;

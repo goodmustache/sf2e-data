@@ -75,6 +75,8 @@ describe("[AON-005] locate", () => {
       text("Tea."),
       head("Red Cup", 2, { type: "Item", level: "3", rest: "(odd)" }),
       head("Red Cup (Elite)", 3),
+      { ...head("RED CUP (Tactical)", 3), grade: "Tactical" },
+      { ...head("Tea Cup (Tactical)", 3), grade: "Tactical" },
     ]);
     const before = structuredClone(page);
     const parts = locate(page, item("Blue Cup"), "red cup");
@@ -84,6 +86,8 @@ describe("[AON-005] locate", () => {
       undefined,
       "Blue Cup",
       "Red Cup (Elite)",
+      "Blue Cup (Tactical)",
+      "Tea Cup (Tactical)",
     ]);
     expect(textsOf(parts[0]?.segments)?.[0]).toBe("Red Cup");
     expect(parts[1]?.heading).toEqual({
@@ -342,5 +346,32 @@ describe("[AON-005] fillPlaceholders", () => {
     );
     expect(textsOf(filled.segments)).toEqual(["In.", "actions/6-out"]);
     expect(filled.unused).toEqual([]);
+  });
+
+  it("marks each page's segments, and a new stretch where a page's text begins or ends", () => {
+    const outer = model(
+      [head("Out", 1), slot("actions/7-in"), text("Out.")],
+      "actions/6-out",
+    );
+    const inner = model([text("In.")], "actions/7-in");
+    const { segments } = fillPlaceholders(
+      [text("Tea."), slot("actions/6-out"), text("Red."), text("Blue.")],
+      [outer, inner],
+      [],
+    );
+    expect(
+      segments.map((s) => [s.text, s.page?.url.key, s.page?.outer?.url.key]),
+    ).toEqual([
+      ["Tea.", undefined, undefined],
+      ["Out", "actions/6-out", undefined],
+      ["In.", "actions/7-in", "actions/6-out"],
+      ["Out.", "actions/6-out", undefined],
+      ["Red.", undefined, undefined],
+      ["Blue.", undefined, undefined],
+    ]);
+    const [tea, out, within, after, red, blue] = segments.map((s) => s.stretch);
+    expect(tea).toBeUndefined();
+    expect(new Set([tea, out, within, after, red]).size).toBe(5);
+    expect(blue).toBe(red);
   });
 });

@@ -31,6 +31,9 @@ export interface Check {
   errata: { id: string; fuzzy: boolean }[];
 }
 
+/** A page is cached whatever it holds, and the notes can't tell a cached one from one just read. */
+const READ_AGAIN = "if the page was cached, `--refresh` reads it again";
+
 /** The parsed page, or a `no-page` result that says why there is none. */
 async function readModel(
   item: BookItem,
@@ -44,12 +47,12 @@ async function readModel(
     note,
   });
   const page = pages.get(url.key);
-  if (!page) return noPage("neither requested nor cached");
+  if (!page) return noPage("not read in this run");
   if ("reason" in page) return noPage(page.reason);
   try {
     return await parsePage(page.page);
   } catch (e) {
-    return noPage(escapeC1(errorForLog(e)));
+    return noPage(`${escapeC1(errorForLog(e))}; ${READ_AGAIN}`);
   }
 }
 
@@ -81,7 +84,7 @@ async function compareEntry(
       item: item.id,
       result: "wrong-page",
       url: firstUrl.href,
-      note: `the entry is ${wanted}, the page has ${names || "no name"}`,
+      note: `the entry is ${wanted}, the page has ${names || "no name"}; ${READ_AGAIN}`,
     });
   }
 
@@ -93,22 +96,32 @@ async function compareEntry(
     else added.push(m);
   }
 
-  const filled = parts.map((part) => ({
-    part,
-    fill: fillPlaceholders(part.segments, further, item.children),
-  }));
-  // A part that names more of the listed pages is the better candidate for the entry's own.
-  const fewest = Math.min(...filled.map(({ fill }) => fill.unused.length));
-  const kept = filled.filter(({ fill }) => fill.unused.length === fewest);
-  const unused = new Map(
-    kept.flatMap(({ fill }) => fill.unused.map((u) => [u.key, u] as const)),
+  // Of equally good parts the first is used, so those that name the most listed pages go first.
+  const tried = parts
+    .map((part) => ({
+      part,
+      fill: fillPlaceholders(part.segments, further, item.children),
+    }))
+    .toSorted((a, b) => a.fill.unused.length - b.fill.unused.length);
+  const { result: compared, used: place } = compareItem(
+    item,
+    tried.map(({ part, fill }) => ({
+      ...part,
+      segments: fill.segments,
+      notes: [...part.notes, ...fill.notes],
+    })),
+    deps.context,
   );
-  for (const url of unused.values())
+  const used = tried[place];
+  if (used === undefined)
+    throw new Error(`no part of the page was used for ${escapeLine(item.id)}`);
+  const unused = new Set(used.fill.unused.map((u) => u.key));
+  for (const url of used.fill.unused)
     added.push({
       item: item.id,
       result: "wrong-page",
       url: url.href,
-      note: "no nested action in the entry's part of the first page names this page",
+      note: `no nested action in the entry's part of the first page names this page; ${READ_AGAIN}`,
     });
 
   // An erratum may have renamed the entry, so a bridged name needs reading.
@@ -125,15 +138,6 @@ async function compareEntry(
       note: `the book's name is ${escapeLine(item.name)}, the page's is ${escapeLine(pair.as)}, and a linked erratum may be a rename`,
     });
 
-  const compared = compareItem(
-    item,
-    kept.map(({ part, fill }) => ({
-      ...part,
-      segments: fill.segments,
-      notes: [...part.notes, ...fill.notes],
-    })),
-    deps.context,
-  );
   return {
     ...compared,
     confirmed: compared.confirmed && added.length === 0,

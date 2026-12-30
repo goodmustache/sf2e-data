@@ -3,6 +3,7 @@
 import { normalizeLabel } from "./normalize.ts";
 import type {
   BookItem,
+  FilledPage,
   Heading,
   PageModel,
   PageUrl,
@@ -21,7 +22,7 @@ const isBackground = (text: string | undefined): boolean =>
 /**
  * One part for each heading that has the entry's name; empty when the page is the wrong one.
  *
- * With `as`, one heading must have that name, and a heading with the entry's own name gives a part too. Each heading with the `as` name gets the entry's name, since `compareItem` doesn't know of `as`, and a note names both. A part with the entry's own name has a note with the other name. Its text, level, type, actions and `rest` stay the page's, and so does `model`.
+ * With `as`, one heading must have that name, and a heading with the entry's own name gives a part too. Each heading with the `as` name, a grade's included, gets the entry's name, since `compareItem` doesn't know of `as`, and a note names both. A part with the entry's own name has a note with the other name. Its text, level, type, actions and `rest` stay the page's, and so does `model`.
  */
 export function locate(
   model: PageModel,
@@ -46,10 +47,19 @@ export function locate(
   )?.heading;
   if (named === undefined) return [];
   const renamed = as !== undefined && wanted !== itemName;
-  const rename = (segment: Segment): Segment =>
-    renamed && segment.heading !== undefined && hasName(segment.heading, wanted)
-      ? { ...segment, heading: { ...segment.heading, name: item.name } }
-      : segment;
+  const rename = (segment: Segment): Segment => {
+    const { heading, grade } = segment;
+    if (!renamed || heading === undefined) return segment;
+    const to = (name: string): Segment => ({
+      ...segment,
+      heading: { ...heading, name },
+    });
+    if (hasName(heading, wanted)) return to(item.name);
+    const isGrade =
+      grade !== undefined &&
+      normalizeLabel(heading.name) === `${wanted} (${normalizeLabel(grade)})`;
+    return isGrade ? to(`${item.name} (${grade})`) : segment;
+  };
   const children = new Map(
     item.children.map(({ name }) => [normalizeLabel(name), name]),
   );
@@ -122,7 +132,7 @@ function below(segments: Segment[], depth: number): Segment[] {
   );
 }
 
-/** Puts the segments of each page in the place of the placeholder that names it; `unused` holds the pages that none names. */
+/** Puts the segments of each page, marked with it, in the place of the placeholder that names it; `unused` holds the pages that none names. */
 export function fillPlaceholders(
   segments: Segment[],
   pages: PageModel[],
@@ -131,21 +141,30 @@ export function fillPlaceholders(
   const byKey = new Map(pages.map((page) => [page.url.key, page]));
   const named = new Set<string>();
   const notes: string[] = [];
+  let stretch = 0;
 
   /** `around` holds the pages that the segments are inside of. */
   const fill = (
     list: Segment[],
     start: number,
     around: readonly string[],
+    page?: FilledPage,
   ): Segment[] => {
     let depth = start;
+    const marked = (segment: Segment): Segment => ({
+      ...segment,
+      ...(page !== undefined && { page }),
+      ...(stretch > 0 && { stretch }),
+    });
     return list.flatMap((segment) => {
       depth = segment.heading?.depth ?? depth;
       const { action } = segment;
-      if (action === undefined) return [segment];
+      if (action === undefined) return [marked(segment)];
       named.add(action.key);
-      const page = byKey.get(action.key);
-      const title = page?.segments.find(({ heading }) => heading !== undefined);
+      const filler = byKey.get(action.key);
+      const title = filler?.segments.find(
+        ({ heading }) => heading !== undefined,
+      );
       const child = children.find(
         ({ name }) =>
           lettersOf(name) === slugOf(action) ||
@@ -154,10 +173,20 @@ export function fillPlaceholders(
       );
       if (child !== undefined) {
         notes.push(`the action "${child.name}" is an entry of its own`);
+        stretch++;
         return [];
       }
-      if (page === undefined || around.includes(action.key)) return [segment];
-      return fill(below(page.segments, depth), depth, [...around, action.key]);
+      if (filler === undefined || around.includes(action.key))
+        return [marked(segment)];
+      stretch++;
+      const inside = fill(
+        below(filler.segments, depth),
+        depth,
+        [...around, action.key],
+        { url: filler.url, ...(page !== undefined && { outer: page }) },
+      );
+      stretch++;
+      return inside;
     });
   };
 

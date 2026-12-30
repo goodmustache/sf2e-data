@@ -1760,3 +1760,358 @@ it("[AON-007] compares 200 blocks with 300 segments in under one second", () => 
   expect(segments).toHaveLength(300);
   expectAll(result);
 });
+
+describe("the place where an action's page begins or ends", () => {
+  const NAP = {
+    url: { href: "https://2e.aonsrd.com/actions/7-nap", key: "actions/7-nap" },
+  };
+  const nap = (...segments: Segment[]): Segment[] =>
+    segments.map((s) => ({ ...s, page: NAP, stretch: 1 }));
+  const later = (...segments: Segment[]): Segment[] =>
+    segments.map((s) => ({ ...s, stretch: 2 }));
+  const COLUMNS = ["Crab", "Legs"];
+
+  it("[AON-007] is never inside a table", () => {
+    const book = table(COLUMNS, ["Reef", "8"], ["Moon", "6"]);
+    const rows = [row(COLUMNS, "Reef", "8"), row(COLUMNS, "Moon", "6")];
+    expectAll(below([book], nap(...rows)));
+    const split = [...nap(rows[0]!), ...later(rows[1]!)];
+    expect(below([book], split).confirmed).toBe(false);
+  });
+
+  it("[AON-007] is never passed by starting inside a run of fields", () => {
+    const text = para("Frequency once; Duration 1 day; Range 5 feet");
+    const fields = [f("Range", "5 feet"), f("Duration", "1 day")];
+    const frequency = f("Frequency", "once");
+    expectAll(below([text], [frequency, ...fields]));
+    const result = below([text], [...nap(frequency), ...later(...fields)]);
+    expect(ofBlocks(result)).toEqual(["differs"]);
+  });
+
+  it("[AON-007] splits a run of fields, so each page's own may be sorted", () => {
+    const text = para("Duration 1 day; Range 5 feet");
+    const own = later(f("Range", "5 feet"), f("Duration", "1 day"));
+    expectAll(
+      below(
+        [para("Frequency once"), text],
+        [...nap(f("Frequency", "once")), ...own],
+      ),
+    );
+  });
+
+  it("[AON-009] keeps the fields of an action of the same name out of the common part", () => {
+    const segments = [
+      h(NAME),
+      p("It digs."),
+      ...nap(h(NAME), f("Range", "5 feet")),
+      ...later(
+        grade(NAME, "Minor", "1", { type: undefined }),
+        f("Range", "5 feet"),
+      ),
+    ];
+    const { results } = compare([title(NAME)], segments);
+    expect(results.map((r) => r.note)).not.toContain(
+      "repeats the common part's field",
+    );
+  });
+
+  it("[AON-009] keeps a nested action's text under the headings of the outer one", () => {
+    const inner = { url: NAP.url, outer: NAP };
+    const doze = [h("Doze", { actions: "one-action" }), p("It dozes.")];
+    const { results } = compare(
+      [para(`${NAME} [one-action]: It digs.`)],
+      [
+        h(NAME, { actions: "one-action" }),
+        p("It digs."),
+        ...nap(h("Nap")),
+        ...doze.map((s) => ({ ...s, page: inner, stretch: 2 })),
+      ],
+      { byBlock: true },
+    );
+    expect(results.at(-1)).toMatchObject({
+      aon: "It dozes.",
+      note: "under another heading",
+    });
+  });
+
+  it("[AON-006] keeps an action's heading from being the entry's", () => {
+    const block = para(`${NAME} [one-action]: It digs.`);
+    const second = [h(NAME, { actions: "one-action" }), p("It digs.")];
+    const checked = (segments: Segment[]) =>
+      ofBlocks(compare([block], segments, { byBlock: true }));
+    expect(checked([h(NAME), ...second])).toEqual(["match"]);
+    expect(checked([h(NAME), ...nap(...second)])).not.toContain("match");
+  });
+
+  it("[AON-005] doesn't make a part of the page of its own inner one", () => {
+    const text = [h(NAME, { depth: 3 }), p("It digs.")];
+    const result = resultOf(
+      itemOf([title(NAME), para("It naps."), title(NAME), para("It digs.")]),
+      [
+        locatedOf([h(NAME), ...nap(p("It naps.")), ...later(...text)]),
+        locatedOf(text),
+      ],
+      CONTEXT,
+    );
+    expectAll(result);
+    expect(names(result)).toEqual(matches(4));
+  });
+});
+
+describe("paragraphs that the page prints as one", () => {
+  const NOTE = "printed as one paragraph with its neighbours";
+  const A = "The crab digs 3 feet, or more.";
+  const B = "It doesn't rest; it gains +2 to Digging.";
+  const C = "Then it naps.";
+  const D = "It wakes at dawn.";
+  const NAP = {
+    url: { href: "https://2e.aonsrd.com/actions/7-nap", key: "actions/7-nap" },
+  };
+  const all = (...texts: string[]) => p(texts.join(" "));
+  const expectJoined = (result: ItemResult, texts: string[]): void => {
+    expectAll(result);
+    expect(result.results.filter((r) => r.note === NOTE)).toMatchObject(
+      texts.map((book) => ({ book, aon: texts.join(" ") })),
+    );
+  };
+  const expectOpen = (result: ItemResult): void => {
+    expect(result.confirmed).toBe(false);
+    expect(result.results.map((r) => r.note)).not.toContain(NOTE);
+  };
+
+  it.each([[[A, B]], [[A, B, C]], [[A, B, C, D]]])(
+    "[AON-007] match together: %j",
+    (texts) => {
+      expectJoined(below(texts.map(para), [all(...texts)]), texts);
+    },
+  );
+
+  it("[AON-007] match between blocks that match alone", () => {
+    const blocks = ["It swims.", A, B, "Range 5 feet", "It sings."].map(para);
+    const segments = [
+      p("It swims."),
+      all(A, B),
+      f("Range", "5 feet"),
+      p("It sings."),
+    ];
+    expectJoined(below(blocks, segments), [A, B]);
+  });
+
+  it("[AON-007] match in two runs next to each other", () => {
+    const result = below([A, B, C, D].map(para), [all(A, B), all(C, D)]);
+    expectAll(result);
+    expect(result.results.map((r) => r.aon)).toEqual([
+      `${A} ${B}`,
+      `${A} ${B}`,
+      `${C} ${D}`,
+      `${C} ${D}`,
+    ]);
+  });
+
+  it.each(["rules", "flavor", "sidebar"] as const)(
+    "[AON-007] match for blocks of the kind %s",
+    (kind) => {
+      expectJoined(below([bb(kind, A), bb(kind, B)], [all(A, B)]), [A, B]);
+    },
+  );
+
+  it("[AON-007] match under their own grade only", () => {
+    const minor = para("Type minor; Level 1");
+    const major = para("Type major; Level 5");
+    const graded = (name: string, level: string) =>
+      grade(NAME, name, level, { type: undefined });
+    const run = (...segments: Segment[]) =>
+      below(
+        [minor, para(A), para(B), major, para(C)],
+        [graded("Minor", "1"), ...segments],
+      );
+    expectJoined(run(all(A, B), graded("Major", "5"), p(C)), [A, B]);
+    expectOpen(run(graded("Major", "5"), all(A, B), p(C)));
+  });
+
+  it("[AON-007] end where another grade begins", () => {
+    const line = "Type major; Level 5";
+    const blocks = [para("Type minor; Level 1"), para(A), para(line), para(B)];
+    const minor = grade(NAME, "Minor", "1", { type: undefined });
+    const major = grade(NAME, "Major", "5", { type: undefined });
+    expectOpen(below(blocks, [minor, all(A, line, B)]));
+    expectOpen(below(blocks, [minor, all(A, line, B), major]));
+  });
+
+  it("[AON-007] match on an action's page and never across its end", () => {
+    const nap = (s: Segment): Segment => ({ ...s, page: NAP, stretch: 1 });
+    const later = (s: Segment): Segment => ({ ...s, stretch: 2 });
+    const blocks = [A, B, C].map(para);
+    const result = below(blocks, [nap(all(A, B)), later(p(C))]);
+    expectJoined(result, [A, B]);
+    expect(result.results.map((r) => r.url)).toEqual([
+      NAP.url.href,
+      NAP.url.href,
+      undefined,
+    ]);
+    expectOpen(below(blocks, [nap(all(A, "It")), later(all(B.slice(3), C))]));
+  });
+
+  it("[AON-006] match after the name of a block id, and never with another name", () => {
+    const run = (name: string, heading = h(NAME)) =>
+      compare([para(`${name}: ${A}`), para(B)], [heading, all(A, B)], {
+        byBlock: true,
+      });
+    const result = run(NAME, h(NAME, { type: "Hazard" }));
+    expectAll(result);
+    expect(result.results.map((r) => r.note)).toEqual([
+      `${NOTE}; the page's heading adds Hazard`,
+      NOTE,
+    ]);
+    expectAll(run(NAME));
+    expectOpen(run("Other Crab"));
+    // The whole paragraph, name included, doesn't make up for the page's other heading.
+    expectOpen(
+      compare(
+        [para(`Other Crab: ${A}`), para(B)],
+        [h(NAME), all(`Other Crab: ${A}`, B)],
+        { byBlock: true },
+      ),
+    );
+  });
+
+  it("[AON-007] match one by one when the page has both", () => {
+    const { results } = below([para(A), para(B)], [all(A, B), p(A), p(B)]);
+    expect(results.map(({ result, note }) => [result, note])).toEqual([
+      ["match", undefined],
+      ["match", undefined],
+      ["aon-only", undefined],
+    ]);
+    const after = below([para(A), para(B)], [p(A), p(B), all(A, B)]);
+    expect(after.results.map((r) => r.note)).not.toContain(NOTE);
+  });
+
+  it.each([
+    ["a word", "digs", "rests"],
+    ["a digit", "3", "4"],
+    ["a sign", "+2", "-2"],
+    ["a lost sign", "+2", "2"],
+    ["a capital", "Digging", "digging"],
+    ["a full stop inside", "more. It", "more It"],
+    ["the last full stop", "naps.", "naps"],
+    ["a comma", "feet, or", "feet or"],
+    ["a semicolon", "rest; it", "rest, it"],
+    ["a removed not", "doesn't", "does"],
+    ["a space", "crab digs", "crabdigs"],
+  ])("[AON-007] never match with a change: %s", (_, from, to) => {
+    const text = [A, B, C].join(" ");
+    expect(text).toContain(from);
+    expectOpen(below([A, B, C].map(para), [p(text.replace(from, to))]));
+  });
+
+  it.each([
+    ["swapped", [B, A, C], [all(A, B, C)]],
+    ["missing in the book", [A, C], [all(A, B, C)]],
+    ["missing at the book's end", [A, B], [all(A, B, C)]],
+    ["missing at the book's start", [B, C], [all(A, B, C)]],
+    ["extra in the book", [A, B, C], [all(A, C)]],
+    ["with only a part in one paragraph", [A, B, C], [all(A, B), p("It")]],
+    ["in two paragraphs", [A, B, C], [p("The crab"), p("digs."), p(C)]],
+    ["cut elsewhere", [A, B, C], [all(A, "It"), all("doesn't rest.", C)]],
+  ])("[AON-007] don't match when %s", (_, texts, segments) => {
+    expect(below(texts.map(para), segments).confirmed).toBe(false);
+  });
+
+  it("[AON-007] never match a paragraph that another block used", () => {
+    const whole = [A, B].join(" ");
+    for (const texts of [
+      [A, B, whole],
+      [whole, A, B],
+    ]) {
+      const result = below(texts.map(para), [p(whole)]);
+      expectOpen(result);
+      const matched = result.results.filter((r) => r.result === "match");
+      expect(matched.map((r) => r.book)).toEqual([whole]);
+    }
+    for (const segments of [
+      [all(A, "C"), p(A)],
+      [p(A), all(A, "C")],
+    ]) {
+      const { results } = below([para(A), para("C")], segments);
+      expect(results.map((r) => r.result).sort()).toEqual([
+        "aon-only",
+        "match",
+        "match",
+      ]);
+    }
+  });
+
+  it("[AON-009] stay open when their paragraph stands in another place", () => {
+    const long = [C, C, D, D, A, B].join(" ");
+    const result = below([para(long), para(A), para(B)], [all(A, B), p(long)]);
+    expectOpen(result);
+    expect(result.results[0]).toMatchObject({ result: "match" });
+    expect(result.results.map((r) => r.mark)).not.toContain("moved");
+  });
+
+  it.each([
+    ["a bullet", para("•")],
+    ["a text with a bullet", para("• It hums.")],
+    ["a text with another bullet", para("▪ It hums.")],
+    ["a heading", title("It hums.")],
+    ["a trait line", traitLine("It hums.")],
+    [
+      "a rules block read as a heading",
+      bb("rules", "It hums.", { heading: head("It hums.") }),
+    ],
+    [
+      "a rules block read as a trait line",
+      bb("rules", "It hums.", { traits: ["It hums."] }),
+    ],
+    ["a table", table(["It hums."])],
+    ["a caption", bb("caption", "It hums.")],
+    ["a map label", bb("map-label", "It hums.")],
+    ["a list", bb("list", "It hums.")],
+    ["a degree of success", bb("outcome", "It hums.")],
+    ["a statistics block", bb("stat-block", "It hums.")],
+    ["a block without letters", para("—")],
+    ["an empty block", para("")],
+  ])("[AON-007] end at %s", (_, block) => {
+    const between = block.text === "•" ? [A, B] : [A, block.text, B];
+    const blocks = [para(A), block, para(B)];
+    expectOpen(below(blocks, [all(...between)]));
+    expectOpen(below(blocks, [all(A, B)]));
+    // A bullet alone and the text after it are one block, which may match.
+    if (block.text === "•") return;
+    expectOpen(below([block, para(A)], [p([block.text, A].join(" ").trim())]));
+  });
+
+  it.each([
+    ["list item", li],
+    ["ability", ability],
+    ["heading", h],
+    ["field", (text: string) => f("The", text.replace("The ", ""))],
+    ["table row", (text: string) => row(["Crab"], text)],
+  ])("[AON-007] never match a page's %s", (_, made) => {
+    expectOpen(below([para(A), para(B)], [made([A, B].join(" "))]));
+  });
+
+  it("[AON-007] never match with a page reference left out or reworded", () => {
+    const run = (book: string, page: string) =>
+      resultOf(
+        itemOf([title(NAME), para(A), para(book), para(C)]),
+        [locatedOf([h(NAME), all(A, page, C)])],
+        { ...CONTEXT, headings: new Set(["flares & smoke"]) },
+      );
+    const book = "It hums (see Flares & Smoke on page 12).";
+    expect(run(book, book).confirmed).toBe(true);
+    expectOpen(run(book, "It hums."));
+    expectOpen(run(book, "It hums (see Flares & Smoke)."));
+    expectOpen(run(book, "It hums (see Flares Smoke on page 12)."));
+  });
+
+  it("[AON-007] are found in a long entry in a short time", () => {
+    const texts = Array.from({ length: 400 }, (_, i) => `The crab digs ${i}.`);
+    const segments = Array.from({ length: 100 }, (_, i) =>
+      all(...texts.slice(i * 4, i * 4 + 4)),
+    );
+    const start = performance.now();
+    expectAll(below(texts.map(para), segments));
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
+});
