@@ -104,7 +104,6 @@ function settings(
   noExtra(o, path, [
     "bands",
     "footerFont",
-    "sidebarTitleFont",
     "glyphFont",
     "styledHeadingFonts",
     "proseFonts",
@@ -119,7 +118,7 @@ function settings(
     }
     out.bands = bands as ProfileSettings["bands"];
   }
-  for (const k of ["footerFont", "sidebarTitleFont", "glyphFont"] as const) {
+  for (const k of ["footerFont", "glyphFont"] as const) {
     if (o[k] !== undefined) out[k] = str(o[k], `${path}.${k}`);
   }
   if (o["styledHeadingFonts"] !== undefined)

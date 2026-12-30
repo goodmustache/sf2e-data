@@ -151,7 +151,6 @@ export interface ProfileSettings {
     footerY: number;
   };
   footerFont?: string;
-  sidebarTitleFont?: string;
   styledHeadingFonts?: string[];
   glyphFont?: string;
   /** Fonts in which a paragraph inside a stat-block entry is prose, never a stat line [EXTRACT-007]. */ proseFonts?: string[];

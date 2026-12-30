@@ -1,5 +1,13 @@
 # Names in this file belong to Paizo Inc. and are used as descriptive references under the Paizo Community Use Policy. They are not covered by the Apache-2.0 grant of tools/LICENSE.
 
+- entry: player-core/equipment/shields/shields/shield-improvements@p251
+  textSha: 67fa3b0c
+  set:
+    headings: [Equipment, Shields, Shield Improvements]
+- entry: player-core/equipment/shields/shields/shield-improvements@p251
+  textSha: 8b89ad29
+  set:
+    headings: [Equipment, Shields, Shield Improvements]
 - entry: player-core/equipment/weapons/weapon-descriptions/advanced-ranged-weapons/unarmed-attacks@p264
   textSha: 9f5d8b81
   set:
@@ -56,3 +64,36 @@
   textSha: ebdafc39
   set:
     headings: [Equipment, Weapons, Weapon Descriptions, Ammunition]
+- entry: player-core/playing-the-game/checks/step-4-degrees-of-success/natural-1-and-natural-20
+  textSha: 5f022f74
+  set:
+    headings:
+      [
+        Playing the Game,
+        Checks,
+        "Step 4: Degrees of Success",
+        Natural 1 and Natural 20,
+        Calculating Check Results,
+      ]
+- entry: player-core/playing-the-game/checks/step-4-degrees-of-success/result@p393
+  textSha: 6e7d50e8
+  set:
+    kind: caption
+    headings:
+      [
+        Playing the Game,
+        Checks,
+        "Step 4: Degrees of Success",
+        Natural 1 and Natural 20,
+        Calculating Check Results,
+      ]
+- entry: player-core/playing-the-game/checks/step-4-degrees-of-success/result@p393
+  textSha: 5f01d368
+  set:
+    headings:
+      [
+        Playing the Game,
+        Checks,
+        "Step 4: Degrees of Success",
+        Natural 1 and Natural 20,
+      ]

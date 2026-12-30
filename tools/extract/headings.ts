@@ -38,6 +38,7 @@ export function sizeMode(units: Unit[]): number | undefined {
 
 /** Roles a profile gives a unit that is already something else: never a path level, whatever its font. */
 export const DERIVED_ROLES = new Set([
+  "Badge",
   "FaqItem",
   "ErrataItem",
   "Form",

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { replaceUntilStable } from "../../scripts/cli.mjs";
 import { titleCase } from "./case.ts";
 import { settingsFor } from "./config.ts";
 import {
@@ -162,6 +163,9 @@ const outranks = (a: Unit, b: Unit): boolean =>
 /** The longest a plain P may be to be promoted to a heading by its outline node. */
 const MAX_TERM = 60;
 
+/** A reference to the page of what a heading names, printed at its end: "Page 102", "(page 209)". */
+const PAGE_REFERENCE = /(?<=\S)(?: ?\(page \d+\)| page \d+)$/i;
+
 /** A paragraph that is only a printed level divider: "1st LEVEL", "20TH LEVEL". */
 const LEVEL_LINE = /^(\d+)(st|nd|rd|th) level$/i;
 
@@ -209,6 +213,44 @@ function untagText(units: Unit[], config: BooksConfig): Unit[] {
       ? { ...u, role: "P" }
       : u,
   );
+}
+
+/** The box around two boxes. */
+const union = (a: Unit["bbox"], b: Unit["bbox"]): Unit["bbox"] => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+];
+
+/**
+ * Makes one unit of a badge (EXTRACT-030): a struct heading of digits alone and the smaller struct heading with a letter
+ * printed directly below it, an ancestry's Hit Points. The label comes first ("HP 8"); the type is that of the digits.
+ */
+function joinBadges(units: Unit[]): Unit[] {
+  const isBadge = (n: Unit, label: Unit): boolean =>
+    n.pdfPage === label.pdfPage &&
+    structLevel(n.role) > 0 &&
+    structLevel(label.role) > 0 &&
+    /^\d+$/.test(clean(n.text)) &&
+    hasLetter(label.text) &&
+    label.size < n.size &&
+    label.bbox[0] < n.bbox[2] &&
+    label.bbox[2] > n.bbox[0] &&
+    Math.abs(n.bbox[1] - label.bbox[3]) <= label.size;
+  const out: Unit[] = [];
+  for (const u of units) {
+    const prev = out.at(-1);
+    if (prev !== undefined && isBadge(prev, u))
+      out[out.length - 1] = {
+        ...prev,
+        role: "Badge",
+        text: `${clean(u.text)} ${clean(prev.text)}`,
+        bbox: union(prev.bbox, u.bbox),
+      };
+    else out.push(u);
+  }
+  return out;
 }
 
 /** The widest a margin Sect may be, as a share of the main flow's width. */
@@ -274,12 +316,6 @@ function joinWrappedTitles(
     title(a) &&
     title(b) &&
     !LABEL_VALUE.test(b.text.trim());
-  const union = (a: Unit["bbox"], b: Unit["bbox"]): Unit["bbox"] => [
-    Math.min(a[0], b[0]),
-    Math.min(a[1], b[1]),
-    Math.max(a[2], b[2]),
-    Math.max(a[3], b[3]),
-  ];
   const out: Unit[] = [];
   /** The box of each joined title's last line, for a piece printed later on that line. */
   const lastLine = new Map<Unit, Unit["bbox"]>();
@@ -596,7 +632,7 @@ export function buildPaths(
     0,
   );
   const skip = skipPages(outline, lastPage);
-  const prelim = units.filter((u) => !skip.has(u.pdfPage));
+  const prelim = joinBadges(units.filter((u) => !skip.has(u.pdfPage)));
   const prelimMode = sizeMode(prelim) ?? 0;
   const kept = untagText(
     joinWrappedTitles(prelim, styledFonts, prelimMode, config),
@@ -968,6 +1004,10 @@ export function buildPaths(
   let bodyFont = "";
   let sidebar: Sidebar | undefined;
   let margins = new Set<number>();
+  /** The page's Sects beside the main flow, whatever their width. */
+  let panels = new Set<number>();
+  /** While a panel is read, the levels the main flow had before it. */
+  let beforePanel: Level[] | undefined;
   /** The font and size of the page's units printed with an outline sidebar's name. */
   let boxFaces = new Set<string>();
   /** How many of the page's units each numbered Sect holds. */
@@ -1123,6 +1163,14 @@ export function buildPaths(
     return levels;
   };
 
+  /** A heading's text as the name of its level: in title case, without a page reference at its end. */
+  const levelName = (text: string, reference?: string): string =>
+    replaceUntilStable(
+      titleCase(text, reference, keepCaps),
+      PAGE_REFERENCE,
+      "",
+    );
+
   /** Pushes a level after closing the running levels at its depth or deeper. */
   const push = (level: Level): void => {
     while (
@@ -1135,10 +1183,10 @@ export function buildPaths(
   };
 
   /**
-   * On a page whose text is all in Sects, the margin Sects: those other than the main flow's (the Sect with the most
-   * text) that lie wholly beside it, left or right, and whose widest unit is at most MARGIN_WIDTH x the main flow's widest.
+   * On a page whose text is all in Sects, the panels: the Sects other than the main flow's (the Sect with the most text)
+   * that lie wholly beside it, left or right, and whose widest unit is at most `share` x the main flow's widest.
    */
-  const marginSects = (pageUnits: Unit[]): Set<number> => {
+  const sectsBeside = (pageUnits: Unit[], share: number): Set<number> => {
     const sects = new Map<
       number,
       { chars: number; widest: number; left: number; right: number }
@@ -1166,8 +1214,7 @@ export function buildPaths(
     return new Set(
       [...sects]
         .filter(
-          ([, s]) =>
-            s !== main && beside(s) && s.widest <= MARGIN_WIDTH * main.widest,
+          ([, s]) => s !== main && beside(s) && s.widest <= share * main.widest,
         )
         .map(([n]) => n),
     );
@@ -1290,7 +1337,11 @@ export function buildPaths(
           ? first
           : undefined;
       sidebar = undefined;
-      margins = marginSects(pageUnits);
+      // A panel was the last thing read on its page: the main flow resumes at the levels it had before the panel.
+      if (beforePanel !== undefined) stack = beforePanel;
+      beforePanel = undefined;
+      panels = sectsBeside(pageUnits, Infinity);
+      margins = sectsBeside(pageUnits, MARGIN_WIDTH);
       sectUnits = new Map();
       for (const p of pageUnits)
         if (p.sect !== undefined)
@@ -1339,6 +1390,10 @@ export function buildPaths(
         ];
       }
     }
+    if (u.sect !== undefined)
+      beforePanel = panels.has(u.sect)
+        ? (beforePanel ?? [...stack])
+        : undefined;
     // The levels the main flow had where a moved box begins.
     if (order.starts.has(u) && resume === undefined) resume = [...stack];
     // A margin section's levels end at the next unit of another numbered Sect and at the page break.
@@ -1377,8 +1432,10 @@ export function buildPaths(
     const headLike =
       (structLevel(u.role) > 0 || candidate || isBoxSubheading(u, body)) &&
       /\p{L}{2}/u.test(clean(u.text));
+    const numberLabel = labels.has(u) && NUMBER_LABEL.test(clean(u.text));
     const mainHeading =
       headLike &&
+      !numberLabel &&
       ((!within && sidebar?.bare !== true) ||
         structLevel(u.role) > 0 ||
         overTitle);
@@ -1404,10 +1461,13 @@ export function buildPaths(
     const soloArt = !candidate && isSoloArt(u, i);
     const art = (candidate || captionSized) && isCaption(u, i, body);
     // An art caption printed beside the box but placed inside it is no part of the box, which goes on after it.
+    // Nor is a number label printed in another Sect, wherever it stands.
     const besideCaption =
-      (soloArt || art) &&
       sidebar !== undefined &&
-      (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right);
+      (numberLabel
+        ? u.sect !== sidebar.sectNo
+        : (soloArt || art) &&
+          (u.bbox[2] <= sidebar.left || u.bbox[0] >= sidebar.right));
     if (
       sidebar?.sect &&
       !sidebar.page &&
@@ -1527,11 +1587,6 @@ export function buildPaths(
           sameName(f.key, key(text)) &&
           !boxTitled(f),
       );
-      const fontTitle =
-        settings.sidebarTitleFont !== undefined &&
-        u.font === settings.sidebarTitleFont &&
-        text !== "" &&
-        !isSentence(text);
       // On a page all in Sects, a later Sect that opens with a heading, and holds more than that heading, is a box when the
       // heading is in the face of the page's box titles, or has the name of an open level: that box is directly under the level.
       const opensSect =
@@ -1551,14 +1606,7 @@ export function buildPaths(
         text !== "" &&
         text.length <= MAX_HEADING &&
         !isSentence(text);
-      if (
-        runStart &&
-        afterMain &&
-        !sidebar &&
-        !sectTitle &&
-        !node &&
-        !fontTitle
-      ) {
+      if (runStart && afterMain && !sidebar && !sectTitle && !node) {
         sidebar = {
           title: "",
           sect: true,
@@ -1569,15 +1617,15 @@ export function buildPaths(
           top: u.bbox[3],
           ...(u.sect === undefined ? {} : { sectNo: u.sect }),
         };
-      } else if (node || fontTitle || sectTitle) {
+      } else if (node || sectTitle) {
         if (node) {
           node.used = true;
           if (!titledBy.has(node)) titledBy.set(node, u);
         }
-        const title = titleCase(text, node?.node.title, keepCaps);
+        const title = levelName(text, node?.node.title);
         // A box found by its face whose outline node sits under a level printed earlier is placed under that level.
         const home =
-          node || fontTitle || afterMain
+          node || afterMain
             ? undefined
             : flat.find(
                 (f) =>
@@ -1662,7 +1710,7 @@ export function buildPaths(
     if (sidebar) {
       // Inside a boxed sidebar a heading is a level under the sidebar's title; the text after it keeps the sidebar.
       if (subhead && sidebar.sect) {
-        sidebar.sub = titleCase(clean(u.text), undefined, keepCaps);
+        sidebar.sub = levelName(clean(u.text));
         out.push({
           ...u,
           headings: [...boxPath(), sidebar.title, sidebar.sub],
@@ -1721,8 +1769,8 @@ export function buildPaths(
       });
       continue;
     }
-    // A struct heading of digits alone (an HP value set large atop an ancestry's stat panel) opens no level, but it still closes the levels it is set larger than, at any ratio.
-    if (structLevel(u.role) > 0 && !hasLetter(u.text)) {
+    // A struct heading of digits alone, or a badge, opens no level, but it still closes the levels it is set larger than, at any ratio.
+    if (u.role === "Badge" || (structLevel(u.role) > 0 && !hasLetter(u.text))) {
       const closed = stack.findIndex(
         (l) => l.chapter !== true && l.size !== undefined && u.size > l.size,
       );
@@ -1789,7 +1837,7 @@ export function buildPaths(
     let depth: number;
     let anchor: Flat | undefined;
     let source: "outline" | "struct" | "styled";
-    const cased = titleCase(text, hit?.node.title, keepCaps);
+    const cased = levelName(text, hit?.node.title);
     const title = classFeature(cased)?.name ?? cased;
     // A chapter's title is its own outline node's heading, or that of a child of the chapter's name printed before the chapter has a level.
     const parent = hit?.parent;
@@ -1847,6 +1895,8 @@ export function buildPaths(
       source = structLevel(u.role) > 0 ? "struct" : "styled";
       stack = before.slice(0, before.indexOf(marginHead) + 1);
     } else {
+      // Known limit: a margin box tagged after its page's main column takes the level open at the end of that column, so it can
+      // sit under a creature printed below it. Print does not say which creature the box belongs to.
       const cur = positional(u);
       depth = cur ? cur.depth + 1 : 0;
       anchor = cur;

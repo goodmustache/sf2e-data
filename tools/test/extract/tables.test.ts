@@ -177,21 +177,94 @@ const pageOf = (struct: StructNode): RawPage => ({
 });
 
 describe("trait lines and discovery", () => {
-  it("[EXTRACT-014] prose sibling text is not absorbed into a nested trait line", () => {
-    const kept = [item("UNCOMMON", 0, 700), item("the lamp hums", 1, 690)];
-    const page = pageOf(
-      node(
-        "Document",
-        [],
-        [node("P", [], [tbl(["UNCOMMON", 0]), node("Span", [1])])],
-      ),
-    );
-    const tables = pageTables(page, kept, settings);
-    expect(tables.map((t) => t.text)).toEqual(["UNCOMMON"]);
-    const spliced = spliceTables(joinPage(page, kept, settings), tables);
-    expect(spliced.map((u) => [u.role, u.text])).toEqual([
-      ["P", "the lamp hums"],
-      ["TraitLine", "UNCOMMON"],
+  it.each([
+    ["prose", "the lamp hums"],
+    ["a trait word before prose", "LIGHT lamp"],
+    ["a trait word before a number", "LIGHT 2"],
+  ])(
+    "[EXTRACT-014] sibling text that is %s is not absorbed into a nested trait line",
+    (_, text) => {
+      const kept = [item("UNCOMMON", 0, 700), item(text, 1, 690)];
+      const page = pageOf(
+        node(
+          "Document",
+          [],
+          [node("P", [], [tbl(["UNCOMMON", 0]), node("Span", [1])])],
+        ),
+      );
+      const tables = pageTables(page, kept, settings);
+      expect(tables.map((t) => t.text)).toEqual(["UNCOMMON"]);
+      const spliced = spliceTables(joinPage(page, kept, settings), tables);
+      expect(spliced.map((u) => [u.role, u.text])).toEqual([
+        ["TraitLine", "UNCOMMON"],
+        ["P", text],
+      ]);
+    },
+  );
+
+  it("[EXTRACT-014] the text a trait line absorbed is not printed again, on either side of the table", () => {
+    const kept = [
+      item("UNCOMMON", 0, 700),
+      item("LIGHT", 1, 700),
+      item("TOOL", 2, 690),
+    ];
+    const uncommon = tbl(["UNCOMMON", 0]);
+    const light = node("Span", [1]);
+    const spliced = (...inside: StructNode[]): string[] => {
+      const page = pageOf(
+        node("Document", [], [node("P", [], inside), node("P", [2])]),
+      );
+      return spliceTables(
+        joinPage(page, kept, settings),
+        pageTables(page, kept, settings),
+      ).map((u) => u.text);
+    };
+    expect(spliced(uncommon, light)).toEqual(["UNCOMMON LIGHT", "TOOL"]);
+    expect(spliced(light, uncommon)).toEqual(["UNCOMMON LIGHT", "TOOL"]);
+    expect(spliced(uncommon, tbl(["TOOL", 2]), light)).toEqual([
+      "UNCOMMON LIGHT",
+      "TOOL",
+      "TOOL",
+    ]);
+  });
+
+  it("[EXTRACT-014] a paragraph beside a nested trait line stays unless the line absorbed it", () => {
+    const kept = [
+      item("UNCOMMON", 0, 700),
+      item("LIGHT", 1, 700),
+      item("LIGHT", 2, 740),
+      item("LIGHT", 3, 660),
+    ];
+    const spliced = (...paras: StructNode[]): [string, number][] => {
+      const page = pageOf(node("Document", [], paras));
+      return spliceTables(
+        joinPage(page, kept, settings),
+        pageTables(page, kept, settings),
+      ).map((u) => [u.text, u.bbox[1]]);
+    };
+    const above = node("P", [2]);
+    const below = node("P", [3]);
+    const oneCell = tbl(["UNCOMMON", 0]);
+    const twoCells = tbl(["UNCOMMON", 0], ["LIGHT", 1]);
+    const rest = node("Span", [1]);
+    const all = [
+      ["LIGHT", 740],
+      ["UNCOMMON LIGHT", 700],
+      ["LIGHT", 660],
+    ];
+    // The table's own last cell reads like its neighbors.
+    expect(spliced(above, node("P", [], [twoCells]), below)).toEqual(all);
+    // The absorbed text reads like its neighbors, which are not it.
+    expect(spliced(above, node("P", [], [oneCell, rest]), below)).toEqual(all);
+    expect(spliced(above, node("P", [], [rest, oneCell]), below)).toEqual(all);
+    // A line that absorbed nothing leaves the next paragraph alone.
+    expect(
+      spliced(above, node("P", [], [oneCell]), node("P", [1]), below),
+    ).toEqual([
+      ["LIGHT", 740],
+      ["UNCOMMON", 700],
+      ["LIGHT", 700],
+      ["LIGHT", 660],
     ]);
   });
 

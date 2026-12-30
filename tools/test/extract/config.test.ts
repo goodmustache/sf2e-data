@@ -71,6 +71,22 @@ describe("books.yaml keys", () => {
     );
     expect(() => loadConfig(file)).toThrow(/\.colour: expected a known key/);
   });
+
+  it("[EXTRACT-006] a profile has no setting for the font of a box's title", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sf2e-extract-"));
+    tmps.push(dir);
+    const file = join(dir, "books.yaml");
+    writeFileSync(
+      file,
+      readFileSync(YAML_PATH, "utf8").replace(
+        "\n  tagged:\n",
+        "\n  tagged:\n    sidebarTitleFont: FixtureSidebar\n",
+      ),
+    );
+    expect(() => loadConfig(file)).toThrow(
+      /profiles\.tagged\.sidebarTitleFont: expected a known key/,
+    );
+  });
 });
 
 describe("books.yaml notReserved", () => {

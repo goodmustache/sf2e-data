@@ -268,7 +268,7 @@ describe("assemble entry ids and labels", () => {
           text,
           creature,
           body(creature, "stats"),
-          body(creature, "more stats", 4),
+          body(creature, "more stats", 4, { font: "Body-Bold" }),
         ],
         entry,
         pageMap,
@@ -961,6 +961,96 @@ describe("assemble page-break joins", () => {
     }
   });
 
+  it("[EXTRACT-009] a paragraph of seven words is long enough to be broken, one of six is not", () => {
+    for (const [prev, blocks] of [
+      ["You tinker with the lamp until the", 2],
+      ["You tinker with the lamp until", 3],
+    ] as const) {
+      const h = feat();
+      expect(
+        assemble([h, body(h, prev), body(h, "room dims.", 4)], entry, pageMap),
+      ).toHaveLength(blocks);
+    }
+  });
+
+  it("[EXTRACT-009] a stat-block block joins its continuation on the next page, whatever its length and ending", () => {
+    for (const [prev, next] of [
+      [`Lamp Glow ${START}`, "room."],
+      ["Lamp Glow (light)", "Will DC 20."],
+      ["Lamp Glow The lamp glows.", "The room dims."],
+    ] as const) {
+      const h = head("Glowmoth Swarm", "CREATURE");
+      const out = assemble(
+        [
+          h,
+          body(h, prev, 3, { font: "Body-Bold" }),
+          body(h, next, 4),
+          body(h, "Dim Wick the lamp dims.", 4),
+        ],
+        entry,
+        pageMap,
+      );
+      expect(out.map((b) => [b.kind, b.text, b.pageEnd])).toEqual([
+        ["heading", "GLOWMOTH SWARM CREATURE 3", undefined],
+        ["stat-block", `${prev} ${next}`, 4],
+        ["stat-block", "Dim Wick the lamp dims.", undefined],
+      ]);
+    }
+  });
+
+  it("[EXTRACT-009] a stat-block block two pages on is not a continuation", () => {
+    const h = head("Glowmoth Swarm", "CREATURE");
+    expect(
+      assemble([h, body(h, START), body(h, "room.", 5)], entry, pageMap),
+    ).toHaveLength(3);
+  });
+
+  it("[EXTRACT-009] prose after a stat block does not continue it", () => {
+    const h = head("Glowmoth Swarm", "CREATURE");
+    const out = assemble(
+      [h, body(h, START), body(h, "room.", 4, { prose: true })],
+      entry,
+      pageMap,
+    );
+    expect(out.map((b) => b.kind)).toEqual(["heading", "stat-block", "rules"]);
+  });
+
+  it("[EXTRACT-009] a rules block takes a stat-block block that continues its sentence", () => {
+    const h = head("Glowmoth Swarm", "CREATURE");
+    const kinds = (prev: string, font: string) =>
+      assemble(
+        [h, body(h, prev, 3, { prose: true }), body(h, "room.", 4, { font })],
+        entry,
+        pageMap,
+      ).map((b) => [b.kind, b.text]);
+    const heading = ["heading", "GLOWMOTH SWARM CREATURE 3"];
+    expect(kinds(START, "Body")).toEqual([
+      heading,
+      ["rules", `${START} room.`],
+    ]);
+    expect(kinds(`${START} hall.`, "Body")).toEqual([
+      heading,
+      ["rules", `${START} hall.`],
+      ["stat-block", "room."],
+    ]);
+    expect(kinds(START, "Body-Bold")).toEqual([
+      heading,
+      ["rules", START],
+      ["stat-block", "room."],
+    ]);
+  });
+
+  it("[EXTRACT-009] an outcome or a sidebar block does not take a stat-block block", () => {
+    const h = head("Glowmoth Swarm", "CREATURE");
+    for (const prev of [
+      body(h, `Success ${START}`, 3, { prose: true }),
+      body(h, START, 3, { prose: true, sidebar: "Lamp Safety" }),
+    ])
+      expect(
+        assemble([h, prev, body(h, "room.", 4)], entry, pageMap),
+      ).toHaveLength(3);
+  });
+
   const joins: [string, string, string][] = [
     ["a lowercase word", START, "room."],
     [
@@ -1062,8 +1152,22 @@ describe("assemble page-break joins", () => {
       (h) => [body(h, START), body(h, "• lamp glows.", 4)],
     ],
     [
+      "the next block opens in a bold font",
+      (h) => [
+        body(h, START),
+        body(h, "lamp glows.", 4, { font: "ABCDEF+Body-Bold" }),
+      ],
+    ],
+    [
       "the next block is a list item",
       (h) => [body(h, START), unit(4, "LI", "lamp glows.", fields(h))],
+    ],
+    [
+      "both blocks are list items",
+      (h) => [
+        unit(3, "LI", START, fields(h)),
+        unit(4, "LI", "lamp glows.", fields(h)),
+      ],
     ],
     [
       "the next block is an outcome",
@@ -1082,10 +1186,41 @@ describe("assemble page-break joins", () => {
     });
   }
 
-  it("[EXTRACT-009] a stat-block body is never joined", () => {
+  it("[EXTRACT-009] a bold continuation never joins a sidebar or an outcome block", () => {
+    const h = feat();
+    const side = {
+      sidebar: "Lamp Safety",
+      entryPath: [...SECTION, "Lamp Safety"],
+    };
+    const font = "Body-Bold";
+    const texts = (...units: EntryUnit[]): [string, string][] =>
+      assemble(units, entry, pageMap).map((b) => [b.kind, b.text ?? ""]);
+    expect(
+      texts(
+        unit(3, "P", START, side),
+        unit(4, "P", "water and dust.", { ...side, font }),
+      ),
+    ).toEqual([
+      ["sidebar", START],
+      ["sidebar", "water and dust."],
+    ]);
+    expect(
+      texts(h, body(h, `Success ${START}`), body(h, "room.", 4, { font })),
+    ).toEqual([
+      ["heading", "QUICK TINKER FEAT 3"],
+      ["outcome", `Success ${START}`],
+      ["rules", "room."],
+    ]);
+  });
+
+  it("[EXTRACT-009] a stat-block block that opens in a bold font is a new stat line, not a continuation", () => {
     const h = head("Glowmoth Swarm", "CREATURE");
     expect(
-      assemble([h, body(h, START), body(h, "room.", 4)], entry, pageMap),
+      assemble(
+        [h, body(h, START), body(h, "room.", 4, { font: "Body-Bold" })],
+        entry,
+        pageMap,
+      ),
     ).toHaveLength(3);
   });
 });

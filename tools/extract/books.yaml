@@ -253,8 +253,8 @@ books:
           - { book: player-core, page: "312" }
 
 # Per-profile settings. Geometry bands are fractions of page width (sideTabX) or height (the others) measured
-# from the bottom-left origin. The tagged bands are set for the 603x783 core page. The bands of the other
-# profiles are placeholders until a measurement run replaces them with the values their pages need.
+# from the bottom-left origin. The tagged bands are set for the 603x783 core page, and the excerpt bands are the
+# same. The bands of the other profiles cut nothing.
 profiles:
   tagged:
     bands:
