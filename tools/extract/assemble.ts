@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { slug } from "./config.ts";
 import { STAT_BLOCK_TYPES } from "./entries.ts";
-import { eolSeparator } from "./join.ts";
+import { eolSeparator, isBold } from "./join.ts";
 import { STAGE } from "./stages.ts";
 import type {
   Block,
@@ -36,7 +36,7 @@ interface Occurrence {
 }
 
 const SENTENCE_END = /[.!?:]["'”’)\]]*$/;
-const MIN_BROKEN_WORDS = 8;
+const MIN_BROKEN_WORDS = 7;
 /** A name or number set on art ("Glow Moth", "7"): at most three words, starting with a capital or digit, with no closing punctuation. */
 const SHORT_LABEL = /^[\p{Lu}\d]\S*(?:\s+\S+){0,2}$/u;
 const isShortLabel = (text: string): boolean =>
@@ -46,7 +46,7 @@ const CLAUSE_END =
 
 /**
  * Whether `next`, the first body block of its path on the page after `prev`, continues the sentence `prev` leaves
- * unfinished at the page break [EXTRACT-009]. `prev` is a paragraph (8+ words; captions and index lines are shorter)
+ * unfinished at the page break [EXTRACT-009]. `prev` is a paragraph (7+ words; captions and index lines are shorter)
  * with no terminal `.`, `!`, `?` or `:` (closing quotes and brackets after one count as terminal). `next` starts with
  * a lowercase letter or a number (opening brackets and quotes skipped), or with a capital when `prev` ends on a comma,
  * semicolon, possessive or function word and `next` is a sentence (has a terminal mark) rather than an all-caps title.
@@ -164,8 +164,10 @@ export function assemble(
   /**
    * A paragraph broken at a page break is one block [EXTRACT-009]: a rules, sidebar or outcome block that is the last
    * body block of its path joins the first body block of that path on the next page (a rules continuation for an
-   * outcome, otherwise the same kind) when the sentence continues; art captions between them are skipped. The block keeps its first page, `pdfPage` and
-   * `bbox`, and gets `pageEnd`.
+   * outcome, a rules or stat-block one for a rules block, otherwise the same kind) when the sentence continues; art
+   * captions between them are skipped. A block that opens in bold starts something new (a stat line, a glossary term),
+   * so it never joins, and any other stat-block block continues the stat line before it. The block keeps its first page,
+   * `pdfPage` and `bbox`, and gets `pageEnd`.
    */
   const joinBroken = (
     u: EntryUnit,
@@ -183,19 +185,18 @@ export function assemble(
       u.cells !== undefined
     )
       return false;
-    const want = prev.kind === "outcome" ? "rules" : prev.kind;
+    const statLine = prev.kind === "stat-block";
+    const sameParagraph =
+      prev.kind === "rules"
+        ? kind === "rules" || kind === "stat-block"
+        : prev.kind === "outcome"
+          ? kind === "rules"
+          : (prev.kind === "sidebar" || statLine) && kind === prev.kind;
     if (
-      !(
-        prev.kind === "rules" ||
-        prev.kind === "sidebar" ||
-        prev.kind === "outcome"
-      ) ||
-      kind !== want
-    )
-      return false;
-    if (
+      !sameParagraph ||
+      isBold(u.font) ||
       u.pdfPage !== (prev.unit.pageEnd ?? prev.unit.pdfPage) + 1 ||
-      !continuesAcrossPage(prev.unit.text, u.text)
+      !(statLine || continuesAcrossPage(prev.unit.text, u.text))
     )
       return false;
     const review = [

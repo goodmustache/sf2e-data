@@ -197,7 +197,7 @@ const unprefixed = (font: string): string => font.replace(/^[A-Z]{6}\+/, "");
 /** A font name without its subset prefix and its style suffix: the face's family. */
 const family = (font: string): string => unprefixed(font).replace(STYLE, "");
 /** Whether a font's style suffix is a bold weight (Semibold or Bold, with or without a slant). */
-const isBold = (font: string): boolean =>
+export const isBold = (font: string): boolean =>
   /bold/i.test(STYLE.exec(unprefixed(font))?.[0] ?? "");
 
 /** Whether a line ends a sentence (closing quotes and brackets after the stop count). */
