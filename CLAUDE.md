@@ -49,6 +49,7 @@ bun run typecheck             # tsrs
 bun run lint                  # type-aware Oxlint and bun fmt --check together (fix: bun run format)
 bun run bundle                # dist/v1/ from sources/ (--include-fixtures for a preview)
 bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
+bun run coverage [<root>] [--json]   # verbatim, paraphrased and original text blocks per release (default root sources/)
 bun run spec:check            # spec traceability
 bun run extract [--pdfs <dir>] [--out <dir>] [--force]   # build raw/corpus/ from the PDFs
 bun run corpus find|grep|blocks|show|page|cite|errata|check-citations   # read the corpus; -e takes several queries, --brief/--width shorten; cite prints the Rules: line

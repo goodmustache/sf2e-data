@@ -44,6 +44,7 @@ const BUN_SCRIPTS: Record<string, string> = {
   bundle: "bun tools/bundle.ts",
   attribution: "bun tools/attribution.ts",
   "attribution:check": "bun tools/attribution.ts --check",
+  coverage: "bun tools/coverage.ts",
   test: "bun --bun vitest run",
   "spec:check":
     "bun guard-git/spec-check.mjs --refs CLAUDE.md docs/versioning.md README.md ATTRIBUTION.md",
