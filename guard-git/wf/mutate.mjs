@@ -31,6 +31,7 @@ import {
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { errorForLog, escapeForLog } from "../log.mjs";
 import {
+  checkShell,
   failures,
   git,
   onlyNamed,
@@ -495,9 +496,7 @@ async function syntaxError(file, source) {
     else {
       const shell = shellOf(file, source);
       if (shell === undefined) return undefined;
-      const result = await start(shell, ["-n"], { input: source }).catch(
-        () => ({ code: null }),
-      );
+      const result = checkShell(shell, source);
       if (result.code === null) return undefined;
       if (result.code !== 0)
         return escapeForLog(result.stderr.trim().split("\n")[0]);
