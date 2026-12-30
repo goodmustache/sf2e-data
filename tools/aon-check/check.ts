@@ -9,7 +9,7 @@ import { fillPlaceholders, locate, pageNames } from "./locate.ts";
 import { normalizeLabel } from "./normalize.ts";
 import { parsePage } from "./page.ts";
 import { blockStates, sourceStates } from "./report.ts";
-import { rowText, sourcesOf } from "./rows.ts";
+import { rowText } from "./rows.ts";
 import type {
   BlockResult,
   BookItem,
@@ -164,11 +164,7 @@ function rowsText(
   const rows = (item.rows?.rows ?? []).filter(
     (r) => r.block.id === block && (cell === undefined || r.row === cell.row),
   );
-  if (rows.length > 0) return rows.map(rowText).join("\n");
-  if (cell === undefined) return undefined;
-  // A row that doesn't name the item, such as one of an improvement table.
-  const table = sourcesOf(item.rows).find((b) => b.id === block);
-  return table?.cells?.[cell.row]?.join("\n");
+  return rows.length > 0 ? rows.map(rowText).join("\n") : undefined;
 }
 
 /** Adds the state of the entry's blocks and tables, and the address, the linked errata and the Reserved terms that each result shows. */

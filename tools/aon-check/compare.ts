@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Matches an entry's blocks with a page's segments (AON-007, AON-009, AON-014).
+// Matches an entry's blocks with a page's segments (AON-007, AON-009, AON-014) and adds the results of its rows (AON-012).
 import { escapeRegExp } from "../../scripts/cli.mjs";
 import type { Block } from "../extract/types.ts";
+import { compareRows } from "./cells.ts";
+import type { RowPart } from "./cells.ts";
 import { equalParts, pageRefs } from "./crossref.ts";
 import type { RefContext } from "./crossref.ts";
 import type { Located } from "./locate.ts";
@@ -1034,11 +1036,31 @@ const unusedResult = (item: BookItem, segment: Segment): BlockResult => ({
   ...(segment.page !== undefined && { url: segment.page.url.href }),
 });
 
+/** A part as the comparison of the item's rows needs it. */
+function rowPart(
+  part: Part,
+  page: Page,
+  used: boolean,
+  reported: boolean,
+): RowPart {
+  const { segment, group, url } = part;
+  const grade = /^grade \d+ ([^/]*)$/.exec(group)?.[1];
+  return {
+    segment,
+    used,
+    reported: reported || repeatsCommon(part, page),
+    group,
+    statistic: group !== OUTSIDE && statistics(page, group).includes(part),
+    ...(grade !== undefined && { grade }),
+    ...(url !== undefined && { url }),
+  };
+}
+
 function comparePart(
   item: BookItem,
   located: Located,
   context: RefContext,
-): ItemResult {
+): { result: ItemResult; matches: number } {
   const page = pageOf(item, located);
   const { parts } = page;
   const graded = located.segments.some((s) => s.grade !== undefined);
@@ -1067,6 +1089,7 @@ function comparePart(
     taken.set(unit, take);
     use(take.parts);
   }
+  const byBlocks = new Set(used);
   /** The text of parts of one page and, for an action's page, its address. */
   const shown = (indexes: number[]): { aon: string; url?: string } => {
     const url = parts[indexes[0]!]!.url;
@@ -1218,10 +1241,16 @@ function comparePart(
         ...outcome,
       });
   });
+  const matches = results.filter(isMatch).length;
+  const rows = compareRows(
+    item,
+    parts.map((part, p) => rowPart(part, page, byBlocks.has(p), used.has(p))),
+  );
+  results.push(...rows.results);
   // The name that starts the book's entry was set aside, so the page's may be too.
   const namedTwice = outcomes.get(0)?.result === "book-only";
   parts.forEach(({ segment }, p) => {
-    if (used.has(p)) return;
+    if (used.has(p) || rows.used.has(p)) return;
     const note = noteOf(p, page, item.byBlock, matched, used, namedTwice);
     results.push({
       ...unusedResult(item, segment),
@@ -1229,11 +1258,14 @@ function comparePart(
     });
   });
   return {
-    id: item.id,
-    confirmed: taken.size > 0 && results.every(isConfirmed),
-    results,
-    notes: [...located.notes],
-    clarifications: [],
+    result: {
+      id: item.id,
+      confirmed: taken.size > 0 && results.every(isConfirmed),
+      results,
+      notes: [...located.notes],
+      clarifications: [],
+    },
+    matches,
   };
 }
 
@@ -1241,9 +1273,10 @@ const isMatch = ({ result }: BlockResult): boolean =>
   result === "match" || result === "match-ref";
 
 const isConfirmed = (r: BlockResult): boolean =>
-  isMatch(r) ||
-  (r.note !== undefined &&
-    (r.result === "book-only" || r.result === "aon-only"));
+  r.blocking !== true &&
+  (isMatch(r) ||
+    (r.note !== undefined &&
+      (r.result === "book-only" || r.result === "aon-only")));
 
 /** The parts that no other part holds: text around an inner heading of the same name belongs to the entry too. */
 function outermost(located: Located[]): Located[] {
@@ -1285,7 +1318,7 @@ function isOtherEntry(part: Located, used: Located): boolean {
   );
 }
 
-/** Tries each separate part in `located` and keeps the one with the most confirmed blocks. The others' text is reported unless they are other entries. `used` is the index in `located` of the part compared, -1 without one. */
+/** Tries each separate part in `located` and keeps the one with the most confirmed blocks; cells of its rows don't count, because another item's page may agree with them. The others' text is reported unless they are other entries. `used` is the index in `located` of the part compared, -1 without one. */
 export function compareItem(
   item: BookItem,
   located: Located[],
@@ -1296,8 +1329,7 @@ export function compareItem(
     | undefined;
   const separate = outermost(located);
   for (const part of separate) {
-    const result = comparePart(item, part, context);
-    const matches = result.results.filter(isMatch).length;
+    const { result, matches } = comparePart(item, part, context);
     const open = result.results.filter((r) => !isConfirmed(r)).length;
     if (
       best === undefined ||

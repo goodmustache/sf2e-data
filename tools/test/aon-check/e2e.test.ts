@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The command from invented pages and blocks to the stored results and the exit code, with nothing replaced but the network.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { testEnv } from "../../../test/helpers/env.ts";
@@ -48,6 +48,7 @@ interface World {
   list?: Listed[];
   errata?: { target: string; errata: string; fuzzy: boolean }[];
   files?: Record<string, string>;
+  /** The checkout of an earlier run, which keeps its cache and results. */ after?: Run;
 }
 interface Run {
   code: number;
@@ -71,12 +72,13 @@ async function run({
   list = [{ id: ID, urls: [PAGE] }],
   errata = [],
   files = {},
+  after,
 }: World): Promise<Run> {
   const pairs = list.map(({ urls, ...pair }) => ({
     ...pair,
     urls: urls.map((key) => ORIGIN + key),
   }));
-  const root = realpathSync(
+  const tree = realpathSync(
     tempTree({
       ".gitignore": "raw/\n",
       "raw/aon/lists/a.yaml": JSON.stringify(pairs),
@@ -85,7 +87,10 @@ async function run({
       ...files,
     }),
   );
-  execFileSync("git", ["init", "-q", root], { env: testEnv() });
+  const root = after?.root ?? tree;
+  if (after === undefined)
+    execFileSync("git", ["init", "-q", root], { env: testEnv() });
+  else cpSync(tree, root, { recursive: true });
   const requests: string[] = [];
   let now = Date.UTC(2026, 0, 2, 12);
   const request = ((input: string | URL | Request): Promise<Response> => {
@@ -590,7 +595,7 @@ describe("a field that grades repeat", () => {
     expectConfirmed(await check(rows, page("1")));
     const r = await check(rows, page("2"));
     expectOpen(r);
-    expect(showAll(r)).toContain("aon-only: Bulk 2");
+    expect(showAll(r)).toContain("differs: Bulk 2");
   });
 
   it.each([
@@ -626,7 +631,7 @@ describe("a field that grades repeat", () => {
       expectConfirmed(await checked(common, ""));
       const r = await checked(common, range);
       expectOpen(r);
-      expect(showAll(r)).toContain("aon-only: Range 30 feet");
+      expect(showAll(r)).toContain("differs: Range 30 feet");
     },
   );
 });
@@ -1204,5 +1209,546 @@ describe("paragraphs that the page prints as one", () => {
     ["a list item", `<ul><li>${whole}</li></ul>`],
   ])("[AON-007] stays open for %s", async (_, page) => {
     expectOpen(await check(rows, HEAD + page));
+  });
+});
+
+describe("an item with rows in shared tables", () => {
+  const GRADES = "Commercial Tactical Advanced Superior Elite Ultimate Paragon"
+    .split(" ")
+    .map((name, i) => ({ name, i, level: String(i * 3) }));
+  /** What the improvements up to a grade cost, the one to the grade itself being 200 credits times its place. */
+  const total = (i: number): number => 100 * i * (i + 1);
+  const plus = (i: number): string => (i === 0 ? "—" : `+${i}`);
+  /** What Player Core prints, with invented numbers. */
+  const BETTER: Record<string, string[][]> = {
+    "Weapon Improvements": [
+      ["Weapon Improvements"],
+      [
+        "Grade",
+        "Level",
+        "Upgrade Price",
+        "Total Value",
+        "Upgrades",
+        "Damage Dice",
+        "Traits",
+      ],
+      ...GRADES.map(({ name, i, level }) => [
+        name,
+        level,
+        i === 0 ? "—" : `+${200 * i} credits`,
+        i === 0 ? "—" : `${total(i)} credits`,
+        `+${i}`,
+        String(i + 1),
+        i === 0 ? "—" : `Tracking +${i}`,
+      ]),
+    ],
+    "Armor Improvements": [
+      [
+        "Grade",
+        "Level",
+        "Improvement Price",
+        "Total Price",
+        "Upgrades",
+        "AC Bonus Increase",
+        "Traits",
+      ],
+      ...GRADES.map(({ name, i, level }) => [
+        name,
+        level,
+        i === 0 ? "—" : `+${200 * i} credits`,
+        i === 0 ? "—" : `${total(i)} credits`,
+        plus(i),
+        plus(i),
+        i === 0 ? "—" : `Resilient +${i}`,
+      ]),
+    ],
+    "Shield Improvements": [
+      [
+        "Grade",
+        "Level",
+        "Upgrade Price",
+        "Total Value",
+        "Hardness",
+        "HP",
+        "BT",
+      ],
+      ...GRADES.map(({ name, i, level }) => [
+        name,
+        level,
+        i === 0 ? "—" : `+${200 * i} credits`,
+        i === 0 ? "—" : `${total(i)} credits`,
+        i === 0 ? "—" : `+${i}`,
+        i === 0 ? "—" : `+${20 * i}`,
+        i === 0 ? "—" : `+${10 * i}`,
+      ]),
+    ],
+  };
+  const tables = (book: string, named: Record<string, string[][]>): Block[] =>
+    Object.entries(named).map(([name, cells], i) =>
+      block({
+        id: `${book}/tables#table-${i + 1}`,
+        book,
+        entry: `${book}/tables`,
+        kind: "table",
+        headings: ["Equipment", name],
+        cells,
+        textSha: `sha of ${JSON.stringify(cells)}`,
+      }),
+    );
+  const playerCore = (
+    better: Record<string, string[][]> = BETTER,
+  ): Record<string, string> => ({
+    "raw/corpus/player-core/blocks.jsonl": jsonl(tables("player-core", better)),
+  });
+
+  const GEAR = "equipment/1-glow-mite";
+  interface Kind {
+    /** The table in the book. */ table: string[][];
+    traits: string[];
+    fields: [label: string, value: string][];
+    /** The page's table of grades. */ grades?: string[][];
+    level?: string;
+  }
+  const KINDS: Record<string, Kind> = {
+    weapon: {
+      table: [
+        ["Simple Ranged Weapons"],
+        [
+          "Weapon (Commercial)",
+          "Item Level",
+          "Price",
+          "Damage",
+          "Range",
+          "Reload",
+          "Bulk",
+          "Hands",
+          "Magazine",
+          "Expend",
+          "Upgrades",
+          "Group",
+          "Weapon Traits",
+        ],
+        [
+          "Glow Mite",
+          "0",
+          "30",
+          "1d6 F",
+          "40 ft.",
+          "1",
+          "2",
+          "1",
+          "10",
+          "2",
+          "1",
+          "Lamp",
+          "Bright, tether 30 ft.",
+        ],
+      ],
+      traits: ["Bright", "Tether 30 ft."],
+      fields: [
+        ["Price", "30 credits"],
+        ["Damage", "1d6 F"],
+        ["Range", "40 feet"],
+        ["Reload", "1"],
+        ["Bulk", "2"],
+        ["Hands", "1"],
+        ["Magazine", "10"],
+        ["Expend", "2"],
+        ["Type", "Ranged"],
+        ["Category", "Simple"],
+        ["Group", "Lamp"],
+        ["Upgrades", "1"],
+      ],
+      grades: [
+        [
+          "Grade",
+          "Level",
+          "Upgrade Price",
+          "Total Price",
+          "Upgrades",
+          "Damage Dice",
+          "Tracking",
+        ],
+        ...GRADES.map(({ name, i, level }) => [
+          `${name} Glow Mite`,
+          level,
+          i === 0 ? "—" : `+${200 * i} credits`,
+          `${i === 0 ? 30 : total(i) + 30} credits`,
+          String(1 + i),
+          `${1 + i}d6`,
+          plus(i),
+        ]),
+      ],
+    },
+    armor: {
+      table: [
+        ["Light Armor"],
+        [
+          "Armor (Commercial)",
+          "Item Level",
+          "Price",
+          "AC Bonus",
+          "Dex Cap",
+          "Check Penalty",
+          "Speed Penalty",
+          "Strength",
+          "Bulk",
+          "Upgrades",
+          "Group",
+          "Armor Traits",
+        ],
+        [
+          "Glow Mite",
+          "0",
+          "30",
+          "+1",
+          "4",
+          "-1",
+          "-5 ft.",
+          "+2",
+          "2",
+          "0",
+          "Shell",
+          "Bright",
+        ],
+      ],
+      traits: ["Bright"],
+      fields: [
+        ["Price", "30 credits"],
+        ["AC Bonus", "+1"],
+        ["Dex Cap", "+4"],
+        ["Check Penalty", "-1"],
+        ["Speed Penalty", "-5 feet"],
+        ["Strength", "+2"],
+        ["Bulk", "2"],
+        ["Category", "Light"],
+        ["Group", "Shell"],
+        ["Upgrades", "—"],
+      ],
+      grades: [
+        [
+          "Grade",
+          "Level",
+          "Upgrade Price",
+          "Total Price",
+          "Upgrades",
+          "AC Bonus",
+          "Resilient",
+        ],
+        ...GRADES.map(({ name, i, level }) => [
+          `${name} Glow Mite`,
+          level,
+          i === 0 ? "—" : `+${200 * i} credits`,
+          `${i === 0 ? 30 : total(i)} credits`,
+          i === 0 ? "—" : String(i),
+          `+${1 + i}`,
+          plus(i),
+        ]),
+      ],
+    },
+    shield: {
+      table: [
+        [
+          "Shield (Commercial)",
+          "Level",
+          "Price",
+          "AC Bonus",
+          "Speed Penalty",
+          "Bulk",
+          "Hardness",
+          "HP (BT)",
+          "Traits",
+        ],
+        ["Glow Mite", "0", "30", "+2", "-5 ft.", "1", "4", "18 (9)", "Bright"],
+      ],
+      traits: ["Bright"],
+      fields: [
+        ["Price", "30 credits"],
+        ["AC Bonus", "+2"],
+        ["Speed Penalty", "-5 feet"],
+        ["Bulk", "1"],
+        ["Hardness", "4"],
+        ["HP (BT)", "18 (9)"],
+      ],
+      grades: [
+        [
+          "Grade",
+          "Level",
+          "Upgrade Price",
+          "Total Price",
+          "Hardness",
+          "HP",
+          "BT",
+        ],
+        ...GRADES.map(({ name, i, level }) => [
+          `${name} Glow Mite`,
+          level,
+          i === 0 ? "—" : `+${200 * i} credits`,
+          `${i === 0 ? 30 : total(i) + 30} credits`,
+          String(4 + i),
+          String(18 + 20 * i),
+          String(9 + 10 * i),
+        ]),
+      ],
+    },
+    gear: {
+      table: [
+        ["Item", "Level", "Price", "Bulk", "Hands"],
+        ["Glow Mite", "2", "1,200", "3", "1"],
+        ["Dim Crab", "4", "70", "L", "2"],
+      ],
+      traits: [],
+      fields: [
+        ["Price", "1200 credits"],
+        ["Bulk", "3"],
+        ["Hands", "1"],
+      ],
+      level: "Item 2",
+    },
+  };
+  const ABOUT = "The mite glows in the dark.";
+  const pageFor = ({ traits: names, fields, grades, level }: Kind): string =>
+    h1("Glow Mite", level) +
+    (names.length > 0 ? traits(...names) : "") +
+    `<div class="semicolon-delimited-list">${fields.map(([label, value]) => line(field(label, value))).join("")}</div><hr>` +
+    p(ABOUT) +
+    (grades === undefined
+      ? ""
+      : `<h2 class="title">Improvements</h2>${table(...grades)}`);
+  /** An item with grades is a paragraph among others; the rest have an entry of their own. */
+  const itemOf = ({
+    grades,
+    level = "",
+  }: Kind): { id: string; blocks: Block[] } =>
+    grades === undefined
+      ? {
+          id: ID,
+          blocks: entry([
+            ["heading", `GLOW MITE ${level.toUpperCase()}`],
+            ["rules", ABOUT],
+          ]),
+        }
+      : {
+          id: `${ID}s#rules-1`,
+          blocks: entry(
+            [
+              ["heading", "MITES"],
+              ["rules", `Glow Mite: ${ABOUT}`],
+            ],
+            `${ID}s`,
+            "Mites",
+          ),
+        };
+  const checked = (
+    kind: Kind,
+    page: Kind = kind,
+    over: Partial<World> = {},
+  ): Promise<Run> => {
+    const { id, blocks } = itemOf(kind);
+    return run({
+      blocks: [...blocks, ...tables("manual", { Lamps: kind.table })],
+      list: [{ id, urls: [GEAR] }],
+      pages: { [GEAR]: pageFor(page) },
+      files: playerCore(),
+      ...over,
+    });
+  };
+  /** What keeps the item from being confirmed. */
+  const faults = ({ items }: Run): string[] =>
+    items.flatMap((i) =>
+      i.results
+        .filter(
+          (r) =>
+            r.blocking || !(isMatch(r) || (r.note && r.result !== "differs")),
+        )
+        .map((r) =>
+          [r.result, r.cell?.column ?? r.note, r.cell?.grade]
+            .filter(Boolean)
+            .join(" "),
+        ),
+    );
+
+  it.each(Object.entries(KINDS))(
+    "[AON-012] confirms %s when the text, the row and every grade agree",
+    async (_, kind) => {
+      const r = await checked(kind);
+      expect(faults(r)).toEqual([]);
+      expectConfirmed(r);
+    },
+  );
+
+  /** The value with its last number one higher, or another word. */
+  const wrong = (value: string): string => {
+    if (value === "—") return "1";
+    const next = value.replace(/\d+(?=\D*$)/, (n) => String(Number(n) + 1));
+    return next === value ? `${value}s` : next;
+  };
+  it.each(Object.entries(KINDS))(
+    "[AON-012] reports a wrong value in every column of %s",
+    async (_, kind) => {
+      for (const [i, [label, value]] of kind.fields.entries()) {
+        const page = {
+          ...kind,
+          fields: kind.fields.with(i, [label, wrong(value)]),
+        };
+        const r = await checked(kind, page);
+        expectOpen(r);
+        expect(faults(r).join()).toMatch(
+          label === "HP (BT)" ? /^differs BT/ : `differs ${label}`,
+        );
+      }
+      for (const [i, name] of kind.traits.entries()) {
+        const page = { ...kind, traits: kind.traits.with(i, wrong(name)) };
+        const r = await checked(kind, page);
+        expectOpen(r);
+        expect(faults(r).join()).toMatch(/^differs (\w+ )?Traits/);
+      }
+      if (kind.level !== undefined) {
+        const r = await checked(kind, { ...kind, level: wrong(kind.level) });
+        expectOpen(r);
+        expect(faults(r)).toContain("differs Level");
+      }
+    },
+  );
+
+  it.each(Object.entries(KINDS).filter(([, { grades }]) => grades))(
+    "[AON-013] reports a wrong value in every column and grade of the page's grade table for %s",
+    async (_, kind) => {
+      const [header, ...rows] = kind.grades!;
+      for (const [i, cells] of rows.entries())
+        for (const [j, cell] of cells.entries()) {
+          const changed = rows.with(i, cells.with(j, wrong(cell)));
+          const r = await checked(kind, {
+            ...kind,
+            grades: [header!, ...changed],
+          });
+          expectOpen(r);
+          if (j > 0)
+            expect(faults(r).join()).toContain(
+              `differs ${header![j]} ${cells[0]!.split(" ")[0]!}`,
+            );
+        }
+    },
+  );
+
+  describe("isn't confirmed", () => {
+    const gear = KINDS.gear!;
+    const weapon = KINDS.weapon!;
+    const [names, mite] = gear.table as [string[], string[]];
+    const cases: [what: string, kind: Kind, page: Kind, fault: string][] = [
+      [
+        "with a cell that the page lacks",
+        gear,
+        { ...gear, fields: gear.fields.slice(0, 2) },
+        "book-only Hands",
+      ],
+      [
+        "with a dash in Bulk that the page lacks",
+        { ...gear, table: [names, mite.with(3, "—")] },
+        { ...gear, fields: gear.fields.toSpliced(1, 1) },
+        "book-only Bulk",
+      ],
+      [
+        "with a statistic that the book lacks",
+        gear,
+        { ...gear, fields: [...gear.fields, ["Reload", "2"]] },
+        "differs Reload: no row or matching block of the item has it",
+      ],
+      [
+        "with an empty cell",
+        { ...gear, table: [names, mite.with(4, "")] },
+        gear,
+        "differs Hands",
+      ],
+      [
+        "with an unknown column",
+        { ...gear, table: [names.with(4, "Glow"), mite] },
+        gear,
+        "differs Glow",
+      ],
+      [
+        "with a grade that the book lacks",
+        weapon,
+        {
+          ...weapon,
+          grades: [
+            ...weapon.grades!,
+            weapon.grades![2]!.with(0, "Final Glow Mite"),
+          ],
+        },
+        "differs",
+      ],
+      [
+        "without a grade of the book",
+        weapon,
+        { ...weapon, grades: weapon.grades!.slice(0, -1) },
+        "differs",
+      ],
+    ];
+    it.each(cases)("[AON-012] %s", async (_, kind, page, fault) => {
+      const r = await checked(kind, page);
+      expectOpen(r);
+      expect(faults(r).join("\n")).toContain(fault);
+    });
+
+    it("[AON-012] without a row that gives the page's statistics", async () => {
+      const r = await checked(
+        { ...gear, table: [names, ["Dim Crab", ...mite.slice(1)]] },
+        gear,
+      );
+      expectOpen(r);
+      expect(faults(r)).toContain(
+        "differs Bulk: no row or matching block of the item has it",
+      );
+    });
+  });
+
+  it("[AON-011] confirms a feat whose name is also in a table of items", async () => {
+    const r = await run({
+      blocks: [
+        ...entry([["heading", "GLOW MITE FEAT 1"], rules(DIM)]),
+        ...tables("manual", {
+          Lamps: KINDS.gear!.table,
+          Feats: [
+            ["Feat", "Level", "Traits"],
+            ["Glow Mite", "2", "Bright"],
+          ],
+        }),
+      ],
+      pages: { [PAGE]: h1("Glow Mite", "Feat 1") + p(DIM) },
+    });
+    expectConfirmed(r);
+    expect(r.items[0]!.results.map((x) => x.cell)).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("[AON-012] reports a result as stale when another book's improvement table changes", async () => {
+    const kind = KINDS.weapon!;
+    const first = await checked(kind);
+    expectConfirmed(first);
+    const crab = entry(
+      [["heading", "DIM CRAB SPELL 1"], rules(DIM)],
+      "manual/dim-crab",
+      "Dim Crab",
+    );
+    const again = (better: Record<string, string[][]>): Promise<Run> =>
+      run({
+        blocks: [
+          ...itemOf(kind).blocks,
+          ...tables("manual", { Lamps: kind.table }),
+          ...crab,
+        ],
+        list: [{ id: "manual/dim-crab", urls: ["spells/2-dim-crab"] }],
+        pages: { "spells/2-dim-crab": h1("Dim Crab", "Spell 1") + p(DIM) },
+        files: playerCore(better),
+        after: first,
+      });
+    expect((await again(BETTER)).out).not.toContain("stale");
+    const weapons = BETTER["Weapon Improvements"]!;
+    const changed = weapons.with(5, weapons[5]!.with(4, "+9"));
+    const { out } = await again({ ...BETTER, "Weapon Improvements": changed });
+    expect(out).toContain(`stale, no longer confirmed: ${itemOf(kind).id}`);
   });
 });

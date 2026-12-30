@@ -23,6 +23,7 @@ import type {
 export interface RowPart {
   /** A grade's heading comes as its Type and Level fields. */ segment: Segment;
   /** A block of the item matched it. */ used: boolean;
+  /** The caller reports it: with a block that it differs from, or as a repeat of the common part's field. */ reported?: boolean;
   /** Parts with the same group stand under the same heading of a grade; empty for the item's common part. */ group: string;
   /** The grade of the group, in lower case; unset outside grades. Two groups may have the same grade. */ grade?: string;
   /** It stands among the statistics of its group: before the first ability, action or section. */ statistic: boolean;
@@ -717,9 +718,16 @@ class Comparison {
     });
     const shown = fields.filter((_, i) => equal[i] !== true);
     const field = shown[0] ?? fields[0]!;
-    const { url } = field.part;
+    const { url, group } = field.part;
+    const common =
+      shown.length > 0 && group === "" && fields.some((f) => f.part.group);
+    const notes = [
+      about.note,
+      common && "the value in the page's common part, not under the grade",
+    ].filter(Boolean);
     this.#add({
       ...about,
+      ...(notes.length > 0 && { note: notes.join("; ") }),
       result: shown.length === 0 ? "match" : "differs",
       book: value,
       aon: field.value,
@@ -918,9 +926,12 @@ class Comparison {
         statistics.some(({ label }) => meaningOf(label) === "level"),
     );
     if (!known)
-      this.differs("the heading's level: no row or block of the item has it", {
-        aon,
-      });
+      this.differs(
+        "the heading's level: no row or matching block of the item has it",
+        {
+          aon,
+        },
+      );
   }
 
   /** Reports the page's statistics and grade tables that neither a row nor a block of the item has. */
@@ -929,7 +940,7 @@ class Comparison {
     for (const field of this.#fields) {
       const { index, meaning, value, part } = field;
       const { segment, url, grade } = part;
-      if (part.used || this.#compared.has(field)) continue;
+      if (part.used || part.reported || this.#compared.has(field)) continue;
       // The level of a grade that the text prints, and a field without a value, are the caller's.
       if (meaning === "level" && grade !== undefined) continue;
       if (isDash(value) && !DASH_COUNTS.has(meaning)) continue;
@@ -937,13 +948,14 @@ class Comparison {
       reported.add(index);
       this.used.add(index);
       const label = segment.field?.label ?? "Traits";
-      this.differs(`${label}: no row or block of the item has it`, {
+      this.differs(`${label}: no row or matching block of the item has it`, {
         aon: segment.text,
         ...(url !== undefined && { url }),
       });
     }
     for (const [index, part] of this.#parts.entries()) {
-      if (!isGradeRow(part) || part.used || this.used.has(index)) continue;
+      if (!isGradeRow(part) || part.used || part.reported) continue;
+      if (this.used.has(index)) continue;
       this.used.add(index);
       this.differs("a row of the page's grade table that the book lacks", {
         aon: part.segment.text,

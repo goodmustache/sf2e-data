@@ -301,7 +301,7 @@ describe("[AON-012] a row and the page's statistics", () => {
     expect(found.results.at(-1)).toMatchObject({
       result: "differs",
       aon: "Reload 1",
-      note: expect.stringContaining("Reload"),
+      note: "Reload: no row or matching block of the item has it",
     });
     expect(found.used.has(4)).toBe(true);
     // A block of the item has it.
@@ -586,9 +586,18 @@ describe("[AON-013] grades under headings of their own", () => {
   it("differs when a grade's field differs from the common part's", () => {
     const common = fields({ Price: "2 credits" });
     const parts = [heading("0+"), ...common, ...LOW_PAGE, ...HIGH_PAGE];
-    expect(faults(compareRows(graded(LOW, HIGH), parts))).toEqual([
-      "differs Price tactical",
-    ]);
+    const found = compareRows(graded(LOW, HIGH), parts);
+    expect(faults(found)).toEqual(["differs Price tactical"]);
+    // The grade's own field is right, so the result says where the shown value stands.
+    expect(found.results.find((r) => r.result === "differs")).toMatchObject({
+      aon: "2 credits",
+      note: "the value in the page's common part, not under the grade",
+    });
+    const same = found.results.find(
+      ({ cell }) => cell?.column === "Price" && cell.grade === "commercial",
+    );
+    expect(same?.result).toBe("match");
+    expect(same).not.toHaveProperty("note");
   });
 
   it("differs when the values of two grades are swapped", () => {
@@ -1280,5 +1289,26 @@ describe("[AON-013] grades from an improvement table", () => {
       ...HIGH_PAGE,
     ];
     expect(faults(compareRows(weapon(), parts))).toEqual(["differs"]);
+  });
+});
+
+describe("[AON-012] a statistic or grade row that the caller reports", () => {
+  it("isn't reported again as one that the item lacks", () => {
+    const table = gradeTable(["Grade", "Level"], [["Tactical", "2"]]);
+    const parts = [heading(), ...fields({ Price: "12 credits" }), ...table];
+    const of = (reported: boolean) =>
+      compareRows(
+        itemOf(),
+        parts.map((one) => ({ ...one, reported })),
+      );
+    expect(faults(of(false))).toEqual(["differs", "differs"]);
+    expect(faults(of(true))).toEqual([]);
+  });
+
+  it("is still compared with the row's cell", () => {
+    const parts = gearPage({ ...GEAR_PAGE, Price: "13 credits" }).map(
+      (one) => ({ ...one, reported: true }),
+    );
+    expect(faults(compareRows(gear(), parts))).toEqual(["differs Price"]);
   });
 });

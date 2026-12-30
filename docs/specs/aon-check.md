@@ -1,5 +1,5 @@
 ---
-status: draft
+status: implemented
 owner: goodmustache
 ---
 
@@ -90,8 +90,8 @@ owner: goodmustache
     - the entry's first block when it is a heading with nothing but the entry's name and a later heading with that name matched, as in a creature entry that prints its name above the description and again with the level. The page's first heading is then a note too when it is only the name or equals the matched heading;
     - each nested action or subheading that is its own entry, by name;
     - a field under a grade that repeats the common part's field word for word. The common part holds the item's own fields before the first grade, ability, action or section, and a grade's field counts only before the first ability, action or section under that grade;
-    - a "no value" field that the book leaves out;
-    - for a block id, the page heading's level and type (a rarity is a difference), and the page's labelled fields, sections under other headings and tables of which no row matched. A labelled field in the same run as a field that a block matched isn't a note, and neither is an Effect, Special, Heightened or degree of success field, because it holds rules text. Description paragraphs and list items that the given blocks don't cover stay `aon-only`.
+    - a "no value" field that the book leaves out, except a Bulk, Price, Reload or Hands of equipment (AON-012);
+    - for a block id, the page heading's level and type (a rarity is a difference), and the page's labelled fields, sections under other headings and tables of which no row matched, unless AON-012 reports them, as it does for equipment. A labelled field in the same run as a field that a block matched isn't a note, and neither is an Effect, Special, Heightened or degree of success field, because it holds rules text. Description paragraphs and list items that the given blocks don't cover stay `aon-only`.
   - A `differs` is never a note, and a heading with a level, type or action is always compared, except one that repeats a matched heading in full.
   - Each result shows the address of the page that it is from. `wrong-page`, and `no-page` for a page that can't be parsed, say that `--refresh` reads a cached page again. A page that a stopped run didn't reach, or that `--offline` doesn't find in the cache, is noted as not read in this run.
   - Errata linked to the entry in `errata.jsonl` are noted for every result, without claiming that AoN follows them; the output says that no linked erratum doesn't mean there is none.
@@ -106,19 +106,19 @@ owner: goodmustache
   - **Name.** A row belongs to the item when its first cell is "Name", "Name, grade" or "Name (grade)". A variant or a quantity, such as "(handheld)" or "(10)", is part of the row's identity and never dropped. A row that names the item in another form is `differs`.
   - **Header.** The columns come from the nearest header row above, also when a header is repeated in mid-table. Category and type ("Martial", "Ranged") come from the nearest band row (a row with one filled cell that names them), else from the table's header, else from the section's heading. When none gives them, the row is `differs`.
   - **Footnote marks.** A mark is removed only when a note defines it, in the same table or in the next table or block under the same heading. A mark whose note states a trait, such as a "T" for tech, is a statistic and is compared as that trait. In the AC Bonus column a digit after the second bonus is a mark, so "+3/+42" is +3/+4 with note 2. Anywhere else a digit after a digit stays.
-  - **Problems.** Each of these is `differs`, with a note that says why: a statistic that AoN shows and no row or block of the item holds, two rows that disagree, an unknown column, a row of the wrong width, and an empty cell. Rows that are equal in every cell count as one.
+  - **Problems.** Each of these is `differs`, with a note that says why: a statistic that AoN shows and no row or matching block of the item holds, two rows that disagree, an unknown column, a row of the wrong width, and an empty cell. Rows that are equal in every cell count as one.
 
 - **[AON-012]** Each cell of a row is compared with AoN's field of the same meaning, by a fixed list of column names. A column that holds two statistics, such as "HP (BT)", is compared as two. The level compares with the page's heading, and category and type with AoN's fields of those names.
   - Beyond AON-006, only these forms are equal: "N" and "N credits" in a price, "ft." and "feet" in a distance, also in a Speed Penalty and in traits, and "4" and "+4" in a Dex Cap. AoN's dash is equal to 0 in its Upgrades field and in the Upgrades column of its grade table, and nowhere else.
   - Traits compare as a set, each together with its value, because AoN sorts them in another order. The order means nothing while every value is a single number, bonus, distance or die, or one word in parentheses, such as "tracking +1", "volley 30 ft.", "deadly d8" or "area (cone)". When two or more traits hold a value and one of them is a letter, another word or a list, or when a piece may belong to another trait's value ("capacity 4, 6"), the cell is compared as printed, order included.
-  - An AoN statistic without a book cell is `differs`, and so is a level in the page's heading that no heading, row or grade line of the item gives. A book value without an AoN field is `book-only` and the item isn't confirmed.
+  - An AoN statistic without a book cell is `differs`, and so is a level in the page's heading that no matching heading, row or grade line of the item gives. A book value without an AoN field is `book-only` and the item isn't confirmed.
   - A dash in the book without an AoN field is only a note, except in Bulk, Price, Reload and Hands, where a dash has a meaning ("negligible", "can't be bought"): there it is `book-only` and the item isn't confirmed.
   - A statistic that the book prints both in the item's text and in a table must agree with AoN in both places.
   - Each result names the table's block, the row and the column. A field that was compared with a cell is not also reported as unused, nor noted as a labelled field of the page.
   - A kind of item whose layout on AoN the tool doesn't know is `differs`.
   - AON-009 applies to rows with these changes. Reserved terms are looked for in the item's row, not in the whole table. Errata linked to a row of the item are noted like those linked to the entry. The results also store the kind and `textSha` of every table that was used, an improvement table of another book included, and of every block whose note defined a mark. They are stale when one of these changes or the item uses others. For a block id, a statistic or grade table of the page that these rules cover is never a note.
 
-- **[AON-013]** The grades of an item pair one to one with AoN's, whether AoN prints them under headings of their own or as rows of a grade table. A field "Type" under a grade's heading that holds anything but the grade is a statistic. A different set of grades is `differs`, and a cell matches only under its own grade.
+- **[AON-013]** The grades of an item pair one to one with AoN's, whether AoN prints them under headings of their own or as rows of a grade table. A field "Type" under a grade's heading that holds anything but the grade is a statistic. A different set of grades is `differs`, and a cell matches only under its own grade. When the page's common part shows another value for the same statistic, the grade's cell is `differs`, and a note says where that value stands.
   - **Printed grades win.** The book's grade lines ("Type …; Level …; Price …") are used before any improvement table, also where the two disagree. An item with such lines takes nothing from the improvement tables, except a specific shield of Tech Core, whose other grades do. A "Grade" line that only names a grade, such as "Grade superior knife", states the starting grade.
   - **Improvement tables.** Otherwise the higher grades of a weapon, armor or shield are computed from the three improvement tables, for armor, shields and weapons. Only Player Core prints them, and they serve the items of every book:
 
@@ -148,6 +148,7 @@ owner: goodmustache
 - A kind of equipment whose AoN layout the tool doesn't know reports `differs`; its numbers are checked by hand.
 - A grenade reports `differs`: the tool doesn't know the column "Critical" of its table, and AoN gives the damage only in its text, so the row's damage stays `book-only`.
 - An item whose base weapon is in another book, and one whose starting grade is stated only in prose or doesn't fit its level, report `differs`.
+- A weapon, armor or shield that is listed by entry id isn't confirmed when AoN prints a heading above its grade table, because that heading stays `aon-only`. Listed by block id, the heading is a note.
 - Class and ancestry statistic boxes (Hit Points, boosts, key attribute) are worded differently on AoN and mostly report `differs`.
 - Creature abilities that the book prints as "As <creature>, but …" are written out on AoN and report `differs`.
 - A background's training line, a run-in paragraph that names several grades in one sentence, and vehicles and hazards may be worded or split differently and report `differs`.

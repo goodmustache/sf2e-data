@@ -9,6 +9,7 @@ import type {
   BookItem,
   Heading,
   ItemResult,
+  ItemRows,
   Segment,
 } from "../../aon-check/types.ts";
 import type { Block } from "../../extract/types.ts";
@@ -106,7 +107,9 @@ const itemOf = (
   extra: Partial<BookItem> = {},
 ): BookItem => {
   blocks.forEach((b, i) => (b.block.id = `b${i}`));
+  const level = blocks.find((b) => b.heading?.level)?.heading?.level;
   return {
+    ...(level !== undefined && { level }),
     id: "crab-core/test-crab",
     book: "crab-core",
     bookTitle: "Crab Core",
@@ -144,6 +147,25 @@ const compare = (
   extra: Partial<BookItem> = {},
 ): ItemResult =>
   resultOf(itemOf(blocks, extra), [locatedOf(segments)], CONTEXT);
+/**
+ * Expects work of this size to stay under a second, and to grow no faster than quadratically from a quarter of the
+ * size: 16 times is quadratic and 64 cubic. It counts processor time, the least of several runs, because a busy
+ * machine makes the clock run on while the work waits.
+ */
+const expectGrowth = (size: number, work: (size: number) => void): void => {
+  const least = [size / 4, size].map((n) => {
+    work(n);
+    const times = Array.from({ length: 5 }, () => {
+      const start = process.cpuUsage();
+      work(n);
+      const { user, system } = process.cpuUsage(start);
+      return user + system;
+    });
+    return Math.min(...times);
+  });
+  expect(least[1]! / 1000).toBeLessThan(1000);
+  expect(least[1]! / least[0]!).toBeLessThan(48);
+};
 const names = ({ results }: { results: BlockResult[] }) =>
   results.map((r) => r.result);
 const matches = (n: number) => Array.from({ length: n }, () => "match");
@@ -1040,13 +1062,13 @@ describe("notes", () => {
   it("[AON-009] notes a field without a value", () => {
     const result = below(
       [para("Price 1 credit")],
-      [f("Price", "1 credit"), f("Bulk", "—")],
+      [f("Price", "1 credit"), f("Range", "—")],
     );
     expect(noted(result, "aon-only")).toEqual([true]);
     expectAll(result);
     const bulky = below(
       [para("Price 1 credit")],
-      [f("Price", "1 credit"), f("Bulk", "2")],
+      [f("Price", "1 credit"), f("Usage", "2")],
     );
     expect(noted(bulky, "aon-only")).toEqual([false]);
     expect(bulky.confirmed).toBe(false);
@@ -1207,7 +1229,7 @@ describe("a block id's item", () => {
       [para("Copper Shell: It glows.")],
       [
         h("Copper Shell", { type: "Item", level: "1" }),
-        f("Price", "10 credits"),
+        f("Usage", "held"),
         p("It glows."),
         row(["Depth", "Speed"], "Deep", "20"),
         h("Tin Shell"),
@@ -1529,7 +1551,7 @@ describe("nothing on the page or in the book goes unreported", () => {
     expect(open(more)).toEqual(["Abyss | 30"]);
     expect(more.confirmed).toBe(false);
     expect(open(run([rows[2]!, ...rows.slice(0, 2)]))).toEqual(["Abyss | 30"]);
-    expectAll(run([rows[2]!, f("Price", "1 credit"), ...rows.slice(0, 2)]));
+    expectAll(run([rows[2]!, f("Usage", "held"), ...rows.slice(0, 2)]));
   });
 
   it("[AON-009] reports the other fields of a run that a block matched", () => {
@@ -1694,6 +1716,10 @@ describe("nothing on the page or in the book goes unreported", () => {
       );
       const reported = result.results
         .filter(
+          // The heading's level is reported beside the heading.
+          ({ note }) => !note?.startsWith("the heading's level:"),
+        )
+        .filter(
           (r) =>
             r.block === undefined ||
             !bullets.has(r.block) ||
@@ -1721,45 +1747,59 @@ describe("nothing on the page or in the book goes unreported", () => {
     expect(confirmed).toBeGreaterThan(20);
   });
 
-  it("[AON-007] stays under one second on texts that nearly match", () => {
-    const timed = (blocks: BookBlock[], segments: Segment[]) => {
-      const start = performance.now();
-      below(blocks, segments);
-      expect(performance.now() - start).toBeLessThan(1000);
-    };
-    timed(
-      Array.from({ length: 200 }, () => para("The crab digs in warm mud.")),
-      Array.from({ length: 300 }, () => p("The crab digs in cold mud.")),
-    );
-    const labels =
-      "Access Area Bulk Cast Cost Defense Duration Frequency Hands Price Range Usage";
-    timed(
-      [para(`(page 12) ${"The crab digs in warm mud. ".repeat(60)}`)],
-      [
-        ...Array.from({ length: 30 }, (_, i) => p(`It waits ${i} days.`)),
-        ...labels.split(" ").map((label) => f(label, "1")),
-      ],
-    );
-  });
+  it(
+    "[AON-007] takes no more than quadratic time on texts that nearly match",
+    { timeout: 60_000 },
+    () => {
+      expectGrowth(200, (size) => {
+        below(
+          Array.from({ length: size }, () =>
+            para("The crab digs in warm mud."),
+          ),
+          Array.from({ length: size * 1.5 }, () =>
+            p("The crab digs in cold mud."),
+          ),
+        );
+      });
+      const labels =
+        "Access Area Bulk Cast Cost Defense Duration Frequency Hands Price Range Usage";
+      expectGrowth(60, (size) => {
+        below(
+          [para(`(page 12) ${"The crab digs in warm mud. ".repeat(size)}`)],
+          [
+            ...Array.from({ length: size / 2 }, (_, i) =>
+              p(`It waits ${i} days.`),
+            ),
+            ...labels.split(" ").map((label) => f(label, "1")),
+          ],
+        );
+      });
+    },
+  );
 });
 
-it("[AON-007] compares 200 blocks with 300 segments in under one second", () => {
-  const blocks = Array.from({ length: 200 }, (_, i) =>
-    para(
-      i % 2 === 0
-        ? `Crab ${i} digs. Crab ${i} rests.`
-        : `Crab ${i} waits near reef ${i}.`,
-    ),
-  );
-  const segments = blocks.flatMap((b, i) =>
-    i % 2 === 0 ? [p(`Crab ${i} digs.`), p(`Crab ${i} rests.`)] : [p(b.text)],
-  );
-  const start = performance.now();
-  const result = below(blocks, segments);
-  expect(performance.now() - start).toBeLessThan(1000);
-  expect(segments).toHaveLength(300);
-  expectAll(result);
-});
+it(
+  "[AON-007] compares 200 blocks with 300 segments in no more than quadratic time",
+  { timeout: 60_000 },
+  () => {
+    expectGrowth(200, (size) => {
+      const blocks = Array.from({ length: size }, (_, i) =>
+        para(
+          i % 2 === 0
+            ? `Crab ${i} digs. Crab ${i} rests.`
+            : `Crab ${i} waits near reef ${i}.`,
+        ),
+      );
+      const segments = blocks.flatMap((b, i) =>
+        i % 2 === 0
+          ? [p(`Crab ${i} digs.`), p(`Crab ${i} rests.`)]
+          : [p(b.text)],
+      );
+      expect(segments).toHaveLength(size * 1.5);
+      expectAll(below(blocks, segments));
+    });
+  },
+);
 
 describe("the place where an action's page begins or ends", () => {
   const NAP = {
@@ -2105,15 +2145,22 @@ describe("paragraphs that the page prints as one", () => {
     expectOpen(run(book, "It hums (see Flares Smoke on page 12)."));
   });
 
-  it("[AON-007] are found in a long entry in a short time", () => {
-    const texts = Array.from({ length: 400 }, (_, i) => `The crab digs ${i}.`);
-    const segments = Array.from({ length: 100 }, (_, i) =>
-      all(...texts.slice(i * 4, i * 4 + 4)),
-    );
-    const start = performance.now();
-    expectAll(below(texts.map(para), segments));
-    expect(performance.now() - start).toBeLessThan(5000);
-  });
+  it(
+    "[AON-007] are found in a long entry in no more than quadratic time",
+    { timeout: 60_000 },
+    () => {
+      expectGrowth(400, (size) => {
+        const texts = Array.from(
+          { length: size },
+          (_, i) => `The crab digs ${i}.`,
+        );
+        const segments = Array.from({ length: size / 4 }, (_, i) =>
+          all(...texts.slice(i * 4, i * 4 + 4)),
+        );
+        expectAll(below(texts.map(para), segments));
+      });
+    },
+  );
 });
 
 describe("a paragraph that covers several grades", () => {
@@ -2148,9 +2195,9 @@ describe("a paragraph that covers several grades", () => {
         f("Hands", "2"),
         p(A),
         commercial,
-        f("Price", "30 credits"),
+        f("Access", "one reef"),
         tactical,
-        f("Price", "500 credits"),
+        f("Access", "every reef"),
         p(B),
         advanced,
         p(C),
@@ -2338,16 +2385,20 @@ describe("a paragraph that covers several grades", () => {
       expect(note ?? "").not.toContain(NOTE);
   });
 
-  it("[AON-014] stays under one second on parts that repeat", () => {
-    const start = performance.now();
-    const result = split(`${A}${` ${B}`.repeat(24)} It hums.`, [
-      p(A),
-      tactical,
-      ...Array.from({ length: 48 }, () => p(B)),
-    ]);
-    expect(performance.now() - start).toBeLessThan(1000);
-    expectDiffers(result);
-  });
+  it(
+    "[AON-014] takes no more than quadratic time on parts that repeat",
+    { timeout: 60_000 },
+    () => {
+      expectGrowth(24, (size) => {
+        const result = split(`${A}${` ${B}`.repeat(size)} It hums.`, [
+          p(A),
+          tactical,
+          ...Array.from({ length: size * 2 }, () => p(B)),
+        ]);
+        expectDiffers(result);
+      });
+    },
+  );
 
   it.each<[string, string, string]>([
     ["the plural", NAME, "Tactical test crabs dig."],
@@ -2435,20 +2486,24 @@ describe("a paragraph that covers several grades", () => {
     },
   );
 
-  it("[AON-014] stays under one second on many parts and a reference", () => {
-    const pieces = Array.from(
-      { length: 200 },
-      (_, i) => `${B.slice(0, -1)} on day ${i}.`,
-    );
-    const start = performance.now();
-    const result = split(`${A} ${pieces.join(" ")} It hums (page 12).`, [
-      p(A),
-      tactical,
-      ...pieces.map((text) => p(text)),
-    ]);
-    expect(performance.now() - start).toBeLessThan(1000);
-    expectDiffers(result);
-  });
+  it(
+    "[AON-014] takes no more than quadratic time on many parts and a reference",
+    { timeout: 60_000 },
+    () => {
+      expectGrowth(200, (size) => {
+        const pieces = Array.from(
+          { length: size },
+          (_, i) => `${B.slice(0, -1)} on day ${i}.`,
+        );
+        const result = split(`${A} ${pieces.join(" ")} It hums (page 12).`, [
+          p(A),
+          tactical,
+          ...pieces.map((text) => p(text)),
+        ]);
+        expectDiffers(result);
+      });
+    },
+  );
 
   it("[AON-014] reports the page's text that no part covers", () => {
     const { confirmed, results } = split(`${A} ${B}`, [
@@ -2482,5 +2537,185 @@ describe("a paragraph that covers several grades", () => {
       { ...p(B), stretch: 1 },
     ]);
     expectDiffers(result);
+  });
+});
+
+describe("[AON-012] an item's rows beside its blocks", () => {
+  const STATISTICS = { Level: "1", Price: "30", Bulk: "L" };
+  const rowsOf = (values: Record<string, string> = STATISTICS): ItemRows => {
+    const { block } = table(["Item", "Level"], [NAME, "1"]);
+    return {
+      family: "gear",
+      rows: [
+        {
+          block: { ...block, id: "gear#table-1" },
+          row: 1,
+          cell: NAME,
+          name: NAME,
+          statistics: Object.entries(values).map(([label, value]) => ({
+            label,
+            value,
+          })),
+          problems: [],
+        },
+      ],
+      problems: [],
+    };
+  };
+  const heading = h(NAME, { type: "Item", level: "1" });
+  const printed = () => title(NAME, { type: "Item", level: "1" });
+  const page = (price = "30 credits"): Segment[] => [
+    heading,
+    f("Price", price),
+    f("Bulk", "L"),
+    p("The crab digs."),
+  ];
+  const blocks = () => [printed(), para("The crab digs.")];
+  const equipment = (rows: ItemRows | undefined): Partial<BookItem> => ({
+    entryType: "ITEM",
+    level: "1",
+    ...(rows !== undefined && { rows }),
+  });
+  const open = ({ results }: ItemResult) =>
+    results
+      .filter(({ result, note }) => result !== "match" && note === undefined)
+      .concat(results.filter(({ blocking }) => blocking === true));
+
+  it("adds a result for each cell, and confirms the item when all agree", () => {
+    const result = compare(blocks(), page(), equipment(rowsOf()));
+    expect(names(result)).toEqual(matches(5));
+    expect(result.results.map(({ cell }) => cell?.column)).toEqual([
+      undefined,
+      undefined,
+      "Level",
+      "Price",
+      "Bulk",
+    ]);
+    expect(result.confirmed).toBe(true);
+  });
+
+  it("reports a wrong cell once, with the page's field", () => {
+    const result = compare(blocks(), page("31 credits"), equipment(rowsOf()));
+    expect(result.results.filter((r) => r.result !== "match")).toMatchObject([
+      { result: "differs", book: "30", aon: "31 credits" },
+    ]);
+    expect(result.confirmed).toBe(false);
+  });
+
+  it("isn't confirmed by a note that is blocking", () => {
+    const rows = rowsOf({ ...STATISTICS, Hands: "—" });
+    const result = compare(blocks(), page(), equipment(rows));
+    expect(open(result)).toMatchObject([
+      { result: "book-only", blocking: true, cell: { column: "Hands" } },
+    ]);
+    expect(result.confirmed).toBe(false);
+  });
+
+  it("needs a block that matches beside the rows", () => {
+    const rows = rowsOf();
+    rows.rows[0]!.grade = "tactical";
+    const result = compare(
+      [bb("caption", "Reef Crab")],
+      [grade(NAME, "Tactical", "1"), ...page().slice(1, 3)],
+      equipment(rows),
+    );
+    expect(names(result)).toEqual(["book-only", ...matches(3)]);
+    // The caption is only a note, so nothing else keeps the item from being confirmed.
+    expect(open(result)).toEqual([]);
+    expect(result.confirmed).toBe(false);
+  });
+
+  it.each([undefined, rowsOf()])(
+    "never notes a statistic of a block id's page that nothing covers",
+    (rows) => {
+      const result = compare(
+        [para("The crab digs.")],
+        [...page(), f("Hands", "1"), row(["Grade", "Level"], "Tactical", "2")],
+        { ...equipment(rows), byBlock: true },
+      );
+      const about = result.results.filter(
+        ({ aon }) => aon === "Hands 1" || aon === "Tactical | 2",
+      );
+      expect(about.map((r) => r.result)).toEqual(["differs", "differs"]);
+      expect(result.confirmed).toBe(false);
+    },
+  );
+
+  it("reports a statistic once that a block differs from", () => {
+    const result = compare(
+      [printed(), para("Price 31 credits")],
+      [heading, f("Price", "30 credits")],
+      equipment(undefined),
+    );
+    expect(names(result)).toEqual(["match", "differs"]);
+  });
+
+  it("notes a statistic of a grade that repeats the matched common one", () => {
+    const run = (bulk: string) =>
+      compare(
+        [printed(), para("Bulk L"), para("Type tactical; Level 1")],
+        [
+          heading,
+          f("Bulk", "L"),
+          grade(NAME, "Tactical", "1"),
+          f("Bulk", bulk),
+        ],
+        equipment(undefined),
+      );
+    expectAll(run("L"));
+    expect(names(run("1"))).toEqual([...matches(3), "differs"]);
+  });
+
+  it("compares a statistic in the text and in the row", () => {
+    const text = (price: string) => [printed(), para(`Price ${price}`)];
+    const segments = [heading, f("Price", "30 credits"), f("Bulk", "L")];
+    const of = (price: string, cell: string) =>
+      compare(
+        text(price),
+        segments,
+        equipment(rowsOf({ ...STATISTICS, Price: cell })),
+      );
+    expect(of("30 credits", "30").confirmed).toBe(true);
+    expect(of("31 credits", "30").confirmed).toBe(false);
+    expect(of("30 credits", "31").confirmed).toBe(false);
+  });
+
+  it("compares no field below an ability or another heading", () => {
+    for (const inner of [ability("Pinch"), h("Reef", { depth: 3 })]) {
+      const result = compare(
+        blocks(),
+        [heading, p("The crab digs."), inner, f("Price", "30 credits")],
+        equipment(rowsOf({ Level: "1", Price: "30" })),
+      );
+      const price = result.results.find(({ cell }) => cell?.column === "Price");
+      expect(price?.result).toBe("book-only");
+      expect(result.confirmed).toBe(false);
+    }
+  });
+
+  it("chooses the part of the page by its blocks, not by its rows", () => {
+    const text = [printed(), para("The crab digs."), para("It rests.")];
+    const right = locatedOf([
+      heading,
+      p("The crab digs."),
+      p("It rests."),
+      f("Price", "31 credits"),
+    ]);
+    const wrong = locatedOf([
+      heading,
+      f("Price", "30 credits"),
+      f("Bulk", "L"),
+      p("The crab digs."),
+    ]);
+    const item = itemOf(text, equipment(rowsOf()));
+    expect(compareItem(item, [wrong, right], CONTEXT).used).toBe(1);
+    expect(compareItem(item, [right, wrong], CONTEXT).used).toBe(0);
+  });
+
+  it("chooses between parts with equal blocks by what stays open", () => {
+    const right = locatedOf(page());
+    const wrong = locatedOf(page("31 credits"));
+    const item = itemOf(blocks(), equipment(rowsOf()));
+    expect(compareItem(item, [wrong, right], CONTEXT).used).toBe(1);
   });
 });

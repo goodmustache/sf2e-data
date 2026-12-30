@@ -127,11 +127,6 @@ describe("checkPairs", () => {
     expect(r.results.map((x) => x.reserved)).toEqual([["Zorb"], ["Zorb"]]);
   });
 
-  it("[AON-012] looks in the row of the result's table, an improvement table too", async () => {
-    const r = await check([priced({ block: improvement.id })]);
-    expect(r.results[0]!.reserved).toEqual(["Quell"]);
-  });
-
   it("[AON-012] stores the state of every table that the rows used", async () => {
     const r = await check([priced()]);
     expect(r.sources).toEqual({
