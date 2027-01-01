@@ -1,0 +1,9 @@
+targetId: feat.damoritoshs-claw
+op: OVERRIDE_OP_PATCH
+reason: Errata item 10 raises the feat from level 5 to level 13.
+fieldMask: feat.level
+errataRef: p. 77
+entity:
+  id: feat.damoritoshs-claw
+  feat:
+    level: 13

@@ -1,0 +1,22 @@
+targetId: deity.the-devourer
+op: OVERRIDE_OP_PATCH
+reason: Errata item 2 replaces the void domain with the nothingness domain.
+fieldMask: text
+errataRef: pp. 36–38
+entity:
+  id: deity.the-devourer
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Divine Font harm
+
+
+        Domains destruction, star (Divine Mysteries), nothingness (Divine
+        Mysteries), zeal
+
+
+        Favored Weapon disintegration lash or maul\*
+      page: 36
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+      page: 36

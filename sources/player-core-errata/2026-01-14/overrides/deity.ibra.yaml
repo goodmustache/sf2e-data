@@ -1,0 +1,19 @@
+targetId: deity.ibra
+op: OVERRIDE_OP_PATCH
+reason: Errata item 2 replaces the void domain with the nothingness domain, and item 3 makes the plasma caster the favored weapon.
+fieldMask: text
+errataRef: pp. 36–38
+entity:
+  id: deity.ibra
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Divine Font harm or heal
+
+
+        Domains knowledge, star (Divine Mysteries), sun, nothingness (Divine
+        Mysteries)
+
+
+        Favored Weapon plasma caster
+      page: 36

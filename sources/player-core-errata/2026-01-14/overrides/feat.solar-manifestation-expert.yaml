@@ -1,0 +1,32 @@
+targetId: feat.solar-manifestation-expert
+op: OVERRIDE_OP_PATCH
+reason: Errata item 44 also raises the solarian class DC to expert. A second class DC isn’t computed, so a note tells it.
+fieldMask: automation,text,effects
+errataRef: p. 178
+entity:
+  id: feat.solar-manifestation-expert
+  automation: AUTOMATION_PARTIAL
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: Your proficiency ranks for solar flare, solar weapon, and your solarian class DC increases to expert.
+      page: 178
+  effects:
+    - id: expert
+      activation: ACTIVATION_PASSIVE
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          weapon:
+            itemIds:
+              - item.solar-flare
+              - item.solar-weapon
+        rank: PROFICIENCY_RANK_EXPERT
+        onRedundant: ON_REDUNDANT_NONE
+    - id: class-dc
+      activation: ACTIVATION_PASSIVE
+      note:
+        selector:
+          target: SELECTOR_TARGET_CLASS_DC
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: With Solar Manifestation Expert, you’re an expert in the solarian class DC, which isn’t counted here.

@@ -1,0 +1,15 @@
+targetId: deity.damoritosh
+op: OVERRIDE_OP_PATCH
+reason: Errata item 1 makes haste the 3rd-rank cleric spell.
+fieldMask: deity.spells
+errataRef: p. 35
+entity:
+  id: deity.damoritosh
+  deity:
+    spells:
+      - spellId: spell.supercharge-weapon
+        rank: 1
+      - spellId: spell.haste
+        rank: 3
+      - spellId: spell.rocket-dash
+        rank: 6

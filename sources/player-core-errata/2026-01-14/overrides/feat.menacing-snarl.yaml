@@ -1,0 +1,14 @@
+targetId: feat.menacing-snarl
+op: OVERRIDE_OP_PATCH
+reason: Errata item 11 caps the frightened value that the feat can reach at 3.
+fieldMask: text
+errataRef: p. 77
+entity:
+  id: feat.menacing-snarl
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown:
+        You snarl, hiss, shout, or otherwise verbally menace the triggering
+        creature as you frighten them. Increase the value of the frightened
+        condition by 1 (maximum 3).
+      page: 77
