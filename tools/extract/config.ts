@@ -7,6 +7,7 @@ import type {
   BookEntry,
   BooksConfig,
   ExcerptEntry,
+  ExcerptNames,
   NamedIn,
   OutlineCorrection,
   OutlineRef,
@@ -154,6 +155,23 @@ function correction(v: unknown, path: string): OutlineCorrection {
   return out;
 }
 
+/** The `namedIn` of a listed entry or of listed names, checked on its own. */
+function namedInList(v: unknown, path: string): NamedIn[] {
+  const namedIn = list(v, path, (x, p): NamedIn => {
+    const n = obj(x, p);
+    noExtra(n, p, ["book", "page", "errata"]);
+    return {
+      book: str(n["book"], `${p}.book`),
+      page: str(n["page"], `${p}.page`),
+      ...(n["errata"] === undefined
+        ? {}
+        : { errata: str(n["errata"], `${p}.errata`) }),
+    };
+  });
+  if (namedIn.length === 0) fail(path, "at least one book that names it");
+  return namedIn;
+}
+
 /** One entry of an `excerpt` book, checked on its own. */
 function excerptEntry(v: unknown, path: string): ExcerptEntry {
   const o = obj(v, path);
@@ -186,19 +204,6 @@ function excerptEntry(v: unknown, path: string): ExcerptEntry {
   const blocksSha = str(o["blocksSha"], `${path}.blocksSha`);
   if (!/^[0-9a-f]{64}$/.test(blocksSha))
     fail(`${path}.blocksSha`, "a sha256 in lowercase hex");
-  const namedIn = list(o["namedIn"], `${path}.namedIn`, (x, p): NamedIn => {
-    const n = obj(x, p);
-    noExtra(n, p, ["book", "page", "errata"]);
-    return {
-      book: str(n["book"], `${p}.book`),
-      page: str(n["page"], `${p}.page`),
-      ...(n["errata"] === undefined
-        ? {}
-        : { errata: str(n["errata"], `${p}.errata`) }),
-    };
-  });
-  if (namedIn.length === 0)
-    fail(`${path}.namedIn`, "at least one book that names the entry");
   return {
     heading: str(o["heading"], `${path}.heading`),
     type: str(o["type"], `${path}.type`),
@@ -207,7 +212,7 @@ function excerptEntry(v: unknown, path: string): ExcerptEntry {
     under,
     blocks,
     blocksSha,
-    namedIn,
+    namedIn: namedInList(o["namedIn"], `${path}.namedIn`),
   };
 }
 
@@ -233,20 +238,54 @@ function excerptEntries(
   return entries;
 }
 
-/** Checks each listed entry's type and the books it names against the rest of the file. */
+/** One item of the `names` of an `excerpt` book, checked on its own. */
+function excerptName(v: unknown, path: string): ExcerptNames {
+  const o = obj(v, path);
+  noExtra(o, path, ["kind", "page", "names", "namedIn"]);
+  const names = list(o["names"], `${path}.names`, str);
+  if (names.length === 0) fail(`${path}.names`, "at least one name");
+  return {
+    kind: oneOf(o["kind"], `${path}.kind`, ["language"] as const),
+    page: str(o["page"], `${path}.page`),
+    names,
+    namedIn: namedInList(o["namedIn"], `${path}.namedIn`),
+  };
+}
+
+/** The `names` of a book, which only the `excerpt` profile may have [EXTRACT-045]. */
+function excerptNames(
+  v: unknown,
+  path: string,
+  profile: Profile,
+): ExcerptNames[] | undefined {
+  if (v === undefined) return undefined;
+  if (profile !== "excerpt")
+    fail(path, "no names unless the profile is excerpt");
+  const names = list(v, path, excerptName);
+  if (names.length === 0) fail(path, "at least one item");
+  return names;
+}
+
+/** Checks each listed entry's type, and the books that name it or the listed names, against the rest of the file. */
 function checkExcerpts(books: BookEntry[], entryTypes: string[]): void {
   const naming = books.filter((b) => b.entries === undefined).map((b) => b.id);
+  const checkNamedIn = (namedIn: NamedIn[], path: string): void => {
+    namedIn.forEach((n, j) => {
+      for (const k of ["book", "errata"] as const) {
+        const id = n[k];
+        if (id !== undefined && !naming.includes(id))
+          fail(`${path}.namedIn[${j}].${k}`, "the id of a registered book");
+      }
+    });
+  };
   for (const b of books) {
     b.entries?.forEach((e, i) => {
       const path = `books.${b.sha256}.entries[${i}]`;
       oneOf(e.type, `${path}.type`, entryTypes);
-      e.namedIn.forEach((n, j) => {
-        for (const k of ["book", "errata"] as const) {
-          const id = n[k];
-          if (id !== undefined && !naming.includes(id))
-            fail(`${path}.namedIn[${j}].${k}`, "the id of a registered book");
-        }
-      });
+      checkNamedIn(e.namedIn, path);
+    });
+    b.names?.forEach((n, i) => {
+      checkNamedIn(n.namedIn, `books.${b.sha256}.names[${i}]`);
     });
   }
 }
@@ -268,6 +307,7 @@ function book(sha: string, v: unknown, path: string): BookEntry {
     "outline",
     "settings",
     "entries",
+    "names",
   ]);
   const id = str(o["id"], `${path}.id`);
   if (!ID.test(id)) fail(`${path}.id`, "only a-z, 0-9 and -");
@@ -297,6 +337,8 @@ function book(sha: string, v: unknown, path: string): BookEntry {
     entry.profile,
   );
   if (entries !== undefined) entry.entries = entries;
+  const names = excerptNames(o["names"], `${path}.names`, entry.profile);
+  if (names !== undefined) entry.names = names;
   return entry;
 }
 
@@ -388,13 +430,13 @@ export function entriesHash(entries: readonly ExcerptEntry[]): string {
   return createHash("sha256").update(canonical(entries)).digest("hex");
 }
 
-/** Hash of every books.yaml setting that applies to one book. */
+/** Hash of every books.yaml setting that the extraction of one book uses, so not of its `names` [EXTRACT-045]. */
 export function bookSettingsHash(
   config: BooksConfig,
   entry: BookEntry,
 ): string {
   const applied = {
-    entry,
+    entry: { ...entry, names: undefined },
     profile: config.profiles[entry.profile],
     entryTypes: config.entryTypes,
     keepCaps: config.keepCaps,

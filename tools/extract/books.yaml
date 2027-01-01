@@ -170,7 +170,9 @@ books:
     kind: scenario
     profile: scenario
 
-  # Only the listed entries are read. An entry is listed when a Starfinder book names it; `namedIn` says where.
+  # Read only for its license page and for what is listed here: what a Starfinder book names or points to on a page of
+  # it, and only Pathfinder prints. `namedIn` says where. The only thing pointed to so far is the table of regional
+  # languages (Player Core p. 51).
   cfd495629dafd2df653a57e6f8db51a128adeb6a0e48f9f03a3077b2a68ae175:
     id: pathfinder-player-core
     title: Pathfinder Player Core
@@ -251,6 +253,24 @@ books:
         namedIn:
           - { book: galaxy-guide, page: "123" }
           - { book: player-core, page: "312" }
+    # Read by hand from the table of regional languages; the extraction doesn't use them.
+    names:
+      - kind: language
+        page: "34"
+        names:
+          [
+            Hallit,
+            Kelish,
+            Mwangi,
+            Osiriani,
+            Shoanti,
+            Skald,
+            Tien,
+            Varisian,
+            Vudrani,
+          ]
+        namedIn:
+          - { book: player-core, page: "51" }
 
 # Per-profile settings. Geometry bands are fractions of page width (sideTabX) or height (the others) measured
 # from the bottom-left origin. The tagged bands are set for the 603x783 core page, and the excerpt bands are the

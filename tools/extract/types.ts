@@ -182,6 +182,13 @@ export interface ExcerptEntry {
   /** The hash of those blocks' kinds, text and table cells, in order. */ blocksSha: string;
   namedIn: NamedIn[];
 }
+/** Names read by hand from a table of an `excerpt` book; they add no block [EXTRACT-045]. */
+export interface ExcerptNames {
+  /** The id prefix of the entities that have these names. */ kind: "language";
+  /** The printed page of the table. */ page: string;
+  names: string[];
+  namedIn: NamedIn[];
+}
 export interface BookEntry {
   sha256: string;
   id: string;
@@ -196,6 +203,7 @@ export interface BookEntry {
   ocrPages?: number[];
   outline?: OutlineCorrection[];
   /** The only entries read from an `excerpt` book. */ entries?: ExcerptEntry[];
+  /** Names that data may use besides the entries. */ names?: ExcerptNames[];
   /** Per-book values merged over the profile's (measured fonts, bands). */
   settings?: Partial<ProfileSettings>;
   unregistered?: boolean;
