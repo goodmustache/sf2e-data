@@ -1,0 +1,41 @@
+id: item.arc-emitter
+name: Arc Emitter
+rarity: RARITY_COMMON
+traits:
+  - name: area
+    value: cone
+  - name: nonlethal
+  - name: unwieldy
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A two-handed shock weapon that fills a short cone with nonlethal
+      electricity and runs on battery charges.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 95
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.electricity
+    groupId: weapon-group.shock
+    range: 20
+    reload: 1
+    magazine: 10
+    expend: 2
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    area:
+      shape: AREA_SHAPE_CONE

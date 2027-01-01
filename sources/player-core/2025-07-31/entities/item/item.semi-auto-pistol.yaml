@@ -1,0 +1,33 @@
+id: item.semi-auto-pistol
+name: Semi-Auto Pistol
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A simple, light gun that holds 10 projectiles.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.projectile
+    range: 60
+    reload: 1
+    magazine: 10
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

@@ -1,0 +1,38 @@
+id: item.plasma-caster
+name: Plasma Caster
+rarity: RARITY_COMMON
+traits:
+  - name: boost
+    value: 1d10
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 266
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A two-handed plasma gun that can be charged for a stronger shot; it
+      runs on battery charges.
+    page: 266
+item:
+  level: 0
+  price:
+    credits: 40
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.fire
+    groupId: weapon-group.plasma
+    range: 60
+    reload: 1
+    magazine: 10
+    expend: 2
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

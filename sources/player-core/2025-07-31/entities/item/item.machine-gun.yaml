@@ -1,0 +1,35 @@
+id: item.machine-gun
+name: Machine Gun
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: automatic
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 266
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A heavy automatic gun that holds 20 projectiles.
+    page: 266
+item:
+  level: 0
+  price:
+    credits: 80
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.projectile
+    range: 40
+    reload: 2
+    magazine: 20
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

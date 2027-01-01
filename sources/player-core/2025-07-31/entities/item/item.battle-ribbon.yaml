@@ -1,0 +1,33 @@
+id: item.battle-ribbon
+name: Battle Ribbon
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: finesse
+  - name: nonlethal
+  - name: reach
+  - name: trip
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A long, light band that cuts from a distance and can pull a foe down.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.slashing
+    groupId: weapon-group.flail
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

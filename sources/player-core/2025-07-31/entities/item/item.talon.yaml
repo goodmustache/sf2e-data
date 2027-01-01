@@ -1,0 +1,55 @@
+id: item.talon
+name: Talon
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: finesse
+  - name: modular
+    value: A, critical (corrosive), tech, or S and analog
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light, quick knife that cuts or, when switched, deals acid damage.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    groupId: weapon-group.knife
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    modes:
+      - id: acid
+        label: Acid
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.acid
+        traits:
+          - name: agile
+          - name: finesse
+          - name: modular
+            value: A, critical (corrosive), tech, or S and analog
+          - name: critical
+            value: corrosive
+          - name: tech
+      - id: slashing
+        label: Slashing
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.slashing
+        traits:
+          - name: agile
+          - name: finesse
+          - name: modular
+            value: A, critical (corrosive), tech, or S and analog
+          - name: analog

@@ -1,0 +1,32 @@
+id: item.doshko
+name: Doshko
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: parry
+  - name: vesk
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A heavy two-handed vesk axe that can also ward off attacks.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 12
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.axe
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

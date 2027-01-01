@@ -1,0 +1,43 @@
+id: item.singing-coil
+name: Singing Coil
+rarity: RARITY_COMMON
+traits:
+  - name: area
+    value: line
+  - name: professional
+    value: performance
+  - name: tech
+  - name: unwieldy
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 266
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A two-handed shock weapon that sends electricity along a line and uses
+      many battery charges for each attack.
+    page: 266
+item:
+  level: 0
+  price:
+    credits: 70
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.electricity
+    groupId: weapon-group.shock
+    range: 40
+    reload: 1
+    magazine: 10
+    expend: 5
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    area:
+      shape: AREA_SHAPE_LINE

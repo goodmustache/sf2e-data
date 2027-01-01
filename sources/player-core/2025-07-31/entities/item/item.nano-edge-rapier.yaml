@@ -1,0 +1,36 @@
+id: item.nano-edge-rapier
+name: Nano-Edge Rapier
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: deadly
+    value: d8
+  - name: disarm
+  - name: finesse
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A one-handed sword for precise fighters, able to disarm and deadly on
+      a critical hit.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 25
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.sword
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

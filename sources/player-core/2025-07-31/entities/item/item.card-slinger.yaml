@@ -1,0 +1,40 @@
+id: item.card-slinger
+name: Card Slinger
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: concealable
+  - name: deadly
+    value: d8
+  - name: professional
+    value: deception
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: An easily hidden gun that shoots cards as darts; it holds seven
+      projectiles.
+    page: 267
+item:
+  level: 0
+  price:
+    credits: 26
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.dart
+    range: 30
+    reload: 1
+    magazine: 7
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED

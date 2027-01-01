@@ -1,0 +1,36 @@
+id: item.polyglove
+name: Polyglove
+rarity: RARITY_COMMON
+traits:
+  - name: arc
+  - name: powered
+  - name: professional
+    value: computers
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This glove features dozens of delicate tools for building or repairing
+      computers and other technological items, requiring an entire hand (or
+      suitable appendage) to manipulate.
+    page: 261
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.electricity
+    groupId: weapon-group.shock
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

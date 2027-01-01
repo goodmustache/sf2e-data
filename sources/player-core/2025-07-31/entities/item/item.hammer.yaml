@@ -1,0 +1,35 @@
+id: item.hammer
+name: Hammer
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: professional
+    value: crafting
+  - name: shove
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A two-handed hammer that can push a foe back and serves its owner in
+      crafting.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.hammer
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

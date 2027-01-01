@@ -1,0 +1,35 @@
+id: item.zero-knife
+name: Zero Knife
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: finesse
+  - name: powered
+  - name: tech
+  - name: versatile
+    value: P
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light, powered blade that deals cold damage or stabs like an
+      ordinary knife.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 12
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.cold
+    groupId: weapon-group.cryo
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

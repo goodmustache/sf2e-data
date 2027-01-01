@@ -1,0 +1,42 @@
+id: item.screamer
+name: Screamer
+rarity: RARITY_COMMON
+traits:
+  - name: area
+    value: cone
+  - name: tech
+  - name: unwieldy
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: At lower volumes, a screamer functions as a portable loudspeaker.
+    page: 262
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A two-handed sonic weapon that attacks everyone in a cone; it runs on battery charges.
+    page: 267
+item:
+  level: 0
+  price:
+    credits: 80
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 12
+      damageTypeId: damage-type.sonic
+    groupId: weapon-group.sonic
+    range: 15
+    reload: 1
+    magazine: 10
+    expend: 2
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED
+    area:
+      shape: AREA_SHAPE_CONE

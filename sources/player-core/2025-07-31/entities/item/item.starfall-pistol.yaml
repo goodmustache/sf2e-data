@@ -1,0 +1,40 @@
+id: item.starfall-pistol
+name: Starfall Pistol
+rarity: RARITY_COMMON
+traits:
+  - name: area
+    value: line
+  - name: tech
+  - name: unwieldy
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A light gun that sends fire along a short line and uses many battery
+      charges for each attack.
+    page: 267
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.fire
+    groupId: weapon-group.plasma
+    range: 20
+    reload: 1
+    magazine: 10
+    expend: 5
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED
+    area:
+      shape: AREA_SHAPE_LINE

@@ -1,0 +1,34 @@
+id: item.laser-pistol
+name: Laser Pistol
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A simple one-handed laser that runs on battery charges.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.fire
+    groupId: weapon-group.laser
+    range: 40
+    reload: 1
+    magazine: 10
+    expend: 2
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

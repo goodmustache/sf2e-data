@@ -1,0 +1,54 @@
+id: item.cryopike
+name: Cryopike
+rarity: RARITY_COMMON
+traits:
+  - name: modular
+    value: C, critical (cryo), powered and tech, or P and analog
+  - name: reach
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A long polearm whose head is either icy cold or a plain piercing point.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    groupId: weapon-group.polearm
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    modes:
+      - id: cold
+        label: Cold
+        damage:
+          dice: 1
+          die: 10
+          damageTypeId: damage-type.cold
+        traits:
+          - name: modular
+            value: C, critical (cryo), powered and tech, or P and analog
+          - name: reach
+          - name: critical
+            value: cryo
+          - name: powered
+          - name: tech
+      - id: piercing
+        label: Piercing
+        damage:
+          dice: 1
+          die: 10
+          damageTypeId: damage-type.piercing
+        traits:
+          - name: modular
+            value: C, critical (cryo), powered and tech, or P and analog
+          - name: reach
+          - name: analog

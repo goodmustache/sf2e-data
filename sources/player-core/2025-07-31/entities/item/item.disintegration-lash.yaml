@@ -1,0 +1,34 @@
+id: item.disintegration-lash
+name: Disintegration Lash
+rarity: RARITY_COMMON
+traits:
+  - name: disarm
+  - name: finesse
+  - name: powered
+  - name: razing
+  - name: reach
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A powered whip that deals acid damage and is good at ruining objects.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 32
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.acid
+    groupId: weapon-group.corrosive
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED

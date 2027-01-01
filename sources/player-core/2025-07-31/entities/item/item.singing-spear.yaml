@@ -1,0 +1,63 @@
+id: item.singing-spear
+name: Singing Spear
+rarity: RARITY_COMMON
+traits:
+  - name: modular
+    value:
+      P, analog and thrown 20 ft., or So, boost 1d10, critical (sonic), powered
+      and tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A two-handed spear that is either a throwing weapon or, when switched,
+      a source of sonic damage.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    groupId: weapon-group.spear
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    modes:
+      - id: piercing
+        label: Piercing
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.piercing
+        traits:
+          - name: modular
+            value:
+              P, analog and thrown 20 ft., or So, boost 1d10, critical (sonic), powered
+              and tech
+          - name: analog
+          - name: thrown
+            value: "20"
+      - id: sonic
+        label: Sonic
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.sonic
+        traits:
+          - name: modular
+            value:
+              P, analog and thrown 20 ft., or So, boost 1d10, critical (sonic), powered
+              and tech
+          - name: boost
+            value: 1d10
+          - name: critical
+            value: sonic
+          - name: powered
+          - name: tech

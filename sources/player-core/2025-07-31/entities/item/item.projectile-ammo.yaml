@@ -1,0 +1,22 @@
+id: item.projectile-ammo
+name: Projectile Ammo
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown:
+      "Projectiles are the ammunition of most projectile weapons: rounds,
+      bolts, darts, flechettes and the like, as the weapon needs. They are
+      bought apart from the weapon, 10 for 1 credit."
+    page: 254
+item:
+  level: 0
+  price:
+    credits: 1
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  unitSize: 10

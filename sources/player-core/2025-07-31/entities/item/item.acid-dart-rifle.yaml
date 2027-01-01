@@ -1,0 +1,34 @@
+id: item.acid-dart-rifle
+name: Acid Dart Rifle
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A longarm that fires corrosive darts and holds five projectiles.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 40
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.acid
+    groupId: weapon-group.corrosive
+    range: 80
+    reload: 1
+    magazine: 5
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

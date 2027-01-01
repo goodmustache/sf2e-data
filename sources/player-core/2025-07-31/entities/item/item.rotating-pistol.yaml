@@ -1,0 +1,35 @@
+id: item.rotating-pistol
+name: Rotating Pistol
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: analog
+  - name: concealable
+  - name: concussive
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 266
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light, easily hidden gun that holds six projectiles.
+    page: 266
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+    groupId: weapon-group.projectile
+    range: 60
+    reload: 1
+    magazine: 6
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

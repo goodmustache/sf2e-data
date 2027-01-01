@@ -1,0 +1,38 @@
+id: item.gyrojet-pistol
+name: Gyrojet Pistol
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: ranged-shove
+  - name: ranged-trip
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A one-handed gun that can shove or trip its target from afar; it holds
+      four projectiles.
+    page: 267
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.projectile
+    range: 40
+    reload: 1
+    magazine: 4
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED

@@ -1,0 +1,32 @@
+id: item.plasma-sword
+name: Plasma Sword
+rarity: RARITY_COMMON
+traits:
+  - name: critical
+    value: plasma
+  - name: powered
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light, powered sword that deals fire damage.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.fire
+    groupId: weapon-group.sword
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
