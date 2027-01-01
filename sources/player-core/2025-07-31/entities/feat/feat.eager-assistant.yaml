@@ -1,0 +1,19 @@
+id: feat.eager-assistant
+name: Eager Assistant
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      At the start of your turn, you gain one additional reaction, which you
+      can use only to Aid.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_NONE

@@ -1,0 +1,64 @@
+id: feat.focus-pheromones
+name: Focus Pheromones
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 61
+traits:
+  - name: fortune
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If your next action is to attempt a Deception check to Create a
+      Diversion, a Diplomacy check to Request, or an Intimidation check to
+      Demoralize, roll that skill check twice and use the better result.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: deception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Focus Pheromones, if your next action is to attempt a
+          Deception check to Create a Diversion, you roll that check twice and
+          use the better result.
+  - id: diplomacy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Focus Pheromones, if your next action is to attempt a
+          Diplomacy check to Request, you roll that check twice and use the
+          better result.
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Focus Pheromones, if your next action is to attempt an
+          Intimidation check to Demoralize, you roll that check twice and use
+          the better result.

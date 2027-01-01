@@ -1,0 +1,25 @@
+id: feat.centered-mind
+name: Centered Mind
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Center Thoughts
+    page: 61
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.center-thoughts
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use Center Thoughts once per hour, rather than once per day.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_NONE

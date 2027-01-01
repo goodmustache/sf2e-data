@@ -1,0 +1,46 @@
+id: feat.mental-deflection
+name: Mental Deflection
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Occultism, focus pool
+    page: 61
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature Casts a Spell with the mental trait.
+    page: 61
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have at least 1 Focus Point.
+    page: 61
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.occultism
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: lashunta
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When a foe Casts a Spell that has the mental trait and you can see or
+      otherwise detect its manifestations, you use your psychic powers to
+      disrupt it. You expend 1 Focus Point to counter the triggering creature’s
+      casting of the spell. You then attempt to counteract the triggering spell
+      using your spellcasting attribute modifier plus your spellcasting
+      proficiency bonus as your counteract modifier and half your level, rounded
+      up, as your counteract rank.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_NONE

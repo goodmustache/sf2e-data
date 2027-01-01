@@ -1,0 +1,29 @@
+id: feat.scatter-thoughts
+name: Scatter Thoughts
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 69
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re targeted by a mental effect.
+    page: 69
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You block the intruding effect by scattering your thoughts, making you
+      immune to the triggering mental effect for the next minute.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_NONE

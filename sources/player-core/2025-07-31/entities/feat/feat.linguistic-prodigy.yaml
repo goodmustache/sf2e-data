@@ -1,0 +1,36 @@
+id: feat.linguistic-prodigy
+name: Linguistic Prodigy
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain two additional languages of your choice, chosen from among
+      the common and uncommon languages available to you. Every time you take
+      the Multilingual feat, you gain another new language in addition to the
+      two you gain from that feat.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_FULL
+effects:
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      choiceCount:
+        constant: 2
+  - id: multilingual-language
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.multilingual
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      choiceCount:
+        constant: 1

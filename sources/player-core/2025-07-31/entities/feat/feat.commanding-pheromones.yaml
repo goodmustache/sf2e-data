@@ -1,0 +1,19 @@
+id: feat.commanding-pheromones
+name: Commanding Pheromones
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Coerce a creature, if your target would become unfriendly
+      (and they aren’t already unfriendly or hostile), they become indifferent
+      instead.
+    page: 60
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 60
+automation: AUTOMATION_NONE

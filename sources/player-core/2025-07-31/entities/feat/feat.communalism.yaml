@@ -1,0 +1,29 @@
+id: feat.communalism
+name: Communalism
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 68
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An ally within 10 feet fails a skill check requiring 3 actions or fewer.
+    page: 68
+traits:
+  - name: concentrate
+  - name: fortune
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your ally rerolls the triggering skill check and takes the better result.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_NONE

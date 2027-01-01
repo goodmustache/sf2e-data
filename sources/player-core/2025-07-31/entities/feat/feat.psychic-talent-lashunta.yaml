@@ -1,0 +1,40 @@
+id: feat.psychic-talent-lashunta
+name: Psychic Talent
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Choose one cantrip from the occult spell list. You can cast this
+      cantrip as an occult innate spell at will. A cantrip is heightened to a
+      spell rank equal to half your level rounded up.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_FULL
+effects:
+  - id: cantrip-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrip
+      prompt: Cantrip from the occult spell list
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        traditionId: tradition.occult
+        spell:
+          cantrip: true
+  - id: psychic-talent-lashunta
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: psychic-talent-lashunta
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      choiceIds:
+        - cantrip

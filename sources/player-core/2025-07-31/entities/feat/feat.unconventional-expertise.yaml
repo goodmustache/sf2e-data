@@ -1,0 +1,46 @@
+id: feat.unconventional-expertise
+name: Unconventional Expertise
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Unconventional Weaponry
+    page: 69
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.unconventional-weaponry-shirren
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.unconventional-weaponry-human
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Whenever you gain a class feature that grants you expert or greater
+      proficiency in certain weapons, you also gain that proficiency in the
+      weapon you chose for Unconventional Weaponry.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: weapon-proficiency
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Unconventional Expertise, whenever a class feature gives you
+          expert or greater proficiency in certain weapons, you also have that
+          proficiency in the weapon you chose for Unconventional Weaponry.

@@ -1,0 +1,35 @@
+id: heritage.unbound-lashunta
+name: Unbound Lashunta
+heritage:
+  ancestryId: ancestry.lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the Unbound Mind reaction.
+
+
+      Unbound Mind [reaction] Trigger You attempt a saving throw against a
+      mental effect, but you haven’t rolled yet; Effect You refuse to conform to
+      the will of others, shaking off their attempts to control you with sheer
+      determination. You gain a +1 circumstance bonus to the triggering saving
+      throw and other saves against mental effects until the start of your next
+      turn.
+    page: 60
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 60
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: unbound-mind
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Unbound Mind, you gain a +1 circumstance bonus to the
+          triggering saving throw and other saves against mental effects until
+          the start of your next turn.

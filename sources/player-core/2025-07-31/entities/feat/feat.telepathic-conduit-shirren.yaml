@@ -1,0 +1,28 @@
+id: feat.telepathic-conduit-shirren
+name: Telepathic Conduit
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: limited telepathy
+    page: 69
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: sense.limited-telepathy
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you use limited telepathy to communicate with another creature,
+      the creature can give you a brief response as a reaction, or as a free
+      action at the beginning of their next turn.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_NONE

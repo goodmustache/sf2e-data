@@ -1,0 +1,40 @@
+id: heritage.swarm-exile-shirren
+name: Swarm Exile Shirren
+heritage:
+  ancestryId: ancestry.shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a bio-cannon ranged unarmed attack with a range increment of
+      20 feet that deals 1d6 acid damage. Your bio-cannon is in the corrosive
+      weapon group. When you select this heritage, choose whether this attack
+      comes from an underslung launcher on one of your arms, a launcher mounted
+      over one of your shoulders, or from your mouth. You can’t change this
+      selection.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_FULL
+effects:
+  - id: location-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: location
+      prompt: Where your bio-cannon attack comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: arm
+            label: Launcher under an arm
+          - id: shoulder
+            label: Launcher over a shoulder
+          - id: mouth
+            label: Mouth
+  - id: bio-cannon
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.bio-cannon

@@ -1,0 +1,73 @@
+id: heritage.defiant-shirren
+name: Defiant Shirren
+heritage:
+  ancestryId: ancestry.shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you roll a success on a Will saving throw against an effect that was
+      created by a creature with the kucharn trait or a creature that you know
+      is allied with the Swarm, you get a critical success instead. You gain
+      these benefits against any creature affected by a spell or effect that
+      controls it. Additionally, you gain the Rebellious Defiance action.
+
+
+      Rebellious Defiance [one-action] (mental) Frequency once per day; Effect
+      You decry one foe within 100 feet that you can see as a tyrant or villain
+      and prepare yourself to defy them, even until death. You gain a +1
+      circumstance bonus on your attack rolls against this foe, and you gain a
+      +1 circumstance bonus to saving throws against the attacks, spells, and
+      effects of this foe. These benefits last for 1 minute.
+    page: 67
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 67
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Defiant Shirren, if you roll a success on a Will saving throw
+          against an effect created by a creature with the kucharn trait, a
+          creature that you know is allied with the Swarm, or a creature
+          affected by a spell or effect that controls it, you get a critical
+          success instead.
+  - id: defiance-strikes
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Rebellious Defiance, you gain a +1 circumstance bonus on
+          your attack rolls against the chosen foe for 1 minute.
+  - id: defiance-spell-attacks
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Rebellious Defiance, you gain a +1 circumstance bonus on
+          your attack rolls against the chosen foe for 1 minute.
+  - id: defiance-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Rebellious Defiance, you gain a +1 circumstance bonus to
+          saving throws against the attacks, spells, and effects of the chosen
+          foe for 1 minute.

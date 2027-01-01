@@ -1,0 +1,40 @@
+id: feat.distant-telepath-shirren
+name: Distant Telepath
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: limited telepathy
+    page: 68
+  repeatable: true
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: sense.limited-telepathy
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Increase the range of your limited telepathy by 15 feet.
+
+      Special You can select this feat more than once.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: limited-telepathy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Distant Telepath, the range of your limited telepathy increases
+          by 15 feet.

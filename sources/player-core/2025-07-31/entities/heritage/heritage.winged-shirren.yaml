@@ -1,0 +1,22 @@
+id: heritage.winged-shirren
+name: Winged Shirren
+heritage:
+  ancestryId: ancestry.shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You possess a fully functional pair of wings that grant you a fly
+      Speed of 15 feet.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_FULL
+effects:
+  - id: fly-speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.fly
+      value:
+        constant: 15
