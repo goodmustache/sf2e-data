@@ -19,6 +19,12 @@ text:
       once per hour; Trigger You fail a saving throw against a magical effect;
       Effect You can reroll the save and use the better result.
     page: 292
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      If you chose cybernetics, this augmentation is technological rather than
+      magical. Even so, an effect or attack that targets technology affects it
+      only if it says that it affects cybernetics.
+    page: 289
 item:
   level: 17
   price:

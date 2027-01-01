@@ -20,6 +20,12 @@ text:
       Activate—Life Buffer [one-action] (manipulate) Frequency once per day;
       Effect You gain 50 temporary Hit Points, which last for 1 hour.
     page: 292
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      If you chose cybernetics, this augmentation is technological rather than
+      magical. Even so, an effect or attack that targets technology affects it
+      only if it says that it affects cybernetics.
+    page: 289
 item:
   level: 17
   price:

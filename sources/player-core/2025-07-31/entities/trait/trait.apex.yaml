@@ -24,12 +24,6 @@ text:
       Apex augmentations can be biotech, cybernetics, or magitech. Add the
       appropriate trait to the item upon crafting or purchasing.
     page: 292
-  - origin: TEXT_ORIGIN_VERBATIM_ORC
-    markdown:
-      Cybernetic augmentations are technological, not magical, though they
-      aren’t subject to any effect or attack that targets technology unless it
-      specifies that it affects cybernetics.
-    page: 289
 provenance:
   sourceId: player-core
   releaseDate: "2025-07-31"

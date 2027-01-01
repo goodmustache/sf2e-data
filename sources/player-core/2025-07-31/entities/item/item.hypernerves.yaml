@@ -21,6 +21,12 @@ text:
       reactions to spend; Effect You gain a reaction and immediately use the
       triggering reaction. You’re slowed 1 on your following turn.
     page: 293
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      If you chose cybernetics, this augmentation is technological rather than
+      magical. Even so, an effect or attack that targets technology affects it
+      only if it says that it affects cybernetics.
+    page: 289
 item:
   level: 17
   price:
