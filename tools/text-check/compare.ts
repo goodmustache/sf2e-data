@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Compares the verbatim text of an entity with the entries of a book (DATA-044, DATA-049, DATA-051).
+// Compares the verbatim text of an entity with the entries of a book (DATA-044, DATA-049, DATA-051, DATA-055).
+import { createHash } from "node:crypto";
 import { escapeRegExp } from "../../scripts/cli.mjs";
 import {
   type CorpusEntry,
@@ -46,6 +47,10 @@ export interface Entity {
   fields?: ReadonlySet<string>;
   /** The same for each grade of an item that has a variant. */
   grades?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** The data's entities of its type. */
+  peers?: readonly Pick<Entity, "id" | "name">[];
+  /** The keys (`keyOf`) of its blocks on the reviewed list. */
+  reviewed?: ReadonlySet<string>;
 }
 
 export type Reason =
@@ -58,6 +63,7 @@ export type Reason =
   | "row not in a table"
   | "wrong order"
   | "wrong page"
+  | "text of another entity"
   | "no line with its label"
   | "differs from its label's line"
   | "not in the errata";
@@ -68,6 +74,10 @@ export interface Mismatch {
   reason: Reason;
   /** The sentences and rows at fault; the whole block when each of them is in the entry. */
   texts: string[];
+  /** For text of another entity, its entry. */
+  entry?: string;
+  /** For the same, the hash that the reviewed list names it by. */
+  hash?: string;
 }
 
 export interface Changed {
@@ -105,6 +115,8 @@ export interface EntityReport {
   borrowed: { path: string; entry: string }[];
   /** The blocks that hold text of a single other entry on their page. */
   elsewhere: Elsewhere[];
+  /** The keys of those that only the reviewed list passes. */
+  reviewed: string[];
   /** The blocks that an errata moves from another entry. */
   moved: { path: string; entry: string }[];
   /** The sentences that an errata changes. */
@@ -557,7 +569,7 @@ function ownerOf({ id, name }: Pick<Entity, "id" | "name">): string {
   return own === undefined ? "" : rest.slice(own.length + 1);
 }
 
-const isUnder = ({ id }: CorpusEntry, owner: string): boolean =>
+const isUnder = ({ id }: Pick<CorpusEntry, "id">, owner: string): boolean =>
   id
     .split("/")
     .slice(1)
@@ -1138,6 +1150,122 @@ function elsewhereOf(
     : undefined;
 }
 
+/** The hash of a stored text, which doesn't depend on its line breaks or its kind of quotation marks. */
+export const hashOf = (markdown: string): string =>
+  createHash("sha256")
+    .update(straight(markdown).replace(/\s+/g, " ").trim())
+    .digest("hex");
+
+/** What the reviewed list knows a block by. */
+export const keyOf = (page: string, hash: string): string => `${page} ${hash}`;
+
+/** The types whose entities a book may define only in general sections. */
+const DEFINED_ELSEWHERE: ReadonlySet<string> = new Set([
+  "armor-group",
+  "damage-type",
+  "movement",
+  "sense",
+  "tradition",
+  "weapon-group",
+]);
+
+/** The other types whose every block has to name its entity or stand under its name. */
+const TIED_EACH: ReadonlySet<string> = new Set(["skill", "trait"]);
+
+/** The words of a text, each after a space and the last before one. */
+const wordsIn = (text: string): string =>
+  ` ${straight(text)
+    .toLowerCase()
+    .replace(/'s\b/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+
+/** The blocks of `listed` whose text isn't tied to the entity, so it may be another's (DATA-055). */
+function untiedOf(
+  entity: Entity,
+  listed: Elsewhere[],
+  candidates: CorpusEntry[],
+  hasOwn: boolean,
+): Elsewhere[] {
+  const { id, name, blocks, peers = [] } = entity;
+  const own = wordsIn(nameKey(name));
+  const owners = peers
+    .filter((peer) => wordsIn(nameKey(peer.name)) === own)
+    .map(ownerOf);
+  /** Whether a block stands where the book has another entity of the same name. */
+  const isNamesakes = ({ entry }: Elsewhere): boolean =>
+    !isUnder({ id: entry }, ownerOf(entity)) &&
+    owners.some((owner) => isUnder({ id: entry }, owner));
+  const others = new Set(peers.map((peer) => wordsIn(nameKey(peer.name))));
+  others.delete(own);
+  const all = [own, ...others].sort((a, b) => b.length - a.length);
+  /** Whether a text names the entity, and whether it names another; of two names that overlap, the longer. */
+  const namesIn = (text: string): { own: boolean; other: boolean } => {
+    const found = { own: false, other: false };
+    let words = wordsIn(text);
+    for (const key of all) {
+      if (!words.includes(key)) continue;
+      found[key === own ? "own" : "other"] = true;
+      words = words.replaceAll(key, " | ");
+    }
+    return found;
+  };
+  const isHeaded = ({ headings }: Elsewhere): boolean => {
+    const heading = headings.at(-1) ?? "";
+    const key = wordsIn(heading);
+    return (
+      namesIn(heading).own ||
+      (own.includes(key) && ![...others].some((other) => other.includes(key)))
+    );
+  };
+  const textAt = (path: string): string =>
+    blocks.find((block) => block.path === path)!.markdown;
+  const type = id.split(".")[0]!;
+  if (!DEFINED_ELSEWHERE.has(type)) {
+    /** Whether only another entity is named, so that no other block can tie this one. */
+    const isOthers = (e: Elsewhere): boolean =>
+      isNamesakes(e) ||
+      (!isHeaded(e) &&
+        namesIn(e.headings.at(-1) ?? "").other &&
+        !namesIn(textAt(e.path)).own);
+    const isNamed = (e: Elsewhere): boolean =>
+      isHeaded(e) ||
+      [textAt(e.path), ...e.headings].some((text) => namesIn(text).own);
+    const left = listed.filter((e) => !isOthers(e));
+    const isEnough =
+      others.size === 0 ||
+      (!TIED_EACH.has(type) && (hasOwn || left.some(isNamed)));
+    const tied = isEnough ? left : left.filter(isNamed);
+    return listed.filter((e) => !tied.includes(e));
+  }
+  const verdicts = listed.map((e) => {
+    if (isNamesakes(e)) return false;
+    if (others.size === 0 || isHeaded(e)) return true;
+    const isOther = (text: string): boolean => {
+      const named = namesIn(text);
+      return named.other && !named.own;
+    };
+    const text = textAt(e.path);
+    if (
+      isOther(e.headings.at(-1) ?? "") ||
+      tokensOf(text).some((token) => isOther(token.text))
+    )
+      return false;
+    return namesIn(text).own || undefined;
+  });
+  const sections = [
+    ...candidates.map(headingsOf),
+    ...listed.filter((_, i) => verdicts[i]).map((e) => e.headings),
+  ];
+  return listed.filter(
+    (e, i) =>
+      !(
+        verdicts[i] ??
+        sections.some((section) => startsWith(section, e.headings))
+      ),
+  );
+}
+
 /** A second look at a block that the book doesn't print as it is. */
 export interface SecondLook {
   /** What the block uses of a candidate. */
@@ -1187,6 +1315,7 @@ export function checkEntity(
     mismatches: [],
     borrowed: [],
     elsewhere: [],
+    reviewed: [],
     moved: [],
     changed: [],
     notStored: [],
@@ -1284,6 +1413,25 @@ export function checkEntity(
     }
     const { block, tokens } = joined(blocks, texts, candidates);
     use(secondLook?.own(block, tokens, candidates, found) ?? found);
+  }
+  const untied = untiedOf(entity, report.elsewhere, candidates, used.size > 0);
+  for (const { path, page, entry } of untied) {
+    const { markdown } = entity.blocks.find((block) => block.path === path)!;
+    const hash = hashOf(markdown);
+    const key = keyOf(page, hash);
+    if (entity.reviewed?.has(key)) {
+      report.reviewed.push(key);
+      continue;
+    }
+    report.elsewhere = report.elsewhere.filter((e) => e.path !== path);
+    report.mismatches.push({
+      path,
+      page,
+      reason: "text of another entity",
+      texts: tokensOf(markdown).map((token) => token.text),
+      entry,
+      hash,
+    });
   }
   const taken = new Set<string>();
   for (const entry of candidates) {

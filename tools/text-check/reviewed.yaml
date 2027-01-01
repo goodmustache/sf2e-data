@@ -1,0 +1,34 @@
+# Texts that `bun run text:check` can't tie to their entity and that a person found right (DATA-055).
+# Add one only after you compare it with the page. Write no text of the book here.
+- id: armor-group.cloth
+  page: 246
+  sha256: 819e1bc6d71254356a8b8cdc12799fa29d24708fd26c9350d934085bac68f582
+  reason: The section prints no effect for this group, so its entity has only the introduction for all groups.
+- id: trait.arcane
+  page: 297
+  sha256: 251942f94b9f44b310202c42133ba445d37bde3348d386994f9f6e2711bc7433
+  reason: The sentence is about the trait of every tradition and names none, under a heading that holds the name of the trait "magical".
+- id: trait.divine
+  page: 297
+  sha256: 251942f94b9f44b310202c42133ba445d37bde3348d386994f9f6e2711bc7433
+  reason: The sentence is about the trait of every tradition and names none, under a heading that holds the name of the trait "magical".
+- id: trait.occult
+  page: 297
+  sha256: 251942f94b9f44b310202c42133ba445d37bde3348d386994f9f6e2711bc7433
+  reason: The sentence is about the trait of every tradition and names none, under a heading that holds the name of the trait "magical".
+- id: trait.primal
+  page: 297
+  sha256: 251942f94b9f44b310202c42133ba445d37bde3348d386994f9f6e2711bc7433
+  reason: The sentence is about the trait of every tradition and names none, under a heading that holds the name of the trait "magical".
+- id: skill.deception
+  page: 198
+  sha256: 003e81023de1a1b08e364b461bc2b5fa559d43dcad736eeca13651183cb14a1d
+  reason: The box "Additional Impersonation Rules" is about Impersonate, an action of this skill, but names only the skill Computers and stands above the skill's heading.
+- id: skill.diplomacy
+  page: 199
+  sha256: 9e40cf65ba6277d86be1878ffc7d9bf4deac5453590b8a19e33e33816909f378
+  reason: The box "Infosphere Reputation" is about the attitudes that this skill changes, but names only the skill Computers and stands above the skill's heading.
+- id: skill.nature
+  page: 202
+  sha256: 92f503540b63e1deca8f1d6a91aaa96d6c73a83d7a148eae501f13fef2a79af7
+  reason: The box "Commanded Animals" is about Command an Animal, an action of this skill, but names no skill and stands above the skill's heading.

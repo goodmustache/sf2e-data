@@ -1,9 +1,16 @@
 #!/usr/bin/env bun
 // SPDX-License-Identifier: Apache-2.0
-// Checks that the verbatim text of the data is the text of its book (DATA-044, DATA-047, DATA-049, DATA-051, DATA-054).
+// Checks that the verbatim text of the data is the text of its book (DATA-044, DATA-047, DATA-049, DATA-051, DATA-054, DATA-055).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import { parse } from "yaml";
 import { errorForLog, escapeForLog } from "../../scripts/cli.mjs";
 import { sortedOverrides } from "../assemble.ts";
 import { type CorpusEntry, entriesOf, readBook } from "../corpus-text.ts";
@@ -20,6 +27,7 @@ import {
   type Entity,
   type EntityReport,
   hasActs,
+  keyOf,
   type Mismatch,
 } from "./compare.ts";
 import { checkPatched } from "./patch.ts";
@@ -38,6 +46,8 @@ interface Io {
   corpus?: string;
   cwd?: string;
   books?: readonly BookName[];
+  /** The reviewed list, by default the one beside this file. */
+  reviewed?: string;
   run?: RunFn;
 }
 
@@ -85,6 +95,36 @@ export function bookOf(
   return book.id;
 }
 
+/** A block that isn't tied to its entity and that a person found right. */
+interface Reviewed {
+  id: string;
+  key: string;
+}
+
+/** The reviewed list. Throws when it has another form. */
+function reviewedIn(file: string): Reviewed[] {
+  const fail = (): never => {
+    throw new Error(
+      `${escapeForLog(rel(file))} isn't a list of \`id\`, \`page\`, \`sha256\` and \`reason\``,
+    );
+  };
+  const list = parse(readFileSync(file, "utf8")) as unknown;
+  if (!Array.isArray(list)) return fail();
+  return list.map((item: Partial<Json> | null) => {
+    const { id, page, sha256, reason, ...others } = item ?? {};
+    return typeof id === "string" &&
+      /^[a-z0-9.-]+$/.test(id) &&
+      Number.isInteger(page) &&
+      typeof sha256 === "string" &&
+      /^[0-9a-f]{64}$/.test(sha256) &&
+      typeof reason === "string" &&
+      reason.trim() !== "" &&
+      Object.keys(others).length === 0
+      ? { id, key: keyOf(String(page), sha256) }
+      : fail();
+  });
+}
+
 /** An entity as one release writes it. */
 interface Version {
   id: string;
@@ -117,6 +157,7 @@ function versionsOf(
   root: string,
   books: readonly BookName[],
   entries: (book: string) => CorpusEntry[],
+  reviewed: Reviewed[],
 ): { sources: string[]; versions: Version[] } {
   const loaded = loadRoot(root);
   // It throws on a file that doesn't load or fit the schema.
@@ -132,6 +173,22 @@ function versionsOf(
         `\`bun tools/validate.ts ${escapeForLog(rel(root))}\` shows the reasons.`,
       ].join("\n"),
     );
+  const typeOf = (id: string): string => id.split(".")[0]!;
+  const named = Map.groupBy(
+    order.flatMap(({ release }) => release.entities.map(({ data }) => data)),
+    ({ id }) => typeOf(String(id)),
+  );
+  /** An entity with what tells its text from another's. */
+  const known = (entity: Entity): Entity => ({
+    ...entity,
+    peers:
+      named
+        .get(typeOf(entity.id))
+        ?.map(({ id, name }) => ({ id: String(id), name: String(name) })) ?? [],
+    reviewed: new Set(
+      reviewed.filter(({ id }) => id === entity.id).map(({ key }) => key),
+    ),
+  });
   const patchAt = new Map(patches.map((p) => [p.path, p]));
   const defined = new Map<
     string,
@@ -149,7 +206,7 @@ function versionsOf(
         id,
         source: source.folder,
         report: () => {
-          const entity = entityOf(data);
+          const entity = known(entityOf(data));
           return checkEntity(
             entity,
             entity.blocks.length > 0 ? entries(book()) : [],
@@ -170,7 +227,7 @@ function versionsOf(
         source: source.folder,
         report: () => {
           const { name } = target;
-          const now = { ...entityOf(entity), id, name };
+          const now = known({ ...entityOf(entity), id, name });
           const before = new Set(patch && keysOf(entityOf(patch.before)));
           const keys = keysOf(now);
           const own = now.blocks.filter((_, i) => !before.has(keys[i]!));
@@ -216,8 +273,11 @@ const describeMismatch = ({
   page,
   reason,
   texts,
+  entry,
+  hash,
 }: Mismatch): string[] => [
-  `  MISMATCH ${path} (${pageOf(page)}): ${reason}`,
+  `  MISMATCH ${path} (${pageOf(page)}): ${reason}${entry === undefined ? "" : ` (${entry})`}`,
+  ...(hash === undefined ? [] : [`    sha256: ${hash}`]),
   ...texts.map((t) => `    ${line(t)}`),
 ];
 
@@ -255,7 +315,7 @@ const count = (n: number, one: string, many = `${one}s`): string =>
   `${n} ${n === 1 ? one : many}`;
 
 /** Counts and ids only, so a pull request may quote it. */
-function summaryOf(reports: Checked[]): string[] {
+function summaryOf(reports: Checked[], stale: string[]): string[] {
   const sum = (of: (r: Checked) => number): number =>
     reports.reduce((n, r) => n + of(r), 0);
   const listed = (label: string, of: (r: Checked) => number): string[] => {
@@ -291,6 +351,9 @@ function summaryOf(reports: Checked[]): string[] {
       "mismatches",
     )}`,
     ...listed("mismatches", (r) => r.mismatches.length),
+    ...(stale.length > 0
+      ? [`  stale in the reviewed list: ${stale.join(", ")}`]
+      : []),
     ...listed("changed", (r) => r.changed.length),
     ...listed(
       "changed sentences that drop a word that no errata item has",
@@ -352,10 +415,14 @@ export async function main(argv: string[], io: Io): Promise<number> {
       read.set(book, known);
       return known;
     };
+    const reviewed = reviewedIn(
+      io.reviewed ?? join(import.meta.dirname, "reviewed.yaml"),
+    );
     const { sources, versions } = versionsOf(
       root,
       io.books ?? loadConfig().books,
       entries,
+      reviewed,
     );
     if (args.source !== undefined && !sources.includes(args.source))
       throw new Error(`no source ${escapeForLog(args.source)}`);
@@ -365,18 +432,30 @@ export async function main(argv: string[], io: Io): Promise<number> {
     const unknown = args.ids.filter((id) => !ofSource.some((v) => v.id === id));
     if (unknown.length > 0)
       throw new Error(`no entity ${unknown.map(escapeForLog).join(", ")}`);
-    const reports = ofSource
-      .filter((v) => args.ids.length === 0 || args.ids.includes(v.id))
+    const compared = ofSource.filter(
+      (v) => args.ids.length === 0 || args.ids.includes(v.id),
+    );
+    const reports = compared
       .map((v) => ({ ...v.report(), source: v.source }))
       .filter((r) => r.blocks > 0);
-    const text = [...reports.flatMap(describe), ...summaryOf(reports)].join(
-      "\n",
-    );
+    const stale = reviewed
+      .filter(
+        ({ id, key }) =>
+          versions.every((v) => v.id !== id || compared.includes(v)) &&
+          !reports.some((r) => r.id === id && r.reviewed.includes(key)),
+      )
+      .map(({ id }) => id);
+    const text = [
+      ...reports.flatMap(describe),
+      ...summaryOf(reports, stale),
+    ].join("\n");
     const folder = await guardOut(join(cwd, "raw", "text-check"), run);
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, fileOf(args)), `${text}\n`);
     out(text);
-    return reports.some((r) => r.mismatches.length > 0) ? 1 : 0;
+    return stale.length > 0 || reports.some((r) => r.mismatches.length > 0)
+      ? 1
+      : 0;
   } catch (e) {
     out(`text:check: ${errorForLog(e)}`);
     return 2;

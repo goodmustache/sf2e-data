@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { Block, RunFn } from "../../extract/types.ts";
 import { bookOf, main } from "../../text-check/cli.ts";
+import { hashOf } from "../../text-check/compare.ts";
 import { block } from "../extract/helpers-corpus.ts";
 import { RELEASE_OF, SOURCE_OF, sourceTree, tempRoot } from "../helpers.ts";
 import { BLOCKS, entryBlocks } from "./fixtures.ts";
@@ -114,6 +115,7 @@ async function check(
   files: Record<string, string>,
   argv: string[] = [],
   books: Record<string, Block[]> = CORPUS,
+  reviewed = "[]",
 ) {
   const root = tempRoot(files);
   const cwd = join(root, "..");
@@ -125,6 +127,8 @@ async function check(
       blocks.map((b) => `${JSON.stringify(b)}\n`).join(""),
     );
   }
+  const list = join(cwd, "reviewed.yaml");
+  writeFileSync(list, reviewed);
   const lines: string[] = [];
   const code = await main(argv, {
     out: (line) => lines.push(...line.split("\n")),
@@ -132,6 +136,7 @@ async function check(
     corpus,
     cwd,
     books: BOOKS,
+    reviewed: list,
     run: ignored,
   });
   const from = lines.findIndex((l) => l.startsWith("summary:"));
@@ -224,6 +229,114 @@ describe("text:check", () => {
       "text under another heading: movement.loud-fly text[0] (tb/dazed)",
     );
     expect(r.summary).not.toContain("Chapter");
+  });
+
+  const THINK = "You can’t think.";
+  /** Two movements, of which only the second has a name that the text has. */
+  const two = (body: string): Record<string, string> => ({
+    ...FLY,
+    [`demo/${D1}/entities/movement/movement.loud-fly.yaml`]: fly(body),
+    [`demo/${D1}/entities/movement/movement.think.yaml`]: fly("")
+      .replace("movement.loud-fly", "movement.think")
+      .replace("Loud Fly", "Think"),
+  });
+  const reviewedItem = (
+    markdown: string,
+    { id = "movement.loud-fly", page = "13", reason = "Checked" } = {},
+  ): string =>
+    `- { id: ${id}, page: ${page}, sha256: ${hashOf(markdown)}, reason: "${reason}" }\n`;
+
+  it("[DATA-055] fails on the text of another entity of the type, and shows what the reviewed list needs", async () => {
+    const r = await check(two(text(THINK, "13")));
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(
+      "MISMATCH text[0] (page 13): text of another entity (tb/dazed)",
+    );
+    expect(r.out).toContain(`sha256: ${hashOf(THINK)}`);
+    expect(r.summary).toContain("mismatches: movement.loud-fly 1");
+  });
+
+  it("[DATA-055] fails on the text of another entity with the same name", async () => {
+    const think = (owner: string, body: string): Record<string, string> => ({
+      [`demo/${D1}/entities/movement/movement.think-${owner}.yaml`]: fly(body)
+        .replace("movement.loud-fly", `movement.think-${owner}`)
+        .replace("Loud Fly", "Think"),
+    });
+    const body = text(THINK, "13");
+    const run = (dazed: string, moth: string) =>
+      check({
+        ...sourceTree("demo", "SOURCE_KIND_RULEBOOK", [[D1]]),
+        ...think("dazed", dazed),
+        ...think("moth", moth),
+      });
+    expect((await run(body, "")).code).toBe(0);
+    const swapped = await run("", body);
+    expect(swapped.code).toBe(1);
+    expect(swapped.summary).toContain("mismatches: movement.think-moth 1");
+  });
+
+  it("[DATA-055] passes what the reviewed list names, and fails on a stale entry", async () => {
+    const files = two(text(THINK, "13"));
+    const run = (list: string, argv: string[] = [], data = files) =>
+      check(data, argv, CORPUS, list);
+    const good = await run(reviewedItem(THINK));
+    expect(good.code).toBe(0);
+    expect(good.summary).toContain("text under another heading: movement.loud");
+    expect(good.summary).not.toContain("stale");
+
+    const changed = await run(reviewedItem("You can’t sing."));
+    expect(changed.code).toBe(1);
+    expect(changed.summary).toContain("mismatches: movement.loud-fly 1");
+    expect(changed.summary).toContain(
+      "stale in the reviewed list: movement.loud-fly",
+    );
+
+    for (const extra of [
+      reviewedItem(THINK, { page: "14" }),
+      reviewedItem(THINK, { id: "movement.gone" }),
+      reviewedItem(THINK, { id: "movement.think" }),
+    ]) {
+      const r = await run(reviewedItem(THINK) + extra);
+      expect(r.code).toBe(1);
+      expect(r.summary).toContain("0 mismatches");
+      expect(r.summary).toContain("stale in the reviewed list: movement.");
+    }
+    // The text needs no review without another movement.
+    expect((await run(reviewedItem(THINK), [], FLY)).code).toBe(1);
+  });
+
+  it("[DATA-055] judges an entry of the reviewed list only in a run that compares its entity", async () => {
+    const stale = reviewedItem("You can’t sing.");
+    const files = two("");
+    const run = (...argv: string[]) => check(files, argv, CORPUS, stale);
+    expect((await run("--id", "movement.think")).code).toBe(0);
+    expect((await run("--id", "movement.loud-fly")).code).toBe(1);
+    expect((await run()).code).toBe(1);
+
+    const fixed = {
+      ...demo(text(`${OLD} ${DAZED}`)),
+      ...errata("fix", D2, replace(text(`${NEW} ${DAZED}`), "fix", D2)),
+    };
+    const hum = reviewedItem("You sing.", { id: "feat.loud-hum" });
+    const versions = (...argv: string[]) => check(fixed, argv, CORPUS, hum);
+    expect((await versions("demo")).code).toBe(0);
+    expect((await versions()).summary).toContain("stale in the reviewed list");
+  });
+
+  it.each([
+    "{}",
+    "- one",
+    "-",
+    reviewedItem(THINK, { reason: " " }),
+    reviewedItem(THINK, { page: "x" }),
+    reviewedItem(THINK).replace(/sha256: ./, "sha256: "),
+    reviewedItem(THINK).replace("id:", "ids:"),
+    reviewedItem(THINK).replace("movement.", "Movement "),
+    reviewedItem(THINK).replace(" }", ", text: loud }"),
+  ])("[DATA-055] exits 2 on the malformed reviewed list %j", async (list) => {
+    const r = await check(FLY, [], CORPUS, list);
+    expect(r.code).toBe(2);
+    expect(r.out).toContain("isn't a list of `id`");
   });
 
   it("[DATA-051] fails on a feat with another feat's text, and on a misspelled name", async () => {
