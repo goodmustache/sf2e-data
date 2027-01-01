@@ -1,0 +1,34 @@
+id: feat.drift-blink
+name: Drift Blink
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per minute
+    page: 91
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      An enemy’s Strike would hit you, and you weren’t already concealed,
+      hidden, or undetected to that enemy.
+    page: 91
+traits:
+  - name: prismeni
+  - name: teleportation
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You momentarily slip into the Drift, becoming concealed against the
+      triggering Strike. If the flat check for concealment fails, the Strike
+      misses you. After resolving the triggering Strike, you reemerge from the
+      Drift in an unoccupied space adjacent to your original square.
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_NONE

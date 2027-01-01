@@ -1,0 +1,33 @@
+id: feat.baleful-gaze
+name: Baleful Gaze
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per minute
+    page: 86
+traits:
+  - name: borai
+  - name: concentrate
+  - name: emotion
+  - name: fear
+  - name: mental
+  - name: visual
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Focus your ill intent at one living creature within 30 feet. The
+      target must succeed at a Will save against the higher of your class DC or
+      spell DC, or become frightened 1 (frightened 2 on a critical failure) and
+      stupefied 1 as long as it’s frightened. Once you’ve used Baleful Gaze
+      against a creature, it’s temporarily immune for 24 hours.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_NONE

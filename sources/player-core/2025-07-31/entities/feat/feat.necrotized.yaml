@@ -1,0 +1,28 @@
+id: feat.necrotized
+name: Necrotized
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+  - name: lineage
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Diehard feat, and death effects no longer kill you if
+      they reduce you to 0 Hit Points. This keeps you from being automatically
+      killed or from having your dying value automatically decrease, but it
+      doesn’t make you immune to other parts of the spell or effect. For
+      example, you can still take mental damage and become frightened by a
+      vision of death spell, you just don’t instantly die from it.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: diehard
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.diehard

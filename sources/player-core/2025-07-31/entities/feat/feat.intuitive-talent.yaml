@@ -1,0 +1,25 @@
+id: feat.intuitive-talent
+name: Intuitive Talent
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 87
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Choose a skill that you’re untrained in. Until the beginning of your
+      next turn, you become trained in the chosen skill.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_NONE

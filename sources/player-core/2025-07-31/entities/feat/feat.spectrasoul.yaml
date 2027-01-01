@@ -1,0 +1,22 @@
+id: feat.spectrasoul
+name: Spectrasoul
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lineage
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can communicate mentally with spectra and with intelligent
+      constructs with the tech trait within 30 feet. You don’t need to share a
+      language to communicate with such creatures in this way. This doesn’t give
+      you any special access to their thoughts and communicates no more
+      information than normal speech would.
+    page: 89
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 89
+automation: AUTOMATION_NONE

@@ -1,0 +1,42 @@
+id: feat.only-slightly-dead
+name: Only Slightly Dead
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You don’t have to attempt Deception checks against a creature’s
+      Perception DC to successfully Impersonate yourself as a living member of
+      your ancestry or hide your borai heritage, nor do you require a disguise
+      kit for such Impersonations. This is a non-magical effect that doesn’t
+      protect against detection, revelation, or scrying effects. Additionally,
+      when a creature actively attempts a Perception check against you, you gain
+      a +4 circumstance bonus to your Deception DC, but only for the purposes of
+      seeing through your disguise when you’re Impersonating yourself as a
+      living member of your ancestry or otherwise attempting to hide your borai
+      heritage.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: disguise
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Only Slightly Dead, you don’t have to attempt a Deception check
+          to Impersonate yourself as a living member of your ancestry or to hide
+          your borai heritage, and you don’t need a disguise kit to do so. This
+          doesn’t protect against detection, revelation, or scrying effects.
+          When a creature actively attempts a Perception check to see through
+          that disguise, you gain a +4 circumstance bonus to your Deception DC.

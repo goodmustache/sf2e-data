@@ -1,0 +1,30 @@
+id: feat.deathly-constitution
+name: Deathly Constitution
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a +1 circumstance bonus to Fortitude saves against disease
+      and poison.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Deathly Constitution, you gain a +1 circumstance bonus to
+          Fortitude saves against disease and poison.

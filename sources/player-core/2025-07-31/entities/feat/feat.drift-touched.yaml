@@ -1,0 +1,34 @@
+id: feat.drift-touched
+name: Drift-Touched
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 89
+traits:
+  - name: concentrate
+  - name: light
+  - name: lineage
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: With a thought, you seize a fragment of the Drift and temporarily
+      transplant it onto the battlefield as an intangible barrier of colorful
+      light. This shimmering field appears within 30 feet and is straight and
+      vertical, stretching up to 10 feet long and 10 feet high. The barrier
+      grants concealment to creatures targeted through it, and it sheds colorful
+      bright light for 10 feet on each side and dim light for the next 10 feet.
+      You can ignore any concealment granted by the barrier. The barrier lasts
+      for 5 rounds.
+    page: 89
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 89
+automation: AUTOMATION_NONE

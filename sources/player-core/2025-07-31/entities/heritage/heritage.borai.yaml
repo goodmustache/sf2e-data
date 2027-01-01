@@ -1,0 +1,46 @@
+id: heritage.borai
+name: Borai
+heritage:
+  featTraits:
+    - borai
+traits:
+  - name: borai
+  - name: undead
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain the borai and undead trait, in addition to the traits from
+      your ancestry. Unlike other undead, you don’t gain void healing. You’re
+      healed by vitality effects and damaged by void damage, as if you were a
+      living creature. Likewise, you can be stabilized, healed, and brought back
+      to life as if you were a living creature, save that you always return to
+      life in your normal undead state (as a borai). You gain low-light vision,
+      or you gain darkvision if your ancestry already has low-light vision. You
+      can choose from borai feats and feats from your ancestry whenever you gain
+      an ancestry feat.
+    page: 85
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Sometimes a versatile heritage might give you an ability that conflicts
+      with an ability from your ancestry. In these cases, you choose which of
+      the conflicting abilities your character has.
+    page: 83
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 85
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: darkvision
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: sense.low-light-vision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.darkvision
+  - id: low-light-vision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.low-light-vision

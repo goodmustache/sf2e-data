@@ -1,0 +1,18 @@
+id: feat.soul-sustenance
+name: Soul Sustenance
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You don’t need to eat or drink, and you count your Constitution
+      modifier as one higher while determining how much you heal from resting.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_NONE

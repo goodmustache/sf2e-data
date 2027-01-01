@@ -1,0 +1,27 @@
+id: feat.drift-hop
+name: Drift Hop
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 90
+traits:
+  - name: prismeni
+  - name: teleportation
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You teleport up to a distance equal to your Speed within your line of
+      sight. If you’re in the Drift, the distance you can teleport is doubled.
+    page: 90
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 90
+automation: AUTOMATION_NONE

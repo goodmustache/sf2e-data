@@ -1,0 +1,47 @@
+id: feat.death-touched-caster
+name: Death-Touched Caster
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  repeatable: true
+  maxTimes: 2
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose one of the following cantrips: vitality lash or void warp. You can
+      cast this spell as a divine innate spell at will. A cantrip is heightened
+      to a spell rank equal to half your level rounded up.
+
+
+      Special You can select this feat twice. Each time, you must select a
+      different cantrip.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_FULL
+effects:
+  - id: cantrip-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrip
+      prompt: Cantrip
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - spell.vitality-lash
+          - spell.void-warp
+  - id: innate-cantrip
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: death-touched-caster
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      choiceIds:
+        - cantrip

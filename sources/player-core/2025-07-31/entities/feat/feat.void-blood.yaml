@@ -1,0 +1,29 @@
+id: feat.void-blood
+name: Void Blood
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have void resistance equal to half your level.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_FULL
+effects:
+  - id: void-resistance
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.void
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2

@@ -1,0 +1,34 @@
+id: feat.headstrong
+name: Headstrong
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+  - name: lineage
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a +1 circumstance bonus to Will saving throws against fear
+      and effects that would make you confused or controlled and to your Will DC
+      against attempts to Demoralize you.
+    page: 86
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 86
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Headstrong, you gain a +1 circumstance bonus to Will saves
+          against fear and against effects that would make you confused or
+          controlled, and to your Will DC against attempts to Demoralize you.

@@ -1,0 +1,43 @@
+id: feat.tech-caster
+name: Tech Caster
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain delete and supercharge weapon as 1st-rank divine innate
+      spells. You can cast each of these divine innate spells once per day.
+    page: 90
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 90
+automation: AUTOMATION_FULL
+effects:
+  - id: delete
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: tech-caster
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 1
+          count:
+            constant: 1
+      spellIds:
+        - spell.delete
+  - id: supercharge-weapon
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: tech-caster-supercharge-weapon
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 1
+          count:
+            constant: 1
+      spellIds:
+        - spell.supercharge-weapon

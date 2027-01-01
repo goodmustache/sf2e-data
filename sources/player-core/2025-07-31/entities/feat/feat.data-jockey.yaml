@@ -1,0 +1,28 @@
+id: feat.data-jockey
+name: Data Jockey
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can cast the implant data cantrip as a divine innate spell at
+      will. A cantrip is heightened to a spell rank equal to half your level
+      rounded up.
+    page: 90
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 90
+automation: AUTOMATION_FULL
+effects:
+  - id: implant-data
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: data-jockey
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      spellIds:
+        - spell.implant-data

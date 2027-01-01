@@ -1,0 +1,33 @@
+id: feat.spectra-transmission
+name: Spectra Transmission
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 90
+traits:
+  - name: concentrate
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can project your speech through wireless transmission, rather than
+      speaking aloud, causing your words to emit from unsecured technological
+      devices as either audio, text, or both. For example, your voice could emit
+      audibly from an intercom or appear as text on a vidscreen or holosign.
+      Select an unsecured technological device within 100 feet. For 1 minute,
+      you can choose to transmit anything you say through that output device,
+      rather than say it aloud. You can change which device you use as an output
+      as a single action. Doing so doesn’t extend the duration.
+    page: 90
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 90
+automation: AUTOMATION_NONE

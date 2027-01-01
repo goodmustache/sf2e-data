@@ -1,0 +1,50 @@
+id: feat.living-battery
+name: Living Battery
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: concentrate
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can cast the electric arc cantrip as a divine innate spell at will. A
+      cantrip is heightened to a spell rank equal to half your level rounded up.
+
+
+      When you cast electric arc, you can also target batteries or tech items
+      powered by batteries (in any combination). If you target a battery or tech
+      item powered by a battery, that item isn’t damaged. Instead, it regains 2
+      charges per spell rank. If the target is a tech item that needs a battery
+      but doesn’t currently have one, treat the item as if it had a battery with
+      2 charges per spell rank for 1 minute.
+    page: 90
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 90
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: casting
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: living-battery
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+  - id: electric-arc
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: living-battery
+      spells:
+        - spellId: spell.electric-arc
+          note:
+            origin: TEXT_ORIGIN_PARAPHRASE
+            markdown:
+              With Living Battery, you can also target batteries or tech items
+              powered by batteries, in any combination. Such a target isn’t
+              damaged and instead regains 2 charges per spell rank. A tech item
+              that needs a battery but doesn’t have one is treated as if it had
+              a battery with 2 charges per spell rank for 1 minute.

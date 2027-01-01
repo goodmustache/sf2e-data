@@ -1,0 +1,26 @@
+id: feat.etheric
+name: Etheric
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+  - name: lineage
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the Soul Shield reaction.
+
+
+      Soul Shield [reaction] (void) Frequency once per day; Trigger You would
+      take void damage; Effect You push your soul out of your body and use it as
+      a shield to protect your living form from the ravages of the void. You
+      gain void healing until the beginning of your next turn, meaning you’re
+      damaged by vitality damage and healed by void effects that heal undead.
+    page: 85
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 85
+automation: AUTOMATION_NONE
