@@ -180,6 +180,26 @@ const BOOK: CorpusEntry[] = entriesOf([
       headings: ["Classes", ...headings.split("/")],
     })),
   ),
+  ...(
+    [
+      ["tb/skills/hum", "Humming (Cha)", ["You hum well."]],
+      ["tb/skills/whistling", "Whistling (Dex)", ["You whistle well."]],
+      ["tb/skills/trill", "Whistling (Dex)/Trill", [ACTION, "You trill."]],
+      [
+        "tb/skills/off-key",
+        "Whistling (Dex)/Trill/Off Key",
+        ["An off-key hum is hard to bear."],
+      ],
+    ] as const
+  ).flatMap(([id, headings, blocks]) =>
+    entryBlocks(id, headings.split("/").at(-1)!, undefined, "98", [
+      ...blocks,
+    ]).map((block) => ({
+      ...block,
+      headings: ["Skills", "Skills", ...headings.split("/")],
+    })),
+  ),
+  ...entryBlocks("tb/solo", "Solo", "FEAT", "98", ["You hum alone."]),
   ...entryBlocks("tb/twin-a", "First Twin", undefined, "50", ["Both hum."]),
   ...entryBlocks("tb/twin-b", "Second Twin", undefined, "50", ["Both hum."]),
 ]);
@@ -285,7 +305,9 @@ describe("text:check of text under another heading", () => {
     "damage-type",
     "item",
     "movement",
+    "progression",
     "sense",
+    "skill",
     "spell",
     "tradition",
     "trait",
@@ -296,7 +318,7 @@ describe("text:check of text under another heading", () => {
     expect(report.elsewhere).toMatchObject([{ entry: "tb/hums" }]);
   });
 
-  it.each(["feat", "condition", "subclass", "skill", "ancestry"])(
+  it.each(["feat", "condition", "subclass", "ancestry"])(
     "[DATA-051] fails on a general section's text for a %s",
     (type) => {
       const report = under(`${type}.loud`, COLD, "30");
@@ -311,6 +333,15 @@ describe("text:check of text under another heading", () => {
     ["another spell's text", "spell.loud", "A flare lights up.", "62"],
     ["another feature's", "class-feature.loud", "You know a verse.", "70"],
     ["a feature's text in a class", "class.loud", "You know a verse.", "70"],
+    ["another skill's text", "skill.loud", "You whistle well.", "98"],
+    ["an action's text in a skill", "skill.loud", "You trill.", "98"],
+    ["a feat's text in a skill", "skill.loud", "You hum alone.", "98"],
+    [
+      "a feat's text in a progression",
+      "progression.loud",
+      "You hum alone.",
+      "98",
+    ],
   ])("[DATA-051] fails on %s", (_, id, markdown, page) => {
     const report = under(id, markdown, page);
     expect(reasons(report)).toEqual(["no entry"]);
@@ -326,6 +357,12 @@ describe("text:check of text under another heading", () => {
       ["class.loud", "You hone it.", "70", "tb/skills"],
     ] as const)
       expect(under(id, markdown, page).elsewhere).toMatchObject([{ entry }]);
+  });
+
+  it("[DATA-051] lists a box for a skill that stands below another skill's action", () => {
+    const report = under("skill.loud", "An off-key hum is hard to bear.", "98");
+    expect(report.mismatches).toEqual([]);
+    expect(report.elsewhere).toMatchObject([{ entry: "tb/skills/off-key" }]);
   });
 
   const heir = (name: string, markdown: string) =>

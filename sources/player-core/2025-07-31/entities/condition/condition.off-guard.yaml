@@ -1,0 +1,19 @@
+id: condition.off-guard
+name: Off-Guard
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 438
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You take a –2 circumstance penalty to AC. Some effects give you the
+      off-guard condition only to certain creatures or against certain attacks.
+      Others—especially conditions—can make you off-guard against everything. If
+      a rule doesn’t specify that the condition applies only to certain
+      circumstances, it applies to all of them, such as “The target is
+      off-guard.”
+    page: 438
+condition: {}

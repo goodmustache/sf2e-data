@@ -1,0 +1,19 @@
+id: trait.cosmic
+name: Cosmic
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Creatures with this trait can survive in the harsh vacuum of space and the
+      vast distances between planets and stars. They don’t breathe while in
+      space or in a vacuum. Creatures with this trait can use their fly Speed to
+      Fly normally in a vacuum or zero gravity environment. Unless the creature
+      possesses a bespoke ability (such as No Breath), they remain susceptible
+      to effects that require breathing while in normal atmosphere.
+    page: 445
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 445

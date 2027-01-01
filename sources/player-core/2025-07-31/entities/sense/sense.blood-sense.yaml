@@ -1,0 +1,18 @@
+id: sense.blood-sense
+name: Blood Sense
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+sense: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain blood sense as an imprecise sense with a range of 30 feet. This
+      means you can use your sense of smell to determine the exact location of a
+      living creature who isn’t at its full Hit Points. Creatures that don’t
+      have blood, such as oozes and most constructs, can’t be detected with your
+      blood sense.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77

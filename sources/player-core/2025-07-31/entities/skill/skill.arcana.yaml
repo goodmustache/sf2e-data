@@ -1,0 +1,32 @@
+id: skill.arcana
+name: Arcana
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 193
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained, you can Recall Knowledge.
+
+
+      - Recall Knowledge (page 190) about arcane theories; magical traditions;
+      creatures of arcane significance (like magitech constructs, beasts, and
+      elementals); and the Astral Plane, Elemental Planes, and the Netherworld.
+    page: 193
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Arcana to use it for the following general skill
+      actions.
+
+
+      - Decipher Writing (page 186) about arcane theory.
+
+      - Identify Magic (page 188), particularly arcane magic.
+
+      - Learn a Spell (page 189) from the arcane tradition.
+    page: 193
+skill:
+  attribute: ATTRIBUTE_INTELLIGENCE

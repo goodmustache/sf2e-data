@@ -1,0 +1,18 @@
+id: condition.clumsy
+name: Clumsy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 435
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Clumsy always includes a value. You take a status penalty equal to the
+      condition value to Dexterity-based rolls and DCs, including AC, Reflex
+      saves, ranged attack rolls, and skill checks using Acrobatics, Stealth,
+      and Thievery.
+    page: 435
+condition:
+  hasValue: true

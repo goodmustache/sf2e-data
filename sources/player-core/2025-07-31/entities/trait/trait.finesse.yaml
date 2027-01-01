@@ -1,0 +1,16 @@
+id: trait.finesse
+name: Finesse
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use your Dexterity modifier instead of your Strength modifier on
+      attack rolls using this melee weapon. You still calculate damage using
+      Strength.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

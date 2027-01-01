@@ -1,0 +1,16 @@
+id: trait.teleportation
+name: Teleportation
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Teleportation effects allow you to instantaneously move from one point in
+      space to another. Teleportation does not usually trigger reactions based
+      on movement.
+    page: 455
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 455

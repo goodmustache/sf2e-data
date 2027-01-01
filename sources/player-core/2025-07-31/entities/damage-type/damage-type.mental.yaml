@@ -1,0 +1,17 @@
+id: damage-type.mental
+name: Mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Sometimes an effect can target the mind with enough psychic force to
+      actually deal damage to the creature. When it does, it deals mental
+      damage. Mindless creatures and those with only programmed or rudimentary
+      intelligence are often immune to mental damage and effects.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

@@ -1,0 +1,20 @@
+id: damage-type.spirit
+name: Spirit
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Directly affecting the spiritual essence of a creature, spirit damage can
+      damage a target projecting its consciousness or possessing another
+      creature even if the target’s body is elsewhere. The possessed creature
+      isn’t harmed by the blast. Spirit damage doesn’t harm creatures that have
+      no spirit, such as constructs. Many effects that deal spirit damage also
+      have the sanctified, holy, or unholy trait, all of which are described in
+      the sidebar on page 39, and on pages 448 and 456.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

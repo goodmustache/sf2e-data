@@ -1,0 +1,20 @@
+id: trait.powered
+name: Powered
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This melee weapon uses a battery. You can activate or deactivate a powered
+      weapon with an Interact action or as part of drawing or stowing it. This
+      weapon comes with a commercial battery installed and uses 1 charge per day
+      (rather than 1 charge per attack). If you try to attack with a powered
+      weapon that’s out of charges or deactivated, it functions as an improvised
+      weapon. A modular (powered) weapon activates or deactivates when it
+      switches between its modular configurations.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

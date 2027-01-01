@@ -1,0 +1,18 @@
+id: trait.modular
+name: Modular
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The weapon has multiple configurations that you can switch between using
+      an Interact action. Typically, switching between configurations of a
+      modular weapon allows it to deal different types of damage (listed in the
+      trait, such as “modular B, P, or S”), though it’s possible for a modular
+      weapon’s description to list most complicated configurations.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

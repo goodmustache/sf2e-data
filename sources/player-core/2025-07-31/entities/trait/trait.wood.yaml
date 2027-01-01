@@ -1,0 +1,16 @@
+id: trait.wood
+name: Wood
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Effects with the wood trait conjure or manipulate wood. Those that
+      manipulate wood have no effect in an area without wood. Creatures with
+      this trait consist primarily of wood or have a connection to magical wood.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

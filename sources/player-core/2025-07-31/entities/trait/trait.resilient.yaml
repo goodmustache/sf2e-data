@@ -1,0 +1,15 @@
+id: trait.resilient
+name: Resilient
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While wearing this armor, you gain an item bonus to saving throws equal to
+      the listed value.
+    page: 245
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

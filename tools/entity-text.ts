@@ -139,7 +139,7 @@ const hasKind = ({ blocks }: CorpusEntry, kind: Block["kind"]): boolean =>
   blocks.some((block) => block.kind === kind);
 
 /** What stands under the heading of a skill and is no text of it: an action, or a feat. */
-const isAction = (entry: CorpusEntry): boolean =>
+export const isActionOrFeat = (entry: CorpusEntry): boolean =>
   entry.type !== undefined ||
   hasKind(entry, "trait-line") ||
   hasKind(entry, "outcome");
@@ -198,7 +198,7 @@ export function furtherEntries(
       own.has(entry) &&
       entry.id !== main.id &&
       hasText(entry) &&
-      !(type === "skill" && isAction(entry)),
+      !(type === "skill" && isActionOrFeat(entry)),
   );
 }
 

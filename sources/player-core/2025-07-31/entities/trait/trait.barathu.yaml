@@ -1,0 +1,15 @@
+id: trait.barathu
+name: Barathu
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature with this trait is a member of the barathu ancestry. An ability
+      with this trait can be used or selected only by barathus.
+    page: 443
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 443

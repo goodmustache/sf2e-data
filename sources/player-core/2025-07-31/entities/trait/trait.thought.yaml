@@ -1,0 +1,17 @@
+id: trait.thought
+name: Thought
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you wield this weapon and have limited telepathy or telepathy, you
+      can ignore any of the other traits the weapon normally has; this only
+      applies to the other traits listed in the weapon entry, not to traits the
+      weapon or actions receive from the use of other abilities or effects.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

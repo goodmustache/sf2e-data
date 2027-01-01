@@ -1,0 +1,16 @@
+id: trait.sweep
+name: Sweep
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you attack with this weapon, you gain a +1 circumstance bonus to your
+      attack roll if you already attempted to attack a different target this
+      turn using this weapon.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

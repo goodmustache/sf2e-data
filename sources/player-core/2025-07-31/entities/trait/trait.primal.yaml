@@ -1,0 +1,19 @@
+id: trait.primal
+name: Primal
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you cast a spell, add your tradition’s trait to the spell.
+    page: 297
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This magic comes from the primal tradition, connecting to the natural
+      world and instinct. Anything with this trait is magical.
+    page: 452
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 452

@@ -1,0 +1,19 @@
+id: trait.occult
+name: Occult
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you cast a spell, add your tradition’s trait to the spell.
+    page: 297
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This magic comes from the occult tradition, calling upon bizarre and
+      ephemeral mysteries. Anything with this trait is magical.
+    page: 451
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 451

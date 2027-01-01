@@ -1,0 +1,16 @@
+id: skill.thievery
+name: Thievery
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 209
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      You palm small objects, steal from other creatures, disable devices
+      and pick locks.
+    page: 209
+skill:
+  attribute: ATTRIBUTE_DEXTERITY

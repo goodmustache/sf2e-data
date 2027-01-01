@@ -1,0 +1,17 @@
+id: trait.fire
+name: Fire
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Effects with the fire trait deal fire damage or either conjure or
+      manipulate fire. Those that manipulate fire have no effect in an area
+      without fire. Creatures with this trait consist primarily of fire or have
+      a connection to magical fire.
+    page: 447
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 447

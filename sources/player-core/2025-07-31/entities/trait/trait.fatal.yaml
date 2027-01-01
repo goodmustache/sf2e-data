@@ -1,0 +1,16 @@
+id: trait.fatal
+name: Fatal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The fatal trait includes a die size. On a critical hit, the weapon’s
+      damage die increases to that die size instead of the normal die size, and
+      the weapon adds one additional damage die of the listed size.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

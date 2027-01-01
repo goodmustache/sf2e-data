@@ -1,0 +1,41 @@
+id: movement.land
+name: Land
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+movement: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Speeds can be increased or decreased with item, circumstance, and status
+      bonuses and penalties. Penalties can’t reduce your Speeds below 5 feet
+      unless stated otherwise.
+
+
+      Switching from one movement type to another requires ending your action
+      that has the first movement type and using a new action that has the
+      second movement type. For instance, if you Climbed 10 feet to the top of a
+      cliff, you could then Stride forward 10 feet. In some cases, the GM might
+      rule otherwise, especially if you’re moving a very short distance using
+      one of the types of movement.
+    page: 412
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Most characters and monsters have a Speed statistic that indicates how
+      quickly they can move on a solid surface. This statistic is referred to as
+      land Speed when it’s necessary to differentiate it from special Speeds.
+
+
+      When you use the Stride action, you move a number of feet equal to your
+      Speed. Whenever a rule mentions your Speed without specifying a type, it’s
+      referring to your land Speed.
+
+
+      Hover: Some creatures, such as barathus, have a land Speed that represents
+      how fast they can move while hovering within 5 feet of a solid surface.
+      Hovering creatures don’t count as flying but might be able to avoid
+      certain types of difficult or hazardous terrain, at the GM’s discretion.
+    page: 412
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 412

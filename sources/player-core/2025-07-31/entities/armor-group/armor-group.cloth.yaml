@@ -1,0 +1,20 @@
+id: armor-group.cloth
+name: Cloth
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+armorGroup: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Certain class features can grant you additional benefits with certain
+      armors. This is called an armor specialization effect. Only medium and
+      heavy armors have armor specialization effects.
+    page: 246
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: >-
+      Armor in the cloth group has no armor specialization effect.
+    page: 246
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 246

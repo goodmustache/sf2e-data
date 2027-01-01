@@ -1,0 +1,37 @@
+id: skill.occultism
+name: Occultism
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 203
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained in Occultism, you can use it to Recall Knowledge.
+    page: 203
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown:
+      The subjects you can Recall Knowledge about (page 190) are eldritch
+      mysteries, esoteric cults, creatures of occult significance such as
+      aberrations and spirits, anomalous locations, and esoteric planes such as
+      the Astral Plane, Creation’s Forge, the Ethereal Plane, the Netherworld
+      and the Void.
+    page: 203
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Occultism to use it for the following general skill
+      actions.
+
+
+      - Decipher Writing (page 186) on occult topics, including complex
+      metaphysical systems, syncretic principles, obscure philosophies, and
+      incoherent ramblings.
+
+      - Identify Magic (page 188), particularly magic of the occult tradition.
+
+      - Learn a Spell (page 189) from the occult tradition.
+    page: 203
+skill:
+  attribute: ATTRIBUTE_INTELLIGENCE

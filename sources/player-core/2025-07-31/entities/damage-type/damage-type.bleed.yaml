@@ -1,0 +1,18 @@
+id: damage-type.bleed
+name: Bleed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Another special type of physical damage is bleed damage. This is
+      persistent damage that represents loss of blood. As such, it has no effect
+      on nonliving creatures or living creatures that don’t need blood to live.
+      Weaknesses and resistances to physical damage apply. Bleed damage ends
+      automatically if you’re healed to your full Hit Points.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

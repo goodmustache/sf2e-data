@@ -1,0 +1,30 @@
+id: skill.computers
+name: Computers
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 195
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained in Computers, you can use it for the following
+      general skill actions.
+
+
+      - Recall Knowledge (page 190) about digital and virtual equipment, digital
+      hazards, computer programs, and vidgames.
+    page: 195
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Computers to use it for the following general skill
+      actions.
+
+
+      - Decipher Writing (page 186) that’s programming.
+
+      - Disable a Device (page 209) that’s computerized.
+    page: 196
+skill:
+  attribute: ATTRIBUTE_INTELLIGENCE

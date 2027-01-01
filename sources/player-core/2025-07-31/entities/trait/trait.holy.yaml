@@ -1,0 +1,28 @@
+id: trait.holy
+name: Holy
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some deities sanctify their mystics and similarly devoted followers. This
+      gives the follower the holy or unholy trait. Deities that list “must
+      choose” mandate gaining the trait and those that list “can choose” give
+      the devotee the option to choose the trait or not. You can have the holy
+      trait, unholy trait, or neither, but can never have both the holy and
+      unholy traits.
+
+
+      Spells and other effects can also have these traits, making them more
+      powerful against creatures with the opposite trait.
+    page: 39
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If a creature with weakness to holy uses a holy item or effect, it takes
+      damage from its weakness.
+    page: 448
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 448

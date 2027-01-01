@@ -1,0 +1,18 @@
+id: trait.thrown
+name: Thrown
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can throw this weapon as a ranged attack; it’s a ranged weapon when
+      thrown. You add your Strength modifier to damage as you would for a melee
+      weapon. When this trait appears on a melee weapon, it also includes the
+      range increment. Ranged weapons with this trait use the range increment in
+      the weapon’s Range entry.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

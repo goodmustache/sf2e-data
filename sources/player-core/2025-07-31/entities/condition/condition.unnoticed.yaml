@@ -1,0 +1,17 @@
+id: condition.unnoticed
+name: Unnoticed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 441
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you’re unnoticed by a creature, that creature has no idea you’re
+      present. When you’re unnoticed, you’re also undetected. This matters for
+      abilities that can be used only against targets totally unaware of your
+      presence.
+    page: 441
+condition: {}

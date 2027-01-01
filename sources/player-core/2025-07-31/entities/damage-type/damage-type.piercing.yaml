@@ -1,0 +1,16 @@
+id: damage-type.piercing
+name: Piercing
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The main types of physical damage are bludgeoning, piercing, and slashing.
+      Piercing damage is dealt from stabs and punctures, whether from a dragon’s
+      fangs or the bullet barrage from a machine gun.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

@@ -1,0 +1,18 @@
+id: trait.unique
+name: Unique
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Rare options are difficult to find and are usually given out only by the
+      GM, while unique ones are literally one-of-a-kind in the game.
+    page: 11
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A rules element with this trait is one-of-a-kind.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

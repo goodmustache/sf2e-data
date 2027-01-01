@@ -1,0 +1,15 @@
+id: trait.cantrip
+name: Cantrip
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A spell you can cast at will that is automatically heightened to half your
+      level rounded up.
+    page: 444
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 444

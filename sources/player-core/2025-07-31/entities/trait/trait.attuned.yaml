@@ -1,0 +1,17 @@
+id: trait.attuned
+name: Attuned
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can’t use abilities with the attuned trait while you’re unattuned.
+      Many attuned abilities require you to be specifically graviton-attuned or
+      photon-attuned, while others can grant additional benefits based on your
+      current stellar attunement.
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144

@@ -1,0 +1,27 @@
+id: tradition.primal
+name: Primal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+tradition: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Spellcasters cast spells from one of four different spell lists, each
+      representing a different magical tradition: arcane, divine, occult, and
+      primal.
+
+
+      Your class determines which tradition of magic your spells use. In some
+      cases, such as when a mystic gains spells from their connection or when a
+      witchwarper learns spells from their paradox, you might be able to cast
+      one or more select spells from a different spell list than the list you
+      normally cast from; for instance, mystics with the elemental connection
+      can conjure a spiritual guardian, perhaps in the form of a nature deity’s
+      attendant or servitor. In these cases, the spell uses your magic
+      tradition, not the list the spell normally comes from. When you cast a
+      spell, add your tradition’s trait to the spell.
+    page: 297
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 297

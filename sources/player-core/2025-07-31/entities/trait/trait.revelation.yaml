@@ -1,0 +1,13 @@
+id: trait.revelation
+name: Revelation
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Effects with this trait see things as they truly are.
+    page: 452
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 452

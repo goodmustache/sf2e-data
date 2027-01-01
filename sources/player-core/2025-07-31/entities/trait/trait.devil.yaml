@@ -1,0 +1,13 @@
+id: trait.devil
+name: Devil
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A family of fiends from Hell.
+    page: 445
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 445

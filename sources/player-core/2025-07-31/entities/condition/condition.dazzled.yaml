@@ -1,0 +1,15 @@
+id: condition.dazzled
+name: Dazzled
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 436
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If vision is your only precise sense, all creatures and objects are
+      concealed from you.
+    page: 436
+condition: {}

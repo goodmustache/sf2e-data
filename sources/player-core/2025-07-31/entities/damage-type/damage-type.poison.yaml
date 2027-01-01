@@ -1,0 +1,18 @@
+id: damage-type.poison
+name: Poison
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Venoms, toxins, radiation, and the like can deal poison damage, which
+      affects creatures by way of contact, ingestion, inhalation, or injury. In
+      addition to coming from monster attacks, items, and spells, poison damage
+      is often caused by ongoing afflictions, which follow special rules
+      described on page 423.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

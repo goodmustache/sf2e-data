@@ -10,4 +10,10 @@ This product is licensed under the ORC License located at the Library of Congres
 
 ## Sources
 
-No data sources have been added yet. See [LEGAL.md](LEGAL.md) for the works this project is based on.
+This product is based on Licensed Material from the following works:
+
+- Starfinder Player Core © 2025 Paizo Inc., Authors: Jessica Catalan, Thurston Hillman, Jenny Jarzabski, Mike Kimmel, and Dustin Knight
+
+## Trademark Notices
+
+Starfinder Player Core © 2025, Paizo Inc. Paizo, the Paizo golem, Pathfinder, Starfinder, and other trademarks owned by Paizo are property of Paizo Inc. All rights reserved.

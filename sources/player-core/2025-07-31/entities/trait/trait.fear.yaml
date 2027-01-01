@@ -1,0 +1,15 @@
+id: trait.fear
+name: Fear
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Fear effects evoke the emotion of fear. Effects with this trait always
+      have the mental and emotion traits as well.
+    page: 447
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 447

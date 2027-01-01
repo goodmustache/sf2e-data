@@ -1,0 +1,15 @@
+id: sense.low-light-vision
+name: Low-Light Vision
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+sense: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature with low-light vision can see in dim light as though it were
+      bright light, so it ignores the concealed condition due to dim light.
+    page: 425
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 425

@@ -1,0 +1,16 @@
+id: trait.aura
+name: Aura
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An aura is an emanation that continually ebbs out from you, affecting
+      creatures within a certain radius. Aura can also refer to the magical
+      signature of an item.
+    page: 443
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 443

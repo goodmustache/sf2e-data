@@ -1,0 +1,15 @@
+id: trait.poison
+name: Poison
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: >-
+      This effect is a poison or uses one, and a poison with stages is an
+      affliction.
+    page: 331
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 331

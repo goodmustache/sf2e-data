@@ -1,0 +1,16 @@
+id: trait.ponderous
+name: Ponderous
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While wearing the armor, you take a –1 item penalty to initiative rolls.
+      If you don’t meet the armor’s required Strength score, this penalty
+      increases to be equal to the armor’s check penalty if it’s worse.
+    page: 245
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

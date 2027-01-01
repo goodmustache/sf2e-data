@@ -1,0 +1,22 @@
+id: trait.splash
+name: Splash
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some weapons and effects have the splash trait. When you use a weapon or
+      effect with the splash trait, you don’t add your Strength modifier to the
+      damage roll. A splash weapon or effect deals any listed splash damage to
+      the target on a failure, success, or critical success, and to all other
+      creatures within 5 feet of the target on a success or critical success. On
+      a critical failure, the weapon or effect misses entirely, dealing no
+      damage. Add splash damage together with the initial damage against the
+      target before applying the target’s weaknesses or resistances. You don’t
+      multiply splash damage on a critical hit.
+    page: 454
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 454

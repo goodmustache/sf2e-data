@@ -1,0 +1,17 @@
+id: trait.plant
+name: Plant
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Vegetable creatures have the plant trait. They are distinct from normal
+      plants. Magical effects with this trait manipulate or conjure plants or
+      plant matter in some way. Effects that manipulate plants have no effect in
+      an area with no plants.
+    page: 451
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 451

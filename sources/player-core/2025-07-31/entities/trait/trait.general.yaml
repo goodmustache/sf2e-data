@@ -1,0 +1,27 @@
+id: trait.general
+name: General
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Abilities that require a degree of training but can be learned by
+      anyone—not only members of certain ancestries or classes—are called
+      general feats.
+
+
+      For most classes, you gain a general feat when you reach 3rd level and
+      every 4 levels thereafter. Each time you gain a general feat, you can
+      select any feat with the general trait whose prerequisites you satisfy.
+    page: 211
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A type of feat that any character can select, regardless of ancestry and
+      class, as long as they meet the prerequisites. You can select a feat with
+      this trait when your class grants a general feat.
+    page: 447
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 447

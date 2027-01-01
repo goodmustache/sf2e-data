@@ -1,0 +1,17 @@
+id: trait.virulent
+name: Virulent
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Afflictions with the virulent trait are harder to remove. You must succeed
+      at two consecutive saves to reduce a virulent affliction’s stage by 1. A
+      critical success reduces a virulent affliction’s stage by only 1 instead
+      of by 2.
+    page: 422
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 422

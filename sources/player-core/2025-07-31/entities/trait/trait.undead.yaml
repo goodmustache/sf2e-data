@@ -1,0 +1,18 @@
+id: trait.undead
+name: Undead
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Once living, these creatures were infused after death with void energy and
+      soul-corrupting unholy magic. When reduced to 0 Hit Points, an undead
+      creature is destroyed. Undead creatures are damaged by vitality energy and
+      are healed by void energy, and don’t benefit from healing vitality
+      effects.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

@@ -1,0 +1,16 @@
+id: trait.spirit
+name: Spirit
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Effects with this trait can affect creatures with spiritual essence and
+      might deal spirit damage. A creature with this trait is defined by its
+      spiritual essence. Spirit creatures often lack a material form.
+    page: 454
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 454

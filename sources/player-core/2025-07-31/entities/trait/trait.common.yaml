@@ -1,0 +1,22 @@
+id: trait.common
+name: Common
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If no rarity appears in the traits of an item, spell, or other game
+      element, it’s of common rarity.
+    page: 11
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Anything that doesn’t list another rarity trait (uncommon, rare, or
+      unique) automatically has the common trait. This rarity indicates that an
+      ability, item, or spell is available to all players who meet the
+      prerequisites for it.
+    page: 444
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 444

@@ -1,0 +1,48 @@
+id: item.fist
+name: Fist
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: finesse
+  - name: nonlethal
+  - name: unarmed
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Almost all characters start out trained in unarmed attacks. You can Strike
+      with your fist or another body part, calculating your attack and damage
+      rolls in the same way you would with a weapon. Unarmed attacks can belong
+      to a weapon group (page 255), and they might have weapon traits (page
+      255). However, unarmed attacks aren’t weapons, and effects and abilities
+      that work with weapons never work with unarmed attacks unless they
+      specifically say so.
+
+
+      The unarmed attacks table (page 264) lists the statistics for an unarmed
+      attack with a fist, though you’ll usually use the same statistics for
+      attacks made with any other parts of your body. Certain ancestry feats,
+      class features, and spells give access to special, more powerful unarmed
+      attacks such as tails or claws. Details for those unarmed attacks are
+      provided in the abilities that grant them.
+    page: 253
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Every character has this attack, a blow with the bare fist.
+    page: 264
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED

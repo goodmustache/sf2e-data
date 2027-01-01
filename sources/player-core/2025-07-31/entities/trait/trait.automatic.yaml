@@ -1,0 +1,25 @@
+id: trait.automatic
+name: Automatic
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      In addition to a normal Strike, you can fire this weapon using the
+      Auto-Fire action.
+
+
+      Auto-Fire [two-actions] (area, attack) You attempt to hit each creature in
+      a cone with a range equal to half the weapon’s range increment without
+      making an attack roll. Any creature in the area takes weapon damage (basic
+      Reflex save against your class DC plus the tracking value of the weapon).
+      This damage is area damage. Creatures that critically fail this save are
+      subject to effects that occur on a critical hit with this weapon,
+      including the weapon’s critical specialization effect. Auto-Fire has an
+      expend equal to the number of targets in the area × 2.
+    page: 255
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 255

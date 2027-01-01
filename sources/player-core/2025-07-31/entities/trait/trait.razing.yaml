@@ -1,0 +1,17 @@
+id: trait.razing
+name: Razing
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Whenever you deal damage to an object (including shields and animated
+      objects), structure, or vehicle with a razing weapon, the object takes an
+      amount of additional damage equal to double the number of weapon damage
+      dice.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

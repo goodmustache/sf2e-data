@@ -1,0 +1,20 @@
+id: condition.stupefied
+name: Stupefied
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 440
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Stupefied always includes a value. You take a status penalty equal to
+      this value on Intelligence-, Wisdom-, and Charisma-based rolls and DCs,
+      including Will saving throws, spell attack modifiers, spell DCs, and skill
+      checks that use these attribute modifiers. Any time you attempt to Cast a
+      Spell while stupefied, the spell is disrupted unless you succeed at a flat
+      check with a DC equal to 5 + your stupefied value.
+    page: 440
+condition:
+  hasValue: true

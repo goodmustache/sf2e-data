@@ -1,0 +1,15 @@
+id: trait.demon
+name: Demon
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A family of fiends, demons hail from or trace their origins to the Outer
+      Rifts.
+    page: 445
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 445

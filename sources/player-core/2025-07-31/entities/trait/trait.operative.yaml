@@ -1,0 +1,13 @@
+id: trait.operative
+name: Operative
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: This indicates abilities from the operative class.
+    page: 451
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 451

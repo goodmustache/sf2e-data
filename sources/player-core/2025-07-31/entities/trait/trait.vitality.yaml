@@ -1,0 +1,16 @@
+id: trait.vitality
+name: Vitality
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Effects with this trait heal living creatures with energy from the Forge
+      of Creation, deal vitality energy damage to undead, or manipulate vitality
+      energy.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

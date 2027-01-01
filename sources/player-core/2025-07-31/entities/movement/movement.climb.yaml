@@ -1,0 +1,45 @@
+id: movement.climb
+name: Climb
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+movement: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Each of these special movement types has its own Speed value. Since the
+      Stride action can be used only with your normal Speed, moving using one of
+      these movement types requires using a special action, and you can’t Step
+      while using one of these movement types. Speeds can be increased or
+      decreased with item, circumstance, and status bonuses and penalties.
+      Penalties can’t reduce your Speeds below 5 feet unless stated otherwise.
+
+
+      Switching from one movement type to another requires ending your action
+      that has the first movement type and using a new action that has the
+      second movement type. For instance, if you Climbed 10 feet to the top of a
+      cliff, you could then Stride forward 10 feet. In some cases, the GM might
+      rule otherwise, especially if you’re moving a very short distance using
+      one of the types of movement.
+    page: 412
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A climb Speed allows you to move up or down inclines and vertical
+      surfaces. Most creatures need to succeed at Athletics checks to Climb, but
+      if you have a climb Speed, you automatically succeed and move up to your
+      climb Speed instead of the listed distance.
+
+
+      You might still have to attempt Athletics checks to Climb in hazardous
+      conditions, to Climb extremely difficult surfaces, or to cross horizontal
+      planes such as ceilings. You can also choose to roll an Athletics check to
+      Climb rather than accept an automatic success in hopes of getting a
+      critical success. Your climb Speed grants you a +4 circumstance bonus to
+      Athletics checks to Climb.
+
+
+      If you have a climb Speed, you’re not off-guard while you’re climbing.
+    page: 412
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 412

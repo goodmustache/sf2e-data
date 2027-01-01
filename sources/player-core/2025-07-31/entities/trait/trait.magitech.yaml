@@ -1,0 +1,15 @@
+id: trait.magitech
+name: Magitech
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Magitech augmentations are magical, but they can’t be dispelled unless the
+      effect or attack specifies that it affects augmentations.
+    page: 291
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 291

@@ -1,0 +1,19 @@
+id: trait.professional
+name: Professional
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A weapon with this trait can be used as a toolkit for the listed skill.
+      Add the weapon’s item bonus to attack rolls as an item bonus to skill
+      checks using the listed skill. For purposes of proficiency, you treat this
+      martial weapon as a simple weapon or this advanced weapon as a martial
+      weapon, up to your proficiency with the listed skill (if higher than your
+      normal proficiency for this weapon).
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

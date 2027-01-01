@@ -1,0 +1,18 @@
+id: condition.frightened
+name: Frightened
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 437
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The frightened condition always includes a value. You take a status
+      penalty equal to this value to all your checks and DCs. Unless specified
+      otherwise, at the end of each of your turns, the value of your frightened
+      condition decreases by 1.
+    page: 437
+condition:
+  hasValue: true

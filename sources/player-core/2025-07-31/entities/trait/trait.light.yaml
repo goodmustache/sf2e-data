@@ -1,0 +1,29 @@
+id: trait.light
+name: Light
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Non-magical light always shines in non-magical darkness and always fails
+      to shine in magical darkness. Magical light always shines in non-magical
+      darkness but shines in magical darkness only if the light spell has a
+      higher rank than that of the darkness effect. Spells with the darkness
+      trait or the light trait can always counteract one another, but bringing
+      light and darkness into contact doesn’t automatically do so. You must
+      usually cast a light spell on a darkness effect directly to counteract it
+      (and vice versa), but some spells automatically attempt to counteract
+      opposing effects.
+    page: 299
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Light effects overcome non-magical darkness in the area, and can
+      counteract magical darkness. You must usually target darkness magic with
+      your light magic directly to counteract the darkness, but some light
+      spells automatically attempt to counteract darkness.
+    page: 449
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 449

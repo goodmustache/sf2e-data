@@ -1,0 +1,15 @@
+id: trait.haunt
+name: Haunt
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A hazard with this trait is a spiritual echo, often of someone with a
+      tragic death.
+    page: 448
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 448

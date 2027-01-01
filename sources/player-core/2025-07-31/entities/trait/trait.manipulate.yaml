@@ -1,0 +1,16 @@
+id: trait.manipulate
+name: Manipulate
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Actions with this trait require you to physically manipulate an item or
+      make gestures to use. Creatures without a suitable appendage can’t perform
+      actions with this trait. Manipulate actions often trigger reactions.
+    page: 450
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 450

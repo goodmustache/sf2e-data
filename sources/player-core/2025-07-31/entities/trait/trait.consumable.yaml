@@ -1,0 +1,20 @@
+id: trait.consumable
+name: Consumable
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Items with the consumable trait can be used only once.
+    page: 284
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An item with this trait can be used only once. Unless stated otherwise,
+      it’s destroyed after activation. Consumable items include serums and
+      magical consumables such as spell ampoules and spell gems. When a
+      character creates consumable items, they can make them in batches of four.
+    page: 445
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 284

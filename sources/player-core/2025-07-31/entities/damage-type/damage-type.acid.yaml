@@ -1,0 +1,16 @@
+id: damage-type.acid
+name: Acid
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The main types of energy damage are acid, cold, electricity, fire, and
+      sonic. Acid damage can be delivered by gases, liquids, and certain solids
+      that dissolve flesh, and sometimes harder materials.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

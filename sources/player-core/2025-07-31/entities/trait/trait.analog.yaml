@@ -1,0 +1,35 @@
+id: trait.analog
+name: Analog
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While this armor eschews advanced electronics, computers systems, and
+      electric power sources, it was manufactured and calibrated using the
+      latest advanced technology and modern materials. This armor is immune to
+      abilities that target technology. Armor runes (Pathfinder GM Core 226)
+      don’t function on this armor unless this armor also has the archaic trait.
+      Analog armor usually has the exposed trait.
+    page: 245
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This shield eschews advanced electronics, computers systems, and electric
+      power sources, but was manufactured and calibrated using advanced
+      technology. This shield is immune to abilities that target technology.
+      Shield runes (Pathfinder GM Core 232) don’t function on this shield unless
+      this shield also has the archaic trait.
+    page: 250
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This weapon eschews advanced electronics, computers systems, and electric
+      power sources but was manufactured and calibrated using advanced
+      technology. This weapon is immune to abilities that target technology.
+      Weapon runes (see Pathfinder GM Core) don’t function on this weapon unless
+      this weapon also has the archaic trait.
+    page: 255
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

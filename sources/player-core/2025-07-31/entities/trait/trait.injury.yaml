@@ -1,0 +1,14 @@
+id: trait.injury
+name: Injury
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A poison with this trait is delivered by damaging the recipient.
+    page: 448
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 448

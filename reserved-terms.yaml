@@ -23,6 +23,7 @@
 - { term: "AbadarCorp", allowAsName: true }
 - { term: "Abadaran", allowAsName: false }
 - { term: "Abadarans", allowAsName: false }
+- { term: "Abadarcorp", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Abaddon", allowAsName: true }
 - { term: "Abadius", allowAsName: false }
 - { term: "Aballon", allowAsName: true }
@@ -52,10 +53,12 @@
 - { term: "Ailona", allowAsName: false }
 - { term: "Airis", allowAsName: false }
 - { term: "Ajanu", allowAsName: false }
+- { term: "Akashic Record", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Akashic Society", allowAsName: false }
 - { term: "Akiton", allowAsName: true }
 - { term: "Akitonian", allowAsName: true }
 - { term: "Akitonians", allowAsName: false }
+- { term: "Aklo", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Akrodo", allowAsName: false }
 - { term: "Alakestra", allowAsName: false }
 - { term: "Alaum", allowAsName: false }
@@ -132,13 +135,16 @@
 - { term: "Aspis", allowAsName: false }
 - { term: "Aspis Moonlighter", allowAsName: true }
 - { term: "Assa", allowAsName: false }
+- { term: "Asteray", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Asthonad", allowAsName: false }
 - { term: "Astiya", allowAsName: false }
+- { term: "Astral Plane", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Atallos-5", allowAsName: false }
 - { term: "Ataxxea", allowAsName: false }
 - { term: "Athalo", allowAsName: false }
 - { term: "Aucturn", allowAsName: true }
 - { term: "Aucturna", allowAsName: false }
+- { term: "Aucturnite", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Aufenren", allowAsName: false }
 - { term: "Auganir", allowAsName: false }
 - { term: "Auroric", allowAsName: false }
@@ -253,6 +259,7 @@
 - { term: "Calistria", allowAsName: false }
 - { term: "Calistril", allowAsName: false }
 - { term: "Calliope", allowAsName: false }
+- { term: "Captain Concierge", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Carok", allowAsName: false }
 - { term: "Carsai", allowAsName: false }
 - { term: "Casanai", allowAsName: false }
@@ -284,6 +291,7 @@
 - { term: "Cholm", allowAsName: false }
 - { term: "Chosen of Nchak", allowAsName: true }
 - { term: "Chronicler-03", allowAsName: false }
+- { term: "Chthonian", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Church of Sleep", allowAsName: false }
 - { term: "Chuu-Shai", allowAsName: false }
 - { term: "Cinderscale", allowAsName: false }
@@ -303,6 +311,7 @@
 - { term: "Clyp", allowAsName: false }
 - { term: "Coenocopi", allowAsName: false }
 - { term: "Cojat", allowAsName: false }
+- { term: "Colossi", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Compensatorium", allowAsName: false }
 - { term: "Concerners", allowAsName: false }
 - { term: "Confluence", allowAsName: false }
@@ -394,12 +403,14 @@
 - { term: "Dezarin", allowAsName: false }
 - { term: "Dezros", allowAsName: false }
 - { term: "Dhurus", allowAsName: false }
+- { term: "Diabolic", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Diaspora", allowAsName: true }
 - { term: "Diaspora Collective", allowAsName: false }
 - { term: "Diasporan", allowAsName: true }
 - { term: "Diasporans", allowAsName: false }
 - { term: "Digi-Cafe", allowAsName: false }
 - { term: "Digseg", allowAsName: false }
+- { term: "Dimension of Time", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Director-Admiral", allowAsName: false }
 - { term: "Director-Constables", allowAsName: false }
 - { term: "Disaj", allowAsName: false }
@@ -413,11 +424,13 @@
 - { term: "Dominion of Flame", allowAsName: false }
 - { term: "Dorgoda", allowAsName: false }
 - { term: "Dorjo", allowAsName: false }
+- { term: "Doshko", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Dotralan", allowAsName: false }
 - { term: "Dou-Bral", allowAsName: false }
 - { term: "Downlow", allowAsName: false }
 - { term: "Doyenate", allowAsName: false }
 - { term: "Drachtech", allowAsName: false }
+- { term: "Draconic", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Drakelands", allowAsName: false }
 - { term: "Drarg", allowAsName: false }
 - { term: "Drawli", allowAsName: false }
@@ -460,6 +473,8 @@
 - { term: "Elalie", allowAsName: false }
 - { term: "Elavir", allowAsName: false }
 - { term: "Elcot", allowAsName: false }
+- { term: "Elemental Plane", allowAsName: true, pinned: "hand call, #426" }
+- { term: "Elemental Planes", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Elgedron", allowAsName: false }
 - { term: "Elgeni", allowAsName: false }
 - { term: "Elgr", allowAsName: false }
@@ -477,6 +492,7 @@
 - { term: "Empires Devoured", allowAsName: false }
 - { term: "Empty Orbit", allowAsName: false }
 - { term: "Empty Wall", allowAsName: false }
+- { term: "Empyrean", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Emuni", allowAsName: false }
 - { term: "Endrisarn", allowAsName: false }
 - { term: "Enduri", allowAsName: false }
@@ -507,6 +523,8 @@
 - { term: "Estuar", allowAsName: false }
 - { term: "Eternal Delve", allowAsName: false }
 - { term: "Eternal Revelers", allowAsName: false }
+- { term: "Ethereal Plane", allowAsName: true, pinned: "hand call, #426" }
+- { term: "Ethereal plane", allowAsName: true }
 - { term: "Evdokayo", allowAsName: false }
 - { term: "Everlife", allowAsName: false }
 - { term: "Exeduchess", allowAsName: false }
@@ -565,6 +583,7 @@
 - { term: "Fordel", allowAsName: false }
 - { term: "Forever Halls", allowAsName: false, pinned: "feat lead-in" }
 - { term: "Forever Queen", allowAsName: false, pinned: "feat lead-in" }
+- { term: "Forge of Creation", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Forgeworks Innovations", allowAsName: false }
 - { term: "Forina", allowAsName: false }
 - { term: "Fortune's Regatta", allowAsName: false }
@@ -620,7 +639,7 @@
 - { term: "Ghornak", allowAsName: false }
 - { term: "Ghost Courier", allowAsName: true }
 - { term: "Ghost Couriers", allowAsName: false }
-- { term: "Ghost Levels", allowAsName: false }
+- { term: "Ghost Levels", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Ghost Levels Lore", allowAsName: true }
 - { term: "Gideron", allowAsName: false }
 - { term: "Gift of Gadrathar", allowAsName: true }
@@ -650,6 +669,7 @@
 - { term: "Gozran", allowAsName: false }
 - { term: "Graa'id", allowAsName: false }
 - { term: "Grand Assembly", allowAsName: false }
+- { term: "Grandmother Rat", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Grantaeus", allowAsName: false }
 - { term: "Great Absalom Relay", allowAsName: false }
 - { term: "Great Absalom Relay medal", allowAsName: true }
@@ -667,6 +687,7 @@
 - { term: "Guilt of the Grave World", allowAsName: false }
 - { term: "Gul-E-Microplastics", allowAsName: false }
 - { term: "Gwaz", allowAsName: false }
+- { term: "Gwereiad", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Gwict", allowAsName: false }
 - { term: "Gymbrin", allowAsName: false }
 - { term: "Ha Quoia Maraquoi", allowAsName: true }
@@ -681,15 +702,19 @@
 - { term: "Halicon", allowAsName: false }
 - { term: "Halket", allowAsName: false }
 - { term: "Hallas", allowAsName: false }
+- { term: "Hallit", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Hallit language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Halls of the Living", allowAsName: false }
 - { term: "Hanuli", allowAsName: false }
 - { term: "Haparick", allowAsName: false }
+- { term: "Hardlight scamp", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Hark", allowAsName: false }
 - { term: "Hasibah", allowAsName: false }
 - { term: "Hasthithsha", allowAsName: false }
 - { term: "Hawkrose", allowAsName: false }
 - { term: "He Who Shatters Colonies", allowAsName: false }
 - { term: "Heartchambers", allowAsName: false }
+- { term: "Heaven Lore", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Helixa", allowAsName: false }
 - { term: "Hellknight", allowAsName: true }
 - { term: "Hellknights", allowAsName: false }
@@ -830,7 +855,12 @@
 - { term: "Jiann", allowAsName: false }
 - { term: "Jikant", allowAsName: false }
 - { term: "Jilavo", allowAsName: false }
-- { term: "Jinsul Hierocracy", allowAsName: false }
+- { term: "Jinsul", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Jinsul Breacher", allowAsName: true }
+- { term: "Jinsul Carrier", allowAsName: true }
+- { term: "Jinsul pontiff", allowAsName: true }
+- { term: "Jinsul trooper", allowAsName: true }
+- { term: "Jinsul warblooded", allowAsName: true }
 - { term: "Jioh", allowAsName: false }
 - { term: "Jistka", allowAsName: false }
 - { term: "Jobuwa", allowAsName: false }
@@ -853,6 +883,7 @@
 - { term: "Junkrod", allowAsName: false }
 - { term: "Jurastroon", allowAsName: false }
 - { term: "Justyce", allowAsName: false }
+- { term: "Juvenile nyssholora", allowAsName: true }
 - { term: "Juzul", allowAsName: false }
 - { term: "K1ng", allowAsName: false }
 - { term: "Kadis", allowAsName: false }
@@ -894,6 +925,8 @@
 - { term: "Kazmurg", allowAsName: false }
 - { term: "Kehtaria", allowAsName: false }
 - { term: "Keldor", allowAsName: false }
+- { term: "Kelish", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Kelish language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Kelisk", allowAsName: false }
 - { term: "Kelizandri", allowAsName: false }
 - { term: "Kelligan", allowAsName: false }
@@ -959,6 +992,7 @@
 - { term: "Kuthite", allowAsName: false }
 - { term: "Kuthona", allowAsName: false }
 - { term: "Kuxor", allowAsName: false }
+- { term: "Kyokor", allowAsName: true, pinned: "hand call, #426" }
 - { term: "L'rura", allowAsName: false }
 - { term: "LFANantic", allowAsName: false }
 - { term: "Lacustria", allowAsName: false }
@@ -1107,6 +1141,7 @@
 - { term: "Moonsinger", allowAsName: false }
 - { term: "Morakt", allowAsName: false }
 - { term: "Morana", allowAsName: false }
+- { term: "Morandomandranan", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Morgebard", allowAsName: false }
 - { term: "Moroa", allowAsName: false }
 - { term: "Morqua", allowAsName: false }
@@ -1116,7 +1151,8 @@
 - { term: "Mudii'a", allowAsName: false }
 - { term: "Murder in Metal City", allowAsName: false }
 - { term: "Murthal", allowAsName: false }
-- { term: "Mwangi", allowAsName: false }
+- { term: "Mwangi", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Mwangi language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Myrene", allowAsName: false }
 - { term: "N'Chak", allowAsName: false }
 - { term: "NCode", allowAsName: false }
@@ -1148,6 +1184,7 @@
 - { term: "Necril", allowAsName: true }
 - { term: "Necroforge", allowAsName: false }
 - { term: "Necroforges", allowAsName: false }
+- { term: "Necrovite", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Nefain", allowAsName: false }
 - { term: "Nelumbo", allowAsName: false }
 - { term: "Neon Crypt", allowAsName: false }
@@ -1204,6 +1241,7 @@
 - { term: "Nymilipan", allowAsName: false }
 - { term: "Nyori", allowAsName: false }
 - { term: "Nys", allowAsName: false }
+- { term: "Nyssholora", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Nzillif", allowAsName: false }
 - { term: "Obarshi", allowAsName: false }
 - { term: "Obozaya", allowAsName: false, pinned: "iconic character" }
@@ -1242,6 +1280,8 @@
 - { term: "Orphys", allowAsName: false }
 - { term: "Orthei", allowAsName: false }
 - { term: "Oseo", allowAsName: false }
+- { term: "Osiriani", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Osiriani language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Osorans", allowAsName: false }
 - { term: "Osoro", allowAsName: false }
 - { term: "Otlo", allowAsName: false }
@@ -1250,6 +1290,7 @@
 - { term: "Ourevest", allowAsName: false }
 - { term: "Outer Rifts", allowAsName: true }
 - { term: "Outer Sphere", allowAsName: true }
+- { term: "Outer Spheres", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Outlaw Kingdoms", allowAsName: false }
 - { term: "Oxin", allowAsName: false }
 - { term: "Oyadae", allowAsName: false }
@@ -1271,6 +1312,8 @@
 - { term: "Parva", allowAsName: false }
 - { term: "Parzvek", allowAsName: false }
 - { term: "Pasara", allowAsName: false }
+- { term: "Pathfinder", allowAsName: true, pinned: "hand call, #426" }
+- { term: "Pathfinder GM Core", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Pavaleh", allowAsName: false }
 - { term: "Pazuzu", allowAsName: false }
 - { term: "Peacewatch", allowAsName: false }
@@ -1282,6 +1325,7 @@
 - { term: "Pentacorn", allowAsName: true }
 - { term: "Penvo", allowAsName: false }
 - { term: "Pergln", allowAsName: false }
+- { term: "Petran", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Petronax", allowAsName: false }
 - { term: "Phaena", allowAsName: false }
 - { term: "Phantom Divers", allowAsName: false }
@@ -1298,6 +1342,7 @@
 - { term: "Pipetownie", allowAsName: false }
 - { term: "Pirate Council", allowAsName: false }
 - { term: "Planashar Dominion", allowAsName: false }
+- { term: "Plane of Fire", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Plenara", allowAsName: false }
 - { term: "Pokolv", allowAsName: false }
 - { term: "Polbak", allowAsName: false }
@@ -1327,8 +1372,10 @@
 - { term: "Psychic Federation of Three Powers", allowAsName: false }
 - { term: "Pulonian", allowAsName: false }
 - { term: "Pulonians", allowAsName: false }
-- { term: "Pulonis", allowAsName: true }
+- { term: "Pulonis", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Pulonis Softstep", allowAsName: true }
 - { term: "Pure Ones", allowAsName: false }
+- { term: "Pyric", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Qabarat", allowAsName: false }
 - { term: "Qadiran", allowAsName: false }
 - { term: "Qhuomiz", allowAsName: false }
@@ -1484,6 +1531,7 @@
 - { term: "Settakask", allowAsName: false }
 - { term: "Shadari", allowAsName: false }
 - { term: "Shadari Voidbringer", allowAsName: true }
+- { term: "Shadowtongue", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Shamai", allowAsName: false }
 - { term: "Shardwall", allowAsName: false }
 - { term: "Sharpsap", allowAsName: false }
@@ -1500,6 +1548,8 @@
 - { term: "Shimtek", allowAsName: false }
 - { term: "Shirsask", allowAsName: false }
 - { term: "Shivaska", allowAsName: false }
+- { term: "Shoanti", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Shoanti language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Shoi", allowAsName: false }
 - { term: "Sholar", allowAsName: false }
 - { term: "Shonn", allowAsName: false }
@@ -1531,6 +1581,8 @@
 - { term: "Siskil", allowAsName: false }
 - { term: "Sivrie", allowAsName: false }
 - { term: "Sivv Dominion", allowAsName: false }
+- { term: "Skald", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Skald language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Skydock", allowAsName: false }
 - { term: "Skyfire Legion", allowAsName: false }
 - { term: "Skyfire Mandate", allowAsName: false }
@@ -1546,6 +1598,7 @@
 - { term: "Sobok", allowAsName: false }
 - { term: "Solodir", allowAsName: false }
 - { term: "Song of Silence", allowAsName: false }
+- { term: "Song of the Spheres", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Sopeth", allowAsName: false }
 - { term: "Soryn", allowAsName: false }
 - { term: "Sota", allowAsName: false }
@@ -1564,6 +1617,7 @@
 - { term: "Sprix", allowAsName: false }
 - { term: "Spurhorn", allowAsName: false }
 - { term: "Squadeater", allowAsName: false }
+- { term: "Squox", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Stabrisis-14", allowAsName: false }
 - { term: "Star Citadel", allowAsName: false }
 - { term: "Star Citadels", allowAsName: false }
@@ -1575,8 +1629,9 @@
 - { term: "Starday Night Special", allowAsName: true }
 - { term: "Starday night special", allowAsName: true }
 - { term: "Stardust Plague", allowAsName: true }
+- { term: "Starfinder", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Starfinder Lodge", allowAsName: false }
-- { term: "Starfinder Society", allowAsName: true }
+- { term: "Starfinder Lore", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Starlance", allowAsName: false }
 - { term: "Starr", allowAsName: false }
 - { term: "Starshield", allowAsName: false }
@@ -1601,6 +1656,7 @@
 - { term: "Suskillon Cutoff Shirren", allowAsName: true }
 - { term: "Suskillon Cutoff shirren", allowAsName: true }
 - { term: "Suskillonian", allowAsName: false }
+- { term: "Sussuran", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Suzi", allowAsName: false }
 - { term: "Svir", allowAsName: false }
 - { term: "Swaltyum", allowAsName: false }
@@ -1634,6 +1690,7 @@
 - { term: "Taksha", allowAsName: false }
 - { term: "Talavet", allowAsName: true }
 - { term: "Taleweaver", allowAsName: false }
+- { term: "Talican", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Tallai", allowAsName: false }
 - { term: "Talphirian", allowAsName: true }
 - { term: "Talphiriax", allowAsName: false }
@@ -1663,6 +1720,7 @@
 - { term: "Terrorspawn", allowAsName: false }
 - { term: "Tethertown", allowAsName: false }
 - { term: "Tevmin", allowAsName: false }
+- { term: "Thalassic", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Thamir", allowAsName: false }
 - { term: "Thassilon", allowAsName: false }
 - { term: "Thast", allowAsName: false }
@@ -1691,6 +1749,8 @@
 - { term: "Tian", allowAsName: false }
 - { term: "Tick-Tacks", allowAsName: false }
 - { term: "Tideflight", allowAsName: false }
+- { term: "Tien", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Tien language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Tier-1-Mentor", allowAsName: false }
 - { term: "Tier-22-Lead", allowAsName: false }
 - { term: "Tikkit", allowAsName: false }
@@ -1713,6 +1773,7 @@
 - { term: "Toshoo", allowAsName: false }
 - { term: "Tot-D-Drift", allowAsName: false }
 - { term: "Trafodi", allowAsName: false }
+- { term: "Trained squox", allowAsName: true }
 - { term: "Transcend-Meliorism", allowAsName: false }
 - { term: "Trellvane", allowAsName: false }
 - { term: "Trenarez", allowAsName: false }
@@ -1726,6 +1787,7 @@
 - { term: "Triaxus", allowAsName: true }
 - { term: "Trietta", allowAsName: false }
 - { term: "Trillidiem", allowAsName: false }
+- { term: "Trinary", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Triplikite", allowAsName: false }
 - { term: "Triune", allowAsName: true }
 - { term: "Triunite", allowAsName: false }
@@ -1754,6 +1816,7 @@
 - { term: "Ukalam", allowAsName: false }
 - { term: "Ukulam", allowAsName: false }
 - { term: "Ulgaaza the Ageless", allowAsName: false }
+- { term: "Ulgaazan nyssholora", allowAsName: true }
 - { term: "Ulivestra", allowAsName: false }
 - { term: "Ulklasstin", allowAsName: false }
 - { term: "Ulluumoth", allowAsName: false }
@@ -1791,7 +1854,8 @@
 - { term: "Vanturan", allowAsName: false }
 - { term: "Varav", allowAsName: false }
 - { term: "Varikuara", allowAsName: false }
-- { term: "Varisian", allowAsName: false }
+- { term: "Varisian", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Varisian language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Varl", allowAsName: false }
 - { term: "Varturan", allowAsName: false }
 - { term: "Varturans", allowAsName: false }
@@ -1825,7 +1889,8 @@
 - { term: "Vesk-8", allowAsName: false }
 - { term: "Vesk-Azlanti", allowAsName: false }
 - { term: "Vesk-Prime", allowAsName: false }
-- { term: "Veskarium", allowAsName: true }
+- { term: "Veskarium", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Veskarium Logistics Specialist", allowAsName: true }
 - { term: "Vespernet", allowAsName: false }
 - { term: "Vex-6", allowAsName: false }
 - { term: "Veyvilla", allowAsName: false }
@@ -1870,6 +1935,8 @@
 - { term: "Vraine", allowAsName: false }
 - { term: "Vrasilon", allowAsName: false }
 - { term: "Vree", allowAsName: false }
+- { term: "Vudrani", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Vudrani language", allowAsName: true, pinned: "hand call, #426" }
 - { term: "Waklohar", allowAsName: false }
 - { term: "Wastehome", allowAsName: false }
 - { term: "Wazasha", allowAsName: false }
@@ -1907,7 +1974,7 @@
 - { term: "Xemenea", allowAsName: false }
 - { term: "Xenelei", allowAsName: false }
 - { term: "Xenoprobe-74", allowAsName: false }
-- { term: "Xenowardens", allowAsName: false }
+- { term: "Xenowardens", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Xibia", allowAsName: false }
 - { term: "Xibion", allowAsName: false }
 - { term: "Xicton", allowAsName: false }
@@ -1971,7 +2038,8 @@
 - { term: "Zirval", allowAsName: false }
 - { term: "Zizenzi", allowAsName: false }
 - { term: "Ziziaphus", allowAsName: false }
-- { term: "Zo!", allowAsName: true }
+- { term: "Zo!", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Zo! Media Server", allowAsName: true }
 - { term: "Zolan", allowAsName: false }
 - { term: "Zon-Black", allowAsName: false }
 - { term: "Zon-Kuthon", allowAsName: false }
@@ -1992,9 +2060,20 @@
 - { term: "Zyshe", allowAsName: false }
 - { term: "Zyym", allowAsName: false }
 - { term: "aeon guard", allowAsName: true }
+- { term: "asteray", allowAsName: false, pinned: "hand call, #426" }
+- { term: "aucturnite ammunition", allowAsName: true }
 - { term: "cy-boar", allowAsName: false }
+- { term: "diabolic pact", allowAsName: true }
 - { term: "diaspora worm", allowAsName: true }
 - { term: "drift pulse ammunition", allowAsName: true }
+- { term: "elemental planes", allowAsName: true }
+- { term: "gwereiad queen", allowAsName: true }
+- { term: "hardlight scamp", allowAsName: false, pinned: "hand call, #426" }
+- { term: "jinsul", allowAsName: false, pinned: "hand call, #426" }
+- { term: "jinsul pontiff", allowAsName: true }
+- { term: "jinsul trooper", allowAsName: true }
+- { term: "juvenile nyssholora", allowAsName: true }
 - { term: "klokworx Nexus", allowAsName: true }
 - { term: "the Great Absalom Relay", allowAsName: true }
 - { term: "the Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
+- { term: "trained squox", allowAsName: true }

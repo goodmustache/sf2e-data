@@ -1,0 +1,20 @@
+id: damage-type.force
+name: Force
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Powerful and pure magical energy can manifest itself as force damage. Few
+      things can resist this type of damage—not even incorporeal creatures such
+      as ghosts.
+    page: 401
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Force damage is a type of energy damage.
+    page: 446
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

@@ -1,0 +1,28 @@
+id: weapon-group.grenade
+name: Grenade
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+weaponGroup: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Certain feats, class features, weapon fusions, and other effects can grant
+      you additional benefits when you make a Strike with certain weapons and
+      get a critical success. This is called a critical specialization effect.
+      You can always decide not to add the critical specialization effect of
+      your weapon.
+    page: 258
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Varies depending on grenade.
+    page: 259
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you apply the critical specialization effect of grenades, apply the
+      grenade’s listed effect to each creature that rolls a critical failure
+      against the grenade’s effects.
+    page: 280
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 259

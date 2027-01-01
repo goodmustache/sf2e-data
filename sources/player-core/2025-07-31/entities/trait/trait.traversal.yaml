@@ -1,0 +1,20 @@
+id: trait.traversal
+name: Traversal
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      These abilities can easily be adapted for other forms of movement. An
+      action with this trait includes one or more Stride actions but can be
+      easily adapted to other modes of movement. You can substitute a Burrow,
+      Climb, Fly, or Swim action in place of any Stride actions if you have the
+      corresponding movement type. (Any adjustments to the Stride, such as
+      gaining a bonus or penalty to your Speed, still apply to the substituted
+      movement type.)
+    page: 455
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 455

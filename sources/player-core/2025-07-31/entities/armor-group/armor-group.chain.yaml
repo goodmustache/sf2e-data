@@ -1,0 +1,23 @@
+id: armor-group.chain
+name: Chain
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+armorGroup: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Certain class features can grant you additional benefits with certain
+      armors. This is called an armor specialization effect. Only medium and
+      heavy armors have armor specialization effects.
+    page: 246
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Reduce the damage from critical hits by either 4 + the armor’s resilience
+      value for medium armor, or 6 + the armor’s resilience value for heavy
+      armor. This can’t reduce the damage to less than the damage rolled for the
+      hit before doubling for a critical hit.
+    page: 246
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 246

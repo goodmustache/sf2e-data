@@ -1,0 +1,17 @@
+id: trait.air
+name: Air
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Effects with the air trait either manipulate or conjure air. Those that
+      manipulate air have no effect in a vacuum or an area without air.
+      Creatures with this trait consist primarily of air or have a connection to
+      magical air.
+    page: 442
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 442

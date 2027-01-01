@@ -1,0 +1,23 @@
+id: condition.sickened
+name: Sickened
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 439
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Sickened always includes a value. You take a status penalty equal to this
+      value on all your checks and DCs. You can’t willingly ingest
+      anything—including serums—while sickened.
+
+
+      You can spend a single action retching in an attempt to recover, which
+      lets you immediately attempt a Fortitude save against the DC of the effect
+      that made you sickened. On a success, you reduce your sickened value by 1
+      (or by 2 on a critical success).
+    page: 439
+condition:
+  hasValue: true

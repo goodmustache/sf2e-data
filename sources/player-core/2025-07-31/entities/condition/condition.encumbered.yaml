@@ -1,0 +1,16 @@
+id: condition.encumbered
+name: Encumbered
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 436
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re carrying more weight than you can manage. While you’re
+      encumbered, you are clumsy 1 and take a 10-foot penalty to all your
+      Speeds. As with all penalties to your Speed, this can’t reduce your Speed
+      below 5 feet.
+    page: 436
+condition: {}

@@ -1,0 +1,16 @@
+id: trait.monitor
+name: Monitor
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Creatures that hail from or have a strong connection to Axis, the
+      Boneyard, or the Maelstrom are called monitors. Monitors can survive the
+      basic environmental effects of planes in the Outer Sphere.
+    page: 450
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 450

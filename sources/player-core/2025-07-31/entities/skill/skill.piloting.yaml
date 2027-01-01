@@ -1,0 +1,44 @@
+id: skill.piloting
+name: Piloting
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 204
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained, you can Recall Knowledge.
+
+
+      - Recall Knowledge (page 190) about models of mechs, vehicles or
+      starships; areas of piloting significance (like notable black holes or
+      interstellar phenomena); and specific equipment or parts that might be
+      installed on a mech, vehicle, or starship.
+    page: 204
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some situations can cause a pilot to lose control of their vehicle. Most
+      commonly, this is due to a failed Piloting check for a reckless action,
+      but it can also occur if a round passes without a pilot using a move
+      action to control the vehicle or Stopping the vehicle. A vehicle can also
+      become uncontrolled if the pilot becomes unable to act during a move
+      action to control the vehicle. An uncontrolled vehicle continues to move
+      each round at its most recent pilot’s initiative position. The distance it
+      moves each round is 10 feet less than on the previous round, always in a
+      straight line at its current heading until it crashes or it comes to a
+      stop.
+
+
+      At your discretion, it could slow down more if it’s on uneven terrain,
+      difficult terrain, on an upward slope, or facing other adverse conditions;
+      alternatively, it could stay at the same speed or even accelerate if it’s
+      on a downward slope or other advantageous condition. An uncontrolled
+      vehicle in motion interacts with obstacles, other vehicles, and creatures
+      using the effects of the Run Over action, except that the distance it
+      moves is dictated by the factors above instead of the Speed specified in
+      that action.
+    page: 206
+skill:
+  attribute: ATTRIBUTE_DEXTERITY

@@ -1,0 +1,15 @@
+id: trait.healing
+name: Healing
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A healing effect restores a creature’s body, typically by restoring Hit
+      Points, but sometimes by removing diseases or other debilitating effects.
+    page: 448
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 448

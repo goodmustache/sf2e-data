@@ -1,0 +1,15 @@
+id: trait.noisy
+name: Noisy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The armor’s check penalty applies to Stealth checks even if you meet the
+      required Strength modifier.
+    page: 245
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

@@ -1,0 +1,25 @@
+id: skill.intimidation
+name: Intimidation
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 200
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: You threaten others to frighten them or to make them do what you want.
+    page: 200
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Checks using Deception, Diplomacy, and Intimidation are more difficult
+      when posting anonymously on an infosphere. In most cases, treat all checks
+      made using these skills on an infosphere as one degree of success worse,
+      depending on the circumstances of the check and the likelihood of someone
+      taking your messages seriously. This is especially true on attempts to
+      Lie, Make an Impression, and Coerce. Treat success normally if you have
+      real or falsified credentials, such as posting from an official account or
+      presenting evidence of your claims.
+    page: 200
+skill:
+  attribute: ATTRIBUTE_CHARISMA

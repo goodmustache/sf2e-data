@@ -1,0 +1,18 @@
+id: trait.ranged-shove
+name: Ranged Shove
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This weapon can be used to Shove with the Athletics skill within the
+      weapon’s first range increment. The skill check takes a –2 circumstance
+      penalty. You can add the weapon’s item bonus to attack rolls as a bonus to
+      the check. A ranged shove weapon doesn’t deal any damage when used to
+      Shove.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258
