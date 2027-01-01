@@ -1,0 +1,29 @@
+id: feat.lucky-improviser
+name: Lucky Improviser
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the Untrained Improvisation general feat. In addition, you gain
+      the Beginner’s Luck action.
+
+
+      Beginner’s Luck [free-action] (fortune) Frequency once per day; Trigger
+      You fail a skill check using a skill that you’re untrained in; Effect
+      Reroll the triggering check and use the better result.
+    page: 73
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 73
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: untrained-improvisation
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.untrained-improvisation

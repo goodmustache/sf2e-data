@@ -1,0 +1,35 @@
+id: feat.all-hands-on-deck-kasatha
+name: All Hands on Deck
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 57
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Until the beginning of your next turn, you count one additional pair
+      of hands as your active hands. At the beginning of your next turn, choose
+      which set of active hands remains your active hands.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: active-hands
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use All Hands on Deck, you count one additional pair of hands as your active hands until the beginning of your next turn. You then choose which set of active hands remains your active hands.

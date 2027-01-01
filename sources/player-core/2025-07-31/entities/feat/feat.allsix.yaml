@@ -1,0 +1,31 @@
+id: feat.allsix
+name: Allsix
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 73
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You aren’t holding any items except in your active hands.
+    page: 73
+traits:
+  - name: fortune
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The next time you roll an attack roll or skill check, roll it three
+      times and use the highest result.
+    page: 73
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 73
+automation: AUTOMATION_NONE

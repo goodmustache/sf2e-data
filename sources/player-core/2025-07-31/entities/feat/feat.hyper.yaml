@@ -1,0 +1,27 @@
+id: feat.hyper
+name: Hyper
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your Speed increases by 5 feet.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_FULL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 5

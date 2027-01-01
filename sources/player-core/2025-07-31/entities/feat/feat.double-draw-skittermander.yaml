@@ -1,0 +1,20 @@
+id: feat.double-draw-skittermander
+name: Double Draw
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Interact twice to draw stow, or swap items you have up to twice.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_NONE

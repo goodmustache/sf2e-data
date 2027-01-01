@@ -1,0 +1,18 @@
+id: feat.calm-before-the-storm
+name: Calm Before the Storm
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When frightened, at the end of your turn, reduce your frightened
+      condition by 2 instead of 1.
+    page: 56
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 56
+automation: AUTOMATION_NONE

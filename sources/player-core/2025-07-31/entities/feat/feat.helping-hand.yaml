@@ -1,0 +1,27 @@
+id: feat.helping-hand
+name: Helping Hand
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once every 10 minutes
+    page: 73
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      In the blink of an eye, you ready yourself to help your ally with a
+      task. This counts as preparing to help an ally for the purposes of using
+      the Aid reaction. You must still explain to the GM exactly how you’re
+      helping.
+    page: 73
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 73
+automation: AUTOMATION_NONE

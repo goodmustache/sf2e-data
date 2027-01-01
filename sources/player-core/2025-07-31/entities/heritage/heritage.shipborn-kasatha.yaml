@@ -1,0 +1,27 @@
+id: heritage.shipborn-kasatha
+name: Shipborn Kasatha
+heritage:
+  ancestryId: ancestry.kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you roll a success on a saving throw against an emotion effect,
+      you get a critical success instead.
+    page: 55
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 55
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: emotion-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Shipborn Kasatha, when you roll a success on a saving throw
+          against an emotion effect, you get a critical success instead.

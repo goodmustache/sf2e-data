@@ -1,0 +1,30 @@
+id: feat.natural-grace
+name: Natural Grace
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 57
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You fail an Acrobatics check or Reflex saving throw.
+    page: 57
+traits:
+  - name: fortune
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can reroll the triggering skill check or saving throw, using the
+      second result even if it’s worse.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_NONE

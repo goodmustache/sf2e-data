@@ -1,0 +1,31 @@
+id: item.jaws-skittermander
+name: Jaws
+traits:
+  - name: finesse
+  - name: skittermander
+  - name: unarmed
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a jaws unarmed attack that deals 1d6 piercing damage, is in
+      the brawling group, and has the finesse, skittermander, and unarmed
+      traits.
+    page: 71
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 71
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED

@@ -1,0 +1,42 @@
+id: feat.dauntless
+name: Dauntless
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +1 circumstance bonus to saves against fear and to your
+      Will DC against attempts to Demoralize you. If you get a success on a save
+      against a fear effect, you get a critical success instead.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fear-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Dauntless, you gain a +1 circumstance bonus to saves against
+          fear. If you get a success on a save against a fear effect, you get a
+          critical success instead.
+  - id: demoralize-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Dauntless, you gain a +1 circumstance bonus to your Will DC
+          against attempts to Demoralize you.

@@ -1,0 +1,34 @@
+id: heritage.skitter-raised
+name: Skitter Raised
+heritage:
+  ancestryId: ancestry.skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain the Group Impression skill feat. In addition, you gain a +2
+      circumstance bonus to checks to Aid an ally at skill checks that don’t
+      have the attack trait.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: group-impression
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.group-impression
+      ignorePrerequisites: true
+  - id: aid
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Skitter Raised skittermander, you gain a +2 circumstance bonus to
+          checks to Aid an ally at skill checks that don’t have the attack
+          trait.

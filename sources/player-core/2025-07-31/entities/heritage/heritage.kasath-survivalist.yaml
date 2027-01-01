@@ -1,0 +1,24 @@
+id: heritage.kasath-survivalist
+name: Kasath Survivalist
+heritage:
+  ancestryId: ancestry.kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can Hustle twice as long while exploring before you have to stop.
+      If you’re in a group that’s Hustling, you increase the total number of
+      minutes the group can Hustle by 10 minutes, or by 20 minutes if you’re
+      13th level or higher. You gain the Feather Step feat.
+    page: 55
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 55
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: feather-step
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.feather-step
+      ignorePrerequisites: true
