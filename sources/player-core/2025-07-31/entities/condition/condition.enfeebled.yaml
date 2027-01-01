@@ -1,0 +1,18 @@
+id: condition.enfeebled
+name: Enfeebled
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 436
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Enfeebled always includes a value. When you’re enfeebled, you take a
+      status penalty equal to the condition value to Strength-based rolls and
+      DCs, including Strength-based melee attack rolls, Strength-based damage
+      rolls, and Athletics checks.
+    page: 436
+condition:
+  hasValue: true

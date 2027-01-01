@@ -1,0 +1,17 @@
+id: condition.grabbed
+name: Grabbed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 437
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You’re held in place by another creature, giving you the off-guard and
+      immobilized conditions. If you attempt a manipulate action while grabbed,
+      you must succeed at a DC 5 flat check or it’s lost; roll the check after
+      spending the action, but before any effects are applied.
+    page: 437
+condition: {}

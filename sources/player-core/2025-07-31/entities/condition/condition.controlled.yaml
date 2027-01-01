@@ -1,0 +1,17 @@
+id: condition.controlled
+name: Controlled
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 436
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’ve been commanded or magically dominated, or you otherwise had
+      your will subverted. The controller dictates how you act and can make you
+      use any of your actions, including attacks, reactions, or even Delay. The
+      controller usually doesn’t have to spend their own actions when
+      controlling you.
+    page: 436
+condition: {}

@@ -1,0 +1,77 @@
+id: condition.dying
+name: Dying
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 436
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While you’re dying, attempt a recovery check at the start of each of your
+      turns. This is a flat check with a DC equal to 10 + your current dying
+      value to see if you get better or worse.
+
+
+      Critical Success Your dying value is reduced by 2.
+
+
+      Success Your dying value is reduced by 1.
+
+
+      Failure Your dying value increases by 1.
+
+
+      Critical Failure Your dying value increases by 2.
+    page: 403
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You lose the dying condition if it ever reaches dying 0. If you’re still
+      at 0 Hit Points, you remain unconscious, but you can wake up as described
+      in that condition. You lose the dying condition automatically and wake up
+      if you ever have 1 Hit Point or more.
+
+
+      Anytime you lose the dying condition, you gain the wounded 1 condition, or
+      increase your wounded value by 1 if you already have that condition.
+    page: 403
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While you have this condition, you’re unconscious. Dying always includes a
+      value, and if it ever reaches dying 4, you die. When you’re dying, you
+      must attempt a recovery check (page 403) at the start of your turn each
+      round to determine whether you get better or worse. Your dying condition
+      increases by 1 if you take damage while dying, or by 2 if you take damage
+      from an enemy’s critical hit or a critical failure on your save.
+
+
+      If you lose the dying condition by succeeding at a recovery check and are
+      still at 0 Hit Points, you remain unconscious, but you can wake up as
+      described in that condition. You lose the dying condition automatically
+      and wake up if you ever have 1 Hit Point or more. Any time you lose the
+      dying condition, you gain the wounded 1 condition, or increase your
+      wounded condition value by 1 if you already have that condition.
+    page: 436
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The doomed, dying, unconscious, and wounded conditions all relate to the
+      process of coming closer to death. The full rules are on pages 402–403.
+      The most significant information not contained in the conditions
+      themselves is this: when you’re reduced to 0 Hit Points, you’re knocked
+      out with the following effects.
+
+
+      - You immediately move your initiative position to directly before the
+      creature or effect that reduced you to 0 Hit Points.
+
+      - You gain the dying 1 condition. If the effect that knocked you out was a
+      critical success from the attacker or the result of your critical failure,
+      you gain the dying 2 condition instead. If you have the wounded condition,
+      increase these values by your wounded value. If the damage came from a
+      nonlethal attack or effect, you don’t gain the dying condition—you’re
+      instead unconscious with 0 Hit Points.
+    page: 436
+condition:
+  hasValue: true
+  maxValue: 4

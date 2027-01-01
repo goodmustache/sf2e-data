@@ -1,0 +1,19 @@
+id: condition.fleeing
+name: Fleeing
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 437
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      On your turn, you must spend each of your actions trying to escape the
+      source of the fleeing condition as expediently as possible (such as by
+      using move actions to flee, or opening doors barring your escape). The
+      source is usually the effect or creature that gave you the condition,
+      though some effects might define something else as the source. You can’t
+      Delay or Ready while fleeing.
+    page: 437
+condition: {}

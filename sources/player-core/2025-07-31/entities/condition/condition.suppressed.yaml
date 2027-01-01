@@ -1,0 +1,14 @@
+id: condition.suppressed
+name: Suppressed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 440
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You take a –1 circumstance penalty to attack rolls and a –10-foot
+      status penalty to all your Speeds.
+    page: 440
+condition: {}

@@ -1,0 +1,19 @@
+id: condition.blinded
+name: Blinded
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 435
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can’t see. All normal terrain is difficult terrain to you. You
+      can’t detect anything using vision. You automatically critically fail
+      Perception checks that require you to be able to see, and if vision is
+      your only precise sense, you take a –4 status penalty to Perception
+      checks. You’re immune to visual effects. Blinded overrides dazzled.
+    page: 435
+condition:
+  overrides:
+    - condition.dazzled

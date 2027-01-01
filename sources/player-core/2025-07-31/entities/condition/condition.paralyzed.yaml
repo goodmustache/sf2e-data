@@ -1,0 +1,16 @@
+id: condition.paralyzed
+name: Paralyzed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 438
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have the off-guard condition and can’t act except to Recall
+      Knowledge and use actions that require only your mind (as determined by
+      the GM). Your senses still function, but only in the areas you can
+      perceive without moving, so you can’t Seek.
+    page: 438
+condition: {}

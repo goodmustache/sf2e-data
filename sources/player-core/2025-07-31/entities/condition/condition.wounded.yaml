@@ -1,0 +1,24 @@
+id: condition.wounded
+name: Wounded
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 441
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you lose the dying condition and don’t already have the wounded
+      condition, you become wounded 1. If you already have the wounded condition
+      when you lose the dying condition, your wounded condition value increases
+      by 1. If you gain the dying condition while wounded, increase your dying
+      condition value by your wounded value.
+
+
+      The wounded condition ends if someone successfully restores Hit Points to
+      you using Treat Wounds, or if you are restored to full Hit Points by any
+      means and rest for 10 minutes.
+    page: 441
+condition:
+  hasValue: true

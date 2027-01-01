@@ -1,0 +1,19 @@
+id: condition.restrained
+name: Restrained
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 439
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You are tied up and can barely move, or a creature has you pinned. You
+      have the off-guard and immobilized conditions, and you can’t use any
+      attack or manipulate actions except to attempt to Escape or Force Open
+      your bonds. Restrained overrides grabbed.
+    page: 439
+condition:
+  overrides:
+    - condition.grabbed

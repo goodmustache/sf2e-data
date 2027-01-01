@@ -1,0 +1,21 @@
+id: condition.friendly
+name: Friendly
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 437
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This condition reflects a creature’s disposition toward a particular
+      character, and only supernatural effects (like a spell) can impose this
+      condition on a PC. A creature that’s friendly to a character likes that
+      character. It’s likely to agree to Requests from that character as long as
+      they are simple, safe, and don’t cost too much to fulfill. If the
+      character (or one of their allies) uses hostile actions against the
+      creature, the creature gains a worse attitude condition depending on the
+      severity of the hostile action, as determined by the GM.
+    page: 437
+condition: {}
