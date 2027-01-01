@@ -65,6 +65,50 @@ function continuesAcrossPage(prev: string, next: string): boolean {
   );
 }
 
+const isStatLine = (u: EntryUnit): boolean =>
+  u.entry !== undefined &&
+  u.prose !== true &&
+  STAT_BLOCK_TYPES.has(u.entry.type);
+
+/** Whether `u` sits beside the text: an art caption, a short label set on art, or the text of a pictured page [EXTRACT-009]. */
+const isBesideText = (u: EntryUnit, kind: BlockKind): boolean =>
+  kind === "caption" ||
+  u.role === "Caption" ||
+  u.role === "Figure" ||
+  ((kind === "rules" || kind === "sidebar") && isShortLabel(u.text));
+
+/** Whether `u` is at the top of a column to the right of `prev`, a unit of the same page (`bbox` is measured from the page's foot). */
+const startsNextColumn = (prev: EntryUnit, u: EntryUnit): boolean =>
+  u.bbox[0] >= prev.bbox[2] && u.bbox[3] > prev.bbox[1];
+
+/** Pages that hold text but none in the main flow. A page with no text is not one: an excerpt leaves out pages that hold text. */
+function pagesWithoutMainText(units: EntryUnit[]): ReadonlySet<number> {
+  const pages = new Set(units.map((u) => u.pdfPage));
+  const heads = new Set<EntryUnit["entry"]>();
+  for (const u of units) {
+    const isHeading =
+      u.heading !== undefined || (u.entry !== undefined && !heads.has(u.entry));
+    heads.add(u.entry);
+    if (
+      u.sidebar === undefined &&
+      (isHeading || !isBesideText(u, kindOf(u, false, isStatLine(u))))
+    )
+      for (let p = u.pdfPage; p <= (u.pageEnd ?? u.pdfPage); p++)
+        pages.delete(p);
+  }
+  return pages;
+}
+
+/** Whether there are pages between `from` and `to`, every one of them in `pages`. */
+function onlySkippable(
+  pages: ReadonlySet<number>,
+  from: number,
+  to: number,
+): boolean {
+  for (let p = from + 1; p < to; p++) if (!pages.has(p)) return false;
+  return to > from + 1;
+}
+
 function kindOf(
   u: EntryUnit,
   isHeading: boolean,
@@ -157,17 +201,39 @@ export function assemble(
     unit: EntryUnit;
     occ: Occurrence;
     kind: BlockKind;
+    /** The unit joined to the block last, where its text breaks off. */
+    tail?: EntryUnit;
   }
   const pending: Pending[] = [];
   const lastBody = new Map<Occurrence, Pending>();
   const bodyPages = new Set<string>();
+  const skippable = pagesWithoutMainText(units);
+  /** The last page main-flow text was read on and whether that text ended a sentence, and the last block read in a box by page; text beside the flow counts for neither. */
+  let mainFlow: { page: number; finished: boolean } | undefined;
+  const lastBoxed = new Map<number, Pending>();
+  /** Adds the rest of a broken paragraph to its block, which keeps its first page, `pdfPage` and `bbox`, and gets `pageEnd`. */
+  const extend = (prev: Pending, u: EntryUnit): void => {
+    const review = [
+      ...new Set([...(prev.unit.needsReview ?? []), ...(u.needsReview ?? [])]),
+    ];
+    const pageEnd = u.pageEnd ?? u.pdfPage;
+    prev.unit = {
+      ...prev.unit,
+      text: `${prev.unit.text}${eolSeparator(prev.unit.text)}${u.text}`,
+      ...(pageEnd > prev.unit.pdfPage ? { pageEnd } : {}),
+      ...(review.length > 0 ? { needsReview: review } : {}),
+      ...(u.ocr === true ? { ocr: true } : {}),
+    };
+    prev.tail = u;
+  };
   /**
    * A paragraph broken at a page break is one block [EXTRACT-009]: a rules, sidebar or outcome block that is the last
    * body block of its path joins the first body block of that path on the next page (a rules continuation for an
    * outcome, a rules or stat-block one for a rules block, otherwise the same kind) when the sentence continues; art
-   * captions between them are skipped. A block that opens in bold starts something new (a stat line, a glossary term),
-   * so it never joins, and any other stat-block block continues the stat line before it. The block keeps its first page,
-   * `pdfPage` and `bbox`, and gets `pageEnd`.
+   * captions between them are skipped, and for a sentence so are pages with no main-flow text. A block that opens in
+   * bold starts something new (a stat line, a glossary term), so it never joins, and any other stat-block block
+   * continues the stat line before it. A box's sentence also goes on at the top of the next column of its page
+   * [EXTRACT-048].
    */
   const joinBroken = (
     u: EntryUnit,
@@ -178,7 +244,6 @@ export function assemble(
     bodyPages.add(`${occ.id}@${u.pdfPage}`);
     const prev = lastBody.get(occ);
     if (
-      !firstOnPage ||
       prev === undefined ||
       u.text === "" ||
       prev.unit.cells !== undefined ||
@@ -192,23 +257,38 @@ export function assemble(
         : prev.kind === "outcome"
           ? kind === "rules"
           : (prev.kind === "sidebar" || statLine) && kind === prev.kind;
+    const end = prev.unit.pageEnd ?? prev.unit.pdfPage;
+    const follows = firstOnPage
+      ? u.pdfPage === end + 1 ||
+        (!statLine && onlySkippable(skippable, end, u.pdfPage))
+      : kind === "sidebar" && startsNextColumn(prev.tail ?? prev.unit, u);
     if (
       !sameParagraph ||
       isBold(u.font) ||
-      u.pdfPage !== (prev.unit.pageEnd ?? prev.unit.pdfPage) + 1 ||
+      !follows ||
       !(statLine || continuesAcrossPage(prev.unit.text, u.text))
     )
       return false;
-    const review = [
-      ...new Set([...(prev.unit.needsReview ?? []), ...(u.needsReview ?? [])]),
-    ];
-    prev.unit = {
-      ...prev.unit,
-      text: `${prev.unit.text}${eolSeparator(prev.unit.text)}${u.text}`,
-      pageEnd: u.pageEnd ?? u.pdfPage,
-      ...(review.length > 0 ? { needsReview: review } : {}),
-      ...(u.ocr === true ? { ocr: true } : {}),
-    };
+    extend(prev, u);
+    return true;
+  };
+  /**
+   * A box unfinished at the page's end goes on in the first main-flow text of the next page [EXTRACT-048], unless the
+   * main flow before it is itself unfinished (a heading and a table end no sentence), since the text may be its own.
+   */
+  const joinBox = (u: EntryUnit, kind: BlockKind): boolean => {
+    const box = lastBoxed.get(u.pdfPage - 1);
+    if (
+      box?.kind !== "sidebar" ||
+      kind !== "rules" ||
+      isBold(u.font) ||
+      mainFlow?.finished !== true ||
+      mainFlow.page >= u.pdfPage ||
+      (box.unit.pageEnd ?? box.unit.pdfPage) >= u.pdfPage ||
+      !continuesAcrossPage(box.unit.text, u.text)
+    )
+      return false;
+    extend(box, u);
     return true;
   };
   for (const u of units) {
@@ -258,13 +338,7 @@ export function assemble(
     occ ??=
       latest.get(keyOf(u.entryPath)) ??
       open(u.entryPath, u.pdfPage, false, false, u.sidebar !== undefined);
-    const kind = kindOf(
-      u,
-      isHeading,
-      u.entry !== undefined &&
-        u.prose !== true &&
-        STAT_BLOCK_TYPES.has(u.entry.type),
-    );
+    const kind = kindOf(u, isHeading, isStatLine(u));
     if (kind === "trait-line") {
       const cells = (u.cells ?? [])
         .flat()
@@ -287,19 +361,29 @@ export function assemble(
           occ.variants.push(t);
       }
     }
-    // An art caption, or a short label set on art, sits beside the text, so it neither ends nor starts a paragraph broken at a page break.
-    if (
-      isHeading ||
-      u.role === "Caption" ||
-      ((kind === "rules" || kind === "sidebar") && isShortLabel(u.text))
-    ) {
+    // What sits beside the text neither ends nor starts a paragraph broken at a page break.
+    if (isHeading || isBesideText(u, kind)) {
       pending.push({ unit: u, occ, kind });
+      if (isHeading) {
+        if (u.sidebar === undefined)
+          mainFlow = { page: u.pdfPage, finished: false };
+        else lastBoxed.delete(u.pdfPage);
+      }
       continue;
     }
-    if (joinBroken(u, occ, kind)) continue;
-    const p: Pending = { unit: u, occ, kind };
-    pending.push(p);
-    lastBody.set(occ, p);
+    let p = lastBody.get(occ);
+    if (!joinBroken(u, occ, kind)) {
+      if (joinBox(u, kind)) continue;
+      p = { unit: u, occ, kind };
+      pending.push(p);
+      lastBody.set(occ, p);
+    }
+    if (u.sidebar === undefined)
+      mainFlow = {
+        page: u.pageEnd ?? u.pdfPage,
+        finished: u.cells === undefined && SENTENCE_END.test(u.text.trimEnd()),
+      };
+    else if (p !== undefined) lastBoxed.set(u.pdfPage, p);
   }
 
   const ordinals = new Map<string, number>();

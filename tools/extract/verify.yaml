@@ -497,6 +497,70 @@ expectations:
     pageEnd: 417
     kind: rules
     textSha: 0256c61b
+  - name: player-core-join-box-columns
+    book: player-core
+    id: player-core/skills/general-skill-actions/recall-knowledge-skills#sidebar-13
+    headings: [Skills, General Skill Actions, Recall Knowledge Skills]
+    page: "190"
+    pdfPage: 191
+    kind: sidebar
+    textSha: 06a355b5
+  - name: player-core-join-over-boxed-pages
+    book: player-core
+    id: player-core/spells/ranges-areas-and-targets/targets#rules-2
+    headings: [Spells, "Ranges, Areas, and Targets", Targets]
+    page: "298"
+    pdfPage: 299
+    pageEnd: 301
+    kind: rules
+    textSha: 3139e68a
+  - name: player-core-join-box-to-next-page
+    book: player-core
+    id: player-core/introduction/character-creation/step-8-buy-equipment/character-sheet#sidebar-1
+    headings:
+      [
+        Introduction,
+        Character Creation,
+        "Step 8: Buy Equipment",
+        Character Sheet,
+      ]
+    page: "23"
+    pdfPage: 24
+    pageEnd: 25
+    kind: sidebar
+    textSha: 0f522fd3
+  - name: player-core-join-box-past-pictured-sheet
+    book: player-core
+    id: player-core/introduction/character-creation/step-5-choose-a-class/character-sheet#sidebar-1
+    headings:
+      [
+        Introduction,
+        Character Creation,
+        "Step 5: Choose a Class",
+        Character Sheet,
+      ]
+    page: "20"
+    pdfPage: 21
+    pageEnd: 22
+    kind: sidebar
+    textSha: a68b3316
+  - name: player-core-pictured-sheet
+    book: player-core
+    id: player-core/introduction/character-creation/step-5-choose-a-class#rules-3
+    headings: [Introduction, Character Creation, "Step 5: Choose a Class"]
+    page: "20"
+    pdfPage: 21
+    kind: rules
+    textSha: bd6693f7
+  - name: gm-core-join-over-boxed-page
+    book: gm-core
+    id: gm-core/running-the-game/exploration-activities#rules-2
+    headings: [Running the Game, Exploration Activities]
+    page: "38"
+    pdfPage: 39
+    pageEnd: 41
+    kind: rules
+    textSha: cdf2094b
   - name: player-core-key-term
     book: player-core
     id: player-core/introduction/playing-the-game/key-terms/action#heading-1

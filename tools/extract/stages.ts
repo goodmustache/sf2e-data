@@ -10,7 +10,7 @@ export const STAGE_VERSIONS: Record<string, number> = {
   entries: 7,
   tables: 4,
   profiles: 6,
-  assemble: 6,
+  assemble: 7,
   classify: 3,
   overrides: 1,
   write: 3,
