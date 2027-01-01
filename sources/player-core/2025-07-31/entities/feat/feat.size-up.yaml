@@ -1,0 +1,82 @@
+id: feat.size-up
+name: Size Up
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 108
+traits:
+  - name: concentrate
+  - name: envoy
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You spend 1 minute observing a specific individual, 10 minutes researching a specific individual on the infosphere, or 1 hour networking and gathering information. This subject is your asset. If you assess your asset via observation, you don’t need to know their identity, but if you assess your asset via research or networking, you must know their identity, which requires at least two relevant pieces of information about them. Examples of relevant information could include their name, their place of origin, their current residence, the name of their parent or significant other, their employer, or their organizational affiliation. The GM determines what constitutes relevant information for this purpose, based on the asset you’ve selected.
+
+      You gain a +1 circumstance bonus to Deception, Diplomacy, Intimidation, and Perception checks against or in relation to your asset, and a +1 circumstance bonus to attempts to Recall Knowledge about your asset.
+
+      You gain the benefits of the 2-action Get ’Em! when using 1-action Get ’Em! on an asset.
+
+      You can maintain a number of assets equal to your Charisma modifier. If you Size Up other assets after that, your new asset replaces a previous one.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108
+effects:
+  - id: deception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus against or in relation to your Size Up asset.
+  - id: diplomacy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus against or in relation to your Size Up asset.
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus against or in relation to your Size Up asset.
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus against or in relation to your Size Up asset.
+  - id: recall-knowledge
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus to Recall Knowledge about your Size Up asset.
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Get ’Em! with one action has the benefits of the two-action Get ’Em! when its target is your Size Up asset.

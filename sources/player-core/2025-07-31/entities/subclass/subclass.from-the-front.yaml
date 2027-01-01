@@ -1,0 +1,41 @@
+id: subclass.from-the-front
+name: From the Front
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 104
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Leadership Skill Athletics
+
+      Leadership Perk You’re trained in medium armor. When you gain light armor expertise, you also gain expert proficiency in medium armor, and when you gain light armor mastery, you also gain master proficiency in medium armor.
+
+      Leadership Directive Into Position!
+    page: 104
+subclass:
+  classId: class.envoy
+  subclassKind: leadership-style
+effects:
+  - id: leadership-skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: medium-trained
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: leadership-directive
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.into-position

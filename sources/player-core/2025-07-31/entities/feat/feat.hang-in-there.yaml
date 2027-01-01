@@ -1,0 +1,41 @@
+id: feat.hang-in-there
+name: Hang in There
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_EXPERT
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Diplomacy
+    page: 111
+traits:
+  - name: envoy
+  - name: healing
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Choose yourself or an ally within 30 feet, then attempt a DC 20 Diplomacy check. If you have master proficiency in Diplomacy, you can instead attempt a DC 30 Diplomacy check to increase the temporary Hit Points gained on a successful check by 5. If you have legendary proficiency, you can instead attempt a DC 40 Diplomacy check to increase the temporary Hit Points gained on a successful check by 10. These temporary Hit Points last for 1 minute. The target is then temporarily immune to your Hang in There for 1 day.
+
+      Critical Success The target gains temporary Hit Points equal to double their level plus your Charisma modifier.
+
+      Success The target gains temporary Hit Points equal to their level plus your Charisma modifier.
+
+      Failure The target is unaffected, and you can’t use Hang in There again for 1 minute.
+
+      Critical Failure The target is unaffected, and you can’t use Hang in There again for 1 hour.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

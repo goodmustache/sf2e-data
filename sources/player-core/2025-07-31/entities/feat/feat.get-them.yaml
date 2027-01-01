@@ -1,0 +1,17 @@
+id: feat.get-them
+name: Get Them!
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you use Get ’Em!, you can choose any number of enemies within range instead of a single target (you still only Strike one target if you spent 2 actions).
+    page: 113
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 113

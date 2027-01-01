@@ -1,0 +1,17 @@
+id: feat.fast-synergy
+name: Fast Synergy
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Each of your allies gain a second reaction if they start their turn within 100 feet of you and can perceive you. This second reaction can only be used for directives you issue.
+    page: 113
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 113

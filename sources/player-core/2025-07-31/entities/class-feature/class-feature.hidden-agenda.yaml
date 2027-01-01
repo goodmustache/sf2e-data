@@ -1,0 +1,32 @@
+id: class-feature.hidden-agenda
+name: Hidden Agenda
+classFeature:
+  classId: class.envoy
+  level: 9
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When a creature rolls a critical success to Sense Motive against you, or a skill check to Gather Information or Recall Knowledge about your secrets, they get a success instead. When you roll a critical failure on a saving throw against an effect or ability that would read or reveal your thoughts, emotions, or intentions, magically or otherwise, you get a failure instead.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: saves
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 17
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Hidden Agenda: a critical failure against an effect that would read or reveal your thoughts, emotions or intentions is a failure."

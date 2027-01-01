@@ -1,0 +1,35 @@
+id: feat.get-in-there
+name: Get in There!
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 2
+traits:
+  - name: directive
+  - name: envoy
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Until the beginning of your next turn, you and your allies within 100 feet who can sense you gain a +5-foot status bonus to Speed. As your envoy level increases, increase the bonus by an additional 5 feet at 7th level, 12th level, and 17th level.
+
+      Lead by Example If you used two actions, Step or Stride. Each of your allies within 100 feet who can sense you can immediately Step or Stride up to half their Speed (rounded down to the nearest 5 feet) as a reaction.
+    page: 109
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 109
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: After Get in There!, +5-foot status bonus until the beginning of your next turn, 10 feet from 7th level, 15 from 12th and 20 from 17th.

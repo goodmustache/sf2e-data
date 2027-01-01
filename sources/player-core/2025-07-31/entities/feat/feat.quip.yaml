@@ -1,0 +1,34 @@
+id: feat.quip
+name: Quip
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 108
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature within 30 feet is damaged by an ally’s Strike.
+    page: 108
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Attempt to Demoralize the triggering creature.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108

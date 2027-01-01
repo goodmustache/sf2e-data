@@ -1,0 +1,44 @@
+id: class-feature.light-armor-mastery-envoy
+name: Light Armor Mastery
+classFeature:
+  classId: class.envoy
+  level: 19
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency ranks for light armor and unarmored defense increase to master.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108
+effects:
+  - id: light
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmored
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: medium
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.from-the-front
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE

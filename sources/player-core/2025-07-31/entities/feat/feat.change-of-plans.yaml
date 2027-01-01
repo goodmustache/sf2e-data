@@ -1,0 +1,27 @@
+id: feat.change-of-plans
+name: Change of Plans
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The target of your Get ’Em! is reduced to 0 Hit Points.
+    page: 109
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You used Get ’Em! against a creature on your last turn.
+    page: 109
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You use Get ’Em! against a new target following all the normal targeting restrictions for Get ’Em! You don’t count as leading by example against this new target.
+    page: 109
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 109

@@ -1,0 +1,41 @@
+id: feat.cut-em-deep
+name: Cut ‘Em Deep
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_MASTER
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Intimidation
+    page: 111
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      When you roll a failure on a Demoralize action, you get a success instead. You can still critically fail.
+
+      When you successfully Demoralize the target of your Get ’Em!, the target doesn’t become immune to your further attempts to Demoralize them.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111
+effects:
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Cut ’Em Deep: a failure to Demoralize is a success. You can still critically fail. The target of your Get ’Em! doesn’t become immune to your further attempts when you successfully Demoralize it."

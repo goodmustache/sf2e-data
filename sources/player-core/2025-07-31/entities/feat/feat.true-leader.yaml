@@ -1,0 +1,17 @@
+id: feat.true-leader
+name: True Leader
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Once per turn, you can issue a 1-action envoy directive as a free action. This directive doesn’t count toward your total number of directives issued this turn.
+    page: 113
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 113

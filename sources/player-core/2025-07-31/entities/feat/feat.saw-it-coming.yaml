@@ -1,0 +1,33 @@
+id: feat.saw-it-coming
+name: Saw It Coming
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re about to roll initiative.
+    page: 110
+traits:
+  - name: envoy
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "You gain a +1 circumstance bonus to your initiative roll, and you can immediately do one of the following: Interact to draw a weapon, Step, or Stride."
+    page: 110
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 110
+effects:
+  - id: initiative
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus when you use Saw It Coming.

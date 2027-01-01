@@ -1,0 +1,25 @@
+id: class-feature.into-position
+name: Into Position!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 104
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Select an enemy within 60 feet. Allies within the target’s reach can Step as a reaction. Allies within 30 feet of you and not adjacent to the target can Stride as a reaction but must end closer to the target.
+
+      Lead by Example If you used two actions, Strike the target to focus their attention on you. The target takes a –1 circumstance penalty on attacks made against other creatures until the start of your next turn.
+    page: 104
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 104

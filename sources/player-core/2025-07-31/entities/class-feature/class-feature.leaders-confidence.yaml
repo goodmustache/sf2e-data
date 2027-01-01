@@ -1,0 +1,20 @@
+id: class-feature.leaders-confidence
+name: Leader’s Confidence
+classFeature:
+  classId: class.envoy
+  level: 7
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Steel Yourselves! envoy directive.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: steel-yourselves
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.steel-yourselves

@@ -1,0 +1,36 @@
+id: class-feature.steel-yourselves
+name: Steel Yourselves!
+classFeature:
+  classId: class.envoy
+  level: 7
+traits:
+  - name: directive
+  - name: envoy
+  - name: healing
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 107
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Frequency once per hour
+
+      Allies within 60 feet who can sense you can spend 1 action on their turn to Brace For Impact. This action has the concentrate trait. Creatures that Brace for Impact gain temporary Hit Points equal to your Charisma modifier + your half your level for 1 minute.
+
+      Lead by Example If you spends two actions, you Brace For Impact. You and any ally who Braces for Impact before the start of your next turn also gain a +1 status bonus to saving throws against effects that deal damage for 1 minute.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 status bonus against effects that deal damage for 1 minute after a two-action Steel Yourselves!

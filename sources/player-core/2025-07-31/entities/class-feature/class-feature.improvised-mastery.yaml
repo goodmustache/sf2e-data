@@ -1,0 +1,45 @@
+id: class-feature.improvised-mastery
+name: Improvised Mastery
+classFeature:
+  classId: class.envoy
+  level: 5
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [free-action]"
+    page: 106
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Improvised Mastery action.
+    page: 106
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Frequency once per day
+
+      Trigger You’re about to attempt a skill check using a skill that you don’t have master proficiency in, and you haven’t rolled yet.
+
+      You gain master proficiency with the triggering skill for the skill check.
+    page: 106
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 106
+effects:
+  - id: skills
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 11
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Improvised Mastery: once per day, use master proficiency for a check with a skill in which you aren’t a master."

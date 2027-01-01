@@ -1,0 +1,25 @@
+id: class-feature.envoy-directives
+name: Envoy Directives
+classFeature:
+  classId: class.envoy
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Envoys encourage their allies with directives. A directive is an order that benefits allies who follow it. Envoy directives include a way for the envoy to lead by example by spending more actions for increased effects. Directives have the auditory or visual trait depending on how you inspire your allies.
+
+      You begin with one envoy directive. You can learn more directives through the envoy class, envoy class feats, and your leadership style. You can issue one directive a round. Unless otherwise stated, an envoy’s directive and the benefits it grants last until the beginning of your next turn.
+
+      You gain the Get ’Em! envoy directive.
+    page: 104
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 104
+effects:
+  - id: get-em
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.get-em

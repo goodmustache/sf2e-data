@@ -1,0 +1,45 @@
+id: feat.not-in-the-face
+name: Not in the Face
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Deception
+    page: 110
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature targets you with a melee attack.
+    page: 110
+traits:
+  - name: emotion
+  - name: envoy
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Attempt a Deception check against the triggering creature’s Will DC. The triggering creature is then immune to Not in the Face for 1 hour.
+
+      Critical Success Your attacker has second thoughts about harming you and is thoroughly thrown off. It takes a –2 status penalty to attack and damage rolls against you until the start of its next turn.
+
+      Success Your attacker is thrown off. It takes a –1 status penalty to attack rolls against you until the start of its next turn.
+
+      Failure Your attacker is temporarily thrown off. It takes a –1 circumstance penalty to the triggering attack roll.
+
+      Critical Failure Your attacker is unaffected.
+    page: 110
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 110

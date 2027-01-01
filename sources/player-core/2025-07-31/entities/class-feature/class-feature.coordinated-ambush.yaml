@@ -1,0 +1,24 @@
+id: class-feature.coordinated-ambush
+name: Coordinated Ambush!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 105
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Designate an enemy creature within 60 feet and an ally within 60 feet. If the ally is hidden, undetected, or unnoticed to the target at the start of their turn, they treat the target as off-guard until the end of their turn instead of when they become visible to the target.
+
+      Lead by Example If you used two actions, Hide or Sneak. Until the start of your next turn, you can Strike the enemy target as a reaction the first time the ally you targeted attacks your designated enemy.
+    page: 105
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 105

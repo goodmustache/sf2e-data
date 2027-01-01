@@ -1,0 +1,25 @@
+id: class-feature.dance-partner
+name: Dance Partner!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 105
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Nominate yourself and an ally within 10 feet. Stride or Step, then your ally can Stride or Step as a reaction as long as they end the same distance or closer to you than they started.
+
+      Lead by Example If you used two actions, you and your selected ally count any enemies that you both threaten as being flanked, regardless of your relative positions, until the start of your next turn. Your ally becomes concealed against ranged Strikes made by creatures within 10 feet until the start of your next turn or the ally moves, whichever comes first.
+    page: 105
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 105

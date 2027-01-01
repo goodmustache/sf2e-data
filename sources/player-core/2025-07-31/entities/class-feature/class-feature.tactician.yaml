@@ -1,0 +1,15 @@
+id: class-feature.tactician
+name: Tactician
+classFeature:
+  classId: class.envoy
+  level: 13
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: At the end of each of your turns, you gain one additional reaction, which you can use before the beginning of your next turn for any envoy reaction.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107

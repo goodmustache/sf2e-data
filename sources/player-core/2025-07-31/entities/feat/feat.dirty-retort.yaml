@@ -1,0 +1,23 @@
+id: feat.dirty-retort
+name: Dirty Retort
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature misses you with a melee Strike.
+    page: 110
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The triggering creature becomes your choice of clumsy 1 or enfeebled 1 until the end of its next turn.
+    page: 110
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 110

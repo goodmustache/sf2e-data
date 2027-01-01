@@ -1,0 +1,24 @@
+id: class-feature.legendary-improvisation
+name: Legendary Improvisation
+classFeature:
+  classId: class.envoy
+  level: 15
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Improvised Mastery triggers on skill checks using a skill that you don’t have legendary proficiency in, rather than master proficiency, and it grants you legendary proficiency for the triggering check, rather than master proficiency.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: skills
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Improvised Mastery: twice per day, use legendary proficiency for a check with a skill in which you aren’t legendary."

@@ -1,0 +1,48 @@
+id: feat.endlessly-adaptive
+name: Endlessly Adaptive
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: class-feature.adaptive-talent
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: adaptive talent
+    page: 113
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you gain skill feats using adaptive talent, you gain two additional skill feats. In addition, you can adapt to the day’s challenges by spending 10 minutes to plan. If you do, you can reselect the feats chosen with adaptive talent as if you’d made your daily preparations. You can’t trade out feats with limited-use abilities that you’ve already used that day.
+    page: 113
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 113
+effects:
+  - id: endlessly-adaptive
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    choiceSet:
+      id: endlessly-adaptive
+      prompt: Choose a skill feat for today
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        traitsMatch: TRAITS_MATCH_ANY
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+  - id: endlessly-adaptive-grant
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantEntity:
+      choiceId: endlessly-adaptive

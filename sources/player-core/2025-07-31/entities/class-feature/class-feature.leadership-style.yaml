@@ -1,0 +1,15 @@
+id: class-feature.leadership-style
+name: Leadership Style
+classFeature:
+  classId: class.envoy
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: At 1st level, select a leadership style. You become trained in the indicated leadership skill, you gain the indicated leadership perk, and know the associated leadership directive.
+    page: 104
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 104

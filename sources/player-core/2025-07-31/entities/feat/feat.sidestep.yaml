@@ -1,0 +1,23 @@
+id: feat.sidestep
+name: Sidestep
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The attack roll for a Strike targeting you fails.
+    page: 111
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You redirect the attack to a creature of your choice that’s adjacent to you and within range or reach of the triggering attack. The attacker rerolls the Strike’s attack roll against the new target.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111
