@@ -1,0 +1,14 @@
+id: weapon-group.pick
+name: Pick
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+weaponGroup: {}
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: >-
+      This weapon belongs to the pick weapon group.
+    page: 141
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 141

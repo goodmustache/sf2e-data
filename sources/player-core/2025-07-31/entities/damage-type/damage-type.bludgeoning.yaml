@@ -1,0 +1,16 @@
+id: damage-type.bludgeoning
+name: Bludgeoning
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The main types of physical damage are bludgeoning, piercing, and slashing.
+      Bludgeoning damage comes from weapons and hazards that deal blunt-force
+      trauma, like a punch from a battleglove or being hit by an enercycle.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

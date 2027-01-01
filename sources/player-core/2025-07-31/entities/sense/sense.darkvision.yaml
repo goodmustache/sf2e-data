@@ -1,0 +1,18 @@
+id: sense.darkvision
+name: Darkvision
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+sense: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature with darkvision or greater darkvision can see perfectly well in
+      areas of darkness and dim light, though such vision is in black and white
+      only. Some forms of magical darkness, such as a 4th-rank darkness spell,
+      block normal darkvision. A creature with greater darkvision, however, can
+      see through even these forms of magical darkness.
+    page: 424
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 424

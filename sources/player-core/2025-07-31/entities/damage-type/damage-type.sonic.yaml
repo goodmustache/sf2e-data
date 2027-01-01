@@ -1,0 +1,16 @@
+id: damage-type.sonic
+name: Sonic
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The main types of energy damage are acid, cold, electricity, fire, and
+      sonic. Sonic damage assaults matter with high-frequency vibration and
+      sound waves.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

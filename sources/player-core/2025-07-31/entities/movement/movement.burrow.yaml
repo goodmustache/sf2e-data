@@ -1,0 +1,35 @@
+id: movement.burrow
+name: Burrow
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+movement: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Each of these special movement types has its own Speed value. Since the
+      Stride action can be used only with your normal Speed, moving using one of
+      these movement types requires using a special action, and you can’t Step
+      while using one of these movement types. Speeds can be increased or
+      decreased with item, circumstance, and status bonuses and penalties.
+      Penalties can’t reduce your Speeds below 5 feet unless stated otherwise.
+
+
+      Switching from one movement type to another requires ending your action
+      that has the first movement type and using a new action that has the
+      second movement type. For instance, if you Climbed 10 feet to the top of a
+      cliff, you could then Stride forward 10 feet. In some cases, the GM might
+      rule otherwise, especially if you’re moving a very short distance using
+      one of the types of movement.
+    page: 412
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A burrow Speed lets you tunnel through solids. You can use the Burrow
+      action (page 411) if you have a burrow Speed. Burrowing doesn’t normally
+      leave behind a tunnel unless the ability specifically states that it does.
+      Most creatures need to hold their breath when burrowing, and they might
+      need tremorsense (page 425) to navigate.
+    page: 412
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 412

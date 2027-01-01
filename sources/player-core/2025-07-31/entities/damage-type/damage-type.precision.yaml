@@ -1,0 +1,31 @@
+id: damage-type.precision
+name: Precision
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you hit with an ability that grants you precision damage, you
+      increase the attack’s listed damage, using the same damage type, rather
+      than tracking a separate pool of damage. For example, a seeker rifle
+      Strike that deals 1d4 precision damage from an operative’s Aim increases
+      the piercing damage by 1d4.
+
+
+      Some creatures are immune to precision damage, regardless of the damage
+      type. A creature immune to precision damage would ignore the 1d4 precision
+      damage in the example above, but it would still take the rest of the
+      piercing damage from the Strike.
+    page: 401
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Precision damage always has the same type as the attack that it adds to.
+      So a creature that resists physical damage resists the precision damage of
+      a physical attack along with the rest of its damage, even without a
+      specific resistance to precision damage.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

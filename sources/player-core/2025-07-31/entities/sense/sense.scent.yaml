@@ -1,0 +1,19 @@
+id: sense.scent
+name: Scent
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+sense: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Scent involves sensing creatures or objects by smell, and is usually a
+      vague sense. The range is listed in the ability, and it functions only if
+      the creature or object being detected emits an aroma. If a creature emits
+      a heavy aroma or is upwind, the GM can double or even triple the range of
+      scent abilities used to detect that creature, and the GM can reduce the
+      range if a creature is downwind.
+    page: 425
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 425

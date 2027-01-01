@@ -1,0 +1,19 @@
+id: sense.electromagnetic-sense
+name: Electromagnetic Sense
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+sense: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain electromagnetic sense as an imprecise sense out to 15 feet.
+      Electromagnetic sense allows you to detect nearby living and technological
+      creatures, but you might have to use the Seek action to find an undetected
+      creature in an environment with too much electromagnetic radiation, such
+      as inside the engine room of a spaceship or near a powerful source of
+      radio waves.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65

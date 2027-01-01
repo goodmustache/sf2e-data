@@ -1,0 +1,19 @@
+id: damage-type.slashing
+name: Slashing
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+damageType: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The main types of physical damage are bludgeoning, piercing, and slashing.
+    page: 401
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Slashing damage comes from cuts, such as those of a creature’s bladed
+      limbs or a large machine’s buzz saw.
+    page: 401
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 401

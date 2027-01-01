@@ -1,0 +1,23 @@
+id: weapon-group.flail
+name: Flail
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+weaponGroup: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Certain feats, class features, weapon fusions, and other effects can grant
+      you additional benefits when you make a Strike with certain weapons and
+      get a critical success. This is called a critical specialization effect.
+      You can always decide not to add the critical specialization effect of
+      your weapon.
+    page: 258
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The target is knocked prone unless they succeed at a Reflex save against
+      your class DC.
+    page: 259
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 259

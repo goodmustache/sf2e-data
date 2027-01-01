@@ -1,0 +1,38 @@
+id: sense.limited-telepathy
+name: Limited Telepathy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+sense: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can communicate mentally with creatures within 30 feet. You can
+      communicate only with creatures that share a language with you. This
+      doesn’t give you any access to their thoughts, and it communicates no more
+      information than normal speech would.
+    page: 46
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can communicate mentally with creatures within 30 feet. You can
+      communicate only with creatures that share a language with you. This
+      doesn’t give you any access to their thoughts and communicates no more
+      information than normal speech would.
+    page: 58
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can communicate mentally with creatures within 30 feet. You can
+      communicate only with creatures that share a language with you. This
+      doesn’t give you any access to their thoughts and communicates no more
+      information than normal speech would.
+    page: 66
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you have telepathy, you can communicate only with creatures that share
+      a language with you unless otherwise stated. If you don’t share a
+      language, you might be able to send and receive rudimentary emotional
+      impressions at the GM’s discretion.
+    page: 97
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 46
