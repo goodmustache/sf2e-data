@@ -1,0 +1,69 @@
+id: item.aeon-stone-projecting
+name: Aeon Stone, Projecting
+rarity: RARITY_UNCOMMON
+traits:
+  - name: invested
+  - name: magical
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you invest one of these precisely shaped crystals, the stone orbits
+      your head (or another visible part of your anatomy if you don’t have a
+      head) instead of being worn on your body. You can stow an aeon stone with
+      an Interact action, and an orbiting stone can be snatched out of the air
+      with a successful Disarm action against you. A stowed or removed stone
+      remains invested, but its effects are suppressed until you return it to
+      orbit your head again.
+
+
+      There are various types of aeon stones, each with a different appearance
+      and magical effect. Each aeon stone also gains a resonant power when
+      slotted into specific items, such as weapons with the aeon trait or
+      antique magical devices called wayfinders.
+
+
+      This opalescent sapphire cone grants you a limited form of projected
+      empathy with a range of 100 feet that can be roughly understood by
+      creatures regardless of language and includes a type and intensity of
+      emotion, such as “mild anger,” “intense joy,” or “deep sadness.” When you
+      Sense the Motive of a creature within 30 feet, you detect the presence or
+      absence of thoughts from the creature as though you cast the 1-action
+      version of detect thoughts.
+
+
+      The resonant power allows you to cast mind skewer as a 1st-rank occult
+      innate spell once per day.
+    page: 283
+item:
+  level: 13
+  price:
+    credits: 22000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: worn
+  installsInto:
+    - SLOT_KIND_STONE
+effects:
+  - id: sense-motive
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.aeon-stone-projecting
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Projecting aeon stone: when you Sense the Motive of a creature within
+          30 feet, you also detect whether it has thoughts."

@@ -1,0 +1,59 @@
+id: item.7th-rank-spell-chip
+name: 7th-Rank Spell Chip
+rarity: RARITY_COMMON
+traits:
+  - name: magical
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 286
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      These chips can be installed in comm units and other computers to allow
+      the device to cast spells. Each device can have only one spell chip.
+      Casting a spell from a spell chip requires holding the computer or comm
+      unit in one hand and activating it with a Cast a Spell activity using the
+      normal number of actions for that spell. The spell must appear on your
+      spell list. Because you’re the one Casting the Spell, use your spell
+      attack modifier and spell DC. The spell must be of your spellcasting
+      tradition. If the spell has a locus, you must still have that locus to
+      cast the spell from a spell chip. Spell chips can’t contain cantrips or
+      rituals. The traits for this item vary based on the spell it contains.
+
+
+      In addition to the charge expended to Cast the Spell, the delicate
+      components that make up the core lattice of a spell chip can be destroyed
+      if used in quick succession. Attempting to use a spell chip more than once
+      per day requires overclocking it. Cast the Spell again, then roll a DC 10
+      flat check. On a success, the spell chip is broken. On a failure, the
+      spell chip is destroyed. If anyone tries to overclock a spell chip that’s
+      already been overclocked that day, the spell chip is automatically
+      destroyed (even if it’s been repaired) and no spell is cast.
+
+
+      Activate Cast a Spell; Frequency once per day, plus overclock; Effect You
+      Cast the Spell at the indicated rank.
+    page: 286
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If the activation entry for an item lists “Cast a Spell” after
+      “Activate”, you must use the same action as casting the spell to Activate
+      the Item, unless noted otherwise. You must have a spellcasting class
+      feature to Activate an Item with this activation. All the normal traits of
+      the spell apply when you cast it by Activating an Item.
+    page: 282
+item:
+  level: 15
+  price:
+    credits: 65000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed in computer or comm unit
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - itemIds:
+        - item.comm-unit
+        - item.datapad

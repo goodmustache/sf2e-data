@@ -1,0 +1,118 @@
+id: item.akashic-lens
+name: Akashic Lens
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      It grants you a +1 item bonus to Recall Knowledge checks with the skill
+      chosen when you use Database Scan.
+
+
+      Activate—Database Scan [two-actions] (concentrate) Frequency once per 10
+      minutes; Effect The lens casts a 1st-rank Akashic download that uses the
+      lens instead of a comm unit.
+
+
+      - Type commercial; Level 3; Price 555 credits
+
+
+      - Type tactical; Level 9; Price 5,555 credits
+
+        The Akashic download spell is 3rd rank.
+
+      - Type advanced; Level 15; Price 55,555 credits
+
+        The item bonus is +2, and the Akashic download spell is 4th rank.
+    page: 283
+item:
+  level: 3
+  price:
+    credits: 555
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: worn eyepiece
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 555
+      effects:
+        - id: recall-knowledge
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.akashic-lens
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SKILLS
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Akashic Lens: +1 item bonus to Recall Knowledge checks with the skill
+                you choose for the spell that you cast with Database Scan."
+    - grade: ITEM_GRADE_TACTICAL
+      level: 9
+      price:
+        credits: 5555
+      effects:
+        - id: recall-knowledge
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.akashic-lens
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SKILLS
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Akashic Lens: +1 item bonus to Recall Knowledge checks with the skill
+                you choose for the spell that you cast with Database Scan."
+    - grade: ITEM_GRADE_ADVANCED
+      level: 15
+      price:
+        credits: 55555
+      effects:
+        - id: recall-knowledge
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.akashic-lens
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SKILLS
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Akashic Lens: +2 item bonus to Recall Knowledge checks with the skill
+                you choose for the spell that you cast with Database Scan."

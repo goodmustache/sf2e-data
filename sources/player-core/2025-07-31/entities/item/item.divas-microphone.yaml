@@ -1,0 +1,130 @@
+id: item.divas-microphone
+name: Diva’s Microphone
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      It functions as both a microphone and speaker, amplifying your voice loud
+      enough for you to be heard clearly by all listeners up to 500 feet away,
+      even if other ambient noise would otherwise block the sound. This doesn’t
+      increase the range or area of other auditory or linguistic effects, and
+      physical barriers such as walls still block or muffle your voice as
+      normal. The diva’s microphone grants a +1 item bonus to Performance checks
+      attempted with it.
+
+
+      Activate—Grand Finale [two-actions] (auditory) Frequency once per 10
+      minutes; Effect Your song reaches an eardrum-bursting climax as you cast a
+      1st-rank sonic scream originating from your space (DC 18).
+
+
+      - Type commercial; Level 4; Price 750 credits
+
+
+      - Type tactical; Level 10; Price 9,500 credits
+
+        The item bonus is +2, and the sonic scream spell is 4th rank (DC 27).
+
+      - Type advanced; Level 18; Price 190,400 credits
+
+        The item bonus is +3, and the sonic scream spell is 8th rank (DC 38).
+    page: 283
+item:
+  level: 4
+  price:
+    credits: 750
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 4
+      price:
+        credits: 750
+      effects:
+        - id: performance
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.divas-microphone
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_HELD
+                - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Diva’s Microphone: +1 item bonus to Performance checks you attempt
+                with the microphone."
+    - grade: ITEM_GRADE_TACTICAL
+      level: 10
+      price:
+        credits: 9500
+      effects:
+        - id: performance
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.divas-microphone
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_HELD
+                - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Diva’s Microphone: +2 item bonus to Performance checks you attempt
+                with the microphone."
+    - grade: ITEM_GRADE_ADVANCED
+      level: 18
+      price:
+        credits: 190400
+      effects:
+        - id: performance
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.divas-microphone
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_HELD
+                - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Diva’s Microphone: +3 item bonus to Performance checks you attempt
+                with the microphone."

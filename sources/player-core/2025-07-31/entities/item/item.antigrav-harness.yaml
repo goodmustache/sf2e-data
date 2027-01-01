@@ -1,0 +1,527 @@
+id: item.antigrav-harness
+name: Antigrav Harness
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +1 item bonus to Acrobatics checks, and you aren’t off-guard or
+      clumsy while untethered in zero-g.
+
+
+      Activate—Gravity Alteration [one-action] (manipulate) Effect You treat
+      gravity as being one step higher or lower (for example, zero-g becomes low
+      gravity, low gravity becomes standard, standard gravity becomes high
+      gravity, and high gravity becomes extreme gravity, or vice versa). This
+      only affects you, your gear, and your movement and lasts until the end of
+      your next turn.
+
+
+      - Type commercial; Level 6; Price 2,100 credits
+
+
+      - Type tactical; Level 12; Price 16,500 credits
+
+        The item bonus is +2, and Gravity Alteration lasts 1 minute.
+
+      - Type advanced; Level 18; Price 220,600 credits
+
+        The item bonus is +3, and Gravity Alteration lasts 1 minute and can lower or raise the gravity level by up to two steps.
+    page: 283
+item:
+  level: 6
+  price:
+    credits: 2100
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  usage: worn garment
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 6
+      price:
+        credits: 2100
+      effects:
+        - id: acrobatics
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 1
+        - id: zero-g
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AC
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Antigrav Harness: you aren’t off-guard or clumsy while untethered in
+                zero-g."
+        - id: zero-g-reflex
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: reflex
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-acrobatics
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-piloting
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.piloting
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-stealth
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-thievery
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.thievery
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-ranged
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_ATTACK
+              weapon:
+                range: WEAPON_RANGE_RANGED
+                includeUnarmed: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+    - grade: ITEM_GRADE_TACTICAL
+      level: 12
+      price:
+        credits: 16500
+      effects:
+        - id: acrobatics
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 2
+        - id: zero-g
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AC
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Antigrav Harness: you aren’t off-guard or clumsy while untethered in
+                zero-g."
+        - id: zero-g-reflex
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: reflex
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-acrobatics
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-piloting
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.piloting
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-stealth
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-thievery
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.thievery
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-ranged
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_ATTACK
+              weapon:
+                range: WEAPON_RANGE_RANGED
+                includeUnarmed: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+    - grade: ITEM_GRADE_ADVANCED
+      level: 18
+      price:
+        credits: 220600
+      effects:
+        - id: acrobatics
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 3
+        - id: zero-g
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AC
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Antigrav Harness: you aren’t off-guard or clumsy while untethered in
+                zero-g."
+        - id: zero-g-reflex
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: reflex
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-acrobatics
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-piloting
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.piloting
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-stealth
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-thievery
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.thievery
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."
+        - id: zero-g-ranged
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.antigrav-harness
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_ATTACK
+              weapon:
+                range: WEAPON_RANGE_RANGED
+                includeUnarmed: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: "Antigrav Harness: you aren’t clumsy while untethered in zero-g."

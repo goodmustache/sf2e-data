@@ -1,0 +1,245 @@
+id: item.pain-journal
+name: Pain Journal
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 285
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      After spending 1 day writing in your pain journal, select Diplomacy,
+      Intimidation, or Performance. Once a skill is selected for a pain journal,
+      it can’t be changed. Reading directly from the journal harnesses your
+      painful memories, projects your emotions, and gives you a +1 item bonus to
+      checks using the selected skill.
+
+
+      Activate—Painful Memory [two-actions] (manipulate) Frequency once per day;
+      Effect You recite a poem of utter anguish to spread your misery to another
+      creature, casting a 3rd-rank share pain (DC 23).
+
+
+      - Type commercial; Level 7; Price 3,333 credits
+
+
+      - Type tactical; Level 15; Price 66,666 credits
+
+        The item bonus is +2, and the share pain spell is 7th rank (DC 34).
+    page: 285
+item:
+  level: 7
+  price:
+    credits: 3333
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 2
+  usage: held in 2 hands
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 7
+      price:
+        credits: 3333
+      effects:
+        - id: skill
+          activation: ACTIVATION_PASSIVE
+          choiceSet:
+            id: skill
+            prompt: Choose the skill of the pain journal
+            count:
+              constant: 1
+            optionList:
+              options:
+                - id: diplomacy
+                  label: Diplomacy
+                - id: intimidation
+                  label: Intimidation
+                - id: performance
+                  label: Performance
+        - id: diplomacy
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: skill
+                    value: diplomacy
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.pain-journal
+                      grades:
+                        - ITEM_GRADE_COMMERCIAL
+                    states:
+                      - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.diplomacy
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Pain Journal: +1 item bonus while you read directly from the
+                journal."
+        - id: intimidation
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: skill
+                    value: intimidation
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.pain-journal
+                      grades:
+                        - ITEM_GRADE_COMMERCIAL
+                    states:
+                      - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.intimidation
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Pain Journal: +1 item bonus while you read directly from the
+                journal."
+        - id: performance
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: skill
+                    value: performance
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.pain-journal
+                      grades:
+                        - ITEM_GRADE_COMMERCIAL
+                    states:
+                      - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Pain Journal: +1 item bonus while you read directly from the
+                journal."
+    - grade: ITEM_GRADE_TACTICAL
+      level: 15
+      price:
+        credits: 66666
+      effects:
+        - id: skill
+          activation: ACTIVATION_PASSIVE
+          choiceSet:
+            id: skill
+            prompt: Choose the skill of the pain journal
+            count:
+              constant: 1
+            optionList:
+              options:
+                - id: diplomacy
+                  label: Diplomacy
+                - id: intimidation
+                  label: Intimidation
+                - id: performance
+                  label: Performance
+        - id: diplomacy
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: skill
+                    value: diplomacy
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.pain-journal
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.diplomacy
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Pain Journal: +2 item bonus while you read directly from the
+                journal."
+        - id: intimidation
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: skill
+                    value: intimidation
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.pain-journal
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.intimidation
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Pain Journal: +2 item bonus while you read directly from the
+                journal."
+        - id: performance
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: skill
+                    value: performance
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.pain-journal
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WIELDED
+          activation: ACTIVATION_WHILE_INVESTED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Pain Journal: +2 item bonus while you read directly from the
+                journal."
