@@ -1,0 +1,17 @@
+targetId: class-feature.ready-arms
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 12: the Interact is a free action."
+errataRef: p. 105
+entity:
+  id: class-feature.ready-arms
+  text:
+    - origin: TEXT_ORIGIN_ORIGINAL
+      markdown: "Action cost: [one-action] to [two-actions]"
+      page: 105
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        You and all allies within 30 feet can Interact to draw, Switch Hands, or swap weapons as a free action.
+
+        Lead by Example If you used two actions, you can Strike, Area Fire, or Auto-Fire with a weapon you drew or swapped to (including by changing active set of hands). If your Strike hits or if a target failed its save against your Area Fire or Auto-Fire, one ally can make a Strike against the same target as a reaction.
+      page: 105

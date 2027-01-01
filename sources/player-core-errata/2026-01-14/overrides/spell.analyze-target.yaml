@@ -1,0 +1,34 @@
+targetId: spell.analyze-target
+op: OVERRIDE_OP_PATCH
+reason: Errata item 60 makes the bonus a status bonus at every rank.
+fieldMask: text
+errataRef: pp. 314–315
+entity:
+  id: spell.analyze-target
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Range 30 feet; Targets 1 creature
+
+
+        Duration 1 hour
+
+
+        You focus on the target, gathering data as magical holograms display
+        information. When the casting is complete, you learn biometric
+        information about the target, including its fingerprints, medical
+        conditions, and other basic physiological information. You or anyone you
+        advise about the analysis gains a +1 status bonus to checks to
+        Impersonate the creature, to Treat Wounds on the creature, and to Recall
+        Knowledge about it. If the target is illusory or under the effects of
+        illusion magic, you detect this only if the effect’s rank is lower than
+        the rank of your analyze target spell.
+
+
+        Heightened (3rd) The status bonus increases to +2, and you can target up
+        to 10 creatures.
+
+
+        Heightened (6th) The status bonus increases to +3, and you can target
+        any number of creatures.
+      page: 314

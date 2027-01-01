@@ -1,0 +1,19 @@
+targetId: deity.lao-shu-po
+op: OVERRIDE_OP_PATCH
+reason: Errata item 5 lowers the rank of the third cleric spell to 3.
+fieldMask: deity.spells
+errataRef: p. 37
+entity:
+  id: deity.lao-shu-po
+  deity:
+    spells:
+      - spellId: spell.summon-animal
+        rank: 1
+        note:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: Summons only a rodent.
+          page: 37
+      - spellId: spell.knock
+        rank: 2
+      - spellId: spell.veil-of-privacy
+        rank: 3

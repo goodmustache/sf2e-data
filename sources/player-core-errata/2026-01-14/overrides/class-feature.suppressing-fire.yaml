@@ -1,0 +1,20 @@
+targetId: class-feature.suppressing-fire
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 31: the attack itself needs the area trait, not the weapon."
+errataRef: p. 152
+entity:
+  id: class-feature.suppressing-fire
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: When you make an attack with the area trait (such as Area Fire or Auto-Fire), you use it in a manner that suppresses your targets. Enemies in the affected area who fail their save against your attack become suppressed (page 440) until the start of your next turn. A suppressed target takes a –1 circumstance penalty on attack rolls and takes a –10-foot status penalty to its Speeds. Some soldier abilities and class feats interact further with the suppressed condition.
+      page: 152
+  effects:
+    - id: suppressed
+      activation: ACTIVATION_PASSIVE
+      note:
+        selector:
+          target: SELECTOR_TARGET_AREA_DC
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: "Suppressing Fire: an enemy that fails its save against your attack with the area trait is suppressed until the start of your next turn."

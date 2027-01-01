@@ -1,0 +1,15 @@
+targetId: deity.pharasma
+op: OVERRIDE_OP_PATCH
+reason: Errata item 6 changes the 3rd-rank cleric spell and lowers the rank of the last one to 4.
+fieldMask: deity.spells
+errataRef: p. 37
+entity:
+  id: deity.pharasma
+  deity:
+    spells:
+      - spellId: spell.mindlink
+        rank: 1
+      - spellId: spell.ghostly-weapon
+        rank: 3
+      - spellId: spell.vision-of-death
+        rank: 4

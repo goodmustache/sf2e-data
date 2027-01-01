@@ -1,0 +1,14 @@
+targetId: feat.predict-outcome
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 41: the sentence printed at the top of page 172 ends this feat."
+errataRef: p. 171
+entity:
+  id: feat.predict-outcome
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You spend 10 minutes opening yourself to the mysteries of the multiverse by peering across different timelines or analyzing probability simulations. You gain the effects of augury, except you learn only about the dangers ahead; any results of “good” are instead “nothing,” and results of “mixed” are instead “bad.”
+      page: 171
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: If you’re legendary in Arcana or Occultism, you take only 1 minute to Predict Outcome.
+      page: 172

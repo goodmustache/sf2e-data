@@ -1,0 +1,14 @@
+targetId: feat.offensive-defense
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 36: the burst excludes you."
+errataRef: p. 158
+entity:
+  id: feat.offensive-defense
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        You Area Fire using your force field or shield, dealing 2d10 bludgeoning damage in a 5-foot radius burst (excluding yourself) centered on one corner of a square you occupy. This attack has the tracking +1 trait and is in the shield weapon group. A creature that fails its save is pushed back 5 feet. If you have the primary target class feature, the primary target Strike uses your force field or shield.
+
+        Special If you’re using a force field or shield that’s superior or better, the tracking trait increases to +2, or +3 if ultimate or better. Likewise, if it’s elite or better, the damage increases to 3d10, or 4d10 if paragon.
+      page: 158

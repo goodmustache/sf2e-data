@@ -1,0 +1,10 @@
+targetId: feat.starfinder-field-agent-dedication
+op: OVERRIDE_OP_PATCH
+reason: Errata item 46 removes the multiclass trait.
+fieldMask: traits
+errataRef: p. 181
+entity:
+  id: feat.starfinder-field-agent-dedication
+  traits:
+    - name: archetype
+    - name: dedication

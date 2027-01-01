@@ -1,0 +1,46 @@
+targetId: class-feature.focused
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 26: the feature covers Will saves too."
+errataRef: p. 130
+entity:
+  id: class-feature.focused
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: When you roll a success on a Reflex or Will save against your mark, you get a critical success instead.
+      page: 130
+  effects:
+    - id: reflex
+      activation: ACTIVATION_PASSIVE
+      when:
+        compare:
+          lhs:
+            ref:
+              kind: REF_KIND_LEVEL
+          op: COMPARE_OP_LT
+          rhs:
+            constant: 7
+      note:
+        selector:
+          target: SELECTOR_TARGET_SAVE
+          key: reflex
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: "Focused: when you roll a success on a Reflex or Will save against your mark, you get a critical success instead."
+    - id: will
+      activation: ACTIVATION_PASSIVE
+      when:
+        compare:
+          lhs:
+            ref:
+              kind: REF_KIND_LEVEL
+          op: COMPARE_OP_LT
+          rhs:
+            constant: 17
+      note:
+        selector:
+          target: SELECTOR_TARGET_SAVE
+          key: will
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: "Focused: when you roll a success on a Reflex or Will save against your mark, you get a critical success instead."

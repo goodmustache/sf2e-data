@@ -1,0 +1,11 @@
+targetId: spell.cairn-form
+op: OVERRIDE_OP_PATCH
+reason: Errata item 62 makes the spell take two actions.
+fieldMask: spell.cast
+errataRef: p. 318
+entity:
+  id: spell.cairn-form
+  spell:
+    cast:
+      kind: ACTION_KIND_ACTIONS
+      actions: 2

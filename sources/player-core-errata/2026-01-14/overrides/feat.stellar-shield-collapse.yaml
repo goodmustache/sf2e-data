@@ -1,0 +1,10 @@
+targetId: feat.stellar-shield-collapse
+op: OVERRIDE_OP_PATCH
+fieldMask: feat.actionCost
+reason: "Errata item 30: the feat is a free action."
+errataRef: p. 148
+entity:
+  id: feat.stellar-shield-collapse
+  feat:
+    actionCost:
+      kind: ACTION_KIND_FREE

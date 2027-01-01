@@ -1,0 +1,94 @@
+targetId: subclass.elemental
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 20: absolute zero is marked with the asterisk too, so its trait and damage type follow the epiphany."
+errataRef: p. 120
+entity:
+  id: subclass.elemental
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You gain the Shield Block general feat.
+      page: 120
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown: The connection spells marked \* are *wall of fire* and *absolute zero*.
+      page: 120
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: \*Replace the elemental trait and damage type with the trait and damage type of your active elemental weapon or elemental barrier epiphany spells.
+      page: 120
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        Harmony When you Transfer Vitality, choose an elemental trait: air, earth, fire, metal, water, or wood. If one or more of your elemental epiphanies are active, you must select the elemental trait you chose as part of casting those spells. Until the end of their next turn, the target’s next Strike deals damage based on the chosen trait (your choice), rather than its typical damage type: electricity or sonic for air, bludgeoning or piercing for earth, acid or slashing for metal, fire for fire, bludgeoning or cold for water, or piercing or poison for wood.
+
+        Perfect Harmony During your daily preparations, choose an elemental trait (as listed in harmony). You gain resistance equal to half your level to both damage types associated with the element you selected. If you chose fire, you additionally gain resistance to cold. Whenever you heal a bonded ally with Transfer Vitality, the target gains these resistances until the beginning of your next turn.
+      page: 120
+  effects:
+    - id: skill
+      activation: ACTIVATION_PASSIVE
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.nature
+        rank: PROFICIENCY_RANK_TRAINED
+        onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+    - id: tradition
+      activation: ACTIVATION_PASSIVE
+      modifySpellcasting:
+        match:
+          entryIds:
+            - mystic
+            - mystic-focus
+        traditionId: tradition.primal
+    - id: spells
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.mystic
+      activation: ACTIVATION_PASSIVE
+      grantSpells:
+        entry:
+          entryId: mystic
+        spells:
+          - spellId: spell.recharge-weapon
+          - spellId: spell.shifting-surge
+            rank: 1
+          - spellId: spell.resist-energy
+            rank: 2
+          - spellId: spell.levitate
+            rank: 3
+          - spellId: spell.wall-of-fire
+            rank: 4
+            note:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: Its elemental trait and damage type are those of your active elemental weapon or elemental barrier.
+          - spellId: spell.elemental-form
+            rank: 5
+          - spellId: spell.promession
+            rank: 6
+          - spellId: spell.absolute-zero
+            rank: 7
+            note:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: Its elemental trait and damage type are those of your active elemental weapon or elemental barrier.
+          - spellId: spell.earthquake
+            rank: 8
+          - spellId: spell.falling-stars
+            rank: 9
+    - id: initial-epiphany
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.mystic
+      activation: ACTIVATION_PASSIVE
+      grantSpells:
+        entry:
+          entryId: mystic-focus
+        spells:
+          - spellId: spell.elemental-weapon
+    - id: shield-block
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.mystic
+      activation: ACTIVATION_PASSIVE
+      grantEntity:
+        entityId: feat.shield-block

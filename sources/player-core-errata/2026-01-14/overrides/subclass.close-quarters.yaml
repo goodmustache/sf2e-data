@@ -1,0 +1,28 @@
+targetId: subclass.close-quarters
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 33: treating the melee weapon as an area weapon is a choice and says where the burst is centered."
+errataRef: p. 153
+entity:
+  id: subclass.close-quarters
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: As long as you’re wielding a two-handed melee weapon, you meet the requirements for soldier feats that require an area weapon. When using a soldier feat, you can treat any two-handed melee weapon you’re wielding as having the area (burst 5 feet), allowing you to area fire with the weapon centering the burst on a corner of a square you occupy, and you are unaffected by attacks with that weapon. You can make a melee Strike with a two-handed melee weapon instead of a ranged Strike with primary target or any soldier feat. In addition, you gain the Whirling Swipe feat (page 155).
+      page: 153
+  effects:
+    - id: whirling-swipe
+      activation: ACTIVATION_PASSIVE
+      grantEntity:
+        entityId: feat.whirling-swipe
+        ignorePrerequisites: true
+    - id: soldier-feats
+      activation: ACTIVATION_PASSIVE
+      note:
+        selector:
+          target: SELECTOR_TARGET_STRIKE_ATTACK
+          weapon:
+            range: WEAPON_RANGE_MELEE
+            hands: 2
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: "Close Quarters: when you use a soldier feat, you can treat this weapon as having area (burst 5 feet) and Area Fire with it, centering the burst on a corner of a square you occupy. You’re unaffected by attacks with it. It meets the requirements of soldier feats that need an area weapon. You can make a melee Strike with it instead of a ranged Strike with primary target or any soldier feat."

@@ -1,0 +1,13 @@
+targetId: spell.vital-rebirth
+op: OVERRIDE_OP_PATCH
+reason: Errata item 70 adds the healing trait.
+fieldMask: traits
+errataRef: p. 376
+entity:
+  id: spell.vital-rebirth
+  traits:
+    - name: focus
+    - name: healing
+    - name: manipulate
+    - name: mystic
+    - name: vitality

@@ -1,0 +1,14 @@
+targetId: spell.vitality-nova
+op: OVERRIDE_OP_PATCH
+reason: Errata item 69 adds the healing trait.
+fieldMask: traits
+errataRef: p. 376
+entity:
+  id: spell.vitality-nova
+  traits:
+    - name: concentrate
+    - name: focus
+    - name: healing
+    - name: manipulate
+    - name: mystic
+    - name: vitality

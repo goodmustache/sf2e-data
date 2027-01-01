@@ -1,0 +1,18 @@
+targetId: feat.radiant-zone
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 39: the word missing from the sentence on the save is added."
+errataRef: p. 172
+entity:
+  id: feat.radiant-zone
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        The area of your quantum field becomes bright light. Creatures who begin their turn in your quantum field must attempt a Fortitude save against your class DC; creatures with light blindness treat their result as one step worse.
+
+        Success The creature is unaffected.
+
+        Failure The creature is dazzled for 1 round.
+
+        Critical Failure The creature is blinded for 1 round, then dazzled for 1 round.
+      page: 172

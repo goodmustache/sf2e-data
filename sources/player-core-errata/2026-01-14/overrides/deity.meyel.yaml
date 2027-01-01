@@ -1,0 +1,15 @@
+targetId: deity.meyel
+op: OVERRIDE_OP_PATCH
+reason: Errata item 4 lowers the ranks of the second and third cleric spells to 3 and 6.
+fieldMask: deity.spells
+errataRef: p. 37
+entity:
+  id: deity.meyel
+  deity:
+    spells:
+      - spellId: spell.sonic-scream
+        rank: 1
+      - spellId: spell.lightning-bolt
+        rank: 3
+      - spellId: spell.chain-lightning
+        rank: 6

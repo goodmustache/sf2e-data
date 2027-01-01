@@ -1,0 +1,46 @@
+targetId: item.phase-cutlass
+op: OVERRIDE_OP_PATCH
+reason: Errata item 50 replaces the deadly trait with agile and finesse.
+fieldMask: traits,item.weapon.modes
+errataRef: p. 264
+entity:
+  id: item.phase-cutlass
+  traits:
+    - name: agile
+    - name: analog
+    - name: finesse
+    - name: modular
+      value: S and analog, or V, powered, and tech
+    - name: sweep
+  item:
+    weapon:
+      category: WEAPON_CATEGORY_MARTIAL
+      modes:
+        - id: slashing
+          label: Slashing
+          damage:
+            dice: 1
+            die: 6
+            damageTypeId: damage-type.slashing
+          traits:
+            - name: agile
+            - name: analog
+            - name: finesse
+            - name: modular
+              value: S and analog, or V, powered, and tech
+            - name: sweep
+        - id: void
+          label: Void
+          damage:
+            dice: 1
+            die: 6
+            damageTypeId: damage-type.void
+          traits:
+            - name: agile
+            - name: analog
+            - name: finesse
+            - name: modular
+              value: S and analog, or V, powered, and tech
+            - name: sweep
+            - name: powered
+            - name: tech

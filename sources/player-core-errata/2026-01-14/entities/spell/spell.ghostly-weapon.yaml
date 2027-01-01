@@ -1,0 +1,31 @@
+id: spell.ghostly-weapon
+name: Ghostly Weapon
+spell:
+  rank: 3
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Traditions arcane, occult
+
+      Range touch; Targets 1 weapon that is either unattended or wielded by you or a willing ally
+
+      Duration 5 minutes
+
+      The target weapon becomes translucent and ghostly, and it can affect material and incorporeal creatures and objects. It gains the effects of the ghost touch property rune (GM Core 238), meaning it is magical if it wasn’t already, is especially effective against incorporeal creatures, and can be wielded by a corporeal or incorporeal creature.
+    page: 333
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: The page number refers to Pathfinder GM Core.
+    page: 333
+provenance:
+  sourceId: player-core-errata
+  releaseDate: "2026-01-14"
+  printedIn: pathfinder-player-core
+  page: 333

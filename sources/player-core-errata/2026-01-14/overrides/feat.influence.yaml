@@ -1,0 +1,10 @@
+targetId: feat.influence
+op: OVERRIDE_OP_PATCH
+fieldMask: traits
+reason: "Errata item 16: the feat has the fortune trait."
+errataRef: p. 110
+entity:
+  id: feat.influence
+  traits:
+    - name: envoy
+    - name: fortune

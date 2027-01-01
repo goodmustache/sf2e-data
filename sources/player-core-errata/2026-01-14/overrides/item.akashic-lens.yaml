@@ -1,0 +1,30 @@
+targetId: item.akashic-lens
+op: OVERRIDE_OP_PATCH
+reason: Errata item 58 makes the tactical grade cast the spell at 4th rank.
+fieldMask: text
+errataRef: p. 283
+entity:
+  id: item.akashic-lens
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        It grants you a +1 item bonus to Recall Knowledge checks with the skill
+        chosen when you use Database Scan.
+
+
+        Activate—Database Scan [two-actions] (concentrate) Frequency once per 10
+        minutes; Effect The lens casts a 1st-rank Akashic download that uses the
+        lens instead of a comm unit.
+
+
+        - Type commercial; Level 3; Price 555 credits
+
+
+        - Type tactical; Level 9; Price 5,555 credits
+
+          The Akashic download spell is 4th rank.
+
+        - Type advanced; Level 15; Price 55,555 credits
+
+          The item bonus is +2, and the Akashic download spell is 4th rank.
+      page: 283

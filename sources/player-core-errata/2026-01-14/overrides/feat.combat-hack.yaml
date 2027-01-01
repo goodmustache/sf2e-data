@@ -1,0 +1,28 @@
+targetId: feat.combat-hack
+op: OVERRIDE_OP_PATCH
+reason: Errata item 47 drops the duration of the glitching condition from both
+  successes.
+fieldMask: text
+errataRef: p. 217
+entity:
+  id: feat.combat-hack
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Attempt a Computers check to Hack an adjacent creature, hazard, or item
+        with the tech trait. The DC is equal to the creature, item, or hazard’s
+        Fortitude DC, or the Fortitude DC of the creature attending the object.
+        If the target is an unattended object, the GM sets the DC for the check
+        based on the item’s level. The target is temporarily immune to your
+        attempts to Combat Hack it for 10 minutes.
+
+
+        Critical Success The target becomes glitching 2.
+
+
+        Success The target becomes glitching 1.
+
+
+        Critical Failure If the target has the glitching condition, reduce the
+        value of its glitching condition by 1.
+      page: 217

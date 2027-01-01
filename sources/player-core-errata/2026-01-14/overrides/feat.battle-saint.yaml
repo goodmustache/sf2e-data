@@ -1,0 +1,48 @@
+targetId: feat.battle-saint
+op: OVERRIDE_OP_PATCH
+reason: Errata item 9 replaces both innate spells. Their rank, tradition and uses stay as printed.
+fieldMask: text,effects
+errataRef: p. 77
+entity:
+  id: feat.battle-saint
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You can cast rocket dash and haste as 7th-rank divine innate spells once per day each.
+      page: 77
+  effects:
+    - id: rocket-dash-casting
+      activation: ACTIVATION_PASSIVE
+      grantSpellcasting:
+        id: battle-saint
+        traditionId: tradition.divine
+        kind: SPELLCASTING_KIND_INNATE
+        slots:
+          - rank: 7
+            count:
+              constant: 1
+    - id: rocket-dash
+      activation: ACTIVATION_PASSIVE
+      grantSpells:
+        entry:
+          entryId: battle-saint
+        spells:
+          - spellId: spell.rocket-dash
+            rank: 7
+    - id: haste-casting
+      activation: ACTIVATION_PASSIVE
+      grantSpellcasting:
+        id: battle-saint-haste
+        traditionId: tradition.divine
+        kind: SPELLCASTING_KIND_INNATE
+        slots:
+          - rank: 7
+            count:
+              constant: 1
+    - id: haste
+      activation: ACTIVATION_PASSIVE
+      grantSpells:
+        entry:
+          entryId: battle-saint-haste
+        spells:
+          - spellId: spell.haste
+            rank: 7

@@ -1,0 +1,11 @@
+targetId: feat.ready-reload
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 34: the feat gives two Interacts to reload instead of a lower reload cost."
+errataRef: p. 155
+entity:
+  id: feat.ready-reload
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You Interact to reload your weapon twice. Unlike most Interact actions, you don’t need a free hand to reload your ranged weapon in this way.
+      page: 155

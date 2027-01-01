@@ -1,0 +1,14 @@
+targetId: item.rotating-pistol
+op: OVERRIDE_OP_PATCH
+reason: Errata item 55 gives the damage its type.
+fieldMask: item.weapon.damage
+errataRef: p. 266
+entity:
+  id: item.rotating-pistol
+  item:
+    weapon:
+      category: WEAPON_CATEGORY_MARTIAL
+      damage:
+        dice: 1
+        die: 6
+        damageTypeId: damage-type.piercing

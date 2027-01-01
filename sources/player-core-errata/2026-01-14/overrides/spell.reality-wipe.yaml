@@ -1,0 +1,26 @@
+targetId: spell.reality-wipe
+op: OVERRIDE_OP_PATCH
+reason: Errata item 71 raises the damage and adds a heightened effect.
+fieldMask: text
+errataRef: p. 379
+entity:
+  id: spell.reality-wipe
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        You reset reality within your quantum field, purging the area of all
+        forms of data. All written information and computer data in the area is
+        subject to the effects of delete. You attempt to counteract any spell
+        whose area or targets are in your quantum field, as dispel magic. If the
+        counteract attempt succeeds, it prevents only the portion of the spell
+        inside your quantum field (so if the spell also has targets outside your
+        quantum field, or part of its area is beyond your quantum field, those
+        targets or that area are affected normally).
+
+
+        Creatures in your quantum field take 10d6 spirit damage (basic Will
+        save). Creatures who critically fail are stupefied 2 for 1 minute.
+
+
+        Heightened (+1) This spell does an additional 2d6 spirit damage.
+      page: 379

@@ -1,0 +1,7 @@
+targetId: feat.scattering-fire
+op: OVERRIDE_OP_PATCH
+fieldMask: feat.actionCost
+reason: "Errata item 37: the feat has no action cost of its own."
+errataRef: p. 160
+entity:
+  id: feat.scattering-fire

@@ -1,0 +1,27 @@
+targetId: item.battery
+op: OVERRIDE_OP_PATCH
+reason: Errata item 74 lets a battery be recharged before it is empty.
+fieldMask: text
+errataRef: p. 432
+entity:
+  id: item.battery
+  text:
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown:
+        A battery holds 10 charges at commercial grade, 20 at tactical, 40 at
+        advanced, 60 at superior and 100 at elite.
+      page: 267
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown:
+        It powers a weapon whose magazine is given in charges. Such a weapon
+        takes batteries of its own grade or lower and then holds as many charges
+        as the battery does.
+      page: 254
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown:
+        It also powers a melee weapon with the powered trait. Such a weapon
+        comes with a commercial battery installed and uses 1 charge per day.
+      page: 256
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown: A battery can be recharged, which takes 1 minute at a charging station.
+      page: 432

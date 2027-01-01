@@ -1,0 +1,17 @@
+targetId: item.assassin-rifle
+op: OVERRIDE_OP_PATCH
+reason: Errata item 54 replaces the fatal trait with deadly and adds breakdown.
+fieldMask: traits
+errataRef: p. 266
+entity:
+  id: item.assassin-rifle
+  traits:
+    - name: analog
+    - name: backstabber
+    - name: breakdown
+    - name: deadly
+      value: d10
+    - name: kickback
+    - name: unwieldy
+    - name: volley
+      value: "30"

@@ -1,0 +1,57 @@
+targetId: spell.phantasmal-minion
+op: OVERRIDE_OP_PATCH
+reason: Errata item 65 corrects the name of ghost killer in the minion's resistances.
+fieldMask: text
+errataRef: p. 350
+entity:
+  id: spell.phantasmal-minion
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Range 60 feet
+
+
+        Defense Will; Duration 1 minute
+
+
+        You summon a phantasmal minion (see the sidebar on page 350). The minion
+        is roughly the shape of a humanoid. You can choose to have it be
+        invisible or have an ephemeral appearance, but it’s obviously a magical
+        effect, not a real creature.
+      page: 351
+    - origin: TEXT_ORIGIN_PARAPHRASE
+      markdown:
+        The phantasmal minion is a Medium creature of level –1 with the force
+        and mindless traits.
+      page: 350
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Perception +0; darkvision
+
+
+        Languages none (understands its creator)
+
+
+        Skills Stealth +8
+
+
+        Str –4, Dex +2, Con +0, Int –5, Wis +0, Cha +0
+
+
+        Force Body A phantasmal minion’s body is made of magical force. It can’t
+        use attack actions. Though it has no physical weight, it can move and
+        use Interact actions to do things such as fetch objects, open unstuck or
+        unlocked doors, hold chairs, and clean. It can’t pass through solid
+        objects.
+
+
+        AC 13; Fort +0, Ref +4, Will +0
+
+
+        HP 4; Immunities disease, mental, non-magical attacks, paralysis,
+        poison, precision, spirit, unconscious; Resistances all damage 5 (except
+        force or ghost killer)
+
+
+        Speed fly 30 feet
+      page: 350

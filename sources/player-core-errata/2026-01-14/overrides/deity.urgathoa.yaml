@@ -1,0 +1,15 @@
+targetId: deity.urgathoa
+op: OVERRIDE_OP_PATCH
+reason: Errata item 7 changes the first two cleric spells and raises the rank of the last one to 7.
+fieldMask: deity.spells
+errataRef: p. 38
+entity:
+  id: deity.urgathoa
+  deity:
+    spells:
+      - spellId: spell.goblin-pox
+        rank: 1
+      - spellId: spell.false-vitality
+        rank: 2
+      - spellId: spell.mask-of-terror
+        rank: 7

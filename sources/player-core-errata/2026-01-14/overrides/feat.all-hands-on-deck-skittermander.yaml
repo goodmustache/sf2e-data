@@ -1,0 +1,15 @@
+targetId: feat.all-hands-on-deck-skittermander
+op: OVERRIDE_OP_PATCH
+reason: >-
+  Errata item 8 limits the skittermander feat to one use a day. It names page 57, which has the
+  kasatha feat of the same name; see
+  https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-084.
+fieldMask: feat.frequency
+errataRef: p. 57
+entity:
+  id: feat.all-hands-on-deck-skittermander
+  feat:
+    frequency:
+      origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: once per day
+      page: 73

@@ -1,0 +1,19 @@
+targetId: deity.the-newborn
+op: OVERRIDE_OP_PATCH
+reason: Errata item 2 replaces the void domain with the nothingness domain.
+fieldMask: text
+errataRef: pp. 36–38
+entity:
+  id: deity.the-newborn
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Divine Font harm or heal
+
+
+        Domains change (Divine Mysteries), destruction, disorientation (Divine
+        Mysteries), nothingness (Divine Mysteries)
+
+
+        Favored Weapon aucturnite chakram
+      page: 37
