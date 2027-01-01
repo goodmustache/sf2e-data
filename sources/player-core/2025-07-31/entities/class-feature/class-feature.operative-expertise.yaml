@@ -1,0 +1,23 @@
+id: class-feature.operative-expertise
+name: Operative Expertise
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for your operative class DC increases to expert.
+    page: 131
+classFeature:
+  classId: class.operative
+  level: 11
+effects:
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

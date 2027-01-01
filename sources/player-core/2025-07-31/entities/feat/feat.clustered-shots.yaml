@@ -1,0 +1,25 @@
+id: feat.clustered-shots
+name: Clustered Shots
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: fortune
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Aim, make a ranged Strike against your mark, and subtract three times your weapon’s expend from its magazine. Roll the attack twice, and use the better result. The attack ignores circumstance penalties to the attack roll and any flat check required due to the target being concealed or hidden.
+    page: 136
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a gun with at least 3 expend worth of ammunition.
+    page: 136

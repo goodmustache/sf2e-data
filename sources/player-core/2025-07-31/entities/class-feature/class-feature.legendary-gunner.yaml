@@ -1,0 +1,126 @@
+id: class-feature.legendary-gunner
+name: Legendary Gunner
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank increases to legendary with simple and martial guns, and to master with advanced guns. Your proficiency rank increases to expert with simple weapons, martial weapons, and unarmed attacks.
+    page: 131
+classFeature:
+  classId: class.operative
+  level: 13
+effects:
+  - id: simple-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_SIMPLE
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial-guns
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: subclass.striker
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_MARTIAL
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE
+  - id: melee
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.striker
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed-agile-finesse
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.striker
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE
+  - id: advanced-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_ADVANCED
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: simple
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

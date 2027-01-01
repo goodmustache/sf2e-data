@@ -1,0 +1,132 @@
+id: feat.bullet-fever
+name: Bullet Fever
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Instead of being knocked out, you’re reduced to 1 Hit Point, gain a number of temporary Hit Points equal to your half you level for 1 minute, increase your wounded value by 1, and enter a frenzy that lasts for 1 minute. You can’t voluntarily end your frenzy. While in a frenzy caused by Bullet Fever, you’re affected as follows.
+
+      - You automatically apply precision damage to all targets as though you were Aiming.
+      - You take a –1 circumstance penalty to AC.
+      - You take a –1 circumstance penalty to Will saves.
+      - You can’t take actions that don’t have the attack or move traits except to Reload your weapons.
+
+      When Bullet Fever ends, you lose any remaining temporary Hit Points from Bullet Fever.
+    page: 136
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 136
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You take damage that would reduce you to 0 Hit Points.
+    page: 136
+effects:
+  - id: frenzy
+    activation: ACTIVATION_TOGGLED
+    label: Bullet Fever
+    toggleId: frenzy
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: During the frenzy of Bullet Fever, you automatically apply precision damage to all targets as though you were Aiming.
+  - id: striker-melee
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: frenzy
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: During the frenzy of Bullet Fever, you automatically apply precision damage to all targets as though you were Aiming.
+  - id: striker-unarmed
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: frenzy
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: During the frenzy of Bullet Fever, you automatically apply precision damage to all targets as though you were Aiming.
+  - id: ac
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_TOGGLE_ACTIVE
+        value: frenzy
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_AC
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: -1
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_TOGGLE_ACTIVE
+        value: frenzy
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: -1

@@ -1,0 +1,28 @@
+id: feat.grazing-shot
+name: Grazing Shot
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: flourish
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Make a ranged Strike with your gun against your mark. It gains the following failure effect.
+
+      Failure Your attack deals minimum damage to the target. (Calculate this damage as if every die you would roll has a result of 1.)
+    page: 135
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a mark.
+    page: 135

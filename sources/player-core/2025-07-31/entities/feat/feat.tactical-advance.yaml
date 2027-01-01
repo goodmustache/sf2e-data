@@ -1,0 +1,27 @@
+id: feat.tactical-advance
+name: Tactical Advance
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+traits:
+  - name: flourish
+  - name: operative
+  - name: move
+  - name: traversal
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Stride up to your Speed. This movement doesn’t trigger reactions.
+    page: 132
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You aren’t encumbered.
+    page: 131

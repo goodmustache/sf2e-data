@@ -1,0 +1,24 @@
+id: feat.line-em-up
+name: Line ’Em Up
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a ranged Strike with your gun against a target within your first range increment. Apply this attack against all creatures in a straight line between you and your target. This attack ignores any lesser cover the targets would provide one another. Roll damage only once, and apply it to each creature you hit. Line ’Em Up counts as two attacks for your multiple attack penalty.
+    page: 135
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a gun.
+    page: 135

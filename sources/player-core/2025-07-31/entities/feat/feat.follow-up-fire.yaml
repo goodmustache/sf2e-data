@@ -1,0 +1,28 @@
+id: feat.follow-up-fire
+name: Follow-Up Fire
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: flourish
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a second ranged Strike using the weapon you’re wielding that you didn’t fire with. This Strike doesn’t count the multiple attack penalty from the prior attack but does count toward future multiple attack penalties.
+    page: 136
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per round
+    page: 136
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding two guns, and your last action was a ranged Strike that missed.
+    page: 136

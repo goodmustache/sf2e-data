@@ -1,0 +1,29 @@
+id: feat.tactical-swap
+name: Tactical Swap
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 134
+traits:
+  - name: flourish
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Switch Hands or Interact to swap your current weapon for another. Make a Strike against the required target with your newly drawn weapon.
+    page: 134
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per round
+    page: 134
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your last ranged Strike this turn missed or hit and failed to damage the target.
+    page: 134

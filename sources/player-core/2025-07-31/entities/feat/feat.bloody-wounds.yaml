@@ -1,0 +1,26 @@
+id: feat.bloody-wounds
+name: Bloody Wounds
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 132
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you critically hit your mark, you deal persistent bleed damage to your mark equal to your number of Aim damage dice.
+    page: 132
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+effects:
+  - id: bleed
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Bloody Wounds, when you critically hit your mark, you deal persistent bleed damage to your mark equal to your number of Aim damage dice.

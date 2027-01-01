@@ -1,0 +1,45 @@
+id: feat.stop-them-in-their-tracks
+name: Stop Them in Their Tracks
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 132
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You attempt to Demoralize your mark. This check doesn’t take the –4 circumstance penalty if the target doesn’t share a language with you. On a critical success, your mark is also immobilized for 1 round.
+    page: 133
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 132
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’ve Aimed at a target.
+    page: 133
+effects:
+  - id: demoralize
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use Stop Them in Their Tracks to Demoralize your mark, you don’t take the –4 circumstance penalty for not sharing a language with it.

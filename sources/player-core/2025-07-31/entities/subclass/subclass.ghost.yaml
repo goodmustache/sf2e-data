@@ -1,0 +1,108 @@
+id: subclass.ghost
+name: Ghost
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 128
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re trained in Deception. You gain a skill feat for Deception.
+    page: 128
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Exploit:"
+    page: 128
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can Aim at targets you’re undetected by as a free action.
+    page: 128
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Enhanced Exploit:"
+    page: 128
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Ghost Tap action.
+    page: 128
+subclass:
+  classId: class.operative
+  subclassKind: specialization
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: skill-feat
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    choiceSet:
+      id: skill-feat
+      prompt: Choose a skill feat for Deception
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 1
+        prerequisiteSkillId: skill.deception
+  - id: skill-feat-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      choiceId: skill-feat
+  - id: skill-feat-by-level
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    choiceSet:
+      id: skill-feat-by-level
+      prompt: Choose a skill feat for Deception
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+        prerequisiteSkillId: skill.deception
+  - id: skill-feat-by-level-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    grantEntity:
+      choiceId: skill-feat-by-level
+  - id: ghost-tap
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 9
+    grantEntity:
+      entityId: class-feature.ghost-tap

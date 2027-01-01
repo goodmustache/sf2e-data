@@ -1,0 +1,20 @@
+id: class-feature.sharpshooter
+name: Sharpshooter
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 128
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can spot a target’s weak points, letting you deal additional precision damage with most types of ranged weapons. You gain the Aim action.
+    page: 128
+classFeature:
+  classId: class.operative
+  level: 1
+effects:
+  - id: aim
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.aim

@@ -1,0 +1,406 @@
+id: class-feature.aim
+name: Aim
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 128
+traits:
+  - name: concentrate
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 128
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Requirements You’re wielding a ranged weapon that doesn’t have the area trait.
+
+      You take careful aim at a single creature that you’re aware of, designating it as your mark. Until the end of your turn, your ranged Strikes against your mark using the required ranged weapon deal an additional 1d4 precision damage and reduce the circumstance bonus to AC your mark gains from cover by 1. These benefits only apply if your mark is within your weapon’s first range increment. You can only have one mark at a time.
+
+      As your operative level increases, so does your ability to Aim. Increase the number of dice for the precision damage by one at 5th, 11th, and 17th levels. At 11th level, you reduce the circumstance bonus to AC your mark gains from cover by 2 rather than 1. At 17th level, you reduce the circumstance bonus to AC your mark gains from cover by 4 rather than 2.
+    page: 128
+classFeature:
+  classId: class.operative
+  level: 1
+effects:
+  - id: aim
+    activation: ACTIVATION_TOGGLED
+    label: Aim
+    toggleId: aim
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you Aim, reduce your mark’s circumstance bonus to AC from cover by 1 against your Strikes within your weapon’s first range increment. An operative reduces it by 2 from 11th level and by 4 from 17th level.
+  - id: striker-melee
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you Aim with this attack as a Striker, reduce your mark’s circumstance bonus to AC from cover by 1. An operative reduces it by 2 from 11th level and by 4 from 17th level.
+  - id: striker-unarmed
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you Aim with this attack as a Striker, reduce your mark’s circumstance bonus to AC from cover by 1. An operative reduces it by 2 from 11th level and by 4 from 17th level.
+  - id: damage-1d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 5
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_RANGED
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: damage-2d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 5
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 11
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_RANGED
+      extraDamage:
+        - dice: 2
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: damage-3d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 11
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 17
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_RANGED
+      extraDamage:
+        - dice: 3
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: damage-4d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 17
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_RANGED
+      extraDamage:
+        - dice: 4
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: striker-damage-1d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 5
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+          - categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: striker-damage-2d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 5
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 11
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+          - categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+      extraDamage:
+        - dice: 2
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: striker-damage-3d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 11
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 17
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+          - categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+      extraDamage:
+        - dice: 3
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: striker-damage-4d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 17
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+          - categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+      extraDamage:
+        - dice: 4
+          die: 4
+          damageTypeId: damage-type.precision

@@ -1,0 +1,151 @@
+id: subclass.sniper
+name: Sniper
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 129
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You’re trained in Stealth. You gain a skill feat for Stealth.
+
+      Exploit: You ignore the unwieldy and volley trait of guns you wield belonging to the sniper group. You gain one of the following operative feats as a bonus feat: Keep Them in Your Sights or Scope Sight.
+
+      Enhanced Exploit: If you fail your first ranged Strike against your mark using a weapon in the sniper weapon group, you Reload your sniper weapon as a free action. The Strike doesn’t count toward your multiple attack penalty.
+    page: 129
+subclass:
+  classId: class.operative
+  subclassKind: specialization
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: skill-feat
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    choiceSet:
+      id: skill-feat
+      prompt: Choose a skill feat for Stealth
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 1
+        prerequisiteSkillId: skill.stealth
+  - id: skill-feat-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      choiceId: skill-feat
+  - id: skill-feat-by-level
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    choiceSet:
+      id: skill-feat-by-level
+      prompt: Choose a skill feat for Stealth
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+        prerequisiteSkillId: skill.stealth
+  - id: skill-feat-by-level-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    grantEntity:
+      choiceId: skill-feat-by-level
+  - id: sniper-guns
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: analog
+              - name: tech
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_RANGED
+            groupIds:
+              - weapon-group.sniper
+      removeTraits:
+        - name: unwieldy
+        - name: volley
+  - id: bonus-feat
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    choiceSet:
+      id: bonus-feat
+      prompt: Choose a bonus feat
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - feat.keep-them-in-your-sights
+          - feat.scope-sight
+  - id: bonus-feat-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      choiceId: bonus-feat
+  - id: enhanced-exploit
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 9
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_RANGED
+          groupIds:
+            - weapon-group.sniper
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Sniper’s enhanced exploit: if your first ranged Strike against your mark with a weapon in the sniper group fails, you Reload that weapon as a free action, and the Strike doesn’t count toward your multiple attack penalty."

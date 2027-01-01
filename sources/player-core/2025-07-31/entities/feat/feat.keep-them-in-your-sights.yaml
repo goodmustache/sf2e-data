@@ -1,0 +1,33 @@
+id: feat.keep-them-in-your-sights
+name: Keep Them in Your Sights
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Aim, the benefits apply if your mark is within your weapon’s first or second range increment, rather than only within the first.
+    page: 131
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+effects:
+  - id: range
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Keep Them in Your Sights, the benefits of Aim apply if your mark is within your weapon’s first or second range increment, not only within the first.

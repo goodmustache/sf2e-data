@@ -1,0 +1,32 @@
+id: class-feature.weapon-specialization-operative
+name: Weapon Specialization
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You deal 2 additional damage with weapons and unarmed attacks in which you’re an expert. This damage increases to 3 if you’re a master, and 4 if you’re legendary.
+    page: 131
+classFeature:
+  classId: class.operative
+  level: 7
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 15
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Weapon specialization: +2 damage with weapons and unarmed attacks at expert rank, +3 at master, +4 at legendary. Not in the total."

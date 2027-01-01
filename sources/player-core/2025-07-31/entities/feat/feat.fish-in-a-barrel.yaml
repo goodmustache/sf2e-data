@@ -1,0 +1,20 @@
+id: feat.fish-in-a-barrel
+name: Fish in a Barrel
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Aim and then make a ranged Strike against a prone or immobilized creature not benefiting from cover. Treat a success as a critical success. If you roll a critical success, the creature is off-guard and suppressed until the beginning of your next turn.
+    page: 136
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2

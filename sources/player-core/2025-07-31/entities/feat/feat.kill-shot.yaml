@@ -1,0 +1,29 @@
+id: feat.kill-shot
+name: Kill Shot
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 137
+traits:
+  - name: flourish
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You Aim and then make a ranged Strike against your mark. If this attack is a success (but not a critical success), you deal maximum damage. Calculate this damage as if every die you would roll has a maximum result. On a critical success, roll the result normally, but if the double damage would be less than the result of a maximum damage on a normal success, use the maximum damage on the success instead.
+
+      If you spent 3 actions and your attack was a critical success, then you deal maximum damage and double the damage of that result as normal.
+    page: 137
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 2
+    maxActions: 3
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a gun.
+    page: 137

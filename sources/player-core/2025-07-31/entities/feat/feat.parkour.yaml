@@ -1,0 +1,21 @@
+id: feat.parkour
+name: Parkour
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: operative
+  - name: flourish
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Stride and Long Jump or High Jump (in any order). You must start your movement on a horizontal surface. During this movement, you can ignore difficult terrain and run up vertical surfaces, like walls, at your full Speed. If you end the Stride off the ground, you fall after taking your next action or when your turn ends, whichever comes first (though you can Grab an Edge, if applicable).
+    page: 135
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1

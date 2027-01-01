@@ -1,0 +1,96 @@
+id: subclass.infiltrator
+name: Infiltrator
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 129
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re trained in Computers. You gain a skill feat for Computers.
+    page: 129
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Exploit:"
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Sabotage action.
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "Enhanced Exploit: You can Sabotage as a free action whenever you critically hit a tech creature with a melee or ranged attack, targeting the triggering creature. You can Sabotage as a reaction whenever a tech creature or a creature using a tech weapon critically fails a melee attack roll against you, targeting the triggering creature or weapon."
+    page: 129
+subclass:
+  classId: class.operative
+  subclassKind: specialization
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: skill-feat
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    choiceSet:
+      id: skill-feat
+      prompt: Choose a skill feat for Computers
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 1
+        prerequisiteSkillId: skill.computers
+  - id: skill-feat-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      choiceId: skill-feat
+  - id: skill-feat-by-level
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    choiceSet:
+      id: skill-feat-by-level
+      prompt: Choose a skill feat for Computers
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+        prerequisiteSkillId: skill.computers
+  - id: skill-feat-by-level-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    grantEntity:
+      choiceId: skill-feat-by-level
+  - id: sabotage
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      entityId: class-feature.sabotage

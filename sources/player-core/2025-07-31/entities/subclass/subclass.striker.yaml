@@ -1,0 +1,153 @@
+id: subclass.striker
+name: Striker
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 129
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You’re trained in Athletics. You gain a skill feat for Athletics.
+
+      Exploit: You have expert proficiency with one-handed melee weapons and unarmed attacks with the agile or finesse traits instead of with martial guns. Whenever you increase your proficiency with martial guns, you instead increase your proficiency with one-handed agile and finesse melee weapons, agile and finesse unarmed attacks, and simple guns.
+
+      In addition, when you Aim, you can Aim with and apply the benefits to a one-handed melee weapon or unarmed attack with the agile or finesse trait rather than with a ranged weapon. Treat any one-handed melee weapon or unarmed attack with the agile or finesse trait as a gun for purposes of meeting the requirements of operative feats. Instead of making a ranged Strike with an operative feat, you can make a Strike with an one-handed melee weapon or unarmed attack with the agile or finesse trait.
+
+      You gain the Reactive Step reaction.
+    page: 129
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Enhanced Exploit:"
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Overwhelming Strike free action.
+    page: 129
+subclass:
+  classId: class.operative
+  subclassKind: specialization
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: skill-feat
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    choiceSet:
+      id: skill-feat
+      prompt: Choose a skill feat for Athletics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 1
+        prerequisiteSkillId: skill.athletics
+  - id: skill-feat-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      choiceId: skill-feat
+  - id: skill-feat-by-level
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    choiceSet:
+      id: skill-feat-by-level
+      prompt: Choose a skill feat for Athletics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+        prerequisiteSkillId: skill.athletics
+  - id: skill-feat-by-level-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    grantEntity:
+      choiceId: skill-feat-by-level
+  - id: melee
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reactive-step
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      entityId: class-feature.reactive-step
+  - id: overwhelming-strike
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 9
+    grantEntity:
+      entityId: class-feature.overwhelming-strike

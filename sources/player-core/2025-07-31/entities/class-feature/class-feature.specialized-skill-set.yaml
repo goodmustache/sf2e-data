@@ -1,0 +1,586 @@
+id: class-feature.specialized-skill-set
+name: Specialized Skill Set
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 130
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: At 3rd level, 7th level, and 15th level, you gain a skill feat. This feat must be for the trained skill from your operative’s specialization.
+    page: 130
+classFeature:
+  classId: class.operative
+  level: 3
+effects:
+  - id: ghost-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.ghost
+    choiceSet:
+      id: ghost-3
+      prompt: Choose a skill feat for Deception
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 3
+        prerequisiteSkillId: skill.deception
+  - id: ghost-3-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.ghost
+    grantEntity:
+      choiceId: ghost-3
+  - id: ghost-7
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.ghost
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    choiceSet:
+      id: ghost-7
+      prompt: Choose a skill feat for Deception
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 7
+        prerequisiteSkillId: skill.deception
+  - id: ghost-7-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.ghost
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    grantEntity:
+      choiceId: ghost-7
+  - id: ghost-15
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.ghost
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    choiceSet:
+      id: ghost-15
+      prompt: Choose a skill feat for Deception
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 15
+        prerequisiteSkillId: skill.deception
+  - id: ghost-15-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.ghost
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    grantEntity:
+      choiceId: ghost-15
+  - id: infiltrator-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.infiltrator
+    choiceSet:
+      id: infiltrator-3
+      prompt: Choose a skill feat for Computers
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 3
+        prerequisiteSkillId: skill.computers
+  - id: infiltrator-3-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.infiltrator
+    grantEntity:
+      choiceId: infiltrator-3
+  - id: infiltrator-7
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.infiltrator
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    choiceSet:
+      id: infiltrator-7
+      prompt: Choose a skill feat for Computers
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 7
+        prerequisiteSkillId: skill.computers
+  - id: infiltrator-7-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.infiltrator
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    grantEntity:
+      choiceId: infiltrator-7
+  - id: infiltrator-15
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.infiltrator
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    choiceSet:
+      id: infiltrator-15
+      prompt: Choose a skill feat for Computers
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 15
+        prerequisiteSkillId: skill.computers
+  - id: infiltrator-15-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.infiltrator
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    grantEntity:
+      choiceId: infiltrator-15
+  - id: skirmisher-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.skirmisher
+    choiceSet:
+      id: skirmisher-3
+      prompt: Choose a skill feat for Acrobatics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 3
+        prerequisiteSkillId: skill.acrobatics
+  - id: skirmisher-3-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.skirmisher
+    grantEntity:
+      choiceId: skirmisher-3
+  - id: skirmisher-7
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.skirmisher
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    choiceSet:
+      id: skirmisher-7
+      prompt: Choose a skill feat for Acrobatics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 7
+        prerequisiteSkillId: skill.acrobatics
+  - id: skirmisher-7-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.skirmisher
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    grantEntity:
+      choiceId: skirmisher-7
+  - id: skirmisher-15
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.skirmisher
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    choiceSet:
+      id: skirmisher-15
+      prompt: Choose a skill feat for Acrobatics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 15
+        prerequisiteSkillId: skill.acrobatics
+  - id: skirmisher-15-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.skirmisher
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    grantEntity:
+      choiceId: skirmisher-15
+  - id: sniper-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.sniper
+    choiceSet:
+      id: sniper-3
+      prompt: Choose a skill feat for Stealth
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 3
+        prerequisiteSkillId: skill.stealth
+  - id: sniper-3-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.sniper
+    grantEntity:
+      choiceId: sniper-3
+  - id: sniper-7
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.sniper
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    choiceSet:
+      id: sniper-7
+      prompt: Choose a skill feat for Stealth
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 7
+        prerequisiteSkillId: skill.stealth
+  - id: sniper-7-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.sniper
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    grantEntity:
+      choiceId: sniper-7
+  - id: sniper-15
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.sniper
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    choiceSet:
+      id: sniper-15
+      prompt: Choose a skill feat for Stealth
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 15
+        prerequisiteSkillId: skill.stealth
+  - id: sniper-15-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.sniper
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    grantEntity:
+      choiceId: sniper-15
+  - id: striker-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.striker
+    choiceSet:
+      id: striker-3
+      prompt: Choose a skill feat for Athletics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 3
+        prerequisiteSkillId: skill.athletics
+  - id: striker-3-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.striker
+    grantEntity:
+      choiceId: striker-3
+  - id: striker-7
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    choiceSet:
+      id: striker-7
+      prompt: Choose a skill feat for Athletics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 7
+        prerequisiteSkillId: skill.athletics
+  - id: striker-7-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 7
+    grantEntity:
+      choiceId: striker-7
+  - id: striker-15
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    choiceSet:
+      id: striker-15
+      prompt: Choose a skill feat for Athletics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 15
+        prerequisiteSkillId: skill.athletics
+  - id: striker-15-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 15
+    grantEntity:
+      choiceId: striker-15

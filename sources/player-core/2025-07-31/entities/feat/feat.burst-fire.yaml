@@ -1,0 +1,25 @@
+id: feat.burst-fire
+name: Burst Fire
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If you make your second Strike from Double Tap with the same gun, Double Tap counts as one attack when calculating your multiple attack penalty, and you apply your precision damage bonus from Aim to both Strikes.
+    page: 136
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.double-tap
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Double Tap
+    page: 136

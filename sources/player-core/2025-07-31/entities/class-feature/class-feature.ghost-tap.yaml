@@ -1,0 +1,23 @@
+id: class-feature.ghost-tap
+name: Ghost Tap
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 128
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [free-action]"
+    page: 128
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Requirements Your last action this round was a successful Strike against a target you were hidden from or undetected by.
+
+      Attempt a Deception check against the Will DC of the target of your last Strike; on a success, you’re hidden from the target or undetected on a critical success.
+    page: 128
+classFeature:
+  classId: class.operative
+  level: 9

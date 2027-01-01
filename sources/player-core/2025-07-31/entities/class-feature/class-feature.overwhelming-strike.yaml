@@ -1,0 +1,23 @@
+id: class-feature.overwhelming-strike
+name: Overwhelming Strike
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 130
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [free-action]"
+    page: 130
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Trigger Your Strike hits a creature you’ve designated as your mark and deals damage.
+
+      The target becomes your choice of enfeebled 1, off-guard, or suppressed until the end of your next turn. That creature becomes immune to Overwhelming Strike until the end of your next turn.
+    page: 130
+classFeature:
+  classId: class.operative
+  level: 9

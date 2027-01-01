@@ -1,0 +1,24 @@
+id: feat.cloaking-field
+name: Cloaking Field
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You become invisible for 10 minutes. This makes you undetected to all creatures, though creatures can attempt to find you, making you hidden instead. If you use a hostile action, the effect ends after that hostile action is completed. While your Cloaking Field is active, security cameras, sentries, and other surveillance don’t detect you unless they possess special senses that normally see through invisibility.
+    page: 136
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 136

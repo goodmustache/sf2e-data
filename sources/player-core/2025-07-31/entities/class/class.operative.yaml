@@ -1,0 +1,183 @@
+id: class.operative
+name: Operative
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 127
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: An operative is an expert in guns who Aims at a mark to deal additional precision damage to it, and who has one specialization with its own skill and exploit.
+    page: 127
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "The meaning of “gun” in the operative’s text:"
+    page: 132
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Any ranged weapon with the analog or tech trait.
+    page: 132
+class:
+  classTrait: operative
+  keyAttributes:
+    - ATTRIBUTE_DEXTERITY
+  hpPerLevel: 8
+  additionalSkills:
+    constant: 3
+  advancement:
+    - level: 1
+      featureIds:
+        - class-feature.sharpshooter
+        - class-feature.operatives-specialization
+    - level: 3
+      featureIds:
+        - class-feature.focused
+        - class-feature.specialized-skill-set
+    - level: 5
+      featureIds:
+        - class-feature.master-gunner
+        - class-feature.urban-operator
+    - level: 7
+      featureIds:
+        - class-feature.operatives-edge
+        - class-feature.reflex-mastery-operative
+        - class-feature.weapon-specialization-operative
+    - level: 9
+      featureIds:
+        - class-feature.operative-resilience
+    - level: 11
+      featureIds:
+        - class-feature.on-the-move
+        - class-feature.operative-expertise
+    - level: 13
+      featureIds:
+        - class-feature.legendary-gunner
+        - class-feature.light-armor-expertise-operative
+    - level: 15
+      featureIds:
+        - class-feature.critical-aim
+        - class-feature.greater-weapon-specialization-operative
+    - level: 17
+      featureIds:
+        - class-feature.resolve-operative
+        - class-feature.tactical-barrage
+    - level: 19
+      featureIds:
+        - class-feature.galaxy-renowned
+        - class-feature.incredible-senses-operative
+        - class-feature.light-armor-mastery-operative
+  subclassSlots:
+    - id: specialization
+      label: Operative’s Specialization
+      level: 1
+      subclassKind: specialization
+effects:
+  - id: key-boost
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_DEXTERITY
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: simple-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_SIMPLE
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: advanced-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_ADVANCED
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: simple
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: martial
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: light
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: unarmored
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: class-feat
+    activation: ACTIVATION_PASSIVE
+    grantFeatSlot:
+      level: 1
+      category: FEAT_CATEGORY_CLASS
