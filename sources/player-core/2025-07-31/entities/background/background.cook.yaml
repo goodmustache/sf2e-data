@@ -1,0 +1,62 @@
+id: background.cook
+name: Cook
+background: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+effects:
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      chooseOneOf:
+        - attributes:
+            - ATTRIBUTE_CONSTITUTION
+            - ATTRIBUTE_INTELLIGENCE
+      freeCount: 1
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: lore-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Cooking
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: lore
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.seasoned
+      ignorePrerequisites: true
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose two attribute boosts. One must be to Constitution or Intelligence,
+      and one is a free attribute boost.
+
+
+      You’re trained in the Survival skill and the Cooking Lore skill. You gain
+      the Seasoned skill feat.
+    page: 93
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 93

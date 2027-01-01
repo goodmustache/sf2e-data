@@ -1,0 +1,27 @@
+id: feat.consistent-surge
+name: Consistent Surge
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Nanite Surge
+    page: 45
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.nanite-surge
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use Nanite Surge with a frequency of once per 10 minutes, rather
+      than once per hour.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_NONE

@@ -1,0 +1,31 @@
+id: item.jaws-pahtra
+name: Jaws
+traits:
+  - name: finesse
+  - name: grapple
+  - name: pahtra
+  - name: unarmed
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A jaws unarmed attack deals 1d6 piercing damage and has the finesse,
+      grapple, pahtra, and unarmed traits.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED

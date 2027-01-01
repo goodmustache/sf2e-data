@@ -1,0 +1,48 @@
+id: deity.urgathoa
+name: Urgathoa
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        become undead upon death, create or protect the undead, sate your
+        appetites
+      page: 38
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        deny your appetites, destroy undead of no harm to you, sacrifice your
+        life
+      page: 38
+  divineAttributes:
+    - ATTRIBUTE_CONSTITUTION
+    - ATTRIBUTE_WISDOM
+  sanctification: SANCTIFICATION_MUST_UNHOLY
+  divineSkillIds:
+    - skill.intimidation
+  spells:
+    - spellId: spell.grim-tendrils
+      rank: 1
+    - spellId: spell.instant-virus
+      rank: 2
+    - spellId: spell.mask-of-terror
+      rank: 5
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm
+
+
+      Domains indulgence, magic, might, undeath
+
+
+      Favored Weapon bone scepter or scythe\*
+    page: 38
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 38

@@ -1,0 +1,38 @@
+id: feat.skulking-strike
+name: Skulking Strike
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Underfoot
+    page: 81
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.underfoot
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      An enemy occupying the same space as you uses a manipulate action or a
+      move action, makes a ranged attack, or leaves a square during a move
+      action it’s using.
+    page: 81
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Make a melee Strike against the triggering creature. If your attack is
+      a critical hit and the trigger was a manipulate action, you disrupt that
+      action. This Strike doesn’t count toward your multiple attack penalty, and
+      your multiple attack penalty doesn’t apply to this Strike.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_NONE

@@ -1,0 +1,41 @@
+id: deity.talavet
+name: Talavet
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: preserve history, serve your community
+      page: 38
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: abandon traditions, forget the past
+      page: 38
+  divineAttributes:
+    - ATTRIBUTE_INTELLIGENCE
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.society
+  spells:
+    - spellId: spell.overheat
+      rank: 1
+    - spellId: spell.cozy-crashpad
+      rank: 3
+    - spellId: spell.fire-shield
+      rank: 4
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains family, fire, indulgence, knowledge
+
+
+      Favored Weapon puzzleblade
+    page: 38
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 38

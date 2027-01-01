@@ -1,0 +1,62 @@
+id: background.cleaner
+name: Cleaner
+background: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+effects:
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      chooseOneOf:
+        - attributes:
+            - ATTRIBUTE_DEXTERITY
+            - ATTRIBUTE_CHARISMA
+      freeCount: 1
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: lore-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Underworld
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: lore
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.without-a-trace
+      ignorePrerequisites: true
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose two attribute boosts. One must be to Dexterity or Charisma, and one
+      is a free attribute boost.
+
+
+      You’re trained in the Deception skill and Underworld Lore skill. You gain
+      the Without a Trace skill feat.
+    page: 93
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 93

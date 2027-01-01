@@ -1,0 +1,27 @@
+id: feat.persistent-confidence
+name: Persistent Confidence
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.confident-actualization
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Confident Actualization
+    page: 53
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can use Confident Actualization once per hour, rather than once
+      per day.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_NONE

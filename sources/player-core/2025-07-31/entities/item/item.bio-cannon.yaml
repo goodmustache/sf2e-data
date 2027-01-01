@@ -1,0 +1,30 @@
+id: item.bio-cannon
+name: Bio-Cannon
+traits:
+  - name: unarmed
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a bio-cannon ranged unarmed attack with a range increment of
+      20 feet that deals 1d6 acid damage. Your bio-cannon is in the corrosive
+      weapon group.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.acid
+    groupId: weapon-group.corrosive
+    range: 20
+    category: WEAPON_CATEGORY_UNARMED

@@ -1,0 +1,49 @@
+id: feat.armor-ace
+name: Armor Ace
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When donning armor, you can grant it the bulwark trait until you
+      remove it. When you’re wearing armor that already has the bulwark trait,
+      increase the modifier to Reflex saves to avoid damaging effects granted by
+      that armor to +4, rather than +3.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_FULL
+effects:
+  - id: raise-bulwark
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+            traits:
+              - name: bulwark
+      removeTraits:
+        - name: bulwark
+      addTraits:
+        - name: bulwark
+          value: "4"
+  - id: gain-bulwark
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+            removable: true
+      addTraits:
+        - name: bulwark

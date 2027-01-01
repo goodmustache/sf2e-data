@@ -1,0 +1,40 @@
+id: feat.cooperative-soul
+name: Cooperative Soul
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Cooperative Nature
+    page: 53
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.cooperative-nature
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you’re at least an expert in the skill you’re Aiding, when you roll
+      a failure or critical failure to Aid a skill check, you get a success
+      instead.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: aid
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Cooperative Soul, if you’re at least an expert in the skill
+          you’re Aiding, when you roll a failure or critical failure to Aid a
+          skill check, you get a success instead.

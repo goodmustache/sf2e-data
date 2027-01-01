@@ -1,0 +1,55 @@
+id: feat.historian
+name: Historian
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You become trained in a Lore skill of your choice. You can spend 10
+      minutes checking your notes or research materials to Recall Knowledge
+      about a piece of history with any Lore skill in which you aren’t trained,
+      using your highest Lore skill modifier instead of your modifier with that
+      skill.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: lore-topic-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore-topic
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore-topic
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: recall-knowledge
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.lore
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Historian, you can spend 10 minutes checking your notes or
+          research materials to Recall Knowledge about a piece of history with
+          any Lore skill in which you aren’t trained, using your highest Lore
+          skill modifier instead of your modifier with that skill.

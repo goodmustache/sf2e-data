@@ -1,0 +1,36 @@
+id: feat.remote-access
+name: Remote Access
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can communicate wirelessly with technological devices within 10
+      feet, allowing you to attempt Computers checks on these devices without a
+      user interface or hacking toolkit. If you can already attempt Computers
+      checks at range, you increase the distance that you can do so by an
+      additional 10 feet.
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: wireless
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Remote Access, you can attempt Computers checks on technological
+          devices within 10 feet without a user interface or hacking toolkit. If
+          you can already attempt Computers checks at range, you can do so from
+          an additional 10 feet away.

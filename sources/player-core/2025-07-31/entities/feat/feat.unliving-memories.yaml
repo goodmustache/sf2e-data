@@ -1,0 +1,35 @@
+id: feat.unliving-memories
+name: Unliving Memories
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain the trained proficiency rank in Religion. If you’re already
+      trained in Religion, you instead become trained in another skill of your
+      choice. You gain the Additional Lore feat for a Lore subcategory about a
+      specific plane tied to your afterlife (such as Heaven, Hell, Nirvana, or
+      Outer Rifts Lore).
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: religion
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: additional-lore
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.additional-lore

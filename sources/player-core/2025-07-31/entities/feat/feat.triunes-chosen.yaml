@@ -1,0 +1,72 @@
+id: feat.triunes-chosen
+name: Triune’s Chosen
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lineage
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You become trained in Religion and Triune Lore. You have familiarity
+      with the pulse gauntlet, and for the purpose of determining your
+      proficiency, the pulse gauntlet is a simple weapon. Whenever you gain a
+      class feature that grants you expert or greater proficiency in simple
+      weapons, you also gain that proficiency in the pulse gauntlet.
+    page: 89
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 89
+automation: AUTOMATION_FULL
+effects:
+  - id: religion
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: triune-lore-topic-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: triune-lore-topic
+      prompt: Pick Triune Lore.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Triune
+      explicit:
+        ids:
+          - skill.lore
+  - id: triune-lore
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: triune-lore-topic
+  - id: familiarity
+    activation: ACTIVATION_PASSIVE
+    weaponFamiliarity:
+      weapon:
+        - itemIds:
+            - item.pulse-gauntlet
+  - id: class-proficiency
+    activation: ACTIVATION_PASSIVE
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      to:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          itemIds:
+            - item.pulse-gauntlet
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true

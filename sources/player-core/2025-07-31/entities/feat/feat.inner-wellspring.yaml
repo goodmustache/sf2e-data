@@ -1,0 +1,28 @@
+id: feat.inner-wellspring
+name: Inner Wellspring
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: focus pool
+    page: 53
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 53
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You regain 1 Focus Point.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_NONE

@@ -1,0 +1,35 @@
+id: feat.underfoot
+name: Underfoot
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: shipborn ysoki or tunnel ysoki heritage
+    page: 81
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.shipborn-ysoki
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.tunnel-ysoki
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: As long as you’re Small, you can end a successful Tumble Through
+      action in a Medium or larger enemy’s space. The enemy must have
+      appropriate limbs or otherwise leave you enough room for this maneuver, as
+      determined by the GM. You couldn’t, for example, occupy the space of an
+      ooze that matches the full dimensions of the square. While you occupy an
+      enemy’s space, that enemy is off-guard to you.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_NONE

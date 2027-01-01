@@ -1,0 +1,20 @@
+id: feat.guarded-thoughts
+name: Guarded Thoughts
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Any effect that specifically attempts to read your mind to glean
+      information must succeed at a counteract check against the higher of your
+      class DC or your spell DC to do so successfully; otherwise, it gains no
+      information. The counteract rank is equal to half your level rounded up.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_NONE

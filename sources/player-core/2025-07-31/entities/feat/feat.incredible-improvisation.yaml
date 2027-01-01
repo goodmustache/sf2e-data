@@ -1,0 +1,39 @@
+id: feat.incredible-improvisation
+name: Incredible Improvisation
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 53
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You attempt a check using a skill you’re untrained in.
+    page: 53
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +4 circumstance bonus to the triggering skill check.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: improvisation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Incredible Improvisation, once per day when you attempt a check
+          using a skill you’re untrained in, you can gain a +4 circumstance
+          bonus to that check as a free action.

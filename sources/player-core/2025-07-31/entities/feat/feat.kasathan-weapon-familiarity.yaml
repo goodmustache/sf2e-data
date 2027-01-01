@@ -1,0 +1,90 @@
+id: feat.kasathan-weapon-familiarity
+name: Kasathan Weapon Familiarity
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain access to all uncommon weapons with the kasatha trait. You have
+      familiarity with weapons with the kasatha trait plus the dueling sword,
+      plasma sword, shock truncheon, and singing spear—for the purposes of
+      proficiency, you treat any of these that are martial weapons as simple
+      weapons and any that are advanced weapons as martial weapons.
+
+
+      At 5th level, whenever you get a critical hit with one of these weapons,
+      you get its critical specialization effect.
+    page: 56
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 56
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: access
+    activation: ACTIVATION_PASSIVE
+    grantAccess:
+      items:
+        - weapon:
+            - traits:
+                - name: kasatha
+  - id: familiarity
+    activation: ACTIVATION_PASSIVE
+    weaponFamiliarity:
+      weapon:
+        - traits:
+            - name: kasatha
+        - itemIds:
+            - item.dueling-sword
+            - item.plasma-sword
+            - item.shock-truncheon
+            - item.singing-spear
+  - id: critical-specialization-kasatha
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 5
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          traits:
+            - name: kasatha
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Kasathan Weapon Familiarity, whenever you get a critical hit with
+          this weapon, you get its critical specialization effect.
+  - id: critical-specialization-named
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 5
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          itemIds:
+            - item.dueling-sword
+            - item.plasma-sword
+            - item.shock-truncheon
+            - item.singing-spear
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Kasathan Weapon Familiarity, whenever you get a critical hit with
+          this weapon, you get its critical specialization effect.

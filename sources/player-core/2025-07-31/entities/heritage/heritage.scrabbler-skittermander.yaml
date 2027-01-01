@@ -1,0 +1,28 @@
+id: heritage.scrabbler-skittermander
+name: Scrabbler Skittermander
+heritage:
+  ancestryId: ancestry.skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You have four arms (rather than six) and four legs (rather than two).
+      You gain a climb Speed equal to your base land Speed and can climb using
+      your feet, leaving your four arms free.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: hands
+    activation: ACTIVATION_PASSIVE
+    grantHands:
+      set: 4
+  - id: climb
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.climb
+      value:
+        constant: 25

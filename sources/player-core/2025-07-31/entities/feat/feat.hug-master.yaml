@@ -1,0 +1,48 @@
+id: feat.hug-master
+name: Hug Master
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain the Titan Wrestler skill feat. Additionally, you gain a +1
+      circumstance bonus to Athletics checks to Grapple and to your Fortitude DC
+      to avoid being Grappled.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: titan-wrestler
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.titan-wrestler
+      ignorePrerequisites: true
+  - id: grapple
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Hug Master, you gain a +1 circumstance bonus to Athletics checks
+          to Grapple.
+  - id: grapple-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Hug Master, you gain a +1 circumstance bonus to your Fortitude DC
+          to avoid being Grappled.

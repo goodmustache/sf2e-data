@@ -1,0 +1,188 @@
+id: feat.molecular-modification
+name: Molecular Modification
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  repeatable: true
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain resistance to acid, bludgeoning, cold, electricity, fire,
+      piercing, poison, slashing, or sonic damage equal to half your level.
+
+
+      Special You can take this feat multiple times. Each time you do so, select
+      a different damage type.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_FULL
+effects:
+  - id: damage-type-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: damage-type
+      prompt: Damage type to resist
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - damage-type.acid
+          - damage-type.bludgeoning
+          - damage-type.cold
+          - damage-type.electricity
+          - damage-type.fire
+          - damage-type.piercing
+          - damage-type.poison
+          - damage-type.slashing
+          - damage-type.sonic
+  - id: acid-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.acid
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.acid
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: bludgeoning-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.bludgeoning
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.bludgeoning
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: cold-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.cold
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.cold
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: electricity-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.electricity
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.electricity
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: fire-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.fire
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.fire
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: piercing-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.piercing
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.piercing
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: poison-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.poison
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.poison
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: slashing-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.slashing
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.slashing
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: sonic-resistance
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: damage-type
+        value: damage-type.sonic
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.sonic
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2

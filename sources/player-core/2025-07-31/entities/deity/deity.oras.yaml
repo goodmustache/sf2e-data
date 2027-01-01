@@ -1,0 +1,44 @@
+id: deity.oras
+name: Oras
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: adapt to new situations, evolve, embrace change
+      page: 37
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        fear change, stagnate into complacency, prevent others from changing
+        into their desired forms
+      page: 37
+  divineAttributes:
+    - ATTRIBUTE_STRENGTH
+    - ATTRIBUTE_CONSTITUTION
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.nature
+  spells:
+    - spellId: spell.cellular-stimulant
+      rank: 1
+    - spellId: spell.carcinization
+      rank: 5
+    - spellId: spell.metamorphosis
+      rank: 9
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains change (Divine Mysteries), healing, nature, repose (Divine
+      Mysteries)
+
+
+      Favored Weapon force needle
+    page: 37
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 37

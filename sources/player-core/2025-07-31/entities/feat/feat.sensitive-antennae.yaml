@@ -1,0 +1,71 @@
+id: feat.sensitive-antennae
+name: Sensitive Antennae
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain thoughtsense as a vague sense with a range of 30 feet. This means
+      you can use your antennae to determine if a creature is within range. Your
+      thoughtsense detects only thinking creatures, so a creature that’s
+      unthinking or otherwise immune to mental effects can’t be perceived using
+      your thoughtsense. This doesn’t give you the ability to read or understand
+      their thoughts.
+
+
+      At 9th level, this becomes an imprecise sense.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: thoughtsense
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.thoughtsense
+      range: 30
+  - id: vague
+    when:
+      not:
+        compare:
+          lhs:
+            ref:
+              kind: REF_KIND_LEVEL
+          op: COMPARE_OP_GE
+          rhs:
+            constant: 9
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          The thoughtsense you gain from Sensitive Antennae is a vague sense. It
+          detects only thinking creatures, not those that are unthinking or
+          otherwise immune to mental effects.
+  - id: imprecise
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 9
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          The thoughtsense you gain from Sensitive Antennae is an imprecise
+          sense. It detects only thinking creatures, not those that are
+          unthinking or otherwise immune to mental effects.

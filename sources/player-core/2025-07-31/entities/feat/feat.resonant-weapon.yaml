@@ -1,0 +1,40 @@
+id: feat.resonant-weapon
+name: Resonant Weapon
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: borai
+  - name: divine
+  - name: spirit
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You release a pulse of spiritual energy into one weapon you’re
+      holding, making it resonate with immaterial soul stuff. Until the
+      beginning of your next turn, your weapon gains the effects of the ghost
+      killer weapon fusion (page 273). At 17th level, it deals an additional 1d6
+      spirit damage.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          After you use Resonant Weapon on a weapon you’re holding, it has the
+          effects of the ghost killer upgrade until the start of your next turn.
+          If you’re 17th level or higher, it also deals an additional 1d6 spirit
+          damage for that time. Not in the total.

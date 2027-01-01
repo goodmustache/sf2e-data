@@ -1,0 +1,46 @@
+id: heritage.longsnout-ysoki
+name: Longsnout Ysoki
+heritage:
+  ancestryId: ancestry.ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain imprecise scent with a range of 30 feet. This means you can use
+      your sense of smell to determine a creature’s location. The GM will
+      usually double the range if you’re downwind from the creature or halve the
+      range if you’re upwind.
+
+
+      In addition, you gain a +2 circumstance bonus to Perception checks to Seek
+      a creature or object within the range of your scent.
+    page: 79
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 79
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: scent
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.scent
+      range: 30
+  - id: imprecise
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: The scent you gain as a Longsnout Ysoki is an imprecise sense.
+  - id: seek
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Longsnout Ysoki, you gain a +2 circumstance bonus to Perception
+          checks to Seek a creature or object within the range of your scent.

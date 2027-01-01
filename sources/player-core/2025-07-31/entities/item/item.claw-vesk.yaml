@@ -1,0 +1,30 @@
+id: item.claw-vesk
+name: Claw
+traits:
+  - name: agile
+  - name: finesse
+  - name: unarmed
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A claw unarmed attack deals 1d6 slashing damage and has the agile,
+      finesse, unarmed, and vesk traits.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.slashing
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED

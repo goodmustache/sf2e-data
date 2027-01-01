@@ -1,0 +1,49 @@
+id: feat.competitive-spirit
+name: Competitive Spirit
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 64
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      An ally attempts a skill check with a skill that you have trained or
+      better proficiency rank in.
+    page: 64
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Until the end of your next turn, you can attempt the same skill
+      check to perform the same action or activity that the triggering ally
+      performed. You gain a +2 circumstance bonus to this skill check. If you
+      achieve at least one degree of success higher than the triggering ally,
+      this use of Competitive Spirit doesn’t count toward its frequency. If you
+      roll a critical failure on this skill check, you take a –1 circumstance
+      penalty to all skill checks attempted with that skill for the next hour as
+      you try new techniques to improve your future attempts.
+    page: 64
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 64
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill-check
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you use Competitive Spirit, you gain a +2 circumstance bonus to
+          the skill check you attempt with it. If you roll a critical failure on
+          that check, you take a –1 circumstance penalty to all skill checks
+          attempted with that skill for the next hour.

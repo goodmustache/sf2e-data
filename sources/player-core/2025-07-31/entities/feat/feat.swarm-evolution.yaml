@@ -1,0 +1,60 @@
+id: feat.swarm-evolution
+name: Swarm Evolution
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Swarm exile shirren heritage
+    page: 69
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: heritage.swarm-exile-shirren
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a +2 status bonus to saves against fear, and you gain acid
+      resistance equal to half your level. You can cast mask of terror as a
+      7th-rank primal innate spell once per day.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fear-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Swarm Evolution, you gain a +2 status bonus to saves against fear.
+  - id: acid-resistance
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.acid
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: mask-of-terror
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: swarm-evolution
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 7
+          count:
+            constant: 1
+      spellIds:
+        - spell.mask-of-terror

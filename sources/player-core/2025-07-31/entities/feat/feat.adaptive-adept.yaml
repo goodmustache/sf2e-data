@@ -1,0 +1,65 @@
+id: feat.adaptive-adept
+name: Adaptive Adept
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Adapted Cantrip, can cast 3rd-rank spells
+    page: 53
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.adapted-cantrip
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Choose a cantrip or 1st-rank spell from the same magical tradition as
+      your cantrip from Adapted Cantrip. You gain that spell, adding it to your
+      spell options just like the cantrip from Adapted Cantrip. You can cast
+      this spell as a spell of your class’s magical tradition. If you choose a
+      1st-rank spell, you don’t gain access to the heightened versions of that
+      spell, meaning you can’t prepare them if you prepare spells and you can’t
+      learn them or select the spell as a signature spell if you have a spell
+      repertoire.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: tradition-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: tradition
+      prompt: Pick the tradition you picked for Adapted Cantrip.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_TRADITION
+        notTraditionOf:
+          classEntry: true
+  - id: spell-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: spell
+      prompt: Pick a cantrip or 1st-rank spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 1
+        spell:
+          traditionChoice: tradition
+  - id: spell
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        classEntry: true
+      choiceIds:
+        - spell

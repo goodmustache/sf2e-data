@@ -1,0 +1,28 @@
+id: heritage.meyels-chosen-pahtra
+name: Meyel’s Chosen Pahtra
+heritage:
+  ancestryId: ancestry.pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The first time each day that you critically fail a saving throw, you
+      immediately reroll the saving throw as a free action; this is a fortune
+      effect.
+    page: 63
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 63
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: reroll
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: As a Meyel’s Chosen Pahtra, the first time each day that you
+          critically fail a saving throw, you immediately reroll the saving
+          throw as a free action. This is a fortune effect.

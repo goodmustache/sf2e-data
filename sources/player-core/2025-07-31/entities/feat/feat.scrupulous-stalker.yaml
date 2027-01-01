@@ -1,0 +1,36 @@
+id: feat.scrupulous-stalker
+name: Scrupulous Stalker
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per round
+    page: 65
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You Seek. If you use electromagnetic sense, you gain a +2 circumstance
+      bonus to this check.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: seek
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          When you Seek with Scrupulous Stalker, you gain a +2 circumstance
+          bonus to the check if you use electromagnetic sense.

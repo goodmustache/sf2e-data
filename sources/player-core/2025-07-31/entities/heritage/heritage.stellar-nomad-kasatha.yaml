@@ -1,0 +1,45 @@
+id: heritage.stellar-nomad-kasatha
+name: Stellar Nomad Kasatha
+heritage:
+  ancestryId: ancestry.kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      During your daily preparations, you can study a particular ancestry,
+      faction, philosophy, or religion to learn one of their edicts or anathemas
+      and gain a broader understanding of that culture’s customs and traditions.
+      While you follow that edict or anathema, you become trained in the
+      associated lore (such as Vesk Lore or Damoritosh Lore). This proficiency
+      lasts until you prepare again. Since this training is temporary, you can’t
+      use it as a prerequisite for a permanent character option like a feat or a
+      skill increase.
+    page: 56
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 56
+automation: AUTOMATION_FULL
+effects:
+  - id: lore-topic-choice
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    choiceSet:
+      id: lore-topic
+      prompt: Lore of the ancestry, faction, philosophy or religion you study
+      count:
+        constant: 1
+      allowLoreTopic: true
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore-topic
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL

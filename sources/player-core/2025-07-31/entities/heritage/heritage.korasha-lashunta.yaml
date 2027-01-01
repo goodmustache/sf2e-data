@@ -1,0 +1,48 @@
+id: heritage.korasha-lashunta
+name: Korasha Lashunta
+heritage:
+  ancestryId: ancestry.lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      In addition to what you gain from your ancestry, you gain an attribute
+      boost to Strength and an attribute flaw to Wisdom, but the free ancestry
+      boost can’t also be Strength. You gain 8 Hit Points from your ancestry
+      instead of 6, and you gain a +1 circumstance bonus to Athletics checks to
+      Shove or Trip.
+    page: 60
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 59
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_STRENGTH
+      flaws:
+        - ATTRIBUTE_WISDOM
+      barredAncestryBoosts:
+        - ATTRIBUTE_STRENGTH
+  - id: hit-points
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+  - id: athletics
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Korasha Lashunta, you gain a +1 circumstance bonus to Athletics
+          checks to Shove or Trip.

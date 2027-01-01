@@ -1,0 +1,63 @@
+id: feat.psychic-investigator
+name: Psychic Investigator
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Psychic Bully, Psychic Scholar, or Psychic Talent
+    page: 61
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.psychic-bully
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.psychic-scholar
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.psychic-talent-lashunta
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.psychic-talent-shirren
+traits:
+  - name: lashunta
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can cast hypercognition and mind reading as 3rd-rank occult innate
+      spells. You can cast each of these occult innate spells once per day.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_FULL
+effects:
+  - id: hypercognition
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: psychic-investigator
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.hypercognition
+  - id: mind-reading
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: psychic-investigator-mind-reading
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.mind-reading

@@ -1,0 +1,43 @@
+id: deity.eloritu
+name: Eloritu
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: uncover secrets, preserve knowledge, master the magical arts
+      page: 36
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        reveal important secrets, destroy knowledge, embrace technology over
+        magic
+      page: 36
+  divineAttributes:
+    - ATTRIBUTE_INTELLIGENCE
+    - ATTRIBUTE_WISDOM
+  sanctification: SANCTIFICATION_CAN_HOLY
+  divineSkillIds:
+    - skill.arcana
+  spells:
+    - spellId: spell.akashic-download
+      rank: 1
+    - spellId: spell.hypercognition
+      rank: 3
+    - spellId: spell.scrying
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font heal
+
+
+      Domains knowledge, magic, secrecy, truth
+
+
+      Favored Weapon singing spear
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 36

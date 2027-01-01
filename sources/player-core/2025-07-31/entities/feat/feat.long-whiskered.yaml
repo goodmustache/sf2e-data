@@ -1,0 +1,20 @@
+id: feat.long-whiskered
+name: Long Whiskered
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      At the end of each round in which you’re untethered, attempt a DC 15
+      flat check. On a success, you ignore the clumsy and off-guard conditions
+      imposed by being in zero-g for 1 minute.
+    page: 64
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 64
+automation: AUTOMATION_NONE

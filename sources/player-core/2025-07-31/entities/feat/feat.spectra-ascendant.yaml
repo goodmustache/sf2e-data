@@ -1,0 +1,54 @@
+id: feat.spectra-ascendant
+name: Spectra Ascendant
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Cosmic Traveler
+    page: 91
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.cosmic-traveler
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: You become a spectra.
+    page: 91
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You cease aging. You gain darkvision, the cosmic trait, and a fly Speed
+      equal to your land Speed. While you’re in the Drift, your fly Speed is
+      equal to double your land Speed. Additionally, you gain the Cosmic Blast
+      action.
+
+
+      Cosmic Blast [two-actions] (concentrate, fire, light, manipulate)
+      Frequency once per day; Effect You fire a powerful laser blast in a
+      120-foot line, dealing 7d12 fire damage (basic Reflex save using your
+      class DC or spell DC, whichever is higher).
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: darkvision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.darkvision
+  - id: fly
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Spectra Ascendant, you have a fly Speed equal to your land Speed,
+          or to double your land Speed while you’re in the Drift. This replaces
+          the fly Speed from Cosmic Traveler.

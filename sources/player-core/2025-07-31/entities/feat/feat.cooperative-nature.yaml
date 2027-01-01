@@ -1,0 +1,38 @@
+id: feat.cooperative-nature
+name: Cooperative Nature
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +4 circumstance bonus on checks to Aid.
+    page: 52
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 52
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: aid-skills
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Cooperative Nature, you gain a +4 circumstance bonus on checks to
+          Aid.
+  - id: aid-attacks
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Cooperative Nature, you gain a +4 circumstance bonus on checks to
+          Aid.

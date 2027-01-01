@@ -1,0 +1,48 @@
+id: deity.zon-shelyn
+name: Zon-Shelyn
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        channel your pain into art, seek beauty in all places, express yourself
+        creatively according to your own aesthetics
+      page: 38
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        suffer in silence, destroy or copy another’s creative works, conform to
+        society’s beauty standards
+      page: 38
+  divineAttributes:
+    - ATTRIBUTE_CONSTITUTION
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.crafting
+    - skill.intimidation
+  spells:
+    - spellId: spell.glow-up
+      rank: 1
+    - spellId: spell.enthrall
+      rank: 3
+    - spellId: spell.creation
+      rank: 4
+    - spellId: spell.root-of-all-pain
+      rank: 7
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains creation, family, darkness, passion, pain
+
+
+      Favored Weapon painglaive
+    page: 39
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 38

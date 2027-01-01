@@ -1,0 +1,40 @@
+id: feat.machine-saboteur
+name: Machine Saboteur
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you roll a critical hit against a creature with the tech trait, the
+      target becomes glitching 1.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: strike
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Machine Saboteur, when you critically hit a creature with the
+          tech trait, it becomes glitching 1.
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Machine Saboteur, when you critically hit a creature with the
+          tech trait, it becomes glitching 1.

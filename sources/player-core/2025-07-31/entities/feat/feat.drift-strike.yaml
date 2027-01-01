@@ -1,0 +1,49 @@
+id: feat.drift-strike
+name: Drift Strike
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once every 10 minutes
+    page: 91
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your last action was a melee Strike that critically hit a creature.
+    page: 91
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You launch the creature you hit with the required Strike into the Drift to
+      reposition it across the battlefield. The creature is teleported to a
+      location of your choice up to a distance of 20 feet from its starting
+      location and within your line of sight. If you’re in the Drift, the
+      distance you can teleport the creature is doubled. The creature must be
+      able to fit in its new location, and its new location must be unoccupied.
+      The creature can attempt a Will save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The distance you can teleport the creature is halved, and it can’t
+      be moved to a location that is hazardous or would result in a fall.
+
+
+      Failure You teleport the creature up to the noted distance.
+
+
+      Critical Failure As failure, but the distance you can teleport the
+      creature is doubled.
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_NONE

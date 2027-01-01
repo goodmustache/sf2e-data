@@ -1,0 +1,60 @@
+id: feat.psychic-master
+name: Psychic Master
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Psychic Talent
+    page: 69
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.psychic-talent-shirren
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.psychic-talent-lashunta
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Choose one common 2nd-rank spell from the occult spell list. You can
+      cast that spell as an occult innate spell once per day.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: spell-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: spell
+      prompt: Common 2nd-rank spell from the occult spell list
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        traditionId: tradition.occult
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 2
+        spell:
+          cantrip: false
+  - id: psychic-master
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: psychic-master
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 2
+          count:
+            constant: 1
+      choiceIds:
+        - spell

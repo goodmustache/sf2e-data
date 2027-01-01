@@ -1,0 +1,62 @@
+id: feat.chattermander
+name: Chattermander
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain speak with animals as a 2nd-rank primal innate spell, and
+      speak with plants and translate as 3rd-rank primal innate spells. You can
+      cast each of these primal innate spells once per day.
+    page: 73
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 73
+automation: AUTOMATION_FULL
+effects:
+  - id: speak-with-animals
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: chattermander
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 2
+          count:
+            constant: 1
+      spellIds:
+        - spell.speak-with-animals
+  - id: speak-with-plants
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: chattermander-speak-with-plants
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.speak-with-plants
+  - id: translate
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: chattermander-translate
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+  - id: translate-spell
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: chattermander-translate
+      spells:
+        - spellId: spell.translate
+          rank: 3

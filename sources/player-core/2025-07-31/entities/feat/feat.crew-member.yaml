@@ -1,0 +1,25 @@
+id: feat.crew-member
+name: Crew Member
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An ally within 30 feet attempts to Aid and rolls a failure.
+    page: 56
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Attempt a skill check or attack roll of the same type attempted by
+      your ally and replace the result of the failed Aid with your result, even
+      if you didn’t prepare to help.
+    page: 56
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 56
+automation: AUTOMATION_NONE

@@ -1,0 +1,28 @@
+id: heritage.tempering
+name: Tempering
+heritage:
+  ancestryId: ancestry.kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You become trained in Society and gain the Streetwise feat.
+    page: 56
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 56
+automation: AUTOMATION_FULL
+effects:
+  - id: society
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: streetwise
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.streetwise
+      ignorePrerequisites: true

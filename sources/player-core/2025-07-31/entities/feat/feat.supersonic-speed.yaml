@@ -1,0 +1,27 @@
+id: feat.supersonic-speed
+name: Supersonic Speed
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Zoomies
+    page: 73
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.zoomies
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Stride while quickened from Zoomies, you gain concealment
+      until the start of your next turn. As usual for concealment involving an
+      obvious visual manifestation, you can’t use this concealment to Hide.
+    page: 73
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 73
+automation: AUTOMATION_NONE

@@ -1,0 +1,75 @@
+id: ancestry.android
+name: Android
+ancestry:
+  hp: 8
+  size: SIZE_MEDIUM
+  featTraits:
+    - android
+traits:
+  - name: android
+  - name: humanoid
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can see in dim light as though it were bright light, and you ignore
+      the concealed condition due to dim light.
+    page: 42
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +1 circumstance bonus to saving throws against diseases,
+      poisons, and radiation. You always have basic environmental protections
+      (page 268).
+    page: 42
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 42
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 25
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_DEXTERITY
+        - ATTRIBUTE_INTELLIGENCE
+      freeCount: 1
+      flaws:
+        - ATTRIBUTE_CHARISMA
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.common
+      choiceCount:
+        op:
+          operator: OPERATOR_ADD
+          args:
+            - constant: 1
+            - op:
+                operator: OPERATOR_MAX
+                args:
+                  - constant: 0
+                  - ref:
+                      kind: REF_KIND_ATTRIBUTE_MODIFIER
+                      attribute: ATTRIBUTE_INTELLIGENCE
+  - id: low-light-vision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.low-light-vision
+  - id: constructed
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          As an android, you gain a +1 circumstance bonus to saving throws
+          against diseases, poisons, and radiation.

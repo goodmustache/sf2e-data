@@ -1,0 +1,47 @@
+id: deity.pharasma
+name: Pharasma
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        strive to understand ancient prophecies, destroy undead, lay bodies to
+        rest
+      page: 37
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        create undead, desecrate a corpse, take from the dead in bad faith
+      page: 37
+  divineAttributes:
+    - ATTRIBUTE_CONSTITUTION
+    - ATTRIBUTE_WISDOM
+  sanctification: SANCTIFICATION_NONE
+  divineSkillIds:
+    - skill.medicine
+  spells:
+    - spellId: spell.mindlink
+      rank: 1
+    - spellId: spell.ghost-killer-weapon
+      rank: 3
+    - spellId: spell.vision-of-death
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font heal
+
+
+      Domains death, fate, healing, knowledge
+
+
+      Favored Weapon dagger\* or zero knife
+    page: 37
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 37

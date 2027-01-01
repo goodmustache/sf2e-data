@@ -1,0 +1,37 @@
+id: feat.tech-familiarity
+name: Tech Familiarity
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You become trained in Computers and Crafting. If you would
+      automatically become trained in one of those skills (from your background
+      or class, for example), you instead become trained in a skill of your
+      choice.
+    page: 90
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 90
+automation: AUTOMATION_FULL
+effects:
+  - id: computers
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: crafting
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL

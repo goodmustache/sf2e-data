@@ -1,0 +1,31 @@
+id: feat.menacing-snarl
+name: Menacing Snarl
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 77
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You frighten a creature.
+    page: 77
+traits:
+  - name: auditory
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You snarl, hiss, shout, or otherwise verbally menace the triggering
+      creature as you frighten them. Increase the value of the frightened
+      condition by 1.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_NONE

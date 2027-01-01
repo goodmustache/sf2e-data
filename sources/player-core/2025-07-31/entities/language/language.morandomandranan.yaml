@@ -1,0 +1,13 @@
+id: language.morandomandranan
+name: Morandomandranan
+language: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The original language of the skittermanders.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72

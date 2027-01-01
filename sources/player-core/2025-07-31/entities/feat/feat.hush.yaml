@@ -1,0 +1,41 @@
+id: feat.hush
+name: Hush
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 73
+traits:
+  - name: concentrate
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You attempt to Recall Knowledge with a +2 circumstance bonus to the
+      skill check. If you would get a critical failure, you get a failure
+      instead, and if you would get a success, you get a critical success
+      instead.
+    page: 73
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 73
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: recall-knowledge
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use Hush, you attempt to Recall Knowledge with a +2
+          circumstance bonus to the skill check. If you would get a critical
+          failure, you get a failure instead, and if you would get a success,
+          you get a critical success instead.

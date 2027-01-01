@@ -1,0 +1,46 @@
+id: deity.the-newborn
+name: The Newborn
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        embrace the void between stars, purge the old ways, seek truth in
+        delirium
+      page: 37
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        deny occult beliefs, shut out the cosmic other, interfere with the birth
+        of new ideas or entities
+      page: 37
+  divineAttributes:
+    - ATTRIBUTE_STRENGTH
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.occultism
+  spells:
+    - spellId: spell.shifting-surge
+      rank: 1
+    - spellId: spell.warp-mind
+      rank: 7
+    - spellId: spell.telekinetic-tantrum
+      rank: 9
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains change (Divine Mysteries), destruction, disorientation (Divine
+      Mysteries), void (Divine Mysteries)
+
+
+      Favored Weapon aucturnite chakram
+    page: 37
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 37

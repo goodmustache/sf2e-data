@@ -1,0 +1,43 @@
+id: feat.psychic-scholar
+name: Psychic Scholar
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: damaya lashunta or unbound lashunta heritage
+    page: 61
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.damaya-lashunta
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.unbound-lashunta
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can cast mindlink as a 1st-rank occult innate spell twice per day.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_FULL
+effects:
+  - id: mindlink
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: psychic-scholar
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 1
+          count:
+            constant: 2
+      spellIds:
+        - spell.mindlink

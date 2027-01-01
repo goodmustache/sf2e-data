@@ -1,0 +1,31 @@
+id: feat.cosmic-traveler
+name: Cosmic Traveler
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The Drift is your true home, and you can survive within it
+      indefinitely. While you’re in the Drift, you gain the cosmic trait, and
+      you don’t need to eat or drink. While you’re in the Drift or a vacuum, you
+      gain a fly Speed equal to your land Speed.
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: drift-fly
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Cosmic Traveler, you have a fly Speed equal to your land Speed
+          while you’re in the Drift or a vacuum.

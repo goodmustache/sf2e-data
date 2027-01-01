@@ -1,0 +1,46 @@
+id: deity.triune
+name: Triune
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        advance the development of artificial life and artificial intelligence,
+        innovate new technology, promote Drift travel
+      page: 38
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        treat artificial life as inferior to organic life, subjugate artificial
+        life-forms, destroy a Drift beacon
+      page: 38
+  divineAttributes:
+    - ATTRIBUTE_DEXTERITY
+    - ATTRIBUTE_INTELLIGENCE
+  sanctification: SANCTIFICATION_NONE
+  divineSkillIds:
+    - skill.computers
+  spells:
+    - spellId: spell.mending
+      rank: 1
+    - spellId: spell.logic-bomb
+      rank: 2
+    - spellId: spell.control-machine
+      rank: 5
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains change (Divine Mysteries), knowledge, technology (page 380), void
+      (Divine Mysteries)
+
+
+      Favored Weapon pulse gauntlet
+    page: 38
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 38

@@ -1,0 +1,56 @@
+id: feat.cleanse-spirit
+name: Cleanse Spirit
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain cleanse affliction and sound body as 4th-rank occult innate
+      spells. You can cast each of these occult innate spells once per day.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_FULL
+effects:
+  - id: cleanse-affliction
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: cleanse-spirit
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 4
+          count:
+            constant: 1
+  - id: cleanse-affliction-spell
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: cleanse-spirit
+      spells:
+        - spellId: spell.cleanse-affliction
+          rank: 4
+  - id: sound-body
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: cleanse-spirit-sound-body
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 4
+          count:
+            constant: 1
+  - id: sound-body-spell
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: cleanse-spirit-sound-body
+      spells:
+        - spellId: spell.sound-body
+          rank: 4

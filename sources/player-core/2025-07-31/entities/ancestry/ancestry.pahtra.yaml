@@ -1,0 +1,57 @@
+id: ancestry.pahtra
+name: Pahtra
+ancestry:
+  hp: 8
+  size: SIZE_MEDIUM
+  featTraits:
+    - pahtra
+traits:
+  - name: humanoid
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can see in darkness and dim light just as well as you can see in
+      bright light, though your vision in darkness is in black and white.
+    page: 62
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 62
+automation: AUTOMATION_FULL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 25
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_CHARISMA
+        - ATTRIBUTE_DEXTERITY
+      freeCount: 1
+      flaws:
+        - ATTRIBUTE_CONSTITUTION
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.common
+        - language.pahtra
+        - language.vesk
+      choiceCount:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 0
+            - ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_INTELLIGENCE
+  - id: darkvision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.darkvision

@@ -1,0 +1,45 @@
+id: deity.weydan
+name: Weydan
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        explore the unknown, seek new discoveries, defend the freedom and
+        equality of all peoples
+      page: 38
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        aid systems of oppression, subjugate a sapient creature, restrict the
+        benefits of your discoveries to a privileged few
+      page: 38
+  divineAttributes:
+    - ATTRIBUTE_STRENGTH
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_CAN_HOLY
+  divineSkillIds:
+    - skill.piloting
+  spells:
+    - spellId: spell.fleet-step
+      rank: 1
+    - spellId: spell.translocate
+      rank: 4
+    - spellId: spell.rocket-dash
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font heal
+
+
+      Domains freedom, healing, travel, star (Divine Mysteries)
+
+
+      Favored Weapon laser rifle
+    page: 38
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 38

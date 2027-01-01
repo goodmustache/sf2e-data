@@ -1,0 +1,63 @@
+id: background.gene-splicer
+name: Gene Splicer
+background: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+effects:
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      chooseOneOf:
+        - attributes:
+            - ATTRIBUTE_STRENGTH
+            - ATTRIBUTE_INTELLIGENCE
+      freeCount: 1
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: lore-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Augmentation
+        - Life Science
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: lore
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.serum-crafting
+      ignorePrerequisites: true
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose two attribute boosts. One must be to Strength or Intelligence, and
+      one is a free attribute boost.
+
+
+      You’re trained in the Crafting skill and the Augmentation or Life Science
+      Lore skill. You gain the Serum Crafting skill feat.
+    page: 94
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 94

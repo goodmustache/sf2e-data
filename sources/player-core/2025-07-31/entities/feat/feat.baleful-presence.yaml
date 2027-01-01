@@ -1,0 +1,29 @@
+id: feat.baleful-presence
+name: Baleful Presence
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Baleful Gaze
+    page: 87
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.baleful-gaze
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can choose to use Baleful Gaze as a 2-action activity, rather than
+      1. When you do, Baleful Gaze gains the divine trait, loses the visual
+      trait, and affects each living creature in a 30-foot emanation, rather
+      than a single living creature.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_NONE

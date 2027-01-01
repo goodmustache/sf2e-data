@@ -1,0 +1,53 @@
+id: feat.unleash-pneuma
+name: Unleash Pneuma
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 87
+  repeatable: true
+  maxTimes: 2
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You deal 5d6 damage of your selected type (see below) to all adjacent
+      creatures (basic Reflex save using your class DC or spell DC, whichever is
+      higher). At 11th level and every 2 levels thereafter, this damage
+      increases by 1d6.
+
+
+      When you take this feat, choose either vitality or void. Once chosen, this
+      selection can’t be changed. Unleash Pneuma deals the chosen damage type
+      and gains the chosen trait.
+
+
+      Special You can take this feat twice, but you must select a different
+      damage type each time. If you do, Unleash Pneuma’s frequency becomes once
+      per day per damage type, rather than once per day.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: damage-type-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: damage-type
+      prompt: Damage type
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - damage-type.vitality
+          - damage-type.void

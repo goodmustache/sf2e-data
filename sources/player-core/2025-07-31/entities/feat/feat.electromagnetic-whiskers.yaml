@@ -1,0 +1,47 @@
+id: feat.electromagnetic-whiskers
+name: Electromagnetic Whiskers
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Long Whiskered
+    page: 65
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.long-whiskered
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain electromagnetic sense as an imprecise sense out to 15 feet.
+      Electromagnetic sense allows you to detect nearby living and technological
+      creatures, but you might have to use the Seek action to find an undetected
+      creature in an environment with too much electromagnetic radiation, such
+      as inside the engine room of a spaceship or near a powerful source of
+      radio waves.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: electromagnetic-sense
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.electromagnetic-sense
+      range: 15
+  - id: imprecise
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          The electromagnetic sense you gain from Electromagnetic Whiskers is an
+          imprecise sense. It detects only living and technological creatures.

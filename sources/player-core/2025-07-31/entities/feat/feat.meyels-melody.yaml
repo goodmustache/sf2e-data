@@ -1,0 +1,50 @@
+id: feat.meyels-melody
+name: Meyel’s Melody
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Meyel’s chosen pahtra heritage
+    page: 65
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: heritage.meyels-chosen-pahtra
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a +2 status bonus to Performance checks. In addition, you can
+      use Performance to Create a Diversion, Demoralize, or Make an Impression.
+      If you listen to music while resting, you regain a number of additional
+      Hit Points equal to your level.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: performance
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      bonusType: BONUS_TYPE_STATUS
+      value:
+        constant: 2
+  - id: performance-uses
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Meyel’s Melody, you can use Performance to Create a Diversion,
+          Demoralize, or Make an Impression.

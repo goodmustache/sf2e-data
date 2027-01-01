@@ -1,0 +1,36 @@
+id: feat.alluring-pheromones
+name: Alluring Pheromones
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can use Diplomacy to Make an Impression on creatures with whom you
+      don’t share a language and to make simple Requests of them. This could
+      include getting directions or getting the target to pick a specific
+      individual out from a crowd. When you do, Make an Impression and Request
+      lose the linguistic trait and gain the olfactory trait.
+    page: 60
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 60
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: diplomacy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Alluring Pheromones, you can use Diplomacy to Make an Impression
+          on creatures with whom you don’t share a language and to make simple
+          Requests of them. When you do, the actions lose the linguistic trait
+          and gain the olfactory trait.

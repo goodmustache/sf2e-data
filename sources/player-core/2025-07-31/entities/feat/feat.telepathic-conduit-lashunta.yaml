@@ -1,0 +1,30 @@
+id: feat.telepathic-conduit-lashunta
+name: Telepathic Conduit
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: limited telepathy
+    page: 61
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: sense.limited-telepathy
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you use limited telepathy to communicate with another creature,
+      you act as a conduit for their thoughts, allowing them to respond to you
+      for a few scant moments—if they wish. The creature can give you a brief
+      response as a reaction, or as a free action at the beginning of their next
+      turn as long as they remain within range of your telepathy.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_NONE

@@ -1,0 +1,50 @@
+id: feat.perfectly-balanced
+name: Perfectly Balanced
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain resistance 5 to cold and fire. Additionally, you gain the
+      Redirect Energy reaction.
+
+
+      Redirect Energy [reaction] Trigger You take cold damage or fire damage and
+      are holding a melee weapon; Effect You tap into the harmful energy
+      directed at you and redirect its essence into a melee weapon you’re
+      holding. Until the end of your next turn, the selected weapon deals an
+      additional 1d4 damage of the triggering damage type. During this time, you
+      lose any resistance to the triggering damage type granted to you by
+      Perfectly Balanced.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: cold
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.cold
+      value:
+        constant: 5
+  - id: fire
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.fire
+      value:
+        constant: 5
+  - id: redirect-energy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use Redirect Energy, the melee weapon you chose deals an additional 1d4 damage of the triggering type (cold or fire) until the end of your next turn. During this time, you lose the resistance to that damage type from Perfectly Balanced.

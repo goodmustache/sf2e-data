@@ -1,0 +1,30 @@
+id: feat.center-thoughts
+name: Center Thoughts
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 60
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You fail a Will saving throw against a mental effect.
+    page: 60
+traits:
+  - name: concentrate
+  - name: fortune
+  - name: lashunta
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Reroll the triggering saving throw and use the better result.
+    page: 60
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 60
+automation: AUTOMATION_NONE

@@ -1,0 +1,27 @@
+id: feat.revitalized-by-the-drift
+name: Revitalized by the Drift
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you rest for 10 minutes while within the Drift, you gain Hit Points
+      equal to your Constitution modifier × your level. This is cumulative with
+      any healing you receive from Treat Wounds.
+
+
+      Once per hour, you can focus or meditate on your inherent connection to
+      the Drift. This is a 10-minute activity that has the concentrate and
+      exploration traits. When you do, you’re treated as if you’d rested for 10
+      minutes while in the Drift, save that the number of Hit Points you regain
+      from this feat is halved.
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_NONE

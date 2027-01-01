@@ -1,0 +1,91 @@
+id: feat.kasatha-weapon-elegance
+name: Kasatha Weapon Elegance
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When wielding a weapon you aren’t proficient with, treat your level as
+      your proficiency bonus.
+
+
+      At 11th level, you become trained in all weapons.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: untrained-weapons
+    when:
+      not:
+        compare:
+          lhs:
+            ref:
+              kind: REF_KIND_LEVEL
+          op: COMPARE_OP_GE
+          rhs:
+            constant: 11
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Kasatha Weapon Elegance, when wielding a weapon you aren’t
+          proficient with, treat your level as your proficiency bonus.
+  - id: simple-weapons
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 11
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial-weapons
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 11
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: advanced-weapons
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 11
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_ADVANCED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE

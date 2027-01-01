@@ -1,0 +1,44 @@
+id: feat.masked
+name: Masked
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      While your mouth is covered, increase the DC of any Perception check
+      to Sense Motive against you by 2. You gain a +1 circumstance bonus to Lie,
+      make a Request, or Make an Impression.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: deception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Masked, you gain a +1 circumstance bonus to Lie. While your mouth
+          is covered, increase the DC of any Perception check to Sense Motive
+          against you by 2.
+  - id: diplomacy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Masked, you gain a +1 circumstance bonus to make a Request or
+          Make an Impression.

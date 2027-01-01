@@ -1,0 +1,35 @@
+id: heritage.iridescent-shirren
+name: Iridescent Shirren
+heritage:
+  ancestryId: ancestry.shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Feint at a range of 10 feet, rather than solely while within melee
+      reach of your intended target. You also gain the Shimmering Dazzle action.
+
+
+      Shimmering Dazzle [one-action] (mental, visual) Frequency once per hour;
+      Effect Your chitin flares and shimmers in a hypnotic display of shifting
+      color and soothing motion. Pick a creature within 30 feet. That creature
+      must succeed at a Fortitude save against your class DC or become dazzled
+      for 1 round.
+    page: 68
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 68
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: feint
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As an Iridescent Shirren, you can Feint at a range of 10 feet, rather
+          than solely while within melee reach of your intended target.

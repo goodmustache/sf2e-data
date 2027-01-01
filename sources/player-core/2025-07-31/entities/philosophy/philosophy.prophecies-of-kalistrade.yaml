@@ -1,0 +1,27 @@
+id: philosophy.prophecies-of-kalistrade
+name: Prophecies of Kalistrade
+philosophy:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        accumulate great personal wealth, foster and aid mercantile pursuits,
+        seek enlightenment through purity of self, welcome newcomers regardless
+        of gender or ancestry
+      page: 39
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        give charity to others; offer money to those who don’t deserve wealth;
+        overindulge in physical pleasures, food, or drink; spend money
+        frivolously
+      page: 39
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A follower of this philosophy builds personal wealth and avoids excess.
+    page: 39
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 39

@@ -1,0 +1,25 @@
+id: feat.natural-ambition
+name: Natural Ambition
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a 1st-level class feat for your class. You must meet the
+      prerequisites, but you can select the feat later in the character creation
+      process in order to determine which prerequisites you meet.
+    page: 52
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 52
+automation: AUTOMATION_FULL
+effects:
+  - id: class-feat
+    activation: ACTIVATION_PASSIVE
+    grantFeatSlot:
+      level: 1
+      category: FEAT_CATEGORY_CLASS

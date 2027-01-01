@@ -1,0 +1,32 @@
+id: feat.fluid-anatomy
+name: Fluid Anatomy
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 48
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy scores a critical hit against you with a Strike.
+    page: 49
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The triggering attack deals only the damage it would deal on a hit
+      (typically normal damage instead of double damage). Any other effects of
+      the attack caused by a critical hit still occur, such as critical
+      specializations effects. Until the beginning of your next turn, you’re
+      off-guard against the triggering enemy.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_NONE

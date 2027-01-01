@@ -1,0 +1,33 @@
+id: feat.shroud-of-shattered-spirits
+name: Shroud of Shattered Spirits
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 87
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      An enemy’s Strike or targeted effect would hit you, and you weren’t
+      already concealed, hidden, or undetected to that enemy.
+    page: 87
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You become concealed until the beginning of your next turn, and the
+      flat check for concealment applies to the triggering Strike or effect that
+      would’ve hit you. If the flat check fails, the Strike or effect misses
+      you.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_NONE

@@ -1,0 +1,65 @@
+id: ancestry.ysoki
+name: Ysoki
+ancestry:
+  hp: 6
+  size: SIZE_SMALL
+  featTraits:
+    - ysoki
+traits:
+  - name: humanoid
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can see in dim light as though it were bright light, and you
+      ignore the concealed condition due to dim light.
+    page: 78
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You have a jaws unarmed attack that deals 1d4 piercing damage, is in
+      the brawling group, and has the agile and finesse traits.
+    page: 78
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 78
+automation: AUTOMATION_FULL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 25
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_DEXTERITY
+        - ATTRIBUTE_INTELLIGENCE
+      freeCount: 1
+      flaws:
+        - ATTRIBUTE_STRENGTH
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.akitonian
+        - language.common
+        - language.ysoki
+      choiceCount:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 0
+            - ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_INTELLIGENCE
+  - id: low-light-vision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.low-light-vision
+  - id: jaws-ysoki
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.jaws-ysoki

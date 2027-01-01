@@ -1,0 +1,44 @@
+id: feat.disciple-of-the-cycle
+name: Disciple of the Cycle
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain entropy strike and skyfire wings as 3rd-rank occult innate
+      spells. You can cast each of these occult innate spells once per day.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_FULL
+effects:
+  - id: entropy-strike
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: disciple-of-the-cycle
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.entropy-strike
+  - id: skyfire-wings
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: disciple-of-the-cycle-skyfire-wings
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.skyfire-wings

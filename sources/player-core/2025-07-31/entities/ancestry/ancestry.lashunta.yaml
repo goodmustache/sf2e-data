@@ -1,0 +1,56 @@
+id: ancestry.lashunta
+name: Lashunta
+ancestry:
+  hp: 6
+  size: SIZE_MEDIUM
+  featTraits:
+    - lashunta
+traits:
+  - name: humanoid
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can communicate mentally with creatures within 30 feet. You can
+      communicate only with creatures that share a language with you. This
+      doesn’t give you any access to their thoughts and communicates no more
+      information than normal speech would.
+    page: 58
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 58
+automation: AUTOMATION_FULL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 25
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_CHARISMA
+      freeCount: 1
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.castrovelian
+        - language.common
+      choiceCount:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 0
+            - ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_INTELLIGENCE
+  - id: limited-telepathy
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.limited-telepathy
+      range: 30

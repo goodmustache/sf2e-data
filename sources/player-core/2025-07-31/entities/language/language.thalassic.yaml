@@ -1,0 +1,13 @@
+id: language.thalassic
+name: Thalassic
+language: {}
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: Spoken by aquatic creatures and elemental creatures of water.
+    page: 97
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 97

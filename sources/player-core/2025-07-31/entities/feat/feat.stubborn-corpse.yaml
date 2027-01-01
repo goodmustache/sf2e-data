@@ -1,0 +1,36 @@
+id: feat.stubborn-corpse
+name: Stubborn Corpse
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you critically fail a saving throw against a mental effect, you get a
+      failure instead. Additionally, you gain the Deny Failure reaction.
+
+
+      Deny Failure [reaction] (fortune) Frequency once per day; Trigger You fail
+      or critically fail a saving throw; Effect You refuse to accept your
+      failure! Reroll the triggering saving throw. If your result is a critical
+      failure, this use of Deny Failure doesn’t count toward its frequency.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: mental-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Stubborn Corpse, when you critically fail a saving throw against
+          a mental effect, you get a failure instead.

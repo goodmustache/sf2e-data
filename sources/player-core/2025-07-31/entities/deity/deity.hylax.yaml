@@ -1,0 +1,45 @@
+id: deity.hylax
+name: Hylax
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        build relationships with others, work toward peace, welcome others into
+        your community
+      page: 36
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        start an unnecessary conflict, turn your back on a loved one, betray
+        your community
+      page: 36
+  divineAttributes:
+    - ATTRIBUTE_WISDOM
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_MUST_HOLY
+  divineSkillIds:
+    - skill.diplomacy
+  spells:
+    - spellId: spell.ant-haul
+      rank: 1
+    - spellId: spell.insect-form
+      rank: 3
+    - spellId: spell.subjective-reality
+      rank: 5
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font heal
+
+
+      Domains family, healing, protection, swarm (Divine Mysteries)
+
+
+      Favored Weapon talon
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 36

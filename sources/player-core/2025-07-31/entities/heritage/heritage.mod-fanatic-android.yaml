@@ -1,0 +1,53 @@
+id: heritage.mod-fanatic-android
+name: Mod Fanatic Android
+heritage:
+  ancestryId: ancestry.android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your body has one armor upgrade slot that you can use to install armor
+      upgrades and that doesn’t count toward your armor’s total number of
+      upgrades. You can install and uninstall armor upgrades into your personal
+      upgrade slot using the Install Upgrade activity. Choose one common armor
+      upgrade with an item level of 1 or less. You begin with this armor upgrade
+      already installed in your upgrade slot (you don’t need to pay the credits
+      to purchase this starting upgrade).
+    page: 43
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 43
+automation: AUTOMATION_FULL
+effects:
+  - id: upgrade-slot
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: personal-upgrade
+        kind: SLOT_KIND_UPGRADE
+        standsFor: ITEM_KIND_ARMOR
+      body: true
+  - id: upgrade-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: starting-upgrade
+      prompt: Common armor upgrade of 1st level or lower
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_ITEM
+        rarity: RARITY_COMMON
+        item:
+          kinds:
+            - ITEM_KIND_UPGRADE
+          installsOn:
+            - ITEM_KIND_ARMOR
+          maxLevel: 1
+  - id: upgrade
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: starting-upgrade
+      place:
+        body: true
+        slot: personal-upgrade

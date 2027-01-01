@@ -1,0 +1,43 @@
+id: deity.ibra
+name: Ibra
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: learn about the cosmos, study science, embrace cosmic unity
+      page: 36
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        fear the unknown, settle for easy answers, undermine the scientific
+        process
+      page: 36
+  divineAttributes:
+    - ATTRIBUTE_INTELLIGENCE
+    - ATTRIBUTE_WISDOM
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.occultism
+  spells:
+    - spellId: spell.shifting-surge
+      rank: 1
+    - spellId: spell.personal-gravity
+      rank: 3
+    - spellId: spell.wall-of-plasma
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains knowledge, star (Divine Mysteries), sun, void (Divine Mysteries)
+
+
+      Favored Weapon plasma rifle
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 36

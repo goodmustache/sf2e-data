@@ -1,0 +1,28 @@
+id: feat.explosive-surprise
+name: Explosive Surprise
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Cheek Pouches
+    page: 81
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.cheek-pouches
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      It takes 10 minutes to safely prepare a grenade and store it in your
+      cheek pouch. As a single action, you can draw and throw this specially
+      prepared grenade using your mouth. You don’t need a free hand to do so.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_NONE

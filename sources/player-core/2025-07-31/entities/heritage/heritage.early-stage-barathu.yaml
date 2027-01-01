@@ -1,0 +1,42 @@
+id: heritage.early-stage-barathu
+name: Early Stage Barathu
+heritage:
+  ancestryId: ancestry.barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You’re Small instead of Medium. You gain Quick Squeeze as a bonus feat.
+      Additionally, you gain resistance to precision damage equal to half your
+      level (minimum 1).
+    page: 47
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 47
+automation: AUTOMATION_FULL
+effects:
+  - id: size
+    activation: ACTIVATION_PASSIVE
+    setSize:
+      size: SIZE_SMALL
+  - id: quick-squeeze
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.quick-squeeze
+      ignorePrerequisites: true
+  - id: precision-resistance
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.precision
+      value:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 1
+            - op:
+                operator: OPERATOR_DIV_FLOOR
+                args:
+                  - ref:
+                      kind: REF_KIND_LEVEL
+                  - constant: 2

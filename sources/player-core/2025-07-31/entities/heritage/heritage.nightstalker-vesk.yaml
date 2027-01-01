@@ -1,0 +1,19 @@
+id: heritage.nightstalker-vesk
+name: Nightstalker Vesk
+heritage:
+  ancestryId: ancestry.vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain darkvision.
+    page: 75
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 75
+automation: AUTOMATION_FULL
+effects:
+  - id: darkvision
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.darkvision

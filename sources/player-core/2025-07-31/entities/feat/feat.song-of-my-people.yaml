@@ -1,0 +1,43 @@
+id: feat.song-of-my-people
+name: Song of My People
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can cast breath of life once per day as a 7th-rank primal innate
+      spell. It gains the auditory trait.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: casting
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: song-of-my-people
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 7
+          count:
+            constant: 1
+  - id: breath-of-life
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: song-of-my-people
+      spells:
+        - spellId: spell.breath-of-life
+          rank: 7
+          note:
+            origin: TEXT_ORIGIN_PARAPHRASE
+            markdown:
+              When you cast this spell with Song of My People, it gains the auditory
+              trait.

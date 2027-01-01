@@ -1,0 +1,30 @@
+id: feat.scramble-tech
+name: Scramble Tech
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: prismeni
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can cast discharge as a 3rd-rank divine innate spell twice per day.
+    page: 91
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 91
+automation: AUTOMATION_FULL
+effects:
+  - id: discharge
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: scramble-tech
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 2
+      spellIds:
+        - spell.discharge

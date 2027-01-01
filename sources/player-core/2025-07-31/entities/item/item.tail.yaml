@@ -1,0 +1,31 @@
+id: item.tail
+name: Tail
+traits:
+  - name: sweep
+  - name: trip
+  - name: unarmed
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A tail unarmed attack deals 1d6 bludgeoning damage and has the sweep,
+      trip, unarmed, and vesk traits.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED

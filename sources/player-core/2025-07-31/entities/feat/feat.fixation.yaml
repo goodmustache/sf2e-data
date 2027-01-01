@@ -1,0 +1,49 @@
+id: feat.fixation
+name: Fixation
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: skittermander
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: Choose a particular topic that fascinates you. Your chosen Lore is about this topic.
+    page: 72
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Additional Lore feat and the Assurance feat for the
+      chosen Lore.
+    page: 72
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 72
+automation: AUTOMATION_FULL
+effects:
+  - id: lore-topic-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore-topic
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      explicit:
+        ids:
+          - skill.lore
+  - id: additional-lore
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.additional-lore
+      ignorePrerequisites: true
+      presets:
+        - choiceId: lore-topic
+          fromChoice: lore-topic
+  - id: assurance
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.assurance
+      ignorePrerequisites: true
+      presets:
+        - choiceId: assured-skill
+          fromChoice: lore-topic

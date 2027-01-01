@@ -1,0 +1,31 @@
+id: feat.too-stubborn-to-die
+name: Too Stubborn to Die
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 53
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You would die.
+    page: 53
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you have the dying or unconscious conditions, you lose the dying
+      and unconscious conditions. If you’re at 0 Hit Points, you have 1 Hit
+      Point. Increase the value of your wounded and doomed conditions by 1. You
+      can use this reaction while unconscious.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_NONE

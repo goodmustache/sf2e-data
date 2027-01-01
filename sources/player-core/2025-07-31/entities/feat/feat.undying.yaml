@@ -1,0 +1,29 @@
+id: feat.undying
+name: Undying
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 87
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have the dying condition and are about to attempt a recovery check.
+    page: 87
+traits:
+  - name: borai
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are restored to 1 Hit Point, lose the dying and unconscious
+      conditions, and can act normally on this turn. You increase your wounded
+      condition as normal.
+    page: 87
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 87
+automation: AUTOMATION_NONE

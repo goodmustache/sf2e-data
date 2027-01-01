@@ -1,0 +1,19 @@
+id: feat.cornered-fury
+name: Cornered Fury
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If a foe of a larger size than you critically hits and damages you,
+      that foe is off-guard to you for 1 round.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_NONE

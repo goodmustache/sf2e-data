@@ -1,0 +1,29 @@
+id: heritage.courtier-shirren
+name: Courtier Shirren
+heritage:
+  ancestryId: ancestry.shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can transmit emotions alongside your messages whenever you use
+      limited telepathy. In addition, when a creature communicates with you
+      using limited telepathy or telepathy, you gain a +2 circumstance bonus to
+      Perception checks to Sense Motive against that creature.
+    page: 67
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 67
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: sense-motive
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Courtier Shirren, when a creature communicates with you using
+          limited telepathy or telepathy, you gain a +2 circumstance bonus to
+          Perception checks to Sense Motive against that creature.

@@ -1,0 +1,42 @@
+id: heritage.hunter-stalker-pahtra
+name: Hunter-Stalker Pahtra
+heritage:
+  ancestryId: ancestry.pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      As long as you’re in a natural and undeveloped environment, you gain a
+      +2 circumstance bonus to Stealth checks to Hide and Sneak, to Survival
+      checks to Subsist, and to your Survival DC to Cover Tracks.
+    page: 63
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 63
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: stealth
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Hunter-Stalker Pahtra, you gain a +2 circumstance bonus to
+          Stealth checks to Hide and Sneak as long as you’re in a natural and
+          undeveloped environment.
+  - id: survival
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Hunter-Stalker Pahtra, you gain a +2 circumstance bonus to
+          Survival checks to Subsist and to your Survival DC to Cover Tracks as
+          long as you’re in a natural and undeveloped environment.

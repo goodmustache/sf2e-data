@@ -1,0 +1,55 @@
+id: feat.psychic-paragon
+name: Psychic Paragon
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Psychic Mastery
+    page: 61
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.psychic-mastery
+traits:
+  - name: lashunta
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Choose one common 6th-rank spell from the occult spell list. You can
+      cast that spell as an occult innate spell once per day.
+    page: 61
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 61
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: spell-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: spell
+      prompt: Common 6th-rank spell from the occult spell list
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        traditionId: tradition.occult
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 6
+        spell:
+          cantrip: false
+  - id: psychic-paragon
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: psychic-paragon
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 6
+          count:
+            constant: 1
+      choiceIds:
+        - spell

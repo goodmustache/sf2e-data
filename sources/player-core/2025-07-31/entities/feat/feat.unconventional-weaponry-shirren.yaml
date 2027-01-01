@@ -1,0 +1,134 @@
+id: feat.unconventional-weaponry-shirren
+name: Unconventional Weaponry
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose an uncommon simple or martial weapon with a trait corresponding to
+      an ancestry (such as vesk or ysoki) or that’s common in another culture.
+      You gain access to that weapon, and for the purpose of determining your
+      proficiency, you treat it as a simple weapon.
+
+
+      If you’re trained in all martial weapons, you can instead choose an
+      uncommon advanced weapon that has an ancestry’s trait or is common in
+      another culture. You gain access to that weapon and have familiarity with
+      that weapon. For the purpose of proficiency, you treat it as a martial
+      weapon.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: weapon-kind-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: weapon-kind
+      prompt: Pick the kind of weapon.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: simple-or-martial
+            label: Simple or martial weapon
+          - id: advanced
+            label: Advanced weapon
+            when:
+              term:
+                kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                selector:
+                  target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+                  key: WEAPON_CATEGORY_MARTIAL
+                rank: PROFICIENCY_RANK_TRAINED
+  - id: weapon-choice
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: weapon-kind
+        value: simple-or-martial
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: weapon
+      prompt:
+        Pick an uncommon weapon with an ancestry trait or that is common in
+        another culture.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_ITEM
+        rarity: RARITY_UNCOMMON
+        item:
+          weapon:
+            - categories:
+                - WEAPON_CATEGORY_SIMPLE
+                - WEAPON_CATEGORY_MARTIAL
+  - id: weapon-access
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: weapon-kind
+        value: simple-or-martial
+    activation: ACTIVATION_PASSIVE
+    grantAccess:
+      items:
+        - weapon:
+            - fromChoice: weapon
+  - id: weapon-familiarity
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: weapon-kind
+        value: simple-or-martial
+    activation: ACTIVATION_PASSIVE
+    weaponFamiliarity:
+      weapon:
+        - fromChoice: weapon
+  - id: advanced-weapon-choice
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: weapon-kind
+        value: advanced
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: advanced-weapon
+      prompt:
+        Pick an uncommon weapon with an ancestry trait or that is common in
+        another culture.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_ITEM
+        rarity: RARITY_UNCOMMON
+        item:
+          weapon:
+            - categories:
+                - WEAPON_CATEGORY_ADVANCED
+  - id: advanced-weapon-access
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: weapon-kind
+        value: advanced
+    activation: ACTIVATION_PASSIVE
+    grantAccess:
+      items:
+        - weapon:
+            - fromChoice: advanced-weapon
+  - id: advanced-weapon-familiarity
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: weapon-kind
+        value: advanced
+    activation: ACTIVATION_PASSIVE
+    weaponFamiliarity:
+      weapon:
+        - fromChoice: advanced-weapon

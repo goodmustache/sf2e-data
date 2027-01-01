@@ -1,0 +1,50 @@
+id: heritage.skilled-human
+name: Skilled Human
+heritage:
+  ancestryId: ancestry.human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You become trained in one skill of your choice. At 5th level, you
+      become an expert in the chosen skill.
+    page: 51
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 51
+automation: AUTOMATION_FULL
+effects:
+  - id: skill-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: skill
+      prompt: Pick a skill.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - id: trained
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: skill
+  - id: expert
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 5
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+      choiceId: skill

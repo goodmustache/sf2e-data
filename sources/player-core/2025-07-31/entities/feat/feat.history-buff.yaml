@@ -1,0 +1,53 @@
+id: feat.history-buff
+name: History Buff
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Historian
+    page: 57
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.historian
+traits:
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can cast hypercognition once per day as a 3rd-rank occult innate
+      spell. You can use your modifier for the Lore skill you chose for
+      Historian in place of any other skill modifier when attempting a Recall
+      Knowledge check while casting hypercognition.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: hypercognition
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: history-buff
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.hypercognition
+  - id: recall-knowledge
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With History Buff, you can use your modifier for the Lore skill you
+          chose for Historian in place of any other skill modifier when
+          attempting a Recall Knowledge check while casting hypercognition.

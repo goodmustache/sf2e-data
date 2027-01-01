@@ -1,0 +1,54 @@
+id: feat.tinkering-fingers
+name: Tinkering Fingers
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You’re trained in Crafting. If you’re trained in Crafting from another
+      source (from your background or class, for example), you instead become
+      trained in a skill of your choice. You can Repair an item without using a
+      repair toolkit without taking the –2 circumstance penalty, improvising
+      tools from whatever you have at hand. You gain a +1 circumstance bonus to
+      Crafting checks to Repair an item when you have a repair toolkit.
+    page: 80
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 80
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: crafting
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: no-toolkit
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Tinkering Fingers, you can Repair an item without using a repair
+          toolkit without taking the –2 circumstance penalty.
+  - id: toolkit
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Tinkering Fingers, you gain a +1 circumstance bonus to Crafting
+          checks to Repair an item when you have a repair toolkit.

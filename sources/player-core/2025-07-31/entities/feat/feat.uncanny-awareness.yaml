@@ -1,0 +1,38 @@
+id: feat.uncanny-awareness
+name: Uncanny Awareness
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: fortune
+  - name: kasatha
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a +2 circumstance bonus to Perception checks for initiative
+      rolls. If your initiative roll result is tied with that of an opponent,
+      you go first, regardless of whether you rolled Perception or not. The
+      first time each day that you roll Perception for initiative, you roll
+      initiative twice and use the higher result.
+    page: 57
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 57
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: initiative
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Uncanny Awareness, you gain a +2 circumstance bonus to Perception
+          checks for initiative rolls. If your initiative roll result is tied
+          with that of an opponent, you go first, regardless of whether you
+          rolled Perception or not. The first time each day that you roll
+          Perception for initiative, you roll initiative twice and use the
+          higher result.

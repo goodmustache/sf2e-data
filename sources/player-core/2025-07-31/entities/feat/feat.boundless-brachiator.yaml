@@ -1,0 +1,37 @@
+id: feat.boundless-brachiator
+name: Boundless Brachiator
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can Leap up to 30 feet in any direction without touching the
+      ground and without requiring an Athletics check; when doing so, you must
+      land on a surface you can Climb or adjacent to an Edge you can Grab within
+      30 feet of you, or else you fall after using your next action. You can
+      exceed your normal Speed while Leaping.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: leap
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Boundless Brachiator, you can Leap up to 30 feet in any direction
+          without touching the ground and without requiring an Athletics check.
+          When doing so, you must land on a surface you can Climb or adjacent to
+          an Edge you can Grab within 30 feet of you, or else you fall after
+          using your next action. You can exceed your normal Speed while
+          Leaping.

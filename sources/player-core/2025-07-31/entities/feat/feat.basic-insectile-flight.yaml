@@ -1,0 +1,46 @@
+id: feat.basic-insectile-flight
+name: Basic Insectile Flight
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You evolve a pair of insectile wings that grant you a fly Speed of 20
+      feet. In addition, when you fall, you take no falling damage.
+
+
+      Special If you’re a winged shirren, you either grow a second set of wings
+      or your existing wings morph into a stronger set of wings, increasing your
+      fly Speed to 25 feet.
+    page: 69
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 69
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fly-speed
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: heritage.winged-shirren
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.fly
+      value:
+        constant: 20
+  - id: fly-speed-winged
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: heritage.winged-shirren
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.fly
+      value:
+        constant: 25

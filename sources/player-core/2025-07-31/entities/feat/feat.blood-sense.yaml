@@ -1,0 +1,40 @@
+id: feat.blood-sense
+name: Blood Sense
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain blood sense as an imprecise sense with a range of 30 feet.
+      This means you can use your sense of smell to determine the exact location
+      of a living creature who isn’t at its full Hit Points. Creatures that
+      don’t have blood, such as oozes and most constructs, can’t be detected
+      with your blood sense.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: blood-sense
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.blood-sense
+      range: 30
+  - id: imprecise
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          The blood sense you gain from the Blood Sense feat is an imprecise
+          sense. It detects only living creatures that aren’t at their full Hit
+          Points, not those that don’t have blood, such as oozes and most
+          constructs.

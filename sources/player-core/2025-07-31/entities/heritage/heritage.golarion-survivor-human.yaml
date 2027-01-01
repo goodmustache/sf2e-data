@@ -1,0 +1,180 @@
+id: heritage.golarion-survivor-human
+name: Golarion Survivor Human
+heritage:
+  ancestryId: ancestry.human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You become trained in Golarion Lore, and you learn a bonus language
+      that was spoken in your lineage’s region of origin (see page 34 of
+      Pathfinder Player Core). You have familiarity with archaic weapons and,
+      for purposes of proficiency, treat one archaic weapon of your choice
+      that’s a martial weapon as a simple weapon, or that’s an advanced weapon
+      as a martial weapon.
+    page: 51
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 51
+automation: AUTOMATION_FULL
+effects:
+  - id: golarion-lore-topic-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: golarion-lore-topic
+      prompt: Pick Golarion Lore.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Golarion
+      explicit:
+        ids:
+          - skill.lore
+  - id: golarion-lore
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: golarion-lore-topic
+  - id: bonus-language-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: bonus-language
+      prompt: Pick the language of your lineage’s region of origin.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: hallit
+            label: Hallit language
+          - id: kelish
+            label: Kelish language
+          - id: mwangi
+            label: Mwangi language
+          - id: osiriani
+            label: Osiriani language
+          - id: shoanti
+            label: Shoanti language
+          - id: skald
+            label: Skald language
+          - id: tien
+            label: Tien language
+          - id: varisian
+            label: Varisian language
+          - id: vudrani
+            label: Vudrani language
+  - id: language-hallit
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: hallit
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.hallit
+  - id: language-kelish
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: kelish
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.kelish
+  - id: language-mwangi
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: mwangi
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.mwangi
+  - id: language-osiriani
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: osiriani
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.osiriani
+  - id: language-shoanti
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: shoanti
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.shoanti
+  - id: language-skald
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: skald
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.skald
+  - id: language-tien
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: tien
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.tien
+  - id: language-varisian
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: varisian
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.varisian
+  - id: language-vudrani
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: bonus-language
+        value: vudrani
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.vudrani
+  - id: archaic-weapon-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: archaic-weapon
+      prompt: Pick a martial or advanced archaic weapon.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_ITEM
+        item:
+          weapon:
+            - categories:
+                - WEAPON_CATEGORY_MARTIAL
+                - WEAPON_CATEGORY_ADVANCED
+              traits:
+                - name: archaic
+  - id: archaic-familiarity
+    activation: ACTIVATION_PASSIVE
+    weaponFamiliarity:
+      weapon:
+        - fromChoice: archaic-weapon

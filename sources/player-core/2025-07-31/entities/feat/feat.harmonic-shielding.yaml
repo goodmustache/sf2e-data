@@ -1,0 +1,49 @@
+id: feat.harmonic-shielding
+name: Harmonic Shielding
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Harmonic Sensitivity
+    page: 65
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.harmonic-sensitivity
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain sonic resistance equal to half your level. If you roll a
+      success on a saving throw against a sonic effect, you get a critical
+      success instead.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: sonic-resistance
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.sonic
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: sonic-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Harmonic Shielding, if you roll a success on a saving throw
+          against a sonic effect, you get a critical success instead.

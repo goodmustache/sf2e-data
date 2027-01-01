@@ -1,0 +1,60 @@
+id: feat.harmonic-sensitivity
+name: Harmonic Sensitivity
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You become trained in Performance or gain the Assurance skill feat
+      with Performance if you’re are already trained in that skill. In addition,
+      you can accurately recall a melody or lyrics you’ve heard within the last
+      week, granting you a +2 circumstance bonus to all Deception and
+      Performance checks that involve mimicking speech or a specific sound.
+    page: 64
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 64
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: performance
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_GRANT_ENTITY
+      redundantGrant:
+        entityId: feat.assurance
+        ignorePrerequisites: true
+        presets:
+          - choiceId: assured-skill
+            picks:
+              picks:
+                - entityId: skill.performance
+  - id: mimic-deception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Harmonic Sensitivity, you gain a +2 circumstance bonus to all
+          Deception checks that involve mimicking speech or a specific sound.
+  - id: mimic-performance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Harmonic Sensitivity, you gain a +2 circumstance bonus to all
+          Performance checks that involve mimicking speech or a specific sound.

@@ -1,0 +1,27 @@
+id: feat.prehensile-tail
+name: Prehensile Tail
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can hold one extra hand’s worth of equipment with your tail, and
+      you can use your tail to perform Interact actions. You tail is considered
+      one pair of hands for the purposes of designating your active hands with
+      the Switch Hands action.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: tail
+    activation: ACTIVATION_PASSIVE
+    grantHands:
+      add: 1
+      holdOnly: true

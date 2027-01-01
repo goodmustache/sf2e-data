@@ -1,0 +1,36 @@
+id: heritage.networked-android
+name: Networked Android
+heritage:
+  ancestryId: ancestry.android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain shortwave, allowing you to communicate wirelessly with any
+      creatures within 30 feet, as long as they have shortwave or are a
+      construct with the tech trait. This doesn’t give any special access to
+      their thoughts or programming and communicates no more information than
+      normal speech would. You can attempt Computers checks to Hack systems,
+      Combat Hack (page 217), create a Digital Diversion (page 218), Disable a
+      Device, or Pick a Lock without a hacker’s toolkit or free hand at a range
+      of 30 feet.
+    page: 43
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 43
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: networked
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          As a Networked Android, you can attempt Computers checks to Hack
+          systems, Combat Hack, create a Digital Diversion, Disable a Device, or
+          Pick a Lock at a range of 30 feet, without a hacker’s toolkit or a
+          free hand.

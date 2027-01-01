@@ -1,0 +1,176 @@
+id: ancestry.shirren
+name: Shirren
+ancestry:
+  hp: 10
+  size: SIZE_MEDIUM
+  featTraits:
+    - shirren
+traits:
+  - name: humanoid
+  - name: shirren
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can communicate mentally with creatures within 30 feet. You can
+      communicate only with creatures that share a language with you. This
+      doesn’t give you any access to their thoughts and communicates no more
+      information than normal speech would.
+    page: 66
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 66
+automation: AUTOMATION_FULL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 25
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_CONSTITUTION
+        - ATTRIBUTE_WISDOM
+      freeCount: 1
+      flaws:
+        - ATTRIBUTE_CHARISMA
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.common
+        - language.shirren
+      choiceCount:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 0
+            - ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_INTELLIGENCE
+  - id: regional-language-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: regional-language
+      prompt: Regional language
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: akitonian
+            label: Akitonian
+          - id: brethedan
+            label: Brethedan
+          - id: castrovelian
+            label: Castrovelian
+          - id: diasporan
+            label: Diasporan
+          - id: draconic
+            label: Draconic
+          - id: eoxian
+            label: Eoxian
+          - id: trinary
+            label: Trinary
+          - id: vercite
+            label: Vercite
+          - id: vesk
+            label: Vesk
+  - id: language-akitonian
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: akitonian
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.akitonian
+  - id: language-brethedan
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: brethedan
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.brethedan
+  - id: language-castrovelian
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: castrovelian
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.castrovelian
+  - id: language-diasporan
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: diasporan
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.diasporan
+  - id: language-draconic
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: draconic
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.draconic
+  - id: language-eoxian
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: eoxian
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.eoxian
+  - id: language-trinary
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: trinary
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.trinary
+  - id: language-vercite
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: vercite
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.vercite
+  - id: language-vesk
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: regional-language
+        value: vesk
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.vesk
+  - id: limited-telepathy
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.limited-telepathy
+      range: 30

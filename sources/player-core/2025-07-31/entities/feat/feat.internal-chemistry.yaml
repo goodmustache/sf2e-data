@@ -1,0 +1,19 @@
+id: feat.internal-chemistry
+name: Internal Chemistry
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Regain additional Hit Points equal to half your level when you restore Hit
+      Points to yourself using a consumable item with the healing trait.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_NONE
