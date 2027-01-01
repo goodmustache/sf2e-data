@@ -1,0 +1,46 @@
+id: feat.phishing-expertise
+name: Phishing Expertise
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Computers
+    page: 224
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can Create a Forgery using Computers instead of Society. Digital
+      forgeries are compared against your Computers DC. Using information gained
+      from a successful forgery usually requires additional checks, including
+      Deception and Society, and casting too wide a net runs the risk of a
+      potential victim figuring out your ruse and turning you in to the
+      authorities.
+    page: 224
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 224
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can Create a Forgery using Computers instead of Society. Digital forgeries are compared against your Computers DC.
+        page: 224

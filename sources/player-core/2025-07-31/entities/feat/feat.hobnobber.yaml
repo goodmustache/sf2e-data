@@ -1,0 +1,45 @@
+id: feat.hobnobber
+name: Hobnobber
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Diplomacy
+    page: 222
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The Gather Information exploration activity takes you half as long as
+      normal (typically reducing the time to 1 hour). If you’re a master in
+      Diplomacy and roll a critical failure to Gather Information, you get a
+      failure instead. There is still no guarantee that a rumor you learn with
+      Gather Information is accurate.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          If you’re a master in Diplomacy and roll a critical failure to Gather Information, you get a failure instead.
+        page: 222

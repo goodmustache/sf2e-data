@@ -1,0 +1,32 @@
+id: feat.quick-coercion
+name: Quick Coercion
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 226
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can Coerce a creature after 1 round of conversation instead of 1
+      minute. You still can’t Coerce a creature in the midst of combat, or
+      without engaging in a conversation.
+    page: 226
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 226
+automation: AUTOMATION_NONE

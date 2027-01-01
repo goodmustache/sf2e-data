@@ -1,0 +1,34 @@
+id: feat.dive-for-cover
+name: Dive for Cover
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Acrobatics
+    page: 219
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You Leap, land prone, and immediately Take Cover, which allows you to
+      hunker down and gain greater cover against ranged attacks.
+    page: 219
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 219
+automation: AUTOMATION_NONE

@@ -1,0 +1,46 @@
+id: feat.favored-disguise
+name: Favored Disguise
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Deception
+    page: 220
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You create a favored disguise that you can call upon at a moment’s notice.
+      When you Impersonate, you can decide that the disguise becomes your
+      favored disguise. If you have a holoskin (page 241) or can Change Shape,
+      you can always adopt your favored disguise when Impersonating. You still
+      roll Deception for the Impersonate check but count any critical failure
+      results as failures instead. You can have one favored disguise and gain an
+      additional favored disguise you can employ at expert, master, and
+      legendary proficiency in Deception.
+    page: 220
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "With Favored Disguise, when you Impersonate in a favored disguise, you count a critical failure as a failure instead."

@@ -1,0 +1,33 @@
+id: feat.tech-crafting
+name: Tech Crafting
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Crafting
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      "You can Craft level 1 or higher tech items (page 197), though some
+      have other requirements, as listed in Chapter 6: Equipment. When you
+      select this feat, you gain formulas for four common tech items of 2nd
+      level or lower."
+    page: 229
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_NONE

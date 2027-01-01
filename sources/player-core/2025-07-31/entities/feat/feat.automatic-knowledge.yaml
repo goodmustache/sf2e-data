@@ -1,0 +1,367 @@
+id: feat.automatic-knowledge
+name: Automatic Knowledge
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      expert in a skill with the Recall Knowledge action, Assurance in that
+      skill
+    page: 216
+  prerequisites:
+    all:
+      items:
+        - any:
+            items:
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.arcana
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.computers
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.crafting
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.lore
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.medicine
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.nature
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.occultism
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.performance
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.piloting
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.religion
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.society
+                  rank: PROFICIENCY_RANK_EXPERT
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.assurance
+  repeatable: true
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose a skill you’re an expert in that has the Recall Knowledge action
+      and for which you have the Assurance feat. You can use the Recall
+      Knowledge action with that skill as a free action once per round. If you
+      do, you must use Assurance on the skill check.
+
+
+      Special You can select this feat multiple times, choosing a different
+      skill each time. You can use Automatic Knowledge with any skills you have
+      chosen, but you can still use Automatic Knowledge only once per round.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: known-skill-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: known-skill
+      prompt: Skill with Assurance
+      count:
+        constant: 1
+      allowLoreTopic: true
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - skill.arcana
+          - skill.computers
+          - skill.crafting
+          - skill.medicine
+          - skill.nature
+          - skill.occultism
+          - skill.performance
+          - skill.piloting
+          - skill.religion
+          - skill.society
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.arcana
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.arcana
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.computers
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.crafting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      not:
+        any:
+          items:
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.arcana
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.computers
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.crafting
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.medicine
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.nature
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.occultism
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.performance
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.piloting
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.religion
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: known-skill
+                value: skill.society
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.lore
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.medicine
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.nature
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.nature
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.occultism
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.occultism
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.performance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.piloting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.religion
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: known-skill
+        value: skill.society
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the Recall Knowledge action with that skill as a free
+          action once per round. If you do, you must use Assurance on the skill
+          check. You can use Automatic Knowledge with any skills you have
+          chosen, but you can still use Automatic Knowledge only once per round.
+        page: 216

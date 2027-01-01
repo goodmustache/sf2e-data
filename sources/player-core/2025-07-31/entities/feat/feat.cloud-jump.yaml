@@ -1,0 +1,38 @@
+id: feat.cloud-jump
+name: Cloud Jump
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Athletics
+    page: 217
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_LEGENDARY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Triple the distance you jump on a successful Long Jump (so you could jump
+      90 feet with an Athletics result of 30). When you successfully High Jump,
+      use the distance jumped and distance limit for a Long Jump but don’t
+      triple the distance.
+
+
+      You can jump a distance greater than your Speed by spending additional
+      actions when you Long Jump or High Jump. For each additional action spent,
+      add your Speed to the distance limit.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_NONE

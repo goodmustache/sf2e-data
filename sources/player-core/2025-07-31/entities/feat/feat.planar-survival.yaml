@@ -1,0 +1,53 @@
+id: feat.planar-survival
+name: Planar Survival
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Survival
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can Subsist using Survival on different planes, even those without
+      resources or natural phenomena you normally need. For instance, you can
+      forage for food without penalty even if the plane lacks food that could
+      normally sustain you. A success on your check to Subsist also prevents
+      damage done by the plane to you and anyone else you support with Subsist.
+      This applies only to damage dealt by the general conditions of the plane,
+      not smaller hazards.
+    page: 225
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          You can Subsist using Survival on different planes, even those without
+          resources or natural phenomena you normally need. For instance, you
+          can forage for food without penalty even if the plane lacks food that
+          could normally sustain you. A success on your check to Subsist also
+          prevents damage done by the plane to you and anyone else you support
+          with Subsist. This applies only to damage dealt by the general
+          conditions of the plane, not smaller hazards.
+        page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_PARTIAL

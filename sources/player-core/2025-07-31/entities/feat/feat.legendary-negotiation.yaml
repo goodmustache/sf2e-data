@@ -1,0 +1,52 @@
+id: feat.legendary-negotiation
+name: Legendary Negotiation
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Diplomacy
+    page: 223
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_LEGENDARY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You attempt to Make an Impression and then Request your opponent cease
+      their current activity and engage in negotiations. You take a –5 penalty
+      to your Diplomacy check. Generally, the DC of this check is the creature’s
+      Will DC, although your GM may modify it based on the situation. Some
+      creatures may be unable to stop regardless of their personal desires, and
+      even those who agree to parley might ultimately find your arguments
+      lacking and return to violence.
+    page: 223
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You attempt to Make an Impression and then Request your opponent cease
+          their current activity and engage in negotiations. You take a –5
+          penalty to your Diplomacy check.
+        page: 223

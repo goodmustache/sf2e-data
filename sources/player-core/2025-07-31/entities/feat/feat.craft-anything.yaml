@@ -1,0 +1,37 @@
+id: feat.craft-anything
+name: Craft Anything
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Crafting
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_LEGENDARY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      As long as you have the appropriate Crafting skill feat (such as Magical
+      Crafting for magic items) and meet the item’s level and proficiency
+      requirements, you ignore just about any other requirement, such as being
+      of a specific ancestry or providing spells. If a requirement adds to the
+      item’s cost, you must still pay it (including castings of spells that
+      themselves have a cost). You can’t ignore requirements of special items
+      that have exclusive means of access and Crafting, such as artifacts. The
+      GM decides whether you can ignore a requirement.
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_NONE

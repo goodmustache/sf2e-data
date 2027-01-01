@@ -1,0 +1,38 @@
+id: feat.legendary-sneak
+name: Legendary Sneak
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Stealth, Swift Sneak
+    page: 223
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            rank: PROFICIENCY_RANK_LEGENDARY
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.swift-sneak
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Hide and Sneak even without cover or being concealed. When you
+      employ an exploration tactic other than Avoiding Notice, you also gain the
+      benefits of Avoiding Notice unless you choose not to. See page 430 for
+      more information about exploration tactics.
+    page: 223
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_NONE

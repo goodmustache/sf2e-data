@@ -1,0 +1,49 @@
+id: feat.experienced-tracker
+name: Experienced Tracker
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Survival
+    page: 220
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Track while moving at full Speed by taking a –5 penalty to your
+      Survival check. If you’re a master in Survival, you don’t take the –5
+      penalty. If you’re legendary in Survival, you no longer need to roll a new
+      Survival check every hour when tracking, though you still need to roll
+      whenever there are significant changes in the trail.
+    page: 220
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can Track while moving at full Speed by taking a –5 penalty to
+          your Survival check. If you’re a master in Survival, you don’t take
+          the –5 penalty. If you’re legendary in Survival, you no longer need to
+          roll a new Survival check every hour when tracking, though you still
+          need to roll whenever there are significant changes in the trail.
+        page: 220

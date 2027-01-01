@@ -1,0 +1,34 @@
+id: feat.legendary-medic
+name: Legendary Medic
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Medicine
+    page: 223
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_LEGENDARY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Once per day for each target, you can spend 1 hour treating that target
+      and attempt a Medicine check to remove a disease or the blinded, deafened,
+      doomed, or drained condition. Use the DC of the disease or of the spell or
+      effect that created the condition. If the effect’s source is an artifact,
+      above 20th level, or similarly powerful, increase the DC by 10.
+    page: 223
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_NONE

@@ -1,0 +1,52 @@
+id: feat.phreaker
+name: Phreaker
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Computers
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use Computers to Disable a Device or Hack a system using any
+      computer, comm unit, or terminal instead of a hacking toolkit (page 241).
+      If you’re an expert in Computers and the equipment you use is at least 3rd
+      level, you gain a +1 item bonus to Disable a Device or Hack.
+
+
+      Special If you have the Combat Hack or Digital Diversion skill feat, you
+      can use this feat to Combat Hack or Create a Diversion without a hacking
+      toolkit.
+    page: 225
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          You can use Computers to Disable a Device or Hack a system using any
+          computer, comm unit, or terminal instead of a hacking toolkit (page
+          241). If you’re an expert in Computers and the equipment you use is at
+          least 3rd level, you gain a +1 item bonus to Disable a Device or Hack.
+        page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_PARTIAL

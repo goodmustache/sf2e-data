@@ -1,0 +1,31 @@
+id: feat.combat-climber
+name: Combat Climber
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Athletics
+    page: 217
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You’re not off-guard while Climbing and can Climb with a hand occupied.
+      You must still use another hand and both legs to Climb.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_NONE

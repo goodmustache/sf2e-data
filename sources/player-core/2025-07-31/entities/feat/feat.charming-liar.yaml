@@ -1,0 +1,36 @@
+id: feat.charming-liar
+name: Charming Liar
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Deception
+    page: 217
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you get a critical success using the Lie action, the target’s
+      attitude toward you improves by one step, as though you’d succeeded at
+      using Diplomacy to Make an Impression. This works only once per
+      conversation, and if you critically succeed against multiple targets using
+      the same result, you choose one creature’s attitude to improve. You must
+      be lying to impart seemingly important information, inflate your status,
+      or ingratiate yourself, which trivial or irrelevant lies can’t achieve.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_NONE

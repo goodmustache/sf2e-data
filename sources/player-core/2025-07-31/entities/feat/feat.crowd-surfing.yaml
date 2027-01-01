@@ -1,0 +1,31 @@
+id: feat.crowd-surfing
+name: Crowd Surfing
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Acrobatics
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can move at full Speed in crowds. Treat areas truly packed with people
+      as difficult terrain instead of greater difficult terrain.
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_NONE

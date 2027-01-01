@@ -1,0 +1,111 @@
+id: feat.deadlift
+name: Deadlift
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Athletics
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_TRAINED
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You aren’t fatigued.
+    page: 218
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      For 1 minute, you can carry 4 more Bulk than normal before becoming
+      encumbered. The amount you can carry increases to 6 at expert, 8 at
+      master, and 10 at legendary. When the benefits of this feat end, you
+      become fatigued for 10 minutes.
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_FULL
+effects:
+  - activation: ACTIVATION_TOGGLED
+    label: Deadlift
+    toggleId: deadlift
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 4
+  - when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: deadlift
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.athletics
+              rank: PROFICIENCY_RANK_EXPERT
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+  - when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: deadlift
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.athletics
+              rank: PROFICIENCY_RANK_MASTER
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+  - when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: deadlift
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.athletics
+              rank: PROFICIENCY_RANK_LEGENDARY
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2

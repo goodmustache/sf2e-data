@@ -1,0 +1,45 @@
+id: feat.intimidating-glare
+name: Intimidating Glare
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 222
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Demoralize with a mere glare. When you do, Demoralize loses the
+      auditory trait and gains the visual trait, and you don’t take a penalty if
+      the creature doesn’t understand your language.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can Demoralize with a mere glare. When you do, Demoralize loses
+          the auditory trait and gains the visual trait, and you don’t take a
+          penalty if the creature doesn’t understand your language.
+        page: 222

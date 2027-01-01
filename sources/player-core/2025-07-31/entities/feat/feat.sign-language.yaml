@@ -1,0 +1,43 @@
+id: feat.sign-language
+name: Sign Language
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Society
+    page: 228
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You learn the sign languages associated with the languages you know,
+      allowing you to sign and understand signs. Sign languages typically
+      require both hands to convey more complex concepts, and they are visual
+      rather than auditory.
+
+
+      Sign language is difficult to understand during combat due to the level of
+      attention needed, unlike basic gestures like pointing at a foe to suggest
+      a target. Sign language is hard to use in areas of low visibility, just
+      like speech is difficult in a noisy environment.
+    page: 228
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You might know the signed languages associated with the languages you know, or how to read lips. You can learn these by taking the Sign Language or Read Lips skill feats, or both. If you are creating a character who is deaf, hard of hearing, or unable to speak, discuss with your GM whether it makes sense for your character to know sign languages or lip reading. If so, your GM might allow you to select one of these feats for free (even if you don’t meet the prerequisites) to represent your character concept.
+    page: 97
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 228
+automation: AUTOMATION_NONE

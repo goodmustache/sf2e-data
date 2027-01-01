@@ -1,0 +1,59 @@
+id: feat.crowd-control
+name: Crowd Control
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Diplomacy
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +2 circumstance bonus to Diplomacy checks against crowds. The
+      first time each round you Stride into a square containing a crowd, you can
+      attempt a DC 20 Diplomacy check to move the crowd out of your way. A GM
+      might use a different DC under certain circumstances, such as when the
+      crowd has a level or set DC to disperse.
+
+
+      Critical Success As success, and the crowd departs from all adjacent
+      squares as you move.
+
+
+      Success The crowd disperses from squares you move into.
+
+
+      Failure The crowd doesn’t move, but you can continue moving.
+
+
+      Critical Failure The crowd forcefully resists you and disrupts your
+      Stride.
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You gain a +2 circumstance bonus to Diplomacy checks against crowds.
+        page: 218

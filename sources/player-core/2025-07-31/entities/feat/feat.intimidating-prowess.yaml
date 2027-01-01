@@ -1,0 +1,60 @@
+id: feat.intimidating-prowess
+name: Intimidating Prowess
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Strength +3, expert in Intimidation
+    page: 222
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_STRENGTH
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 3
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.intimidation
+            rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      In situations where you can physically menace the target when you Coerce
+      or Demoralize, you gain a +1 circumstance bonus to your Intimidation check
+      and you ignore the penalty for not sharing a language. If your Strength
+      modifier is +5 or higher and you are a master in Intimidation, this bonus
+      increases to +2.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          In situations where you can physically menace the target when you
+          Coerce or Demoralize, you gain a +1 circumstance bonus to your
+          Intimidation check and you ignore the penalty for not sharing a
+          language. If your Strength modifier is +5 or higher and you are a
+          master in Intimidation, this bonus increases to +2.
+        page: 222

@@ -1,0 +1,33 @@
+id: feat.breath-control
+name: Breath Control
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can hold your breath for 25 times as long as usual before suffocating.
+      You gain a +1 circumstance bonus to saving throws against inhaled threats,
+      such as inhaled poisons, and if you roll a success on such a saving throw,
+      you get a critical success instead.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You gain a +1 circumstance bonus to saving throws against inhaled
+          threats, such as inhaled poisons, and if you roll a success on such a
+          saving throw, you get a critical success instead.
+        page: 217

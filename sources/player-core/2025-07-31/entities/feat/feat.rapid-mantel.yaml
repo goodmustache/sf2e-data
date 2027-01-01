@@ -1,0 +1,43 @@
+id: feat.rapid-mantel
+name: Rapid Mantel
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Athletics
+    page: 226
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Grab an Edge, you can pull yourself onto that surface and
+      stand. You can use Athletics instead of a Reflex save to Grab an Edge. If
+      you Climb or Leap to within 5 feet beneath the top of an edge, you can
+      pull yourself onto the surface and stand as part of that action.
+    page: 226
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 226
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use Athletics instead of a Reflex save to Grab an Edge.
+        page: 226

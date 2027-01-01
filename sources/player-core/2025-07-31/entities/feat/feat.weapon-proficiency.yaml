@@ -1,0 +1,106 @@
+id: feat.weapon-proficiency
+name: Weapon Proficiency
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+  repeatable: true
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You become trained in all martial weapons. If you were already trained in
+      all martial weapons, you become trained in one advanced weapon of your
+      choice. If you are at least 11th level, you also become an expert in these
+      weapons.
+
+
+      Special You can select this feat more than once. Each time you do, you
+      become trained in an advanced weapon.
+    page: 231
+# In order: what reads the martial rank must see the rank from before this feat, so its own grant is last.
+effects:
+  - id: advanced-weapon
+    when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          key: WEAPON_CATEGORY_MARTIAL
+        rank: PROFICIENCY_RANK_TRAINED
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: advanced-weapon
+      prompt: Choose an advanced weapon
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      filter:
+        kind: ENTITY_KIND_ITEM
+        item:
+          weapon:
+            - categories:
+                - WEAPON_CATEGORY_ADVANCED
+  - id: advanced-trained
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          fromChoice: advanced-weapon
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: advanced-expert
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 11
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          fromChoice: advanced-weapon
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial-expert
+    when:
+      all:
+        items:
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 11
+          - not:
+              term:
+                kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                selector:
+                  target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+                  key: WEAPON_CATEGORY_MARTIAL
+                rank: PROFICIENCY_RANK_TRAINED
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial-trained
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_TRAINED
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 231
+automation: AUTOMATION_FULL

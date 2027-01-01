@@ -1,0 +1,96 @@
+id: feat.additional-lore
+name: Additional Lore
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  repeatable: true
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose a Lore skill subcategory. You become trained in it. At 3rd, 7th,
+      and 15th levels, you gain an additional skill increase you can apply only
+      to the chosen Lore subcategory.
+
+
+      Special You can select this feat more than once. Each time you must select
+      a new subcategory of Lore, and you gain the additional skill increases to
+      that subcategory for the listed levels.
+    page: 215
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 215
+automation: AUTOMATION_FULL
+effects:
+  - id: lore-topic-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore-topic
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore-topic
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: lore-expert
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 3
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore-topic
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: lore-master
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 7
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore-topic
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: lore-legendary
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 15
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore-topic
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE

@@ -1,0 +1,25 @@
+id: feat.barricade
+name: Barricade
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: general
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You hastily create a barricade using nearby items, junk, or debris. The
+      barricade provides lesser cover for you and one other ally, though you can
+      Take Cover to increase this benefit to standard cover. The barricade is
+      flimsy and falls apart at the end of your next turn.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_NONE

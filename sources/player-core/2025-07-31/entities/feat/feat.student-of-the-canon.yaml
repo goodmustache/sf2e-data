@@ -1,0 +1,45 @@
+id: feat.student-of-the-canon
+name: Student of the Canon
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Religion
+    page: 228
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you roll a critical failure at a Religion check to Decipher Writing
+      of a religious nature or to Recall Knowledge about the tenets of faiths,
+      you get a failure instead. When attempting to Recall Knowledge about the
+      tenets of your own faith, if you roll a failure, you get a success
+      instead, and if you roll a success, you get a critical success instead.
+    page: 228
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 228
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          If you roll a critical failure at a Religion check to Decipher Writing of a religious nature or to Recall Knowledge about the tenets of faiths, you get a failure instead. When attempting to Recall Knowledge about the tenets of your own faith, if you roll a failure, you get a success instead, and if you roll a success, you get a critical success instead.
+        page: 228

@@ -1,0 +1,37 @@
+id: feat.advanced-first-aid
+name: Advanced First Aid
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Medicine
+    page: 215
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: healing
+  - name: manipulate
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you use Medicine to Administer First Aid, instead of Stabilizing a
+      character or Stopping Bleeding, you can reduce an ally’s frightened or
+      sickened condition by 2, or remove either of those conditions entirely on
+      a critical success. You can remove only one condition at a time. The DC
+      for the Medicine check is usually the DC of the effect that caused the
+      condition.
+    page: 215
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 215
+automation: AUTOMATION_NONE

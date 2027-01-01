@@ -1,0 +1,31 @@
+id: feat.terrified-retreat
+name: Terrified Retreat
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Intimidation
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you critically succeed at the Demoralize action, if the target’s
+      level is lower than yours, the target is fleeing for 1 round.
+    page: 229
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_NONE

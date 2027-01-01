@@ -1,0 +1,100 @@
+id: feat.recognize-spell
+name: Recognize Spell
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Arcana, Nature, Occultism, or Religion
+    page: 227
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.arcana
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.nature
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.occultism
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_TRAINED
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature within line of sight casts a spell that you don’t have
+      prepared or in your spell repertoire, or a trap or similar object casts
+      such a spell. You must be aware of the casting.
+    page: 227
+traits:
+  - name: general
+  - name: secret
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you are trained in the appropriate skill for the spell’s tradition and
+      it’s a common spell of 2nd rank or lower, you automatically identify it
+      (you still roll to attempt to get a critical success, but can’t get a
+      worse result than success). The highest rank of spell you automatically
+      identify increases to 4 if you’re an expert, 6 if you’re a master, and 10
+      if you’re legendary. The GM rolls a secret Arcana, Nature, Occultism, or
+      Religion check, whichever corresponds to the tradition of the spell being
+      cast. If you’re not trained in the skill, you can’t get a result better
+      than failure.
+
+
+      Critical Success You correctly recognize the spell and gain a +1
+      circumstance bonus to your saving throw or your AC against it.
+
+
+      Success You correctly recognize the spell.
+
+
+      Failure You fail to recognize the spell.
+
+
+      Critical Failure You misidentify the spell as another spell entirely, of
+      the GM’s choice.
+    page: 227
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          If you critically succeed at the Recognize Spell reaction, you gain a
+          +1 circumstance bonus to your saving throw against that spell.
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          If you critically succeed at the Recognize Spell reaction, you gain a
+          +1 circumstance bonus to your AC against that spell.
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 227
+automation: AUTOMATION_PARTIAL

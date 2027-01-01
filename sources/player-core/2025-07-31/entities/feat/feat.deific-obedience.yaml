@@ -1,0 +1,57 @@
+id: feat.deific-obedience
+name: Deific Obedience
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Religion, follower of a specific religion
+    page: 218
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_MASTER
+        - term:
+            kind: TERM_KIND_HAS_KIND
+            entityKind: ENTITY_KIND_DEITY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You’ve dedicated yourself to a deity or pantheon. As long as you follow
+      the edicts and anathema of that deity, you gain their granted 1st-rank
+      spell as a divine innate spell you can cast once per day, heightened to
+      3rd rank; if you’re legendary, the spell is heightened to 4th rank. If you
+      repeatedly break your deity’s edicts or perform anathemas, you lose this
+      ability, and it can only be regained with an atone ritual (page 382).
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You’ve dedicated yourself to a deity or pantheon. As long as you
+          follow the edicts and anathema of that deity, you gain their granted
+          1st-rank spell as a divine innate spell you can cast once per day,
+          heightened to 3rd rank; if you’re legendary, the spell is heightened
+          to 4th rank. If you repeatedly break your deity’s edicts or perform
+          anathemas, you lose this ability, and it can only be regained with an
+          atone ritual (page 382).
+        page: 218

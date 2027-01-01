@@ -1,0 +1,38 @@
+id: feat.electrical-engineer
+name: Electrical Engineer
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Crafting
+    page: 219
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can fuel battery-powered devices by drawing electricity from different
+      sources. Doing so takes 1 minute of work and an adjacent source of power
+      appropriate to the device. If the source of power is a technological
+      creature or hazard, it must have been destroyed within the last 10 minutes
+      and provides charges equal to twice its level. If the source is a facility
+      capable of charging a battery, the battery-powered device operates as if
+      the battery were always fully charged. If you’re a master in Crafting, you
+      can connect a device to a power source as a 3-action activity. If you’re
+      legendary, it takes 1 action.
+    page: 219
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 219
+automation: AUTOMATION_NONE

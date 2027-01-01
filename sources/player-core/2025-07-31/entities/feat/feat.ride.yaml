@@ -1,0 +1,32 @@
+id: feat.ride
+name: Ride
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Command an Animal you’re mounted on to take a move action
+      (such as Stride), you automatically succeed instead of needing to attempt
+      a check. Any animal you’re mounted on acts on your turn, like a minion. If
+      you Mount an animal in the middle of an encounter, it skips its next turn
+      and then acts on your next turn. Page 299 has more on minions.
+    page: 227
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 227
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.nature
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          When you Command an Animal you’re mounted on to take a move action (such as Stride), you automatically succeed instead of needing to attempt a check.
+        page: 227

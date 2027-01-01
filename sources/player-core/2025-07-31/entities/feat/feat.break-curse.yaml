@@ -1,0 +1,45 @@
+id: feat.break-curse
+name: Break Curse
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Occultism or Religion
+    page: 217
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.occultism
+            rank: PROFICIENCY_RANK_MASTER
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: concentrate
+  - name: exploration
+  - name: general
+  - name: healing
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You spend 8 hours praying or performing occult rites over the target,
+      weakening a curse’s power over them. Attempt to counteract (page 423) the
+      curse, using Occultism or Religion for your counteract check and half your
+      level rounded up for the counteract rank. Break Curse only takes 10
+      minutes of prayer and rites if you are legendary in Occultism or Religion.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_NONE

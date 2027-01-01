@@ -1,0 +1,54 @@
+id: feat.akashic-sync
+name: Akashic Sync
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Occultism
+    page: 215
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.occultism
+      rank: PROFICIENCY_RANK_MASTER
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per 10 minutes
+    page: 215
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You Recall Knowledge using Occultism instead of any other skill as though
+      Occultism were applicable to perform Recall Knowledge for that topic.
+
+
+      Critical Success You recall accurately and gain three pieces of
+      information or context.
+
+
+      Success You recall accurately and gain two pieces of information or
+      context and a piece of erroneous information, but you don’t have any way
+      to differentiate which is which.
+
+
+      Failure You gain a piece of information or context and two pieces of
+      erroneous information.
+
+
+      Critical Failure You gain three pieces of erroneous information.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 215
+automation: AUTOMATION_NONE

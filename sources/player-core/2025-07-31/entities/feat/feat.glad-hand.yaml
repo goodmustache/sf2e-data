@@ -1,0 +1,34 @@
+id: feat.glad-hand
+name: Glad-Hand
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Diplomacy
+    page: 221
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you meet someone in a casual or social situation, you can immediately
+      attempt a Diplomacy check to Make an Impression on that creature rather
+      than needing to converse for 1 minute. If you fail, you can engage in 1
+      minute of conversation and attempt a new check at the end of that time
+      rather than accepting the failure or critical failure result.
+    page: 221
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 221
+automation: AUTOMATION_NONE

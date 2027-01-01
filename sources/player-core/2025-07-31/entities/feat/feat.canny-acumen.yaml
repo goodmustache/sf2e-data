@@ -1,0 +1,176 @@
+id: feat.canny-acumen
+name: Canny Acumen
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose Fortitude saves, Reflex saves, Will saves, or Perception. You
+      become an expert in your choice. At 17th level, you become a master in
+      your choice.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_FULL
+effects:
+  - id: statistic-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: statistic
+      prompt: Saving throw or Perception
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: fortitude
+            label: Fortitude
+          - id: reflex
+            label: Reflex
+          - id: will
+            label: Will
+          - id: perception
+            label: Perception
+  - id: fortitude
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: statistic
+        value: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reflex
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: statistic
+        value: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: statistic
+        value: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: perception
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: statistic
+        value: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude-master
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: statistic
+              value: fortitude
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 17
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reflex-master
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: statistic
+              value: reflex
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 17
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will-master
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: statistic
+              value: will
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 17
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: perception-master
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: statistic
+              value: perception
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 17
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE

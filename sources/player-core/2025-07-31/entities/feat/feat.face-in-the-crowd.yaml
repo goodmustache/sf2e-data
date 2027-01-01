@@ -1,0 +1,51 @@
+id: feat.face-in-the-crowd
+name: Face in the Crowd
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Deception
+    page: 220
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use cover from crowds to Hide and Sneak, gaining a +2 circumstance
+      bonus to your Stealth checks when in a crowd of at least 10 creatures and
+      a +4 circumstance bonus to your Stealth checks when in a crowd of at least
+      100 creatures. Hidden creatures don’t count as members of a crowd. If
+      you’re a master in Deception you only need 5 creatures to get these
+      bonuses.
+    page: 220
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use cover from crowds to Hide and Sneak, gaining a +2
+          circumstance bonus to your Stealth checks when in a crowd of at least
+          10 creatures and a +4 circumstance bonus to your Stealth checks when
+          in a crowd of at least 100 creatures. Hidden creatures don’t count as
+          members of a crowd. If you’re a master in Deception you only need 5
+          creatures to get these bonuses.
+        page: 220

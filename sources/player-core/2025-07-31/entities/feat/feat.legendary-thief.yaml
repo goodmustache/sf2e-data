@@ -1,0 +1,42 @@
+id: feat.legendary-thief
+name: Legendary Thief
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Thievery, Pickpocket
+    page: 223
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.thievery
+            rank: PROFICIENCY_RANK_LEGENDARY
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.pickpocket
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can attempt to Steal something that is actively wielded or that would
+      be extremely noticeable or time consuming to remove (like worn shoes or
+      armor). You must do so slowly and carefully, spending at least 1 minute
+      (and significantly longer for items that are normally time consuming to
+      remove, like armor). Throughout this duration you must have some means of
+      staying hidden, such as the cover of darkness or a bustling crowd. Even if
+      you succeed, if the item is extremely prominent—like a suit of full plate
+      armor—onlookers will quickly notice it’s gone after you steal it.
+    page: 223
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_NONE

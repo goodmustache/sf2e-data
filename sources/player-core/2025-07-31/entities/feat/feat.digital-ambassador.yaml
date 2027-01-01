@@ -1,0 +1,34 @@
+id: feat.digital-ambassador
+name: Digital Ambassador
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Society
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      As long as you’re using a comm unit, datapad, or computer to communicate,
+      when you attempt to use a skill action with the linguistic trait on a
+      creature that doesn’t understand the language you’re using, roll a DC 15
+      flat check. On a success, the effect works as if the creature understood
+      the language you’re using. If you’re Legendary in Society, the DC is 10.
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_NONE

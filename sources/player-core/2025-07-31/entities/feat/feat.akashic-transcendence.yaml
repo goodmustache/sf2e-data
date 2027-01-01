@@ -1,0 +1,35 @@
+id: feat.akashic-transcendence
+name: Akashic Transcendence
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Occultism, Akashic Sync
+    page: 216
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.occultism
+            rank: PROFICIENCY_RANK_LEGENDARY
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.akashic-sync
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use Akashic Sync once per round instead of once every 10 minutes.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_NONE

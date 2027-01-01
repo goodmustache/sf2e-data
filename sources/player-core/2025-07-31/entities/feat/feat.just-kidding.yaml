@@ -1,0 +1,44 @@
+id: feat.just-kidding
+name: Just Kidding
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Performance
+    page: 222
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      rank: PROFICIENCY_RANK_TRAINED
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An ally critically fails to Coerce, Make an Impression, or Request.
+    page: 222
+traits:
+  - name: auditory
+  - name: emotion
+  - name: fortune
+  - name: general
+  - name: linguistic
+  - name: mental
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You attempt to play off a social misstep as a joke. Attempt a Performance
+      check against the same DC as your ally’s check. If you succeed, your ally
+      treats their critical failure as a failure.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_NONE

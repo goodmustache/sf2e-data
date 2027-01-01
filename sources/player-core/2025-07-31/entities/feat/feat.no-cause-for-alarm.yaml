@@ -1,0 +1,46 @@
+id: feat.no-cause-for-alarm
+name: No Cause for Alarm
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Diplomacy
+    page: 224
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_TRAINED
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: emotion
+  - name: general
+  - name: linguistic
+  - name: mental
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attempt a Diplomacy check, comparing it to the Will DC of creatures in a
+      10-foot emanation around you who are frightened. Each of them is
+      temporarily immune for 1 hour.
+
+
+      Critical Success Reduce the creature’s frightened value by 2.
+
+
+      Success Reduce the creature’s frightened value by 1.
+    page: 224
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 224
+automation: AUTOMATION_NONE

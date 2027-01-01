@@ -1,0 +1,42 @@
+id: feat.plant-rumor
+name: Plant Rumor
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Society
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You perceive a creature attempting a check using Deception, Diplomacy,
+      or Intimidation against another creature’s Will DC.
+    page: 225
+traits:
+  - name: auditory
+  - name: general
+  - name: linguistic
+  - name: mental
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The creature targeted by the triggering check gains a +2 circumstance
+      bonus to its Will DC for that check.
+    page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_NONE

@@ -1,0 +1,52 @@
+id: feat.power-slide
+name: Power Slide
+feat:
+  level: 3
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Piloting
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      rank: PROFICIENCY_RANK_EXPERT
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 3
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Drive with a –2 penalty to your Piloting check, gaining the
+      effects of the Drive action for the same number of actions you spent to
+      Power Slide. At the end of the movement, if you succeed, you can turn the
+      vehicle up to 90 degrees. If you critically succeed at your Piloting
+      check, you can instead turn the vehicle up to 180 degrees.
+    page: 225
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          You Drive with a –2 penalty to your Piloting check, gaining the
+          effects of the Drive action for the same number of actions you spent
+          to Power Slide. At the end of the movement, if you succeed, you can
+          turn the vehicle up to 90 degrees. If you critically succeed at your
+          Piloting check, you can instead turn the vehicle up to 180 degrees.
+        page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_PARTIAL

@@ -1,0 +1,51 @@
+id: feat.quick-climb
+name: Quick Climb
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Athletics
+    page: 226
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When Climbing, you move 5 more feet on a success and 10 more feet on a
+      critical success, up to your Speed. If you’re legendary in Athletics, you
+      gain a climb Speed equal to your Speed.
+    page: 226
+effects:
+  - when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.athletics
+        rank: PROFICIENCY_RANK_LEGENDARY
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.climb
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          If you’re legendary in Athletics, you gain a climb Speed equal to your
+          Speed.
+        page: 226
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 226
+automation: AUTOMATION_PARTIAL

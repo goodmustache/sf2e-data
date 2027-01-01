@@ -1,0 +1,219 @@
+id: feat.terrain-expertise
+name: Terrain Expertise
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Survival
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      rank: PROFICIENCY_RANK_TRAINED
+  repeatable: true
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +1 circumstance bonus to Survival checks in one of the
+      following types of terrain, chosen when you select this feat: aquatic,
+      arctic, desert, forest, mountain, plains, sky, space, swamp, or
+      underground.
+
+
+      Special You can select this feat more than once, choosing a different type
+      of terrain each time.
+    page: 229
+effects:
+  - id: terrain
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: terrain
+      prompt: Choose a type of terrain
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      optionList:
+        options:
+          - id: aquatic
+            label: Aquatic
+          - id: arctic
+            label: Arctic
+          - id: desert
+            label: Desert
+          - id: forest
+            label: Forest
+          - id: mountain
+            label: Mountain
+          - id: plains
+            label: Plains
+          - id: sky
+            label: Sky
+          - id: space
+            label: Space
+          - id: swamp
+            label: Swamp
+          - id: underground
+            label: Underground
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: aquatic
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Aquatic): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: arctic
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Arctic): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: desert
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Desert): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: forest
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Forest): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: mountain
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Mountain): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: plains
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Plains): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: sky
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Sky): You gain a +1 circumstance bonus to Survival
+          checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: space
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Space): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: swamp
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Swamp): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: underground
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Terrain Expertise (Underground): You gain a +1 circumstance bonus to
+          Survival checks in this type of terrain."
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_PARTIAL

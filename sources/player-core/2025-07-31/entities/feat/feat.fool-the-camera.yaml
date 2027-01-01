@@ -1,0 +1,47 @@
+id: feat.fool-the-camera
+name: Fool the Camera
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Computers
+    page: 221
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Whenever you use the Avoid Notice, Hide, or Sneak actions, you’re always
+      considered to be taking precautions against special senses from tech
+      items. In addition, you gain a +2 circumstance bonus to your Stealth DC to
+      Avoid Notice by cameras and technological hazards.
+    page: 221
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 221
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          Whenever you use the Avoid Notice, Hide, or Sneak actions, you’re
+          always considered to be taking precautions against special senses from
+          tech items. In addition, you gain a +2 circumstance bonus to your
+          Stealth DC to Avoid Notice by cameras and technological hazards.
+        page: 221

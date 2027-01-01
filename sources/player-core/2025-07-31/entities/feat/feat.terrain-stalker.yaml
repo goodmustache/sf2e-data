@@ -1,0 +1,100 @@
+id: feat.terrain-stalker
+name: Terrain Stalker
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Stealth
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      rank: PROFICIENCY_RANK_TRAINED
+  repeatable: true
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Select one type of difficult terrain from the following list: rubble,
+      snow, or underbrush. While undetected by all non-allies in that type of
+      terrain, you can Sneak without attempting a Stealth check as long as you
+      move no more than 5 feet and do not pass within 10 feet of an enemy during
+      your movement.
+
+
+      During exploration, this also allows you to automatically approach within
+      15 feet of other creatures while Avoiding their Notice, as long as they
+      aren’t actively Searching or on guard.
+
+
+      Special You can select this feat multiple times. Each time, choose a
+      different type of terrain.
+    page: 229
+effects:
+  - id: terrain
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: terrain
+      prompt: Choose a type of difficult terrain
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      optionList:
+        options:
+          - id: rubble
+            label: Rubble
+          - id: snow
+            label: Snow
+          - id: underbrush
+            label: Underbrush
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: rubble
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Terrain Stalker (Rubble): While undetected by all non-allies in this type of difficult terrain, you can Sneak without attempting a Stealth check as long as you move no more than 5 feet and don’t pass within 10 feet of an enemy. During exploration, you also automatically approach within 15 feet of other creatures while Avoiding their Notice, as long as they aren’t actively Searching or on guard."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: snow
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Terrain Stalker (Snow): While undetected by all non-allies in this type of difficult terrain, you can Sneak without attempting a Stealth check as long as you move no more than 5 feet and don’t pass within 10 feet of an enemy. During exploration, you also automatically approach within 15 feet of other creatures while Avoiding their Notice, as long as they aren’t actively Searching or on guard."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: terrain
+        value: underbrush
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Terrain Stalker (Underbrush): While undetected by all non-allies in this type of difficult terrain, you can Sneak without attempting a Stealth check as long as you move no more than 5 feet and don’t pass within 10 feet of an enemy. During exploration, you also automatically approach within 15 feet of other creatures while Avoiding their Notice, as long as they aren’t actively Searching or on guard."
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_PARTIAL

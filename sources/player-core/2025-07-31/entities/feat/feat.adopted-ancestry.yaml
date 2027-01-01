@@ -1,0 +1,34 @@
+id: feat.adopted-ancestry
+name: Adopted Ancestry
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose a common ancestry or another ancestry to which you have access. You
+      can select ancestry feats from the ancestry you chose, in addition to your
+      character’s own ancestry, as long as the ancestry feats don’t require any
+      physiological feature that you lack, as determined by the GM.
+    page: 215
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 215
+automation: AUTOMATION_FULL
+effects:
+  - id: adopted-ancestry-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: adopted-ancestry
+      prompt: Ancestry
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_ANCESTRY
+  - activation: ACTIVATION_PASSIVE
+    grantFeatPool:
+      fromChoice: adopted-ancestry

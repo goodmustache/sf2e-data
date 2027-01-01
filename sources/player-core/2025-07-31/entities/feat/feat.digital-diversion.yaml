@@ -1,0 +1,48 @@
+id: feat.digital-diversion
+name: Digital Diversion
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Computers
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You are holding or wearing a hacking toolkit and have a free hand.
+    page: 218
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Whether it’s a sudden comm unit ping or a warning alarm on an equipment
+      display, you can Create a Diversion by using Computers instead of
+      Deception on an adjacent target carrying, wearing, or wielding a tech
+      item.
+    page: 219
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Digital Diversion, while you’re holding or wearing a hacking toolkit and have a free hand, you can use Computers instead of Deception to Create a Diversion on an adjacent target that is carrying, wearing, or wielding a tech item.

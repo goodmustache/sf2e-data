@@ -1,0 +1,55 @@
+id: feat.bargain-hunter
+name: Bargain Hunter
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Diplomacy
+    page: 216
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Earn Income (page 186) using Diplomacy, spending your days hunting
+      for bargains and reselling at a profit. You can also spend time
+      specifically seeking a great bargain on an item; this works as if you were
+      using Earn Income with Diplomacy, except instead of gaining money, you
+      purchase the item at a discount equal to the money you would have gained,
+      gaining the item for free if your earned income equals or exceeds its
+      cost. Finally, if you select Bargain Hunter during character creation at
+      1st level, you start play with an additional 20 credits.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_STARTING_WEALTH
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 20
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can Earn Income (page 186) using Diplomacy, spending your days hunting for bargains and reselling at a profit. You can also spend time specifically seeking a great bargain on an item; this works as if you were using Earn Income with Diplomacy, except instead of gaining money, you purchase the item at a discount equal to the money you would have gained, gaining the item for free if your earned income equals or exceeds its cost.
+        page: 216
