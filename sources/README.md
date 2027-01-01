@@ -79,6 +79,7 @@ Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics, in the book's 
 4. Action icons are written as the corpus writes them, `[one-action]`.
 5. An entry whose description is only flavor, such as most weapons, armor and shields, gets one original sentence. It is written from the name and the statistics, not from the description. A trait that the book uses and never defines gets one too.
 6. The corpus's `orc` class is a hint, not a clearance. A name in rules text that isn't in `reserved-terms.yaml` is added there as a candidate ([Reserved terms](#reserved-terms)) before the entry that needs it. An ordinary word that the book also uses as a name, such as Heaven or the Void, is allowed and isn't listed.
+7. A printed label that opens a rule but isn't part of its sentence, such as "Exploit:" or a key term's name, is an original text block of its own when `text:check` refuses it in front of the rule. The verbatim block with the rule follows it, and both have the page of the rule. The label block holds only the printed label (`subclass.ghost`) or, where the bare label would be unclear, a short lead-in that names the term (`class.operative`, "gun"). It never restates the rule.
 
 ### Effects
 
