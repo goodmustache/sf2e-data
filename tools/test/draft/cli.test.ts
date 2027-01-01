@@ -204,11 +204,12 @@ describe("draft", () => {
     symlinkSync(join(cwd, "sources"), join(cwd, link));
     expect(await main(["test-book", what], io)).toBe(1);
     expect(lines).toEqual([`${join(cwd, link)} links to another folder`]);
-    expect(readdirSync(join(cwd, "sources"), { recursive: true })).toEqual([
-      "feat",
-      "feat.old.yaml",
-      "feat/feat.old.yaml",
-    ]);
+    expect(
+      readdirSync(join(cwd, "sources"), {
+        encoding: "utf8",
+        recursive: true,
+      }).sort(),
+    ).toEqual(["feat", "feat.old.yaml", "feat/feat.old.yaml"]);
   });
 
   it("[DATA-045] replaces a link in the place of ids.tsv, not the file it leads to", async () => {
