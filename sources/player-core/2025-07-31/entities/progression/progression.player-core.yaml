@@ -1,0 +1,229 @@
+id: progression.player-core
+name: Player Core
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 23
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Four Free Boosts: After the other steps, you apply four more attribute
+      boosts to attributes of your choice to finalize your starting attribute
+      modifiers.
+    page: 23
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An attribute boost normally increases an attribute modifier’s value by 1.
+      However, if the attribute modifier to which you’re applying an attribute
+      boost is already +4 or higher, instead mark “partial boost” on the
+      character sheet for that attribute. If the attribute already has a partial
+      boost invested in it, increase the modifier by 1 and uncheck the box. At
+      1st level, a character can never have any attribute modifier that’s higher
+      than +4.
+
+
+      Whenever your character receives an attribute boost, the source indicates
+      whether it must be applied to a specific attribute modifier, to one in a
+      limited list, or whether it’s a “free” boost that can be applied to any
+      attribute of your choosing.
+
+
+      When you gain multiple attribute boosts at the same time, you must apply
+      each one to a different modifier. This means you can’t apply a partial
+      boost to an attribute modifier and apply another boost simultaneously to
+      increase it.
+    page: 23
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      At 1st level, your character has 150 credits to spend on armor, weapons,
+      and other basic equipment.
+    page: 23
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You always have the option to replace your ancestry’s listed attribute
+      boosts and attribute flaws entirely and instead select two free attribute
+      boosts when creating your character.
+    page: 24
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Each time your character reaches 1,000 Experience Points, their level
+      increases by 1. On your character sheet, indicate your character’s new
+      level beside the name of their class, and deduct 1,000 XP from their XP
+      total. If you have any Experience Points left after this, record them—they
+      count toward your next level, so your character is already on their way to
+      advancing yet again!
+
+
+      Increase your character’s total Hit Points by the number indicated for
+      your class. Your character gains all the abilities listed for that level,
+      including new abilities specific to your class and additional benefits all
+      characters gain as they level up. For example, all characters gain four
+      attribute boosts at 5th level and every 5 levels thereafter.
+
+
+      If an attribute boost increases your character’s Constitution modifier,
+      recalculate their maximum Hit Points using their new Constitution modifier
+      (typically, this adds 1 Hit Point per level). If an attribute boost
+      increases your character’s Intelligence modifier, they become trained in
+      an additional skill and language.
+
+
+      You can perform the steps in the leveling-up process in whichever order
+      you want. For example, if you wanted to take the skill feat Intimidating
+      Prowess as your skill feat at 10th level, but your character’s Strength
+      modifier was only +2, you could first increase their Strength modifier to
+      +3 using the attribute boosts gained at 10th level, and then take
+      Intimidating Prowess as a skill feat at the same level.
+    page: 29
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain your first ancestry feat at 1st level, and you gain another at
+      5th level, 9th level, 13th level, and 17th level, as indicated in the
+      class advancement table in the descriptions of each class. As a starting
+      character, you can choose from only 1st-level ancestry feats, but later
+      choices can be made from any feat of your level or lower. These feats also
+      sometimes list prerequisites, which are conditions that your character
+      must fulfill to select that feat.
+    page: 41
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This section specifies the levels at which your character gains class
+      feats—special feats that only members of that class can access. Class
+      feats are granted beginning at 1st or 2nd level, depending on the class.
+      Specific class feats are detailed at the end of each class entry.
+    page: 100
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This section specifies the levels at which your character gains feats with
+      the skill trait, called skill feats. Skill feats can be found in Chapter
+      5, beginning on page 210. At 2nd level and every two levels thereafter,
+      most classes gain a skill feat, though some classes may get them at
+      different levels, like the envoy using adaptive talent. Your character
+      must be trained in the corresponding skill to take a skill feat.
+    page: 100
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This section specifies the levels at which your character gains general
+      feats. Most classes grant a general feat at 3rd level and every 4 levels
+      thereafter. At each of these levels, you can select any general feat
+      (including skill feats) as long as your character qualifies for it. More
+      information can be found in Chapter 5 (page 210).
+    page: 100
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This section specifies the levels at which your character can increase
+      their proficiency rank in a skill. At 3rd level and every 2 levels
+      thereafter, most classes grant a skill increase, though envoys gain them
+      earlier and more often. Your character can use a skill increase to either
+      become trained in one skill in which they’re untrained, or to become an
+      expert in one skill in which they’re already trained.
+
+
+      If your character is at least 7th level, they can use a skill increase to
+      become a master of a skill in which they’re already an expert. If they’re
+      at least 15th level, they can use an increase to become legendary in a
+      skill in which they’re already a master.
+    page: 100
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      At 5th level and every 5 levels thereafter, your character boosts four
+      different attribute modifiers. This is described briefly in the class. For
+      the full details on attribute modifiers and applying them during character
+      creation, see page 23.
+    page: 100
+progression:
+  level1FreeBoosts: 4
+  alternateAncestryFreeBoosts: 2
+  boostLevels:
+    - 5
+    - 10
+    - 15
+    - 20
+  boostsPerLevel: 4
+  featSlots:
+    - level: 1
+      category: FEAT_CATEGORY_ANCESTRY
+    - level: 5
+      category: FEAT_CATEGORY_ANCESTRY
+    - level: 9
+      category: FEAT_CATEGORY_ANCESTRY
+    - level: 13
+      category: FEAT_CATEGORY_ANCESTRY
+    - level: 17
+      category: FEAT_CATEGORY_ANCESTRY
+    - level: 2
+      category: FEAT_CATEGORY_CLASS
+    - level: 4
+      category: FEAT_CATEGORY_CLASS
+    - level: 6
+      category: FEAT_CATEGORY_CLASS
+    - level: 8
+      category: FEAT_CATEGORY_CLASS
+    - level: 10
+      category: FEAT_CATEGORY_CLASS
+    - level: 12
+      category: FEAT_CATEGORY_CLASS
+    - level: 14
+      category: FEAT_CATEGORY_CLASS
+    - level: 16
+      category: FEAT_CATEGORY_CLASS
+    - level: 18
+      category: FEAT_CATEGORY_CLASS
+    - level: 20
+      category: FEAT_CATEGORY_CLASS
+    - level: 2
+      category: FEAT_CATEGORY_SKILL
+    - level: 4
+      category: FEAT_CATEGORY_SKILL
+    - level: 6
+      category: FEAT_CATEGORY_SKILL
+    - level: 8
+      category: FEAT_CATEGORY_SKILL
+    - level: 10
+      category: FEAT_CATEGORY_SKILL
+    - level: 12
+      category: FEAT_CATEGORY_SKILL
+    - level: 14
+      category: FEAT_CATEGORY_SKILL
+    - level: 16
+      category: FEAT_CATEGORY_SKILL
+    - level: 18
+      category: FEAT_CATEGORY_SKILL
+    - level: 20
+      category: FEAT_CATEGORY_SKILL
+    - level: 3
+      category: FEAT_CATEGORY_GENERAL
+    - level: 7
+      category: FEAT_CATEGORY_GENERAL
+    - level: 11
+      category: FEAT_CATEGORY_GENERAL
+    - level: 15
+      category: FEAT_CATEGORY_GENERAL
+    - level: 19
+      category: FEAT_CATEGORY_GENERAL
+  skillIncreaseLevels:
+    - 3
+    - 5
+    - 7
+    - 9
+    - 11
+    - 13
+    - 15
+    - 17
+    - 19
+  maxRankByLevel:
+    - level: 1
+      rank: PROFICIENCY_RANK_EXPERT
+    - level: 7
+      rank: PROFICIENCY_RANK_MASTER
+    - level: 15
+      rank: PROFICIENCY_RANK_LEGENDARY
+  startingWealth:
+    credits: 150
+  lineageTrait: lineage
+  implantLimit: 4
+  investedLimit: 10
+  unarmedAttackIds:
+    - item.fist
