@@ -1,0 +1,13 @@
+id: language.chthonian
+name: Chthonian
+language: {}
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: Spoken by demons.
+    page: 97
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 97

@@ -1,0 +1,47 @@
+id: deity.abadar
+name: Abadar
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        spread commerce and civilization to distant worlds, earn wealth through
+        hard work, follow the rule of law
+      page: 35
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        engage in banditry or piracy, steal, undermine a law-abiding court
+      page: 35
+  divineAttributes:
+    - ATTRIBUTE_CONSTITUTION
+    - ATTRIBUTE_INTELLIGENCE
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.society
+  spells:
+    - spellId: spell.illusory-object
+      rank: 1
+    - spellId: spell.creation
+      rank: 4
+    - spellId: spell.planar-palace
+      rank: 7
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains cities, earth, travel, wealth
+
+
+      Favored Weapon crossbolter or crossbow\*
+    page: 35
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 35

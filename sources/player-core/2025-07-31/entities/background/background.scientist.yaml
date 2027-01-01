@@ -1,0 +1,63 @@
+id: background.scientist
+name: Scientist
+background: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+effects:
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      chooseOneOf:
+        - attributes:
+            - ATTRIBUTE_INTELLIGENCE
+            - ATTRIBUTE_WISDOM
+      freeCount: 1
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: lore-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore
+      prompt: Lore skill about your field of research
+      count:
+        constant: 1
+      allowLoreTopic: true
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: lore
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.assurance
+      ignorePrerequisites: true
+      presets:
+        - choiceId: assured-skill
+          fromChoice: lore
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose two attribute boosts. One must be to Intelligence or Wisdom, and
+      one is a free attribute boost.
+
+
+      You’re trained in the Crafting skill and a Lore skill related to your
+      field of research. You gain the Assurance skill feat with that Lore skill.
+    page: 95
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 95

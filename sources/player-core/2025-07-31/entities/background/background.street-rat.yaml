@@ -1,0 +1,60 @@
+id: background.street-rat
+name: Street Rat
+background: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+effects:
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      chooseOneOf:
+        - attributes:
+            - ATTRIBUTE_DEXTERITY
+            - ATTRIBUTE_WISDOM
+      freeCount: 1
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: lore-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore
+      prompt: Lore skill about a specific settlement
+      count:
+        constant: 1
+      allowLoreTopic: true
+      explicit:
+        ids:
+          - skill.lore
+  - id: lore-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: lore
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.urban-survivalist
+      ignorePrerequisites: true
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose two attribute boosts. One must be to Dexterity or Wisdom, and one
+      is a free attribute boost.
+
+
+      You’re trained in the Survival skill and a Lore skill about a specific
+      settlement. You gain the Urban Survivalist skill feat.
+    page: 96
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 96

@@ -1,0 +1,52 @@
+id: deity.lao-shu-po
+name: Lao Shu Po
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        take what you need, betray others before they betray you, survive at all
+        costs
+      page: 36
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        work honestly for something you could steal instead, risk too much for
+        someone else, harm a rat
+      page: 36
+  divineAttributes:
+    - ATTRIBUTE_DEXTERITY
+    - ATTRIBUTE_INTELLIGENCE
+  sanctification: SANCTIFICATION_CAN_UNHOLY
+  divineSkillIds:
+    - skill.thievery
+  spells:
+    - spellId: spell.summon-animal
+      rank: 1
+      note:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Summons only a rodent.
+        page: 37
+    - spellId: spell.knock
+      rank: 2
+    - spellId: spell.veil-of-privacy
+      rank: 4
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm
+
+
+      Domains darkness, luck, swarm (Divine Mysteries), trickery
+
+
+      Favored Weapon dagger\* or shuriken drone
+    page: 37
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 36

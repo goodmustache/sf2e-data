@@ -1,0 +1,46 @@
+id: deity.yaraesa
+name: Yaraesa
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        strive for perfection, make learning and teaching a lifelong practice,
+        expand the boundaries of scholarship and scientific study
+      page: 38
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        destroy knowledge, disparage the wisdom of other cultures and
+        generations, take credit for another’s intellectual labor
+      page: 38
+  divineAttributes:
+    - ATTRIBUTE_WISDOM
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_CAN_HOLY
+  divineSkillIds:
+    - skill.arcana
+  spells:
+    - spellId: spell.akashic-download
+      rank: 1
+    - spellId: spell.hypercognition
+      rank: 3
+    - spellId: spell.dreaming-potential
+      rank: 5
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font heal
+
+
+      Domains knowledge, perfection, repose (Divine Mysteries), soul (Divine
+      Mysteries)
+
+
+      Favored Weapon neural lash
+    page: 38
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 38

@@ -1,0 +1,45 @@
+id: deity.the-devourer
+name: The Devourer
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: destroy things, kill sentient beings
+      page: 36
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: create something without a destructive purpose
+      page: 36
+  divineAttributes:
+    - ATTRIBUTE_STRENGTH
+    - ATTRIBUTE_DEXTERITY
+  sanctification: SANCTIFICATION_MUST_UNHOLY
+  divineSkillIds:
+    - skill.athletics
+  spells:
+    - spellId: spell.pummeling-rubble
+      rank: 1
+    - spellId: spell.acid-grip
+      rank: 2
+    - spellId: spell.disintegrate
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm
+
+
+      Domains destruction, star (Divine Mysteries), void (Divine Mysteries),
+      zeal
+
+
+      Favored Weapon disintegration lash or maul\*
+    page: 36
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 35

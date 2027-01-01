@@ -1,0 +1,43 @@
+id: deity.lambatuin
+name: Lambatuin
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: explore infospheres, try new things, share opinions
+      page: 36
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        follow stagnant routines, isolate yourself socially, unplug from
+        infospheres for too long
+      page: 36
+  divineAttributes:
+    - ATTRIBUTE_DEXTERITY
+    - ATTRIBUTE_CHARISMA
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.computers
+  spells:
+    - spellId: spell.delete
+      rank: 1
+    - spellId: spell.skim-data
+      rank: 2
+    - spellId: spell.telepathy
+      rank: 4
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains change (Divine Mysteries), cities, creation, knowledge
+
+
+      Favored Weapon polyglove
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 36

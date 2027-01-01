@@ -1,0 +1,42 @@
+id: deity.damoritosh
+name: Damoritosh
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: crush your enemies, seek victory, fight worthy foes
+      page: 35
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: back down from conflict, give up your fight
+      page: 35
+  divineAttributes:
+    - ATTRIBUTE_STRENGTH
+    - ATTRIBUTE_CONSTITUTION
+  sanctification: SANCTIFICATION_CAN_UNHOLY
+  divineSkillIds:
+    - skill.intimidation
+  spells:
+    - spellId: spell.supercharge-weapon
+      rank: 1
+    - spellId: spell.entropy-strike
+      rank: 3
+    - spellId: spell.rocket-dash
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm
+
+
+      Domains destruction, duty (Pathfinder Lost Omens Divine Mysteries), might,
+      tyranny
+
+
+      Favored Weapon doshko
+    page: 35
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 35

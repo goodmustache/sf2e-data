@@ -1,0 +1,41 @@
+id: deity.meyel
+name: Meyel
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: delight in movement, fight for freedom, express yourself
+      page: 37
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: devalue the arts, bow to oppressors, stifle personal expression
+      page: 37
+  divineAttributes:
+    - ATTRIBUTE_DEXTERITY
+    - ATTRIBUTE_WISDOM
+  sanctification: SANCTIFICATION_CAN_HOLY
+  divineSkillIds:
+    - skill.performance
+  spells:
+    - spellId: spell.sonic-scream
+      rank: 1
+    - spellId: spell.lightning-bolt
+      rank: 4
+    - spellId: spell.chain-lightning
+      rank: 7
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font heal
+
+
+      Domains creation, freedom, lightning (Divine Mysteries), travel
+
+
+      Favored Weapon battle ribbon
+    page: 37
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 37

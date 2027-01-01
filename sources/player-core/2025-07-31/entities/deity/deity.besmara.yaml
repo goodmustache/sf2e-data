@@ -1,0 +1,46 @@
+id: deity.besmara
+name: Besmara
+deity:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        traverse the stars, stay loyal to a worthy captain and crew, take what
+        you want
+      page: 35
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: betray shipmates, forsake piracy, settle on a planet
+      page: 35
+  divineAttributes:
+    - ATTRIBUTE_DEXTERITY
+    - ATTRIBUTE_CONSTITUTION
+  sanctification: SANCTIFICATION_CAN_EITHER
+  divineSkillIds:
+    - skill.piloting
+  spells:
+    - spellId: spell.hydraulic-push
+      rank: 1
+    - spellId: spell.personal-gravity
+      rank: 3
+    - spellId: spell.rocket-dash
+      rank: 6
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Divine Font harm or heal
+
+
+      Domains destruction, trickery, water, wealth
+
+
+      Favored Weapon breaching gun or rapier\*
+    page: 35
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The asterisk marks the classical weapon that this deity favored in the Pathfinder era.
+    page: 36
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 35

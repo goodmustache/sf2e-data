@@ -1,0 +1,25 @@
+id: philosophy.the-cycle
+name: The Cycle
+philosophy:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        cultivate your own cosmic spark, embrace vitality and void as one,
+        meditate on the nature of the Cycle
+      page: 39
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        create imbalance in a system, participate in the unnatural destruction
+        of a stellar body, resist natural cycles
+      page: 39
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A follower of this philosophy accepts natural cycles and keeps systems in balance.
+    page: 39
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 39

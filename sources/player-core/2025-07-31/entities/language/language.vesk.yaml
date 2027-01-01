@@ -1,0 +1,13 @@
+id: language.vesk
+name: Vesk
+language: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: A regional language, spoken by pahtras and vesk.
+    page: 97
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 97

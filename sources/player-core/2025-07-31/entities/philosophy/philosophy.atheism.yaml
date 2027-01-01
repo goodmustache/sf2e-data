@@ -1,0 +1,21 @@
+id: philosophy.atheism
+name: Atheism
+philosophy:
+  edicts:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: pursue your own agenda with faith in your ability to excel
+      page: 39
+  anathema:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: offer prayers to a deity
+      page: 39
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A follower of this philosophy worships no deity.
+    page: 39
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 39
