@@ -1,0 +1,14 @@
+targetId: item.battle-ribbon
+op: OVERRIDE_OP_PATCH
+reason: Errata item 51 adds the disarm trait.
+fieldMask: traits
+errataRef: p. 264
+entity:
+  id: item.battle-ribbon
+  traits:
+    - name: analog
+    - name: disarm
+    - name: finesse
+    - name: nonlethal
+    - name: reach
+    - name: trip

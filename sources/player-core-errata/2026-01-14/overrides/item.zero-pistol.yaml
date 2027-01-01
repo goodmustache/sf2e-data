@@ -1,0 +1,11 @@
+targetId: item.zero-pistol
+op: OVERRIDE_OP_PATCH
+reason: Errata item 52 makes the magazine hold 8 chems.
+fieldMask: item.weapon.magazine
+errataRef: pp. 265–266
+entity:
+  id: item.zero-pistol
+  item:
+    weapon:
+      category: WEAPON_CATEGORY_SIMPLE
+      magazine: 8

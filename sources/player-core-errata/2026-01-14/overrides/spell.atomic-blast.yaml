@@ -1,0 +1,36 @@
+targetId: spell.atomic-blast
+op: OVERRIDE_OP_PATCH
+reason: Errata item 61 makes the blast harm creatures instead of targets.
+fieldMask: text
+errataRef: p. 316
+entity:
+  id: spell.atomic-blast
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Range 500 feet; Area 100-foot burst
+
+
+        Defense Reflex; Duration 1 minute
+
+
+        You magically split an atom, creating an explosion with radioactive
+        fallout. All creatures in the area take 5d12 bludgeoning damage and 5d12
+        fire damage, and they’re exposed to extreme radiation (GM Core 91) that
+        uses your spellcasting DC as the Fortitude DC for radiation sickness
+        incurred by exposure to this radiation. The onset and frequency of this
+        magical radiation is 1 round, and the area remains radioactive for 10
+        minutes.
+
+
+        Critical Success The target is unaffected by the initial damage.
+
+
+        Success The target takes half damage and is dazzled for 1 minute.
+
+
+        Failure The target takes full damage and is blinded for 1 minute.
+
+
+        Critical Failure As failure, and the target takes double damage.
+      page: 316

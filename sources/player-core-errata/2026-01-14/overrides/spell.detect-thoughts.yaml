@@ -1,0 +1,28 @@
+targetId: spell.detect-thoughts
+op: OVERRIDE_OP_PATCH
+reason: Errata item 63 removes the spell's defense.
+fieldMask: text
+errataRef: p. 325
+entity:
+  id: spell.detect-thoughts
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        Area 30-foot emanation
+
+
+        You sense the presence of thinking creatures around you. You detect the
+        presence or absence of thoughts from conscious creatures that have
+        Intelligence modifiers of –3 or higher. You can choose to ignore the
+        thoughts of creatures you’re familiar with so they don’t interfere with
+        your detection of other thoughts. The spell can penetrate some barriers,
+        but 3 feet of dirt or wood, 1 foot of stone, 1 inch of metal, a thin
+        sheet of lead, or any force barrier blocks it. Creatures who are immune
+        to mental effects are immune to detection by this spell.
+
+
+        Heightened (4th) You detect the number of thinking minds and whether or
+        not the creatures are telepathic. Creatures with telepathy have louder
+        thoughts than creatures who don’t have telepathy and might be able to
+        sense your intrusion, at the GM’s discretion.
+      page: 325

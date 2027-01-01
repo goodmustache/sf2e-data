@@ -1,0 +1,12 @@
+targetId: spell.dream-of-home
+op: OVERRIDE_OP_PATCH
+reason: Errata item 64 adds the subtle trait.
+fieldMask: traits
+errataRef: p. 327
+entity:
+  id: spell.dream-of-home
+  traits:
+    - name: concentrate
+    - name: manipulate
+    - name: mental
+    - name: subtle

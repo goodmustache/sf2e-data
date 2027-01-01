@@ -1,0 +1,26 @@
+targetId: item.shirren-eye-rifle
+op: OVERRIDE_OP_PATCH
+reason: Errata item 53 lowers the damage die and replaces the deadly trait with fatal.
+fieldMask: traits,item.weapon.damage,text
+errataRef: p. 266
+entity:
+  id: item.shirren-eye-rifle
+  traits:
+    - name: analog
+    - name: fatal
+      value: d10
+    - name: kickback
+    - name: unwieldy
+    - name: volley
+      value: "30"
+  text:
+    - origin: TEXT_ORIGIN_ORIGINAL
+      markdown: A sniper weapon with a fatal critical hit; it holds a single projectile.
+      page: 266
+  item:
+    weapon:
+      category: WEAPON_CATEGORY_MARTIAL
+      damage:
+        dice: 1
+        die: 8
+        damageTypeId: damage-type.piercing

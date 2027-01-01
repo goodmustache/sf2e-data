@@ -1,0 +1,10 @@
+targetId: spell.weight-of-ages
+op: OVERRIDE_OP_PATCH
+reason: Errata item 66 removes the attack trait.
+fieldMask: traits
+errataRef: p. 374
+entity:
+  id: spell.weight-of-ages
+  traits:
+    - name: concentrate
+    - name: manipulate

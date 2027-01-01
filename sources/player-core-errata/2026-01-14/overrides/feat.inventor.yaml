@@ -1,0 +1,24 @@
+targetId: feat.inventor
+op: OVERRIDE_OP_PATCH
+reason: Errata item 48 makes Magical Crafting the feat for hybrid and magical formulas.
+fieldMask: text
+errataRef: p. 222
+entity:
+  id: feat.inventor
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        You can spend downtime to invent a common formula that you don’t know.
+        This works just like the Craft activity: you spend half the Price of the
+        formula up front, attempt a Crafting check, and on a success either
+        finish the formula by paying the difference or work for longer to
+        decrease the Price. The difference is that you spend the additional time
+        in research, design, and development, rather than in creating an item.
+        Once it’s complete, you add the new formula you invented to your formula
+        book.
+
+
+        The GM might allow you to invent uncommon or rare formulas, typically
+        with an increased DC. You need the Magical Crafting feat to invent
+        hybrid and magical formula.
+      page: 222

@@ -1,0 +1,48 @@
+targetId: item.filtered-rebreather
+op: OVERRIDE_OP_PATCH
+reason: Errata item 56 makes the commercial grade a level 0 item.
+fieldMask: text
+errataRef: p. 268
+entity:
+  id: item.filtered-rebreather
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: >-
+        This armor upgrade supplements your armor’s environmental protections
+        and filters out common contaminants, including protection from most
+        toxic atmospheres (GM Core 97).
+
+
+        - Type commercial; Level 0; Price 5 credits
+
+
+        - Type tactical; Level 1; Price 150 credits
+
+          You gain a +1 status bonus to Fortitude saves against inhaled effects.
+
+        - Type advanced; Level 6; Price 2,550 credits
+
+          The status bonus is +2.
+
+        - Type superior; Level 10; Price 24,100 credits
+
+          The status bonus is +3.
+
+        - Type elite; Level 14; Price 40,000 credits
+
+          The status bonus is +4.
+      page: 268
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown:
+        You can install an armor upgrade with the Install Upgrade activity,
+        which takes 10 minutes to perform. Unlike many other types of equipment,
+        armor upgrades run on kinetic energy created by your body’s motion, and
+        they don’t need external batteries. They function only when installed in
+        armor you’re wearing properly.
+      page: 268
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown:
+        These items function as long as the armor’s environmental protections
+        (page 244) are active and can quickly recharge while a character is
+        resting as other functions in an armor enter sleep mode.
+      page: 268
