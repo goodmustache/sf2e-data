@@ -1,0 +1,90 @@
+id: item.mobility-enhancer
+name: Mobility Enhancer
+item:
+  level: 3
+  price:
+    credits: 1000
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 1000
+    - grade: ITEM_GRADE_TACTICAL
+      level: 10
+      price:
+        credits: 11000
+      effects:
+        - id: speed-penalty
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.mobility-enhancer
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SPEED
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                The mobility enhancer reduces your armor’s penalty to Speeds by 10
+                feet.
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Reduce your armor’s penalty to Speeds by 5 feet.
+
+      - Type commercial; Level 3; Price 1,000 credits
+
+      - Type tactical; Level 10; Price 11,000 credits
+
+        The reduction to your armor’s penalty to Speeds is 10 feet.
+    page: 270
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 270
+effects:
+  - id: speed-penalty
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.mobility-enhancer
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: The mobility enhancer reduces your armor’s penalty to Speeds by 5 feet.

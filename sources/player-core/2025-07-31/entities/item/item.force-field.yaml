@@ -1,0 +1,136 @@
+id: item.force-field
+name: Force Field
+item:
+  level: 1
+  price:
+    credits: 200
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 200
+    - grade: ITEM_GRADE_TACTICAL
+      level: 4
+      price:
+        credits: 1000
+    - grade: ITEM_GRADE_ADVANCED
+      level: 7
+      price:
+        credits: 3600
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 10000
+    - grade: ITEM_GRADE_ELITE
+      level: 13
+      price:
+        credits: 30000
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 1
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 16
+      price:
+        credits: 100000
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 1
+    - grade: ITEM_GRADE_PARAGON
+      level: 19
+      price:
+        credits: 400000
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 1
+  bulk:
+    kind: BULK_KIND_LIGHT
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Force fields absorb damage. A force field’s Hit Points are based on its
+      version. While your force field is active, any physical or energy damage
+      you would take is applied to the force field’s Hit Points first before
+      being applied to your Hit Points (including temporary Hit Points). If you
+      have a shield raised, your force field and shield both take damage. If
+      damage from an attack or effect reduces the force field to 0 Hit Points,
+      you take any excess damage, the force field deactivates, and it can’t be
+      activated again for 10 minutes. Force fields replenish the indicated
+      number of Hit Points each round at the beginning of your turn while
+      they’re active.
+
+
+      If your force field is tactical or better, it also protects you from
+      deadly blows. Each time you’re critically hit while your force field is
+      active, attempt a flat check against the listed DC. On a success, it
+      becomes a normal hit.
+
+
+      Activate—Raise Force Field [one-action] (manipulate) Frequency three times
+      per day; Effect Your force field becomes active. It remains active for 1
+      minute or until it’s reduced to 0 Hit Points.
+
+
+      - Type commercial; Level 1; Price 200 credits; Bulk L
+
+        The force field has 6 Hit Points and replenishes 2 Hit Points on your turn.
+
+      - Type tactical; Level 4; Price 1,000 credits; Bulk L
+
+        The force field has 14 Hit Points and replenishes 3 Hit Points on your turn, and the flat check DC is 20.
+
+      - Type advanced; Level 7; Price 3,600 credits; Bulk L
+
+        The force field has 20 Hit Points and replenishes 4 Hit Points on your turn, and the flat check DC is 19.
+
+      - Type superior; Level 10; Price 10,000 credits; Bulk L
+
+        The force field has 26 Hit Points and replenishes 5 Hit Points on your turn, and the flat check DC is 18.
+
+      - Type elite; Level 13; Price 30,000 credits; Bulk 1
+
+        The force field has 32 Hit Points and replenishes 6 Hit Points on your turn, and the flat check DC is 17.
+
+      - Type ultimate; Level 16; Price 100,000 credits; Bulk 1
+
+        The force field has 37 Hit Points and replenishes 7 Hit Points on your turn, and the flat check DC is 16.
+
+      - Type paragon; Level 19; Price 400,000 credits; Bulk 1
+
+        The force field has 42 Hit Points and replenishes 8 Hit Points on your turn, and the flat check DC is 15.
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Some armor upgrades that have special activations and benefits can be
+      activated only a limited number of times per day, as described in the
+      armor upgrade. This limit is independent of any costs for activating the
+      upgrade. This limit resets during your daily preparations. The limit is
+      inherent to the armor upgrade, so if an ability that can be used only once
+      per day is used, it doesn’t refresh if the armor upgrade is uninstalled
+      and reinstalled or is installed in another suit of armor, or if another
+      creature tries to activate the upgrade. Similarly, armor has innate safety
+      overrides that prevent you from installing a duplicate of an armor upgrade
+      you’ve already used the limited action of and from trying to use that
+      action again.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269

@@ -1,0 +1,132 @@
+id: item.grenade-launcher
+name: Grenade Launcher
+item:
+  level: 0
+  price:
+    credits: 110
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 3
+  hands: 2
+  usage: held in 2 hands
+  weapon:
+    category: WEAPON_CATEGORY_MARTIAL
+    launches:
+      items:
+        kinds:
+          - ITEM_KIND_WEAPON
+        traits:
+          - name: grenade
+    range: 280
+    reload: 2
+    magazine: 6
+    expend: 1
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 110
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 410
+      weapon:
+        category: WEAPON_CATEGORY_MARTIAL
+        launches:
+          items:
+            kinds:
+              - ITEM_KIND_WEAPON
+            traits:
+              - name: grenade
+        range: 350
+        reload: 2
+        magazine: 6
+        expend: 1
+        upgradeSlots: 1
+      traits:
+        - name: tech
+        - name: tracking
+          value: "1"
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 10110
+      weapon:
+        category: WEAPON_CATEGORY_MARTIAL
+        launches:
+          items:
+            kinds:
+              - ITEM_KIND_WEAPON
+            traits:
+              - name: grenade
+        range: 420
+        reload: 2
+        magazine: 6
+        expend: 1
+        upgradeSlots: 2
+      traits:
+        - name: tech
+        - name: tracking
+          value: "2"
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 18
+      price:
+        credits: 100110
+      weapon:
+        category: WEAPON_CATEGORY_MARTIAL
+        launches:
+          items:
+            kinds:
+              - ITEM_KIND_WEAPON
+            traits:
+              - name: grenade
+        range: 490
+        reload: 2
+        magazine: 6
+        expend: 1
+        upgradeSlots: 3
+      traits:
+        - name: tech
+        - name: tracking
+          value: "3"
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [two-actions] Area Fire
+
+
+      The rotating barrel of this automatic breechloading launcher holds up to
+      six grenades of any variety with smart loading technology, allowing its
+      wielder to choose a different grenade each time they fire. A grenade
+      launcher is a martial ranged weapon, has a reload of 2, and a range 280
+      feet.
+
+
+      - Type commercial; Level 0; Price 110 credits
+
+
+      - Type tactical; Level 2; Price 410 credits
+
+        The weapon gains the tracking +1 trait, 1 upgrade slot, and the range is 350 feet.
+
+      - Type superior; Level 10; Price 10,110 credits
+
+        The weapon gains the tracking +2 trait, 2 upgrade slots, and the range is 420 feet.
+
+      - Type ultimate; Level 18; Price 100,110 credits
+
+        The weapon gains the tracking +3 trait, 3 upgrade slots, and the range is 490 feet.
+    page: 281
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Grenades can be launched from grenade launchers, instead of thrown,
+      using the grenade launcher’s range instead of the usual range of 70 feet.
+    page: 281
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 281

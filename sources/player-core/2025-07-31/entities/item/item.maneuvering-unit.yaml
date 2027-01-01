@@ -1,0 +1,194 @@
+id: item.maneuvering-unit
+name: Maneuvering Unit
+item:
+  level: 4
+  price:
+    credits: 800
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 4
+      price:
+        credits: 800
+    - grade: ITEM_GRADE_TACTICAL
+      level: 7
+      price:
+        credits: 3200
+    - grade: ITEM_GRADE_ADVANCED
+      level: 11
+      price:
+        credits: 13400
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 15
+      price:
+        credits: 64400
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You aren’t off-guard or clumsy while untethered.
+
+
+      Activate—Thrust [one-action] (move) Requirements You’re in a zero-g
+      environment; Effect You move 5 feet in any direction you choose. You begin
+      to float in that direction.
+
+
+      - Type commercial; Level 4; Price 800 credits
+
+
+      - Type tactical; Level 7; Price 3,200 credits
+
+        When you use Thrust, you move 10 feet in the chosen direction.
+
+      - Type advanced; Level 11; Price 13,400 credits
+
+        When you use Thrust, you move 15 feet in the chosen direction.
+
+      - Type superior; Level 15; Price 64,400 credits
+
+        When you use Thrust, you move 30 feet in the chosen direction.
+    page: 270
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 270
+effects:
+  - id: untethered
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t off-guard or clumsy while untethered."
+  - id: untethered-reflex
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t clumsy while untethered."
+  - id: untethered-acrobatics
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t clumsy while untethered."
+  - id: untethered-stealth
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t clumsy while untethered."
+  - id: untethered-thievery
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t clumsy while untethered."
+  - id: untethered-piloting
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t clumsy while untethered."
+  - id: untethered-ranged
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.maneuvering-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_RANGED
+          includeUnarmed: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Maneuvering Unit: you aren’t clumsy while untethered."

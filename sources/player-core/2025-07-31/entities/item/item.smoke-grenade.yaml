@@ -1,0 +1,144 @@
+id: item.smoke-grenade
+name: Smoke Grenade
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 10
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 80
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 10
+          save: AREA_SAVE_NONE
+          actions: 1
+    - grade: ITEM_GRADE_ADVANCED
+      level: 4
+      price:
+        credits: 120
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 15
+          save: AREA_SAVE_NONE
+          actions: 1
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 1500
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 30
+          save: AREA_SAVE_NONE
+          actions: 1
+    - grade: ITEM_GRADE_ELITE
+      level: 12
+      price:
+        credits: 3000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 40
+          save: AREA_SAVE_NONE
+          actions: 1
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 16
+      price:
+        credits: 13000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 50
+          save: AREA_SAVE_NONE
+          actions: 1
+    - grade: ITEM_GRADE_PARAGON
+      level: 19
+      price:
+        credits: 50000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 100
+          save: AREA_SAVE_NONE
+          actions: 1
+  weapon:
+    category: WEAPON_CATEGORY_SIMPLE
+    groupId: weapon-group.grenade
+    range: 70
+    area:
+      shape: AREA_SHAPE_BURST
+      size: 5
+      save: AREA_SAVE_NONE
+      actions: 1
+traits:
+  - name: consumable
+  - name: grenade
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] Area Fire
+
+
+      This grenade unleashes a cloud of concealing smoke in the radius.
+      Creatures within the area have the concealed condition, and all other
+      creatures are concealed to them. The smoke lasts for 1 minute or until
+      dissipated by a strong wind or similar effect.
+
+
+      - Type commercial; Level 0; Price 10 credits; Radius 5 feet
+
+
+      - Type tactical; Level 2; Price 80 credits; Radius 10 feet
+
+
+      - Type advanced; Level 4; Price 120 credits; Radius 15 feet
+
+
+      - Type superior; Level 10; Price 1,500 credits; Radius 30 feet
+
+
+      - Type elite; Level 12; Price 3,000 credits; Radius 40 feet
+
+
+      - Type ultimate; Level 16; Price 13,000 credits; Radius 50 feet
+
+
+      - Type paragon; Level 19; Price 50,000 credits; Radius 100 feet
+    page: 281
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 281

@@ -1,0 +1,265 @@
+id: item.flash-grenade
+name: Flash Grenade
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 10
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 80
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 10
+          save: AREA_SAVE_FORTITUDE
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.flash-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Tactical Flash Grenade: a creature that fails the save is dazzled for
+                1 round. If you apply the critical specialization effect of
+                grenades, a creature that critically fails is dazzled for 2
+                rounds."
+    - grade: ITEM_GRADE_ADVANCED
+      level: 4
+      price:
+        credits: 120
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 10
+          save: AREA_SAVE_FORTITUDE
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.flash-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Advanced Flash Grenade: a creature that fails the save is dazzled for
+                2 rounds. If you apply the critical specialization effect of
+                grenades, a creature that critically fails is blinded for 1
+                round."
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 1500
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 15
+          save: AREA_SAVE_FORTITUDE
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.flash-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Superior Flash Grenade: a creature that fails the save is dazzled for
+                2 rounds. If you apply the critical specialization effect of
+                grenades, a creature that critically fails is blinded for 1
+                round."
+    - grade: ITEM_GRADE_ELITE
+      level: 12
+      price:
+        credits: 3000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 15
+          save: AREA_SAVE_FORTITUDE
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.flash-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Elite Flash Grenade: a creature that fails the save is blinded for 1
+                round, then dazzled for 1 round. If you apply the critical
+                specialization effect of grenades, a creature that critically
+                fails is blinded for 2 rounds."
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 16
+      price:
+        credits: 13000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 20
+          save: AREA_SAVE_FORTITUDE
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.flash-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Ultimate Flash Grenade: a creature that fails the save is blinded for
+                1 round, then dazzled for 1 round. If you apply the critical
+                specialization effect of grenades, a creature that critically
+                fails is blinded for 2 rounds."
+    - grade: ITEM_GRADE_PARAGON
+      level: 19
+      price:
+        credits: 50000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 20
+          save: AREA_SAVE_FORTITUDE
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.flash-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Paragon Flash Grenade: a creature that fails the save is blinded for
+                2 rounds. If you apply the critical specialization effect of
+                grenades, a creature that critically fails is blinded for 3
+                rounds, then dazzled for 2 rounds."
+  weapon:
+    category: WEAPON_CATEGORY_SIMPLE
+    groupId: weapon-group.grenade
+    range: 70
+    area:
+      shape: AREA_SHAPE_BURST
+      size: 5
+      save: AREA_SAVE_FORTITUDE
+      actions: 1
+traits:
+  - name: consumable
+  - name: grenade
+  - name: light
+  - name: tech
+  - name: visual
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] Area Fire
+
+
+      A flash grenade unleashes a blast of bright light that requires creatures
+      in the radius to attempt a Fortitude save.
+
+
+      - Type commercial; Level 0; Price 10 credits
+
+        The radius is 5 feet, and on a failure, the creature is dazzled for 1 round.
+
+      - Type tactical; Level 2; Price 80 credits; Critical dazzled for 2 rounds
+
+        The radius is 10 feet, and on a failure, the creature is dazzled for 1 round.
+
+      - Type advanced; Level 4; Price 120 credits; Critical blinded for 1 round
+
+        The radius is 10 feet, and on a failure, the creature is dazzled for 2 rounds.
+
+      - Type superior; Level 10; Price 1,500 credits; Critical blinded for 1
+      round
+
+        The radius is 15 feet, and on a failure, the creature is dazzled for 2 rounds.
+
+      - Type elite; Level 12; Price 3,000 credits; Critical blinded for 2 rounds
+
+        The radius is 15 feet, and on a failure, the creature is blinded for 1 round, then dazzled for 1 round.
+
+      - Type ultimate; Level 16; Price 13,000 credits; Critical blinded for 2
+      rounds
+
+        The radius is 20 feet, and on a failure, the creature is blinded for 1 round, then dazzled for 1 round.
+
+      - Type paragon; Level 19; Price 50,000 credits; Critical blinded for 3
+      rounds, then dazzled for 2 rounds
+
+        The radius is 20 feet, and on a failure, the creature is blinded for 2 rounds.
+    page: 280
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 280
+effects:
+  - id: save-results
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          itemIds:
+            - item.flash-grenade
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Commercial Flash Grenade: a creature that fails the save is dazzled
+          for 1 round."

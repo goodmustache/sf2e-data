@@ -1,0 +1,112 @@
+id: item.fear-projector
+name: Fear Projector
+item:
+  level: 5
+  price:
+    credits: 1600
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed in a weapon
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 5
+      price:
+        credits: 1600
+    - grade: ITEM_GRADE_TACTICAL
+      level: 12
+      price:
+        credits: 20000
+      effects:
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the weapon that holds the fear projector, the
+                target becomes frightened 2.
+        - id: critical-failure
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical failure on the save against Area Fire or Auto-Fire with
+                the weapon that holds the fear projector, the target becomes
+                frightened 2.
+traits:
+  - name: emotion
+  - name: fear
+  - name: magical
+  - name: mental
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you critically hit with the weapon, the target becomes frightened 1.
+
+
+      - Type commercial; Level 5; Price 1,600 credits
+
+
+      - Type tactical; Level 12; Price 20,000 credits
+
+        When you critically hit with this weapon, the target becomes frightened 2.
+    page: 273
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 273
+effects:
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical hit with the weapon that holds the fear projector, the
+          target becomes frightened 1.
+  - id: critical-failure
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical failure on the save against Area Fire or Auto-Fire with
+          the weapon that holds the fear projector, the target becomes
+          frightened 1.

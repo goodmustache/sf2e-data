@@ -1,0 +1,118 @@
+id: item.active-camouflage
+name: Active Camouflage
+item:
+  level: 5
+  price:
+    credits: 500
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 5
+      price:
+        credits: 500
+    - grade: ITEM_GRADE_TACTICAL
+      level: 9
+      price:
+        credits: 6500
+      effects:
+        - id: stealth
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.active-camouflage
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 2
+    - grade: ITEM_GRADE_ADVANCED
+      level: 17
+      price:
+        credits: 140000
+      effects:
+        - id: stealth
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.active-camouflage
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 3
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain a +1 item bonus to Stealth checks while wearing the armor.
+
+      - Type commercial; Level 5; Price 500 credits
+
+      - Type tactical; Level 9; Price 6,500 credits
+
+        The item bonus is +2.
+
+      - Type advanced; Level 17; Price 140,000 credits
+
+        The item bonus is +3.
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269
+effects:
+  - id: stealth
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.active-camouflage
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 1

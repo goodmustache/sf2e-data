@@ -1,0 +1,133 @@
+id: item.flaming-module
+name: Flaming Module
+item:
+  level: 8
+  price:
+    credits: 5000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed in a weapon
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 5000
+    - grade: ITEM_GRADE_TACTICAL
+      level: 15
+      price:
+        credits: 65000
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 6
+                damageTypeId: damage-type.fire
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the weapon that holds the flaming module, the
+                target takes 2d10 persistent fire damage. Fire damage that
+                weapon deals, persistent damage included, ignores the target’s
+                fire resistance.
+        - id: critical-failure
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical failure on the save against Area Fire or Auto-Fire with
+                the weapon that holds the flaming module, the target takes 2d10
+                persistent fire damage. Fire damage that weapon deals,
+                persistent damage included, ignores the target’s fire
+                resistance.
+traits:
+  - name: fire
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      It deals an additional 1d6 fire damage, plus 1d10 persistent fire damage
+      on a critical hit.
+
+
+      - Type commercial; Level 8; Price 5,000 credits
+
+
+      - Type tactical; Level 15; Price 65,000 credits
+
+        Increase the persistent damage on a critical hit to 2d10. Fire damage dealt by this weapon (including the persistent fire damage) ignores the target’s fire resistance.
+    page: 273
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 273
+effects:
+  - id: extra-damage
+    activation: ACTIVATION_WHILE_WIELDED
+    modifyItem:
+      items:
+        host: true
+      extraDamage:
+        - dice: 1
+          die: 6
+          damageTypeId: damage-type.fire
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical hit with the weapon that holds the flaming module, the
+          target takes 1d10 persistent fire damage.
+  - id: critical-failure
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical failure on the save against Area Fire or Auto-Fire with
+          the weapon that holds the flaming module, the target takes 1d10
+          persistent fire damage.

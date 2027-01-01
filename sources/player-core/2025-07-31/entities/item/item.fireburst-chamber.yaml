@@ -1,0 +1,81 @@
+id: item.fireburst-chamber
+name: Fireburst Chamber
+item:
+  level: 4
+  price:
+    credits: 750
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage:
+    installed in a grenade launcher or two-handed weapon with an undermounted
+    grenade launcher
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.grenade-launcher
+    - kinds:
+        - ITEM_KIND_WEAPON
+      weapon:
+        - hands: 2
+      hasInstalledIds:
+        - item.undermounted-grenade-launcher
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A fireburst chamber allows you to direct the detonation of a grenade
+      inside of a grenade launcher or an undermounted grenade launcher.
+
+
+      Activate—Fireburst Mode [one-action] (manipulate) Effect The grenade
+      launcher or the undermounted grenade launcher gains the area (cone) trait
+      with a range of 15 feet and uses the properties of the grenade it fires
+      instead of using its normal range. You can end this effect with an
+      Interact action.
+    page: 273
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 273
+effects:
+  - id: launcher
+    activation: ACTIVATION_TOGGLED
+    label: Fireburst Mode
+    toggleId: fireburst
+    modifyItem:
+      items:
+        itemIds:
+          - item.grenade-launcher
+        host: true
+      area:
+        shape: AREA_SHAPE_CONE
+        size: 15
+  - id: undermounted-launcher
+    activation: ACTIVATION_TOGGLED
+    label: Fireburst Mode (undermounted grenade launcher)
+    toggleId: fireburst-undermounted
+    modifyItem:
+      items:
+        itemIds:
+          - item.undermounted-grenade-launcher
+      area:
+        shape: AREA_SHAPE_CONE
+        size: 15

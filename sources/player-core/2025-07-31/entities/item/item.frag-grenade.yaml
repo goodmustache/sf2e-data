@@ -1,0 +1,290 @@
+id: item.frag-grenade
+name: Frag Grenade
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 10
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 80
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        damage:
+          dice: 2
+          die: 8
+          damageTypeId: damage-type.piercing
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 10
+          save: AREA_SAVE_REFLEX
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.frag-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Tactical Frag Grenade: if you apply the critical specialization
+                effect of grenades, a creature that critically fails the save
+                takes 1d4 persistent bleed damage."
+    - grade: ITEM_GRADE_ADVANCED
+      level: 4
+      price:
+        credits: 120
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        damage:
+          dice: 3
+          die: 8
+          damageTypeId: damage-type.piercing
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 10
+          save: AREA_SAVE_REFLEX
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.frag-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Advanced Frag Grenade: if you apply the critical specialization
+                effect of grenades, a creature that critically fails the save
+                takes 1d6 persistent bleed damage."
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 1500
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        damage:
+          dice: 8
+          die: 8
+          damageTypeId: damage-type.piercing
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 15
+          save: AREA_SAVE_REFLEX
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.frag-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Superior Frag Grenade: if you apply the critical specialization
+                effect of grenades, a creature that critically fails the save
+                takes 1d6 persistent bleed damage."
+    - grade: ITEM_GRADE_ELITE
+      level: 12
+      price:
+        credits: 3000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        damage:
+          dice: 10
+          die: 8
+          damageTypeId: damage-type.piercing
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 15
+          save: AREA_SAVE_REFLEX
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.frag-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Elite Frag Grenade: if you apply the critical specialization effect
+                of grenades, a creature that critically fails the save takes 1d6
+                persistent bleed damage."
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 16
+      price:
+        credits: 13000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        damage:
+          dice: 12
+          die: 8
+          damageTypeId: damage-type.piercing
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 20
+          save: AREA_SAVE_REFLEX
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.frag-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Ultimate Frag Grenade: if you apply the critical specialization
+                effect of grenades, a creature that critically fails the save
+                takes 1d8 persistent bleed damage."
+    - grade: ITEM_GRADE_PARAGON
+      level: 19
+      price:
+        credits: 50000
+      weapon:
+        category: WEAPON_CATEGORY_SIMPLE
+        groupId: weapon-group.grenade
+        damage:
+          dice: 4
+          die: 8
+          damageTypeId: damage-type.piercing
+        range: 70
+        area:
+          shape: AREA_SHAPE_BURST
+          size: 20
+          save: AREA_SAVE_REFLEX
+          actions: 1
+      effects:
+        - id: save-results
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                itemIds:
+                  - item.frag-grenade
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Paragon Frag Grenade: if you apply the critical specialization effect
+                of grenades, a creature that critically fails the save takes 1d8
+                persistent bleed damage."
+  weapon:
+    category: WEAPON_CATEGORY_SIMPLE
+    groupId: weapon-group.grenade
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.piercing
+    range: 70
+    area:
+      shape: AREA_SHAPE_BURST
+      size: 5
+      save: AREA_SAVE_REFLEX
+      actions: 1
+traits:
+  - name: consumable
+  - name: grenade
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] Area Fire
+
+
+      These fragmentary grenades explode in a cloud of shrapnel and deal
+      piercing damage in a burst with a basic Reflex save.
+
+
+      - Type commercial; Level 0; Price 10 credits; Critical 1 persistent bleed
+      damage
+
+        The burst radius is 5 feet, and the piercing damage is 1d8.
+
+      - Type tactical; Level 2; Price 80 credits; Critical 1d4 persistent bleed
+      damage
+
+        The burst radius is 10 feet, and the piercing damage is 2d8.
+
+      - Type advanced; Level 4; Price 120 credits; Critical 1d6 persistent bleed
+      damage
+
+        The burst radius is 10 feet, and the piercing damage is 3d8.
+
+      - Type superior; Level 10; Price 1,500 credits; Critical 1d6 persistent
+      bleed damage
+
+        The burst radius is 15 feet, and the piercing damage is 8d8.
+
+      - Type elite; Level 12; Price 3,000 credits; Critical 1d6 persistent bleed
+      damage
+
+        The burst radius is 15 feet, and the piercing damage is 10d8.
+
+      - Type ultimate; Level 16; Price 13,000 credits; Critical 1d8 persistent
+      bleed damage
+
+        The burst radius is 20 feet, and the piercing damage is 12d8.
+
+      - Type paragon; Level 19; Price 50,000 credits; Critical 1d8 persistent
+      bleed damage
+
+        The burst radius is 20 feet, and the piercing damage is 4d8.
+    page: 280
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 280
+effects:
+  - id: save-results
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          itemIds:
+            - item.frag-grenade
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Commercial Frag Grenade: if you apply the critical specialization
+          effect of grenades, a creature that critically fails the save takes 1
+          persistent bleed damage."

@@ -1,0 +1,172 @@
+id: item.filtered-rebreather
+name: Filtered Rebreather
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 5
+    - grade: ITEM_GRADE_TACTICAL
+      level: 1
+      price:
+        credits: 150
+      effects:
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.filtered-rebreather
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 status bonus against inhaled effects from your armor’s
+                filtered rebreather.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 6
+      price:
+        credits: 2550
+      effects:
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.filtered-rebreather
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 status bonus against inhaled effects from your armor’s
+                filtered rebreather.
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 24100
+      effects:
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.filtered-rebreather
+                grades:
+                  - ITEM_GRADE_SUPERIOR
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +3 status bonus against inhaled effects from your armor’s
+                filtered rebreather.
+    - grade: ITEM_GRADE_ELITE
+      level: 14
+      price:
+        credits: 40000
+      effects:
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.filtered-rebreather
+                grades:
+                  - ITEM_GRADE_ELITE
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +4 status bonus against inhaled effects from your armor’s
+                filtered rebreather.
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This armor upgrade supplements your armor’s environmental protections and
+      filters out common contaminants, including protection from most toxic
+      atmospheres (GM Core 97).
+
+
+      - Type commercial; Level 1; Price 5 credits
+
+
+      - Type tactical; Level 1; Price 150 credits
+
+        You gain a +1 status bonus to Fortitude saves against inhaled effects.
+
+      - Type advanced; Level 6; Price 2,550 credits
+
+        The status bonus is +2.
+
+      - Type superior; Level 10; Price 24,100 credits
+
+        The status bonus is +3.
+
+      - Type elite; Level 14; Price 40,000 credits
+
+        The status bonus is +4.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These items function as long as the armor’s environmental protections
+      (page 244) are active and can quickly recharge while a character is
+      resting as other functions in an armor enter sleep mode.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 268

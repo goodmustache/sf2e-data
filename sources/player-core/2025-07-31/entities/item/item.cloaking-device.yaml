@@ -1,0 +1,69 @@
+id: item.cloaking-device
+name: Cloaking Device
+item:
+  level: 8
+  price:
+    credits: 5000
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 5000
+    - grade: ITEM_GRADE_TACTICAL
+      level: 10
+      price:
+        credits: 10000
+traits:
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate—Bend Light [one-action] (manipulate) Frequency once per day;
+      Effect You become invisible for 1 minute, gaining the effects of a
+      2nd-rank invisibility spell.
+
+
+      - Type commercial; Level 8; Price 5,000 credits
+
+
+      - Type tactical; Level 10; Price 10,000 credits
+
+        The frequency becomes three times per day.
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Some armor upgrades that have special activations and benefits can be
+      activated only a limited number of times per day, as described in the
+      armor upgrade. This limit is independent of any costs for activating the
+      upgrade. This limit resets during your daily preparations. The limit is
+      inherent to the armor upgrade, so if an ability that can be used only once
+      per day is used, it doesn’t refresh if the armor upgrade is uninstalled
+      and reinstalled or is installed in another suit of armor, or if another
+      creature tries to activate the upgrade. Similarly, armor has innate safety
+      overrides that prevent you from installing a duplicate of an armor upgrade
+      you’ve already used the limited action of and from trying to use that
+      action again.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269
