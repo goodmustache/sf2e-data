@@ -1,0 +1,20 @@
+# The credit line and the trademark notice are printed on PC p. 461, the product code on the cover.
+id: player-core
+title: Starfinder Player Core
+kind: SOURCE_KIND_RULEBOOK
+core: true
+productCode: PZO22001-HC
+publisher: Paizo Inc.
+license: LICENSE_ORC
+attribution: >-
+  Starfinder Player Core © 2025 Paizo Inc., Authors: Jessica Catalan, Thurston Hillman,
+  Jenny Jarzabski, Mike Kimmel, and Dustin Knight
+trademarkNotice: >-
+  Starfinder Player Core © 2025, Paizo Inc. Paizo, the Paizo golem, Pathfinder, Starfinder,
+  and other trademarks owned by Paizo are property of Paizo Inc. All rights reserved.
+authors:
+  - Jessica Catalan
+  - Thurston Hillman
+  - Jenny Jarzabski
+  - Mike Kimmel
+  - Dustin Knight

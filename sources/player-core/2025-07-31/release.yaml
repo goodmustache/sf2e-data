@@ -1,0 +1,7 @@
+# The book prints neither its release date nor its printing. The date is the street date that
+# Archives of Nethys and distributors give. The label is inferred: the text has none of the
+# published errata that were looked for in it.
+sourceId: player-core
+releaseDate: "2025-07-31"
+label: First printing
+retrievedOn: "2026-12-30"

@@ -78,12 +78,13 @@ Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics, in the book's 
 3. An entity has one text block for each entry and origin, with the page where the block starts. An entity can hold several entries: a trait that the book defines more than once, a feat or class feature and its action of the same name, or an ancestry, skill or condition and the text printed under its heading, such as abilities and boxes ([DATA-049](../docs/specs/data-pipeline.md)). A skill's printed actions are entities of their own. A table or statistics block that the book prints apart from its entry is a further block with its own page.
 4. Action icons are written as the corpus writes them, `[one-action]`.
 5. An entry whose description is only flavor, such as most weapons, armor and shields, gets one original sentence. It is written from the name and the statistics, not from the description. A trait that the book uses and never defines gets one too.
-6. The corpus's `orc` class is a hint, not a clearance. A name in rules text that isn't in `reserved-terms.yaml` is added there as a candidate ([Reserved terms](#reserved-terms)) before the entry that needs it.
+6. The corpus's `orc` class is a hint, not a clearance. A name in rules text that isn't in `reserved-terms.yaml` is added there as a candidate ([Reserved terms](#reserved-terms)) before the entry that needs it. An ordinary word that the book also uses as a name, such as Heaven or the Void, is allowed and isn't listed.
 
 ### Effects
 
 - Every effect that a field can express is entered, at every level. Text that only changes play gets no effect. A bonus that depends on the situation is a note on its statistic.
 - `automation` is full when the fields hold all that the sheet shows, partial when a note holds some of it, and none when the entry is text only.
+- The text of a note that sums up a printed rule is `TEXT_ORIGIN_PARAPHRASE`. A note that repeats the printed sentence is `TEXT_ORIGIN_VERBATIM_ORC` with its page.
 - A frequency is text. `resource` is for pools.
 - Conditions get their value, maximum and overrides, and no effects.
 - A choice that the text has the player make during daily preparations sets `remadeDaily`. Only `choiceSet`, `grantFeatSlot` and `grantLanguage` can have it. Prepared spells, invested items and resources that return daily don't.
