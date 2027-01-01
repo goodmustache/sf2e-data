@@ -350,6 +350,60 @@ describe("Reserved-term check", () => {
     ).toEqual([]);
   });
 
+  it("[DATA-016] each term of a long list is found in its text alone, whatever it is made of", () => {
+    const cases: [term: string, text: string][] = [
+      ["Of Qorvels", "The Hall Of\n  Qorvels opens."],
+      ["Bad  Place", "A Bad Place."],
+      ["D\u2019Vex", "Ask D'Vex now."],
+      ["Vex\u2019s", "At Vex's, a sign."],
+      ["'Nib", "The \u2019Nib falls."],
+      ["Yar'", "The Yar\u2019 falls."],
+      ["(Mub)", "A lamp (Mub) glows."],
+      ["Tog!", "They cry Tog! again."],
+      ["Dr. Wim-9", "See Dr. Wim-9."],
+      ["K\u2011Ro", "See K\u2011Ro."],
+      ["47", "Room 47 is shut."],
+      ["Ze\u0301la", "Meet Z\u00e9la."],
+      ["\u{10400}\u{10401}", "Runes \u{10400}\u{10401} glow."],
+      ["!?", "What !? now."],
+      ["zed", "a zed."],
+      ["Zed", "a Zed."],
+      ["Zed", "a_Zed."],
+    ];
+    const terms = [...new Set(cases.map(([term]) => term))];
+    const list = terms.map((term): [string, boolean] => [term, false]);
+    for (const [term, text] of cases)
+      expect(hitTerms(text, list), text).toEqual([term]);
+    for (const text of [
+      "Of Qorvelsk, OfQorvels and BadPlace.",
+      "DVex, D' Vex, Vexs, Nib, Yar, Mub, Tog, Dr Wim-9 and Dr. Wim-90.",
+      "Room 470, Room 4 7, Z\u00e9lan, zedé, Zedé, 1Zed and ZED.",
+    ])
+      expect(hitTerms(text, list), text).toEqual([]);
+  });
+
+  it("[DATA-016] an allowed name shields a banned term that is not its longest word", () => {
+    const list: [string, boolean][] = [
+      ["Zed", false],
+      ["Quillworks of Zed", true],
+    ];
+    expect(hitTerms("The Quillworks\nof Zed.", list)).toEqual([]);
+    expect(hitTerms("The Quillworks of Zed and Zed.", list)).toEqual(["Zed"]);
+  });
+
+  it("[DATA-016] several hits in one text are named in list order", () => {
+    const list: [string, boolean][] = [
+      ["Vex", false],
+      ["Zed", false],
+      ["Mub", false],
+    ];
+    expect(hitTerms("Mub, Zed and **Vex** meet Mub.", list)).toEqual([
+      "Vex",
+      "Zed",
+      "Mub",
+    ]);
+  });
+
   it("[DATA-016] a banned term at a sentence start is found", () => {
     expect(hitTerms("Zed is here.", [["Zed", false]])).toEqual(["Zed"]);
   });

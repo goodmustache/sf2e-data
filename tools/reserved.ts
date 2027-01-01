@@ -55,6 +55,12 @@ export const SKIPPED_STRING_FIELDS: readonly string[] = [
   "Trait.name",
   "Provenance.source_id",
   "Provenance.release_date",
+  "Provenance.printed_in",
+  "Reprint.id",
+  "Reprint.title",
+  "Reprint.printing",
+  "Reprint.attribution",
+  "Reprint.trademark_notice",
   "Effect.id",
   "Effect.toggle_id",
   "GrantEntity.entity_id",
@@ -79,6 +85,9 @@ export const SKIPPED_STRING_FIELDS: readonly string[] = [
   "ChoiceFilter.traits",
   "ChoiceFilter.matches_choice",
   "ChoiceFilter.tradition_id",
+  "ChoiceFilter.prerequisite_skill_id",
+  "ArmorStats.group_id",
+  "Term.lore_topic",
   "SetSpeed.movement_id",
   "GrantSense.sense_id",
   "GrantLanguage.fixed",
@@ -415,34 +424,82 @@ export function walkDocument(
 }
 
 /** Every whole-word, case-sensitive occurrence of `term` in one of the `proseVariants`. */
-const wholeWord = (term: string, flags = "gu"): RegExp =>
+const wholeWord = (term: string): RegExp =>
   new RegExp(
     `(?<![\\p{L}\\p{N}])${termPattern(clean(term))}(?![\\p{L}\\p{N}])`,
-    flags,
+    "gu",
   );
 
-/** `termsIn`'s patterns by term: as listed and all in capitals. No `g` flag, so `test` keeps no position between calls. */
-const termPatterns = new Map<string, RegExp[]>();
+/** The runs of letters and digits in a text. */
+const WORDS = /[\p{L}\p{N}]+/gu;
 
-const patternsOf = (term: string): RegExp[] => {
-  let patterns = termPatterns.get(term);
-  if (!patterns) {
-    patterns = [...new Set([term, term.toUpperCase()])].map((form) =>
-      wholeWord(form, "u"),
-    );
-    termPatterns.set(term, patterns);
+/**
+ * Finds the terms that can occur in a text without running a pattern for each.
+ * `wholeWord` asks for no letter or digit beside a term, and a term is matched
+ * letter for letter, so each run of letters and digits in a term is a whole run
+ * of every text the term matches. A term is therefore filed under its longest
+ * run, and only a text with that run needs the term's pattern. A term without a
+ * letter or digit is a candidate for every text.
+ */
+class TermIndex {
+  readonly #byWord = new Map<string, { index: number; re: RegExp }[]>();
+  readonly #always: { index: number; re: RegExp }[] = [];
+
+  /** `forms[i]` holds the spellings under which item `i` is matched. */
+  constructor(forms: string[][]) {
+    forms.forEach((spellings, index) => {
+      for (const spelling of spellings) {
+        const words = clean(spelling).match(WORDS) ?? [];
+        const key = words.reduce((a, b) => (b.length > a.length ? b : a), "");
+        const pattern = { index, re: wholeWord(spelling) };
+        if (key === "") this.#always.push(pattern);
+        else if (this.#byWord.has(key)) this.#byWord.get(key)!.push(pattern);
+        else this.#byWord.set(key, [pattern]);
+      }
+    });
   }
-  return patterns;
+
+  /** The `[start, end]` spans of each item that occurs in `text`, by item. */
+  spans(text: string): Map<number, [number, number][]> {
+    const found = new Map<number, [number, number][]>();
+    const scan = (index: number, regex: RegExp): void => {
+      for (const m of text.matchAll(regex)) {
+        const span: [number, number] = [m.index, m.index + m[0].length];
+        if (found.has(index)) found.get(index)!.push(span);
+        else found.set(index, [span]);
+      }
+    };
+    for (const p of this.#always) scan(p.index, p.re);
+    for (const word of new Set(text.match(WORDS)))
+      for (const p of this.#byWord.get(word) ?? []) scan(p.index, p.re);
+    return found;
+  }
+}
+
+/** Builds the index of a list of terms once, since every document is matched against the same list. */
+const indexCache = (forms: (term: ReservedTerm) => string[]) => {
+  const cache = new WeakMap<ReservedTerm[], TermIndex>();
+  return (terms: ReservedTerm[]): TermIndex => {
+    let index = cache.get(terms);
+    if (!index) cache.set(terms, (index = new TermIndex(terms.map(forms))));
+    return index;
+  };
 };
+
+/** Every term as listed, for `reservedHits`. */
+const listedIndex = indexCache((t) => [t.term]);
+/** Every term as listed and all in capitals, for `termsIn`. */
+const capitalsIndex = indexCache((t) => [
+  ...new Set([t.term, t.term.toUpperCase()]),
+]);
 
 /** The listed terms that occur in `text`, as listed or all in capitals, in list order, whatever their `allowAsName`; a term inside a longer allowed name counts too. */
 export function termsIn(text: string, terms: ReservedTerm[]): string[] {
-  const variants = proseVariants(text);
-  return terms
-    .map((t) => t.term)
-    .filter((term) =>
-      patternsOf(term).some((re) => variants.some((v) => re.test(v))),
-    );
+  const index = capitalsIndex(terms);
+  const found = new Set(
+    proseVariants(text).flatMap((v) => [...index.spans(v).keys()]),
+  );
+  return terms.filter((_, i) => found.has(i)).map((t) => t.term);
 }
 
 /**
@@ -454,42 +511,39 @@ export function reservedHits(
   json: unknown,
   terms: ReservedTerm[],
 ): { term: string; field: string }[] {
-  const banned = terms
-    .filter((t) => !t.allowAsName)
-    .map((t) => ({ term: t.term, re: wholeWord(t.term) }));
-  const allowed = terms
-    .filter((t) => t.allowAsName)
-    .map((t) => wholeWord(t.term));
-  if (banned.length === 0) return [];
-  const spans = (regex: RegExp, text: string): [number, number][] =>
-    [...text.matchAll(regex)].map((m) => [m.index, m.index + m[0].length]);
+  if (terms.every((t) => t.allowAsName)) return [];
+  const index = listedIndex(terms);
+  const hits: { term: string; field: string }[] = [];
+  const seen = new Set<string>();
   /**
    * A banned term hits when some variant has an occurrence not covered by an
    * allowed-name match in that variant, and every variant in which an allowed
    * name matches also has an uncovered occurrence (so markup that hides the
    * allowed name in one variant does not turn it into a hit).
    */
-  const hitIn = (re: RegExp, variants: string[]): boolean => {
-    const per = variants.map((text) => {
-      const names = allowed.flatMap((a) => spans(a, text));
-      const uncovered = spans(re, text).some(
-        ([s, e]) => !names.some(([ns, ne]) => ns <= s && e <= ne),
-      );
+  const test = (field: string, raw: string): void => {
+    const variants = proseVariants(raw).map((text) => {
+      const names: [number, number][] = [];
+      const banned = new Map<number, [number, number][]>();
+      for (const [i, spans] of index.spans(text))
+        if (terms[i]!.allowAsName) names.push(...spans);
+        else banned.set(i, spans);
+      const uncovered = new Set<number>();
+      for (const [i, spans] of banned)
+        if (
+          spans.some(([s, e]) => !names.some(([ns, ne]) => ns <= s && e <= ne))
+        )
+          uncovered.add(i);
       return { named: names.length > 0, uncovered };
     });
-    return (
-      per.some((v) => v.uncovered) && per.every((v) => !v.named || v.uncovered)
-    );
-  };
-  const hits: { term: string; field: string }[] = [];
-  const seen = new Set<string>();
-  const test = (field: string, raw: string): void => {
-    const variants = proseVariants(raw);
-    for (const { term, re } of banned) {
-      if (hitIn(re, variants) && !seen.has(`${term}\0${field}`)) {
-        seen.add(`${term}\0${field}`);
-        hits.push({ term, field });
-      }
+    const found = [...new Set(variants.flatMap((v) => [...v.uncovered]))]
+      .filter((i) => variants.every((v) => !v.named || v.uncovered.has(i)))
+      .sort((a, b) => a - b);
+    for (const i of found) {
+      const { term } = terms[i]!;
+      if (seen.has(`${term}\0${field}`)) continue;
+      seen.add(`${term}\0${field}`);
+      hits.push({ term, field });
     }
   };
   walkDocument(name, json, {

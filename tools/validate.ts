@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027, DATA-041, DATA-042).
+// Validates a data root (DATA-001 to DATA-004, DATA-007 to DATA-016, DATA-018, DATA-019, DATA-025 to DATA-027, DATA-041, DATA-042, DATA-046).
 //
 // Usage: bun tools/validate.ts <root> [--fixtures]
 //
@@ -18,7 +18,8 @@
 //   4. Cross-file: `crossFileChecks`.
 import { dirname, sep } from "node:path";
 import { errorForLog, escapeForLog } from "../scripts/cli.mjs";
-import { loadConfig, slug } from "./extract/config.ts";
+import { entitySlug } from "./entity-slug.ts";
+import { loadConfig } from "./extract/config.ts";
 import type { BookEntry, ExcerptEntry } from "./extract/types.ts";
 import { assembleBundle, sortedEntities, sortedOverrides } from "./assemble.ts";
 import {
@@ -50,6 +51,7 @@ import {
   entityLocalErrors,
   grantedSpellcastingIds,
   itemSlotErrors,
+  loreTopicErrors,
   presetChoiceErrors,
   spellcastingErrors,
   spellEntryErrors,
@@ -428,6 +430,7 @@ export function crossFileChecks(
   result: LoadResult,
   errors: ValidationError[],
   failedPaths: ReadonlySet<string>,
+  books: readonly BookEntry[],
 ): void {
   // DATA-025: relation problems across sources, for the sources whose source.yaml passed.
   errors.push(...relationErrors(result.sources, failedPaths));
@@ -605,6 +608,10 @@ export function crossFileChecks(
   add(presetChoiceErrors(final, tainted));
   // DATA-015: items and the slots they go into, in the final state.
   add(itemSlotErrors(final, tainted, skippedEntities));
+  // DATA-015: terms with a Lore topic, in the final state.
+  add(loreTopicErrors(final, tainted));
+  // DATA-042 and DATA-046: entities that another book prints.
+  add(reprintErrors(result.sources, books, order, snapshots, failedPaths));
 }
 
 /** True when the source, the release, one of its files, or anything under its directory has an error. */
@@ -685,7 +692,9 @@ const TYPE_PREFIX: Partial<Record<string, string>> = {
 };
 const listedId = (e: ExcerptEntry): string | undefined => {
   const prefix = TYPE_PREFIX[e.type];
-  return prefix === undefined ? undefined : `${prefix}.${slug(e.heading)}`;
+  return prefix === undefined
+    ? undefined
+    : `${prefix}.${entitySlug(e.heading)}`;
 };
 
 /** DATA-042: a source of an excerpt book defines only that book's listed entries, under their printed names. */
@@ -696,12 +705,8 @@ function excerptChecks(
 ): void {
   const text = (v: unknown, fallback: string): string =>
     typeof v === "string" ? v : fallback;
-  const title = text(source.data.title, "").trim().toLowerCase();
   const book = books.find(
-    (b) =>
-      b.entries !== undefined &&
-      ([source.folder, source.data.id].includes(b.id) ||
-        b.title.toLowerCase() === title),
+    (b) => b.entries !== undefined && isSourceOf(source, b),
   );
   if (book === undefined) return;
   const check = (path: string, id: string, name: unknown): void => {
@@ -726,6 +731,156 @@ function excerptChecks(
       check(o.path, text(o.data.targetId, o.fileId), entity.name);
     }
   }
+}
+
+/** An entity's `provenance.printedIn`, empty when it has none. */
+const printedInOf = (entity: unknown): string => {
+  const provenance = isObj(entity) ? entity.provenance : undefined;
+  const id = isObj(provenance) ? provenance.printedIn : undefined;
+  return typeof id === "string" ? id : "";
+};
+
+const lowerTitle = (v: unknown): string =>
+  typeof v === "string" ? v.trim().toLowerCase() : "";
+/** True when the source is of the book: by id, or by title compared without case (DATA-042). */
+const isSourceOf = (source: LoadedSource, book: BookEntry): boolean =>
+  [source.folder, source.data.id].includes(book.id) ||
+  book.title.toLowerCase() === lowerTitle(source.data.title);
+
+/**
+ * DATA-042 and DATA-046: each `provenance.printedIn` names one of its source's `reprints`, that book's list in
+ * books.yaml has the entity, for a book that the source is of, and each `reprints` entry is named by an entity and
+ * has the title of the book that its id names. A PATCH or REPLACE keeps the `printedIn` of the entity that it
+ * overrides, or its lack of one, and its result is checked in the source that defines that entity.
+ */
+function reprintErrors(
+  allSources: readonly LoadedSource[],
+  books: readonly BookEntry[],
+  order: readonly OrderedRelease[],
+  snapshots: ReadonlyMap<string, ReadonlyMap<string, Resolved>>,
+  failedPaths: ReadonlySet<string>,
+): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const sources = allSources.filter(
+    (s) => !s.placeholder && !failedPaths.has(s.path),
+  );
+  const used = new Map(sources.map((s) => [s, new Set<string>()]));
+  const reprintsOf = (source: LoadedSource): Json[] =>
+    Array.isArray(source.data.reprints)
+      ? source.data.reprints.filter(isObj)
+      : [];
+
+  /** The problem with one entity of `source`, if it has any. */
+  const problem = (
+    source: LoadedSource | undefined,
+    entity: Json,
+  ): string | undefined => {
+    const { id, name } = entity;
+    const printedIn = printedInOf(entity);
+    if (source === undefined || typeof id !== "string" || printedIn === "")
+      return undefined;
+    used.get(source)?.add(printedIn);
+    const reprint = reprintsOf(source).find((r) => r.id === printedIn);
+    if (reprint === undefined)
+      return `provenance.printedIn \`${printedIn}\` is not the id of one of the \`reprints\` of source \`${source.folder}\``;
+    const book =
+      books.find((b) => b.id === printedIn) ??
+      books.find((b) => b.title.toLowerCase() === lowerTitle(reprint.title));
+    const prefix = idPrefix(id);
+    const namedIn = [
+      ...(book?.entries ?? []).filter(
+        (e) => TYPE_PREFIX[e.type] === prefix && e.heading === name,
+      ),
+      ...(book?.names ?? []).filter(
+        (n) => n.kind === prefix && n.names.some((x) => x === name),
+      ),
+    ].flatMap((e) => e.namedIn);
+    const what = `\`${id}\` (${String(name)})`;
+    const title = book?.title ?? String(reprint.title);
+    if (namedIn.length === 0)
+      return `${what} is not on the list of entries that may come from ${title} (tools/extract/books.yaml)`;
+    // An errata that added the name to the book's page is the one that names the entry.
+    const naming = [...new Set(namedIn.map((n) => n.errata ?? n.book))];
+    if (books.some((b) => naming.includes(b.id) && isSourceOf(source, b)))
+      return undefined;
+    return `${what} may come from ${title} only in a source of a book that names it (${naming.join(", ")}), not in \`${source.folder}\` (tools/extract/books.yaml)`;
+  };
+
+  for (const source of sources) {
+    for (const release of source.releases) {
+      for (const { path, data } of release.entities) {
+        if (failedPaths.has(path)) continue;
+        const message = problem(source, data);
+        if (message !== undefined) errors.push({ path, message });
+      }
+      for (const { data } of release.overrides)
+        used.get(source)?.add(printedInOf(data.entity));
+    }
+  }
+
+  /** The source that defines each entity with `printedIn`. */
+  const origins = new Map<string, LoadedSource>();
+  let state: ReadonlyMap<string, Resolved> = new Map();
+  for (const { source, release, key } of order) {
+    const defined = new Map(release.entities.map((e) => [e.data.id, e.data]));
+    for (const [id, entity] of defined) {
+      if (typeof id !== "string") continue;
+      if (printedInOf(entity) === "") origins.delete(id);
+      else origins.set(id, source);
+    }
+    const next = snapshots.get(key) ?? state;
+    for (const { path, data } of release.overrides) {
+      const id = String(data.targetId);
+      const before = defined.get(id) ?? state.get(id)?.json;
+      const after = next.get(id);
+      // An override that wasn't applied has its own error.
+      if (before === undefined || after?.path !== path) continue;
+      const kept = printedInOf(before);
+      const printedIn = printedInOf(after.json);
+      if (kept === "") {
+        if (printedIn !== "")
+          errors.push({
+            path,
+            message: `this override adds the provenance.printedIn \`${printedIn}\` to \`${id}\`, which has none; leave it out`,
+          });
+        continue;
+      }
+      if (printedIn !== kept)
+        errors.push({
+          path,
+          message: `this override ${printedIn === "" ? "drops" : "changes"} the provenance.printedIn \`${kept}\` of \`${id}\`${printedIn === "" ? "" : ` to \`${printedIn}\``}; keep \`printedIn: ${kept}\``,
+        });
+      const origin = origins.get(id);
+      const message = problem(origin, {
+        ...after.json,
+        provenance: { printedIn: kept },
+      });
+      if (message !== undefined && message !== problem(origin, before))
+        errors.push({ path, message });
+    }
+    state = next;
+  }
+  for (const source of sources) {
+    for (const { id, title } of reprintsOf(source)) {
+      const book = books.find((b) => b.id === id);
+      if (book !== undefined && title !== book.title)
+        errors.push({
+          path: source.path,
+          message: `\`reprints\` entry \`${book.id}\` has the title \`${String(title)}\`; give it that book's title, \`${book.title}\` (tools/extract/books.yaml)`,
+        });
+    }
+    // A file that failed may be the one that names the entry.
+    const dir = `${dirname(source.path)}${sep}`;
+    if ([...failedPaths].some((p) => p.startsWith(dir))) continue;
+    for (const { id } of reprintsOf(source)) {
+      if (typeof id === "string" && !used.get(source)?.has(id))
+        errors.push({
+          path: source.path,
+          message: `\`reprints\` entry \`${id}\` is named by no entity's provenance.printedIn`,
+        });
+    }
+  }
+  return errors;
 }
 
 export function validateLoaded(
@@ -769,7 +924,7 @@ export function validateLoaded(
   // DATA-030: text origin against the source license.
   originChecks(result, report);
 
-  crossFileChecks(result, errors, failedPaths);
+  crossFileChecks(result, errors, failedPaths, books);
   return errors;
 }
 
