@@ -1,0 +1,24 @@
+id: heritage.briskwander-vesk
+name: Briskwander Vesk
+heritage:
+  ancestryId: ancestry.vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your Speed increases by 5 feet.
+    page: 75
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 75
+automation: AUTOMATION_FULL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 5

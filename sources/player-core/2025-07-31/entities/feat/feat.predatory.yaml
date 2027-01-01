@@ -1,0 +1,76 @@
+id: feat.predatory
+name: Predatory
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  repeatable: true
+  maxTimes: 2
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you select this feat, you gain your choice of a claw unarmed attack
+      or a jaws unarmed attack. Both of these attacks are in the brawling weapon
+      group.
+
+
+      A claw unarmed attack deals 1d6 slashing damage and has the agile,
+      finesse, pahtra, and unarmed traits.
+
+
+      A jaws unarmed attack deals 1d6 piercing damage and has the finesse,
+      grapple, pahtra, and unarmed traits.
+
+
+      At 5th level, whenever you get a critical hit with one of these attacks,
+      you get its critical specialization effect.
+
+
+      Special You can take this feat a second time. If you do, select the other
+      attack from the options above.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: attack
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: attack
+      prompt: Unarmed attack
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - item.claw-pahtra
+          - item.jaws-pahtra
+  - id: attack-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: attack
+  - id: critical-specialization
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 5
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          includeUnarmed: true
+          fromChoice: attack
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Predatory, whenever you get a critical hit with this attack, you
+          get its critical specialization effect.

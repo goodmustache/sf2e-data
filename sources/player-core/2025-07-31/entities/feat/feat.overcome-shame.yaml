@@ -1,0 +1,33 @@
+id: feat.overcome-shame
+name: Overcome Shame
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per 10 minutes
+    page: 77
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You critically fail a Strike against an enemy.
+    page: 77
+traits:
+  - name: fortune
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The next time before the end of your turn that you attempt a Strike
+      with the same weapon and target as the triggering attack, you roll the
+      attack roll twice and use the higher result. If the attack misses, you’re
+      overwhelmed with shame, becoming off-guard until the end of your next
+      turn.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_NONE

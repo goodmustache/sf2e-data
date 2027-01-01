@@ -1,0 +1,68 @@
+id: feat.melodic-adaptation
+name: Melodic Adaptation
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Arcana, Nature, Occultism, or Religion
+    page: 65
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.arcana
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.nature
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.occultism
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can detect the presence of magic as though you were always using a
+      1st-rank detect magic spell. This detects magic within a 30-foot
+      emanation.
+
+
+      At 13th level, the rank of detect magic increases to 3rd. At 17th level,
+      the rank of detect magic increases to 4th.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: detect-magic
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Melodic Adaptation, you can detect the presence of magic within a
+          30-foot emanation as though you were always using a detect magic
+          spell. The spell is 1st rank, or 3rd rank from 13th level and 4th rank
+          from 17th level.

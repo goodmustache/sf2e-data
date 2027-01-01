@@ -1,0 +1,24 @@
+id: feat.eager-combatant
+name: Eager Combatant
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You roll Athletics or Intimidation for initiative.
+    page: 77
+traits:
+  - name: traversal
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Stride in a straight line directly toward an enemy.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_NONE

@@ -1,0 +1,34 @@
+id: feat.advantageous-assault
+name: Advantageous Assault
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you successfully Strike a creature that has the frightened or
+      persistent bleed condition with a melee or ranged weapon, you gain a
+      circumstance bonus to the damage roll equal to the number of weapon damage
+      dice of the weapon used for the Strike.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Advantageous Assault, when you successfully Strike a creature
+          that has the frightened or persistent bleed condition with a melee or
+          ranged weapon, you gain a circumstance bonus to the damage roll equal
+          to the number of weapon damage dice of the weapon used for the Strike.

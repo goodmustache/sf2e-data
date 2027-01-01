@@ -1,0 +1,30 @@
+id: feat.bolstered-by-battle
+name: Bolstered by Battle
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 77
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You deal the killing blow to an enemy.
+    page: 77
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a number of temporary Hit Points equal to your level. These
+      temporary Hit Points last for 1 minute or until the encounter ends,
+      whichever comes first.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_NONE

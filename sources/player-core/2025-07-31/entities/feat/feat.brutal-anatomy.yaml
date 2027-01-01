@@ -1,0 +1,81 @@
+id: feat.brutal-anatomy
+name: Brutal Anatomy
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  repeatable: true
+  maxTimes: 3
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you select this feat, you gain one of the following unarmed attacks
+      of your choice: claw, jaws, or tail. Each of these attacks is in the
+      brawling weapon group.
+
+
+      A claw unarmed attack deals 1d6 slashing damage and has the agile,
+      finesse, unarmed, and vesk traits.
+
+
+      A jaws unarmed attack deals 1d6 piercing damage and has the grapple,
+      unarmed, and vesk traits.
+
+
+      A tail unarmed attack deals 1d6 bludgeoning damage and has the sweep,
+      trip, unarmed, and vesk traits.
+
+
+      At 5th level, whenever you get a critical hit with one of these attacks,
+      you get its critical specialization effect.
+
+
+      Special You can take this feat three times. Each time you do, select a
+      different attack from the options listed above.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: attack
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: attack
+      prompt: Unarmed attack
+      count:
+        constant: 1
+      distinctAcrossInstances: true
+      explicit:
+        ids:
+          - item.claw-vesk
+          - item.jaws-vesk
+          - item.tail
+  - id: attack-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: attack
+  - id: critical-specialization
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 5
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          includeUnarmed: true
+          fromChoice: attack
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Brutal Anatomy, whenever you get a critical hit with this attack,
+          you get its critical specialization effect.

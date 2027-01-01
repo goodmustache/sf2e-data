@@ -1,0 +1,26 @@
+id: feat.terrifying-bravado
+name: Terrifying Bravado
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You critically succeed on a save against a fear effect whose source
+      was a creature, or a creature fails or critically fails an Intimidation
+      check to Demoralize you.
+    page: 77
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You attempt an Intimidation check to Demoralize the triggering creature.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_NONE

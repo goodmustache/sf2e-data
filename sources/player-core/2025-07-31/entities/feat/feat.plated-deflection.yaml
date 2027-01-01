@@ -1,0 +1,37 @@
+id: feat.plated-deflection
+name: Plated Deflection
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: plated vesk heritage or Armor Ace
+    page: 77
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.plated-vesk
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.armor-ace
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the Plate Deflection reaction.
+
+
+      Plate Deflection [reaction] Frequency once per day; Trigger You’re struck
+      by a critical hit; Effect You deflect the attack to a heavily armored part
+      of your body. You don’t take double damage from the critical hit but still
+      take other effects.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_NONE

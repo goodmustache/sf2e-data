@@ -1,0 +1,37 @@
+id: heritage.sand-roamer
+name: Sand Roamer
+heritage:
+  ancestryId: ancestry.pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your size is Small instead of Medium. You ignore difficult terrain and
+      uneven ground caused by sand and gain fire resistance equal to half your
+      level (minimum 1).
+    page: 64
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 64
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: size
+    activation: ACTIVATION_PASSIVE
+    setSize:
+      size: SIZE_SMALL
+  - id: fire-resistance
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.fire
+      value:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 1
+            - op:
+                operator: OPERATOR_DIV_FLOOR
+                args:
+                  - ref:
+                      kind: REF_KIND_LEVEL
+                  - constant: 2

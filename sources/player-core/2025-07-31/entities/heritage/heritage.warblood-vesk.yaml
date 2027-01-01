@@ -1,0 +1,23 @@
+id: heritage.warblood-vesk
+name: Warblood Vesk
+heritage:
+  ancestryId: ancestry.vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Brutal Anatomy ancestry feat twice.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_FULL
+effects:
+  - id: brutal-anatomy-1
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.brutal-anatomy
+  - id: brutal-anatomy-2
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.brutal-anatomy

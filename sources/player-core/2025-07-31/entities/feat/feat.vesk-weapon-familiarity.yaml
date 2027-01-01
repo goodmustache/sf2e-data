@@ -1,0 +1,71 @@
+id: feat.vesk-weapon-familiarity
+name: Vesk Weapon Familiarity
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You’re trained with all doshkos. In addition, you gain access to all
+      uncommon weapons with the vesk trait. For the purposes of proficiency, you
+      treat any of these that are martial weapons as simple weapons and any that
+      are advanced weapons as martial weapons.
+
+
+      At 5th level, whenever you get a critical hit with one of these weapons,
+      you get its critical specialization effect.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: doshkos
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          itemIds:
+            - item.doshko
+            - item.plasma-doshko
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: access
+    activation: ACTIVATION_PASSIVE
+    grantAccess:
+      items:
+        - weapon:
+            - traits:
+                - name: vesk
+  - id: familiarity
+    activation: ACTIVATION_PASSIVE
+    weaponFamiliarity:
+      weapon:
+        - traits:
+            - name: vesk
+  - id: critical-specialization
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 5
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          traits:
+            - name: vesk
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Vesk Weapon Familiarity, whenever you get a critical hit with
+          this weapon, you get its critical specialization effect.

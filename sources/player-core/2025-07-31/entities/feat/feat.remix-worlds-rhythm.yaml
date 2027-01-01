@@ -1,0 +1,55 @@
+id: feat.remix-worlds-rhythm
+name: Remix World’s Rhythm
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Performance
+    page: 65
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain haste and slow as 3rd-rank primal innate spells. You can cast
+      each of these spells once per day.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_FULL
+effects:
+  - id: haste
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: remix-worlds-rhythm
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.haste
+  - id: slow
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: remix-worlds-rhythm-slow
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.slow

@@ -1,0 +1,49 @@
+id: feat.battle-saint
+name: Battle Saint
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can cast blessed boundary and divine decree as 7th-rank divine
+      innate spells once per day each.
+    page: 77
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 77
+automation: AUTOMATION_FULL
+effects:
+  - id: blessed-boundary-casting
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: battle-saint
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 7
+          count:
+            constant: 1
+  - id: blessed-boundary
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: battle-saint
+      spells:
+        - spellId: spell.blessed-boundary
+          rank: 7
+  - id: divine-decree
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: battle-saint-divine-decree
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 7
+          count:
+            constant: 1
+      spellIds:
+        - spell.divine-decree

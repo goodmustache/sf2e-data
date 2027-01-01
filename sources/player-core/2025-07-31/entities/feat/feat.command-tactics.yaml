@@ -1,0 +1,22 @@
+id: feat.command-tactics
+name: Command Tactics
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Whenever an ally selects you as the target of their attempts to Follow
+      the Expert, you increase the circumstance bonus they receive to their
+      skill check by an additional +1, or an additional +2 if you have master
+      proficiency or higher (for a total of +3 for expert, +5 for master, and +6
+      for legendary).
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_NONE

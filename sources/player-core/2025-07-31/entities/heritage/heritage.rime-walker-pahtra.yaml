@@ -1,0 +1,32 @@
+id: heritage.rime-walker-pahtra
+name: Rime Walker Pahtra
+heritage:
+  ancestryId: ancestry.pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain cold resistance equal to half your level (minimum 1). You
+      treat environmental cold effects as if they were one step less extreme
+      (incredible cold becomes extreme, extreme cold becomes severe, and so on).
+    page: 64
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 64
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: cold-resistance
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.cold
+      value:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 1
+            - op:
+                operator: OPERATOR_DIV_FLOOR
+                args:
+                  - ref:
+                      kind: REF_KIND_LEVEL
+                  - constant: 2

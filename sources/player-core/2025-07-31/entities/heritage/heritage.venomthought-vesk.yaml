@@ -1,0 +1,38 @@
+id: heritage.venomthought-vesk
+name: Venomthought Vesk
+heritage:
+  ancestryId: ancestry.vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can cast daze as an occult innate cantrip at will. A cantrip is
+      heightened to a spell rank equal to half your level rounded up. You gain a
+      +1 circumstance bonus to Occultism checks to Recall Knowledge about
+      psychic traditions and philosophies.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: daze
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: venomthought-vesk
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      spellIds:
+        - spell.daze
+  - id: recall-knowledge
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.occultism
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As a Venomthought Vesk, you gain a +1 circumstance bonus to Occultism
+          checks to Recall Knowledge about psychic traditions and philosophies.

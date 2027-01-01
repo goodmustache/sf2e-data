@@ -1,0 +1,30 @@
+id: feat.fearless
+name: Fearless
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: vesk
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you roll a success on a saving throw against a fear effect, you get
+      a critical success instead.
+    page: 76
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 76
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fear-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With Fearless, if you roll a success on a saving throw against a fear
+          effect, you get a critical success instead.

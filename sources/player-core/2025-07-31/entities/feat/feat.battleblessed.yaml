@@ -1,0 +1,32 @@
+id: feat.battleblessed
+name: Battleblessed
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: pahtra
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain tailwind as a 1st-rank primal innate spell that you can cast
+      once per day.
+    page: 65
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 65
+automation: AUTOMATION_FULL
+effects:
+  - id: tailwind
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: battleblessed
+      traditionId: tradition.primal
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 1
+          count:
+            constant: 1
+      spellIds:
+        - spell.tailwind

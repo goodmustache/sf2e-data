@@ -1,0 +1,39 @@
+id: item.plated-vesk-scales
+name: Plated Vesk Scales
+traits:
+  - name: comfort
+  - name: exposed
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your scales count as medium armor in the plate armor group. They grant
+      a +3 item bonus to AC, have a Dex cap of +1, a check penalty of –2, and a
+      Strength threshold of +3, and have the comfort and exposed traits. This
+      item bonus increases to +4 at 5th level. You can wear a flight suit, but
+      you can’t wear other armor. You can etch armor runes (see page 226 of
+      Pathfinder GM Core) onto your scales, but you can’t install armor
+      upgrades.
+    page: 75
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 75
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  armor:
+    acBonus: 3
+    dexCap: 1
+    checkPenalty: 2
+    strengthRequirement: 3
+    upgradeSlots: 0
+    category: ARMOR_CATEGORY_MEDIUM
+    groupId: armor-group.plate
+    exclusive: true
+    allowedBeside:
+      itemIds:
+        - item.flight-suit
