@@ -1,0 +1,40 @@
+id: feat.solar-flare
+name: Solar Flare
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.solarian-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Solarian Dedication
+    page: 178
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can create and maintain a solar flare (page 140), but do not add your Strength modifier to damage rolls with your solar flare or any additional benefits based on your attunement.
+    page: 178
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 178
+effects:
+  - id: solar-flare
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.solar-flare
+      state: ITEM_STATE_WIELDED
+  - id: limits
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Solar Flare: you don’t add your Strength modifier to damage with your solar flare, and its critical successes have no graviton or photon effect."

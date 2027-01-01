@@ -1,0 +1,589 @@
+id: feat.quantum-breadth
+name: Quantum Breadth
+feat:
+  level: 8
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.basic-witchwarper-spellcasting
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Basic Witchwarper Spellcasting
+    page: 180
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Increase the number of spells in your repertoire and number of spell slots you gain from witchwarper archetype feats by 1 for each spell rank other than your two highest witchwarper spell slots.
+    page: 180
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 180
+effects:
+  - id: extra-rank-1-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.precog
+    choiceSet:
+      id: extra-rank-1-source
+      prompt: Choose where your 1st-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your paradox’s tradition
+          - id: fleet-step
+            label: Fleet Step (Precog)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.precog
+  - id: extra-rank-1-fleet-step
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-1-source
+        value: fleet-step
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.fleet-step
+          rank: 1
+  - id: extra-rank-1
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_CHOICE_OPTION
+          choiceId: extra-rank-1-source
+          value: fleet-step
+    choiceSet:
+      id: extra-rank-1
+      prompt: Pick your 1st-rank spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 1
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper-archetype
+  - id: extra-rank-1-known
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - extra-rank-1
+      slots:
+        - rank: 1
+          count:
+            constant: 1
+  - id: extra-rank-2-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expert-witchwarper-spellcasting
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.analyst
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.gap-influenced
+    choiceSet:
+      id: extra-rank-2-source
+      prompt: Choose where your 2nd-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your paradox’s tradition
+          - id: sift-the-sphere
+            label: Sift the Sphere (Analyst)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.analyst
+          - id: instant-virus
+            label: Instant Virus (Gap Influenced)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.gap-influenced
+  - id: extra-rank-2-sift-the-sphere
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-2-source
+        value: sift-the-sphere
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.sift-the-sphere
+          rank: 2
+  - id: extra-rank-2-instant-virus
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-2-source
+        value: instant-virus
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.instant-virus
+          rank: 2
+  - id: extra-rank-2
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expert-witchwarper-spellcasting
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-2-source
+                      value: sift-the-sphere
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-2-source
+                      value: instant-virus
+    choiceSet:
+      id: extra-rank-2
+      prompt: Pick your 2nd-rank spell, or a lower-rank spell at 2nd rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 2
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper-archetype
+          pickRank: true
+  - id: extra-rank-2-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.expert-witchwarper-spellcasting
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - extra-rank-2
+      slots:
+        - rank: 2
+          count:
+            constant: 1
+  - id: extra-rank-3-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.expert-witchwarper-spellcasting
+                - compare:
+                    lhs:
+                      ref:
+                        kind: REF_KIND_LEVEL
+                    op: COMPARE_OP_GE
+                    rhs:
+                      constant: 14
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.analyst
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.anomaly
+    choiceSet:
+      id: extra-rank-3-source
+      prompt: Choose where your 3rd-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your paradox’s tradition
+          - id: hypercognition
+            label: Hypercognition (Analyst)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.analyst
+          - id: void-whispers
+            label: Void Whispers (Anomaly)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.anomaly
+  - id: extra-rank-3-hypercognition
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-3-source
+        value: hypercognition
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.hypercognition
+          rank: 3
+  - id: extra-rank-3-void-whispers
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-3-source
+        value: void-whispers
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.void-whispers
+          rank: 3
+  - id: extra-rank-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.expert-witchwarper-spellcasting
+                - compare:
+                    lhs:
+                      ref:
+                        kind: REF_KIND_LEVEL
+                    op: COMPARE_OP_GE
+                    rhs:
+                      constant: 14
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-3-source
+                      value: hypercognition
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-3-source
+                      value: void-whispers
+    choiceSet:
+      id: extra-rank-3
+      prompt: Pick your 3rd-rank spell, or a lower-rank spell at 3rd rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 3
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper-archetype
+          pickRank: true
+  - id: extra-rank-3-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expert-witchwarper-spellcasting
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 14
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - extra-rank-3
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+  - id: extra-rank-4-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.expert-witchwarper-spellcasting
+                - compare:
+                    lhs:
+                      ref:
+                        kind: REF_KIND_LEVEL
+                    op: COMPARE_OP_GE
+                    rhs:
+                      constant: 16
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.anomaly
+    choiceSet:
+      id: extra-rank-4-source
+      prompt: Choose where your 4th-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your paradox’s tradition
+          - id: eldritch-wrath
+            label: Eldritch Wrath (Anomaly)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.anomaly
+  - id: extra-rank-4-eldritch-wrath
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-4-source
+        value: eldritch-wrath
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.eldritch-wrath
+          rank: 4
+  - id: extra-rank-4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.expert-witchwarper-spellcasting
+                - compare:
+                    lhs:
+                      ref:
+                        kind: REF_KIND_LEVEL
+                    op: COMPARE_OP_GE
+                    rhs:
+                      constant: 16
+          - not:
+              term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: extra-rank-4-source
+                value: eldritch-wrath
+    choiceSet:
+      id: extra-rank-4
+      prompt: Pick your 4th-rank spell, or a lower-rank spell at 4th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 4
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper-archetype
+          pickRank: true
+  - id: extra-rank-4-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expert-witchwarper-spellcasting
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 16
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - extra-rank-4
+      slots:
+        - rank: 4
+          count:
+            constant: 1
+  - id: extra-rank-5-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.master-witchwarper-spellcasting
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.analyst
+    choiceSet:
+      id: extra-rank-5-source
+      prompt: Choose where your 5th-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your paradox’s tradition
+          - id: subjective-reality
+            label: Subjective Reality (Analyst)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.analyst
+  - id: extra-rank-5-subjective-reality
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-5-source
+        value: subjective-reality
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      spells:
+        - spellId: spell.subjective-reality
+          rank: 5
+  - id: extra-rank-5
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.master-witchwarper-spellcasting
+          - not:
+              term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: extra-rank-5-source
+                value: subjective-reality
+    choiceSet:
+      id: extra-rank-5
+      prompt: Pick your 5th-rank spell, or a lower-rank spell at 5th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 5
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper-archetype
+          pickRank: true
+  - id: extra-rank-5-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.master-witchwarper-spellcasting
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - extra-rank-5
+      slots:
+        - rank: 5
+          count:
+            constant: 1
+  - id: extra-rank-6
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.master-witchwarper-spellcasting
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 20
+    choiceSet:
+      id: extra-rank-6
+      prompt: Pick your 6th-rank spell, or a lower-rank spell at 6th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 6
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper-archetype
+          pickRank: true
+  - id: extra-rank-6-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.master-witchwarper-spellcasting
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 20
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - extra-rank-6
+      slots:
+        - rank: 6
+          count:
+            constant: 1

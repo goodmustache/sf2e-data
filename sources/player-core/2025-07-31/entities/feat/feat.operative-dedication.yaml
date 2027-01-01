@@ -1,0 +1,94 @@
+id: feat.operative-dedication
+name: Operative Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_DEXTERITY
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 2
+        - not:
+            term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Dexterity +2
+    page: 177
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You become trained in simple and martial guns (see page 132 for the definition of a gun). You become trained in operative class DC.
+
+      You gain the Aim action (page 128), it doesn’t deal additional damage, but still reduces the bonus to AC your mark gains from cover (which does not increase as you gain levels).
+    page: 177
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 177
+effects:
+  - id: simple-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_SIMPLE
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_MARTIAL
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: You’re also trained in the operative class DC, which isn’t counted here.
+  - id: aim
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.aim
+  - id: aim-limits
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Operative Dedication: your Aim deals no additional damage of its own; only Sharpshooter adds some. At every level, Aim reduces your mark’s bonus to AC from cover by only 1."

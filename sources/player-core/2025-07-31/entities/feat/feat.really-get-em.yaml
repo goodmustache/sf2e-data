@@ -1,0 +1,34 @@
+id: feat.really-get-em
+name: Really Get Em!
+feat:
+  level: 8
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.envoy-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Envoy Dedication
+    page: 175
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Lead by Example benefit for your Get ’Em! directive, except you and your allies get a +2 status bonus to damage on both the initial and subsequent Strikes.
+    page: 175
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 175
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Really Get Em!: if you used two actions for Get ’Em!, the Strike it gives and later Strikes against the target until the start of your next turn have a +2 status bonus."

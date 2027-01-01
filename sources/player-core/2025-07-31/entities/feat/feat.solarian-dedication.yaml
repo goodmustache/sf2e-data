@@ -1,0 +1,114 @@
+id: feat.solarian-dedication
+name: Solarian Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_STRENGTH
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 2
+        - not:
+            term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.solarian
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Strength +2
+    page: 178
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain the stellar attunement class feature (page 140), but you do not Attune as a free action when you roll initiative. You become trained in solarian class DC.
+
+      You can manifest a solar weapon (page 141). Your weapon has the attuned and solarian traits, but you can’t select additional traits and it gains no benefits based on your attunement. You gain the Re-Forge Solar Weapon action (page 141).
+    page: 178
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 178
+effects:
+  - id: stellar-attunement
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.stellar-attunement
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: You’re also trained in the solarian class DC, which isn’t counted here.
+  - id: damage-type
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: damage-type
+      prompt: Choose the damage type of your solar weapon
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - damage-type.bludgeoning
+          - damage-type.piercing
+          - damage-type.slashing
+  - id: group
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: group
+      prompt: Choose the weapon group of your solar weapon
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - weapon-group.axe
+          - weapon-group.brawling
+          - weapon-group.club
+          - weapon-group.flail
+          - weapon-group.hammer
+          - weapon-group.knife
+          - weapon-group.pick
+          - weapon-group.polearm
+          - weapon-group.spear
+          - weapon-group.sword
+  - id: solar-weapon
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.solar-weapon
+      state: ITEM_STATE_WIELDED
+      weaponConfig:
+        damageTypeChoice: damage-type
+        groupChoice: group
+  - id: re-forge
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.re-forge-solar-weapon
+  - id: solar-weapon-limits
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-weapon
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Solarian Dedication: the solar weapon from this feat can have additional traits only with Solar Weapon Customization. Your attunement itself gives it no benefits: no difficult terrain and no additional fire damage equal to half your level."
+  - id: initiative
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Solarian Dedication: you can’t Attune as a free action when you roll initiative."

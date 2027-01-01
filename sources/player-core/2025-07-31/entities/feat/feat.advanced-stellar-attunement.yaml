@@ -1,0 +1,53 @@
+id: feat.advanced-stellar-attunement
+name: Advanced Stellar Attunement
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.basic-stellar-attunement
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Basic Stellar Attunement
+    page: 178
+  repeatable: true
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain one solarian feat. For the purpose of meeting its prerequisites, your solarian level is half your character level.
+
+      Special You can select this feat more than once. Each time you do, you gain another solarian feat.
+    page: 178
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 178
+effects:
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: feat
+      prompt: Choose a solarian feat
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - solarian
+        traitsMatch: TRAITS_MATCH_ANY
+        maxLevel:
+          op:
+            operator: OPERATOR_DIV_FLOOR
+            args:
+              - ref:
+                  kind: REF_KIND_LEVEL
+              - constant: 2
+  - id: feat-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: feat

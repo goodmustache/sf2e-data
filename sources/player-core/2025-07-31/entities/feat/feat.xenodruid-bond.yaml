@@ -112,6 +112,25 @@ effects:
           rank: 5
       signature: true
       onSpellList: true
+  - id: animal-spells-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: animal
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.pest-form
+          rank: 1
+        - spellId: spell.animal-form
+          rank: 2
+        - spellId: spell.carcinization
+          rank: 5
+      signature: true
+      onSpellList: true
   - id: plant-lore-topic
     when:
       term:
@@ -162,6 +181,25 @@ effects:
           rank: 5
       signature: true
       onSpellList: true
+  - id: plant-spells-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: plant
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.summon-plant-or-fungus
+          rank: 1
+        - spellId: spell.verdant-code
+          rank: 2
+        - spellId: spell.plant-form
+          rank: 5
+      signature: true
+      onSpellList: true
   - id: viral-lore-topic
     when:
       term:
@@ -203,6 +241,25 @@ effects:
     grantSpells:
       entry:
         entryId: mystic
+      spells:
+        - spellId: spell.detect-poison
+          rank: 1
+        - spellId: spell.instant-virus
+          rank: 2
+        - spellId: spell.toxic-cloud
+          rank: 5
+      signature: true
+      onSpellList: true
+  - id: viral-spells-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: viral
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
       spells:
         - spellId: spell.detect-poison
           rank: 1

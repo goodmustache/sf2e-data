@@ -1,0 +1,70 @@
+id: feat.basic-warp-spell
+name: Basic Warp Spell
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.witchwarper-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Witchwarper Dedication
+    page: 180
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain your paradox’s initial warp spell. If you don’t already have one, you also gain a focus pool of 1 Focus Point, which you can Refocus by contemplating infinite worlds. (For more on warp spells, see page 165.)
+    page: 180
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 180
+effects:
+  - id: focus-analyst
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.analyst
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
+      spells:
+        - spellId: spell.warp-probability
+  - id: focus-anomaly
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.anomaly
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
+      spells:
+        - spellId: spell.warp-terrain
+  - id: focus-gap-influenced
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.gap-influenced
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
+      spells:
+        - spellId: spell.warp-presence
+  - id: focus-precog
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.precog
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
+      spells:
+        - spellId: spell.warp-time

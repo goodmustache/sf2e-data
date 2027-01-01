@@ -1,0 +1,284 @@
+id: feat.soldier-dedication
+name: Soldier Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_CONSTITUTION
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 2
+        - not:
+            term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.soldier
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Constitution +2
+    page: 179
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You become trained in Intimidation. If you were already trained in Intimidation, you instead become trained in a skill of your choice. Increase your maximum and encumbered Bulk limits by 2. You become trained in soldier class DC.
+
+      You become trained in light armor and medium armor. If you already were trained in light armor and medium armor, you gain training in heavy armor as well. Whenever you gain a class feature that grants you expert or greater proficiency in any type of armor (but not unarmored defense), you also gain that proficiency in the armor types granted to you by this feat. If you have a class feature that grants you expert proficiency in unarmored defense and you’re 13th level or higher, you also become an expert in the armor types granted to you by this feat.
+    page: 179
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 179
+effects:
+  - id: heavy
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_MEDIUM
+              rank: PROFICIENCY_RANK_TRAINED
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: heavy-from-light
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_MEDIUM
+              rank: PROFICIENCY_RANK_TRAINED
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: heavy-from-medium
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_MEDIUM
+              rank: PROFICIENCY_RANK_TRAINED
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: heavy-from-unarmored
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                      key: ARMOR_CATEGORY_LIGHT
+                    rank: PROFICIENCY_RANK_TRAINED
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                      key: ARMOR_CATEGORY_MEDIUM
+                    rank: PROFICIENCY_RANK_TRAINED
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 13
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: encumbered-bulk
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+  - id: maximum-bulk
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: maximum
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: You’re also trained in the soldier class DC, which isn’t counted here.
+  - id: light
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: medium
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: light-from-medium
+    activation: ACTIVATION_PASSIVE
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: light-from-heavy
+    activation: ACTIVATION_PASSIVE
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: light-from-unarmored
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 13
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: medium-from-light
+    activation: ACTIVATION_PASSIVE
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: medium-from-heavy
+    activation: ACTIVATION_PASSIVE
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: medium-from-unarmored
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 13
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true

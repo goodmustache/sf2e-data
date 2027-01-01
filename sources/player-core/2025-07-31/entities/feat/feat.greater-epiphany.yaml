@@ -27,6 +27,17 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.data-drain
+  - id: akashic-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.akashic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.data-drain
   - id: elemental-epiphany
     when:
       term:
@@ -36,6 +47,17 @@ effects:
     grantSpells:
       entry:
         entryId: mystic-focus
+      spells:
+        - spellId: spell.elemental-nova
+  - id: elemental-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
       spells:
         - spellId: spell.elemental-nova
   - id: healing-epiphany
@@ -49,6 +71,17 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.vital-rebirth
+  - id: healing-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.healing
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.vital-rebirth
   - id: rhythm-epiphany
     when:
       term:
@@ -60,6 +93,17 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.remix
+  - id: rhythm-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.rhythm
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.remix
   - id: shadow-epiphany
     when:
       term:
@@ -69,5 +113,16 @@ effects:
     grantSpells:
       entry:
         entryId: mystic-focus
+      spells:
+        - spellId: spell.shadow-prison
+  - id: shadow-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.shadow
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
       spells:
         - spellId: spell.shadow-prison

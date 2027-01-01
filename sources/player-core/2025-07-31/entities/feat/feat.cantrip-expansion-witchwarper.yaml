@@ -18,6 +18,10 @@ automation: AUTOMATION_FULL
 effects:
   - id: cantrips
     activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
     choiceSet:
       id: cantrips
       prompt: Pick two more cantrips.
@@ -31,8 +35,40 @@ effects:
             entryId: witchwarper
   - id: repertoire
     activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
     grantSpells:
       entry:
         entryId: witchwarper
       choiceIds:
         - cantrips
+  - id: cantrips-archetype
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.witchwarper-dedication
+    choiceSet:
+      id: cantrips-archetype
+      prompt: Pick two more cantrips.
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: witchwarper-archetype
+  - id: repertoire-archetype
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.witchwarper-dedication
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - cantrips-archetype

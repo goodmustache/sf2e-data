@@ -1,0 +1,108 @@
+id: feat.veteran-trap-finder
+name: Veteran Trap Finder
+feat:
+  level: 8
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.danger-awareness
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.mission-briefing
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Danger Awareness, Mission Briefing
+    page: 181
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use Mission Lore instead of Computers or Thievery to disable traps in locations you researched using Mission Briefing. You can disable traps that require a proficiency rank of master in Computers or Thievery. If you have master proficiency in Computers or Thievery, you can disable traps that require a proficiency rank of legendary in that skill instead, and increase the circumstance bonus you gain from Danger Awareness to +2.
+    page: 181
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 181
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.computers
+              rank: PROFICIENCY_RANK_MASTER
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.thievery
+              rank: PROFICIENCY_RANK_MASTER
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Veteran Trap Finder: the circumstance bonus you gain from Danger Awareness to Perception checks is +2 instead of +1."
+  - id: ac
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.computers
+              rank: PROFICIENCY_RANK_MASTER
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.thievery
+              rank: PROFICIENCY_RANK_MASTER
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Veteran Trap Finder: the circumstance bonus you gain from Danger Awareness to AC is +2 instead of +1."
+  - id: saves
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.computers
+              rank: PROFICIENCY_RANK_MASTER
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.thievery
+              rank: PROFICIENCY_RANK_MASTER
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Veteran Trap Finder: the circumstance bonus you gain from Danger Awareness to saves against traps is +2 instead of +1."
+  - id: mission-lore
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Veteran Trap Finder, you can use Mission Lore instead of Computers or Thievery to disable traps in locations you researched using Mission Briefing.

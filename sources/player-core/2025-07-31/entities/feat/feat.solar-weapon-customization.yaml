@@ -1,0 +1,137 @@
+id: feat.solar-weapon-customization
+name: Solar Weapon Customization
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.solarian-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Solarian Dedication
+    page: 178
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can select up to one trait from the list on page 141 for your solar weapon. When you reach level 6, you can choose a second trait, or the reach or two-hand 1d10 trait instead of two traits.
+    page: 178
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 178
+effects:
+  - id: traits
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: traits
+      prompt: Choose a trait of your solar weapon; from 6th level up to two, and reach and two-hand count as two, and you can pick versatile only once. With Twin Weapons, both solar weapons show these traits, but only one of them has the traits
+      optional: true
+      budget:
+        levelTable:
+          entries:
+            - minLevel: 1
+              value:
+                constant: 1
+            - minLevel: 6
+              value:
+                constant: 2
+      optionList:
+        options:
+          - id: disarm
+            label: Disarm
+            cost: 1
+            trait:
+              name: disarm
+          - id: free-hand
+            label: Free-Hand
+            cost: 1
+            trait:
+              name: free-hand
+          - id: grapple
+            label: Grapple
+            cost: 1
+            trait:
+              name: grapple
+          - id: nonlethal
+            label: Nonlethal
+            cost: 1
+            trait:
+              name: nonlethal
+          - id: parry
+            label: Parry
+            cost: 1
+            trait:
+              name: parry
+          - id: shove
+            label: Shove
+            cost: 1
+            trait:
+              name: shove
+          - id: sweep
+            label: Sweep
+            cost: 1
+            trait:
+              name: sweep
+          - id: trip
+            label: Trip
+            cost: 1
+            trait:
+              name: trip
+          - id: versatile-b
+            label: Versatile B
+            cost: 1
+            trait:
+              name: versatile
+              value: B
+          - id: versatile-p
+            label: Versatile P
+            cost: 1
+            trait:
+              name: versatile
+              value: P
+          - id: versatile-s
+            label: Versatile S
+            cost: 1
+            trait:
+              name: versatile
+              value: S
+          - id: reach
+            label: Reach
+            cost: 2
+            trait:
+              name: reach
+          - id: two-hand
+            label: Two-Hand 1d10
+            cost: 2
+            trait:
+              name: two-hand
+              value: d10
+          - id: agile
+            label: Agile
+            cost: 1
+            trait:
+              name: agile
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.twin-weapons
+          - id: twin
+            label: Twin
+            cost: 1
+            trait:
+              name: twin
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.twin-weapons
+  - id: weapon-traits
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.solar-weapon
+      traitsChoice: traits

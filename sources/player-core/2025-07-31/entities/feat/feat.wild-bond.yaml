@@ -36,3 +36,10 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.wild-bond
+  - id: epiphany-archetype
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.wild-bond

@@ -1,0 +1,545 @@
+id: feat.master-mystic-spellcasting
+name: Master Mystic Spellcasting
+feat:
+  level: 18
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.expert-mystic-spellcasting
+        - any:
+            items:
+              - all:
+                  items:
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.akashic
+                    - term:
+                        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                        selector:
+                          target: SELECTOR_TARGET_SKILL
+                          key: skill.occultism
+                        rank: PROFICIENCY_RANK_LEGENDARY
+              - all:
+                  items:
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.elemental
+                    - term:
+                        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                        selector:
+                          target: SELECTOR_TARGET_SKILL
+                          key: skill.nature
+                        rank: PROFICIENCY_RANK_LEGENDARY
+              - all:
+                  items:
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.healing
+                    - term:
+                        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                        selector:
+                          target: SELECTOR_TARGET_SKILL
+                          key: skill.medicine
+                        rank: PROFICIENCY_RANK_LEGENDARY
+              - all:
+                  items:
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.rhythm
+                    - term:
+                        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                        selector:
+                          target: SELECTOR_TARGET_SKILL
+                          key: skill.performance
+                        rank: PROFICIENCY_RANK_LEGENDARY
+              - all:
+                  items:
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.shadow
+                    - term:
+                        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                        selector:
+                          target: SELECTOR_TARGET_SKILL
+                          key: skill.stealth
+                        rank: PROFICIENCY_RANK_LEGENDARY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Expert Mystic Spellcasting; legendary in connection skill
+    page: 176
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the master spellcasting benefits (page 174).
+    page: 176
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "If you have a spell repertoire, you can select a third spell from your repertoire as a signature spell."
+    page: 174
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 176
+effects:
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: rank-7-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.akashic
+    choiceSet:
+      id: rank-7-source
+      prompt: Choose where your 7th-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your connection’s tradition
+          - id: death-sentence
+            label: Death Sentence (Akashic)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.akashic
+  - id: rank-7-death-sentence
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: rank-7-source
+        value: death-sentence
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.death-sentence
+          rank: 7
+  - id: rank-7
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_CHOICE_OPTION
+          choiceId: rank-7-source
+          value: death-sentence
+    choiceSet:
+      id: rank-7
+      prompt: Pick your 7th-rank spell, or a lower-rank spell at 7th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 7
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: mystic-archetype
+          pickRank: true
+  - id: rank-7-known
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - rank-7
+      slots:
+        - rank: 7
+          count:
+            constant: 1
+  - id: rank-8-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 20
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.rhythm
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.shadow
+    choiceSet:
+      id: rank-8-source
+      prompt: Choose where your 8th-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your connection’s tradition
+          - id: uncontrollable-dance
+            label: Uncontrollable Dance (Rhythm)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.rhythm
+          - id: disappearance
+            label: Disappearance (Shadow)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.shadow
+  - id: rank-8-uncontrollable-dance
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: rank-8-source
+        value: uncontrollable-dance
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.uncontrollable-dance
+          rank: 8
+  - id: rank-8-disappearance
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: rank-8-source
+        value: disappearance
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.disappearance
+          rank: 8
+  - id: rank-8
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 20
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: rank-8-source
+                      value: uncontrollable-dance
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: rank-8-source
+                      value: disappearance
+    choiceSet:
+      id: rank-8
+      prompt: Pick your 8th-rank spell, or a lower-rank spell at 8th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 8
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: mystic-archetype
+          pickRank: true
+  - id: rank-8-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 20
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - rank-8
+      slots:
+        - rank: 8
+          count:
+            constant: 1
+  - id: extra-rank-5-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expanded-connection
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.akashic
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.rhythm
+    choiceSet:
+      id: extra-rank-5-source
+      prompt: Choose where your 5th-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your connection’s tradition
+          - id: wave-of-warning
+            label: Wave of Warning (Akashic)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.akashic
+          - id: synaptic-pulse
+            label: Synaptic Pulse (Rhythm)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.rhythm
+  - id: extra-rank-5-wave-of-warning
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-5-source
+        value: wave-of-warning
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.wave-of-warning
+          rank: 5
+  - id: extra-rank-5-synaptic-pulse
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-5-source
+        value: synaptic-pulse
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.synaptic-pulse
+          rank: 5
+  - id: extra-rank-5
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expanded-connection
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-5-source
+                      value: wave-of-warning
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-5-source
+                      value: synaptic-pulse
+    choiceSet:
+      id: extra-rank-5
+      prompt: Pick your 5th-rank spell, or a lower-rank spell at 5th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 5
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: mystic-archetype
+          pickRank: true
+  - id: extra-rank-5-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.expanded-connection
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - extra-rank-5
+      slots:
+        - rank: 5
+          count:
+            constant: 1
+  - id: extra-rank-6-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.expanded-connection
+                - compare:
+                    lhs:
+                      ref:
+                        kind: REF_KIND_LEVEL
+                    op: COMPARE_OP_GE
+                    rhs:
+                      constant: 20
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.rhythm
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.shadow
+    choiceSet:
+      id: extra-rank-6-source
+      prompt: Choose where your 6th-rank spell comes from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: A common spell of your connection’s tradition
+          - id: vibrant-pattern
+            label: Vibrant Pattern (Rhythm)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.rhythm
+          - id: mislead
+            label: Mislead (Shadow)
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.shadow
+  - id: extra-rank-6-vibrant-pattern
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-6-source
+        value: vibrant-pattern
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.vibrant-pattern
+          rank: 6
+  - id: extra-rank-6-mislead
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: extra-rank-6-source
+        value: mislead
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.mislead
+          rank: 6
+  - id: extra-rank-6
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.expanded-connection
+                - compare:
+                    lhs:
+                      ref:
+                        kind: REF_KIND_LEVEL
+                    op: COMPARE_OP_GE
+                    rhs:
+                      constant: 20
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-6-source
+                      value: vibrant-pattern
+                  - term:
+                      kind: TERM_KIND_CHOICE_OPTION
+                      choiceId: extra-rank-6-source
+                      value: mislead
+    choiceSet:
+      id: extra-rank-6
+      prompt: Pick your 6th-rank spell, or a lower-rank spell at 6th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 6
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: mystic-archetype
+          pickRank: true
+  - id: extra-rank-6-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.expanded-connection
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 20
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - extra-rank-6
+      slots:
+        - rank: 6
+          count:
+            constant: 1

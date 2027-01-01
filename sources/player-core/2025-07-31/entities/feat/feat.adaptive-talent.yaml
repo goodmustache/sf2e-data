@@ -1,0 +1,35 @@
+id: feat.adaptive-talent
+name: Adaptive Talent
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.envoy-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Envoy Dedication
+    page: 175
+  repeatable: true
+  maxTimes: 3
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain the adaptive talent class feature, but you do not gain additional skill feats at higher levels.
+
+      Special You can select this feat a second time as a 10th level feat and a 16th level feat, increasing the number of skill feats you gain using adaptive talent by 1.
+    page: 175
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 175
+effects:
+  - id: adaptive-talent
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.adaptive-talent

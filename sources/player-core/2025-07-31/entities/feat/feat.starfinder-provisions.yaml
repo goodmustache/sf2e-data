@@ -1,0 +1,25 @@
+id: feat.starfinder-provisions
+name: Starfinder Provisions
+feat:
+  level: 8
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.starfinder-field-agent-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Starfinder Field Agent Dedication
+    page: 181
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Each day during your daily preparations while you’re in a settlement, a Starfinder Society delivery drone delivers two consumable items with an item level no higher than half your level. The drone might not be able to arrive if you’re in a remote location or based on GM’s discretion. If you receive a subsequent delivery and have items remaining from the prior delivery, you must return any unused consumables to the drone before receiving new stock.
+    page: 181
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 181

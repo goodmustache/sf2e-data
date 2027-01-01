@@ -1,0 +1,44 @@
+id: feat.specialized-operative
+name: Specialized Operative
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.operative-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Operative Dedication
+    page: 177
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Choose a specialization. You become trained in one skill determined by your specialization; if you were already trained in that skill, you instead become trained in another skill of your choice. You gain a skill feat associated with that skill. You don’t gain any other benefits from your specialization.
+    page: 177
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 177
+effects:
+  - id: specialization
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: specialization
+      prompt: Choose a specialization
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - subclass.ghost
+          - subclass.infiltrator
+          - subclass.skirmisher
+          - subclass.sniper
+          - subclass.striker
+  - id: specialization-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: specialization

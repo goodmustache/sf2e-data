@@ -27,6 +27,17 @@ effects:
         entryId: witchwarper-focus
       spells:
         - spellId: spell.alternate-outcome
+  - id: analyst-warp-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.analyst
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
+      spells:
+        - spellId: spell.alternate-outcome
   - id: anomaly-warp
     when:
       term:
@@ -36,6 +47,17 @@ effects:
     grantSpells:
       entry:
         entryId: witchwarper-focus
+      spells:
+        - spellId: spell.warp-world
+  - id: anomaly-warp-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.anomaly
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
       spells:
         - spellId: spell.warp-world
   - id: gap-influenced-warp
@@ -49,6 +71,17 @@ effects:
         entryId: witchwarper-focus
       spells:
         - spellId: spell.forget
+  - id: gap-influenced-warp-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.gap-influenced
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
+      spells:
+        - spellId: spell.forget
   - id: precog-warp
     when:
       term:
@@ -58,5 +91,16 @@ effects:
     grantSpells:
       entry:
         entryId: witchwarper-focus
+      spells:
+        - spellId: spell.accelerate
+  - id: precog-warp-archetype
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.precog
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype-focus
       spells:
         - spellId: spell.accelerate

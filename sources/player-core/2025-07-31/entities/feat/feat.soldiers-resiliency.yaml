@@ -1,0 +1,45 @@
+id: feat.soldiers-resiliency
+name: Soldier’s Resiliency
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.soldier-dedication
+        - not:
+            any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.solarian
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.soldier
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Soldier Dedication, class granting no more Hit Points per level than 8 + your Constitution modifier
+    page: 179
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain 3 additional Hit Points for each soldier archetype class feat you have. As you continue selecting soldier archetype class feats, you continue to gain additional Hit Points in this way.
+    page: 179
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 179
+effects:
+  - id: hit-points
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Soldier’s Resiliency: 3 additional Hit Points for each soldier archetype class feat you have. They aren’t counted here."

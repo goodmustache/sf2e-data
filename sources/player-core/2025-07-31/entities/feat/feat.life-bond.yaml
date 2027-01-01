@@ -66,6 +66,19 @@ effects:
       spells:
         - spellId: spell.summon-animal
       signature: true
+  - id: summon-animal-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-animal
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.summon-animal
+      signature: true
   - id: summon-elemental
     when:
       term:
@@ -76,6 +89,19 @@ effects:
     grantSpells:
       entry:
         entryId: mystic
+      spells:
+        - spellId: spell.summon-elemental
+      signature: true
+  - id: summon-elemental-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
       spells:
         - spellId: spell.summon-elemental
       signature: true
@@ -92,6 +118,19 @@ effects:
       spells:
         - spellId: spell.summon-fey
       signature: true
+  - id: summon-fey-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-fey
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.summon-fey
+      signature: true
   - id: summon-plant-or-fungus
     when:
       term:
@@ -102,6 +141,19 @@ effects:
     grantSpells:
       entry:
         entryId: mystic
+      spells:
+        - spellId: spell.summon-plant-or-fungus
+      signature: true
+  - id: summon-plant-or-fungus-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-plant-or-fungus
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
       spells:
         - spellId: spell.summon-plant-or-fungus
       signature: true

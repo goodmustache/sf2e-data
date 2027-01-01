@@ -1,0 +1,40 @@
+id: feat.master-spy
+name: Master Spy
+feat:
+  level: 12
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.operative-dedication
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_PERCEPTION
+            rank: PROFICIENCY_RANK_EXPERT
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Operative Dedication, expert in Perception
+    page: 177
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Perception increases to master.
+    page: 177
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 177
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE

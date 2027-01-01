@@ -180,6 +180,18 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.akashic-fount
+  - id: akashic-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: akashic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.akashic-fount
   - id: elemental-epiphany
     when:
       term:
@@ -190,6 +202,18 @@ effects:
     grantSpells:
       entry:
         entryId: mystic-focus
+      spells:
+        - spellId: spell.elemental-weapon
+  - id: elemental-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
       spells:
         - spellId: spell.elemental-weapon
   - id: healing-epiphany
@@ -204,6 +228,18 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.infusion
+  - id: healing-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: healing
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.infusion
   - id: rhythm-epiphany
     when:
       term:
@@ -216,6 +252,18 @@ effects:
         entryId: mystic-focus
       spells:
         - spellId: spell.anthem
+  - id: rhythm-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: rhythm
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.anthem
   - id: shadow-epiphany
     when:
       term:
@@ -226,5 +274,17 @@ effects:
     grantSpells:
       entry:
         entryId: mystic-focus
+      spells:
+        - spellId: spell.shadow-snap
+  - id: shadow-epiphany-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: shadow
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
       spells:
         - spellId: spell.shadow-snap

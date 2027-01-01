@@ -1,0 +1,177 @@
+id: feat.sharpshooter
+name: Sharpshooter
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.operative-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Operative Dedication
+    page: 177
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your ranged Strikes against the target of your Aim using the required ranged weapon deal an additional 1d4 precision damage until the end of your turn. This damage increases to 2d4 at 6th level.
+    page: 177
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 177
+effects:
+  - id: sharpshooter
+    activation: ACTIVATION_TOGGLED
+    label: Aim (Sharpshooter damage)
+    toggleId: sharpshooter
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Sharpshooter’s precision damage applies only to Strikes against the target of your Aim, with the weapon you Aimed, until the end of your turn.
+  - id: damage-1d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: sharpshooter
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 6
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_RANGED
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: damage-2d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: sharpshooter
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 6
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_RANGED
+      extraDamage:
+        - dice: 2
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: striker-damage-1d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: sharpshooter
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.operative-exploit
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 6
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+          - categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.precision
+  - id: striker-damage-2d4
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: sharpshooter
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.operative-exploit
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 6
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+          - categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+      extraDamage:
+        - dice: 2
+          die: 4
+          damageTypeId: damage-type.precision

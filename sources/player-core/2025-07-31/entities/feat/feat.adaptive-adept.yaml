@@ -8,9 +8,36 @@ feat:
     markdown: Adapted Cantrip, can cast 3rd-rank spells
     page: 53
   prerequisites:
-    term:
-      kind: TERM_KIND_HAS_ENTITY
-      value: feat.adapted-cantrip
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.adapted-cantrip
+        - any:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: class.mystic
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: class.witchwarper
+              - all:
+                  items:
+                    - any:
+                        items:
+                          - term:
+                              kind: TERM_KIND_HAS_ENTITY
+                              value: feat.basic-mystic-spellcasting
+                          - term:
+                              kind: TERM_KIND_HAS_ENTITY
+                              value: feat.basic-witchwarper-spellcasting
+                    - compare:
+                        lhs:
+                          ref:
+                            kind: REF_KIND_LEVEL
+                        op: COMPARE_OP_GE
+                        rhs:
+                          constant: 8
 traits:
   - name: human
 rarity: RARITY_COMMON
@@ -34,6 +61,15 @@ automation: AUTOMATION_PARTIAL
 effects:
   - id: tradition-choice
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     choiceSet:
       id: tradition
       prompt: Pick the tradition you picked for Adapted Cantrip.
@@ -45,6 +81,15 @@ effects:
           classEntry: true
   - id: spell-choice
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     choiceSet:
       id: spell
       prompt: Pick a cantrip or 1st-rank spell.
@@ -58,8 +103,206 @@ effects:
           traditionChoice: tradition
   - id: spell
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     grantSpells:
       entry:
         classEntry: true
       choiceIds:
         - spell
+  - id: spellcasting-choice
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        any:
+          items:
+            - term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: class.mystic
+            - term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: class.witchwarper
+    choiceSet:
+      id: spellcasting
+      prompt: Pick the spellcasting you picked for Adapted Cantrip.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: mystic
+            label: Mystic archetype
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.basic-mystic-spellcasting
+          - id: witchwarper
+            label: Witchwarper archetype
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.basic-witchwarper-spellcasting
+  - id: tradition-choice-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    choiceSet:
+      id: tradition-mystic
+      prompt: Pick the tradition you picked for Adapted Cantrip.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_TRADITION
+        notTraditionOf:
+          entryId: mystic-archetype
+  - id: spell-choice-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    choiceSet:
+      id: spell-mystic
+      prompt: Pick a cantrip or 1st-rank spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 1
+        spell:
+          traditionChoice: tradition-mystic
+  - id: spell-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - spell-mystic
+  - id: tradition-choice-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    choiceSet:
+      id: tradition-witchwarper
+      prompt: Pick the tradition you picked for Adapted Cantrip.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_TRADITION
+        notTraditionOf:
+          entryId: witchwarper-archetype
+  - id: spell-choice-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    choiceSet:
+      id: spell-witchwarper
+      prompt: Pick a cantrip or 1st-rank spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 1
+        spell:
+          traditionChoice: tradition-witchwarper
+  - id: spell-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - spell-witchwarper

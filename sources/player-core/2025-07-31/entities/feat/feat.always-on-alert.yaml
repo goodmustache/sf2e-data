@@ -1,0 +1,34 @@
+id: feat.always-on-alert
+name: Always on Alert
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.starfinder-field-agent-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Starfinder Field Agent Dedication
+    page: 181
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can perform the Scout exploration activity at the same time as the Avoid Notice, Investigate, or Search exploration activity. The bonus to initiative you grant when you Scout is +2 instead of +1.
+    page: 181
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 181
+effects:
+  - id: scout
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Always on Alert: when you Scout, the circumstance bonus to initiative you grant is +2 instead of +1."

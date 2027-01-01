@@ -1,0 +1,30 @@
+id: feat.suppressing-fire
+name: Suppressing Fire
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.soldier-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Soldier Dedication
+    page: 179
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the suppressing fire class feature (page 152).
+    page: 179
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 179
+effects:
+  - id: suppressing-fire
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.suppressing-fire
