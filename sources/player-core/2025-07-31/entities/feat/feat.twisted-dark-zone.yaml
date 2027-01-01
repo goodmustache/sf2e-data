@@ -1,0 +1,29 @@
+id: feat.twisted-dark-zone
+name: Twisted Dark Zone
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: darkness
+  - name: witchwarper
+  - name: zone
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The area of your quantum field functions as though it were an area of
+      2nd-rank darkness. Creatures that begin their turn in the area must
+      succeed at a Will save against your class DC or become confused for 1
+      round. Creatures that critically succeed are then immune for 24 hours. If
+      this darkness is successfully counteracted, the quantum field’s other
+      effects remain.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

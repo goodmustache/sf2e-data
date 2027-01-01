@@ -1,0 +1,52 @@
+id: subclass.tangible-object
+name: Tangible Object
+subclass:
+  classId: class.witchwarper
+  subclassKind: anchor
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Anchor Benefit
+    page: 169
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain a +1 circumstance bonus to both Perception checks and Will saves against illusions and holograms.
+
+      Anchoring Effect Reduce your frightened condition by 1. If you aren’t frightened, you instead gain a +1 circumstance bonus to Will saves against fear effects and a +2 circumstance bonus to your Will DC against attempts to Demoralize you until the start of your next turn. You can only benefit from this once per round.
+    page: 169
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 169
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Tangible Object: +1 circumstance bonus against illusions and
+          holograms."
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Tangible Object: +1 circumstance bonus against illusions and
+          holograms."
+  - id: will-fear
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Tangible Object: when you Sustain your quantum field and aren’t
+          frightened, +1 circumstance bonus against fear effects and +2 circumstance bonus to your Will DC against attempts to Demoralize you until the start of your next turn. Once per round."

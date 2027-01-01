@@ -1,0 +1,24 @@
+id: feat.persistent-quantum-field
+name: Persistent Quantum Field
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 172
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Warp Reality with a duration of 1 minute.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

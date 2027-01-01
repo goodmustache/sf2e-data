@@ -1,0 +1,21 @@
+id: subclass.focal-point
+name: Focal Point
+subclass:
+  classId: class.witchwarper
+  subclassKind: anchor
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Anchor Benefit
+    page: 169
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      If a reaction would disrupt your spellcasting action, attempt a DC 15 flat check. If you succeed, your action isn’t disrupted.
+
+      Anchoring Effect Reduce your clumsy condition by 1, and ignore the effects of the suppressed condition until the start of your next turn. You can only benefit from this once per round.
+    page: 169
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 168
+automation: AUTOMATION_NONE

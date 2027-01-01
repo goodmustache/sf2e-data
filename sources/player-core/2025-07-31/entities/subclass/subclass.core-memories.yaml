@@ -1,0 +1,177 @@
+id: subclass.core-memories
+name: Core Memories
+subclass:
+  classId: class.witchwarper
+  subclassKind: anchor
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Anchor Benefit During your daily preparations, choose a skill you’re
+      trained in. You gain Assurance in that skill. If you’re expert in that
+      skill, and the skill has the Recall Knowledge action, you gain Automatic
+      Knowledge in that skill.
+
+
+      Anchoring Effect Reduce your stupefied condition by 1. You can only
+      benefit from this once per round.
+    page: 168
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 168
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: memory-skill
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    choiceSet:
+      id: memory-skill
+      prompt: Pick a skill you’re trained in.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - id: assurance
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantEntity:
+      entityId: feat.assurance
+      presets:
+        - choiceId: assured-skill
+          fromChoice: memory-skill
+      ignorePrerequisites: true
+  - id: automatic-knowledge
+    when:
+      any:
+        items:
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.arcana
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.arcana
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.computers
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.computers
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.crafting
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.crafting
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.medicine
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.medicine
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.nature
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.nature
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.occultism
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.occultism
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.performance
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.performance
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.piloting
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.piloting
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.religion
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.religion
+                    rank: PROFICIENCY_RANK_EXPERT
+          - all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_EQUALS
+                    choiceId: memory-skill
+                    value: skill.society
+                - term:
+                    kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                    selector:
+                      target: SELECTOR_TARGET_SKILL
+                      key: skill.society
+                    rank: PROFICIENCY_RANK_EXPERT
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantEntity:
+      entityId: feat.automatic-knowledge
+      presets:
+        - choiceId: known-skill
+          fromChoice: memory-skill
+      ignorePrerequisites: true

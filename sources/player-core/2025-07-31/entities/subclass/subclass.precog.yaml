@@ -1,0 +1,89 @@
+id: subclass.precog
+name: Precog
+subclass:
+  classId: class.witchwarper
+  subclassKind: paradox
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Quantum Field
+    page: 168
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy creature that uses a move action inside your quantum field takes a –5-foot status penalty to its Speed during that action. You and your allies gain a +5-foot status bonus to Speed during move actions that are used inside your quantum field.
+    page: 168
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 168
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    modifySpellcasting:
+      match:
+        entryIds:
+          - witchwarper
+          - witchwarper-focus
+      traditionId: tradition.occult
+  - id: spells
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      spells:
+        - spellId: spell.injury-echo
+        - spellId: spell.fleet-step
+          rank: 1
+        - spellId: spell.temporal-bullets
+          rank: 2
+        - spellId: spell.times-edge
+          rank: 3
+        - spellId: spell.weight-of-ages
+          rank: 4
+        - spellId: spell.chrono-push
+          rank: 5
+        - spellId: spell.phantasmal-calamity
+          rank: 6
+        - spellId: spell.true-target
+          rank: 7
+        - spellId: spell.moment-of-renewal
+          rank: 8
+        - spellId: spell.foresight
+          rank: 9
+  - id: initial-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.warp-time
+  - id: speed
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Precog: +5-foot status bonus during move actions you use inside your
+          quantum field. Not in the total."

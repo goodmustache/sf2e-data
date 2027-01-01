@@ -1,0 +1,36 @@
+id: feat.anchoring-strike
+name: Anchoring Strike
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your quantum field is active.
+    page: 169
+traits:
+  - name: flourish
+  - name: fortune
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Make a Strike. The Strike gains the following success and critical success
+      effects.
+
+
+      Critical Success The Strike gains the anchoring trait. You can reroll
+      the damage dice rolled for this strike, but you must use the second
+      result, even if it’s worse.
+
+
+      Success The Strike gains the anchoring trait.
+    page: 169
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 169
+automation: AUTOMATION_NONE

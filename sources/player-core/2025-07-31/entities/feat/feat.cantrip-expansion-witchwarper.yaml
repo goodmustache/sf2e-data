@@ -1,0 +1,38 @@
+id: feat.cantrip-expansion-witchwarper
+name: Cantrip Expansion
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Add two additional cantrips from your spell list to your repertoire.
+    page: 170
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 170
+automation: AUTOMATION_FULL
+effects:
+  - id: cantrips
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrips
+      prompt: Pick two more cantrips.
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: witchwarper
+  - id: repertoire
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      choiceIds:
+        - cantrips

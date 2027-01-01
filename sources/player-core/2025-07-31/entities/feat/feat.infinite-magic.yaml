@@ -1,0 +1,20 @@
+id: feat.infinite-magic
+name: Infinite Magic
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Twice per day, you can cast a 9th-rank or lower spell after you’ve run
+      out of spell slots of the appropriate spell rank; the two spells you cast
+      with this feat must be of different spell ranks.
+    page: 173
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 173
+automation: AUTOMATION_NONE

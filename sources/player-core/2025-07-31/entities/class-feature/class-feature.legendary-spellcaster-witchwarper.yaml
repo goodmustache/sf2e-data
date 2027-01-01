@@ -1,0 +1,32 @@
+id: class-feature.legendary-spellcaster-witchwarper
+name: Legendary Spellcaster
+classFeature:
+  classId: class.witchwarper
+  level: 19
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your proficiency ranks for spell attack modifier and spell DC increase
+      to legendary.
+    page: 167
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 167
+automation: AUTOMATION_FULL
+effects:
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE

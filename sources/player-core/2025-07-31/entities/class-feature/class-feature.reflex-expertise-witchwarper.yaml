@@ -1,0 +1,24 @@
+id: class-feature.reflex-expertise-witchwarper
+name: Reflex Expertise
+classFeature:
+  classId: class.witchwarper
+  level: 5
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Reflex saves increases to expert.
+    page: 166
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 166
+automation: AUTOMATION_FULL
+effects:
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

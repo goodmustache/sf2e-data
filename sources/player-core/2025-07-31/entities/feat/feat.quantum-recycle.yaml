@@ -1,0 +1,30 @@
+id: feat.quantum-recycle
+name: Quantum Recycle
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 171
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You cast a 2nd-rank or higher spell, and the spell targets a creature
+      or area within your quantum field.
+    page: 171
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You regain an expended spell slot one spell rank lower than the
+      triggering spell.
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

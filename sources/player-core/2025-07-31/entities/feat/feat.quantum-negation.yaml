@@ -1,0 +1,25 @@
+id: feat.quantum-negation
+name: Quantum Negation
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You learn the quantum negation warp spell (page 380).
+    page: 173
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 173
+automation: AUTOMATION_FULL
+effects:
+  - id: warp-spell
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.quantum-negation

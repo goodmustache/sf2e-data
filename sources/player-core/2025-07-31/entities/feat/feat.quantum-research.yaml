@@ -1,0 +1,35 @@
+id: feat.quantum-research
+name: Quantum Research
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: class-feature.quantum-thesis
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: quantum thesis
+    page: 173
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain an additional 10th-rank spell slot.
+    page: 173
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 173
+automation: AUTOMATION_FULL
+effects:
+  - id: slot
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      slots:
+        - rank: 10
+          count:
+            constant: 1

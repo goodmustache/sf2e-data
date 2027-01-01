@@ -1,0 +1,62 @@
+id: feat.greater-warp
+name: Greater Warp
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the greater warp spell for your paradox.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_FULL
+effects:
+  - id: analyst-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.analyst
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.quantum-analysis
+  - id: anomaly-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.anomaly
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.parallel-forms
+  - id: gap-influenced-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.gap-influenced
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.reality-wipe
+  - id: precog-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.precog
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.time-loop

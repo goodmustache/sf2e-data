@@ -1,0 +1,24 @@
+id: feat.debris-zone
+name: Debris Zone
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: witchwarper
+  - name: zone
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Whether it’s covered in debris, partially flooded, or otherwise
+      troublesome to traverse, the area of your quantum field becomes difficult
+      terrain.
+    page: 169
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 169
+automation: AUTOMATION_NONE

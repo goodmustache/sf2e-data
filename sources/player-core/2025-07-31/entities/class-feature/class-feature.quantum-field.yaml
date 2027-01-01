@@ -1,0 +1,34 @@
+id: class-feature.quantum-field
+name: Quantum Field
+classFeature:
+  classId: class.witchwarper
+  level: 1
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The effects of your quantum field are determined by your paradox. You can
+      further enhance and manipulate your quantum field through your witchwarper
+      feat selections and by casting warp spells. You can activate or extend the
+      duration of your quantum field by using reality-warping magic.
+
+
+      You have the Warp Reality action, which lets you activate your quantum
+      field. This action gains the arcane or occult trait based on the tradition
+      of your selected paradox. You also have Quantum Pulse, which lets you
+      establish your quantum field quickly at the start of combat.
+    page: 164
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 164
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: warp-reality
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.warp-reality
+  - id: quantum-pulse
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.quantum-pulse

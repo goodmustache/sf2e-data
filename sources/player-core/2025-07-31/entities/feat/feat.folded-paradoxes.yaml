@@ -1,0 +1,75 @@
+id: feat.folded-paradoxes
+name: Folded Paradoxes
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    any:
+      items:
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.analyst
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.computers
+                  rank: PROFICIENCY_RANK_MASTER
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.anomaly
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.deception
+                  rank: PROFICIENCY_RANK_MASTER
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.gap-influenced
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.society
+                  rank: PROFICIENCY_RANK_MASTER
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.precog
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.piloting
+                  rank: PROFICIENCY_RANK_MASTER
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in a paradox skill for a paradox other than your chosen paradox
+    page: 173
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      During daily preparations, you can replace one of your paradox spells
+      with a spell of another paradox that grants training in the prerequisite
+      paradox skill.
+    page: 173
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 173
+automation: AUTOMATION_NONE

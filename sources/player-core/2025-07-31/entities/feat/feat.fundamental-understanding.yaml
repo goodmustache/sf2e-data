@@ -1,0 +1,62 @@
+id: feat.fundamental-understanding
+name: Fundamental Understanding
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.analyst
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: analyst paradox
+    page: 170
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A creature, trap, or similar object within your quantum field casts a
+      spell that you don’t have in your spell repertoire, and you’re aware of
+      the casting.
+    page: 170
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If the triggering spell is common and you’re trained in the associated
+      skill for the spell’s tradition, you automatically identify the spell
+      being cast (you still roll to attempt to get a critical success but can’t
+      get a worse result than a success). You or a visible ally within 60 feet
+      targeted by this spell gain a +1 circumstance bonus to your saving throw
+      or your AC against it (or a +2 circumstance bonus if you rolled a critical
+      success).
+    page: 170
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 170
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Fundamental Understanding: +1 circumstance bonus against the
+          triggering spell, or +2 if you critically succeeded at identifying
+          it."
+  - id: armor-class
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Fundamental Understanding: +1 circumstance bonus against the
+          triggering spell, or +2 if you critically succeeded at identifying
+          it."

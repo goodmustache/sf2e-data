@@ -1,0 +1,24 @@
+id: feat.sense-abnormalities
+name: Sense Abnormalities
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: detection
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can sense the presence of magic auras as though you were always
+      using a 1st-rank detect magic spell. This detects magic in your field of
+      vision only. When you Seek, you gain the benefits of a 3rd-rank detect
+      magic spell on things you see (in addition to the normal benefits of
+      Seeking). You can turn this sense off and on with a free action at the
+      start or the end of your turn.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

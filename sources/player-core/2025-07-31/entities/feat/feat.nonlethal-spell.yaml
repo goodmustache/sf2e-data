@@ -1,0 +1,25 @@
+id: feat.nonlethal-spell
+name: Nonlethal Spell
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: manipulate
+  - name: spellshape
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If your next action is to Cast a Spell that deals damage and doesn’t
+      have the death or void trait, that spell gains the nonlethal trait (page
+      256).
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

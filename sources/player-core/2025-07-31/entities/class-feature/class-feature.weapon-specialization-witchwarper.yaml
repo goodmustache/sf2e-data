@@ -1,0 +1,29 @@
+id: class-feature.weapon-specialization-witchwarper
+name: Weapon Specialization
+classFeature:
+  classId: class.witchwarper
+  level: 13
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You deal 2 additional damage with weapons and unarmed attacks in which
+      you’re an expert. This damage increases to 3 if you’re a master and 4 if
+      you’re legendary.
+    page: 166
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 166
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Weapon specialization: +2 damage with weapons and unarmed attacks at
+          expert rank, +3 at master, +4 at legendary. Not in the total."

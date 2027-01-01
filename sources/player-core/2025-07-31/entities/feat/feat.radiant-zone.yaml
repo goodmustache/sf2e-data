@@ -1,0 +1,37 @@
+id: feat.radiant-zone
+name: Radiant Zone
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: light
+  - name: witchwarper
+  - name: zone
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The area of your quantum field becomes bright light. Creatures who begin
+      their in your quantum field must attempt a Fortitude save against your
+      class DC; creatures with light blindness treat their result as one step
+      worse.
+
+
+      Success The creature is unaffected.
+
+
+      Failure The creature is dazzled for 1 round.
+
+
+      Critical Failure The creature is blinded for 1 round, then dazzled for
+      1 round.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

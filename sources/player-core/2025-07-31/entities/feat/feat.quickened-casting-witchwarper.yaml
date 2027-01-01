@@ -1,0 +1,28 @@
+id: feat.quickened-casting-witchwarper
+name: Quickened Casting
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 172
+traits:
+  - name: concentrate
+  - name: spellshape
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If your next action is to cast a witchwarper cantrip or spell that’s
+      at least 2 ranks lower than the highest-rank witchwarper spell slot you
+      have, reduce the number of actions to cast it by 1 (minimum 1 action).
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

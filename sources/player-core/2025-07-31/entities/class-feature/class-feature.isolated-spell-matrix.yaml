@@ -1,0 +1,27 @@
+id: class-feature.isolated-spell-matrix
+name: Isolated Spell Matrix
+classFeature:
+  classId: class.witchwarper
+  level: 3
+traits:
+  - name: anchoring
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 165
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can cast spells directly into your quantum field. You gain the Isolated Spell Matrix action.
+    page: 165
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If the next action you use is to Cast a Spell that has a range,
+      increase the spell’s range to 100 feet. That spell only affects targets
+      inside your quantum field, and the area of the spell doesn’t extend beyond
+      your quantum field.
+    page: 165
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 165
+automation: AUTOMATION_NONE

@@ -1,0 +1,21 @@
+id: feat.quantum-aura
+name: Quantum Aura
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Each time you use Warp Reality to activate your quantum field, you can
+      choose for your quantum field to be an aura around you that moves with
+      you. If you do, your Warp Reality action gains the aura trait, and the
+      quantum field you create is a 10-foot-radius emanation.
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

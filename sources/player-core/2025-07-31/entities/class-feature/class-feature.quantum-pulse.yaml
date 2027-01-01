@@ -1,0 +1,23 @@
+id: class-feature.quantum-pulse
+name: Quantum Pulse
+classFeature:
+  classId: class.witchwarper
+  level: 1
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [free-action]"
+    page: 164
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Trigger You roll initiative.
+
+      As combat begins, you Warp Reality.
+    page: 164
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 164
+automation: AUTOMATION_NONE

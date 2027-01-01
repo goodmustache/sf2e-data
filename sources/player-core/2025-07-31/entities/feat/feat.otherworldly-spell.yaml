@@ -1,0 +1,28 @@
+id: feat.otherworldly-spell
+name: Otherworldly Spell
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: spellshape
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your spell has an odd appearance or cosmetic effect. If the next
+      action you use is to Cast a Spell, creatures with the ability to Cast that
+      Spell don’t automatically know what the spell is. In addition, creatures
+      that witness your spellcasting take a –2 circumstance penalty to checks to
+      identify the spell with Recall Knowledge and checks to counteract the
+      spell and its effects.
+    page: 169
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 169
+automation: AUTOMATION_NONE

@@ -1,0 +1,18 @@
+id: class-feature.warped-infinities
+name: Warped Infinities
+classFeature:
+  classId: class.witchwarper
+  level: 19
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The radius of your quantum field becomes 100 feet. When you activate
+      or Sustain your quantum field, you can modify the area of its effect by
+      excluding any number of squares.
+    page: 167
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 167
+automation: AUTOMATION_NONE
