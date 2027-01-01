@@ -1,0 +1,28 @@
+id: feat.repair-module
+name: Repair Module
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 45
+traits:
+  - name: android
+  - name: concentrate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain fast healing equal to half your level for 1 minute. While Repair
+      Module is active, if you use Nanite Surge or Nanite Form, this fast
+      healing ends.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_NONE

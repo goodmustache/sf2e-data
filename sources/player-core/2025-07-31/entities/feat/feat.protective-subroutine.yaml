@@ -1,0 +1,40 @@
+id: feat.protective-subroutine
+name: Protective Subroutine
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Nanite Surge
+    page: 45
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.nanite-surge
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can choose to activate Nanite Surge when you attempt a saving throw
+      instead of when you attempt a skill action. If you do, you gain a +2
+      status bonus to the triggering saving throw.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: save-bonus
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Protective Subroutine, you can use Nanite Surge when you attempt
+          a saving throw. If you do, you gain a +2 status bonus to that saving
+          throw.

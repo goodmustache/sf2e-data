@@ -1,0 +1,43 @@
+id: heritage.dreamer-barathu
+name: Dreamer Barathu
+heritage:
+  ancestryId: ancestry.barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose one cantrip from the occult spell list. By weaving magic into your
+      song, you can cast this spell as an occult innate spell at will. A cantrip
+      is heightened to a spell rank equal to half your level rounded up.
+
+
+      Once per day, you can meditate on your cosmic song to change the cantrip
+      you’ve chosen to a different cantrip from the occult spell list. This is a
+      10-minute activity that has the concentrate trait.
+    page: 47
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 47
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: cantrip-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrip
+      prompt: Cantrip from the occult spell list
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        traditionId: tradition.occult
+        spell:
+          cantrip: true
+  - id: dreamer-barathu
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: dreamer-barathu
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      choiceIds:
+        - cantrip

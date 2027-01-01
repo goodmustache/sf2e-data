@@ -1,0 +1,31 @@
+id: feat.revivification-protocol
+name: Revivification Protocol
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 45
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You have the dying condition and are about to attempt a recovery check.
+    page: 45
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You are restored to 1 Hit Point, lose the dying and unconscious
+      conditions, and can act normally on this turn. You gain or increase the
+      wounded condition as normal when losing the dying condition in this way.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_NONE

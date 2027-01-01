@@ -1,0 +1,37 @@
+id: feat.dermal-spikes
+name: Dermal Spikes
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your Fortitude DC against Athletics checks to Grapple or Shove you
+      increases by 1. Additionally, you gain the Piercing Spikes reaction.
+
+
+      Piercing Spikes [reaction] Trigger You become grabbed by a creature;
+      Effect You twist and thrash your body around, dealing 1d4 plus your
+      Strength modifier piercing damage to the triggering creature. This damage
+      increases by 1d4 at 5th level and every four levels thereafter.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fortitude-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Dermal Spikes, your Fortitude DC against Athletics checks to
+          Grapple or Shove you increases by 1.

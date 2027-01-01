@@ -1,0 +1,30 @@
+id: heritage.manufacturer-barathu
+name: Manufacturer Barathu
+heritage:
+  ancestryId: ancestry.barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You become trained in Crafting (or another skill of your choice if you’re
+      already trained in Crafting) and gain the Serum Crafting feat.
+    page: 47
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 47
+automation: AUTOMATION_FULL
+effects:
+  - id: crafting
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: serum-crafting
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.serum-crafting
+      ignorePrerequisites: true

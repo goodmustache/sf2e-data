@@ -1,0 +1,44 @@
+id: feat.memory-recovery
+name: Memory Recovery
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      During your daily preparations, you can tap into these archived memories
+      to become trained in one skill of your choice. This proficiency lasts
+      until you prepare again. Since this proficiency is temporary, you can’t
+      use it as a prerequisite for a skill increase or a permanent character
+      option like a feat.
+    page: 44
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 44
+automation: AUTOMATION_FULL
+effects:
+  - id: skill-choice
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    choiceSet:
+      id: skill
+      prompt: Skill to become trained in until you prepare again
+      count:
+        constant: 1
+      allowLoreTopic: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - id: training
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: skill
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL

@@ -1,0 +1,50 @@
+id: feat.barathu-lore
+name: Barathu Lore
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the trained proficiency rank in Crafting and Medicine. If you
+      would automatically become trained in one of those skills (from your
+      background or class, for example), you instead become trained in a skill
+      of your choice.
+
+
+      You also gain the Additional Lore general feat for Barathu Lore.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_FULL
+effects:
+  - id: crafting
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: medicine
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: additional-lore
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.additional-lore
+      presets:
+        - choiceId: lore-topic
+          picks:
+            picks:
+              - lore: Barathu

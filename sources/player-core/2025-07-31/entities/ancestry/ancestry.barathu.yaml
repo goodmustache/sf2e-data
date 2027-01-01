@@ -1,0 +1,83 @@
+id: ancestry.barathu
+name: Barathu
+ancestry:
+  hp: 8
+  size: SIZE_MEDIUM
+  featTraits:
+    - barathu
+traits:
+  - name: aberration
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can retrain an ancestry feat in 1 day of downtime, rather than in 1
+      week. You can retrain any ancestry feat, even lineage feats.
+    page: 46
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can communicate mentally with creatures within 30 feet. You can
+      communicate only with creatures that share a language with you. This
+      doesn’t give you any access to their thoughts, and it communicates no more
+      information than normal speech would.
+    page: 46
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 46
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 5
+  - id: fly-speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.fly
+      value:
+        constant: 20
+  - id: boosts
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_CONSTITUTION
+        - ATTRIBUTE_WISDOM
+      freeCount: 1
+      flaws:
+        - ATTRIBUTE_DEXTERITY
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      fixed:
+        - language.brethedan
+        - language.common
+      choiceCount:
+        op:
+          operator: OPERATOR_MAX
+          args:
+            - constant: 0
+            - ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_INTELLIGENCE
+  - id: limited-telepathy
+    activation: ACTIVATION_PASSIVE
+    grantSense:
+      senseId: sense.limited-telepathy
+      range: 30
+  - id: hover
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          As a barathu, you can use your land Speed to hover, which lets you
+          move within 5 feet of a solid surface. While you hover, you don’t
+          count as flying, but the GM might let you avoid some difficult or
+          hazardous terrain.

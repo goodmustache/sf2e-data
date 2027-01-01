@@ -1,0 +1,54 @@
+id: feat.adaptable-limbs
+name: Adaptable Limbs
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You grow sturdy lower limbs that allow you to walk on land. Increase your
+      Speed to 20 feet. Additionally, you gain the Adaptive Locomotion action.
+
+
+      Adaptive Locomotion [one-action] (morph) Frequency once per hour; Effect
+      You transform your limbs into either flippers or hooked pseudopods, to
+      better traverse the surrounding environment. If you select flippers, you
+      gain a swim Speed of 20 feet. If you select hooked pseudopods, you gain a
+      climb Speed of 20 feet. This transformation lasts for 10 minutes.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    setSpeed:
+      movementId: movement.land
+      value:
+        constant: 20
+  - id: flippers
+    activation: ACTIVATION_TOGGLED
+    label: "Adaptive Locomotion: flippers"
+    toggleId: flippers
+    setSpeed:
+      movementId: movement.swim
+      value:
+        constant: 20
+  - id: pseudopods
+    when:
+      not:
+        term:
+          kind: TERM_KIND_TOGGLE_ACTIVE
+          value: flippers
+    activation: ACTIVATION_TOGGLED
+    label: "Adaptive Locomotion: hooked pseudopods"
+    toggleId: pseudopods
+    setSpeed:
+      movementId: movement.climb
+      value:
+        constant: 20

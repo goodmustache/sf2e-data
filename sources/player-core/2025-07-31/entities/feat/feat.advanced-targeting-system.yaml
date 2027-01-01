@@ -1,0 +1,31 @@
+id: feat.advanced-targeting-system
+name: Advanced Targeting System
+feat:
+  level: 5
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can cast sure strike once per day as a 1st-rank arcane innate spell.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_FULL
+effects:
+  - id: advanced-targeting-system
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: advanced-targeting-system
+      traditionId: tradition.arcane
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 1
+          count:
+            constant: 1
+      spellIds:
+        - spell.sure-strike

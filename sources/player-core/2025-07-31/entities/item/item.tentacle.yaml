@@ -1,0 +1,32 @@
+id: item.tentacle
+name: Tentacle
+traits:
+  - name: barathu
+  - name: finesse
+  - name: reach
+  - name: unarmed
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a tentacle unarmed attack that deals 1d6 bludgeoning damage. Your
+      tentacle is in the brawling weapon group and has the barathu, finesse,
+      reach, and unarmed traits.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_FULL
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED

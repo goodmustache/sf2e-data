@@ -1,0 +1,56 @@
+id: feat.manifold-evolution
+name: Manifold Evolution
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Convergent Evolution
+    page: 49
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.convergent-evolution
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Increase the number of ancestries you can select with Convergent Evolution
+      to six. You gain two additional ancestry feats you qualify for of 13th
+      level or lower, chosen from among the ancestries selected with Convergent
+      Evolution. You can retrain one or both of these selected feats once per
+      day during your daily preparations.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: more-ancestries-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: more-ancestries
+      prompt: Three more ancestries for Convergent Evolution
+      count:
+        constant: 3
+      filter:
+        kind: ENTITY_KIND_ANCESTRY
+  - id: more-ancestries-pool
+    activation: ACTIVATION_PASSIVE
+    grantFeatPool:
+      fromChoice: more-ancestries
+  - id: ancestry-feat
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    grantFeatSlot:
+      level: 13
+      category: FEAT_CATEGORY_ANCESTRY
+  - id: ancestry-feat-2
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    grantFeatSlot:
+      level: 13
+      category: FEAT_CATEGORY_ANCESTRY

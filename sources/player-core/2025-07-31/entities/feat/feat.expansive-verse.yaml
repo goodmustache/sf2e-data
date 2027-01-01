@@ -1,0 +1,57 @@
+id: feat.expansive-verse
+name: Expansive Verse
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: dreamer barathu heritage
+    page: 49
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: heritage.dreamer-barathu
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Each day during your daily preparations, you can choose one common
+      2nd-rank spell from the occult spell list. You can cast this spell as an
+      occult innate spell once before your next daily preparations.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: spell-choice
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    choiceSet:
+      id: spell
+      prompt: Common 2nd-rank spell from the occult spell list
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        traditionId: tradition.occult
+        rarity: RARITY_COMMON
+        maxLevel:
+          constant: 2
+        spell:
+          cantrip: false
+  - id: expansive-verse
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: expansive-verse
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 2
+          count:
+            constant: 1
+      choiceIds:
+        - spell

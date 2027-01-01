@@ -1,0 +1,46 @@
+id: feat.combine
+name: Combine
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 49
+traits:
+  - name: barathu
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You temporarily merge your body with that of an adjacent willing creature,
+      overlaying yourself atop them to better shield them from harm. This
+      transformation lasts for 10 minutes. You can Dismiss this effect. When you
+      do, you emerge in a space adjacent to the target you merged with. While
+      combined, you and your target each take your own turns as normal and must
+      be targeted separately for the purposes of abilities and other effects.
+      Additionally, you and your target gain the following benefits.
+
+
+      - If the target is Medium or smaller, their size increases to Large and
+      their reach increases to 10 feet.
+
+      - You occupy the target’s space and can’t take actions with the move
+      trait. If the target moves, you move with them.
+
+      - For each Speed you possess, compare it to that of your target. If your
+      Speed is faster, or they lack that Speed, they gain your Speed.
+
+      - Your body shields the target from harm, granting them greater cover,
+      though you don’t gain cover. Your body doesn’t obscure the target’s vision
+      or block line of sight.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_NONE

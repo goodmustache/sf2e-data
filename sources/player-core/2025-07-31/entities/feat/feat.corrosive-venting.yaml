@@ -1,0 +1,32 @@
+id: feat.corrosive-venting
+name: Corrosive Venting
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Vent Gas
+    page: 49
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.vent-gas
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you Vent Gas, increase the area of your emanation to 10 feet. You can
+      choose to make the gas you vent caustic. If you do, any non-barathu
+      creature that enters the emanation or starts its turn in the area takes
+      3d6 acid damage, with a basic Reflex save against your class DC or spell
+      DC, whichever is higher. On a critical failure, a creature additionally
+      takes 1d4 persistent acid damage. At 17th level, the acid damage increases
+      by 2d6, and the persistent acid damage increases by 1d4.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_NONE

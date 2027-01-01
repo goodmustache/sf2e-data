@@ -1,0 +1,60 @@
+id: feat.internal-compartment
+name: Internal Compartment
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can hide a small object of up to light Bulk inside a hollow cavity on
+      one of your forearms. It takes 3 Interact actions to store an object in
+      this way. You gain a +4 circumstance bonus to the DCs of checks for others
+      to Seek or Steal objects stored inside your arm. If you store a weapon in
+      your arm, you can use a single action to Interact to draw the weapon into
+      the hand corresponding to your internal cavity, then Strike with the
+      weapon.
+    page: 44
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 44
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: compartment
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: internal-compartment
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_LIGHT
+        capacityBulk:
+          kind: BULK_KIND_LIGHT
+        maxItems: 1
+      body: true
+  - id: seek
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Internal Compartment, you gain a +4 circumstance bonus to your
+          Stealth DC when others Seek an object stored inside your arm.
+  - id: steal
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Internal Compartment, you gain a +4 circumstance bonus to your
+          Perception DC when others try to Steal an object stored inside your
+          arm.

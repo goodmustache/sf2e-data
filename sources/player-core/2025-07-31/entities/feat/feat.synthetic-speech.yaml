@@ -1,0 +1,45 @@
+id: feat.synthetic-speech
+name: Synthetic Speech
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: artificial scion android or networked android heritage
+    page: 45
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.artificial-scion-android
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: heritage.networked-android
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can cast speak with computers once per day as a 4th-rank arcane innate
+      spell.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_FULL
+effects:
+  - id: synthetic-speech
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: synthetic-speech
+      traditionId: tradition.arcane
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 4
+          count:
+            constant: 1
+      spellIds:
+        - spell.speak-with-computers

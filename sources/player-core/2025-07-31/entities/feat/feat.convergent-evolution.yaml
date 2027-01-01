@@ -1,0 +1,43 @@
+id: feat.convergent-evolution
+name: Convergent Evolution
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you take this feat, select up to three different ancestries with
+      which you’ve had significant contact. You can select ancestry feats from
+      the ancestries you chose, in addition to barathu ancestry feats.
+      Additionally, you gain one ancestry feat you qualify for of 5th level or
+      lower from one of the selected ancestries. You can retrain the selected
+      feat once per day during your daily preparations.
+    page: 49
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 49
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: ancestries-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: ancestries
+      prompt: Up to three ancestries you have had significant contact with
+      count:
+        constant: 3
+      filter:
+        kind: ENTITY_KIND_ANCESTRY
+  - id: ancestries-pool
+    activation: ACTIVATION_PASSIVE
+    grantFeatPool:
+      fromChoice: ancestries
+  - id: ancestry-feat
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    grantFeatSlot:
+      level: 5
+      category: FEAT_CATEGORY_ANCESTRY

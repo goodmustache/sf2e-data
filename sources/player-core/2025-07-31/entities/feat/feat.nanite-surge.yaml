@@ -1,0 +1,41 @@
+id: feat.nanite-surge
+name: Nanite Surge
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 44
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You attempt a skill action that takes 3 or fewer actions.
+    page: 44
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +2 status bonus to the triggering skill check. In addition,
+      your circuitry glows, lighting a 10-foot emanation with dim light for 1
+      round.
+    page: 44
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 44
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill-bonus
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          When you use Nanite Surge on a skill action that takes 3 or fewer
+          actions, you gain a +2 status bonus to the triggering skill check.

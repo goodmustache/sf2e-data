@@ -1,0 +1,52 @@
+id: heritage.renewed-android
+name: Renewed Android
+heritage:
+  ancestryId: ancestry.android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The first time in a day that you lose the dying condition, you don’t gain
+      the wounded condition. You become trained in a skill of your choice that
+      has the Recall Knowledge action, and you gain the Dubious Knowledge skill
+      feat.
+    page: 44
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 44
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: skill
+      prompt: Skill that has the Recall Knowledge action
+      count:
+        constant: 1
+      allowLoreTopic: true
+      explicit:
+        ids:
+          - skill.arcana
+          - skill.computers
+          - skill.crafting
+          - skill.medicine
+          - skill.nature
+          - skill.occultism
+          - skill.performance
+          - skill.piloting
+          - skill.religion
+          - skill.society
+  - id: training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: skill
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: dubious-knowledge
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.dubious-knowledge
+      ignorePrerequisites: true

@@ -1,0 +1,41 @@
+id: heritage.merged-barathu
+name: Merged Barathu
+heritage:
+  ancestryId: ancestry.barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You’re Large instead of Medium. You gain 10 Hit Points from your ancestry
+      instead of 8, and you gain a +1 circumstance bonus to saving throws
+      against emotion effects.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: size
+    activation: ACTIVATION_PASSIVE
+    setSize:
+      size: SIZE_LARGE
+  - id: hit-points
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+      label: Merged Barathu
+  - id: emotion-saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          As a Merged Barathu, you gain a +1 circumstance bonus to saving throws
+          against emotion effects.

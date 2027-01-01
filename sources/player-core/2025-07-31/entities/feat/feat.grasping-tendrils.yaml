@@ -1,0 +1,31 @@
+id: feat.grasping-tendrils
+name: Grasping Tendrils
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+  repeatable: true
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Increase your number of arms by two. At any time, one pair of your hands
+      is designated as your active hands. You can change this designation from
+      one pair of hands to another by taking the Switch Hands action, which is a
+      single action. You can only wield items with your active hands. For more
+      information on playing characters with more than two hands, see page 254.
+
+
+      Special You can take this feat multiple times.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_FULL
+effects:
+  - id: hands
+    activation: ACTIVATION_PASSIVE
+    grantHands:
+      add: 2

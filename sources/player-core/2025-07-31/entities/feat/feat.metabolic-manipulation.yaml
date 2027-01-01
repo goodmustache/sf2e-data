@@ -1,0 +1,31 @@
+id: feat.metabolic-manipulation
+name: Metabolic Manipulation
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: barathu
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the Fast Recovery skill feat and the Targeted Immunization
+      action.
+
+
+      Targeted Immunization [free-action] (concentrate) Trigger You recover from
+      a disease or poison; Effect You instinctively synthesize antigens that
+      make you immune to the triggering disease or poison. This immunity lasts
+      for the next day or until you next use Targeted Immunization.
+    page: 48
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 48
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: fast-recovery
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.fast-recovery
+      ignorePrerequisites: true

@@ -1,0 +1,31 @@
+id: feat.quickened-processor
+name: Quickened Processor
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +1 circumstance bonus to Perception checks for initiative rolls
+      and a +2 circumstance bonus to Piloting checks for initiative rolls.
+    page: 44
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 44
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: initiative
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Quickened Processor, you gain a +1 circumstance bonus to
+          Perception checks for initiative rolls and a +2 circumstance bonus to
+          Piloting checks for initiative rolls.

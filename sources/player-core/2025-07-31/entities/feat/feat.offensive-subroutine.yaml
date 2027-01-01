@@ -1,0 +1,51 @@
+id: feat.offensive-subroutine
+name: Offensive Subroutine
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Nanite Surge
+    page: 45
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.nanite-surge
+traits:
+  - name: android
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can choose to activate Nanite Surge when you attempt an attack roll,
+      instead of when you attempt a skill action. If you do, you gain a +1
+      status bonus to the triggering attack roll.
+    page: 45
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 45
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: attack-bonus
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Offensive Subroutine, you can use Nanite Surge when you attempt
+          an attack roll. If you do, you gain a +1 status bonus to that attack
+          roll.
+  - id: spell-attack-bonus
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Offensive Subroutine, you can use Nanite Surge when you attempt
+          an attack roll. If you do, you gain a +1 status bonus to that attack
+          roll.
