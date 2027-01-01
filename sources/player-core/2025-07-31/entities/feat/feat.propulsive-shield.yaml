@@ -1,0 +1,50 @@
+id: feat.propulsive-shield
+name: Propulsive Shield
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Solar Shield
+    page: 147
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.solar-shield
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      When you make a solar flare Strike while you have your solar shield raised, increase the range increment of your solar flare by 10 feet and increase the damage your solar flare deals by 1 per weapon damage die.
+
+      Graviton-Attuned The additional damage is bludgeoning damage. You gain a +2 circumstance bonus to the Trip attempt on a critical success.
+
+      Photon-Attuned The additional damage is fire damage. Increase the persistent fire damage on a critical success to 1d8.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147
+effects:
+  - id: raised
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Propulsive Shield: while your solar shield is raised, your solar flare’s range increment is 10 feet longer and it deals 1 more damage per weapon damage die (bludgeoning while graviton-attuned, fire while photon-attuned). On a critical hit, you get a +2 circumstance bonus to the Trip attempt while graviton-attuned, and the persistent fire damage is 1d8 instead of 1d6 while photon-attuned."
+  - id: trip
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Propulsive Shield: when you critically hit with your solar flare while graviton-attuned with your solar shield raised, you get a +2 circumstance bonus to the Trip attempt."

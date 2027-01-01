@@ -1,0 +1,173 @@
+id: item.gluon
+name: Gluon
+item:
+  level: 6
+  price:
+    credits: 2360
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_ORBITAL_CRYSTAL
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 6
+      price:
+        credits: 2360
+    - grade: ITEM_GRADE_TACTICAL
+      level: 9
+      price:
+        credits: 6600
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 6
+                damageTypeId: damage-type.bleed
+                persistent: true
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the solar weapon or solar flare that holds the
+                gluon crystal, the target is clumsy 1 until it recovers from the
+                persistent bleed damage.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 12
+      price:
+        credits: 18900
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 8
+                damageTypeId: damage-type.bleed
+                persistent: true
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the solar weapon or solar flare that holds the
+                gluon crystal, the target is clumsy 1 until it recovers from the
+                persistent bleed damage.
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 15
+      price:
+        credits: 61400
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 10
+                damageTypeId: damage-type.bleed
+                persistent: true
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the solar weapon or solar flare that holds the
+                gluon crystal, the target is clumsy 1 until it recovers from the
+                persistent bleed damage.
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+traits:
+  - name: magical
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your solar weapon or solar flare deals an extra 1d4 persistent bleed
+      damage. On a critical hit, the target is clumsy 1 until it recovers from
+      the persistent bleed damage.
+
+
+      - Type commercial; Level 6; Price 2,360 credits
+
+
+      - Type tactical; Level 9; Price 6,600 credits
+
+        The persistent bleed damage increases to 1d6.
+
+      - Type advanced; Level 12; Price 18,900 credits
+
+        The persistent bleed damage increases to 1d8.
+
+      - Type superior; Level 15; Price 61,400 credits
+
+        The persistent bleed damage increases to 1d10.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A solarian can add a solarian crystal to their solar weapon or solar
+      flare by spending an Interact action, and it remains until they remove it
+      with another Interact action. A solarian’s solar weapon and solar flare
+      can have one weapon potency and one striking crystal each, plus a number
+      of orbital crystals equal to the value of the weapon potency crystal
+      they’re using with their weapon or flare.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If a solarian uses multiple orbital crystals of the same type, only
+      the highest-level one applies.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 276
+effects:
+  - id: extra-damage
+    activation: ACTIVATION_WHILE_WIELDED
+    modifyItem:
+      items:
+        host: true
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.bleed
+          persistent: true
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical hit with the solar weapon or solar flare that holds the
+          gluon crystal, the target is clumsy 1 until it recovers from the
+          persistent bleed damage.

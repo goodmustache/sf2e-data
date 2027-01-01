@@ -1,0 +1,42 @@
+id: class-feature.stellar-resilience
+name: Stellar Resilience
+classFeature:
+  classId: class.solarian
+  level: 3
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank in Fortitude saves increases to expert. When you roll a success on a Fortitude or Will save against a mental or incapacitation effect, you can Attune as a free action.
+    page: 141
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 141
+effects:
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude-attune
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Stellar Resilience: when you roll a success on a Fortitude save against a mental or incapacitation effect, you can Attune as a free action."
+  - id: will-attune
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Stellar Resilience: when you roll a success on a Will save against a mental or incapacitation effect, you can Attune as a free action."

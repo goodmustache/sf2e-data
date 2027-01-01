@@ -1,0 +1,46 @@
+id: feat.unstable-flare
+name: Unstable Flare
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Solar Barrage
+    page: 148
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.solar-barrage
+traits:
+  - name: attuned
+  - name: disharmony
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Make a solar flare Strike with a –2 circumstance penalty against each enemy in a 15-foot burst centered on any point within your solar flare’s first range increment. Each attack counts toward your multiple attack penalty, but you don’t increase your penalty until you’ve made all your attacks.
+
+      Graviton-Attuned You can Stride up to half your speed once as a free action immediately before or after making your attacks.
+
+      Photon-Attuned You’re concealed to each target of this attack until the start of your next turn.
+    page: 148
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 148
+effects:
+  - id: penalty
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: –2 circumstance penalty on each Strike of Unstable Flare.

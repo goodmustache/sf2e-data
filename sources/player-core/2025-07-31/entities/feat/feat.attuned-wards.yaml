@@ -1,0 +1,23 @@
+id: feat.attuned-wards
+name: Attuned Wards
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Creatures that hit you with an attack suffer consequences based on your attunement.
+
+      Graviton-Attuned The creature is clumsy 1 and off-guard for 1 round. This increases to clumsy 2 if this is the second time it hit you this turn.
+
+      Photon-Attuned The creature takes persistent fire damage equal to half your level.
+    page: 149
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 149

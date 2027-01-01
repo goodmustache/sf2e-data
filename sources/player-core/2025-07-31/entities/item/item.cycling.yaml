@@ -1,0 +1,50 @@
+id: item.cycling
+name: Cycling
+item:
+  level: 6
+  price:
+    credits: 2000
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_ORBITAL_CRYSTAL
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+traits:
+  - name: magical
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Activate—Halt Cycle [free-action] (concentrate) Frequency once per 10
+      minutes; Trigger You critically hit with your solar weapon or solar flare
+      as part of an action with the cycle trait; Effect You can choose whether
+      to change your attunement state or remain in your current attunement
+      state.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A solarian can add a solarian crystal to their solar weapon or solar flare
+      by spending an Interact action, and it remains until they remove it with
+      another Interact action. A solarian’s solar weapon and solar flare can
+      have one weapon potency and one striking crystal each, plus a number of
+      orbital crystals equal to the value of the weapon potency crystal they’re
+      using with their weapon or flare.
+
+
+      Solarian crystal abilities must be activated following the rules for
+      activating items on page 282.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If a solarian uses multiple orbital crystals of the same type, only
+      the highest-level one applies.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 276

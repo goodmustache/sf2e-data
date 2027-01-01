@@ -1,0 +1,28 @@
+id: feat.shattering-impact
+name: Shattering Impact
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: disharmony
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Strike with your solar weapon. The Strike deals one additional weapon damage die. Your solar weapon shatters and must be manifested to continue using it.
+
+      Graviton-Attuned On a hit, the target takes a –10-foot status penalty to Speed until the start of your next turn.
+
+      Photon-Attuned On a hit, you additionally deal persistent fire damage equal to half your level, rounded up.
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144

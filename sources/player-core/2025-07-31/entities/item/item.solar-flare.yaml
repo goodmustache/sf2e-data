@@ -1,0 +1,78 @@
+id: item.solar-flare
+name: Solar Flare
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 0
+  weapon:
+    category: WEAPON_CATEGORY_MARTIAL
+    groupId: weapon-group.brawling
+    range: 15
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.bludgeoning
+    modes:
+      - id: graviton
+        label: Graviton-Attuned
+      - id: photon
+        label: Photon-Attuned
+        range: 30
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.fire
+  slots:
+    - id: potency-crystal
+      kind: SLOT_KIND_POTENCY_CRYSTAL
+    - id: striking-crystal
+      kind: SLOT_KIND_STRIKING_CRYSTAL
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Your solar flare is a martial ranged weapon in the brawling weapon group with the attuned and solarian traits. It doesn’t take up a hand and doesn’t need to be held to be wielded. Your solar flare can’t be targeted by other creatures or removed from your person, except for when you become unattuned. Your attunement determines the damage type and range increment of your solar flare. You add your Strength modifier to damage rolls with your solar flare. You can improve the damage of your solar flare with solarian crystals (page 276).
+
+      Graviton-Attuned 1d8 bludgeoning, range increment 15 feet. On a critical success, you can attempt to Trip the target as a free action, even if you don’t have a free hand or aren’t adjacent to the target.
+
+      Photon-Attuned 1d6 fire, range increment 30 feet. On a critical success, the target additionally takes 1d6 persistent fire damage.
+    page: 140
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 140
+effects:
+  - id: strength
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.solarian
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-flare
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        ref:
+          kind: REF_KIND_ATTRIBUTE_MODIFIER
+          attribute: ATTRIBUTE_STRENGTH
+  - id: critical
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.solarian
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: On a critical hit with your solar flare while graviton-attuned, you can attempt to Trip the target as a free action, even if you don’t have a free hand or aren’t adjacent to the target; while photon-attuned, the target takes 1d6 persistent fire damage.

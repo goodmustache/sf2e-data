@@ -1,0 +1,33 @@
+id: feat.solar-barrage
+name: Solar Barrage
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: disharmony
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make three solar flare Strikes against different targets, each with a –2 circumstance penalty. These attacks count toward your multiple attack penalty, but the penalty doesn’t increase until after you’ve made the attacks.
+    page: 146
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 146
+effects:
+  - id: penalty
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: –2 circumstance penalty on each of the three Strikes of Solar Barrage.

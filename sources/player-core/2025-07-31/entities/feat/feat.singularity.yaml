@@ -1,0 +1,35 @@
+id: feat.singularity
+name: Singularity
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 148
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re graviton-attuned.
+    page: 148
+traits:
+  - name: attuned
+  - name: darkness
+  - name: death
+  - name: disharmony
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You concentrate and manifest the pinpoint center of a black hole within 60 feet. This occupies a single 5-foot space. Creatures within the singularity’s space take 10d8 void damage with a basic Reflex save against your class DC. Any creature dropped to 0 Hit Points by this effect is torn asunder and pulled into the singularity, leaving no remains. Until the end of your next turn, light can’t pass through the singularity’s space and all adjacent squares, shrouding it in darkness that even creatures with darkvision or greater darkvision can’t see through. Any creature that starts its turn in the darkness must succeed at a basic Fortitude save against your class DC or become slowed 1 for that turn.
+
+      Level (+2) Increase the damage by 2d8.
+    page: 148
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 148

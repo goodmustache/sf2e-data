@@ -1,0 +1,24 @@
+id: feat.ascended-stability
+name: Ascended Stability
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You would cycle or become unattuned.
+    page: 148
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You don’t become unattuned or cycle, and you remain in your current attunement state.
+    page: 148
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 148

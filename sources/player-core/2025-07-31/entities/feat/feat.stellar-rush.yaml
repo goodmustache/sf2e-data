@@ -1,0 +1,41 @@
+id: feat.stellar-rush
+name: Stellar Rush
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: cycle
+  - name: move
+  - name: solarian
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Stride twice. You gain a +10-foot circumstance bonus to your Speed during these moves.
+
+      Graviton-Attuned When you finish your Strides, enemies within 15 feet of you must attempt a Fortitude save against your class DC. On a failure, they’re pulled directly toward you, ending in an adjacent square if possible. You select the order these enemies are moved.
+
+      Photon-Attuned When you finish your Strides, you create a photon field in a 15-foot burst centered on you. Until the start of your next turn, creatures outside the photon field are concealed to creatures inside the field.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143
+effects:
+  - id: speed
+    activation: ACTIVATION_TOGGLED
+    label: Stellar Rush
+    toggleId: stellar-rush
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: 10

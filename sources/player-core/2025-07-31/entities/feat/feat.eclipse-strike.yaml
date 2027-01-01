@@ -1,0 +1,28 @@
+id: feat.eclipse-strike
+name: Eclipse Strike
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: attuned
+  - name: cycle
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Make a Strike with your solar weapon or your solar flare. On a hit, you create an impressive display of solar energy between you and your foe. Increase the level of cover you receive from your enemy by one step. Lesser cover becomes standard cover, or standard cover becomes greater cover in the case of creatures at least one size category larger than you. This effect lasts until the start of your next turn.
+
+      Graviton-Attuned For the duration, if you don’t have any cover against an attack targeting you, you gain lesser cover against that attack.
+
+      Photon-Attuned For the duration, if the target you struck provides you cover against an enemy’s attack, that enemy takes a –1 circumstance penalty to their attack roll.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143

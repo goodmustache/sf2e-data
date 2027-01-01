@@ -1,0 +1,86 @@
+id: item.striking
+name: Striking
+item:
+  level: 4
+  price:
+    credits: 650
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_STRIKING_CRYSTAL
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 4
+      price:
+        credits: 650
+    - grade: ITEM_GRADE_TACTICAL
+      level: 12
+      price:
+        credits: 10650
+      effects:
+        - id: damage-dice
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            dice: 3
+    - grade: ITEM_GRADE_ADVANCED
+      level: 19
+      price:
+        credits: 310650
+      effects:
+        - id: damage-dice
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            dice: 4
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+traits:
+  - name: magical
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This gem contains the condensed matter of a star and increases the weapon
+      damage dice of a solar weapon or flare to two instead of one. For
+      instance, a commercial striking crystal would make a solar weapon deal 2d8
+      damage instead of 1d8.
+
+
+      - Type commercial; Level 4; Price 650 credits
+
+
+      - Type tactical; Level 12; Price 10,650 credits
+
+        The solar weapon deals three weapon damage dice.
+
+      - Type advanced; Level 19; Price 310,650 credits
+
+        The solar weapon deals four weapon damage dice.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A solarian can add a solarian crystal to their solar weapon or solar
+      flare by spending an Interact action, and it remains until they remove it
+      with another Interact action. A solarian’s solar weapon and solar flare
+      can have one weapon potency and one striking crystal each, plus a number
+      of orbital crystals equal to the value of the weapon potency crystal
+      they’re using with their weapon or flare.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 276
+effects:
+  - id: damage-dice
+    activation: ACTIVATION_WHILE_WIELDED
+    modifyItem:
+      items:
+        host: true
+      dice: 2

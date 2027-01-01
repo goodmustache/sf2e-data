@@ -1,0 +1,18 @@
+id: feat.mutable-manifestation
+name: Mutable Manifestation
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: solarian
+  - name: manifestation
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Attune, you can change the damage type of your solar weapon (but not its traits or weapon group), as if you’d Re-Forged Solar Weapon.
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144

@@ -1,0 +1,31 @@
+id: feat.twin-guard
+name: Twin Guard
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Twin Weapons
+    page: 147
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature within your reach critically hits you with a melee Strike, and you’re wielding two solar weapons.
+    page: 147
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.twin-weapons
+traits:
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain resistance equal to your level against the triggering attack. One of your solar weapons shatters and is no longer manifested.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147

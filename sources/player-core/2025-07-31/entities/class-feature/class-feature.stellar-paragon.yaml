@@ -1,0 +1,27 @@
+id: class-feature.stellar-paragon
+name: Stellar Paragon
+classFeature:
+  classId: class.solarian
+  level: 19
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency ranks for your solar flare and solar weapon increase to legendary.
+    page: 142
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 142
+effects:
+  - id: solar-weapons
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          itemIds:
+            - item.solar-flare
+            - item.solar-weapon
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE

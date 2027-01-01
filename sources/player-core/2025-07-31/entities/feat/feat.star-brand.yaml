@@ -1,0 +1,39 @@
+id: feat.star-brand
+name: Star Brand
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your last action was a successful solar flare or solar weapon Strike against a creature.
+    page: 146
+traits:
+  - name: attuned
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You brand the creature with potent solar energy that keeps it visible and attracts your solar flare. When targeting the branded creature, increase the range increment of your solar flare by 60 feet. If the branded creature is invisible, or later becomes invisible, it’s concealed instead. If the branded creature was already concealed for any other reason, it’s no longer concealed.
+
+      The brand lasts 10 minutes but ends immediately if the branded creature is slain or you Star Brand a different creature.
+    page: 146
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 146
+effects:
+  - id: range
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Star Brand: against the creature you branded, your solar flare’s range increment is 60 feet longer."

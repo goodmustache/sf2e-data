@@ -1,0 +1,23 @@
+id: feat.hampering-flare
+name: Hampering Flare
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: attuned
+  - name: cycle
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a ranged Strike with your solar flare. If this attack hits, the target is off-guard until the start of your next turn or until it Takes Cover, whichever comes first.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143

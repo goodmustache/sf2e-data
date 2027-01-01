@@ -1,0 +1,30 @@
+id: feat.solar-wind
+name: Solar Wind
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: While photon-attuned, you gain a +10-foot circumstance bonus to Speed and can move through the space of a single unwilling creature each time you Stride.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147
+effects:
+  - id: speed
+    activation: ACTIVATION_TOGGLED
+    label: Photon-Attuned
+    toggleId: photon-attuned
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: 10

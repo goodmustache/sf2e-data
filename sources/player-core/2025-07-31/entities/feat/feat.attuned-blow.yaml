@@ -1,0 +1,17 @@
+id: feat.attuned-blow
+name: Attuned Blow
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Attune as a single action, you can make a Strike with your solar flare or solar weapon as a free action.
+    page: 149
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 149

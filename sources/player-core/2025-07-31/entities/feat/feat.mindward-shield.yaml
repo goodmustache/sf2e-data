@@ -1,0 +1,37 @@
+id: feat.mindward-shield
+name: Mindward Shield
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Solar Shield
+    page: 147
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.solar-shield
+traits:
+  - name: attuned
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When your Raise your solar Shield, you gain the shield’s circumstance bonus to Will saves. In addition, while you have your solar shield raised, you can Shield Block when you take damage as a result of a failed Will save, in addition to its usual trigger. If you do, the triggering damage bypasses your solar shield’s object immunities.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Mindward Shield: while your solar shield is raised, you gain its circumstance bonus to AC on Will saves too, and you can Shield Block when you take damage because of a failed Will save."

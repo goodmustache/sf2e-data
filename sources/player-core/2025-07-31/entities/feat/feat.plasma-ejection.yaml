@@ -1,0 +1,30 @@
+id: feat.plasma-ejection
+name: Plasma Ejection
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: cycle
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You unleash an ejection of plasma, hitting every creature in your choice of a 10-foot emanation or in a 30-foot line. Each creature in the area takes 3d6 fire damage with a basic Reflex save against your class DC. A creature that critically fails its save additionally takes 1d8 persistent electricity damage.
+
+      Graviton-Attuned A creature that fails its save is knocked prone.
+
+      Photon-Attuned Increase the fire damage to d8s.
+
+      Level (+2) The damage increases by 1d6 (or 1d8 if you’re photon-attuned).
+    page: 145
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 145

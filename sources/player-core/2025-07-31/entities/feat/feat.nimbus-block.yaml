@@ -1,0 +1,32 @@
+id: feat.nimbus-block
+name: Nimbus Block
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Nimbus Ward and Solar Shield
+    page: 146
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.nimbus-ward
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.solar-shield
+traits:
+  - name: attuned
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Shield Block a melee attack with your solar shield, as long as either you or your shield take damage from the attack, you can use Nimbus Ward as a free action.
+    page: 146
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 146

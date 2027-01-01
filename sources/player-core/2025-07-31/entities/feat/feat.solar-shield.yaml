@@ -1,0 +1,43 @@
+id: feat.solar-shield
+name: Solar Shield
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You’ve developed a new solar manifestation—a small shield of stellar energy that orbits you. This energy shield has the attuned and solarian traits and doesn’t require a hand to use. You can Raise a Shield (page 411), giving you a +1 circumstance bonus to AC until the start of your next turn. You gain the Shield Block general feat.
+
+      While the shield is raised, you can use the Shield Block reaction (page 228) with your shield. The shield has Hit Points equal to 5 plus twice your level and Hardness equal to half your level, rounded up. Your shield can’t be broken, but if it’s destroyed, you can’t manifest a new shield for 10 minutes. If your shield vanishes due to you losing attunement, when you Attune to reform it, the shield returns with however many Hit Points it previously had. The shield regains all its lost Hit Points during your daily preparations and whenever you rest for at least 10 minutes, even if it’s been destroyed.
+
+      Graviton-Attuned If your shield is destroyed, it releases a shock wave. Adjacent enemies must succeed at a Fortitude save against your class DC or be suppressed for 1 round (2 rounds on a critical failure).
+
+      Photon-Attuned If your shield is destroyed, it releases a flash of light. Adjacent enemies must succeed at a Fortitude save against your class DC or be dazzled for 1 round (blinded for 1 round on a critical failure).
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143
+effects:
+  - id: shield
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.solar-shield
+      state: ITEM_STATE_WORN
+  - id: shield-block
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.shield-block
+  - id: growth
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: The solar shield has 5 + twice your level Hit Points and Hardness equal to half your level (rounded up). The item shows the values for 1st level.

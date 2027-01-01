@@ -1,0 +1,67 @@
+id: item.solar-weapon
+name: Solar Weapon
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 1
+  weapon:
+    category: WEAPON_CATEGORY_MARTIAL
+    groupId: weapon-group.brawling
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.bludgeoning
+  slots:
+    - id: potency-crystal
+      kind: SLOT_KIND_POTENCY_CRYSTAL
+    - id: striking-crystal
+      kind: SLOT_KIND_STRIKING_CRYSTAL
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      When manifesting your weapon, it appears in a free hand of your choice. If it has the free-hand trait, it can manifest in any hand. Your solar weapon is a martial melee weapon. It deals 1d8 of your choice of bludgeoning, piercing, or slashing damage with the attuned and solarian traits.
+
+      At first level, choose up to two of the following traits for your weapon. Alternatively, you can select the reach or two-hand 1d10 trait for your weapon instead of selecting two of the following traits.
+
+      - Disarm
+      - Free-Hand
+      - Grapple
+      - Nonlethal
+      - Parry
+      - Shove
+      - Sweep
+      - Trip
+      - Versatile (B/P/S only)
+      - Reach (counts as two traits)
+      - Two-Hand 1d10 (counts as two traits)
+
+      You can select one of the following weapon groups for your weapon to be a part of.
+
+      - Axe
+      - Brawling
+      - Club
+      - Flail
+      - Hammer
+      - Knife
+      - Pick
+      - Polearm
+      - Spear
+      - Sword
+
+      Your solar weapon gains additional benefits based on your current attunement.
+
+      Graviton-Attuned When you successfully Strike a creature using your solar weapon, that creature’s space and all squares adjacent to it are difficult terrain for that creature until the end of its next turn.
+
+      Photon-Attuned When you successfully Strike a creature with your solar weapon, you deal an additional amount of fire damage equal to half your level (rounded up). Your solar weapon casts bright light in a 5-foot radius (and dim light for the next 5 feet).
+    page: 141
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 141

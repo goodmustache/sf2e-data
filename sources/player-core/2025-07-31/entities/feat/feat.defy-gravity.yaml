@@ -1,0 +1,27 @@
+id: feat.defy-gravity
+name: Defy Gravity
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: While graviton-attuned, you gain a fly Speed equal to your Speed.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147
+effects:
+  - id: fly
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Defy Gravity: while graviton-attuned, you have a fly Speed equal to your Speed."

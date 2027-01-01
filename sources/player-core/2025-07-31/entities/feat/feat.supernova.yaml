@@ -1,0 +1,40 @@
+id: feat.supernova
+name: Supernova
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per 10 minutes
+    page: 145
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re photon-attuned.
+    page: 145
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You can choose to affect creatures in a 15-foot or 30-foot emanation. Each affected creature takes 4d8 fire damage and must attempt a Reflex save against your class DC. If you choose the 30-foot option, you instead deal 4d6 fire damage.
+
+      Critical Success The creature is unaffected.
+
+      Success The creature takes half damage and is dazzled for 1 round.
+
+      Failure The creature takes full damage and is blinded for 1 round.
+
+      Critical Failure The creature takes double damage and is blinded for 1 minute.
+
+      Level (+1) Increase the damage by 1d8 (or 1d6 for the 30-foot option).
+    page: 145
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 145

@@ -1,0 +1,31 @@
+id: feat.meditative-analysis
+name: Meditative Analysis
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: cycle
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Attempt a check to Recall Knowledge about a creature. On a success, your next Strike with a solar weapon against the target this round additionally gains a +1 circumstance bonus. If your Strike hits, you can choose which attunement benefit you gain for that strike. The subject of your check is temporarily immune to Meditative Analysis for 1 day.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143
+effects:
+  - id: bonus
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        key: item.solar-weapon
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 circumstance bonus to your next Strike this round against a creature you succeeded at Recalling Knowledge about with Meditative Analysis. If that Strike hits, you choose which attunement benefit you gain for it.

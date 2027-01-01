@@ -1,0 +1,40 @@
+id: feat.black-hole
+name: Black Hole
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per 10 minutes
+    page: 144
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re graviton-attuned.
+    page: 144
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Select any number of creatures within 30 feet. Each affected creature takes 2d8 bludgeoning damage and must attempt a Fortitude save against your class DC.
+
+      Critical Success The creature is unaffected.
+
+      Success The creature takes half damage and is pulled 5 feet toward you.
+
+      Failure The creature takes full damage, is pulled 15 feet toward you, and is off-guard against the next melee attack that you attempt against it before the end of your current turn.
+
+      Critical Failure The creature takes double damage, is pulled 30 feet toward you, and is knocked prone.
+
+      Level (+2) Increase the damage by 1d8.
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144
