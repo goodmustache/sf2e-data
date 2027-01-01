@@ -1,0 +1,30 @@
+id: item.defrex-hide
+name: Defrex Hide
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Medium leather armor for a wearer of some strength.
+    page: 246
+item:
+  level: 0
+  price:
+    credits: 25
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  armor:
+    acBonus: 3
+    dexCap: 2
+    checkPenalty: 2
+    speedPenalty: 5
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_MEDIUM
+    strengthRequirement: 2
+    groupId: armor-group.leather

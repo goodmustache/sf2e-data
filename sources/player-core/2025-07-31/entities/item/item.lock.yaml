@@ -1,0 +1,46 @@
+id: item.lock
+name: Lock
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Picking a commercial lock requires two successful DC 15 Thievery
+      checks, a tactical lock requires two successful DC 20 Thievery checks, an
+      advanced lock requires four successes at DC 25, a superior lock requires
+      five successes at DC 30, and an elite lock requires six successes at DC
+      40.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 2
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 2
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 2
+    - grade: ITEM_GRADE_TACTICAL
+      level: 1
+      price:
+        credits: 20
+    - grade: ITEM_GRADE_ADVANCED
+      level: 3
+      price:
+        credits: 150
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 9
+      price:
+        credits: 2000
+    - grade: ITEM_GRADE_ELITE
+      level: 17
+      price:
+        credits: 45000

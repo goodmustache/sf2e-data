@@ -1,0 +1,24 @@
+id: item.portable-amp
+name: Portable Amp
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This small device is typically synced up to an instrument, microphone,
+      or the audio playback on a datapad. It amplifies the audio volume,
+      reducing the DC of Perception checks to hear the audio by 5.
+    page: 240
+item:
+  level: 1
+  price:
+    credits: 50
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1

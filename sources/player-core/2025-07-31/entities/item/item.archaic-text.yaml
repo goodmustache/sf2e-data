@@ -1,0 +1,19 @@
+id: item.archaic-text
+name: Archaic Text
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 240
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: An old-fashioned text of light Bulk that is held in one hand.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1

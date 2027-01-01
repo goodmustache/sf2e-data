@@ -1,0 +1,95 @@
+id: item.magboots
+name: Magboots
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Magboots can be activated or deactivated with an Interact action.
+      While active, they grant you a +1 item bonus to Athletics checks to Climb
+      metal surfaces as well as a +1 item bonus to your Fortitude or Reflex DC
+      against attempts to Reposition, Shove, or Trip you when you’re standing on
+      a metal surface. In areas of zero gravity, while wearing a pair of
+      magboots, you can move your Speed across metal surfaces and don’t gain the
+      untethered condition.
+    page: 240
+item:
+  level: 2
+  price:
+    credits: 350
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+effects:
+  - id: climb
+    activation: ACTIVATION_TOGGLED
+    label: Magboots active
+    toggleId: magboots
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.magboots
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 item bonus to Climb metal surfaces while your magboots are active.
+  - id: fortitude-dc
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: magboots
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.magboots
+              states:
+                - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 item bonus to your Fortitude DC against Reposition, Shove and Trip
+          while your magboots are active and you stand on a metal surface.
+  - id: reflex-dc
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: magboots
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.magboots
+              states:
+                - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 item bonus to your Reflex DC against Reposition, Shove and Trip
+          while your magboots are active and you stand on a metal surface.

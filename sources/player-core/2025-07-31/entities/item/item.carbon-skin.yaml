@@ -1,0 +1,29 @@
+id: item.carbon-skin
+name: Carbon Skin
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Light polymer armor that suits a very agile wearer.
+    page: 246
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  armor:
+    acBonus: 1
+    dexCap: 4
+    checkPenalty: 1
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_LIGHT
+    strengthRequirement: 0
+    groupId: armor-group.polymer

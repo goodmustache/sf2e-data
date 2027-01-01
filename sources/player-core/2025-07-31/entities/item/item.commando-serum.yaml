@@ -1,0 +1,53 @@
+id: item.commando-serum
+name: Commando Serum
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: serum
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 242
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] (manipulate)
+
+
+      This tangy crimson elixir grants you 1d10+5 temporary Hit Points, as well
+      as a +5-foot item bonus to any Speed you have for 1 minute.
+    page: 243
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Medical items aren’t magical. As such, medical items don’t radiate magical
+      auras, and they can’t be dismissed or affected by dispel magic. Their
+      effects last for a set amount of time or until they’re countered in some
+      way, typically physically.
+
+
+      Some medical items have the tech trait. Some also have the consumable
+      trait, which means that the item is used up once activated. Rules for
+      creating medical items are found in the Craft activity on page 197, and
+      you must have the Serum Crafting skill feat (page 227) to Craft medical
+      items.
+    page: 241
+item:
+  level: 3
+  price:
+    credits: 100
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+effects:
+  - id: speeds
+    activation: ACTIVATION_TOGGLED
+    label: Commando serum active
+    toggleId: commando-serum
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 5

@@ -1,0 +1,47 @@
+id: item.musical-instrument-handheld
+name: Musical Instrument, Handheld
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Handheld instruments include autohorns, guitars, psychoactive wave plates,
+      digital synth decks, holoflutes, and more. The GM might rule that an
+      especially large handheld instrument has greater Bulk. Some instruments
+      have the tech trait.
+
+
+      A tactical instrument gives a +1 item bonus to Performance checks using
+      that instrument.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 8
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 8
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 500
+      effects:
+        - id: performance
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +1 item bonus while you play a tactical handheld instrument.

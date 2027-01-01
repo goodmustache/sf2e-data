@@ -1,0 +1,22 @@
+id: item.camping-kit
+name: Camping Kit
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A camping kit contains a weatherproof tent for four Medium or two
+      Large creatures, bedrolls, a fire igniter, 1 week of rations, and a
+      survival knife.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2

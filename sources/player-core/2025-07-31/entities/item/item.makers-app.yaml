@@ -1,0 +1,22 @@
+id: item.makers-app
+name: Maker’s App
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This comm unit app contains formulas for Crafting the common items in
+      this section.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE

@@ -1,0 +1,49 @@
+id: item.sunshades
+name: Sunshades
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +1 item bonus to saves against effects that cause the
+      blinded or dazzled condition while wearing tactical sunshades.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 2
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 2
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 450
+      effects:
+        - id: sight
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.sunshades
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus against effects that cause the blinded or dazzled
+                condition while you wear tactical sunshades.

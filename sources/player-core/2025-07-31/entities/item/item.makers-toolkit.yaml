@@ -1,0 +1,52 @@
+id: item.makers-toolkit
+name: Maker’s Toolkit
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You need a maker’s toolkit to create items from UPBs with the Craft
+      skill. A tactical maker’s toolkit gives you a +1 item bonus to the check.
+    page: 240
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can make a set of tools (such as a maker’s toolkit or medkit)
+      easier to use by wearing it. This allows you to draw and replace the tools
+      as part of the action that uses them. You can wear up to 2 Bulk of tools
+      in this manner; tools beyond this limit must be stowed or drawn with an
+      Interact action to use.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 40
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 40
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 500
+      effects:
+        - id: craft
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.crafting
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to Craft items from UPBs with a tactical maker’s
+                toolkit.

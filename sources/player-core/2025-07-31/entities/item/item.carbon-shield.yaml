@@ -1,0 +1,34 @@
+id: item.carbon-shield
+name: Carbon Shield
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 251
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A shield held in one hand that slows its bearer in no way.
+    page: 251
+item:
+  level: 0
+  price:
+    credits: 25
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  shield:
+    acBonus: 2
+    hardness: 5
+    hp: 20
+    brokenThreshold: 10
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.shield
+    category: WEAPON_CATEGORY_MARTIAL

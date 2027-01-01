@@ -1,0 +1,37 @@
+id: item.deflecting-field
+name: Deflecting Field
+rarity: RARITY_COMMON
+traits:
+  - name: installed
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 251
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This shield isn’t held—instead, it’s installed as an armor or weapon
+      upgrade.
+    page: 251
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 0
+  shield:
+    acBonus: 1
+    hardness: 2
+    hp: 4
+    brokenThreshold: 2
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+    - weapon:
+        - traits:
+            - name: parry

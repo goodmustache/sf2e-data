@@ -1,0 +1,27 @@
+id: item.flight-suit
+name: Flight Suit
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: comfort
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A comfortable cloth suit that counts as unarmored and gives no bonus to AC.
+    page: 246
+item:
+  level: 1
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  armor:
+    acBonus: 0
+    dexCap: 5
+    upgradeSlots: 0
+    category: ARMOR_CATEGORY_UNARMORED
+    groupId: armor-group.cloth

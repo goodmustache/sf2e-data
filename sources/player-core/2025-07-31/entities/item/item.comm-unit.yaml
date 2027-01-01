@@ -1,0 +1,55 @@
+id: item.comm-unit
+name: Comm Unit
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A personal comm unit is a pocket-sized device that combines a minor
+      portable computer and a cellular communications device, allowing
+      instantaneous wireless communication with other comm units in both audio-
+      and text-based formats at planetary range. A personal comm unit also
+      includes a calculator, a flashlight (emits bright light in a 5-foot radius
+      around you and dim light in the next 5 feet), a browser that accesses any
+      local infospheres, and several entertainment options (including games).
+
+
+      Personal comm units integrated into armor have some voice-activated
+      capabilities; you can communicate with other comm units in audio-based
+      formats and receive responses without needing a free hand, but typing a
+      message, browsing the infosphere, or using an app requires the use of at
+      least one hand.
+
+
+      Comm units that function at longer ranges aren’t as portable; they include
+      built-in generators that provide the necessary amount of power and rely on
+      active Drift beacons to communicate. Short-term use of these units can be
+      purchased in most major settlements.
+    page: 238
+item:
+  level: 1
+  price:
+    credits: 7
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  slots:
+    - id: spell-chip
+      kind: SLOT_KIND_UPGRADE
+      accepts:
+        - itemIds:
+            - item.1st-rank-spell-chip
+            - item.2nd-rank-spell-chip
+            - item.3rd-rank-spell-chip
+            - item.4th-rank-spell-chip
+            - item.5th-rank-spell-chip
+            - item.6th-rank-spell-chip
+            - item.7th-rank-spell-chip
+            - item.8th-rank-spell-chip
+            - item.9th-rank-spell-chip

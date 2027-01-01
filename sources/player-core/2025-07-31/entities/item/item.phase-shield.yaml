@@ -1,0 +1,35 @@
+id: item.phase-shield
+name: Phase Shield
+rarity: RARITY_COMMON
+traits:
+  - name: retractable
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 251
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A shield of negligible Bulk that retracts when it isn’t needed and
+      protects only while it is deployed.
+    page: 251
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 1
+  shield:
+    acBonus: 2
+    hardness: 5
+    hp: 10
+    brokenThreshold: 5
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.shield
+    category: WEAPON_CATEGORY_MARTIAL

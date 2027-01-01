@@ -1,0 +1,19 @@
+id: item.infinity-deck
+name: Infinity Deck
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A cheap deck of negligible Bulk that is held in one hand.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 2
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 1

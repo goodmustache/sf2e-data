@@ -1,0 +1,32 @@
+id: item.second-skin
+name: Second Skin
+rarity: RARITY_COMMON
+traits:
+  - name: comfort
+  - name: flexible
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      Comfortable light polymer armor that weighs little and has no room for
+      upgrades.
+    page: 247
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_LIGHT
+  armor:
+    acBonus: 1
+    dexCap: 4
+    checkPenalty: 1
+    upgradeSlots: 0
+    category: ARMOR_CATEGORY_LIGHT
+    strengthRequirement: 0
+    groupId: armor-group.polymer

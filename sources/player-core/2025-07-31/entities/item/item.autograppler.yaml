@@ -1,0 +1,40 @@
+id: item.autograppler
+name: Autograppler
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 240
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can attach this anchoring device to a cable line with an Interact
+      action. Clamps automatically slide from the base of the autograppler along
+      the attached cable, allowing it to be climbed like a knotted rope. You can
+      throw the autograppler to attach it to a solid surface, attempting a
+      ranged attack roll using your simple weapon proficiency against a DC
+      depending on the target, typically at least DC 20. This attack has the
+      secret trait. On a success, your autograppler has a firm hold, but on a
+      critical failure, the grappler seems like it will hold but detaches when
+      you’re partway up. A tactical autograppler has a sensor to detect whether
+      it has a firm hold, causing it to automatically retract if you critically
+      fail your ranged attack to attach it.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 10
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 250
+      traits:
+        - name: tech

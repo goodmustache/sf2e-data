@@ -1,0 +1,49 @@
+id: item.mobile-bulwark
+name: Mobile Bulwark
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: hefty
+    value: "2"
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 251
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you have a riot shield or mobile bulwark raised, you can use the
+      Take Cover action (page 410) to increase the circumstance bonus to AC to
+      +4. This lasts until the shield is no longer raised or until any of the
+      normal conditions that end Take Cover occur, whichever comes first. If you
+      would provide lesser cover against an attack, having your riot shield or
+      mobile bulwark raised provides standard cover against it (and other
+      creatures can Take Cover as normal using the cover from your shield).
+    page: 250
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A very bulky shield for a strong bearer that slows its bearer and
+      gives better cover than other shields do.
+    page: 251
+item:
+  level: 0
+  price:
+    credits: 200
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 4
+  hands: 1
+  shield:
+    acBonus: 3
+    hardness: 6
+    hp: 24
+    brokenThreshold: 12
+    speedPenalty: 10
+    coverAcBonus: 4
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.shield
+    category: WEAPON_CATEGORY_MARTIAL

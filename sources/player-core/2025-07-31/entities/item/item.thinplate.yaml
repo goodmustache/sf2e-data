@@ -1,0 +1,30 @@
+id: item.thinplate
+name: Thinplate
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Heavy composite armor that takes one upgrade.
+    page: 247
+item:
+  level: 0
+  price:
+    credits: 275
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 3
+  armor:
+    acBonus: 5
+    dexCap: 1
+    checkPenalty: 3
+    speedPenalty: 10
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_HEAVY
+    strengthRequirement: 3
+    groupId: armor-group.composite

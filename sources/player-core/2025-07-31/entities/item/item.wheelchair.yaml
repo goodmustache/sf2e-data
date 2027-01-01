@@ -1,0 +1,22 @@
+id: item.wheelchair
+name: Wheelchair
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Automated mechanisms allow wheelchairs to traverse stairs, ladders,
+      and uneven ground without any additional difficulty (difficult terrain
+      still affects your Speed while using a wheelchair).
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 1
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2

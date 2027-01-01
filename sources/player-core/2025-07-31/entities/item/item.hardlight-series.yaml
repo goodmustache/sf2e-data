@@ -1,0 +1,31 @@
+id: item.hardlight-series
+name: Hardlight Series
+rarity: RARITY_COMMON
+traits:
+  - name: flexible
+  - name: noisy
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Light, flexible armor of the chain group that makes some noise.
+    page: 246
+item:
+  level: 0
+  price:
+    credits: 50
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  armor:
+    acBonus: 2
+    dexCap: 3
+    checkPenalty: 1
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_LIGHT
+    strengthRequirement: 1
+    groupId: armor-group.chain

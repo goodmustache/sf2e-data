@@ -1,0 +1,30 @@
+id: item.estex-suit
+name: Estex Suit
+rarity: RARITY_COMMON
+traits:
+  - name: comfort
+  - name: flexible
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Light cloth armor that is comfortable and flexible and weighs little.
+    page: 246
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  armor:
+    acBonus: 1
+    dexCap: 3
+    checkPenalty: 1
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_LIGHT
+    strengthRequirement: 1
+    groupId: armor-group.cloth

@@ -1,0 +1,74 @@
+id: item.hacking-toolkit
+name: Hacking Toolkit
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A hacking toolkit is required for Computers checks to Hack computers
+      (page 196). You can use a hacking toolkit to access a computer without
+      using a user interface, but this requires physical contact with the
+      computer or contact via an infosphere or a similar linked network. A
+      tactical hacking toolkit adds a +1 item bonus to checks made with it. An
+      advanced hacking toolkit adds a +1 item bonus and allows you to access
+      computers at a range of 30 feet, unless you’re in a radioactive
+      environment.
+    page: 239
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can make a set of tools (such as a maker’s toolkit or medkit)
+      easier to use by wearing it. This allows you to draw and replace the tools
+      as part of the action that uses them. You can wear up to 2 Bulk of tools
+      in this manner; tools beyond this limit must be stowed or drawn with an
+      Interact action to use.
+    page: 238
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re
+      holding it.
+    page: 241
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_LIGHT
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 20
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 500
+      effects:
+        - id: hack
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +1 item bonus to checks made with a tactical hacking toolkit.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 5
+      price:
+        credits: 700
+      effects:
+        - id: hack
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +1 item bonus to checks made with an advanced hacking toolkit.
+  hands: 2
