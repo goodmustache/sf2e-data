@@ -1,0 +1,36 @@
+id: spell.bane
+name: Bane
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: aura
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 10-foot emanation
+
+
+      Defense Will; Duration 1 minute
+
+
+      Enemies in the area must succeed at a Will save or take a –1 status
+      penalty to attack rolls as long as they are in the area. Once per round on
+      subsequent turns, you can Sustain the spell to increase the emanation’s
+      radius by 10 feet and force enemies in the area that weren’t yet affected
+      to attempt another saving throw. Bane can counteract bless.
+    page: 317
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 317
+automation: AUTOMATION_NONE

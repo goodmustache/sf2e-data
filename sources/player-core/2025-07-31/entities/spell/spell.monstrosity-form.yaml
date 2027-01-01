@@ -1,0 +1,43 @@
+id: spell.monstrosity-form
+name: Monstrosity Form
+spell:
+  rank: 8
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: polymorph
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Duration 1 minute
+
+      You transform into the shape of a legendary monster, assuming a Huge battle form. When you Cast this Spell, choose dust manta, nyssholora, or space worm. While in one of these forms, you gain the beast trait. You can Dismiss the spell.
+
+      You gain the following statistics and abilities regardless of which battle form you choose.
+
+      - AC = 20 + your level. Ignore your armor’s check penalty and Speed reduction.
+      - 20 temporary Hit Points.
+      - Darkvision.
+      - One or more unarmed melee attacks specific to the battle form you choose, which are the only attacks you can Strike with. You’re trained with them. Your attack modifier is +28, and you use the listed damage. These attacks are Strength based (for the purpose of the enfeebled condition, for example). If your unarmed attack modifier is higher, you can use it instead.
+      - Athletics modifier of +30, unless your own is higher.
+
+      You gain specific abilities based on the monster you choose:
+
+      - Dust Manta Speed 15 feet, burrow 40 feet; Melee [one-action] stinger (agile, finesse, reach 15 feet), Damage 2d6+12 piercing plus 4d4 persistent poison; Burrowing Charge [two-actions] (move) You Burrow up to twice your burrow Speed, then Leap vertically up to 25 feet high, making a stinger Strike against a creature at any point during the jump. After the Leap, you fall to the ground, but take no damage from the fall if you land on dirt or sand.
+      - Nyssholora Speed 40 feet; Melee [one-action] jaws (reach 10 feet), Damage 2d12+20 piercing; Melee [one-action] phasic blade (razing, reach 15 feet), Damage 2d10+13 sonic plus phasic strike; Ranged [one-action] tail scourge discharge (range increment 120 feet), Damage 7d6 electricity; Phasic Flurry [three-actions] (move, traversal) You Stride up to your Speed, then make a phasic blade Strike against each creature within reach. Each attack counts toward your multiple attack penalty, but don’t increase the penalty until all these attacks have been made; Phasic Strike Your phasic blade Strikes treat any object or construct they hit as if it had half as much Hardness as usual.
+      - Space Worm Speed 40 feet, burrow 40 feet, swim 40 feet; Melee [one-action] jaws (reach 15 feet), Damage 2d12+20 piercing; Melee [one-action] tongue (finesse, reach 30 feet), Effect tongue grab; Tongue Grab A creature hit by your tongue becomes grabbed by you. The creature isn’t immobilized, but it can’t move beyond the reach of your tongue. A creature can sever the tongue with a Strike against your AC that deals at least 30 slashing damage. This deals no damage to you but prevents you from using your tongue Strike until you regrow your tongue, such as by casting the spell again later.
+
+      Heightened (9th) You instead gain AC = 22 + your level, 25 temporary HP, attack modifier +31, increase damage by one damage die, and Athletics +33.
+    page: 345
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 345

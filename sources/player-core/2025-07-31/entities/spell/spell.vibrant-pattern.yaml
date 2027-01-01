@@ -1,0 +1,52 @@
+id: spell.vibrant-pattern
+name: Vibrant Pattern
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: illusion
+  - name: incapacitation
+  - name: manipulate
+  - name: subtle
+  - name: visual
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 10-foot burst
+
+
+      Defense Will; Duration sustained up to 1 minute
+
+
+      You create a pattern of lights that pulses with intensity. Creatures are
+      dazzled while inside the pattern.
+
+
+      In addition, a creature must attempt a Will saving throw if it’s inside
+      the pattern when you cast it, enters the pattern, ends its turn within the
+      pattern, or uses a Seek or Interact action on the pattern. A creature
+      currently blinded by the pattern doesn’t need to attempt new saving
+      throws.
+
+
+      Success The creature is unaffected.
+
+
+      Failure The creature is blinded by the pattern. If it exits the pattern,
+      it can attempt a new save to recover from the blinded condition at the end
+      of each of its turns, to a maximum duration of 1 minute.
+
+
+      Critical Failure The creature is blinded for 1 minute.
+    page: 370
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 370

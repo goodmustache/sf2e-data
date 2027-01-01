@@ -1,0 +1,37 @@
+id: spell.translocate
+name: Translocate
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: teleportation
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet
+
+
+      You instantly transport yourself and any items you’re wearing and holding
+      from your current space to an unoccupied space within range you can see.
+      If this would bring another creature with you—even if you’re carrying it
+      in an extradimensional container—the spell is lost.
+
+
+      Heightened (5th) The range increases to 1 mile. You don’t need to be able
+      to see your destination, as long as you have been there in the past and
+      know its relative location and distance from you. You are then temporarily
+      immune for 1 hour.
+    page: 368
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 368

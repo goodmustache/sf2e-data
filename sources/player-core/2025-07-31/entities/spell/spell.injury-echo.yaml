@@ -1,0 +1,40 @@
+id: spell.injury-echo
+name: Injury Echo
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature
+
+
+      Defense Will
+
+
+      You manifest an injury from the future or past to harm a creature in the
+      present. Choose bludgeoning, piercing, or slashing damage. The target
+      takes 1d8 of the selected damage type with a basic Will save. If the
+      target fails its save and then takes the same type of damage before the
+      end of your next turn, it takes an additional 1d4 persistent bleed damage.
+
+
+      Heightened (+2) The initial damage increases by 1d8, and the persistent
+      damage on a failure increases by 1d4.
+    page: 341
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 341

@@ -1,0 +1,46 @@
+id: spell.glow-up
+name: Glow Up
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: illusion
+  - name: manipulate
+  - name: visual
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 willing creature
+
+
+      Duration 1 hour
+
+
+      You create an illusion that causes the target to appear more charming and
+      genteel to observers. The spell accentuates the target’s appearance,
+      clothing, voice, and mannerisms according to what an observer finds
+      appealing. Held items are unaffected, and any worn item removed from the
+      creature returns to its true appearance.
+
+
+      The target gains a +1 status bonus to Diplomacy checks to Make an
+      Impression and lets the target add its level to Diplomacy checks if
+      untrained. In addition, the target can attempt a Diplomacy check to Gather
+      Information in only 10 minutes. You can Dismiss this spell.
+
+
+      Heightened (+2) The bonus increases by 1, to a maximum of +4 at 7th rank.
+    page: 334
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 334

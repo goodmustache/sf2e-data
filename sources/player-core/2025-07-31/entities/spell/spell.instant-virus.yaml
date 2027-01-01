@@ -1,0 +1,43 @@
+id: spell.instant-virus
+name: Instant Virus
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature with the tech trait
+
+
+      Defense Fortitude
+
+
+      Your touch installs a dangerous self-replicating virus that disrupts a
+      technological creature’s programming. The target must attempt a Fortitude
+      save.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target is glitching 1.
+
+
+      Failure The target is glitching 1 and stunned 1.
+
+
+      Critical Failure The target is glitching 2 and stunned 2.
+    page: 341
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 341

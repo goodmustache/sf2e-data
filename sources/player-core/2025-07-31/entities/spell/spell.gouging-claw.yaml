@@ -1,0 +1,42 @@
+id: spell.gouging-claw
+name: Gouging Claw
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: attack
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+  - name: morph
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Defense AC
+
+
+      You temporarily morph your limb into a clawed appendage. Make a melee
+      spell attack roll against your target’s AC. If you hit, you deal your
+      choice of 2d6 slashing damage or 2d6 piercing damage, plus 2 persistent
+      bleed damage. On a critical success, you deal double damage and double
+      bleed damage.
+
+
+      Heightened (+1) The damage increases by 1d6 and the persistent bleed
+      damage increases by 1.
+    page: 334
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 334

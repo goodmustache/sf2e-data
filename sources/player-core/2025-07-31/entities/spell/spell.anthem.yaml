@@ -1,0 +1,33 @@
+id: spell.anthem
+name: Anthem
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: focus
+  - name: manipulate
+  - name: mental
+  - name: mystic
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 60-foot emanation
+
+
+      Duration sustained up to 1 minute
+
+
+      All bonded creatures in the area gain a +1 status bonus to attack rolls
+      and damage rolls, and also gain a +1 status bonus to saves against effects
+      that cause fascinated or confused.
+    page: 376
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 376
+automation: AUTOMATION_NONE

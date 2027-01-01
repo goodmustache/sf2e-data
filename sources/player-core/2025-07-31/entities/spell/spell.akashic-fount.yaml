@@ -1,0 +1,32 @@
+id: spell.akashic-fount
+name: Akashic Fount
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: focus
+  - name: manipulate
+  - name: mystic
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Target 1 bonded creature
+
+
+      Duration 1 minute
+
+
+      You open the target’s mind to the Akashic Record to draw in feelings,
+      memories, and knowledge contained within that astral repository. Choose
+      one Lore skill. The target temporarily gains the same proficiency rank in
+      that skill as your proficiency rank in Occultism.
+    page: 375
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 375
+automation: AUTOMATION_NONE

@@ -1,0 +1,32 @@
+id: spell.reorient
+name: Reorient
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  cantrip: true
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      The target loses the off-guard condition if it has it. The target becomes
+      immune to the off-guard condition until the start of your next turn, even
+      if the condition would be circumstantially applied, such as by being
+      flanked or prone. The target is then immune to reorient for 10 minutes.
+    page: 355
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 355

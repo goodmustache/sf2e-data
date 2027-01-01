@@ -1,0 +1,39 @@
+id: spell.quantum-analysis
+name: Quantum Analysis
+spell:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: fortune
+  - name: mental
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration sustained up to 1 minute
+
+
+      Creatures you target during this spell’s duration can’t benefit from
+      circumstance bonuses to AC due to cover against your attacks. You also
+      ignore circumstance penalties to the attack roll and any flat check
+      required due to the creature being concealed, hidden, or behind cover. You
+      can cast spells that target creatures within your quantum field even if
+      you don’t have line of sight to them.
+
+
+      The first time after casting this spell when you make an attack roll
+      against a creature within your quantum field during quantum analysis’
+      duration, you roll twice and use the better result. This effect has the
+      fortune trait.
+    page: 378
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 378
+automation: AUTOMATION_NONE

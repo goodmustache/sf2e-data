@@ -1,0 +1,54 @@
+id: spell.divine-decree
+name: Divine Decree
+spell:
+  rank: 7
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: sanctified
+  - name: spirit
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Traditions divine
+
+
+      Area 40-foot emanation
+
+
+      Defense Fortitude; Duration varies
+
+
+      You deal 7d10 spirit damage to your enemies in the area; each enemy must
+      attempt a Fortitude save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is enfeebled 2 for 1 minute.
+
+
+      Critical Failure The creature takes double damage and is enfeebled 2 for 1
+      minute. If you’re on your home plane and the creature is not, the creature
+      is sent back to its home plane. A creature of 10th level or lower must
+      also succeed at a Will save or be paralyzed for 1 minute; if it critically
+      fails, it dies (this is a death effect).
+
+
+      Heightened (+1) The damage increases by 1d10, and the level of creatures
+      that must attempt a second save on a critical failure increases by 2.
+    page: 325
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  printedIn: pathfinder-player-core
+  page: 325

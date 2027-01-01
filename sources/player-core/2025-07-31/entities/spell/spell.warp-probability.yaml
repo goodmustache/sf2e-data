@@ -1,0 +1,26 @@
+id: spell.warp-probability
+name: Warp Probability
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: fortune
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger You fail an attack roll or saving throw.
+
+
+      Reroll the failed check and take the better result.
+    page: 377
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 377
+automation: AUTOMATION_NONE

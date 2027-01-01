@@ -1,0 +1,47 @@
+id: spell.warp-presence
+name: Warp Presence
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger An enemy targets you with a Strike or spell attack.
+
+
+      Range 120 feet; Target the triggering enemy
+
+
+      Defense Will; Duration varies
+
+
+      Your presence flickers in the target’s mind as though you had disappeared.
+      The triggering creature attempts a Will save.
+
+
+      Success You become concealed against that creature’s attacks for 1 round,
+      including the triggering attack. If you were already concealed, you become
+      undetected instead.
+
+
+      Failure The triggering attack misses. You are undetected to the triggering
+      creature for 1 round. If you use a hostile action, this effect ends after
+      that hostile action is completed.
+
+
+      Critical Failure The triggering attack misses. You are undetected to that
+      creature for 1 minute. If you use a hostile action, this effect ends after
+      that hostile action is completed.
+    page: 379
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 379
+automation: AUTOMATION_NONE

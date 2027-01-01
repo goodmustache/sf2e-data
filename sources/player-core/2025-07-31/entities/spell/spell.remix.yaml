@@ -1,0 +1,35 @@
+id: spell.remix
+name: Remix
+spell:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: focus
+  - name: manipulate
+  - name: mental
+  - name: mystic
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Target 1 bonded creature
+
+
+      Duration sustained up to 1 minute
+
+
+      The target becomes quickened and can use the extra action to Interact,
+      Stride, or Step.
+
+
+      Heightened (7th) You can target up to 6 bonded creatures.
+    page: 376
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 376
+automation: AUTOMATION_NONE

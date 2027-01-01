@@ -1,0 +1,27 @@
+id: spell.fleet-step
+name: Fleet Step
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 minute
+
+
+      You gain a +30-foot status bonus to your Speed.
+    page: 332
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 332

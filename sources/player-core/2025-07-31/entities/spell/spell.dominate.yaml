@@ -1,0 +1,54 @@
+id: spell.dominate
+name: Dominate
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: incapacitation
+  - name: manipulate
+  - name: mental
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Will; Duration until your next daily preparations
+
+
+      You take command of the target, forcing it to obey you. If you issue an
+      obviously self-destructive order, the target doesn’t act until you issue a
+      new order. The effect depends on its Will save.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target is stunned 1 as it fights off your commands.
+
+
+      Failure You control the target. It gains the controlled condition, but it
+      can attempt a Will save at the end of each of its turns. On a success, the
+      spell ends.
+
+
+      Critical Failure As a failure, but the target receives a new save only if
+      you give it a new order that is against its nature, such as killing its
+      allies.
+
+
+      Heightened (10th) The duration is unlimited.
+    page: 326
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 326

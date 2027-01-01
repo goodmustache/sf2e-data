@@ -1,0 +1,38 @@
+id: spell.wrathful-storm
+name: Wrathful Storm
+spell:
+  rank: 9
+  traditions:
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: air
+  - name: cold
+  - name: concentrate
+  - name: electricity
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Range 800 feet; Area 400-foot burst
+
+      Duration sustained up to 1 minute
+
+      A massive storm cloud forms in the air above the area, spreading rain and gales. The wind imposes a –4 circumstance penalty to physical ranged attacks. The air in the area is greater difficult terrain for flying creatures. When you Cast this Spell and the first time each round you Sustain it on subsequent rounds, you can choose one of the following storm effects. You can’t choose the same effect twice in a row.
+
+      - Blizzard The driving snow deals 4d8 cold damage to each creature in or below the storm with no save. Everything in or beneath the cloud is concealed by driving snow and any ground is difficult terrain.
+      - Hail Each creature in or below the storm takes 4d10 bludgeoning damage with a basic Fortitude save.
+      - Lightning Choose up to 10 creatures in or below the storm to be struck by lightning. Each of them takes 7d6 electricity damage with a basic Reflex save.
+      - Tornado A roughly cylindrical whirlwind appears in or below the cloud in a 30-foot radius. Each creature in the whirlwind is thrown 40 feet upward.
+
+      Heightened (10th) The range increases to 2,000 feet and the cloud is a 1,000-foot burst.
+    page: 369
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  printedIn: pathfinder-player-core
+  page: 369

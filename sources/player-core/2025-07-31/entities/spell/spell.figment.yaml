@@ -1,0 +1,41 @@
+id: spell.figment
+name: Figment
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: illusion
+  - name: manipulate
+  - name: subtle
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration sustained
+
+
+      You create a simple illusory sound or vision. A sound adds the auditory
+      trait to the spell and the sound can’t include intelligible words or
+      elaborate music. A vision adds the visual trait, can be no larger than a
+      5-foot cube, and is clearly crude and lacking detail if viewed from within
+      15 feet. When you Cast or Sustain the Spell, you can attempt to Create a
+      Diversion with the illusion, gaining a +2 circumstance bonus to your
+      Deception check. If the attempt fails against a creature, that creature
+      disbelieves the figment.
+    page: 332
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 332

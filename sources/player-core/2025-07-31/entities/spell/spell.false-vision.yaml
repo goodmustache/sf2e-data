@@ -1,0 +1,38 @@
+id: spell.false-vision
+name: False Vision
+spell:
+  rank: 5
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: illusion
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Area 100-foot burst
+
+
+      Duration until your next daily preparations
+
+
+      You create a false image that fools any attempts to scry on an area. Any
+      scrying spell sees, hears, smells, and otherwise detects whatever you wish
+      within the area, rather than what is actually in the area. You can Sustain
+      the spell each round to change the illusion as you desire, including
+      playing out a complex scene. If the scrying spell is of a higher rank than
+      false vision, the scryer can attempt a Perception check to disbelieve the
+      illusion, though even if they’re successful, they can’t learn what’s truly
+      going on in the area.
+    page: 331
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 331

@@ -1,0 +1,48 @@
+id: spell.divine-wrath
+name: Divine Wrath
+spell:
+  rank: 4
+  traditions:
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: sanctified
+  - name: spirit
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 20-foot burst
+
+
+      Defense Fortitude
+
+
+      You deal 4d10 spirit damage to enemies in the area, depending on their
+      Fortitude save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is sickened 1.
+
+
+      Critical Failure The creature takes full damage and is sickened 2; while
+      it’s sickened, it’s also slowed 1.
+
+
+      Heightened (+1) The damage increases by 1d10.
+    page: 326
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 326

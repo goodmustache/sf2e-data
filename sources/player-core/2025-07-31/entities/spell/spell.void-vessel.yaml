@@ -1,0 +1,33 @@
+id: spell.void-vessel
+name: Void Vessel
+spell:
+  rank: 8
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets you and up to 10 willing creatures
+
+
+      Duration 8 hours
+
+
+      You grant creatures the ability to survive in a vacuum. Targeted creatures
+      gain the cosmic trait and sprout wings of shimmering energy that grant a
+      fly Speed of 30 feet. The wings function only in a vacuum.
+    page: 371
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 371

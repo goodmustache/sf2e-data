@@ -1,0 +1,39 @@
+id: spell.vitality-lash
+name: Vitality Lash
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature that is undead or otherwise has void
+      healing
+
+
+      Defense Fortitude
+
+
+      You deal 2d6 vitality damage with a basic Fortitude save. If the creature
+      critically fails the save, it’s also enfeebled 1 until the start of your
+      next turn.
+
+
+      Heightened (+1) The damage increases by 1d6.
+    page: 370
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 370

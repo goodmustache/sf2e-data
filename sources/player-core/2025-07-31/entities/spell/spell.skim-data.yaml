@@ -1,0 +1,37 @@
+id: spell.skim-data
+name: Skim Data
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets one dataset contained within a touched object
+
+
+      You touch one object and concentrate on a dataset contained within it,
+      such as a story, message, file, infosphere site, audio recording, or
+      video. You understand the gist of the dataset and can quickly locate the
+      most relevant pages or sections to your search. If the dataset is written
+      or otherwise communicated in a language you don’t know, or you attempt to
+      gain information from a computer you don’t have access to (such as one
+      with a password you don’t know), the spell fails.
+
+
+      If you Cast this Spell as part of a Research activity (GM Core 212), you
+      treat a critical failure as a failure instead.
+    page: 360
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 360

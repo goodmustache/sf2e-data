@@ -1,0 +1,54 @@
+id: spell.void-scour
+name: Void Scour
+spell:
+  rank: 7
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: darkness
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 60-foot burst
+
+
+      Defense Reflex
+
+
+      A well of desolate darkness scours all life, dealing 10d10 void damage to
+      all living creatures in the area. Each creature in the area must attempt a
+      Reflex save. If void scour overlaps with an area of magical light or
+      affects a creature affected by magical light, void scour attempts to
+      counteract the light effect.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and 1d6 persistent void damage, and
+      becomes drained 1.
+
+
+      Critical Failure The creature takes double damage and 2d6 persistent void
+      damage, and becomes drained 2.
+
+
+      Heightened (+1) Increase the initial void damage by 2d10. The persistent
+      void damage increases by 1d6 on a failure, or by 2d6 on critical failure.
+    page: 370
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 370

@@ -1,0 +1,40 @@
+id: spell.chrono-push
+name: Chrono Push
+spell:
+  rank: 5
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attack
+  - name: concentrate
+  - name: force
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Targets 1 creature
+
+
+      Defense AC and basic Reflex
+
+
+      You push a creature across the battlefield so hard it slides through time.
+      Make a ranged spell attack. On a hit, you knock the target back 15 feet in
+      a straight line (30 feet on a critical hit). If the pushed creature makes
+      contact with a solid barrier or another creature, its movement ends. At
+      the end of this movement, the creature reenters the flow of time with a
+      burst of temporal energy. The target and creatures now adjacent to the
+      target take 7d8 force damage with a basic Reflex save.
+
+
+      Heightened (+1) The force damage increases by 1d8.
+    page: 321
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 321
+automation: AUTOMATION_NONE

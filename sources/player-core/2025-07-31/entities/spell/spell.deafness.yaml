@@ -1,0 +1,45 @@
+id: spell.deafness
+name: Deafness
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Fortitude
+
+
+      The target loses its hearing. It must attempt a Fortitude save, and it is
+      then temporarily immune for 1 minute.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target is deafened for 1 round.
+
+
+      Failure The target is deafened for 10 minutes.
+
+
+      Critical Failure The target is deafened permanently.
+    page: 324
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

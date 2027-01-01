@@ -1,0 +1,55 @@
+id: spell.howl
+name: Howl
+spell:
+  rank: 7
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+  - name: sonic
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 30-foot emanation
+
+
+      Defense Will
+
+
+      You let out a powerful ululation full of psychic resonance that compels
+      others who hear it to join in. You deal 7d12 sonic damage and 1d8
+      persistent mental damage to other creatures who can hear within the area.
+      Targets must attempt a Will save. The persistent mental damage a creature
+      takes from this spell increases by 1d8 if at least one other creature is
+      howling. A howling creature can’t use auditory actions or cast spells
+      except for those with the subtle trait for 1 round. Calculate the
+      persistent damage after all creatures attempt their saves.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target takes half damage and no persistent mental damage.
+
+
+      Failure The target takes full damage, persistent mental damage, and is
+      compelled to howl as long as it takes persistent mental damage.
+
+
+      Critical Failure As failure, but the target takes double the initial and
+      persistent damage.
+    page: 337
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 337

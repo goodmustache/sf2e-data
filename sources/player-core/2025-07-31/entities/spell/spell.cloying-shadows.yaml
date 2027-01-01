@@ -1,0 +1,46 @@
+id: spell.cloying-shadows
+name: Cloying Shadows
+spell:
+  rank: 4
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: focus
+  - name: manipulate
+  - name: mystic
+  - name: shadow
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 10-foot burst
+
+
+      Defense Fortitude
+
+
+      You command creatures’ shadows to writhe and write and rebel against their
+      owners. Each creature in the area takes 6d6 cold damage.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target takes half damage.
+
+
+      Failure The target takes full damage and is sickened 1.
+
+
+      Critical Failure The target takes double damage and is sickened 2.
+
+
+      Heightened (+1) The cold damage increases by 2d6.
+    page: 376
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 376
+automation: AUTOMATION_NONE

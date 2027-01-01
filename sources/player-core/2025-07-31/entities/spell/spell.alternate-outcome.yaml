@@ -1,0 +1,31 @@
+id: spell.alternate-outcome
+name: Alternate Outcome
+spell:
+  rank: 4
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: misfortune
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger A creature in your quantum field would succeed (but not critically
+      succeed) a saving throw.
+
+
+      Range within your quantum field; Targets the triggering creature
+
+
+      The target must reroll the triggering saving throw and use the worse
+      result.
+    page: 377
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 377
+automation: AUTOMATION_NONE

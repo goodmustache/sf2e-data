@@ -1,0 +1,39 @@
+id: spell.environmental-endurance
+name: Environmental Endurance
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing creature
+
+
+      Duration until your next daily preparations
+
+
+      Choose severe cold or heat. The target is protected from the temperature
+      you chose (but not extreme cold or heat).
+
+
+      Heightened (3rd) The target is protected from severe cold and severe heat.
+
+
+      Heightened (5th) The target is protected from severe cold, severe heat,
+      extreme cold, and extreme heat.
+    page: 330
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 330

@@ -1,0 +1,34 @@
+id: spell.vital-rebirth
+name: Vital Rebirth
+spell:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: focus
+  - name: manipulate
+  - name: mystic
+  - name: vitality
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger A bonded creature within range would die.
+
+
+      Range 60 feet; Target the triggering creature
+
+
+      Your network catches the soul of a bonded creature before it departs and
+      forcefully resuscitates their body with a jolt of energy. You prevent the
+      target from dying and Transfer Vitality to the triggering ally. The target
+      becomes immune to vital rebirth for 24 hours. Vital rebirth has no effect
+      if the triggering effect was disintegrate, promession, or a death effect.
+      You must have at least 1 Hit Point in your vitality network to cast this
+      spell.
+    page: 376
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 376
+automation: AUTOMATION_NONE

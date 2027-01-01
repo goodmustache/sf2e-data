@@ -1,0 +1,38 @@
+id: spell.overheat
+name: Overheat
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: fire
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature
+
+
+      Defense basic Reflex
+
+
+      You vent heat toward a nearby target. You deal 2d6 fire damage to the
+      target. On a failed save, the target’s held equipment becomes hot to the
+      touch for the next round. Unless the target drops its currently held
+      equipment at the start of its turn, it takes 3 fire damage.
+
+
+      Heightened (+1) The damage increases by 2d6. Increase the damage of
+      touching affected objects by 3.
+    page: 348
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 348

@@ -1,0 +1,44 @@
+id: spell.wild-bond
+name: Wild Bond
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: focus
+  - name: manipulate
+  - name: mystic
+  - name: polymorph
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Range 30 feet; Targets 1 willing bonded creature
+
+      Duration 1 minute
+
+      You tap into the Universal code to infuse the target with the essence of another living creature and grant them one of the following abilities:
+
+      - A burrow Speed of 15 feet
+      - A climb Speed of 20 feet
+      - A fly Speed of 20 feet
+      - A swim Speed of 25 feet
+      - A Speed of 40 feet
+      - A jaw unarmed attack that deals 1d8 piercing damage
+      - A claw unarmed attack that deals 1d6 slashing damage and has the agile and finesse traits
+      - Darkvision
+
+      Heightened (3rd) The damage dealt by the attacks increases to 2 dice.
+
+      Heightened (5th) Increase the number of targets to 5 targets. The damage dealt by the attacks increases to 2 dice.
+
+      Heightened (6th) Increase the number of targets to 5 targets. The damage dealt by the attacks increases to 3 dice.
+
+      Heightened (9th) Increase the number of targets to 5 targets. The damage dealt by the attacks increases to 4 dice.
+    page: 377
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 377
+automation: AUTOMATION_NONE

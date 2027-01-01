@@ -1,0 +1,50 @@
+id: spell.telekinetic-tantrum
+name: Telekinetic Tantrum
+spell:
+  rank: 9
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: attack
+  - name: concentrate
+  - name: force
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 100-foot burst
+
+
+      Defense see text; Duration sustained up to 1 minute
+
+
+      You launch a barrage of powerful psychokinetic energy that overpowers
+      creatures, hurls objects, and deals damage. When you Cast this Spell and
+      the first time each round you Sustain the spell, you can choose one of the
+      following effects. You can’t choose the same effect twice in a row.
+
+
+      - Back Off! You hurl up to 15 objects or creatures up to 40 feet in any
+      direction (including up or down). You can hurl up to a total weight of 40
+      Bulk per creature or object. Creatures take bludgeoning damage based on
+      the distance they moved and land prone, as though they’d taken falling
+      damage. Creatures that succeed on a Fortitude save against the spell avoid
+      being moved.
+
+      - Hard Rain You pummel all creatures in the area with debris and objects
+      in the area, dealing 5d10 bludgeoning damage with a basic Reflex save.
+
+      - Psychokinetic Slam Your psychokinetic storm slams into all creatures in
+      the area. Make a ranged spell attack roll. All targets you hit take 7d6
+      force damage and are stunned 1.
+    page: 367
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 367

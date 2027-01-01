@@ -1,0 +1,36 @@
+id: spell.veil-of-privacy
+name: Veil of Privacy
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature or object
+
+
+      Duration 8 hours
+
+
+      You erect protective wards that make the target difficult to detect via
+      magic. Veil of privacy attempts to counteract all detection, revelation,
+      and scrying effects used against the target or the target’s gear
+      throughout the duration, counting cantrips as 1st-rank spells for this
+      purpose. Successfully counteracting a spell that targets an area or
+      multiple targets negates the effects for only veil of privacy’s target.
+    page: 369
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 369

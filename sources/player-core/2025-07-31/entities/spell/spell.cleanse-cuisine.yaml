@@ -1,0 +1,36 @@
+id: spell.cleanse-cuisine
+name: Cleanse Cuisine
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 10 feet; Area 1 cubic foot
+
+
+      You transform all food and beverages in the area into delicious fare,
+      changing water into wine or another fine beverage, or enhancing the food’s
+      taste and ingredients to make it a gourmet treat. You can also choose to
+      remove all toxins and contaminations from the food. This spell doesn’t
+      prevent future contamination, natural decay, or spoilage, nor does it make
+      the food any more nutritious.
+
+
+      Heightened (+2) Add another cubic foot to the area, which must be
+      contiguous with the rest.
+    page: 321
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 321
+automation: AUTOMATION_NONE

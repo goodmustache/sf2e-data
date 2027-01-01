@@ -1,0 +1,44 @@
+id: spell.hydraulic-push
+name: Hydraulic Push
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attack
+  - name: concentrate
+  - name: manipulate
+  - name: water
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature or unattended object
+
+
+      Defense AC
+
+
+      You call forth a powerful blast of pressurized water that bludgeons the
+      target and knocks it back. Make a ranged spell attack roll.
+
+
+      Critical Success The target takes 6d6 bludgeoning damage and is knocked
+      back 10 feet.
+
+
+      Success The target takes 3d6 bludgeoning damage and is knocked back 5
+      feet.
+
+
+      Heightened (+1) The bludgeoning damage increases by 2d6.
+    page: 338
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 338

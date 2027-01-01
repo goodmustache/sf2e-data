@@ -1,0 +1,43 @@
+id: spell.subjective-reality
+name: Subjective Reality
+spell:
+  rank: 5
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Targets 1 creature or object
+
+
+      Duration sustained up to 1 minute
+
+
+      You alter your perceptions to convince yourself that another creature or
+      object is an illusion. Choose one object or creature you can perceive
+      within range. For you, the target becomes transparent and doesn’t create
+      sound, smell, or other sensory output. You can move through the target,
+      and the target can move through you. You gain resistance to all damage
+      originating from the target equal to your level. If you are targeted by or
+      are in the area of one of the target’s abilities or effects, the target
+      must succeed at a DC 5 flat check, and if it fails, you’re unaffected by
+      the ability or effect. You’re immune to all of the target’s auditory,
+      linguistic, and scent-based attacks and effects. Your attacks deal no
+      damage to the target, and the target is immune to your spells and other
+      effects. You and the target can affect one another indirectly, such as
+      through a Strike from a minion or through the environment affected by a
+      witchwarper’s quantum field. When this spell ends, the target becomes
+      immune to subjective reality for 24 hours.
+    page: 363
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 363

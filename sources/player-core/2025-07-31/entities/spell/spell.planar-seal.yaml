@@ -1,0 +1,35 @@
+id: spell.planar-seal
+name: Planar Seal
+spell:
+  rank: 7
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 60-foot burst
+
+
+      Duration until your next daily preparations
+
+
+      You create a visible magical barrier that attempts to counteract
+      teleportation effects and planar travel into or out of the area, including
+      items that allow access to extradimensional spaces. Planar seal tries to
+      counteract any attempt to summon a creature into the area but doesn’t stop
+      the creature from departing when the summoning ends.
+    page: 352
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 352

@@ -1,0 +1,48 @@
+id: spell.implant-data
+name: Implant Data
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 computer
+
+
+      Duration 1 day
+
+
+      You reprogram a computer or device to display a chosen piece of data when
+      accessed. You can implant up to one piece of data per spell rank. A piece
+      of data can be a simple fact, such as a creature or object’s location or
+      physical description; an image of a creature or object; or a simple
+      statement of no more than 300 characters. When the target computer or
+      device is accessed, this implanted data is the first data the accessing
+      creature gains, regardless of what data the creature is looking for.
+      Implanted data doesn’t prevent a creature from accessing other information
+      stored on a device, change how the device functions, or otherwise inhibit
+      the device from functioning. If this spell’s duration ends before a
+      creature accesses the implanted data, the information vanishes.
+
+
+      Heightened (3rd) The duration is one year.
+
+
+      Heightened (6th) The duration is unlimited.
+    page: 340
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 340

@@ -1,0 +1,41 @@
+id: spell.wall-of-wind
+name: Wall of Wind
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: air
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Range 120 feet
+
+      Duration 1 minute
+
+      You create a barrier of gusting winds that hinders anything moving through it. The wall of swirling winds is 5 feet thick, 60 feet long, and 30 feet high. The wall stands vertically, but you can shape its path. Though the wall of wind distorts the air, it does not hamper sight. The wall has the following effects.
+
+      - Ammunition from physical ranged attacks—such as bolts, bullets, grenades, and other objects of similar size—can’t pass through the wall. Attacks with bigger ranged weapons, such as singing spears, take a –2 circumstance penalty to their attack rolls if their paths pass through the wall. Massive ranged weapons and spell effects that don’t create physical objects pass through the wall with no penalty.
+      - The wall is difficult terrain to creatures attempting to move overland through it. Gases, including creatures in vapor form, can’t pass through the wall.
+      - A creature that attempts to fly through the wall using a move action must attempt a Fortitude save.
+
+        Critical Success The creature can move through the wall normally this turn.
+
+        Success The flying creature can move through the wall this turn, but the wall is difficult terrain.
+
+        Failure The wall stops the movement of the flying creature, and any remaining movement from its current action is wasted.
+
+        Critical Failure As failure, and the creature is pushed 10 feet away from the wall.
+    page: 373
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 373

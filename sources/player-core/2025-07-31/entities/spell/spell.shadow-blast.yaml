@@ -1,0 +1,38 @@
+id: spell.shadow-blast
+name: Shadow Blast
+spell:
+  rank: 5
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: shadow
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range varies; Area varies
+
+
+      Defense basic Reflex or Will (target’s choice)
+
+
+      You shape the shadow substance of the Netherworld into a blast. Choose
+      acid, bludgeoning, cold, electricity, fire, force, piercing, slashing,
+      sonic, or spirit damage, and choose a 30-foot cone, a 15-foot burst within
+      120 feet, or a 50-foot line. The blast deals 6d8 damage of the type you
+      chose to each creature in the area.
+
+
+      Heightened (+1) The damage increases by 1d8.
+    page: 357
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 357

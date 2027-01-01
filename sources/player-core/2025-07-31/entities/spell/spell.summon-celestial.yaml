@@ -1,0 +1,36 @@
+id: spell.summon-celestial
+name: Summon Celestial
+spell:
+  rank: 5
+  traditions:
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: holy
+  - name: manipulate
+  - name: summon
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration sustained up to 1 minute
+
+
+      You summon a creature that has the celestial trait and whose level is 5 or
+      lower to fight for you. The GM might determine your deity restricts the
+      specific types of celestials you can summon in certain cases.
+
+
+      Heightened As listed in the summon trait (page 370).
+    page: 364
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 364

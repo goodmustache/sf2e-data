@@ -1,0 +1,31 @@
+id: spell.one-with-stone
+name: One with Stone
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: earth
+  - name: manipulate
+  - name: polymorph
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 10 minutes or 8 hours
+
+
+      You can either transform into a stone or merge with stone. This spell has
+      the same effects as one with plants, but lets you merge with or turn into
+      stone. A stone you turn into has AC 23. You can Dismiss this spell.
+    page: 348
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 348

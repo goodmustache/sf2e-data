@@ -1,0 +1,39 @@
+id: spell.divine-lance
+name: Divine Lance
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: attack
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+  - name: sanctified
+  - name: spirit
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature
+
+
+      Defense AC
+
+
+      You unleash a beam of divine energy. Make a ranged spell attack against
+      the target’s AC. On a hit, the target takes 2d4 spirit damage (double
+      damage on a critical hit).
+
+
+      Heightened (+1) The damage increases by 1d4.
+    page: 326
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 326

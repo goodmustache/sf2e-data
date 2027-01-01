@@ -1,0 +1,44 @@
+id: spell.vampiric-exsanguination
+name: Vampiric Exsanguination
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: death
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 30-foot cone
+
+
+      Defense basic Fortitude
+
+
+      You draw in the blood and life force of other creatures through your
+      outstretched arms. You deal 12d6 void damage to living creatures in the
+      area with a basic Fortitude save.
+
+
+      You gain temporary Hit Points equal to half the damage a single creature
+      takes from this spell; calculate these temporary Hit Points using the
+      creature that took the most damage. You lose any remaining temporary Hit
+      Points after 1 minute.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 369
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 369

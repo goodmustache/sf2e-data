@@ -1,0 +1,35 @@
+id: spell.pinpoint
+name: Pinpoint
+spell:
+  rank: 8
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: detection
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range unlimited; Targets 1 creature or object
+
+
+      You learn the name of the target’s exact location (including the building,
+      community, and country) and plane of existence. You can target a creature
+      only if you’ve seen it in person, have one of its significant belongings,
+      or have a piece of its body, such as a lock of hair. To target an object,
+      you must have touched it or have a fragment of it. Pinpoint automatically
+      overcomes protections against detection effects of lower rank than this
+      spell, even if they would normally have a chance to block it.
+    page: 351
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 351

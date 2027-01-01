@@ -1,0 +1,56 @@
+id: spell.elemental-weapon
+name: Elemental Weapon
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: focus
+  - name: manipulate
+  - name: mystic
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Target 1 willing bonded creature
+
+
+      Duration 10 minutes
+
+
+      You create an advanced, martial, or simple weapon out of elemental energy
+      that materializes in the hands of a bonded creature. Select an elemental
+      trait for the created weapon: air, earth, fire, metal, water, or wood. The
+      weapon is tactical grade and comes fully charged and loaded with basic
+      ammunition. It cannot be made of any special materials.
+
+
+      The weapon has one fewer upgrade slot but can be upgraded with any
+      upgrades you hold in your hands as a locus when casting this spell, which
+      become inert until the spell ends. The weapon deals damage as normal plus
+      1d4 additional damage based on the chosen trait: electricity for air,
+      bludgeoning for earth, fire for fire, acid for metal, cold for water, or
+      poison for wood.
+
+
+      Heightened (2nd) You can create an advanced weapon.
+
+
+      Heightened (5th) You can create a superior weapon.
+
+
+      Heightened (6th) You can create an elite weapon.
+
+
+      Heightened (8th) You can create an ultimate weapon.
+
+
+      Heightened (9th) You can create a paragon weapon.
+    page: 375
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 375
+automation: AUTOMATION_NONE

@@ -1,0 +1,51 @@
+id: spell.grease
+name: Grease
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Area 4 contiguous 5-foot squares or Targets 1 object of 1
+      Bulk or less
+
+
+      Duration 1 minute
+
+
+      You conjure grease, choosing an area or target.
+
+
+      - Area All solid ground in the area is covered with grease. Each creature
+      standing on the greasy surface must succeed at a Reflex save or an
+      Acrobatics check against your spell DC or fall prone. Creatures using an
+      action to move onto the greasy surface during the spell’s duration must
+      attempt either a Reflex save or an Acrobatics check to Balance. A creature
+      that Steps or Crawls doesn’t have to attempt a check or save.
+
+
+      - Target If you Cast the Spell on an unattended object, anyone trying to
+      pick up the object must succeed at an Acrobatics check or Reflex save
+      against your spell DC to do so. If you target an attended object, the
+      creature that has the object must attempt an Acrobatics check or Reflex
+      save. On a failure, the holder or wielder takes a –2 circumstance penalty
+      to all checks that involve using the object; on a critical failure, the
+      holder or wielder releases the item. The object lands in an adjacent
+      square of the GM’s choice. If you Cast this Spell on a worn object, the
+      wearer gains a +2 circumstance bonus to Fortitude saves against attempts
+      to grapple them.
+    page: 335
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 335

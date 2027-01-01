@@ -1,0 +1,44 @@
+id: spell.falling-stars
+name: Falling Stars
+spell:
+  rank: 9
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area four 40-foot bursts
+
+
+      Defense basic Reflex
+
+
+      You reach into the skies and call down an array of falling stars that
+      explode upon colliding with the ground. Choose for the falling stars to be
+      airbursts (sonic), asteroids (fire), comets (cold), or plasma
+      (electricity). The spell gains the trait of the falling star type you
+      chose. The four stars’ central 10-foot bursts can’t overlap. Each falling
+      star deals 6d10 bludgeoning damage to each creature in the 10-foot burst
+      at the center of its area of effect before exploding, dealing 14d6 energy
+      damage of the type you chose to each creature in its 40-foot burst. A
+      creature in any of the areas attempts one basic Reflex save against the
+      spell no matter how many overlapping explosions it’s caught in and can
+      take each type of damage only once.
+
+
+      Heightened (+1) The bludgeoning damage increases by 1d10, and the energy
+      damage increases by 2d6.
+    page: 331
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 331

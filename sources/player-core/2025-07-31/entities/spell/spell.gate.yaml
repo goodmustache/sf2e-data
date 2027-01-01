@@ -1,0 +1,39 @@
+id: spell.gate
+name: Gate
+spell:
+  rank: 10
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: teleportation
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet
+
+
+      Duration sustained up to 1 minute
+
+
+      You tear open a rift to another plane, creating a portal that creatures
+      can travel through in either direction. This portal is vertical and
+      circular, with a radius of 40 feet. The portal appears at a location of
+      your choice on the destination plane, assuming you have a clear idea of
+      both the destination’s location on the plane and what the destination
+      looks like. If you attempt to create a gate into or out of the realm of a
+      deity or another similarly powerful being, that being can prevent the gate
+      from forming.
+    page: 333
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 333

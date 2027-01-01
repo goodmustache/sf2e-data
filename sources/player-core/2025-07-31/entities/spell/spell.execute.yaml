@@ -1,0 +1,38 @@
+id: spell.execute
+name: Execute
+spell:
+  rank: 7
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: death
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense basic Fortitude
+
+
+      The target takes 70 void damage with a basic Fortitude save. If the target
+      is undead or otherwise has void healing, the spell loses the death and
+      void traits and gains the vitality trait, and the target takes 70 vitality
+      damage with a basic Fortitude save.
+
+
+      Heightened (+1) The damage increases by 10.
+    page: 331
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 331

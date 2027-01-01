@@ -1,0 +1,37 @@
+id: spell.guidance
+name: Guidance
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Duration until the start of your next turn
+
+
+      You ask for the guidance of supernatural entities, granting the target a
+      +1 status bonus to one attack roll, Perception check, saving throw, or
+      skill check the target attempts before the duration ends. The target
+      chooses which roll to use the bonus on before rolling. If the target uses
+      the bonus, the spell ends. Either way, the target is then temporarily
+      immune for 1 hour.
+    page: 335
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 335

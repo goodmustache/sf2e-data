@@ -1,0 +1,36 @@
+id: spell.summon-monitor
+name: Summon Monitor
+spell:
+  rank: 5
+  traditions:
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: summon
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration sustained up to 1 minute
+
+
+      You summon a creature that has the monitor trait and whose level is 5 or
+      lower to fight for you. The GM might determine your deity restricts the
+      specific types of monitors you can summon in certain cases. For instance,
+      Urgathoa typically doesn’t allow her followers to summon psychopomps.
+
+
+      Heightened As listed in the summon trait (page 370).
+    page: 365
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 365

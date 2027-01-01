@@ -1,0 +1,49 @@
+id: spell.calm
+name: Calm
+spell:
+  rank: 2
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: incapacitation
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 10-foot burst
+
+
+      Defense Will; Duration sustained up to 1 minute
+
+
+      You forcibly calm creatures in the area, soothing them into a nonviolent
+      state; each creature must attempt a Will save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success Calming urges impose a –1 status penalty to the creature’s attack
+      rolls.
+
+
+      Failure Any emotion effects that would affect the creature are suppressed
+      and the creature can’t use hostile actions. If the target is subject to
+      hostility from any other creature, it ceases to be affected by calm.
+
+
+      Critical Failure As failure, but hostility doesn’t end the effect.
+    page: 319
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 319
+automation: AUTOMATION_NONE

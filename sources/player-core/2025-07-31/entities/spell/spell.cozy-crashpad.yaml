@@ -1,0 +1,45 @@
+id: spell.cozy-crashpad
+name: Cozy Crashpad
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 minute
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: metal
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration 12 hours
+
+
+      You shape a shack 20 feet on each side and 10 feet high. This shack has
+      the structure trait and the same restrictions as magic items that create
+      structures. The walls of the cottage are simple and metal, with small,
+      metal shuttered windows, and it has one metal door. It doesn’t include its
+      own lock, but it has a fastener to which a lock can be applied.
+
+
+      The interior contains three cots, one toilet, and a small stove powered by
+      magic. The interior is lit with a small magical light that you can light
+      or extinguish at will using a Sustain action. The climate inside the shack
+      is comfortable and allows creatures inside it to withstand most hostile
+      weather conditions, but incredible heat or cold, powerful storms, and
+      winds of hurricane force or greater destroy the cottage. Other creatures
+      can freely enter and exit the shack without damaging it, but if you exit
+      the shack, the spell ends. You can Dismiss the spell.
+    page: 322
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 322
+automation: AUTOMATION_NONE

@@ -1,0 +1,44 @@
+id: spell.detect-thoughts
+name: Detect Thoughts
+spell:
+  rank: 2
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 30-foot emanation
+
+
+      Defense Will
+
+
+      You sense the presence of thinking creatures around you. You detect the
+      presence or absence of thoughts from conscious creatures that have
+      Intelligence modifiers of –3 or higher. You can choose to ignore the
+      thoughts of creatures you’re familiar with so they don’t interfere with
+      your detection of other thoughts. The spell can penetrate some barriers,
+      but 3 feet of dirt or wood, 1 foot of stone, 1 inch of metal, a thin sheet
+      of lead, or any force barrier blocks it. Creatures who are immune to
+      mental effects are immune to detection by this spell.
+
+
+      Heightened (4th) You detect the number of thinking minds and whether or
+      not the creatures are telepathic. Creatures with telepathy have louder
+      thoughts than creatures who don’t have telepathy and might be able to
+      sense your intrusion, at the GM’s discretion.
+    page: 325
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 325

@@ -1,0 +1,42 @@
+id: spell.create-food
+name: Create Food
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 hour
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      You create enough food to feed six Medium creatures for a day. This food
+      is bland and unappealing, but it is nourishing. After 1 day, if no one has
+      eaten the food, it decays and becomes inedible. Most Small creatures eat
+      one-quarter as much as a Medium creature (one-sixteenth as much for most
+      Tiny creatures), and most Large creatures eat 10 times as much (100 times
+      as much for Huge creatures and so on).
+
+
+      Heightened (4th) You can feed 12 Medium creatures.
+
+
+      Heightened (6th) You can feed 50 Medium creatures.
+
+
+      Heightened (8th) You can feed 200 Medium creatures.
+    page: 323
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 323
+automation: AUTOMATION_NONE

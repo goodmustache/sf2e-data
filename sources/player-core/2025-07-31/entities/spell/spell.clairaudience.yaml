@@ -1,0 +1,33 @@
+id: spell.clairaudience
+name: Clairaudience
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 minute
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: scrying
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet
+
+
+      Duration 10 minutes
+
+
+      You create an invisible floating ear at a location within range (even if
+      it’s outside your line of sight or line of effect). It can’t move, but you
+      can hear through the ear as if using your normal auditory senses.
+    page: 321
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 321
+automation: AUTOMATION_NONE

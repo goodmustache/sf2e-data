@@ -1,0 +1,39 @@
+id: spell.death-sentence
+name: Death Sentence
+spell:
+  rank: 7
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: death
+  - name: incapacitation
+  - name: spirit
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense basic Will
+
+
+      The target takes 11d10 spirit damage with a basic Will save. On a failure,
+      the creature also believes it's been imprisoned as it awaits punishment
+      and becomes paralyzed for 1 round (or paralyzed for 2 rounds on a critical
+      failure).
+
+
+      Heightened (+1) The damage increases by 1d10.
+    page: 324
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

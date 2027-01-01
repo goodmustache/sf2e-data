@@ -1,0 +1,43 @@
+id: spell.cataclysm
+name: Cataclysm
+spell:
+  rank: 10
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: acid
+  - name: air
+  - name: cold
+  - name: concentrate
+  - name: earth
+  - name: electricity
+  - name: fire
+  - name: manipulate
+  - name: water
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Range 1,000 feet; Area 60-foot burst
+
+      Defense basic Reflex
+
+      The following effects come down upon all creatures in the area. Treat the resistances of creatures in the area as if they were 10 lower for the purpose of determining the cataclysm’s damage. Each creature attempts one basic Reflex save that applies to all five types of damage.
+
+      - Flesh-dissolving acid rain deals 3d10 acid damage.
+      - A roaring earthquake shakes and bludgeons creatures on the ground, dealing 3d10 bludgeoning damage.
+      - A blast of freezing wind deals 3d10 cold damage.
+      - Incredible lightning lashes the area, dealing 3d10 electricity damage.
+      - Beating winds churn across the sky, dealing 3d10 bludgeoning damage to creatures flying in the area.
+      - An instant tsunami sweeps over creatures in the area, dealing 3d10 bludgeoning damage (doubled for creatures swimming in the area).
+      - A massive wildfire burns in a sudden inferno, dealing 3d10 fire damage.
+    page: 320
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 320
+automation: AUTOMATION_NONE

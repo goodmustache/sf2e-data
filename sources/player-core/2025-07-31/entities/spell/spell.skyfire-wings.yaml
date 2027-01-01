@@ -1,0 +1,51 @@
+id: spell.skyfire-wings
+name: Skyfire Wings
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: electricity
+  - name: fire
+  - name: manipulate
+  - name: morph
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 minute
+
+
+      Wings of plasma grow from your body that propel you to soar high above
+      your enemies, or scorch them for getting too close. You gain a fly Speed
+      equal to your Speed or 20 feet, whichever is greater. Your arms (or
+      primary set of arms) turn into wings that can’t hold items or wield
+      weapons. You drop any held equipment in those arms. You gain a wing
+      unarmed attack that deals 1d8 fire damage and has the backswing, reach,
+      and unarmed traits. On a critical hit, a target of your wing attack takes
+      2 persistent electricity damage.
+
+
+      Heightened (5th) Your wings deal 2d8 fire damage and 4 persistent
+      electricity damage on a critical hit. The duration increases to 5 minutes.
+
+
+      Heightened (7th) Your wings deal 3d8 fire damage and 6 persistent
+      electricity damage on a critical hit. The duration increases to 1 hour.
+
+
+      Heightened (9th) Your wings deal 4d8 fire damage and 8 persistent
+      electricity damage on a critical hit. The duration increases to 8 hours.
+    page: 360
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 360

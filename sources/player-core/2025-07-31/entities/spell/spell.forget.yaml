@@ -1,0 +1,42 @@
+id: spell.forget
+name: Forget
+spell:
+  rank: 4
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature or object in your quantum field
+
+
+      Duration 10 minutes
+
+
+      You force creatures to temporarily forget about the target. The target is
+      invisible while within your quantum field, and memories of the target are
+      temporarily erased or rewritten. This makes it undetected to all
+      creatures.
+
+
+      The first time an enemy attempts to locate the target (such as by Seeking)
+      or uses Recall Knowledge to recall information about the target, they take
+      8d8 mental damage with a basic Will save as they suffer painful migraines
+      and mental static while trying to process information about the missing
+      target. On a critical failure the enemy is also confused for 1 round.
+
+
+      Heightened (+1) The damage increases by 2d8.
+    page: 379
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 379
+automation: AUTOMATION_NONE

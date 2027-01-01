@@ -1,0 +1,30 @@
+id: spell.create-water
+name: Create Water
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: water
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 0 feet
+
+
+      As you cup your hands, water begins to flow forth from them. You create 2
+      gallons of water. If no one drinks it, it evaporates after 1 day.
+    page: 323
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 323
+automation: AUTOMATION_NONE

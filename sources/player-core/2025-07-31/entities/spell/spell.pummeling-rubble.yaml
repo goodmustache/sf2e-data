@@ -1,0 +1,49 @@
+id: spell.pummeling-rubble
+name: Pummeling Rubble
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: earth
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 15-foot cone
+
+
+      Defense Reflex
+
+
+      A spray of heavy rocks flies through the air in front of you. The rubble
+      deals 2d4 bludgeoning damage to each creature in the area. Each creature
+      must attempt a Reflex save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is pushed 5 feet away from you.
+
+
+      Critical Failure The creature takes double damage and is pushed 10 feet
+      away from you.
+
+
+      Heightened (+1) The damage increases by 2d4.
+    page: 353
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 353

@@ -1,0 +1,34 @@
+id: spell.protection
+name: Protection
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing creature
+
+
+      Duration 1 minute
+
+
+      The target gains a +1 status bonus to Armor Class and saving throws.
+
+
+      Heightened (3rd) You can choose to have the benefits also affect all your
+      allies in a 10-foot emanation around the target.
+    page: 353
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 353

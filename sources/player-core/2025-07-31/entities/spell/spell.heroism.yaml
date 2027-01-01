@@ -1,0 +1,38 @@
+id: spell.heroism
+name: Heroism
+spell:
+  rank: 3
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration 10 minutes
+
+
+      You unlock the target’s inner heroism, granting it a +1 status bonus to
+      attack rolls, Perception checks, saving throws, and skill checks.
+
+
+      Heightened (6th) The status bonus increases to +2.
+
+
+      Heightened (9th) The status bonus increases to +3.
+    page: 337
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 337

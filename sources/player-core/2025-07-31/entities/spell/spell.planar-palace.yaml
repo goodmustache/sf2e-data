@@ -1,0 +1,54 @@
+id: spell.planar-palace
+name: Planar Palace
+spell:
+  rank: 7
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 minute
+traits:
+  - name: concentrate
+  - name: extradimensional
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration until your next daily preparations
+
+
+      You grow an extradimensional demiplane consisting of a spacious dwelling
+      with a single entrance. The entrance connects to the plane where you Cast
+      the Spell, appearing anywhere within the spell’s range as a faint,
+      shimmering, vertical rectangle 5 feet wide and 10 feet high. You designate
+      who can enter when you Cast the Spell. Once inside, you can shut the
+      entrance, making it invisible. You and the creatures you designated can
+      reopen the door at will.
+
+
+      Inside, the demiplane appears to be a mansion featuring a magnificent
+      foyer and numerous opulent chambers. The mansion can have any floor plan
+      you imagine as you Cast the Spell, provided it fits within a space 40 feet
+      wide, 40 feet deep, and 30 feet tall. While the entrance to the mansion is
+      closed, effects from outside the mansion fail to penetrate it, and vice
+      versa, except for interplanar teleport, which can be used to enter the
+      mansion. You can use scrying magic and similar effects to observe the
+      outside only if they’re capable of crossing planes.
+
+
+      A staff of up to 24 servants attends to anyone within the mansion. These
+      are like the servant created by the phantasmal minion spell, though
+      they’re visible, with an appearance you determine during casting. The
+      mansion is stocked with enough food to serve a nine-course banquet to 150
+      people.
+    page: 351
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 351

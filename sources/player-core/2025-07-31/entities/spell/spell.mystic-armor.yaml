@@ -1,0 +1,46 @@
+id: spell.mystic-armor
+name: Mystic Armor
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration until your next daily preparations
+
+
+      You ward yourself with shimmering magical energy, gaining a +1 item bonus
+      to AC and a maximum Dexterity modifier of +5. While wearing mystic armor,
+      you use your unarmored proficiency to calculate your AC.
+
+
+      Heightened (4th) You gain a +1 item bonus to saving throws.
+
+
+      Heightened (6th) The item bonus to AC increases to +2, and you gain a +1
+      item bonus to saving throws.
+
+
+      Heightened (8th) The item bonus to AC increases to +2, and you gain a +2
+      item bonus to saving throws.
+
+
+      Heightened (10th) The item bonus to AC increases to +3, and you gain a +3
+      item bonus to saving throws.
+    page: 346
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 346

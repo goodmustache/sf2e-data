@@ -1,0 +1,36 @@
+id: spell.fly
+name: Fly
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration 5 minutes
+
+
+      The target can soar through the air, gaining a fly Speed equal to its
+      Speed or 20 feet, whichever is greater.
+
+
+      Heightened (7th) The duration increases to 1 hour.
+    page: 333
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 333

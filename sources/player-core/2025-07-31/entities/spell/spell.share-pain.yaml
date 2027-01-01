@@ -1,0 +1,49 @@
+id: spell.share-pain
+name: Share Pain
+spell:
+  rank: 3
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Will
+
+
+      You telepathically share the sensation of agonizing pain with a creature.
+      The target takes 3d12 mental damage and attempts a Will save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is clumsy 1 for 1 minute.
+
+
+      Critical Failure The creature takes full damage and is clumsy 2 for 1
+      minute.
+
+
+      Heightened (6th) The spell targets up to four creatures and deals 6d12
+      mental damage.
+    page: 358
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 358

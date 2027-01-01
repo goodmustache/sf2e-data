@@ -1,0 +1,38 @@
+id: spell.truespeech
+name: Truespeech
+spell:
+  rank: 5
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration 1 hour
+
+
+      The target can understand all words regardless of language and also speak
+      the languages of other creatures. When in a mixed group of creatures, each
+      time the target speaks, it can choose a creature and speak in a language
+      that creature understands, even if the target doesn’t know what language
+      that is.
+
+
+      Heightened (7th) The duration is 8 hours.
+    page: 368
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 368

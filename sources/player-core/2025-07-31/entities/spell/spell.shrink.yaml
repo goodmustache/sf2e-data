@@ -1,0 +1,37 @@
+id: spell.shrink
+name: Shrink
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: polymorph
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 willing creature
+
+
+      Duration 5 minutes
+
+
+      You warp space to make a creature smaller. The target shrinks to become
+      Tiny in size. Its equipment shrinks with it but returns to its original
+      size if removed. The creature’s reach changes to 0 feet. This spell has no
+      effect on a Tiny creature.
+
+
+      Heightened (6th) The spell can target up to 10 creatures.
+    page: 358
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 358

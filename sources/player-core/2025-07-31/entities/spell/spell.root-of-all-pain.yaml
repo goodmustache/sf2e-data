@@ -1,0 +1,50 @@
+id: spell.root-of-all-pain
+name: Root of All Pain
+spell:
+  rank: 7
+  traditions:
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+  - name: plant
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch
+
+
+      Defense Fortitude; Duration 1 minute
+
+
+      Your finger pushes a tiny root into the target’s body that begins to grow,
+      burrowing through the nervous system as it feeds off the electric signals
+      triggered by the agonizing pain of its intrusive spread. The target
+      attempts a Fortitude save.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target takes 2d8 mental damage the first time each round it
+      performs any action other than an action that is purely mental, such as
+      Recall Knowledge (or other actions as determined by the GM).
+
+
+      Failure As success, except the target takes 4d8 mental damage and is
+      slowed 1 for the duration of the spell.
+
+
+      Critical Failure As success, except the target takes 6d8 mental damage and
+      is slowed 2 for the duration of the spell.
+    page: 356
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 356

@@ -1,0 +1,24 @@
+id: spell.hypercognition
+name: Hypercognition
+spell:
+  rank: 3
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can instantly use up to 6 Recall Knowledge actions as part of Casting
+      this Spell. For these actions, you can’t use any special abilities,
+      reactions, or free actions that trigger when you Recall Knowledge.
+    page: 338
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 338

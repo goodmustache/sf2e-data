@@ -1,0 +1,42 @@
+id: spell.enhance-body
+name: Enhance Body
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing creature
+
+
+      Duration 1 minute
+
+
+      You infuse the target’s body with magic power. All its unarmed attacks
+      gain the tracking +1 trait, and increase the number of weapon damage dice
+      to two.
+
+
+      Heightened (6th) The unarmed attacks gain the tracking +2 trait, and
+      increase the number of weapon damage dice to three.
+
+
+      Heightened (9th) The unarmed attacks gain the tracking +3 trait, and
+      increase the number of weapon damage dice to four.
+    page: 329
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 329

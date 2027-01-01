@@ -1,0 +1,42 @@
+id: spell.cleanse-affliction
+name: Cleanse Affliction
+spell:
+  rank: 2
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: healing
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing creature
+
+
+      Choose an affliction on the target, such as a curse, disease, or poison.
+      If it has advanced past stage one, reduce the stage by one. This reduction
+      can be applied only once to a given case of an affliction, with the case
+      ending when it’s completely cured. Although the reduction can’t occur
+      again, heightened versions of this spell attempt to counteract with each
+      casting.
+
+
+      Heightened (3rd) Attempt to counteract the affliction (page 301) if it is
+      a disease or poison.
+
+
+      Heightened (4th) Attempt to counteract the affliction if it is a curse,
+      disease, or poison.
+    page: 321
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 321
+automation: AUTOMATION_NONE

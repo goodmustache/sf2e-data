@@ -1,0 +1,33 @@
+id: spell.shape-wood
+name: Shape Wood
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: plant
+  - name: wood
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets an unworked piece of wood up to 20 cubic feet in
+      volume
+
+
+      You shape the wood into a rough shape of your choice. The shaping power is
+      too crude to produce with intricate parts, fine details, moving pieces, or
+      the like. You can’t use this spell to enhance the value of the wooden
+      object you are shaping.
+    page: 358
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 358

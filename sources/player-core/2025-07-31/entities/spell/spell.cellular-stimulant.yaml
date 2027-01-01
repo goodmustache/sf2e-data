@@ -1,0 +1,38 @@
+id: spell.cellular-stimulant
+name: Cellular Stimulant
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Targets 1 willing living creature that isn’t fatigued or
+      quickened
+
+
+      Duration 1 round
+
+
+      The target gains the quickened condition and can use the extra action to
+      Stride or Strike. After that round ends, the target becomes fatigued until
+      it can rest for 10 minutes.
+
+
+      Heightened (6th) You can target up to six creatures by using 2 actions to
+      Cast this Spell.
+    page: 320
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 320
+automation: AUTOMATION_NONE

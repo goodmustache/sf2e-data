@@ -1,0 +1,35 @@
+id: spell.lightning-bolt
+name: Lightning Bolt
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: electricity
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 120-foot line
+
+
+      Defense basic Reflex
+
+
+      A bolt of lightning strikes outward from your hand, dealing 4d12
+      electricity damage with a basic Reflex save.
+
+
+      Heightened (+1) The damage increases by 1d12.
+    page: 343
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 343

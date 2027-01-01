@@ -1,0 +1,51 @@
+id: spell.overload-systems
+name: Overload Systems
+spell:
+  rank: 5
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: electricity
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 60-foot cone
+
+
+      Defense Reflex
+
+
+      You flood the area with a wave of electrical interference. You deal 7d8
+      electricity damage to creatures in the area. Each creature in the area
+      must attempt a Reflex save.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target takes half damage.
+
+
+      Failure The target takes full damage, and any of its items with the tech
+      trait become glitching 1 for 1 minute or until the condition is removed.
+
+
+      Critical Failure The target takes double damage, and any of its items with
+      the tech trait become glitching 2 for 1 minute or until the condition is
+      removed.
+
+
+      Heightened (+1) The damage increases by 1d8.
+    page: 349
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 349
