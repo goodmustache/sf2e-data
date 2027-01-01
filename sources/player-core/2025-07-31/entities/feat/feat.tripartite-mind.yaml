@@ -1,0 +1,29 @@
+id: feat.tripartite-mind
+name: Tripartite Mind
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You would gain the confused, controlled, fleeing, frightened, or
+      stupefied condition.
+    page: 123
+traits:
+  - name: emotion
+  - name: manipulate
+  - name: mental
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Attempt to counteract an effect of your choice imposing one of the
+      triggering conditions, using half your level rounded up as your counteract
+      rank and your spell attack modifier as the counteract modifier.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_NONE

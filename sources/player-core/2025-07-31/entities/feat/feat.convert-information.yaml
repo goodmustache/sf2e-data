@@ -1,0 +1,31 @@
+id: feat.convert-information
+name: Convert Information
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.akashic
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: akashic connection
+    page: 124
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Attempt a Recall Knowledge check against an enemy you’re observing. On
+      a success, in addition to the normal benefits, your vitality network
+      regains 10 Hit Points. On a critical success, it regains 20 Hit Points.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

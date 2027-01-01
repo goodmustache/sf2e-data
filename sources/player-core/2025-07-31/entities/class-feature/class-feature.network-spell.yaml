@@ -1,0 +1,32 @@
+id: class-feature.network-spell
+name: Network Spell
+classFeature:
+  classId: class.mystic
+  level: 3
+traits:
+  - name: concentrate
+  - name: mystic
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 117
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If the next action you use is to Cast a Spell with an area, range, or
+      target, the spell manifests from one of your bonded allies instead of
+      yourself. Use the ally’s space to determine the spell’s source, range, and
+      area of effect, but line of sight and line of effect must be met from both
+      you and your ally when the spell is cast. While this might fool someone
+      who only sees your ally, unless you’re hidden or the spell has the subtle
+      trait, any creature able to see both you and your ally can easily
+      determine you’re the source of the spell. If the spell has the subtle
+      trait, you and your ally can Cast the Spell in a way that makes the ally
+      appear to have cast it without that trait.
+    page: 117
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 117
+automation: AUTOMATION_NONE

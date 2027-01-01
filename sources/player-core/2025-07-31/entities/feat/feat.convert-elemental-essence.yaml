@@ -1,0 +1,36 @@
+id: feat.convert-elemental-essence
+name: Convert Elemental Essence
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.elemental
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: elemental connection
+    page: 124
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy targets a bonded creature with a Strike or spell with an
+      attack roll that has an elemental trait and the roll fails or critically
+      fails, or you roll a critical success on a save against a foe’s harmful
+      elemental spell.
+    page: 124
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your vitality network regains 2 Hit Points per rank of the triggering
+      spell or 4 Hit Points per weapon die of the triggering Strike.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

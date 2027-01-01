@@ -1,0 +1,73 @@
+id: feat.greater-epiphany
+name: Greater Epiphany
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the greater epiphany spell for your chosen connection.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_FULL
+effects:
+  - id: akashic-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.akashic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.data-drain
+  - id: elemental-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.elemental-nova
+  - id: healing-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.healing
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.vital-rebirth
+  - id: rhythm-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.rhythm
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.remix
+  - id: shadow-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.shadow
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.shadow-prison

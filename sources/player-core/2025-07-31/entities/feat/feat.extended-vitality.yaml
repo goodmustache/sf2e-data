@@ -1,0 +1,21 @@
+id: feat.extended-vitality
+name: Extended Vitality
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: concentrate
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can feel and reach out to your bonded allies regardless of range.
+      You can Transfer Vitality to any bonded ally as long as they’re on the
+      same planet as you.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_NONE

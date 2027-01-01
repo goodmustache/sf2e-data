@@ -1,0 +1,38 @@
+id: feat.cantrip-expansion-mystic
+name: Cantrip Expansion
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Add two additional cantrips from your spell list to your repertoire.
+    page: 122
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 122
+automation: AUTOMATION_FULL
+effects:
+  - id: cantrips
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrips
+      prompt: Pick two more cantrips.
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: mystic
+  - id: repertoire
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      choiceIds:
+        - cantrips

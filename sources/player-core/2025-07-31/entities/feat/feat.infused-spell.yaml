@@ -1,0 +1,25 @@
+id: feat.infused-spell
+name: Infused Spell
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: mystic
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Pick a spell and reduce your vitality network’s total by a number
+      equal to twice the spell’s rank. If your next action is to cast that
+      spell, one bonded ally you target with that spell becomes quickened until
+      the end of your next turn and can use the extra action for only Strike and
+      Stride actions.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

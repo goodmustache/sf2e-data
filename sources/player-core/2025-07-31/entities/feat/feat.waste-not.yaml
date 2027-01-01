@@ -1,0 +1,30 @@
+id: feat.waste-not
+name: Waste Not
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: mystic
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If the next action you use is to Cast a Spell that deals void damage to a
+      living creature, your vitality network gains Hit Points equal to twice the
+      spell’s rank.
+
+
+      Special You can Waste Not without the spellshape trait. If you do and
+      your next action is to Strike with a weapon that deals void damage, your
+      vitality network gains 2 Hit Points per weapon damage die.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_NONE

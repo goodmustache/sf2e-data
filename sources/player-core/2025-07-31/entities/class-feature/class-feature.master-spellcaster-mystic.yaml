@@ -1,0 +1,31 @@
+id: class-feature.master-spellcaster-mystic
+name: Master Spellcaster
+classFeature:
+  classId: class.mystic
+  level: 15
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency ranks for spell attack modifiers and spell DCs
+      increase to master.
+    page: 118
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 118
+automation: AUTOMATION_FULL
+effects:
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE

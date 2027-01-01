@@ -1,0 +1,23 @@
+id: feat.spot-healing
+name: Spot Healing
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An adjacent bonded ally takes damage.
+    page: 122
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Transfer Vitality to the triggering ally.
+    page: 122
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 122
+automation: AUTOMATION_NONE

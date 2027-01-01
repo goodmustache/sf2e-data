@@ -1,0 +1,26 @@
+id: feat.bond-boost
+name: Bond Boost
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A bonded ally within 20 feet is about to roll a saving throw.
+    page: 122
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your ally gains a +1 status bonus to the triggering saving throw. If
+      they roll a success on the saving throw against a vitality or void effect,
+      they get a critical success instead.
+    page: 122
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 122
+automation: AUTOMATION_NONE

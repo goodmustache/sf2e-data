@@ -1,0 +1,214 @@
+id: feat.xenodruid-bond
+name: Xenodruid Bond
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: subclass.elemental
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: subclass.rhythm
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: connection with primal spellcasting
+    page: 121
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose one of the following xenodruid orders on page 122.
+
+
+      You become trained in the listed skill associated with the order and add
+      the listed spells to your spell list and spell repertoire as signature
+      spells. If you were already trained in the listed skill, you instead
+      become trained in another skill of your choice.
+    page: 121
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      - Order Animal; Skill Animal Lore; Spells 1st: pest form; 2nd:
+      animal form; 5th: carcinization
+
+      - Order Plant; Skill Plant Lore; Spells 1st: summon plant or
+      fungus; 2nd: verdant code; 5th: plant form
+
+      - Order Viral; Skill Genealogy Lore; Spells 1st: detect
+      poison; 2nd: instant virus; 5th: toxic cloud
+    page: 122
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 121
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: order
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: order
+      prompt: Pick a xenodruid order.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: animal
+            label: Animal
+          - id: plant
+            label: Plant
+          - id: viral
+            label: Viral
+  - id: animal-lore-topic
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: animal
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: animal-lore-topic
+      prompt: Pick Animal Lore.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Animal
+      explicit:
+        ids:
+          - skill.lore
+  - id: animal-lore
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: animal
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      choiceId: animal-lore-topic
+      onRedundant: ON_REDUNDANT_CHOOSE_ANY_SKILL
+  - id: animal-spells
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: animal
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.pest-form
+          rank: 1
+        - spellId: spell.animal-form
+          rank: 2
+        - spellId: spell.carcinization
+          rank: 5
+      signature: true
+      onSpellList: true
+  - id: plant-lore-topic
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: plant
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: plant-lore-topic
+      prompt: Pick Plant Lore.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Plant
+      explicit:
+        ids:
+          - skill.lore
+  - id: plant-lore
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: plant
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      choiceId: plant-lore-topic
+      onRedundant: ON_REDUNDANT_CHOOSE_ANY_SKILL
+  - id: plant-spells
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: plant
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-plant-or-fungus
+          rank: 1
+        - spellId: spell.verdant-code
+          rank: 2
+        - spellId: spell.plant-form
+          rank: 5
+      signature: true
+      onSpellList: true
+  - id: viral-lore-topic
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: viral
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: viral-lore-topic
+      prompt: Pick Genealogy Lore.
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Genealogy
+      explicit:
+        ids:
+          - skill.lore
+  - id: viral-lore
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: viral
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      choiceId: viral-lore-topic
+      onRedundant: ON_REDUNDANT_CHOOSE_ANY_SKILL
+  - id: viral-spells
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: order
+        value: viral
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.detect-poison
+          rank: 1
+        - spellId: spell.instant-virus
+          rank: 2
+        - spellId: spell.toxic-cloud
+          rank: 5
+      signature: true
+      onSpellList: true

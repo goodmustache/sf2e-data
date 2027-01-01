@@ -1,0 +1,26 @@
+id: feat.network-shield
+name: Network Shield
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re hit by an attack.
+    page: 123
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain resistance equal to twice your level against all damage from
+      the triggering attack or effect. Reduce your vitality network’s total by
+      the amount of damage you resisted.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_NONE

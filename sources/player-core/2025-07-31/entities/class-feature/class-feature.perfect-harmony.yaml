@@ -1,0 +1,302 @@
+id: class-feature.perfect-harmony
+name: Perfect Harmony
+classFeature:
+  classId: class.mystic
+  level: 19
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You learn your chosen connection’s perfect harmony.
+    page: 119
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 119
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: element
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.elemental
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    choiceSet:
+      id: element
+      prompt: Pick the elemental trait of your perfect harmony for the day.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: air
+            label: Air
+          - id: earth
+            label: Earth
+          - id: fire
+            label: Fire
+          - id: metal
+            label: Metal
+          - id: water
+            label: Water
+          - id: wood
+            label: Wood
+  - id: air-electricity
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: air
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.electricity
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: air-sonic
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: air
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.sonic
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: earth-bludgeoning
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: earth
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.bludgeoning
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: earth-piercing
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: earth
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.piercing
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: fire-fire
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: fire
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.fire
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: fire-cold
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: fire
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.cold
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: metal-acid
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: metal
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.acid
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: metal-slashing
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: metal
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.slashing
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: water-bludgeoning
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: water
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.bludgeoning
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: water-cold
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: water
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.cold
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: wood-piercing
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: wood
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.piercing
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: wood-poison
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: element
+              value: wood
+    activation: ACTIVATION_PASSIVE
+    resistance:
+      damageTypeId: damage-type.poison
+      value:
+        op:
+          operator: OPERATOR_DIV_FLOOR
+          args:
+            - ref:
+                kind: REF_KIND_LEVEL
+            - constant: 2
+  - id: umbral-stride
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.shadow
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.umbral-stride

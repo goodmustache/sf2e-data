@@ -1,0 +1,46 @@
+id: class-feature.vitality-network
+name: Vitality Network
+classFeature:
+  classId: class.mystic
+  level: 1
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your vitality network has a maximum capacity equal to 6 + 4 Hit Points per
+      level. You gain the Transfer Vitality action that you can use to take Hit
+      Points out of your network and into yourself or your allies as healing.
+
+
+      At the start of each turn in combat, when you regain actions, your
+      vitality network regains 4 Hit Points; if you’re master in spell DC, it
+      regains 6 Hit Points instead; if you’re legendary, it regains 8 Hit
+      Points. When you Refocus, your vitality network regains all its Hit
+      Points.
+    page: 116
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 116
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: vitality-network
+    activation: ACTIVATION_PASSIVE
+    resource:
+      id: vitality-network
+      max:
+        op:
+          operator: OPERATOR_ADD
+          args:
+            - constant: 6
+            - op:
+                operator: OPERATOR_MUL
+                args:
+                  - constant: 4
+                  - ref:
+                      kind: REF_KIND_LEVEL
+      recharge: RECHARGE_TEN_MINUTES
+  - id: transfer-vitality
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.transfer-vitality

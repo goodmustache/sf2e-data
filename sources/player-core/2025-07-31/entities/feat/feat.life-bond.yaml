@@ -1,0 +1,107 @@
+id: feat.life-bond
+name: Life Bond
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: subclass.elemental
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: subclass.rhythm
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: connection with primal spellcasting
+    page: 124
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      "You can speak with animals and plants. Any living creature you summon
+      is considered part of your bond and doesn’t count against the maximum
+      number of creatures in your bond. During your daily preparations, choose
+      one of the following spells: summon animal, summon elemental, summon fey,
+      or summon plant or fungus. You add the selected spell to your spell
+      repertoire and signature spells until your next daily preparations."
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: daily-spell
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    choiceSet:
+      id: daily-spell
+      prompt: Pick the spell you add until your next daily preparations.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: summon-animal
+            label: Summon Animal
+          - id: summon-elemental
+            label: Summon Elemental
+          - id: summon-fey
+            label: Summon Fey
+          - id: summon-plant-or-fungus
+            label: Summon Plant or Fungus
+  - id: summon-animal
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-animal
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-animal
+      signature: true
+  - id: summon-elemental
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-elemental
+      signature: true
+  - id: summon-fey
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-fey
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-fey
+      signature: true
+  - id: summon-plant-or-fungus
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-plant-or-fungus
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-plant-or-fungus
+      signature: true

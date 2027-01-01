@@ -1,0 +1,31 @@
+id: class-feature.connection
+name: Connection
+classFeature:
+  classId: class.mystic
+  level: 1
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: At 1st level, choose your connection. Your chosen connection
+      determines the type of spells you cast and the spell tradition you choose
+      spells from, your additional trained skill, the epiphanies you learn, and
+      a harmony that usually grants creatures a special benefit when you heal
+      them with your vitality network.
+    page: 116
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your connection determines your spellcasting tradition and grants you
+      the trained proficiency rank in the listed connection skill. You
+      automatically add your connection spells to your spell repertoire, as
+      described in the spell repertoire class feature. You gain the initial
+      epiphany at 1st level and can gain the advanced and greater epiphanies by
+      selecting the Advanced Epiphany (page 123) and Greater Epiphany (page 124)
+      feats. You gain your chosen connection’s harmony at 1st level, which
+      triggers whenever you Transfer Vitality, and your connection’s perfect
+      harmony at 19th level.
+    page: 119
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 116
+automation: AUTOMATION_NONE

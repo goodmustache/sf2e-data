@@ -1,0 +1,90 @@
+id: feat.realized-epiphany
+name: Realized Epiphany
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    any:
+      items:
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.akashic
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.occultism
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.elemental
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.nature
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.healing
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.medicine
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.rhythm
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.performance
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.shadow
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.stealth
+                  rank: PROFICIENCY_RANK_LEGENDARY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in your connection skill
+    page: 125
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per minute
+    page: 125
+traits:
+  - name: mystic
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If your next action is to cast an epiphany spell, you can expend 20
+      Hit Points from your vitality network to cast it, rather than spending a
+      Focus Point.
+    page: 125
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 125
+automation: AUTOMATION_NONE

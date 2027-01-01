@@ -1,0 +1,27 @@
+id: class-feature.transfer-vitality
+name: Transfer Vitality
+classFeature:
+  classId: class.mystic
+  level: 1
+traits:
+  - name: concentrate
+  - name: healing
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 116
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can transfer up to 10 Hit Points (minimum 1) from your vitality
+      network into yourself or a bonded creature you can sense within 60 feet.
+      This works on creatures with void healing as though this action had the
+      void trait. The amount you can transfer increases by 10 at 5th, 10th, 15th
+      and 20th level.
+    page: 116
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 116
+automation: AUTOMATION_NONE

@@ -1,0 +1,230 @@
+id: feat.new-epiphany
+name: New Epiphany
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    any:
+      items:
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.akashic
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.occultism
+                  rank: PROFICIENCY_RANK_EXPERT
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.elemental
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.nature
+                  rank: PROFICIENCY_RANK_EXPERT
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.healing
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.medicine
+                  rank: PROFICIENCY_RANK_EXPERT
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.rhythm
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.performance
+                  rank: PROFICIENCY_RANK_EXPERT
+        - all:
+            items:
+              - not:
+                  term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: subclass.shadow
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.stealth
+                  rank: PROFICIENCY_RANK_EXPERT
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in a connection skill other than that of your chosen connection
+    page: 123
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You learn the initial epiphany spell of a connection that grants
+      training in the prerequisite connection skill.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_FULL
+effects:
+  - id: connection
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: connection
+      prompt: Pick the other connection.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: akashic
+            label: Akashic
+            when:
+              all:
+                items:
+                  - not:
+                      term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.akashic
+                  - term:
+                      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                      selector:
+                        target: SELECTOR_TARGET_SKILL
+                        key: skill.occultism
+                      rank: PROFICIENCY_RANK_EXPERT
+          - id: elemental
+            label: Elemental
+            when:
+              all:
+                items:
+                  - not:
+                      term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.elemental
+                  - term:
+                      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                      selector:
+                        target: SELECTOR_TARGET_SKILL
+                        key: skill.nature
+                      rank: PROFICIENCY_RANK_EXPERT
+          - id: healing
+            label: Healing
+            when:
+              all:
+                items:
+                  - not:
+                      term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.healing
+                  - term:
+                      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                      selector:
+                        target: SELECTOR_TARGET_SKILL
+                        key: skill.medicine
+                      rank: PROFICIENCY_RANK_EXPERT
+          - id: rhythm
+            label: Rhythm
+            when:
+              all:
+                items:
+                  - not:
+                      term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.rhythm
+                  - term:
+                      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                      selector:
+                        target: SELECTOR_TARGET_SKILL
+                        key: skill.performance
+                      rank: PROFICIENCY_RANK_EXPERT
+          - id: shadow
+            label: Shadow
+            when:
+              all:
+                items:
+                  - not:
+                      term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.shadow
+                  - term:
+                      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                      selector:
+                        target: SELECTOR_TARGET_SKILL
+                        key: skill.stealth
+                      rank: PROFICIENCY_RANK_EXPERT
+  - id: akashic-epiphany
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: akashic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.akashic-fount
+  - id: elemental-epiphany
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.elemental-weapon
+  - id: healing-epiphany
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: healing
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.infusion
+  - id: rhythm-epiphany
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: rhythm
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.anthem
+  - id: shadow-epiphany
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: connection
+        value: shadow
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.shadow-snap

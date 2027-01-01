@@ -1,0 +1,26 @@
+id: class-feature.group-chat
+name: Group Chat
+classFeature:
+  classId: class.mystic
+  level: 3
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Creatures in your bond can communicate telepathically while within 120
+      feet of one another. As long as two bonded creatures are on the same plane
+      of existence and both are alive, they remain aware of one another’s
+      present state, general direction and distance from one another, and if
+      they’re conscious, unconscious, dying, or dead. You gain the Network Spell
+      action.
+    page: 117
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 117
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: network-spell
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.network-spell

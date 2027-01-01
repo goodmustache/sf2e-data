@@ -1,0 +1,25 @@
+id: feat.effortless-concentration
+name: Effortless Concentration
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your turn begins.
+    page: 124
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You immediately gain the effects of a Sustain action for one of your
+      active mystic spells.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE
