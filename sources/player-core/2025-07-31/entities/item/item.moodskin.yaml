@@ -1,0 +1,27 @@
+id: item.moodskin
+name: Moodskin
+rarity: RARITY_COMMON
+traits:
+  - name: magical
+  - name: magitech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 292
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Magically infused nanites injected into your skin automatically react
+      to your mood by changing the pigmentation of your skin. The color change
+      is gradual, typically taking at least 30 seconds to fully transition from
+      one color to another. Moodskin can be customized to adjust which colors
+      correspond to each mood during installation. This augmentation doesn’t
+      count toward your implant limit.
+    page: 292
+item:
+  level: 0
+  price:
+    credits: 35
+  augmentation: true
+  implantExemption: {}

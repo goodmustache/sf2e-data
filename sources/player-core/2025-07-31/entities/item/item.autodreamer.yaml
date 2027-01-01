@@ -1,0 +1,31 @@
+id: item.autodreamer
+name: Autodreamer
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A microchip embedded into your nervous system activates whenever you
+      sleep, immersing you in constant lucid dreams unless you choose to sleep
+      normally. Once per day when you awaken after getting a full 8 hours of
+      sleep, you count as having spent a day of downtime retraining. Your dreams
+      draw from your own experiences, so you can’t use them for retraining that
+      requires an instructor or specialized knowledge.
+    page: 289
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 11
+  price:
+    credits: 13000
+  augmentation: true

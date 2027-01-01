@@ -1,0 +1,125 @@
+id: item.presence-intensifier
+name: Presence Intensifier
+rarity: RARITY_COMMON
+traits:
+  - name: apex
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 293
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +2 item bonus to Diplomacy and Intimidation checks. When you
+      get this augmentation, you either increase your Charisma modifier by 1 or
+      increase it to +4, whichever would give you a higher value.
+
+
+      Activate—Irresistible Idea [two-actions] (concentrate) Frequency once per
+      hour; Effect You manipulate your cosmetics to influence a creature as a
+      4th-rank suggestion (DC 38).
+    page: 293
+item:
+  level: 17
+  price:
+    credits: 150000
+  augmentation: true
+  implantExemption: {}
+effects:
+  - id: diplomacy
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.presence-intensifier
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 2
+  - id: intimidation
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.presence-intensifier
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 2
+  - id: attribute-boost
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.presence-intensifier
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_ATTRIBUTE_CHECK
+        key: ATTRIBUTE_CHARISMA
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          Getting a presence intensifier increases your Charisma modifier by 1
+          or to +4, whichever gives you the higher value.
+          Only one apex augmentation does this at a time, chosen at daily preparations.
+          The modifier shown here doesn’t include the increase.
+  - id: kind-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: kind
+      prompt: Whether it is biotech, cybernetics or magitech
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: biotech
+            label: Biotech
+            trait:
+              name: biotech
+          - id: cybernetics
+            label: Cybernetics
+            trait:
+              name: tech
+          - id: magitech
+            label: Magitech
+            trait:
+              name: magitech
+  - id: kind-trait
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.presence-intensifier
+      traitsChoice: kind
+  - id: kind-magical
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: kind
+        value: magitech
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.presence-intensifier
+      addTraits:
+        - name: magical

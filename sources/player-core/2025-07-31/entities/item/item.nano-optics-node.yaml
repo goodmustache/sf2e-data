@@ -1,0 +1,57 @@
+id: item.nano-optics-node
+name: Nano-Optics Node
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 290
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can activate the node to overlay your normal vision with X-ray data.
+      You can deactivate the overlay as a single action, which has the
+      concentrate trait.
+
+
+      Activate—X-Ray Overlay [one-action] (concentrate) Effect Your nano-optics
+      node relays collected X-ray data directly to your eyes, overlaying your
+      normal vision. You can see through most materials and walls within 60
+      feet. Your sight is blocked by 2 feet of wood or plastic, 1 foot of stone,
+      2 inches of common metal, or any amount of lead or any starmetal, and you
+      can only see in black and white. Due to the distracting amount of visual
+      information, you take a –2 circumstance penalty to Perception checks while
+      the overlay is active.
+    page: 290
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 11
+  price:
+    credits: 12000
+  augmentation: true
+effects:
+  - id: perception
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.nano-optics-node
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_TOGGLED
+    label: X-Ray Overlay active
+    toggleId: x-ray-overlay
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: -2

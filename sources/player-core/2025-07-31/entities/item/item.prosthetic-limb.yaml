@@ -1,0 +1,33 @@
+id: item.prosthetic-limb
+name: Prosthetic Limb
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 290
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This prosthesis replaces a missing or damaged limb. The augmentation
+      restores functionality, including the ability to install other
+      augmentations in the limb, but it’s no more durable than and doesn’t
+      otherwise function differently from the replaced limb. A prosthetic limb
+      can replace one you’ve lost, or you can have a limb removed to replace it
+      with a prosthetic. This augmentation doesn’t count toward your implant
+      limit.
+    page: 290
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 0
+  price:
+    credits: 5
+  augmentation: true
+  implantExemption: {}

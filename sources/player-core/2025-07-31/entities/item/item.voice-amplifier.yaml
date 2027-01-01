@@ -1,0 +1,50 @@
+id: item.voice-amplifier
+name: Voice Amplifier
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 291
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A voice amplifier greatly increases the volume of your voice. You can
+      switch a voice amplifier on or off by spending an action, which has the
+      concentrate trait. While active, a voice amplifier grants you a +1 item
+      bonus to Intimidation checks and lowers the DCs of Perception checks to
+      hear you speaking by 5.
+    page: 291
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 3
+  price:
+    credits: 500
+  augmentation: true
+effects:
+  - id: intimidation
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.voice-amplifier
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_TOGGLED
+    label: Voice amplifier on
+    toggleId: voice-amplifier
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 1

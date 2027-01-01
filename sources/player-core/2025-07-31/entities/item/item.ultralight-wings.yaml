@@ -1,0 +1,313 @@
+id: item.ultralight-wings
+name: Ultralight Wings
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can deploy the wings with an Interact action, but you can’t deploy or
+      use them while you’re wearing more than light armor. While the wings are
+      deployed and you’re not encumbered, you gain a fly Speed of 20 feet and a
+      +1 item bonus to Acrobatics checks to Maneuver in Flight.
+
+
+      - Type tactical; Level 6; Price 2,500 credits
+
+        The fly Speed is 30 feet.
+
+      - Type advanced; Level 9; Price 7,000 credits
+
+        The fly Speed is 40 feet, and the item bonus is +2.
+
+      - Type superior; Level 12; Price 20,000 credits
+
+        The fly Speed is 60 feet, and the item bonus is +2.
+    page: 289
+item:
+  level: 3
+  price:
+    credits: 600
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 600
+    - grade: ITEM_GRADE_TACTICAL
+      level: 6
+      price:
+        credits: 2500
+      effects:
+        - id: fly-speed
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.ultralight-wings
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_IMPLANTED
+                - not:
+                    any:
+                      items:
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_MEDIUM
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_HEAVY
+          activation: ACTIVATION_TOGGLED
+          label: Wings deployed while not encumbered
+          toggleId: ultralight-wings
+          setSpeed:
+            movementId: movement.fly
+            value:
+              constant: 30
+        - id: maneuver
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.ultralight-wings
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_IMPLANTED
+                - term:
+                    kind: TERM_KIND_TOGGLE_ACTIVE
+                    value: ultralight-wings
+                - not:
+                    any:
+                      items:
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_MEDIUM
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_HEAVY
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to Maneuver in Flight while your ultralight wings are
+                deployed and you aren’t encumbered.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 9
+      price:
+        credits: 7000
+      effects:
+        - id: fly-speed
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.ultralight-wings
+                      grades:
+                        - ITEM_GRADE_ADVANCED
+                    states:
+                      - ITEM_STATE_IMPLANTED
+                - not:
+                    any:
+                      items:
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_MEDIUM
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_HEAVY
+          activation: ACTIVATION_TOGGLED
+          label: Wings deployed while not encumbered
+          toggleId: ultralight-wings
+          setSpeed:
+            movementId: movement.fly
+            value:
+              constant: 40
+        - id: maneuver
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.ultralight-wings
+                      grades:
+                        - ITEM_GRADE_ADVANCED
+                    states:
+                      - ITEM_STATE_IMPLANTED
+                - term:
+                    kind: TERM_KIND_TOGGLE_ACTIVE
+                    value: ultralight-wings
+                - not:
+                    any:
+                      items:
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_MEDIUM
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_HEAVY
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 item bonus to Maneuver in Flight while your ultralight wings are
+                deployed and you aren’t encumbered.
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 12
+      price:
+        credits: 20000
+      effects:
+        - id: fly-speed
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.ultralight-wings
+                      grades:
+                        - ITEM_GRADE_SUPERIOR
+                    states:
+                      - ITEM_STATE_IMPLANTED
+                - not:
+                    any:
+                      items:
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_MEDIUM
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_HEAVY
+          activation: ACTIVATION_TOGGLED
+          label: Wings deployed while not encumbered
+          toggleId: ultralight-wings
+          setSpeed:
+            movementId: movement.fly
+            value:
+              constant: 60
+        - id: maneuver
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.ultralight-wings
+                      grades:
+                        - ITEM_GRADE_SUPERIOR
+                    states:
+                      - ITEM_STATE_IMPLANTED
+                - term:
+                    kind: TERM_KIND_TOGGLE_ACTIVE
+                    value: ultralight-wings
+                - not:
+                    any:
+                      items:
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_MEDIUM
+                        - term:
+                            kind: TERM_KIND_ARMOR_CATEGORY
+                            value: ARMOR_CATEGORY_HEAVY
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 item bonus to Maneuver in Flight while your ultralight wings are
+                deployed and you aren’t encumbered.
+effects:
+  - id: fly-speed
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.ultralight-wings
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_ARMOR_CATEGORY
+                      value: ARMOR_CATEGORY_MEDIUM
+                  - term:
+                      kind: TERM_KIND_ARMOR_CATEGORY
+                      value: ARMOR_CATEGORY_HEAVY
+    activation: ACTIVATION_TOGGLED
+    label: Wings deployed while not encumbered
+    toggleId: ultralight-wings
+    setSpeed:
+      movementId: movement.fly
+      value:
+        constant: 20
+  - id: maneuver
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.ultralight-wings
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: ultralight-wings
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_ARMOR_CATEGORY
+                      value: ARMOR_CATEGORY_MEDIUM
+                  - term:
+                      kind: TERM_KIND_ARMOR_CATEGORY
+                      value: ARMOR_CATEGORY_HEAVY
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 item bonus to Maneuver in Flight while your ultralight wings are
+          deployed and you aren’t encumbered.

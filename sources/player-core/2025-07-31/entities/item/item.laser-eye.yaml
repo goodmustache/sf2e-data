@@ -1,0 +1,35 @@
+id: item.laser-eye
+name: Laser Eye
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: biotech
+  - name: concealable
+  - name: fire
+  - name: tech
+  - name: unarmed
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a laser eye unarmed attack that deals 1d4 fire damage with a
+      range increment of 60 feet. Your laser eye is in the laser group and has
+      the agile, concealable, fire, tech, and unarmed traits.
+    page: 289
+item:
+  level: 4
+  price:
+    credits: 770
+  augmentation: true
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.fire
+    groupId: weapon-group.laser
+    range: 60
+    category: WEAPON_CATEGORY_UNARMED

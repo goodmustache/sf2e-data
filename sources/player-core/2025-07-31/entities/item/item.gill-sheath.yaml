@@ -1,0 +1,22 @@
+id: item.gill-sheath
+name: Gill Sheath
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 288
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you breathe in water, the gill sheath filters the oxygen into your
+      lungs. This allows you to breathe underwater or in the air. You exhale
+      normally.
+    page: 288
+item:
+  level: 1
+  price:
+    credits: 200
+  augmentation: true

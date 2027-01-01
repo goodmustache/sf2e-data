@@ -1,0 +1,44 @@
+id: item.venom-spur
+name: Venom Spur
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+  - name: finesse
+  - name: poison
+  - name: unarmed
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a venom spur unarmed attack that deals 1d6 piercing plus 1d4
+      persistent poison damage. Your venom spur is in the brawling group and has
+      the finesse, poison, and unarmed traits.
+    page: 289
+item:
+  level: 2
+  price:
+    credits: 320
+  augmentation: true
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.brawling
+    category: WEAPON_CATEGORY_UNARMED
+effects:
+  - id: poison
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.venom-spur
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.poison
+          persistent: true

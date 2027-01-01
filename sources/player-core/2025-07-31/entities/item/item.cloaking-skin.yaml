@@ -1,0 +1,45 @@
+id: item.cloaking-skin
+name: Cloaking Skin
+rarity: RARITY_COMMON
+traits:
+  - name: magical
+  - name: magitech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 291
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate—Cloak [one-action] (concentrate) Frequency once per day; Effect
+      You gain the effects of 2nd-rank invisibility for 1 minute or until you
+      spend an action, which has the concentrate trait, to deactivate it.
+
+
+      - Type tactical; Level 10; Price 10,000 credits
+
+        You can activate the cloaking skin up to three times per day.
+
+      - Type advanced; Level 12; Price 20,000 credits
+
+        As a tactical cloaking skin, but you gain the effects of 4th-rank invisibility.
+    page: 291
+item:
+  level: 8
+  price:
+    credits: 5000
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 5000
+    - grade: ITEM_GRADE_TACTICAL
+      level: 10
+      price:
+        credits: 10000
+    - grade: ITEM_GRADE_ADVANCED
+      level: 12
+      price:
+        credits: 20000

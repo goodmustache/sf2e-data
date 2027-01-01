@@ -1,0 +1,22 @@
+id: item.photosynthetic-skin
+name: Photosynthetic Skin
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You don’t need to eat, and you’re never fatigued as a result of hunger
+      or starvation as long as you spend at least 1 hour per day basking in
+      direct sunlight. You can bask as part of a normal 8-hour rest period.
+    page: 289
+item:
+  level: 2
+  price:
+    credits: 300
+  augmentation: true

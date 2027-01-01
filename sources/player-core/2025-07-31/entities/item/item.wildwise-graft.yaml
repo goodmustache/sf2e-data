@@ -1,0 +1,23 @@
+id: item.wildwise-graft
+name: Wildwise Graft
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can ask questions of, receive answers from, and use the Diplomacy
+      skill with animals, plants, and fungi. This communication is rudimentary
+      and elicits basic responses, such as “hungry,” “over there,” or
+      “frightened.”
+    page: 289
+item:
+  level: 2
+  price:
+    credits: 250
+  augmentation: true

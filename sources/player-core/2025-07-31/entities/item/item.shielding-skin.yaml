@@ -1,0 +1,98 @@
+id: item.shielding-skin
+name: Shielding Skin
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain a +1 item bonus to saving throws.
+
+      - Type tactical; Level 14; Price 35,000 credits
+
+        The item bonus to saving throws is +2.
+
+      - Type advanced; Level 20; Price 495,000 credits
+
+        The item bonus to saving throws is +3.
+    page: 289
+item:
+  level: 8
+  price:
+    credits: 3450
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 3450
+    - grade: ITEM_GRADE_TACTICAL
+      level: 14
+      price:
+        credits: 35000
+      effects:
+        - id: saves
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.shielding-skin
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 2
+    - grade: ITEM_GRADE_ADVANCED
+      level: 20
+      price:
+        credits: 495000
+      effects:
+        - id: saves
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.shielding-skin
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 3
+effects:
+  - id: saves
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.shielding-skin
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 1

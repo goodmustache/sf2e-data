@@ -1,0 +1,91 @@
+id: item.cardiac-accelerator
+name: Cardiac Accelerator
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Activate—Accelerate [free-action] Frequency once per 10 minutes;
+      Trigger You Climb, Stride, or Swim; Effect You increase your Speed by 20
+      feet for the triggering action.
+    page: 289
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 5
+  price:
+    credits: 1300
+  augmentation: true
+effects:
+  - id: land
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.cardiac-accelerator
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_TOGGLED
+    label: Climbing, Striding or Swimming with Accelerate
+    toggleId: cardiac-accelerator
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 20
+  - id: climb
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.cardiac-accelerator
+              states:
+                - ITEM_STATE_IMPLANTED
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: cardiac-accelerator
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.climb
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 20
+  - id: swim
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.cardiac-accelerator
+              states:
+                - ITEM_STATE_IMPLANTED
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: cardiac-accelerator
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.swim
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 20

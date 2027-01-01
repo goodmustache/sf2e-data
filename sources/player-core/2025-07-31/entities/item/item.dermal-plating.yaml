@@ -1,0 +1,107 @@
+id: item.dermal-plating
+name: Dermal Plating
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 290
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A limb with dermal plating functions as a shield. You can Raise a Shield
+      with your limb, giving you a +1 circumstance bonus to AC until the start
+      of your next turn, but it doesn’t require a hand to use. You can use the
+      Shield Block reaction with your limb. Dermal plating has Hardness 5. After
+      you use Shield Block, your dermal plating becomes damaged and can’t be
+      used for 24 hours as the nanites repair the durable plates.
+
+
+      - Type tactical; Level 4; Price 900 credits
+
+        The dermal plating has Hardness 10.
+
+      - Type advanced; Level 7; Price 3,240 credits
+
+        The dermal plating has Hardness 15.
+
+      - Type superior; Level 10; Price 9,000 credits
+
+        The dermal plating has Hardness 20.
+
+      - Type elite; Level 13; Price 27,000 credits
+
+        The dermal plating has Hardness 25.
+
+      - Type ultimate; Level 16; Price 90,000 credits
+
+        The dermal plating has Hardness 30.
+
+      - Type paragon; Level 19; Price 360,000 credits
+
+        The dermal plating has Hardness 35.
+    page: 290
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 1
+  price:
+    credits: 180
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 180
+    - grade: ITEM_GRADE_TACTICAL
+      level: 4
+      price:
+        credits: 900
+      shield:
+        acBonus: 1
+        hardness: 10
+    - grade: ITEM_GRADE_ADVANCED
+      level: 7
+      price:
+        credits: 3240
+      shield:
+        acBonus: 1
+        hardness: 15
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 9000
+      shield:
+        acBonus: 1
+        hardness: 20
+    - grade: ITEM_GRADE_ELITE
+      level: 13
+      price:
+        credits: 27000
+      shield:
+        acBonus: 1
+        hardness: 25
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 16
+      price:
+        credits: 90000
+      shield:
+        acBonus: 1
+        hardness: 30
+    - grade: ITEM_GRADE_PARAGON
+      level: 19
+      price:
+        credits: 360000
+      shield:
+        acBonus: 1
+        hardness: 35
+  shield:
+    acBonus: 1
+    hardness: 5
+  hands: 0
