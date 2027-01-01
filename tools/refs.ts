@@ -22,6 +22,7 @@ const CLOSURE_KEYS = [
   "spellId",
   "traditions",
   "traditionId",
+  "prerequisiteSkillId",
   "movementId",
   "senseId",
   "damageTypeId",
@@ -425,6 +426,50 @@ function scopeOf(
   return { choiceSets, toggleIds, where };
 }
 
+const REDUNDANT_CHOICES: ReadonlySet<string> = new Set([
+  "ON_REDUNDANT_CHOOSE_SKILL",
+  "ON_REDUNDANT_CHOOSE_ANY_SKILL",
+]);
+
+/** Whether the player picks something in `effect` other than from a ChoiceSet, in a slot with the effect's id. */
+function opensSlot(effect: Json): boolean {
+  const { grantLanguage, grantProficiency, attributeBoosts } = effect;
+  return (
+    isObj(effect.grantFeatSlot) ||
+    isObj(effect.grantSanctification) ||
+    (isObj(grantLanguage) && isObj(grantLanguage.choiceCount)) ||
+    (isObj(attributeBoosts) &&
+      (objects(attributeBoosts.chooseOneOf).length > 0 ||
+        Number(attributeBoosts.freeCount ?? 0) > 0)) ||
+    (isObj(grantProficiency) &&
+      isObj(grantProficiency.selector) &&
+      grantProficiency.selector.target === "SELECTOR_TARGET_SKILL" &&
+      REDUNDANT_CHOICES.has(str(grantProficiency.onRedundant)))
+  );
+}
+
+/** DATA-053: ids that two slots share. An id that is twice among the choices or the effects is a duplicate already. */
+function slotErrors(
+  effects: readonly Json[],
+  subclassSlots: readonly Json[],
+  suffix: string,
+): string[] {
+  const ids = [
+    ...subclassSlots.map(({ id }) => str(id)),
+    ...new Set(
+      effects.map(({ choiceSet }) =>
+        isObj(choiceSet) ? str(choiceSet.id) : "",
+      ),
+    ),
+    ...new Set(effects.filter(opensSlot).map(({ id }) => str(id))),
+  ].filter((id) => id !== "");
+  const shared = new Set(ids.filter((id, i) => ids.indexOf(id) !== i));
+  return [...shared].map(
+    (id) =>
+      `slots share the id \`${id}\`, so the builder opens none of them${suffix}`,
+  );
+}
+
 /** A scope in which a reference resolves in any of `scopes`. */
 function joinScopes(scopes: readonly Scope[], where: string): Scope {
   const choiceSets = new Map<string, Json[]>();
@@ -437,7 +482,16 @@ function joinScopes(scopes: readonly Scope[], where: string): Scope {
   return { choiceSets, toggleIds, where };
 }
 
-/** DATA-013 and DATA-015 problems in one entity (or PATCH partial). Messages name no file. */
+/** One error for each effect of an item, or of its variant `where`, that sets `temporary`. */
+const temporaryErrors = (effects: unknown, where: string): string[] =>
+  objects(effects)
+    .filter((e) => e.temporary !== undefined)
+    .map(
+      () =>
+        `an item's own effect${where} sets \`temporary\`; leave it unset. Where the text calls the gain temporary, a \`grantProficiency\` takes ACTIVATION_WHILE_EQUIPPED, and any other gain stays text only`,
+    );
+
+/** DATA-013, DATA-015 and DATA-053 problems in one entity (or PATCH partial). Messages name no file. */
 export function entityLocalErrors(
   entity: Json,
   { partial = false }: EntityLocalOptions = {},
@@ -455,9 +509,16 @@ export function entityLocalErrors(
     partial,
     errors,
   );
+  const subclassSlots = isObj(entity.class)
+    ? objects(entity.class.subclassSlots)
+    : [];
+  errors.push(...slotErrors(objects(effects), subclassSlots, ""));
+  if (isObj(entity.item)) errors.push(...temporaryErrors(effects, ""));
   const variantScopes = variants.map((v) => {
     if (objects(v.effects).length === 0) return own;
     const where = `variant ${str(v.grade) || "with no grade"}`;
+    errors.push(...slotErrors(objects(v.effects), [], ` in ${where}`));
+    errors.push(...temporaryErrors(v.effects, ` in ${where}`));
     return scopeOf(objects(v.effects), where, ` in ${where}`, partial, errors);
   });
   // Pass 2: conventions, and ids that must resolve in their scope.
@@ -551,6 +612,9 @@ function conventionErrors(
     for (const id of strings(o.spellIds))
       needPrefix(id, "spellIds entry", "spell");
     needPrefix(str(o.traditionId), "traditionId", "tradition");
+    needPrefix(str(o.prerequisiteSkillId), "prerequisiteSkillId", "skill");
+    if (key === "armor")
+      needPrefix(str(o.groupId), "armor groupId", "armor-group");
     for (const id of strings(o.traditions))
       needPrefix(id, "traditions entry", "tradition");
     if (str(o.traditionChoice) !== "")
@@ -893,6 +957,60 @@ export function spellEntryErrors(
       errors.push({
         path: latestContributor(resolved, (j) => entryRefs(j).has(id)),
         message: `spellcasting entry id \`${id}\` names no GrantSpellcasting id`,
+      });
+    }
+  }
+  return errors;
+}
+
+/** The selector keys and the topics of the `Term`s with a `loreTopic` anywhere in `node`. */
+function loreTopicTerms(node: unknown): {
+  keys: Set<string>;
+  topics: Set<string>;
+} {
+  const keys = new Set<string>();
+  const topics = new Set<string>();
+  visit(node, (o) => {
+    const topic = str(o.loreTopic);
+    if (topic === "") return;
+    keys.add(isObj(o.selector) ? str(o.selector.key) : "");
+    topics.add(topic);
+  });
+  return { keys, topics };
+}
+
+/**
+ * DATA-015: a `Term` with a `loreTopic` has the Lore template (`SkillBody.isLoreTemplate`) as its selector's key,
+ * and the topic doesn't end in " Lore", in the final state. A skill that is missing (the closure reports it) or in
+ * `tainted` is skipped; errors name the latest contributor whose own JSON holds the term.
+ */
+export function loreTopicErrors(
+  final: ReadonlyMap<string, Resolved>,
+  tainted: ReadonlySet<string> = new Set(),
+): ValidationError[] {
+  const errors: ValidationError[] = [];
+  for (const [entityId, resolved] of final) {
+    if (tainted.has(entityId)) continue;
+    const { keys, topics } = loreTopicTerms(resolved.json);
+    for (const key of keys) {
+      const skill = final.get(key)?.json.skill;
+      if (isObj(skill) && skill.isLoreTemplate === true) continue;
+      if (key !== "" && (!final.has(key) || tainted.has(key))) continue;
+      errors.push({
+        path: latestContributor(resolved, (j) =>
+          loreTopicTerms(j).keys.has(key),
+        ),
+        message: `a term with loreTopic has the selector key \`${key}\`; expected the Lore template skill (\`isLoreTemplate\`)`,
+      });
+    }
+    for (const topic of topics) {
+      // Modelling choice: Lore topics compare without case, so "lore" is refused in any case.
+      if (!topic.toLowerCase().endsWith(" lore")) continue;
+      errors.push({
+        path: latestContributor(resolved, (j) =>
+          loreTopicTerms(j).topics.has(topic),
+        ),
+        message: `loreTopic \`${topic}\` ends in " Lore"; leave that word out`,
       });
     }
   }

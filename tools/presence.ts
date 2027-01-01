@@ -34,6 +34,7 @@ import {
  */
 export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Source: ["id", "title", "kind", "publisher", "license", "attribution"],
+  Reprint: ["id", "title", "printing", "attribution", "trademarkNotice"],
   SourceRelease: ["sourceId", "releaseDate"],
   ReleaseRef: ["sourceId", "releaseDate"],
   Override: ["targetId", "op"],
@@ -79,6 +80,7 @@ export const REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   BuiltIn: ["id", "itemId"],
   Slot: ["id", "kind"],
   GrantSlot: ["slot"],
+  GrantAccess: ["items"],
   ModifyItem: ["items"],
   WeaponFamiliarity: ["weapon"],
   ArmorFamiliarity: ["armor"],

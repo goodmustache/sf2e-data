@@ -1,6 +1,6 @@
 # sources/
 
-Real game data lives here, one folder per source. This folder is empty until the first source is added (roadmap S7a).
+Real game data lives here, one folder per source.
 Invented test data lives in [`fixtures/sources/`](../fixtures/sources/) and uses the same layout.
 
 ## Layout
@@ -24,11 +24,11 @@ sources/
 
 ## Records
 
-The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.12.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
+The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.13.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
 
 ## Hands and grenades
 
-Every weapon and shield sets `hands`, 0 included. An unarmed attack that needs no hand leaves it unset. A weapon in `weapon-group.grenade` has the `grenade` trait. `bun run validate` checks these ([DATA-002, DATA-015](../docs/specs/data-pipeline.md)). Where a book prints no value in the usual place, the data uses these:
+Every weapon and shield sets `hands`, 0 included. A free-hand weapon keeps the number that its table prints. A printed choice such as "1 or 2" is no number: the draft leaves `hands` out with a TODO, and the author settles it. An unarmed attack that needs no hand leaves it unset. A weapon in `weapon-group.grenade` has the `grenade` trait. `bun run validate` checks these ([DATA-002, DATA-015](../docs/specs/data-pipeline.md)). Where a book prints no value in the usual place, the data uses these:
 
 | Item                                                                                                                                                                               | Value               | Basis                                                                                                                                                                                                                                           |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,6 +55,55 @@ Prefer `reserved-terms.yaml`. A new file listing Paizo proper nouns outside `too
 
 Every text block has an `origin` of `TEXT_ORIGIN_VERBATIM_ORC`, `TEXT_ORIGIN_PARAPHRASE` or `TEXT_ORIGIN_ORIGINAL`. Verbatim text is mechanics only. Reserved Material (lore, flavor, story, dialogue, and proper nouns beyond names and descriptive references) must be left out or paraphrased. See [LEGAL.md](../LEGAL.md) and [CLAUDE.md](../CLAUDE.md).
 
-Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics. Each extracted block is compared with the matching Archives of Nethys (AoN) page as [docs/specs/aon-check.md](../docs/specs/aon-check.md) sets out. If they match, the block is stored verbatim in the book's own wording (AoN's rendering is used for layout clean-up only), with the book page. If they differ, the book wins: the block is checked against the PDF, stored in the book's wording, and the difference is logged for errata and FAQ triage. Text that AoN lacks, or that wasn't compared, is stored as `TEXT_ORIGIN_VERBATIM_ORC` only after a check against the PDF, and the pull request says so. The full rule is in [CLAUDE.md](../CLAUDE.md) ("Use as much official text as possible").
+Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics, in the book's own wording, typos included. Text is stored from the corpus. Only questionable text is compared with Archives of Nethys; [CLAUDE.md](../CLAUDE.md) ("Use as much official text as possible") says which text that is and what follows from the comparison.
+
+## Authoring rules
+
+`bun run draft` writes draft records from the corpus to `raw/draft/` ([DATA-045](../docs/specs/data-pipeline.md)). A run replaces the type's earlier drafts, so copy a draft out before you edit it. A person finishes each one by these rules, and `bun run text:check` compares the stored text with the corpus ([DATA-044](../docs/specs/data-pipeline.md)).
+
+### Ids
+
+- The slug is the printed name without apostrophes, straight or curly: `item.smugglers-grip`.
+- `name` is in title case, as the book prints its headings, also where a glossary or a table cell prints small letters: `Aberration`. Small words such as "of", "the" and "with" stay small inside a name.
+- When one book prints a name for several entities of a type, each gets the name of what owns it: `class-feature.weapon-specialization-envoy`. A feat that a book prints once for several owners is one entity.
+- When a book entered later prints a different entity with a name already used, the first keeps its slug. The later one gets its owner's name, or the book's when it has no owner: `background.gambler-galaxy-guide`.
+- Traits resolve by name, so a trait name stays one entity.
+- An action printed on its own inside a class feature is a `class-feature` that its parent grants, because archetypes grant some of them. When it has its parent's name, one entity holds both texts.
+- An option that a table names and that has no entry in the book, such as "Mystic Luminary" (PC p. 121), isn't entered.
+
+### Text
+
+1. Mechanics text is verbatim, in the book's order. A line that has a field (traits, prerequisites, frequency, trigger, requirements, traditions) isn't repeated in `text`. When a field holds only a part of a line, that part is left out and the rest of the line stays, such as the Cost after a spell's Cast.
+2. Whole sentences that carry no rule are left out, usually the first one or two. So are deity titles, Areas of Concern, and the setting's names in the Lore skill's lists: a sentence or list item with such a name is left out whole when it carries no rule, else paraphrased without the name. A sentence is never cut. One that mixes a rule with Reserved Material is paraphrased, in a block of its own.
+3. An entity has one text block for each entry and origin, with the page where the block starts. An entity can hold several entries: a trait that the book defines more than once, a feat or class feature and its action of the same name, or an ancestry, skill or condition and the text printed under its heading, such as abilities and boxes ([DATA-049](../docs/specs/data-pipeline.md)). A skill's printed actions are entities of their own. A table or statistics block that the book prints apart from its entry is a further block with its own page.
+4. Action icons are written as the corpus writes them, `[one-action]`.
+5. An entry whose description is only flavor, such as most weapons, armor and shields, gets one original sentence. It is written from the name and the statistics, not from the description. A trait that the book uses and never defines gets one too.
+6. The corpus's `orc` class is a hint, not a clearance. A name in rules text that isn't in `reserved-terms.yaml` is added there as a candidate ([Reserved terms](#reserved-terms)) before the entry that needs it.
+
+### Effects
+
+- Every effect that a field can express is entered, at every level. Text that only changes play gets no effect. A bonus that depends on the situation is a note on its statistic.
+- `automation` is full when the fields hold all that the sheet shows, partial when a note holds some of it, and none when the entry is text only.
+- A frequency is text. `resource` is for pools.
+- Conditions get their value, maximum and overrides, and no effects.
+- A choice that the text has the player make during daily preparations sets `remadeDaily`. Only `choiceSet`, `grantFeatSlot` and `grantLanguage` can have it. Prepared spells, invested items and resources that return daily don't.
+- A choice of one language from a printed group is an option list in which each option gates one fixed language. Languages that the character already knows from the same entry are left out of the list.
+- A Speed that the text gives as an ancestry's base land Speed is entered as that ancestry's number.
+- Every grant that trains a skill sets `onRedundant: ON_REDUNDANT_CHOOSE_SKILL` ([RULING-002](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-002)). Two cases differ: `ON_REDUNDANT_CHOOSE_ANY_SKILL` where the entry prints any skill as the replacement for its Lore ([RULING-078](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-078)), and `ON_REDUNDANT_GRANT_ENTITY` with a `redundantGrant` where it prints a feat as the replacement: Harmonic Sensitivity (PC p. 64) and Akitonian Ysoki (PC p. 79).
+- A fixed grant of a named feat that has prerequisites sets `ignorePrerequisites`, also when the entry prints no waiver or itself gives what the feat needs: the builder judges the prerequisites before the player's picks are made. A feat that the player picks, or gains through an archetype feat, gets it only when the entry waives the prerequisites ([RULING-066](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-066)). No check finds a missing one.
+- A language count of "1 + Int (if it's positive)" is the `Expr` 1 + max(0, Intelligence modifier) ([RULING-010](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-010)).
+- On an item with the invested trait ([RULING-021](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-021)), no check catches a mistake in these:
+  - A benefit that needs investing is `ACTIVATION_WHILE_INVESTED`, or `ACTIVATION_TOGGLED` when the player turns it on. Each toggled effect needs the item invested too, also one for a mundane benefit.
+  - Any other mundane benefit needs no investing. It is `ACTIVATION_PASSIVE` or another `ACTIVATION_WHILE_*`.
+  - When the printed usage is worn or held, the `when` of each `ACTIVATION_WHILE_INVESTED` and `ACTIVATION_TOGGLED` effect has a `GEAR` term for that usage. Left out are `grantSlot`, `grantHands` and a `modifyItem` with `grade`, whose `when` can't read gear.
+
+### Entries that another game's book prints
+
+The Pathfinder Player Core may be read only for its license page and for what a Starfinder book names, or points to on a page of it, and only Pathfinder prints. The only thing pointed to so far is the table of regional languages (Player Core p. 51). `tools/extract/books.yaml` is the list of what that is: entries, and names read by hand from a table ([EXTRACT-045](../docs/specs/extraction.md)); `namedIn` records where a Starfinder book names or points to each. Only what is on the list may be entered. Such an entry is an entity of the source that names or points to it, with `provenance.printedIn` and an entry in the source's `reprints` ([DATA-042, DATA-046](../docs/specs/data-pipeline.md)). Its pages are that book's. The credit line and trademark notice of a `reprints` entry are copied word for word from the license page of the copy in use and compared with `LEGAL.md`. A difference goes to the maintainer.
+
+- A spell gets its printed traditions only when Starfinder makes it generally available, because every caster of a tradition is offered its spells. Otherwise the printed traditions line stays in `text` ([RULING-074](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-074)).
+- A name that no Starfinder book prints and that isn't on the list in `tools/extract/books.yaml` stays a note ([RULING-072](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-072)).
+
+## Before committing
 
 Run `bun run validate` before committing, and `bun run attribution` after adding or changing a `source.yaml`.

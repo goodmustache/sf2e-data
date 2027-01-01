@@ -7,6 +7,7 @@ import { parse, stringify } from "yaml";
 import {
   bookFor,
   bookSettingsHash,
+  entriesHash,
   loadConfig,
   settingsFor,
 } from "../../extract/config.ts";
@@ -233,6 +234,119 @@ describe("books.yaml entries", () => {
         book["profile"] = "tagged";
       }),
     ).toThrow(/\.entries/);
+  });
+
+  const names = {
+    kind: "language",
+    page: "7",
+    names: ["Oldtongue", "Reedspeak"],
+    namedIn: [{ book: "player-core", page: "51" }],
+  };
+  const withNames = (value: unknown): (() => BooksConfig) =>
+    changed((_, book) => {
+      book["names"] = value;
+    });
+
+  it("[EXTRACT-045] an excerpt book lists names read by hand", () => {
+    const list = [
+      names,
+      {
+        ...names,
+        page: "8",
+        names: ["Hillcant"],
+        namedIn: [
+          { book: "galaxy-guide", page: "3", errata: "player-core-errata" },
+        ],
+      },
+    ];
+    const { books } = withNames(list)();
+    expect(books.find((b) => b.id === bookId)?.names).toEqual(list);
+  });
+
+  it("[EXTRACT-045] the Pathfinder Player Core lists the nine regional languages of p. 34", () => {
+    const { books } = loadConfig();
+    const book = books.find((b) => b.id === bookId);
+    expect(book?.names?.map((n) => [n.kind, n.page, n.namedIn])).toEqual([
+      ["language", "34", [{ book: "player-core", page: "51" }]],
+    ]);
+    expect(new Set(book?.names?.[0]?.names).size).toBe(9);
+    expect(books.filter((b) => b.names !== undefined)).toEqual([book]);
+  });
+
+  it.each([
+    ["an unknown key", { note: "x" }, /names\[0\]\.note: .*known key/],
+    ["no kind", { kind: undefined }, /names\[0\]\.kind/],
+    ["another kind", { kind: "deity" }, /names\[0\]\.kind/],
+    ["no page", { page: undefined }, /names\[0\]\.page/],
+    ["no names", { names: undefined }, /names\[0\]\.names/],
+    [
+      "an empty list of names",
+      { names: [] },
+      /names\[0\]\.names: .*at least one name/,
+    ],
+    ["a name that is not text", { names: [7] }, /names\[0\]\.names\[0\]/],
+    ["no naming list", { namedIn: undefined }, /names\[0\]\.namedIn/],
+    [
+      "no naming book",
+      { namedIn: [] },
+      /names\[0\]\.namedIn: .*at least one book/,
+    ],
+    [
+      "an unknown key in namedIn",
+      { namedIn: [{ book: "player-core", page: "1", note: "x" }] },
+      /names\[0\]\.namedIn\[0\]\.note/,
+    ],
+    [
+      "a naming book that isn't registered",
+      { namedIn: [{ book: "no-such-book", page: "1" }] },
+      /names\[0\]\.namedIn\[0\]\.book/,
+    ],
+    [
+      "an excerpt book as the naming book",
+      { namedIn: [{ book: bookId, page: "1" }] },
+      /names\[0\]\.namedIn\[0\]\.book/,
+    ],
+    [
+      "errata that aren't registered",
+      { namedIn: [{ book: "player-core", page: "1", errata: "no-such" }] },
+      /names\[0\]\.namedIn\[0\]\.errata/,
+    ],
+  ])(
+    "[EXTRACT-045] an item of names with %s is rejected",
+    (_, over, message) => {
+      const item = Object.fromEntries(
+        Object.entries({ ...names, ...over }).filter(
+          ([, v]) => v !== undefined,
+        ),
+      );
+      expect(withNames([item])).toThrow(message);
+    },
+  );
+
+  it("[EXTRACT-045] an empty list of names and names on a book of another profile are rejected", () => {
+    expect(withNames([])).toThrow(/\.names: .*at least one item/);
+    expect(
+      changed((_, _book, books) => {
+        const other = books.find((b) => b["id"] === "player-core");
+        if (other === undefined) throw new Error("player-core missing");
+        other["names"] = [names];
+      }),
+    ).toThrow(/\.names: .*unless the profile is excerpt/);
+  });
+
+  it("[EXTRACT-045] names change neither the hash of the entries nor the settings hash", () => {
+    const hashes = (config: BooksConfig): string[] => {
+      const book = config.books.find((b) => b.id === bookId);
+      if (book?.entries === undefined) throw new Error("no excerpt book");
+      return [entriesHash(book.entries), bookSettingsHash(config, book)];
+    };
+    const without = hashes(
+      changed((_, book) => {
+        delete book["names"];
+      })(),
+    );
+    expect(hashes(withNames([names])())).toEqual(without);
+    expect(hashes(loadConfig())).toEqual(without);
   });
 });
 

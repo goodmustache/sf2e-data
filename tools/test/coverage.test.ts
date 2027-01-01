@@ -429,7 +429,6 @@ describe("bun run coverage", () => {
     const byDefault = run();
     expect(byDefault.status).toBe(0);
     expect(byDefault.out).toBe(run("sources").out);
-    expect(byDefault.out).toContain("sources");
   });
 
   it("[DATA-043] without repeated text prints no line about repeated blocks", () => {

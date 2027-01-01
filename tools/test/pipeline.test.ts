@@ -17,7 +17,9 @@ import { quoted, wording } from "../../test/helpers/wording.ts";
 import {
   asRoot,
   HOSTILE_NAME,
+  RELEASE_OF,
   SOURCE,
+  SOURCE_OF,
   tempRoot,
   tempTree,
   unreadableLink,
@@ -68,6 +70,79 @@ describe("attribution", () => {
       "- Demo Source © 2026 Example Publisher, Author: A. Writer",
     );
     expect(md).not.toContain("missing attribution");
+  });
+
+  const CREDIT = "- Demo Source © 2026 Example Publisher, Author: A. Writer";
+  const count = (text: string, part: string): number =>
+    text.split(part).length - 1;
+
+  it("[DATA-004] sources with one attribution print it once, with each errata and FAQ beneath", () => {
+    const amending = (id: string, title: string, kind: string, link = "") =>
+      SOURCE_OF(id, kind, { amends: "demo" }).replace(
+        "title: Demo Source",
+        `title: ${title}`,
+      ) + link;
+    const root = tempRoot({
+      ...validTree(),
+      "a-errata/source.yaml": amending(
+        "a-errata",
+        "Demo Errata",
+        "SOURCE_KIND_ERRATA",
+        "homepageUrl: https://example.com/errata\n",
+      ),
+      "a-errata/2026-02-01/release.yaml": RELEASE_OF("a-errata", "2026-02-01"),
+      "a-errata/2026-03-01/release.yaml": RELEASE_OF("a-errata", "2026-03-01"),
+      "demo-faq/source.yaml": amending(
+        "demo-faq",
+        "Demo FAQ",
+        "SOURCE_KIND_FAQ",
+      ),
+      "demo-faq/2026-04-01/release.yaml": RELEASE_OF("demo-faq", "2026-04-01"),
+      "demo-late/source.yaml": amending(
+        "demo-late",
+        "Demo Late",
+        "SOURCE_KIND_FAQ",
+      ),
+      "extra/source.yaml": SOURCE_OF("extra").replace(
+        "title: Demo Source",
+        "title: Same Credit",
+      ),
+      "other/source.yaml": SOURCE_OF("other").replace("A. Writer", "B. Writer"),
+    });
+    const md = generateAttribution(root);
+    expect(md).toContain(
+      [
+        CREDIT,
+        "  - Demo Errata (2026-02-01, 2026-03-01): <https://example.com/errata>",
+        "  - Demo FAQ (2026-04-01)",
+        "  - Demo Late",
+        "- Demo Source © 2026 Example Publisher, Author: B. Writer",
+        "",
+      ].join("\n"),
+    );
+    expect(count(md, "A. Writer")).toBe(1);
+    expect(md).not.toContain("Same Credit");
+  });
+
+  it("[DATA-004] prints the credit and the trademark notice of each `reprints` entry once", () => {
+    const reprint = (id: string, credit: string, notice: string): string =>
+      `  - { id: ${id}, title: Old Tome, printing: First, attribution: "${credit}", trademarkNotice: "${notice}" }\n`;
+    const own = "Demo Source © 2026 Example Publisher, Author: A. Writer";
+    const tome = reprint("tome", "Old Tome © 2020, Author: C.", "Tome mark.");
+    const root = tempRoot({
+      ...validTree(),
+      "demo/source.yaml": `${SOURCE}reprints:\n${tome}`,
+      "zeta/source.yaml": `${SOURCE_OF("zeta")}reprints:\n${tome}${reprint("demo", own, "Demo is a trademark of Example Publisher.")}`,
+    });
+    const md = generateAttribution(root);
+    expect(md).toContain(`${CREDIT}\n- Old Tome © 2020, Author: C.\n\n`);
+    expect(count(md, "Old Tome ©")).toBe(1);
+    expect(count(md, "A. Writer")).toBe(1);
+    expect(md).toContain(
+      "Demo is a trademark of Example Publisher.\n\nTome mark.\n",
+    );
+    expect(count(md, "Tome mark.")).toBe(1);
+    expect(count(md, "is a trademark of")).toBe(1);
   });
 
   it("[DATA-004] detects a stale ATTRIBUTION.md", () => {

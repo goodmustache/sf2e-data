@@ -156,7 +156,8 @@ interface Rename {
   to: string[];
 }
 
-const startsWith = (path: string[], prefix: string[]): boolean =>
+/** Whether the heading path starts with the headings of `prefix`. */
+export const startsWith = (path: string[], prefix: string[]): boolean =>
   prefix.every((l, i) => path[i] === l);
 
 /** The merged level's name: the printed level's casing for the part both names share, the entry's name for the rest. */

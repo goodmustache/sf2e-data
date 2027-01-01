@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { errorForLog } from "../scripts/cli.mjs";
-import { loadRoot, rel } from "./load.ts";
+import { type Json, loadRoot, rel } from "./load.ts";
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
 export const REAL_ROOT = join(REPO, "sources");
@@ -16,20 +16,32 @@ export const ATTRIBUTION_FILE = join(REPO, "ATTRIBUTION.md");
 export const ORC_NOTICE =
   "This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067 and available online at various locations including paizo.com/orclicense, azoralaw.com/orclicense, and others. All warranties are disclaimed as set forth therein.";
 
+const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const isObj = (v: unknown): v is Json =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+
 /** Renders ATTRIBUTION.md for the sources under `root`. Pure and deterministic. */
 export function generateAttribution(root: string): string {
   // A placeholder (missing or broken source.yaml) has no attribution to list; validation reports it.
   const sources = loadRoot(root)
     .sources.filter((s) => !s.placeholder)
     .map((s) => ({
-      id: typeof s.data.id === "string" ? s.data.id : "",
-      title: typeof s.data.title === "string" ? s.data.title : "",
-      attribution:
-        typeof s.data.attribution === "string" ? s.data.attribution : undefined,
-      trademarkNotice:
-        typeof s.data.trademarkNotice === "string"
-          ? s.data.trademarkNotice
-          : undefined,
+      id: text(s.data.id),
+      title: text(s.data.title),
+      kind: text(s.data.kind),
+      link: text(s.data.homepageUrl),
+      dates: s.releases
+        .map((r) => text(r.data.releaseDate))
+        .filter((d) => d !== "")
+        .sort(),
+      attribution: text(s.data.attribution),
+      trademarkNotice: text(s.data.trademarkNotice),
+      reprints: (Array.isArray(s.data.reprints) ? s.data.reprints : [])
+        .filter(isObj)
+        .map((r) => ({
+          attribution: text(r.attribution),
+          trademarkNotice: text(r.trademarkNotice),
+        })),
     }))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
@@ -58,18 +70,28 @@ export function generateAttribution(root: string): string {
       "This product is based on Licensed Material from the following works:",
       "",
     );
-    for (const s of sources)
-      lines.push(
-        `- ${s.attribution?.trim() ?? `${s.title} (missing attribution)`}`,
-      );
+    const reprints = sources.flatMap((s) => s.reprints);
+    // Each credit once, with the errata and FAQs that share it.
+    const credits = new Map<string, string[]>();
+    for (const s of sources) {
+      const credit = s.attribution || `${s.title} (missing attribution)`;
+      const amending = credits.get(credit) ?? [];
+      credits.set(credit, amending);
+      if (s.kind !== "SOURCE_KIND_ERRATA" && s.kind !== "SOURCE_KIND_FAQ")
+        continue;
+      const dates = s.dates.length > 0 ? ` (${s.dates.join(", ")})` : "";
+      const link = s.link === "" ? "" : `: <${s.link}>`;
+      amending.push(`  - ${s.title}${dates}${link}`);
+    }
+    for (const { attribution } of reprints)
+      if (attribution !== "" && !credits.has(attribution))
+        credits.set(attribution, []);
+    for (const [credit, amending] of credits)
+      lines.push(`- ${credit}`, ...amending);
     lines.push("");
     const notices = [
-      ...new Set(
-        sources
-          .map((s) => s.trademarkNotice?.trim())
-          .filter((n): n is string => !!n),
-      ),
-    ];
+      ...new Set([...sources, ...reprints].map((s) => s.trademarkNotice)),
+    ].filter((n) => n !== "");
     if (notices.length) {
       lines.push("## Trademark Notices", "");
       for (const n of notices) lines.push(n, "");

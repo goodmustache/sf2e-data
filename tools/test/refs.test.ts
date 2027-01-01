@@ -7,6 +7,7 @@ import {
   entityLocalErrors,
   itemSlotErrors,
   latestContributor,
+  loreTopicErrors,
   spellcastingErrors,
   spellEntryErrors,
 } from "../refs.ts";
@@ -55,6 +56,18 @@ describe("collectRefs closure keys [DATA-011]", () => {
       deity: { divineSkillIds: ["skill.religion"] },
     });
     expect([...refs]).toEqual(["skill.religion"]);
+    expect(stray).toEqual([]);
+  });
+  it("an armor's groupId and prerequisiteSkillId are entity ids", () => {
+    const { refs, stray } = collectRefs({
+      item: { armor: { groupId: "armor-group.reed" } },
+      effects: [
+        {
+          choiceSet: { filter: { prerequisiteSkillId: "skill.humming" } },
+        },
+      ],
+    });
+    expect([...refs].sort()).toEqual(["armor-group.reed", "skill.humming"]);
     expect(stray).toEqual([]);
   });
   it("featTraits, lineageTrait and classTrait are trait names", () => {
@@ -668,6 +681,97 @@ describe("entityLocalErrors ids and choices [DATA-013]", () => {
   });
 });
 
+describe("entityLocalErrors slots [DATA-053]", () => {
+  const training = (
+    onRedundant: string,
+    selector: object = { target: "SELECTOR_TARGET_SKILL", key: "skill.x" },
+  ) => ({ grantProficiency: { selector, onRedundant } });
+  const CHOOSE = training("ON_REDUNDANT_CHOOSE_SKILL");
+  const SHARED = "slots share the id `a`, so the builder opens none of them";
+
+  it.each<[string, object]>([
+    ["a trained skill", CHOOSE],
+    ["any trained skill", training("ON_REDUNDANT_CHOOSE_ANY_SKILL")],
+    ["a feat slot", { grantFeatSlot: {} }],
+    ["languages to choose", { grantLanguage: { choiceCount: {} } }],
+    ["a sanctification", { grantSanctification: {} }],
+    ["a boost to choose", { attributeBoosts: { chooseOneOf: [{}] } }],
+    ["a free boost", { attributeBoosts: { freeCount: 1 } }],
+  ])("[DATA-053] fails when a choice shares its id with %s", (_, body) => {
+    expect(local(choice("a"), eff({ id: "a", ...body }))).toEqual([SHARED]);
+    expect(local(choice("a"), eff({ id: "b", ...body }))).toEqual([]);
+  });
+
+  it.each<[string, object]>([
+    ["a training that grants an entity", training("ON_REDUNDANT_GRANT_ENTITY")],
+    [
+      "another proficiency",
+      training("ON_REDUNDANT_CHOOSE_SKILL", {
+        target: "SELECTOR_TARGET_FORTITUDE",
+      }),
+    ],
+    ["fixed languages", { grantLanguage: { languageIds: ["language.x"] } }],
+    [
+      "fixed boosts",
+      {
+        attributeBoosts: {
+          fixed: ["ATTRIBUTE_WISDOM"],
+          freeCount: 0,
+          chooseOneOf: [],
+        },
+      },
+    ],
+    ["a granted feat", { grantEntity: { choiceId: "a" } }],
+    [
+      "the choice's own effect",
+      { choiceSet: { id: "b", explicit: { ids: ["feat.a"] } } },
+    ],
+  ])("[DATA-053] passes when a choice shares its id with %s", (_, body) => {
+    expect(local(choice("a"), eff({ id: "a", ...body }))).toEqual([]);
+  });
+
+  it("[DATA-053] reports ids that are twice of one kind only as duplicates", () => {
+    expect(local(choice("a"), choice("a"))).toEqual([
+      "duplicate ChoiceSet id `a`",
+    ]);
+    const one = eff({ id: "a", ...CHOOSE });
+    expect(local(one, one)).toEqual(["duplicate effect id `a`"]);
+    expect(local(eff({ ...CHOOSE }), eff({ ...CHOOSE }))).toEqual([]);
+  });
+
+  it("[DATA-053] counts the subclass slots of a class", () => {
+    const of = (ids: string[], ...effects: unknown[]) =>
+      entityLocalErrors({
+        id: "class.x",
+        effects,
+        class: { subclassSlots: ids.map((id, i) => ({ id, level: i + 1 })) },
+      });
+    expect(of(["b", "c"], choice("a"))).toEqual([]);
+    expect(of(["a"], choice("a"))).toEqual([SHARED]);
+    expect(of(["a"], eff({ id: "a", ...CHOOSE }))).toEqual([SHARED]);
+    expect(of(["a", "a"])).toEqual([SHARED]);
+  });
+
+  it("[DATA-053] looks at each variant's list by itself", () => {
+    const of = (...lists: unknown[][]) =>
+      entityLocalErrors({
+        id: "item.x",
+        effects: [choice("a")],
+        item: {
+          variants: lists.map((effects) => ({
+            grade: "ITEM_GRADE_TACTICAL",
+            effects,
+          })),
+        },
+      });
+    const one = eff({ id: "a", ...CHOOSE });
+    expect(of([one])).toEqual([]);
+    expect(of([one, choice("a")])).toEqual([
+      `${SHARED} in variant ITEM_GRADE_TACTICAL`,
+    ]);
+  });
+});
+
 describe("entityLocalErrors choice references [DATA-013]", () => {
   const optionChoice = (
     id: string,
@@ -784,6 +888,35 @@ describe("entityLocalErrors conventions [DATA-015]", () => {
       local(
         eff({ activation: "ACTIVATION_TOGGLED", toggleId: "t", label: "L" }),
       ),
+    ).toEqual([]);
+  });
+  it("an item's own effects, its variants' included, leave `temporary` unset", () => {
+    const gain = {
+      activation: "ACTIVATION_PASSIVE",
+      grantEntity: { entityId: "item.lamp" },
+    };
+    const held = { ...gain, temporary: "TEMPORARY_LIMIT_ANY_OPTION" };
+    const item = (own: Json[], variant: Json[], partial = false) =>
+      entityLocalErrors(
+        {
+          id: "item.x",
+          effects: own,
+          item: {
+            variants: [{ grade: "ITEM_GRADE_TACTICAL", effects: variant }],
+          },
+        },
+        { partial },
+      );
+    const problem = (where = "") =>
+      `an item's own effect${where} sets \`temporary\`; leave it unset. Where the text calls the gain temporary, a \`grantProficiency\` takes ACTIVATION_WHILE_EQUIPPED, and any other gain stays text only`;
+    expect(item([gain], [gain])).toEqual([]);
+    expect(item([held], [])).toEqual([problem()]);
+    expect(item([], [held])).toEqual([
+      problem(" in variant ITEM_GRADE_TACTICAL"),
+    ]);
+    expect(item([held], [], true)).toEqual([problem()]);
+    expect(
+      entityLocalErrors({ id: "feat.x", feat: {}, effects: [held] }),
     ).toEqual([]);
   });
   it("an effect without activation is not toggled", () => {
@@ -968,6 +1101,22 @@ describe("entity-local checks in the pipeline [DATA-013] [DATA-015]", () => {
     );
     expect(errs.map((e) => e.path)).toEqual([
       join(root, "demo/2026-06-01/overrides/feat.example.yaml"),
+    ]);
+  });
+  it("[DATA-015] a PATCH of only an item's effects can't set `temporary`", () => {
+    const root = tempRoot(
+      validTree({
+        "demo/2026-01-01/entities/item/item.lamp.yaml": ENTITY("item.lamp"),
+        "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+        "demo/2026-06-01/overrides/item.lamp.yaml":
+          "targetId: item.lamp\nop: OVERRIDE_OP_PATCH\nfieldMask: effects\nreason: errata\nentity:\n  id: item.lamp\n  effects:\n    - activation: ACTIVATION_PASSIVE\n      grantEntity: { entityId: feat.example }\n      temporary: TEMPORARY_LIMIT_ANY_OPTION\n",
+      }),
+    );
+    expect(validateRoot(root)).toEqual([
+      {
+        path: join(root, "demo/2026-06-01/overrides/item.lamp.yaml"),
+        message: expect.stringContaining("effect sets `temporary`"),
+      },
     ]);
   });
   it("an entity-local error introduced by one PATCH is reported on that PATCH only, not on a later PATCH", () => {
@@ -1479,6 +1628,146 @@ describe("spellcastingErrors [DATA-014]", () => {
     expect(
       validateRoot(root).filter((e) => e.message.includes("GrantSpellcasting")),
     ).toEqual([]);
+  });
+});
+
+describe("loreTopicErrors [DATA-015]", () => {
+  const term = (key: string, loreTopic?: string): Json => ({
+    prerequisites: {
+      allOf: [
+        {
+          term: {
+            kind: "TERM_KIND_PROFICIENCY_AT_LEAST",
+            selector: { target: "SELECTOR_TARGET_SKILL", key },
+            loreTopic,
+          },
+        },
+      ],
+    },
+  });
+  const state = (json: Json, contributors: Contributor[] = []) =>
+    new Map<string, Resolved>([
+      [
+        "skill.tale",
+        {
+          json: { id: "skill.tale", skill: { isLoreTemplate: true } },
+          path: "/tale.yaml",
+          contributors: [],
+        },
+      ],
+      [
+        "skill.hum",
+        {
+          json: { id: "skill.hum", skill: { isLoreTemplate: false } },
+          path: "/hum.yaml",
+          contributors: [],
+        },
+      ],
+      ["feat.a", { json, path: "/a.yaml", contributors }],
+    ]);
+  const refused = (key: string) => ({
+    path: "/a.yaml",
+    message: `a term with loreTopic has the selector key \`${key}\`; expected the Lore template skill (\`isLoreTemplate\`)`,
+  });
+
+  it("[DATA-015] a term with loreTopic has the Lore template as its selector's key", () => {
+    expect(loreTopicErrors(state(term("skill.tale", "Kites")))).toEqual([]);
+    expect(loreTopicErrors(state(term("skill.hum")))).toEqual([]);
+    for (const key of ["skill.hum", ""])
+      expect(loreTopicErrors(state(term(key, "Kites")))).toEqual([
+        refused(key),
+      ]);
+  });
+  it("[DATA-015] a skill that is missing or in a skipped release is left to the other checks", () => {
+    expect(loreTopicErrors(state(term("skill.gone", "Kites")))).toEqual([]);
+    for (const id of ["skill.hum", "feat.a"])
+      expect(
+        loreTopicErrors(state(term("skill.hum", "Kites")), new Set([id])),
+      ).toEqual([]);
+  });
+  it('[DATA-015] a loreTopic is written without its " Lore"', () => {
+    for (const topic of ["Kite Lore", "kite lore"])
+      expect(loreTopicErrors(state(term("skill.tale", topic)))).toEqual([
+        {
+          path: "/a.yaml",
+          message: `loreTopic \`${topic}\` ends in " Lore"; leave that word out`,
+        },
+      ]);
+    for (const topic of ["Folklore", "Lore Keeping"])
+      expect(loreTopicErrors(state(term("skill.tale", topic)))).toEqual([]);
+    expect(
+      loreTopicErrors(
+        state(term("skill.tale", "Kite Lore"), [
+          written("/first.yaml", term("skill.tale", "Kite Lore")),
+          written("/second.yaml", term("skill.tale", "Kite")),
+        ]),
+      ).map((e) => e.path),
+    ).toEqual(["/first.yaml"]);
+  });
+  it("[DATA-015] the error names the latest file that holds the term", () => {
+    const bad = term("skill.hum", "Kites");
+    expect(
+      loreTopicErrors(
+        state(bad, [
+          written("/first.yaml", bad),
+          written("/second.yaml", bad),
+          written("/third.yaml", term("skill.hum")),
+          written("/fourth.yaml", term("skill.tale", "Kites")),
+        ]),
+      ).map((e) => e.path),
+    ).toEqual(["/second.yaml"]);
+  });
+  describe("through validate", () => {
+    const skill = (id: string, more = ""): string =>
+      ENTITY(id, {
+        body: `skill: { attribute: ATTRIBUTE_INTELLIGENCE${more} }`,
+      });
+    const tree = (
+      key: string,
+      topic: string,
+      more: Record<string, string> = {},
+    ) =>
+      messages(
+        validTree({
+          "demo/2026-01-01/entities/skill/skill.tale.yaml": skill(
+            "skill.tale",
+            ", isLoreTemplate: true",
+          ),
+          "demo/2026-01-01/entities/skill/skill.hum.yaml": skill("skill.hum"),
+          "demo/2026-01-01/entities/feat/feat.example.yaml": ENTITY(
+            "feat.example",
+            {
+              body: `feat:\n  level: 1\n  category: FEAT_CATEGORY_GENERAL\n  prerequisites:\n    term:\n      kind: TERM_KIND_PROFICIENCY_AT_LEAST\n      selector: { target: SELECTOR_TARGET_SKILL, key: ${key} }\n      rank: PROFICIENCY_RANK_TRAINED\n      loreTopic: ${topic}`,
+            },
+          ),
+          ...more,
+        }),
+      );
+    it('[DATA-015] a loreTopic is allowed on the Lore template only, without its " Lore"', () => {
+      expect(tree("skill.tale", "Kites")).toEqual([]);
+      expect(tree("skill.hum", "Kites")).toEqual([
+        refused("skill.hum").message,
+      ]);
+      expect(tree("skill.tale", "Kite Lore")).toEqual([
+        'loreTopic `Kite Lore` ends in " Lore"; leave that word out',
+      ]);
+    });
+    it("[DATA-015] a skill that a skipped release overrides isn't judged", () => {
+      const skipped = {
+        "demo/2026-02-01/release.yaml": RELEASE("2026-02-01"),
+        "demo/2026-02-01/entities/trait/trait.broken.yaml":
+          "id: trait.broken\n",
+      };
+      const { message } = refused("skill.hum");
+      expect(tree("skill.hum", "Kites", skipped)).toContain(message);
+      expect(
+        tree("skill.hum", "Kites", {
+          ...skipped,
+          "demo/2026-02-01/overrides/skill.hum.yaml":
+            "targetId: skill.hum\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: skill.isLoreTemplate\nentity: { id: skill.hum, skill: { isLoreTemplate: true } }\n",
+        }),
+      ).not.toContain(message);
+    });
   });
 });
 
@@ -3361,6 +3650,54 @@ describe("spell references [DATA-041]", () => {
     expect(entityLocalErrors(spell("skill.a"), { partial: true })).toEqual(
       problem,
     );
+  });
+
+  it("[DATA-015] a filter's prerequisiteSkillId is a skill", () => {
+    const of = (prerequisiteSkillId: string) => ({
+      id: "feat.a",
+      effects: [
+        eff({
+          choiceSet: {
+            id: "c",
+            filter: { kind: "ENTITY_KIND_FEAT", prerequisiteSkillId },
+          },
+        }),
+      ],
+    });
+    expect(entityLocalErrors(of("skill.humming"))).toEqual([]);
+    for (const partial of [false, true])
+      expect(entityLocalErrors(of("feat.humming"), { partial })).toEqual([
+        "prerequisiteSkillId `feat.humming` is not a `skill.<x>` entity id",
+      ]);
+  });
+
+  it("[DATA-015] an armor's group is an armor-group, on the item and on a variant", () => {
+    const armor = (groupId: string) => ({
+      id: "item.a",
+      item: { armor: { groupId } },
+    });
+    const variant = (groupId: string) => ({
+      id: "item.a",
+      item: {
+        variants: [{ grade: "ITEM_GRADE_TACTICAL", armor: { groupId } }],
+      },
+    });
+    const problem = [
+      "armor groupId `weapon-group.a` is not a `armor-group.<x>` entity id",
+    ];
+    for (const of of [armor, variant]) {
+      expect(entityLocalErrors(of("armor-group.a"))).toEqual([]);
+      expect(entityLocalErrors(of("weapon-group.a"))).toEqual(problem);
+      expect(
+        entityLocalErrors(of("weapon-group.a"), { partial: true }),
+      ).toEqual(problem);
+    }
+    expect(
+      entityLocalErrors({
+        id: "item.a",
+        item: { weapon: { groupId: "weapon-group.a" } },
+      }),
+    ).toEqual([]);
   });
 
   const effects = (entryId: string, spellId: string): string =>

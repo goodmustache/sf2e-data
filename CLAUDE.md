@@ -39,7 +39,7 @@ Specified in [DATA-001](docs/specs/data-pipeline.md) (one file per entity, id `<
     - **Differs, or AoN lacks it:** check the book text against the PDF, then store it and log the difference; it may be an errata or FAQ change to triage. The pull request names text that AoN lacks.
     - **Possibly Reserved words:** that AoN prints a word is evidence, not permission. The pull request names the entry, each word and whether AoN prints it, and the maintainer decides if the verbatim text is allowed. An allowed word is recorded in `reserved-terms.yaml` (DATA-016); until then, paraphrase the text without it.
   - **Paraphrase** only Reserved Material and text that can't be verified. AoN is never the source of a text the book doesn't contain.
-- **Pathfinder data is limited to a list.** The Pathfinder Player Core is read only for the entries listed in `tools/extract/books.yaml` ([EXTRACT-045](docs/specs/extraction.md), [DATA-042](docs/specs/data-pipeline.md)). An entry joins the list only when a Starfinder book names it; `namedIn` records where.
+- **Pathfinder data is limited to a list.** The Pathfinder Player Core may be read only for its license page and for what a Starfinder book names, or points to on a page of it, and only Pathfinder prints. The only thing pointed to so far is the table of regional languages (Player Core p. 51). `tools/extract/books.yaml` is the list of what that is: entries, and names read by hand from a table ([EXTRACT-045](docs/specs/extraction.md)); `namedIn` records where a Starfinder book names or points to each. Only what is on the list may be entered, in the source that names or points to it, with `printedIn` ([DATA-042, DATA-046](docs/specs/data-pipeline.md)).
 - Use the `data-reviewer` agent on data changes and the `legal-check` skill before merging.
 
 ## Commands
@@ -56,6 +56,8 @@ bun run bundle                # dist/v1/ from sources/ (--include-fixtures for a
 bun run attribution           # regenerate ATTRIBUTION.md (attribution:check in CI)
 bun run coverage [<root>] [--json]   # verbatim, paraphrased and original text blocks per release (default root sources/)
 bun run spec:check            # spec traceability
+bun run draft <book> <type> [--out <dir>] | <book> --ids   # draft records, or the list of ids, from the corpus to raw/draft/
+bun run text:check [<sourceId>] [--id <entity id>…]   # compare verbatim text in sources/ with the corpus; quote only its summary
 bun run extract [--pdfs <dir>] [--out <dir>] [--force]   # build raw/corpus/ from the PDFs
 bun run corpus find|grep|blocks|show|page|cite|errata|check-citations   # read the corpus; -e takes several queries, --brief/--width shorten; cite prints the Rules: line
 bun run extract:verify        # check the built corpus

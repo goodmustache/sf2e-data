@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { spawnSync } from "node:child_process";
 import { dirname, join, relative } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { escapeForLog, escapeRegExp } from "../../scripts/cli.mjs";
 import { testEnv } from "../../test/helpers/env.ts";
 import { quoted, wording } from "../../test/helpers/wording.ts";
 import { FIXTURE_ROOT } from "../bundle.ts";
 import type { loadConfig } from "../extract/config.ts";
-import type { ExcerptEntry } from "../extract/types.ts";
+import type { ExcerptEntry, ExcerptNames } from "../extract/types.ts";
 import { type ValidationError, validateRoot } from "../validate.ts";
 import {
   asRoot,
@@ -27,9 +27,10 @@ import {
 vi.setConfig({ testTimeout: 30_000 });
 
 const REPO = join(import.meta.dirname, "..", "..");
-/** Entries that replace the excerpt books' own lists, while set. */
+/** Entries and names that replace the excerpt books' own lists, while `entries` is set. */
 const lists = vi.hoisted(() => ({
   entries: undefined as ExcerptEntry[] | undefined,
+  names: undefined as ExcerptNames[] | undefined,
 }));
 vi.mock("../extract/config.ts", async (original) => {
   const real = await original<{ loadConfig: typeof loadConfig }>();
@@ -37,10 +38,10 @@ vi.mock("../extract/config.ts", async (original) => {
     ...real,
     loadConfig: (...args: Parameters<typeof loadConfig>) => {
       const config = real.loadConfig(...args);
-      const { entries } = lists;
+      const { entries, names } = lists;
       if (entries === undefined) return config;
       const books = config.books.map((b) =>
-        b.entries === undefined ? b : { ...b, entries },
+        b.entries === undefined ? b : { ...b, entries, names },
       );
       return { ...config, books };
     },
@@ -57,8 +58,32 @@ const entityAt = (
   folder = id.split(".")[0]!,
 ): string => join(root, `demo/2026-01-01/entities/${folder}/${id}.yaml`);
 const indent = (text: string): string => text.replace(/^/gm, "  ").trimEnd();
+/** A listed entry of an excerpt book, named in `namedIn`. */
+const listed = (
+  heading: string,
+  type: string,
+  namedIn: ExcerptEntry["namedIn"] = [{ book: "player-core", page: "1" }],
+): ExcerptEntry => ({
+  heading,
+  type,
+  level: "1",
+  pdfPages: [1],
+  under: ["Hymns"],
+  blocks: 1,
+  blocksSha: "0".repeat(64),
+  namedIn,
+});
 const override = (target: string, op: string, entity?: string): string =>
   `targetId: ${target}\nop: ${op}\nreason: errata\n${entity ? `entity:\n${indent(entity)}\n` : ""}`;
+
+/** The `reprints` of a source.yaml: an entry per id, with the registered title of the one registered book. */
+const reprints = (...ids: string[]): string =>
+  `reprints:\n${ids
+    .map(
+      (id) =>
+        `  - { id: ${id}, title: ${id === "pathfinder-player-core" ? "Pathfinder Player Core" : `Title of ${id}`}, printing: First, attribution: Credit of ${id}, trademarkNotice: Marks of ${id}. }\n`,
+    )
+    .join("")}`;
 
 describe("schema layers per file", () => {
   it("[DATA-007] a source.yaml with an unprefixed kind fails, naming that file", () => {
@@ -109,6 +134,40 @@ describe("schema layers per file", () => {
     expect(errors[0]!.path).toBe(entityAt("feat.nobody", root));
     expect(errors[0]!.message).toBe(
       "entities[1]: every entity in a release bundle must set a body [release_bundle.entity_body]",
+    );
+  });
+
+  it("[DATA-009] a broken CEL rule is reported against its file: two `reprints` with one id", () => {
+    const root = tempRoot(
+      validTree({ "demo/source.yaml": SOURCE + reprints("tome", "tome") }),
+    );
+    expect(errorsOf(root)).toEqual([
+      {
+        path: join(root, "demo/source.yaml"),
+        message: expect.stringContaining(
+          "[source.reprint_ids_unique]",
+        ) as string,
+      },
+    ]);
+  });
+
+  it("[DATA-009] a broken CEL rule deep in an entity is reported against its file", () => {
+    const root = tempRoot(
+      validTree({
+        "demo/2026-01-01/entities/feat/feat.choosy.yaml": `${ENTITY("feat.choosy")}effects:
+  - id: pick
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: pick
+      prompt: Pick a spell
+      filter: { kind: ENTITY_KIND_SPELL, prerequisiteSkillId: skill.humming }
+`,
+      }),
+    );
+    const errors = errorsOf(root);
+    expect(errors.map((e) => e.path)).toEqual([entityAt("feat.choosy", root)]);
+    expect(errors[0]?.message).toContain(
+      "[choice_filter.prerequisite_skill_needs_feat_kind]",
     );
   });
 
@@ -1231,16 +1290,6 @@ describe("sources of an excerpt book", () => {
   });
 
   it("[DATA-042] a listed cantrip or focus spell is a spell, and a type without a prefix is refused", () => {
-    const listed = (heading: string, type: string): ExcerptEntry => ({
-      heading,
-      type,
-      level: "1",
-      pdfPages: [1],
-      under: ["Hymns"],
-      blocks: 1,
-      blocksSha: "0".repeat(64),
-      namedIn: [{ book: "player-core", page: "1" }],
-    });
     lists.entries = [
       listed("Moon Jar", "CANTRIP"),
       listed("Night Hum", "FOCUS"),
@@ -1265,6 +1314,36 @@ describe("sources of an excerpt book", () => {
       lists.entries = undefined;
     }
   });
+
+  it.each(["Moon's Jar", "Moon’s Jar"])(
+    "[DATA-042] the id of the listed heading %s has no apostrophe",
+    (heading) => {
+      lists.entries = [listed(heading, "SPELL")];
+      try {
+        const found = errors(BOOK, {
+          "entities/spell/spell.moons-jar.yaml": named(
+            "spell.moons-jar",
+            heading,
+          ),
+          "entities/spell/spell.moon-s-jar.yaml": named(
+            "spell.moon-s-jar",
+            heading,
+          ),
+          "entities/spell/spell.moons-jar-envoy.yaml": named(
+            "spell.moons-jar-envoy",
+            heading,
+          ),
+        });
+        expect(
+          found
+            .map((e) => e.path.split("/").at(-1) ?? "")
+            .sort((a, b) => (a < b ? -1 : 1)),
+        ).toEqual(["spell.moon-s-jar.yaml", "spell.moons-jar-envoy.yaml"]);
+      } finally {
+        lists.entries = undefined;
+      }
+    },
+  );
 
   it("[DATA-042] a listed entry keeps its printed name", () => {
     const found = errors(BOOK, {
@@ -1292,5 +1371,475 @@ describe("sources of an excerpt book", () => {
         .map((e) => e.path.split("/").at(-1) ?? "")
         .sort(),
     ).toEqual(["feat.forager.yaml", "feat.other.yaml", "feat.swapped.yaml"]);
+  });
+});
+
+describe("entities that only another book prints", () => {
+  const BOOK = "pathfinder-player-core";
+  const SELF = "player-core";
+  const DAY = "2026-01-01";
+  beforeEach(() => {
+    lists.entries = [
+      listed("Moon Jar", "SPELL"),
+      listed("Night Hum", "FOCUS", [
+        { book: "galaxy-guide", page: "3" },
+        { book: "tech-core", page: "9", errata: "player-core-errata" },
+      ]),
+    ];
+    lists.names = [
+      {
+        kind: "language",
+        page: "7",
+        names: ["Oldtongue", "Reedspeak"],
+        namedIn: [{ book: SELF, page: "51" }],
+      },
+      {
+        kind: "language",
+        page: "8",
+        names: ["Hillcant"],
+        namedIn: [{ book: "galaxy-guide", page: "3" }],
+      },
+    ];
+  });
+  afterEach(() => {
+    lists.entries = undefined;
+    lists.names = undefined;
+  });
+
+  const entity = (
+    id: string,
+    name: string,
+    { source = SELF, printedIn = BOOK, date = DAY } = {},
+  ): string =>
+    `${ENTITY(id, { date }).replace("name: Example", `name: ${name}`).replace("sourceId: demo", `sourceId: ${source}`)}${printedIn && `  printedIn: ${printedIn}\n`}`;
+  /** A tree of `validTree` plus one source with a release that holds `files`. */
+  const treeOf = (
+    files: Record<string, string>,
+    source = SELF,
+    yaml = SOURCE_OF(source) + reprints(BOOK),
+  ): string =>
+    tempRoot(
+      validTree({
+        [`${source}/source.yaml`]: yaml,
+        [`${source}/${DAY}/release.yaml`]: RELEASE_OF(source, DAY),
+        ...Object.fromEntries(
+          Object.entries(files).map(([k, v]) => [
+            k.includes("/source.yaml") ||
+            k.includes("/release.yaml") ||
+            /^\S+\/\d{4}-/.test(k)
+              ? k
+              : `${source}/${DAY}/${k}`,
+            v,
+          ]),
+        ),
+      }),
+    );
+  /** `<path under the root>: <message>` of each error. */
+  const found = (root: string): string[] =>
+    errorsOf(root).map((e) => `${relative(root, e.path)}: ${e.message}`);
+  const at = (id: string, source = SELF): string =>
+    `${source}/${DAY}/entities/${id.split(".")[0]}/${id}.yaml`;
+  const one = (id: string, text: string): Record<string, string> => ({
+    [`entities/${id.split(".")[0]}/${id}.yaml`]: text,
+  });
+  const unlisted = (id: string, name: string, title: string): string =>
+    `\`${id}\` (${name}) is not on the list of entries that may come from ${title} (tools/extract/books.yaml)`;
+  const PATHFINDER = "Pathfinder Player Core";
+
+  it("[DATA-042] listed entries and names of the reprinted book are allowed", () => {
+    expect(
+      found(
+        treeOf({
+          ...one("spell.moon-jar", entity("spell.moon-jar", "Moon Jar")),
+          ...one("language.old", entity("language.old", "Oldtongue")),
+          ...one("language.reed", entity("language.reed", "Reedspeak")),
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["a name the list lacks", "spell.sun-jar", "Sun Jar"],
+    ["a listed heading in other case", "spell.moon-jar", "Moon jar"],
+    ["a listed heading of another type", "trait.moon-jar", "Moon Jar"],
+    ["a listed name of another kind", "spell.old", "Oldtongue"],
+    ["a listed entry's name on a language", "language.moon", "Moon Jar"],
+  ])("[DATA-042] `printedIn` with %s is refused", (_, id, name) => {
+    expect(found(treeOf(one(id, entity(id, name))))).toEqual([
+      `${at(id)}: ${unlisted(id, name, PATHFINDER)}`,
+    ]);
+  });
+
+  it("[DATA-042] an entity without `printedIn` is not compared with the list", () => {
+    expect(
+      found(
+        treeOf({
+          ...one("spell.moon-jar", entity("spell.moon-jar", "Moon Jar")),
+          ...one("spell.own", entity("spell.own", "Own", { printedIn: "" })),
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    [
+      "an entry",
+      "spell.night-hum",
+      "Night Hum",
+      "galaxy-guide, player-core-errata",
+    ],
+    ["a name", "language.hill", "Hillcant", "galaxy-guide"],
+  ])(
+    "[DATA-042] %s is refused in a source that its `namedIn` doesn't name",
+    (_, id, name, books) => {
+      expect(found(treeOf(one(id, entity(id, name))))).toEqual([
+        `${at(id)}: \`${id}\` (${name}) may come from ${PATHFINDER} only in a source of a book that names it (${books}), not in \`${SELF}\` (tools/extract/books.yaml)`,
+      ]);
+    },
+  );
+
+  it.each(["galaxy-guide", "player-core-errata"])(
+    "[DATA-042] an entry is allowed in a source of any book or errata that names it: %s",
+    (source) => {
+      const files = one(
+        "spell.night-hum",
+        entity("spell.night-hum", "Night Hum", { source }),
+      );
+      expect(found(treeOf(files, source))).toEqual([]);
+    },
+  );
+
+  it("[DATA-042] an entry that an errata names is refused in the source of the book", () => {
+    const source = "tech-core";
+    const files = one(
+      "spell.night-hum",
+      entity("spell.night-hum", "Night Hum", { source }),
+    );
+    expect(found(treeOf(files, source))).toEqual([
+      expect.stringContaining("not in `tech-core`"),
+    ]);
+  });
+
+  it("[DATA-042] a source is of the naming book by its title too, compared without case", () => {
+    const files = one(
+      "spell.moon-jar",
+      entity("spell.moon-jar", "Moon Jar", { source: "borrowed" }),
+    );
+    const yaml = SOURCE_OF("borrowed") + reprints(BOOK);
+    const titled = yaml.replace(
+      "title: Demo Source",
+      "title: STARFINDER player core",
+    );
+    expect(found(treeOf(files, "borrowed", titled))).toEqual([]);
+    expect(found(treeOf(files, "borrowed", yaml))).toEqual([
+      expect.stringContaining("not in `borrowed`"),
+    ]);
+  });
+
+  it("[DATA-042] the reprinted book is found by title, and one without a list allows nothing", () => {
+    const files = one(
+      "spell.moon-jar",
+      entity("spell.moon-jar", "Moon Jar", { printedIn: "tome" }),
+    );
+    const yaml = SOURCE_OF(SELF) + reprints("tome");
+    expect(
+      found(
+        treeOf(
+          files,
+          SELF,
+          yaml.replace("Title of tome", "PATHFINDER player core"),
+        ),
+      ),
+    ).toEqual([]);
+    for (const title of ["Title of tome", "Starfinder Player Core"])
+      expect(
+        found(treeOf(files, SELF, yaml.replace("Title of tome", title))),
+      ).toEqual([
+        `${at("spell.moon-jar")}: ${unlisted("spell.moon-jar", "Moon Jar", title)}`,
+      ]);
+  });
+
+  it("[DATA-046] `printedIn` names one of the source's own `reprints`", () => {
+    const id = "spell.moon-jar";
+    const stray = entity(id, "Moon Jar", { printedIn: "tome" });
+    const message = `${at(id)}: provenance.printedIn \`tome\` is not the id of one of the \`reprints\` of source \`${SELF}\``;
+    expect(found(treeOf(one(id, stray), SELF, SOURCE_OF(SELF)))).toEqual([
+      message,
+    ]);
+    // Another source's reprints don't count.
+    const other = entity("spell.moon-pot", "Moon Jar", {
+      source: "galaxy-guide",
+      printedIn: "tome",
+    });
+    expect(
+      found(
+        treeOf(
+          {
+            ...one(id, stray),
+            "galaxy-guide/source.yaml":
+              SOURCE_OF("galaxy-guide") + reprints("tome"),
+            [`galaxy-guide/${DAY}/release.yaml`]: RELEASE_OF(
+              "galaxy-guide",
+              DAY,
+            ),
+            [at("spell.moon-pot", "galaxy-guide")]: other,
+          },
+          SELF,
+          SOURCE_OF(SELF),
+        ),
+      ),
+    ).toContain(message);
+  });
+
+  it("[DATA-046] a `reprints` entry that no entity names is an error on source.yaml", () => {
+    const files = one("spell.moon-jar", entity("spell.moon-jar", "Moon Jar"));
+    const yaml = SOURCE_OF(SELF) + reprints(BOOK, "tome");
+    const message = `${SELF}/source.yaml: \`reprints\` entry \`tome\` is named by no entity's provenance.printedIn`;
+    expect(found(treeOf(files, SELF, yaml))).toEqual([message]);
+    // A file of the source that fails may be the one that names it.
+    const bad = { ...files, "entities/feat/feat.bad.yaml": "id: feat.bad\n" };
+    expect(found(treeOf(bad, SELF, yaml))).not.toContain(message);
+  });
+
+  const LATER = "2026-06-01";
+  const patched = (entityLines: string, mask: string): string =>
+    `${override("spell.moon-jar", "OVERRIDE_OP_PATCH", `id: spell.moon-jar\n${entityLines}`)}fieldMask: ${mask}\n`;
+  const later = (text: string, printedIn: string = BOOK): string =>
+    treeOf({
+      ...one(
+        "spell.moon-jar",
+        entity("spell.moon-jar", "Moon Jar", { printedIn }),
+      ),
+      ...one("language.old", entity("language.old", "Oldtongue")),
+      [`${SELF}/${LATER}/release.yaml`]: RELEASE_OF(SELF, LATER, [[SELF, DAY]]),
+      [`${SELF}/${LATER}/overrides/spell.moon-jar.yaml`]: text,
+    });
+  const overridePath = `${SELF}/${LATER}/overrides/spell.moon-jar.yaml`;
+
+  it("[DATA-042] a REPLACE and a PATCH are checked, on the override's file", () => {
+    const id = "spell.moon-jar";
+    const refused = [`${overridePath}: ${unlisted(id, "Sun Jar", PATHFINDER)}`];
+    const swap = (name: string): string =>
+      override(id, "OVERRIDE_OP_REPLACE", entity(id, name, { date: LATER }));
+    expect(found(later(swap("Moon Jar")))).toEqual([]);
+    expect(found(later(swap("Sun Jar")))).toEqual(refused);
+    // The PATCH changes the name of an entity that has `printedIn` already.
+    expect(found(later(patched("name: Sun Jar", "name")))).toEqual(refused);
+    expect(found(later(patched("rarity: RARITY_RARE", "rarity")))).toEqual([]);
+  });
+
+  it("[DATA-046] a mistake that an entity had before a PATCH is reported once, on the entity", () => {
+    const files = {
+      ...one(
+        "spell.moon-jar",
+        entity("spell.moon-jar", "Moon Jar", { printedIn: "tome" }),
+      ),
+      ...one("language.old", entity("language.old", "Oldtongue")),
+      [`${SELF}/${LATER}/release.yaml`]: RELEASE_OF(SELF, LATER, [[SELF, DAY]]),
+      [overridePath]: patched("rarity: RARITY_RARE", "rarity"),
+    };
+    expect(found(treeOf(files))).toEqual([
+      expect.stringContaining(`${at("spell.moon-jar")}: provenance.printedIn`),
+    ]);
+  });
+
+  it("[DATA-046] a mistake that an entity had before a REPLACE is reported once, on the entity", () => {
+    const stray = (date: string): string =>
+      entity("spell.moon-jar", "Moon Jar", { printedIn: "tome", date });
+    const files = {
+      ...one("spell.moon-jar", stray(DAY)),
+      ...one("language.old", entity("language.old", "Oldtongue")),
+      [`${SELF}/${LATER}/release.yaml`]: RELEASE_OF(SELF, LATER, [[SELF, DAY]]),
+      [overridePath]: override(
+        "spell.moon-jar",
+        "OVERRIDE_OP_REPLACE",
+        stray(LATER),
+      ),
+    };
+    expect(found(treeOf(files))).toEqual([
+      expect.stringContaining(`${at("spell.moon-jar")}: provenance.printedIn`),
+    ]);
+  });
+
+  it.each([
+    ["Pathfinder Player Core", true],
+    ["Pathfinder player core", false],
+    ["Other Book", false],
+  ])(
+    "[DATA-046] a `reprints` entry with a registered book's id and the title %s",
+    (title, ok) => {
+      const files = one("spell.moon-jar", entity("spell.moon-jar", "Moon Jar"));
+      const yaml = (SOURCE_OF(SELF) + reprints(BOOK)).replace(
+        `title: ${PATHFINDER}`,
+        `title: ${title}`,
+      );
+      expect(found(treeOf(files, SELF, yaml))).toEqual(
+        ok
+          ? []
+          : [
+              `${SELF}/source.yaml: \`reprints\` entry \`${BOOK}\` has the title \`${title}\`; give it that book's title, \`${PATHFINDER}\` (tools/extract/books.yaml)`,
+            ],
+      );
+    },
+  );
+
+  describe("overrides by an errata of a source that reprints", () => {
+    const ERRATA = "errata";
+    const id = "spell.moon-jar";
+    const file = (source: string, date: string): string =>
+      `${source}/${date}/overrides/${id}.yaml`;
+    const errata = (source: string, date: string, extra = "") => ({
+      [`${source}/source.yaml`]:
+        SOURCE_OF(source, "SOURCE_KIND_ERRATA", { amends: SELF }) + extra,
+      [`${source}/${date}/release.yaml`]: RELEASE_OF(source, date),
+    });
+    const base = one(id, entity(id, "Moon Jar"));
+    const overridden = (text: string, extra = "", files = base): string[] =>
+      found(
+        treeOf({
+          ...files,
+          ...errata(ERRATA, LATER, extra),
+          [file(ERRATA, LATER)]: text,
+        }),
+      );
+    const whole = (
+      name: string,
+      printedIn: string,
+      source = ERRATA,
+      date = LATER,
+    ): string =>
+      override(
+        id,
+        "OVERRIDE_OP_REPLACE",
+        entity(id, name, { source, printedIn, date }),
+      );
+    const part = (lines: string, mask: string): string =>
+      `${override(id, "OVERRIDE_OP_PATCH", `id: ${id}\n${lines}`)}fieldMask: ${mask}\n`;
+    const provenance = (printedIn: string): string =>
+      part(
+        `provenance: { sourceId: ${ERRATA}, releaseDate: "${LATER}"${printedIn && `, printedIn: ${printedIn}`} }`,
+        "provenance",
+      );
+    const here = file(ERRATA, LATER);
+    const dropped = `${here}: this override drops the provenance.printedIn \`${BOOK}\` of \`${id}\`; keep \`printedIn: ${BOOK}\``;
+    const changed = `${here}: this override changes the provenance.printedIn \`${BOOK}\` of \`${id}\` to \`tome\`; keep \`printedIn: ${BOOK}\``;
+
+    it.each([
+      ["a REPLACE that keeps it", whole("Moon Jar", BOOK), []],
+      ["a REPLACE that drops it", whole("Moon Jar", ""), [dropped]],
+      ["a REPLACE that changes it", whole("Moon Jar", "tome"), [changed]],
+      ["a PATCH of another field", part("rarity: RARITY_RARE", "rarity"), []],
+      ["a PATCH that keeps it", provenance(BOOK), []],
+      ["a PATCH that drops it", provenance(""), [dropped]],
+      ["a PATCH that changes it", provenance("tome"), [changed]],
+    ])(
+      "[DATA-046] `printedIn` of the overridden entity: %s",
+      (_, text, errors) => {
+        expect(overridden(text)).toEqual(errors);
+      },
+    );
+
+    it("[DATA-042] a new name must be on the list, also when the override drops `printedIn`", () => {
+      const refused = `${here}: ${unlisted(id, "Sun Jar", PATHFINDER)}`;
+      expect(overridden(whole("Sun Jar", BOOK))).toEqual([refused]);
+      expect(overridden(part("name: Sun Jar", "name"))).toEqual([refused]);
+      expect(overridden(whole("Sun Jar", ""))).toEqual([dropped, refused]);
+    });
+
+    it("[DATA-042] `namedIn` is compared with the overridden entity's source, not the errata's", () => {
+      lists.entries = [
+        listed("Moon Jar", "SPELL"),
+        listed("Sun Jar", "SPELL", [{ book: ERRATA, page: "2" }]),
+      ];
+      expect(overridden(whole("Sun Jar", BOOK))).toEqual([
+        expect.stringContaining(`not in \`${SELF}\``),
+      ]);
+    });
+
+    it("[DATA-046] the errata may list the reprinted book itself", () => {
+      expect(overridden(whole("Moon Jar", BOOK), reprints(BOOK))).toEqual([]);
+      expect(
+        overridden(part("rarity: RARITY_RARE", "rarity"), reprints(BOOK)),
+      ).toEqual([
+        expect.stringContaining(`${ERRATA}/source.yaml: \`reprints\` entry`),
+      ]);
+    });
+
+    it("[DATA-046] a second override is judged by the source of the first entity too", () => {
+      const both = (text: string): string[] =>
+        found(
+          treeOf({
+            ...base,
+            ...errata(ERRATA, LATER),
+            [file(ERRATA, LATER)]: whole("Moon Jar", BOOK),
+            ...errata("errata-two", "2026-07-01"),
+            [file("errata-two", "2026-07-01")]: text,
+          }),
+        );
+      const second = (printedIn: string): string =>
+        whole("Moon Jar", printedIn, "errata-two", "2026-07-01");
+      expect(both(second(BOOK))).toEqual([]);
+      expect(both(part("rarity: RARITY_RARE", "rarity"))).toEqual([]);
+      expect(both(second(""))).toEqual([
+        dropped.replace(here, file("errata-two", "2026-07-01")),
+      ]);
+    });
+
+    it("[DATA-046] an override in the release that defines the entity keeps `printedIn` too", () => {
+      expect(
+        found(
+          treeOf({
+            ...base,
+            [file(SELF, DAY)]: whole("Moon Jar", "", SELF, DAY),
+          }),
+        ),
+      ).toEqual([dropped.replace(here, file(SELF, DAY))]);
+    });
+
+    it.each([
+      ["a REPLACE", whole("Moon Jar", BOOK)],
+      ["a PATCH of provenance", provenance(BOOK)],
+      [
+        "a PATCH of printedIn",
+        part(`provenance: { printedIn: ${BOOK} }`, "provenance.printedIn"),
+      ],
+    ])(
+      "[DATA-046] `printedIn` may not be added to an entity without it: %s",
+      (_, text) => {
+        const files = {
+          ...one(id, entity(id, "Moon Jar", { printedIn: "" })),
+          ...one("language.old", entity("language.old", "Oldtongue")),
+        };
+        const added = `${here}: this override adds the provenance.printedIn \`${BOOK}\` to \`${id}\`, which has none; leave it out`;
+        expect(overridden(text, "", files)).toEqual([added]);
+        expect(overridden(text, reprints(BOOK), files)).toEqual([added]);
+      },
+    );
+
+    it("[DATA-046] a later definition may leave `printedIn` out", () => {
+      const again = "2026-07-01";
+      expect(
+        found(
+          treeOf({
+            ...base,
+            [`${SELF}/${again}/release.yaml`]: RELEASE_OF(SELF, again, [
+              [SELF, DAY],
+            ]),
+            [`${SELF}/${again}/entities/spell/${id}.yaml`]: entity(
+              id,
+              "Moon Jar",
+              { printedIn: "", date: again },
+            ),
+            ...errata(ERRATA, "2026-08-01"),
+            [file(ERRATA, "2026-08-01")]: whole(
+              "Sun Jar",
+              "",
+              ERRATA,
+              "2026-08-01",
+            ),
+          }),
+        ),
+      ).toEqual([]);
+    });
   });
 });
