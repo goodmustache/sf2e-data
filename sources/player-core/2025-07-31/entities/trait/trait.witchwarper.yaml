@@ -1,0 +1,13 @@
+id: trait.witchwarper
+name: Witchwarper
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: This indicates abilities from the witchwarper class.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

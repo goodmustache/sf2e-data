@@ -1,0 +1,13 @@
+id: trait.ethereal
+name: Ethereal
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Creatures with this trait are native to the Ethereal plane.
+    page: 446
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 446

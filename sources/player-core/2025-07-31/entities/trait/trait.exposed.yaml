@@ -1,0 +1,15 @@
+id: trait.exposed
+name: Exposed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This armor doesn’t come with environmental protections. All archaic armor
+      has the exposed trait.
+    page: 245
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

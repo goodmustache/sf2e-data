@@ -1,0 +1,21 @@
+id: trait.sanctified
+name: Sanctified
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some spells and abilities have the sanctified trait. If you have the holy
+      or unholy trait, when you use a sanctified ability you add your holy or
+      unholy trait to it.
+    page: 39
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you use an ability with the sanctified trait, you can choose to give
+      it the holy trait if you have it or the unholy trait if you have that.
+    page: 453
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 453

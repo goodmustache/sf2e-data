@@ -1,0 +1,49 @@
+id: trait.invested
+name: Invested
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Certain magic and hybrid items convey their benefits only when worn and
+      invested using the Invest an Item activity, connecting them to a specific
+      PC. A PC can benefit from no more than 10 invested magic items each day. A
+      PC can still gain the mundane benefits of a magic item without
+      investiture.
+    page: 282
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You invest your energy in an item with the invested trait as you don it.
+      This process requires 1 or more Interact actions, usually taking the same
+      amount of time it takes to don the item. Once you’ve Invested the Item,
+      you benefit from its constant magical abilities as long as you meet its
+      other requirements (for most invested items, the only other requirement is
+      that you must be wearing the item). This investiture lasts until you
+      remove the item.
+
+
+      You can invest no more than 10 items per day. If you remove an invested
+      item, it loses its investiture. The item still counts against your daily
+      limit after it loses its investiture. You reset the limit during your
+      daily preparations, at which point you Invest your Items anew. If you’re
+      still wearing items you had invested the previous day, you can typically
+      keep them invested on the new day, but they still count against your
+      limit.
+    page: 282
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Activate an Item with the invested trait only if it’s invested by
+      you.
+    page: 282
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A PC can wear only 10 magical items that have the invested trait. A
+      character can still gain any normal benefit from using a physical item
+      without investing it, such as using a programmer’s plushie as a makeshift
+      pillow.
+    page: 284
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 284

@@ -1,0 +1,16 @@
+id: trait.zone
+name: Zone
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      These actions apply an additional effect to your quantum field. You can
+      apply the effects of a zone only to a quantum field that doesn’t have a
+      zone effect.
+    page: 168
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 168

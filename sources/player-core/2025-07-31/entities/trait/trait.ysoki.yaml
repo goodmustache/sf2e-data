@@ -1,0 +1,23 @@
+id: trait.ysoki
+name: Ysoki
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Ysoki are sometimes referred to as ratfolk by other ancestries and use the
+      ratfolk trait. In Starfinder, individuals of this ancestry are more
+      commonly known by their proper ancestral name and use the ysoki trait.
+      Treat the ratfolk trait as the ysoki trait for the purposes of using
+      Pathfinder ratfolk options in Starfinder games.
+    page: 80
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature with this trait is a member of the ysoki ancestry. An ability
+      with this trait can be used or selected only by ratfolk or ysoki.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

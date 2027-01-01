@@ -1,0 +1,17 @@
+id: trait.arc
+name: Arc
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The attack arcs to the closest enemy creature within 10 feet of the
+      initial target. If the secondary target’s AC is lower than your attack
+      roll result, you deal electricity damage to that creature equal to 1 per
+      weapon damage die.
+    page: 255
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 255

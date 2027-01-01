@@ -1,0 +1,14 @@
+id: trait.curse
+name: Curse
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: >-
+      This effect is a curse, a type of affliction.
+    page: 323
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 323

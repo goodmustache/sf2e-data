@@ -1,0 +1,15 @@
+id: trait.skittermander
+name: Skittermander
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature with this trait is a member of the skittermander ancestry. An
+      ability with this trait can be used or selected only by skittermanders.
+    page: 453
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 453

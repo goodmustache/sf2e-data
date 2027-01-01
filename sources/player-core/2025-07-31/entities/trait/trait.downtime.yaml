@@ -1,0 +1,15 @@
+id: trait.downtime
+name: Downtime
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An activity with this trait takes a day or more, and can be used only
+      during downtime.
+    page: 446
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 446

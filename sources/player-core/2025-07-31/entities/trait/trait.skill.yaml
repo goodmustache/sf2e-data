@@ -1,0 +1,28 @@
+id: trait.skill
+name: Skill
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      General feats also include a subcategory of skill feats, which expand on
+      what you can accomplish via skills. These feats also have the skill trait.
+      Most characters gain skill feats at 2nd level and every 2 levels
+      thereafter. When you gain a skill feat, you must select a general feat
+      with the skill trait; you can’t select a general feat that lacks the skill
+      trait. The level of a skill feat is typically the minimum level at which a
+      character could meet its proficiency prerequisite.
+    page: 211
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A general feat with the skill trait improves your skills and their actions
+      or gives you new actions for a skill. A feat with this trait can be
+      selected when a class grants a skill feat or general feat. Archetype feats
+      with the skill trait can be selected in place of a skill feat if you have
+      that archetype’s dedication feat.
+    page: 453
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 453

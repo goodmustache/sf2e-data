@@ -1,0 +1,15 @@
+id: trait.propulsive
+name: Propulsive
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      You add half your Strength modifier to damage rolls with a ranged weapon
+      that has this trait.
+    page: 398
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 398

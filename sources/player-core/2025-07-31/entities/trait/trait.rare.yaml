@@ -1,0 +1,22 @@
+id: trait.rare
+name: Rare
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Rare options are difficult to find and are usually given out only by the
+      GM, while unique ones are literally one-of-a-kind in the game.
+    page: 11
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This rarity indicates that a rules element is very difficult to find in
+      the game world. A rare feat, spell, item or the like is available to
+      players only if the GM decides to include it in the game, typically
+      through discovery during play.
+    page: 452
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 452

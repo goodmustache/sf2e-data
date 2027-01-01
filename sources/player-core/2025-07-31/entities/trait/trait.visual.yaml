@@ -1,0 +1,15 @@
+id: trait.visual
+name: Visual
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A visual effect can affect only creatures that can see it. This applies
+      only to visible parts of the effect, as determined by the GM.
+    page: 456
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 456

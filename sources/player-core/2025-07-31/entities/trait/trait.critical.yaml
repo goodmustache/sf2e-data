@@ -1,0 +1,15 @@
+id: trait.critical
+name: Critical
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This weapon uses the critical weapon specialization of the listed weapon
+      type rather than its own.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

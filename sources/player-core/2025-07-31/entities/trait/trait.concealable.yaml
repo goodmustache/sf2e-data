@@ -1,0 +1,15 @@
+id: trait.concealable
+name: Concealable
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +2 circumstance bonus to Stealth checks and DCs to hide or
+      conceal a weapon with this trait.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

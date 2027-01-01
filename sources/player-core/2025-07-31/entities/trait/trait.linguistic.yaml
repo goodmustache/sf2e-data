@@ -1,0 +1,16 @@
+id: trait.linguistic
+name: Linguistic
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An effect with this trait depends on language comprehension. A linguistic
+      effect that targets a creature works only if the target understands the
+      language you are using.
+    page: 449
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 449

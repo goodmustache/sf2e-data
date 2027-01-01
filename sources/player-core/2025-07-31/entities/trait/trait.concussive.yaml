@@ -1,0 +1,19 @@
+id: trait.concussive
+name: Concussive
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When determining a creature’s resistance or immunity to damage from this
+      weapon, use the weaker of the target’s resistance or immunity to piercing
+      or to bludgeoning. For instance, if the creature were immune to piercing
+      and had no resistance or immunity to bludgeoning damage, it would take
+      full damage from a concussive weapon. Resistance or immunity to all
+      physical damage, or all damage, applies as normal.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

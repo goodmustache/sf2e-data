@@ -1,0 +1,16 @@
+id: trait.reach
+name: Reach
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This weapon can be used to attack enemies up to 10 feet away instead of
+      only adjacent enemies. For creatures with reach, the weapon increases
+      their reach by 5 feet.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

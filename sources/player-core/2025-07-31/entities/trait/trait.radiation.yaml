@@ -1,0 +1,14 @@
+id: trait.radiation
+name: Radiation
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Radiation is an affliction with the disease trait.
+    page: 452
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 452

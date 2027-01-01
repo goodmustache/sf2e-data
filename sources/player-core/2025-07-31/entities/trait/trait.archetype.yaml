@@ -1,0 +1,49 @@
+id: trait.archetype
+name: Archetype
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Archetypes allow you to further customize your character concepts by taking more than one class.
+
+      You gain an archetype by selecting archetype feats instead of your normal feats. First, find the archetype that best fits your character concept. Then select that archetype’s dedication feat, using one of your class feat choices. Once you’ve taken the dedication feat, you can select any feat from that archetype, as long as you meet its prerequisites. Most archetype feats are taken in place of class feats, and so these are called archetype class feats.
+
+      An archetype feat is subject to any restrictions on the class feat it replaces. For example, if you had an ability at 6th level that granted you a bonus class feat, but that class feat had to be 4th level or lower and have the vesk trait, you could use that class feat to take an archetype class feat, but only one of 4th level or lower with the vesk trait.
+    page: 174
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some archetypes include a list of “Additional Feats” that appear in other
+      sources. The list includes each feat’s level, which might be different
+      than normal when gained from the archetype. You can take the feat as an
+      archetype feat of that level, meaning it counts toward the number of feats
+      required by the archetype’s dedication feat. When selected this way, a
+      feat that normally has a class’s trait (such as the soldier trait) doesn’t
+      have that class trait.
+    page: 174
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      All spell slots you gain from spellcasting archetypes are subject to the
+      restrictions within the archetype. For instance, the mystic archetype
+      allows you to pick a connection when you take its dedication feat. If you
+      pick a connection granting divine spells, the archetype then grants you
+      spell slots you can use only to cast divine spells you prepare as a
+      mystic, even if you are a witchwarper with occult spells in your
+      repertoire.
+    page: 174
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some archetype feats in other books have the skill trait, allowing you to
+      take them in place of a skill feat rather than a class feat. A skill feat
+      still counts to satisfy the requirement of the dedication. There are also
+      class archetypes that can modify your class’s abilities as soon as 1st
+      level. You can never have more than one class archetype.
+    page: 174
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: This feat belongs to an archetype.
+    page: 443
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 174

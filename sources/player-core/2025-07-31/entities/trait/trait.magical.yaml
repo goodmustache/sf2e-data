@@ -1,0 +1,23 @@
+id: trait.magical
+name: Magical
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Items with the magical trait can be crafted only if a player has the
+      Magical Crafting feat (page 224).
+    page: 284
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Something with the magical trait is imbued with magical energies not tied
+      to a specific tradition of magic. Some items or effects are closely tied
+      to a particular tradition of magic. In these cases, the item has the
+      arcane, divine, occult, or primal trait instead of the magical trait. Any
+      of these traits indicate that the item is magical.
+    page: 449
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 284

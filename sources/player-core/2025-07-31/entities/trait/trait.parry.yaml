@@ -1,0 +1,16 @@
+id: trait.parry
+name: Parry
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While wielding this weapon, if your proficiency with it is trained or
+      better, you can spend a single action to position your weapon defensively,
+      gaining a +1 circumstance bonus to AC until the start of your next turn.
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

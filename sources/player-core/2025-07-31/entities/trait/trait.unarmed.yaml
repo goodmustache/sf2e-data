@@ -1,0 +1,18 @@
+id: trait.unarmed
+name: Unarmed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An unarmed attack uses your body rather than a manufactured weapon. An
+      unarmed attack isn’t a weapon, though it has a weapon group and might have
+      weapon traits. An unarmed attack can’t be Disarmed. It also doesn’t take
+      up a hand, though a fist or other grasping appendage generally works like
+      a free-hand weapon.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

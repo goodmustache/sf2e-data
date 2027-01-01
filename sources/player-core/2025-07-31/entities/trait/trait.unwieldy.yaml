@@ -1,0 +1,15 @@
+id: trait.unwieldy
+name: Unwieldy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can’t use an unwieldy weapon more than once per round to Strike and
+      can’t use it to Strike as part of a reaction, such as Reactive Strike.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

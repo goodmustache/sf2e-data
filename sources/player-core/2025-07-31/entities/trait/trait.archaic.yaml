@@ -1,0 +1,30 @@
+id: trait.archaic
+name: Archaic
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This armor is crafted using traditional methods and materials. All armors
+      from Pathfinder have the archaic trait. Armor runes (Pathfinder GM Core
+      226) function normally with archaic armor.
+    page: 245
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This shield is crafted using traditional methods and materials but isn’t
+      suitable for withstanding attacks from modern weapons. All shields from
+      Pathfinder have the archaic trait. Shield runes (Pathfinder GM Core 232)
+      function normally with archaic shields.
+    page: 250
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This trait is applied to weapons crafted using traditional methods and
+      materials. All weapons from the Pathfinder Roleplaying Game have the
+      archaic trait. Weapon runes (see Pathfinder GM Core) function normally
+      with archaic weapons, but these weapons have no upgrade slots.
+    page: 255
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

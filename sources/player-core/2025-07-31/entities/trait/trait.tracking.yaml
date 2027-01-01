@@ -1,0 +1,16 @@
+id: trait.tracking
+name: Tracking
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attack rolls with this weapon gain an item bonus equal to the listed
+      value. Area attacks with this weapon gain an item bonus equal to the
+      listed value to the class DCs of saves.
+    page: 258
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 258

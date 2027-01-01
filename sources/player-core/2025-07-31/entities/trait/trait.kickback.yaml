@@ -1,0 +1,18 @@
+id: trait.kickback
+name: Kickback
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A kickback weapon deals 1 additional damage with all attacks. Firing a
+      kickback weapon give a –2 circumstance penalty to the attack roll, but
+      characters with a +2 or greater Strength modifier ignore the penalty.
+      Attaching a bipod to a weapon with the kickback trait can lower or negate
+      this penalty (page 272).
+    page: 256
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

@@ -1,0 +1,16 @@
+id: trait.beast
+name: Beast
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature similar to an animal but with an Intelligence modifier of –3 or
+      higher is usually a beast. Unlike an animal, a beast might be able to
+      speak and reason.
+    page: 443
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 443

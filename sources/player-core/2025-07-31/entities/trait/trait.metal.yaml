@@ -1,0 +1,17 @@
+id: trait.metal
+name: Metal
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Effects with the metal trait conjure or manipulate metal. Those that
+      manipulate metal have no effect in an area without metal. Creatures with
+      this trait consist primarily of metal or have a connection to magical
+      metal.
+    page: 450
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 450

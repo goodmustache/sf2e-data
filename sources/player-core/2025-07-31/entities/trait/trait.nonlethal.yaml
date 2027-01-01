@@ -1,0 +1,27 @@
+id: trait.nonlethal
+name: Nonlethal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attacks with this weapon are nonlethal (page 399) and are used to knock
+      creatures unconscious instead of kill them. You can use a nonlethal weapon
+      to make a lethal attack with a –2 circumstance penalty.
+    page: 256
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can make a nonlethal attack to knock someone out instead of killing
+      them (see Knocked Out and Dying on pages 402–403). Weapons with the
+      nonlethal trait (including fists) do this automatically. You take a –2
+      circumstance penalty to the attack roll when you make a nonlethal attack
+      using a weapon or unarmed attack that doesn’t have the nonlethal trait, or
+      when making a lethal attack using a nonlethal weapon. Spells and other
+      effects with the nonlethal trait that reduce a creature to 0 Hit Points
+      knock the creature out instead of killing them.
+    page: 399
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 256

@@ -1,0 +1,16 @@
+id: trait.mindless
+name: Mindless
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A mindless creature has either programmed or rudimentary mental
+      attributes. Most, if not all, of their mental attribute modifiers are –5.
+      They are immune to all mental effects.
+    page: 450
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 450

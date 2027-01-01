@@ -1,0 +1,15 @@
+id: trait.flexible
+name: Flexible
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The armor is flexible enough that it doesn’t hinder most actions. You
+      don’t apply its check penalty to Acrobatics or Athletics checks.
+    page: 245
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

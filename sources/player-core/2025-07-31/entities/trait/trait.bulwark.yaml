@@ -1,0 +1,16 @@
+id: trait.bulwark
+name: Bulwark
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+trait: {}
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      On Reflex saves to avoid a damaging effect, such as a commercial frag
+      grenade or overheat, you add a +3 modifier instead of your Dexterity
+      modifier.
+    page: 245
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 245

@@ -1,0 +1,15 @@
+id: trait.concentrate
+name: Concentrate
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An action with this trait requires a degree of mental concentration and
+      discipline.
+    page: 444
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 444

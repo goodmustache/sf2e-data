@@ -1,0 +1,16 @@
+id: trait.animal
+name: Animal
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An animal is a creature with a relatively low intelligence. It typically
+      doesn’t have an Intelligence attribute modifier over –4, can’t speak
+      languages, and can’t be trained in Intelligence-based skills.
+    page: 442
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 442

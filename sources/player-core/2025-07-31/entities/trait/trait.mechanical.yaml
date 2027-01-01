@@ -1,0 +1,13 @@
+id: trait.mechanical
+name: Mechanical
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A hazard with this trait is a constructed physical object.
+    page: 450
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 450

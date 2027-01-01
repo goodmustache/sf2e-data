@@ -1,0 +1,16 @@
+id: trait.aquatic
+name: Aquatic
+trait: {}
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Aquatic creatures are at home underwater. Their bludgeoning and slashing
+      unarmed Strikes don’t take the usual –2 penalty for being underwater.
+      Aquatic creatures can breathe water but not air.
+    page: 442
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 442
