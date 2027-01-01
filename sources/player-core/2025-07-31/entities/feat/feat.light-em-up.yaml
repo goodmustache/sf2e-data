@@ -1,0 +1,25 @@
+id: feat.light-em-up
+name: Light ‘Em Up
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 160
+traits:
+  - name: soldier
+  - name: suppressed
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Area Fire or Auto-Fire. If the primary target is concealed, you don’t need to attempt a flat check to target it, and if it’s hidden, the DC of the flat check to target it is 5. When you suppress a concealed creature with this attack, the debris around it helps reveal its current position, and no flat check is needed to target it; If it’s hidden, the DC of the flat check to target it becomes 5, and the creature can’t become undetected. This benefit lasts as long as the creature remains suppressed.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160

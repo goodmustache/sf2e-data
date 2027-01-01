@@ -1,0 +1,27 @@
+id: feat.rocket-jump
+name: Rocket Jump
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area (burst) weapon.
+    page: 160
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You make an Area Fire and then Leap, using your weapon to add a status bonus to the distance traveled equal to double the burst of your weapon. You must be somewhere within the area of the weapon’s area attack, but you don’t have to save against the effect of your attack.
+
+      Movement made as part of this action doesn’t trigger reactions, though Area Fire still triggers them normally.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160

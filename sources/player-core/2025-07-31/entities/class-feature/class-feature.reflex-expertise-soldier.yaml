@@ -1,0 +1,24 @@
+id: class-feature.reflex-expertise-soldier
+name: Reflex Expertise
+classFeature:
+  classId: class.soldier
+  level: 3
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Reflex saves increases to expert.
+    page: 153
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 153
+effects:
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

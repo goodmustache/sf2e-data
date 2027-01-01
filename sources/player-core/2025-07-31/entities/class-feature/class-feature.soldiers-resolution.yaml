@@ -1,0 +1,33 @@
+id: class-feature.soldiers-resolution
+name: Soldier’s Resolution
+classFeature:
+  classId: class.soldier
+  level: 11
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Will saves increases to master. When you roll a success on a Will save, you get a critical success instead.
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will-success
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Soldier’s Resolution: a success on a Will save is a critical success."

@@ -1,0 +1,23 @@
+id: class-feature.oppressive-presence
+name: Oppressive Presence
+classFeature:
+  classId: class.soldier
+  level: 1
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 153
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Frequency once per round
+
+      One enemy creature of your choice within 60 feet becomes suppressed until the start of your next turn. If the creature targets you with a Strike or other offensive action, it loses the suppressed condition from this effect.
+    page: 153
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 153

@@ -1,0 +1,27 @@
+id: feat.run-hot
+name: Run Hot
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area weapon.
+    page: 159
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Area Fire twice with the required weapon, ignoring the unwieldy trait of your weapon. Creatures in the area of the second Area Fire attack gain a +2 circumstance bonus to their save.
+
+      After you use this action, your weapon must cool off and can’t be used until after your next turn or until you take any amount of cold damage.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159

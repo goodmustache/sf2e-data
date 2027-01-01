@@ -1,0 +1,34 @@
+id: class-feature.fearsome-bulwark
+name: Fearsome Bulwark
+classFeature:
+  classId: class.soldier
+  level: 3
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use your Constitution modifier instead of your Charisma modifier on Intimidation checks to Coerce or Demoralize and instead of your Strength modifier on Athletics checks to Reposition or Shove.
+    page: 153
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 153
+effects:
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Fearsome Bulwark: you can use your Constitution modifier instead of your Charisma modifier to Coerce or Demoralize."
+  - id: athletics
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Fearsome Bulwark: you can use your Constitution modifier instead of your Strength modifier to Reposition or Shove."

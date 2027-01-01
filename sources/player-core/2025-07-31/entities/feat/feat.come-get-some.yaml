@@ -1,0 +1,44 @@
+id: feat.come-get-some
+name: Come Get Some!
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 159
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are reduced to 0 Hit Points and would fall unconscious.
+    page: 159
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a Strike with a –2 circumstance penalty, or make an Area Fire or Auto-Fire attack ignoring the unwieldy trait and with the save DC decreased by 2. After the attack is concluded, you immediately fall unconscious and gain the dying condition.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159
+effects:
+  - id: attack
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: –2 circumstance penalty on the Strike of Come Get Some!
+  - id: area-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: The save DC is 2 lower for the Area Fire or Auto-Fire of Come Get Some!

@@ -1,0 +1,24 @@
+id: feat.terror-forming
+name: Terror-Forming
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 160
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Area Fire or Auto-Fire. You don’t designate a primary target, but instead make each square in the area of your attack difficult terrain. If a square was already difficult terrain, it becomes greater difficult terrain. Any difficult or greater difficult terrain created by this action remains in place and can’t be changed without extensive engineering or magic.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160

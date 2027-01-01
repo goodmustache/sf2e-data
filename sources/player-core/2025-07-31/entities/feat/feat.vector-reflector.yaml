@@ -1,0 +1,32 @@
+id: feat.vector-reflector
+name: Vector Reflector
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A suppressed creature damages you with a Strike.
+    page: 160
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain resistance equal to half your level against the triggering damage (or equal to your level if you have the armor storm fighting style). If the triggering creature is within reach, attempt an Athletics check to Shove it.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160
+effects:
+  - id: resistance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use Vector Reflector, you have resistance equal to half your level against the triggering damage, or equal to your level with the armor storm fighting style.

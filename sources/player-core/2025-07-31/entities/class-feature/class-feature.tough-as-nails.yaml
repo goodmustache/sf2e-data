@@ -1,0 +1,33 @@
+id: class-feature.tough-as-nails
+name: Tough as Nails
+classFeature:
+  classId: class.soldier
+  level: 7
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Fortitude saves increases to master. When you roll a success on a Fortitude save, you get a critical success instead.
+    page: 154
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 154
+effects:
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude-success
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Tough as Nails: a success on a Fortitude save is a critical success."

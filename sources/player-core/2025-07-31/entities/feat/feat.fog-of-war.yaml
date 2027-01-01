@@ -1,0 +1,24 @@
+id: feat.fog-of-war
+name: Fog of War
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 157
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Area Fire or Auto-Fire. You leave behind a cloud of smoke and dust within the area that lasts until the end of your next turn or until dissipated by a strong wind (whichever happens first). Creatures in the area have the concealed condition, and all other creatures are concealed to them.
+    page: 157
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 157

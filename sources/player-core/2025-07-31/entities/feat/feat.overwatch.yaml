@@ -1,0 +1,23 @@
+id: feat.overwatch
+name: Overwatch
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A suppressed creature within your weapon’s first range increment makes a ranged attack or leaves a square during a move action it’s using.
+    page: 159
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a ranged Strike against the triggering creature, ignoring the unwieldy trait of weapons you wield for this Strike. On a critical hit, if the triggering action was a move action, you disrupt that action.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159

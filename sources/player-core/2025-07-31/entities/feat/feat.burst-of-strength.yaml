@@ -1,0 +1,28 @@
+id: feat.burst-of-strength
+name: Burst of Strength
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 155
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You fail an Athletics check to Disarm, Grapple, Reposition, Shove, or Trip.
+    page: 155
+traits:
+  - name: fortune
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Reroll the triggering check, but you must use the new result, even if it’s worse.
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155

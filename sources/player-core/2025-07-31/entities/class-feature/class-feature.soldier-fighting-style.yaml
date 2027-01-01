@@ -1,0 +1,15 @@
+id: class-feature.soldier-fighting-style
+name: Soldier Fighting Style
+classFeature:
+  classId: class.soldier
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Choose a soldier fighting style.
+    page: 152
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 152

@@ -1,0 +1,32 @@
+id: feat.death-blossom
+name: Death Blossom
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.run-hot
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Run Hot
+    page: 159
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon with a full magazine.
+    page: 159
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Area Fire (even if using an automatic weapon), affecting each creature in an emanation around you with a radius equal to the range of the weapon, expending the weapon’s entire magazine. Creatures in the area take a –1 circumstance penalty to Reflex saves against this attack due to the cataclysmic nature of the raining fire. You don’t designate a primary target with this attack.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159

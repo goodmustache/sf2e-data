@@ -1,0 +1,34 @@
+id: feat.brutal-barrage
+name: Brutal Barrage
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 159
+traits:
+  - name: flourish
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If your next action is to Area Fire, Auto-Fire, or Whirling Swipe, add two additional weapon damage dice to targets who are adjacent to the center point of impact or within the first 10 feet of a cone or line.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159
+effects:
+  - id: area-damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Brutal Barrage: if your next action is to Area Fire, Auto-Fire or Whirling Swipe, it deals two additional weapon damage dice to targets adjacent to the center of a burst or within the first 10 feet of a cone or line."

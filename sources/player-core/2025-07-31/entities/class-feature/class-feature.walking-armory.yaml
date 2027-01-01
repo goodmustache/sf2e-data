@@ -1,0 +1,51 @@
+id: class-feature.walking-armory
+name: Walking Armory
+classFeature:
+  classId: class.soldier
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      When determining your Strength for using armor, you can instead choose to use your Constitution modifier. If you already meet the Strength requirement for the armor you’re wearing, reduce that armor’s Bulk by 1 (to a minimum of 1).
+
+      In addition, increase the amount of Bulk you can carry before becoming encumbered by half your Constitution modifier rounded up. Increase your maximum carried Bulk by your Constitution modifier.
+    page: 153
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 153
+effects:
+  - id: armor-strength
+    activation: ACTIVATION_PASSIVE
+    armorStrength:
+      penaltyAlternatives:
+        - ATTRIBUTE_CONSTITUTION
+      reduceWornBulk: 1
+  - id: encumbered
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        op:
+          operator: OPERATOR_DIV_CEIL
+          args:
+            - ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_CONSTITUTION
+            - constant: 2
+  - id: maximum
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: maximum
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        ref:
+          kind: REF_KIND_ATTRIBUTE_MODIFIER
+          attribute: ATTRIBUTE_CONSTITUTION

@@ -1,0 +1,35 @@
+id: feat.anchoring-impacts
+name: Anchoring Impacts
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: class-feature.suppressing-fire
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: suppressing fire
+    page: 159
+traits:
+  - name: soldier
+  - name: suppressed
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you suppress a target with one of your attacks, increase the speed penalty to a –20-foot status penalty for the duration of the suppressed condition. If the effect that imparted the suppressed condition was a critical hit, or the target critically fails its save and becomes suppressed, then the target also becomes stunned 1.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159
+effects:
+  - id: suppressed
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Anchoring Impacts: a target you suppress with an attack takes a –20-foot status penalty to its Speed instead of the usual one while it is suppressed. If it became suppressed by a critical failure on its save or by a critical hit, it is also stunned 1."

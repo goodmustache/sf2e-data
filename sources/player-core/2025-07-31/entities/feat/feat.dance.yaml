@@ -1,0 +1,38 @@
+id: feat.dance
+name: Dance!
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: class-feature.suppressing-fire
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: suppressing fire
+    page: 159
+traits:
+  - name: soldier
+  - name: suppressed
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      When you suppress a target with one of your attacks, it also becomes off-guard until the start of its turn.
+
+      In addition, when Auto-Firing in a cone that affects only a single target, that target takes a –1 circumstance penalty to Reflex saves against the Auto-Fire attack.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159
+effects:
+  - id: off-guard
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Dance!: a target you suppress with an attack is also off-guard until the start of its turn."

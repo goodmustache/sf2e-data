@@ -1,0 +1,17 @@
+id: feat.damoritoshs-grip
+name: Damoritosh’s Grip
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can wield two-handed weapons in one hand.
+    page: 161
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 161

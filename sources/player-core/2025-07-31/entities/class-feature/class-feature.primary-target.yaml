@@ -1,0 +1,41 @@
+id: class-feature.primary-target
+name: Primary Target
+classFeature:
+  classId: class.soldier
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Before you make an area attack with a weapon (such as from the Area Fire or Auto-Fire actions), you can make a ranged Strike as a free action with the same weapon against a single creature in the area, who’s selected as your primary target. If your attack is a burst, you must select the creature closest to the center of the attack. If your attack is a cone or line, you must select the creature closest to you. If two or more creatures are equidistant, you can choose which one is your primary target. On a hit, if your primary target rolls a success against your Area Fire or Auto-Fire action, they get a failure instead. This Strike doesn’t count toward your multiple attack penalty.
+    page: 152
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 152
+effects:
+  - id: area-strike
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: area
+              - name: automatic
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_RANGED
+      allowAreaStrike: true
+  - id: primary-target
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          traits:
+            - name: area
+            - name: automatic
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Primary target: before you make an area attack with this weapon, you can make a ranged Strike with it as a free action against the creature in the area closest to you (cone or line) or to the center (burst). The Strike doesn’t count toward your multiple attack penalty. On a hit, the target’s success against your Area Fire or Auto-Fire is a failure."

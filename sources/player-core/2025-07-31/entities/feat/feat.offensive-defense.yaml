@@ -1,0 +1,27 @@
+id: feat.offensive-defense
+name: Offensive Defense
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a force field upgrade in your armor or are holding a tech shield.
+    page: 158
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You Area Fire using your force field or shield, dealing 2d10 bludgeoning damage in a 5-foot radius burst centered on one corner of a square you occupy. This attack has the tracking +1 trait and is in the shield weapon group. A creature that fails its save is pushed back 5 feet. If you have the primary target class feature, the primary target Strike uses your force field or shield.
+
+      Special If you’re using a force field or shield that’s superior or better, the tracking trait increases to +2, or +3 if ultimate or better. Likewise, if it’s elite or better, the damage increases to 3d10, or 4d10 if paragon.
+    page: 158
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 158

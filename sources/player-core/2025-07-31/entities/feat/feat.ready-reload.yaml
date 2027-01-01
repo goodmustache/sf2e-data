@@ -1,0 +1,24 @@
+id: feat.ready-reload
+name: Ready Reload
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a two-handed ranged weapon with a reload of 2 or more, and your last action was an attack that expended ammo from the weapon.
+    page: 155
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Reduce your weapon’s reload cost by 1, then Interact to reload your weapon. Unlike most Interact actions, you don’t need a free hand to reload your ranged weapon in this way.
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155

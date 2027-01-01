@@ -1,0 +1,34 @@
+id: feat.widen-area
+name: Widen Area
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 156
+traits:
+  - name: manipulate
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If the next action you use is to Area Fire or Auto-Fire in a burst, cone, or line, or if you use Whirling Swipe, you increase the area of that attack. Add 5 feet to the radius of a burst that normally has a radius of at least 10 feet (a burst with a smaller radius isn’t affected). Add 5 feet to the length of a cone or line that’s normally 15 feet or smaller, and add 10 feet to the length of a larger cone or line.
+    page: 156
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 156
+effects:
+  - id: area-size
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Widen Area: if your next action is to Area Fire, Auto-Fire or Whirling Swipe, its area is larger. A burst with a radius of 10 feet or more gains 5 feet; a smaller burst doesn’t change. A cone or line of 15 feet or less gains 5 feet, and a longer one 10 feet."

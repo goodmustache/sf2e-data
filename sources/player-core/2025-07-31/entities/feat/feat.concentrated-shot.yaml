@@ -1,0 +1,38 @@
+id: feat.concentrated-shot
+name: Concentrated Shot
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an automatic weapon.
+    page: 158
+traits:
+  - name: flourish
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a ranged Strike with an automatic weapon, expending three times the ammo and gaining a +4 circumstance bonus to damage. This bonus increases to +6 at 11th level and +8 at 15th level.
+    page: 158
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 158
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          traits:
+            - name: automatic
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +4 circumstance bonus to the damage of the Strike of Concentrated Shot, +6 from 11th level and +8 from 15th.

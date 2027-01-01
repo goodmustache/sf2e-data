@@ -1,0 +1,24 @@
+id: feat.bullet-hell
+name: Bullet Hell
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an automatic or area (cone) weapon.
+    page: 159
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make an Area Fire or Auto-Fire attack with your weapon. Until the start of your next turn, any creature that moves through the area you attacked takes 1d4 damage of the same type as the weapon fired per square traversed, with a basic Reflex save at the end of each move action it takes through the area. On a failure, a creature becomes suppressed until the start of your next turn.
+    page: 159
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 159
