@@ -183,6 +183,9 @@
 - { term: "Basse", allowAsName: false }
 - { term: "Bastiar-1", allowAsName: false }
 - { term: "Bastin", allowAsName: false }
+- { term: "Battle Saints", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Battle saint", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Battle saints", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Batwahr", allowAsName: false }
 - { term: "Be-Tech", allowAsName: false }
 - { term: "Bee-Cee-Dee", allowAsName: false }
@@ -244,6 +247,8 @@
 - { term: "Broken Mackerel", allowAsName: false }
 - { term: "Broken Rock", allowAsName: false }
 - { term: "Broodnest", allowAsName: false }
+- { term: "Brutaris", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Brutaris Player", allowAsName: true }
 - { term: "Bujo", allowAsName: false }
 - { term: "Bullama", allowAsName: false }
 - { term: "Burning Archipelago", allowAsName: false }
@@ -414,6 +419,7 @@
 - { term: "Director-Admiral", allowAsName: false }
 - { term: "Director-Constables", allowAsName: false }
 - { term: "Disaj", allowAsName: false }
+- { term: "Disciple of The Cycle", allowAsName: true }
 - { term: "Dissidanth", allowAsName: false }
 - { term: "Divarial", allowAsName: false }
 - { term: "Dixon", allowAsName: false }
@@ -1724,9 +1730,11 @@
 - { term: "Thamir", allowAsName: false }
 - { term: "Thassilon", allowAsName: false }
 - { term: "Thast", allowAsName: false }
+- { term: "The Cycle", allowAsName: false, pinned: "hand call, #426: name only; \"the Cycle\" stays allowed in the philosophy's own edict" }
 - { term: "The Great Absalom Relay", allowAsName: true }
 - { term: "The Second City Settlement", allowAsName: false, pinned: "section heading" }
 - { term: "The Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
+- { term: "The Swarm", allowAsName: true }
 - { term: "The Vimal Verse", allowAsName: false, pinned: "section heading" }
 - { term: "Thel-Sevai", allowAsName: false }
 - { term: "Theodrane", allowAsName: false }
@@ -2062,6 +2070,10 @@
 - { term: "aeon guard", allowAsName: true }
 - { term: "asteray", allowAsName: false, pinned: "hand call, #426" }
 - { term: "aucturnite ammunition", allowAsName: true }
+- { term: "battle saint", allowAsName: false, pinned: "hand call, #426" }
+- { term: "battle saints", allowAsName: false, pinned: "hand call, #426" }
+- { term: "brutaris", allowAsName: false, pinned: "hand call, #426" }
+- { term: "brutaris Player", allowAsName: true }
 - { term: "cy-boar", allowAsName: false }
 - { term: "diabolic pact", allowAsName: true }
 - { term: "diaspora worm", allowAsName: true }
@@ -2074,6 +2086,10 @@
 - { term: "jinsul trooper", allowAsName: true }
 - { term: "juvenile nyssholora", allowAsName: true }
 - { term: "klokworx Nexus", allowAsName: true }
+- { term: "the Cycle", allowAsName: true, pinned: "hand call, #426: only for the philosophy's own edict" }
 - { term: "the Great Absalom Relay", allowAsName: true }
 - { term: "the Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
+- { term: "the Swarm", allowAsName: true, pinned: "hand call, #426" }
+- { term: "the cycle", allowAsName: true }
+- { term: "the swarm", allowAsName: true }
 - { term: "trained squox", allowAsName: true }
