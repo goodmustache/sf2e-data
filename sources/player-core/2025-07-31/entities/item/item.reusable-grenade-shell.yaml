@@ -1,0 +1,47 @@
+id: item.reusable-grenade-shell
+name: Reusable Grenade Shell
+rarity: RARITY_COMMON
+traits:
+  - name: grenade
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 285
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can throw the shell to explode the installed grenade, using the
+      grenade’s range, damage, and other effects. The shell remains and repairs
+      the grenade over the course of 24 hours, during which time you can’t
+      install another grenade. The shell is too large for a grenade launcher.
+
+
+      Activate—Install Grenade [one-action] (manipulate) You install a
+      commercial, tactical, or advanced grenade in the shell. You can store one
+      grenade in the shell at a time, and you can Interact to retrieve the
+      grenade normally.
+    page: 285
+item:
+  level: 1
+  price:
+    credits: 80
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  usage: held in 1 hand
+  slots:
+    - id: grenade
+      kind: SLOT_KIND_WEAPON_MOUNT
+      wieldHands: 0
+      maxItems: 1
+      accepts:
+        - traits:
+            - name: grenade
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+            - ITEM_GRADE_TACTICAL
+            - ITEM_GRADE_ADVANCED

@@ -1,0 +1,126 @@
+id: item.programmers-plushie
+name: Programmer’s Plushie
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 285
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The plush helps organize your thoughts; you gain a +1 item bonus to
+      Computers checks.
+
+
+      Activate—Secret Password [two-actions] (auditory) Effect You whisper a
+      secret passcode known only to yourself and your programmer’s plushie,
+      securing a computer, container, door, or lock from intrusion as a 1st-rank
+      lock with a DC of 18. Any creature can bypass this lock using the passcode
+      while touching the target with the programmer’s plushie.
+
+
+      - Type commercial; Level 3; Price 550 credits
+
+
+      - Type tactical; Level 8; Price 4,550 credits
+
+        The item bonus is +2, and the lock spell is 3rd rank (DC 25).
+
+      - Type advanced; Level 14; Price 38,550 credits
+
+        The item bonus is +3, and the lock spell is 7th rank (DC 35).
+    page: 285
+item:
+  level: 3
+  price:
+    credits: 550
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: held, stowed, or within arm’s reach
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 550
+      effects:
+        - id: computers
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.programmers-plushie
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_HELD
+                - ITEM_STATE_WIELDED
+                - ITEM_STATE_CARRIED
+          activation: ACTIVATION_WHILE_INVESTED
+          whileStowed: true
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 1
+    - grade: ITEM_GRADE_TACTICAL
+      level: 8
+      price:
+        credits: 4550
+      effects:
+        - id: computers
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.programmers-plushie
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_HELD
+                - ITEM_STATE_WIELDED
+                - ITEM_STATE_CARRIED
+          activation: ACTIVATION_WHILE_INVESTED
+          whileStowed: true
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 2
+    - grade: ITEM_GRADE_ADVANCED
+      level: 14
+      price:
+        credits: 38550
+      effects:
+        - id: computers
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.programmers-plushie
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_HELD
+                - ITEM_STATE_WIELDED
+                - ITEM_STATE_CARRIED
+          activation: ACTIVATION_WHILE_INVESTED
+          whileStowed: true
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 3

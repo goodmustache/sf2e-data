@@ -1,0 +1,32 @@
+id: item.puzzleblade
+name: Puzzleblade
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: breakdown
+  - name: kasatha
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A two-handed kasathan sword that can be taken apart.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.slashing
+    groupId: weapon-group.sword
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

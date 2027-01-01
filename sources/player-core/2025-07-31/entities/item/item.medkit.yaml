@@ -1,0 +1,57 @@
+id: item.medkit
+name: Medkit
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These contain analgesics, bandages, sterile gauze, and suturing tools
+      necessary for Medicine checks to Administer First Aid, Treat Disease,
+      Treat Poison, or Treat Wounds. Tactical medical toolkits provide a +1 item
+      bonus to such checks. A medkit is a toolkit.
+    page: 240
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can make a set of tools (such as a maker’s toolkit or medkit)
+      easier to use by wearing it. This allows you to draw and replace the tools
+      as part of the action that uses them. You can wear up to 2 Bulk of tools
+      in this manner; tools beyond this limit must be stowed or drawn with an
+      Interact action to use.
+    page: 238
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re
+      holding it.
+    page: 241
+item:
+  level: 1
+  price:
+    credits: 50
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 50
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 500
+      effects:
+        - id: medicine
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.medicine
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to Administer First Aid, Treat Disease, Treat Poison or
+                Treat Wounds with a tactical medkit.
+  hands: 2

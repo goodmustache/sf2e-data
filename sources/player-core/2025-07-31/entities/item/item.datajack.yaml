@@ -1,0 +1,94 @@
+id: item.datajack
+name: Datajack
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 290
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This cybernetic is a programmable data port installed into your body,
+      allowing you to access computers and digital storage devices. Any handheld
+      computer can connect to the port, while larger systems typically require
+      an adapter cable. You don’t need an interface to access the system, as it
+      connects directly to your nervous system via the datajack. You must still
+      attempt any skill checks associated with operating the device, such as
+      Computers to access a system. Some closed systems don’t allow direct data
+      access at all.
+
+
+      You gain a +1 item bonus to Computers checks when accessing a system with
+      a tactical datajack.
+
+
+      You gain a +2 item bonus to Computers checks when accessing a system with
+      an advanced datajack.
+    page: 290
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 1
+  price:
+    credits: 100
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 100
+    - grade: ITEM_GRADE_TACTICAL
+      level: 4
+      price:
+        credits: 750
+      effects:
+        - id: computers
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.datajack
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +1 item bonus when accessing a system with the tactical datajack.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 8
+      price:
+        credits: 4200
+      effects:
+        - id: computers
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.datajack
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +2 item bonus when accessing a system with the advanced datajack.

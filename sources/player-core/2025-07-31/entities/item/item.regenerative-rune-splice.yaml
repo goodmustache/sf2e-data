@@ -1,0 +1,21 @@
+id: item.regenerative-rune-splice
+name: Regenerative Rune Splice
+rarity: RARITY_COMMON
+traits:
+  - name: magical
+  - name: magitech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 292
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Activate—Regenerate [two-actions] (concentrate) Frequency once per
+      day; Effect You gain the effects of a 4th-rank genetic regeneration spell.
+    page: 292
+item:
+  level: 9
+  price:
+    credits: 6500
+  augmentation: true

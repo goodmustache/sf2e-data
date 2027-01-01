@@ -1,0 +1,255 @@
+id: item.hardlight-handwraps
+name: Hardlight Handwraps
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 284
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      They can even be worn in alternate ways on other parts of the body. These
+      handwraps enhance your unarmed attacks as if they were manufactured
+      weapons, allowing you to add an upgrade to your unarmed attacks. Treat the
+      handwraps as melee weapons in the brawling group with light Bulk for these
+      purposes.
+
+
+      Higher-level hardlight handwraps also apply the tracking trait and
+      increase the damage dice of your unarmed attacks. For example, advanced
+      hardlight handwraps increase your unarmed attacks to two damage dice
+      (normally 2d4 instead of 1d4, but if your fists have a different weapon
+      damage die or you have other unarmed attacks, use two of that die size
+      instead).
+
+
+      - Type commercial; Level 0; Price 5 credits; Upgrades 1
+
+
+      - Type tactical; Level 2; Price 355 credits; Upgrades 1
+
+        Your unarmed attacks gain the tracking +1 trait.
+
+      - Type advanced; Level 4; Price 1,005 credits; Upgrades 2
+
+        Your unarmed attacks gain the tracking +1 trait and increase the damage to two dice.
+
+      - Type superior; Level 10; Price 10,005 credits; Upgrades 2
+
+        Your unarmed attacks gain the tracking +2 trait and increase the damage to two dice.
+
+      - Type elite; Level 12; Price 20,005 credits; Upgrades 3
+
+        Your unarmed attacks gain the tracking +2 trait and increase the damage to three dice.
+
+      - Type ultimate; Level 16; Price 100,005 credits; Upgrades 3
+
+        Your unarmed attacks gain the tracking +3 trait and increase the damage to three dice.
+
+      - Type paragon; Level 19; Price 400,005 credits; Upgrades 4
+
+        Your unarmed attacks gain the tracking +3 trait and increase the damage to four dice.
+    page: 284
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: worn gloves
+  upgradesApplyTo:
+    - categories:
+        - WEAPON_CATEGORY_UNARMED
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 5
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 1
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 355
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 1
+      effects:
+        - id: unarmed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.hardlight-handwraps
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifyItem:
+            items:
+              weapon:
+                - categories:
+                    - WEAPON_CATEGORY_UNARMED
+            addTraits:
+              - name: tracking
+                value: "1"
+    - grade: ITEM_GRADE_ADVANCED
+      level: 4
+      price:
+        credits: 1005
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 2
+      effects:
+        - id: unarmed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.hardlight-handwraps
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifyItem:
+            items:
+              weapon:
+                - categories:
+                    - WEAPON_CATEGORY_UNARMED
+            addTraits:
+              - name: tracking
+                value: "1"
+            dice: 2
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 10005
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 2
+      effects:
+        - id: unarmed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.hardlight-handwraps
+                grades:
+                  - ITEM_GRADE_SUPERIOR
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifyItem:
+            items:
+              weapon:
+                - categories:
+                    - WEAPON_CATEGORY_UNARMED
+            addTraits:
+              - name: tracking
+                value: "2"
+            dice: 2
+    - grade: ITEM_GRADE_ELITE
+      level: 12
+      price:
+        credits: 20005
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 3
+      effects:
+        - id: unarmed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.hardlight-handwraps
+                grades:
+                  - ITEM_GRADE_ELITE
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifyItem:
+            items:
+              weapon:
+                - categories:
+                    - WEAPON_CATEGORY_UNARMED
+            addTraits:
+              - name: tracking
+                value: "2"
+            dice: 3
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 16
+      price:
+        credits: 100005
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 3
+      effects:
+        - id: unarmed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.hardlight-handwraps
+                grades:
+                  - ITEM_GRADE_ULTIMATE
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifyItem:
+            items:
+              weapon:
+                - categories:
+                    - WEAPON_CATEGORY_UNARMED
+            addTraits:
+              - name: tracking
+                value: "3"
+            dice: 3
+    - grade: ITEM_GRADE_PARAGON
+      level: 19
+      price:
+        credits: 400005
+      slots:
+        - id: upgrade
+          kind: SLOT_KIND_UPGRADE
+          count: 4
+      effects:
+        - id: unarmed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.hardlight-handwraps
+                grades:
+                  - ITEM_GRADE_PARAGON
+              states:
+                - ITEM_STATE_WORN
+          activation: ACTIVATION_WHILE_INVESTED
+          modifyItem:
+            items:
+              weapon:
+                - categories:
+                    - WEAPON_CATEGORY_UNARMED
+            addTraits:
+              - name: tracking
+                value: "3"
+            dice: 4

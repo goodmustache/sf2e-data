@@ -1,0 +1,198 @@
+id: item.snipers-scope
+name: Sniper’s Scope
+item:
+  level: 1
+  price:
+    credits: 150
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in a weapon (sight)
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+  exclusiveGroups:
+    - sight
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 150
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 700
+      effects:
+        - id: range
+          activation: ACTIVATION_TOGGLED
+          label:
+            Adjust Sight (range increment under 50 feet; area attacks keep their
+            size)
+          toggleId: adjust-sight
+          modifyItem:
+            items:
+              host: true
+            rangeBonus: 10
+        - id: long-range
+          activation: ACTIVATION_TOGGLED
+          label:
+            Adjust Sight (range increment of 50 feet or more; area attacks keep their
+            size)
+          toggleId: adjust-sight-long
+          modifyItem:
+            items:
+              host: true
+            rangeBonus: 20
+        - id: seek
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_PERCEPTION
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to visual checks to Seek creatures through the sniper’s
+                scope.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 9
+      price:
+        credits: 8000
+      effects:
+        - id: range
+          activation: ACTIVATION_TOGGLED
+          label:
+            Adjust Sight (range increment under 50 feet; area attacks keep their
+            size)
+          toggleId: adjust-sight
+          modifyItem:
+            items:
+              host: true
+            rangeBonus: 20
+        - id: long-range
+          activation: ACTIVATION_TOGGLED
+          label:
+            Adjust Sight (range increment of 50 feet or more; area attacks keep their
+            size)
+          toggleId: adjust-sight-long
+          modifyItem:
+            items:
+              host: true
+            rangeBonus: 40
+        - id: seek
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_PERCEPTION
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 item bonus to visual checks to Seek creatures through the sniper’s
+                scope.
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 17
+      price:
+        credits: 160000
+      effects:
+        - id: range
+          activation: ACTIVATION_TOGGLED
+          label:
+            Adjust Sight (range increment under 50 feet; area attacks keep their
+            size)
+          toggleId: adjust-sight
+          modifyItem:
+            items:
+              host: true
+            rangeBonus: 40
+        - id: long-range
+          activation: ACTIVATION_TOGGLED
+          label:
+            Adjust Sight (range increment of 50 feet or more; area attacks keep their
+            size)
+          toggleId: adjust-sight-long
+          modifyItem:
+            items:
+              host: true
+            rangeBonus: 80
+        - id: seek
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_PERCEPTION
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +3 item bonus to visual checks to Seek creatures through the sniper’s
+                scope.
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate—Adjust Sight [one-action] (manipulate) Effect Increase the range
+      increment of the weapon the scope is attached to by 10 feet. If the weapon
+      has a base range increment of 50 feet or more, increase the range of the
+      weapon by 20 feet instead. This lasts until the beginning of your next
+      turn or until you’re no longer wielding the weapon this scope is attached
+      to, whichever comes first. This does not increase the size of area
+      attacks.
+
+
+      - Type commercial; Level 1; Price 150 credits
+
+
+      - Type tactical; Level 3; Price 700 credits
+
+        The scope grants you a +1 item bonus to visual Perception checks to Seek creatures through the scope.
+
+      - Type advanced; Level 9; Price 8,000 credits
+
+        As tactical version, but the item bonus is +2, and Adjust Sight increases the weapon’s range increment by 20 feet or 40 feet based on the range of the weapon.
+
+      - Type superior; Level 17; Price 160,000 credits
+
+        As tactical version, but the item bonus is +3, and Adjust Sight increases the weapon’s range increment by 40 feet or 80 feet based on the range of the weapon.
+    page: 274
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Some upgrades attach to or upgrade a specific part of a weapon. A
+      weapon can only have one such upgrade at a time. These will always be
+      designated in the upgrade’s usage entry, such as “installed in a weapon
+      (sight).”
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 274
+effects:
+  - id: range
+    activation: ACTIVATION_TOGGLED
+    label: Adjust Sight (range increment under 50 feet; area attacks keep their size)
+    toggleId: adjust-sight
+    modifyItem:
+      items:
+        host: true
+      rangeBonus: 10
+  - id: long-range
+    activation: ACTIVATION_TOGGLED
+    label:
+      Adjust Sight (range increment of 50 feet or more; area attacks keep their
+      size)
+    toggleId: adjust-sight-long
+    modifyItem:
+      items:
+        host: true
+      rangeBonus: 20

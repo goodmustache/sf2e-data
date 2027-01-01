@@ -1,0 +1,47 @@
+id: item.climbing-kit
+name: Climbing Kit
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A commercial climbing kit includes 50 feet of cable line, a grappling
+      hook, harnesses, pulleys, pitons, a hammer, and crampons. Climbing kits
+      allow you to attach yourself to the wall you’re Climbing, moving half as
+      quickly as usual (minimum 5 feet) but letting you attempt a DC 5 flat
+      check whenever you critically fail to prevent a fall. You gain a +1 item
+      bonus to Athletics checks to Climb while using a tactical climbing kit. A
+      single kit has only enough materials for one climber; each climber needs
+      their own kit.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 5
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 40
+      effects:
+        - id: climb
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.athletics
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +1 item bonus to Climb with a tactical climbing kit.

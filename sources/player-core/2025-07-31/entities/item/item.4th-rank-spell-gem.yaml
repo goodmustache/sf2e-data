@@ -1,0 +1,45 @@
+id: item.4th-rank-spell-gem
+name: 4th-Rank Spell Gem
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: magical
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 286
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      These latticed gemstones are suspended in a silicon casing and encoded
+      with the magical script necessary to cast a single, specific spell.
+      Casting a spell from a spell gem requires holding the gem in one hand and
+      activating it with a Cast a Spell activity using the normal number of
+      actions for that spell. The spell must appear on your spell list. Because
+      you’re the one Casting the Spell, use your spell attack modifier and spell
+      DC. The spell must be of your spellcasting tradition. The spell in a spell
+      gem can be cast only once, and the spell gem is destroyed as part of the
+      casting. Spell gems can’t contain cantrips or rituals. The traits for this
+      item vary based on the spell it contains.
+
+
+      Activate Cast a Spell; Effect You Cast the Spell at the indicated rank.
+    page: 286
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If the activation entry for an item lists “Cast a Spell” after
+      “Activate”, you must use the same action as casting the spell to Activate
+      the Item, unless noted otherwise. You must have a spellcasting class
+      feature to Activate an Item with this activation. All the normal traits of
+      the spell apply when you cast it by Activating an Item.
+    page: 282
+item:
+  level: 7
+  price:
+    credits: 700
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  installsInto:
+    - SLOT_KIND_STONE

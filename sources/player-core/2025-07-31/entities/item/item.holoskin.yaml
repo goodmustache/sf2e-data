@@ -1,0 +1,48 @@
+id: item.holoskin
+name: Holoskin
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A holographic projector mounted to a belt or limb strap can be
+      activated as an Interact action. It can be programmed to project the
+      appearance of another creature of the same size category as yourself,
+      hiding your true appearance. A holoskin doesn’t change your voice, scent,
+      or mannerisms. The appearance of held and worn items aren’t affected. You
+      usually need a holoskin to set up a disguise in order to Impersonate
+      someone using the Deception skill. A tactical holoskin adds a +1 item
+      bonus to relevant checks.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 20
+  bulk:
+    kind: BULK_KIND_LIGHT
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 20
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 400
+      effects:
+        - id: impersonate
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.deception
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to Impersonate with a disguise that a tactical holoskin
+                projects.

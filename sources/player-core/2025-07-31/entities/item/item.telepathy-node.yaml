@@ -1,0 +1,34 @@
+id: item.telepathy-node
+name: Telepathy Node
+rarity: RARITY_COMMON
+traits:
+  - name: magical
+  - name: magitech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 292
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain limited telepathy (page 58) to a range of 30 feet.
+    page: 292
+item:
+  level: 1
+  price:
+    credits: 200
+  augmentation: true
+effects:
+  - id: limited-telepathy
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.telepathy-node
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    grantSense:
+      senseId: sense.limited-telepathy
+      range: 30

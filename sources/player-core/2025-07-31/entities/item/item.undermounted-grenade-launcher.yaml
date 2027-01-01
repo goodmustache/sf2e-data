@@ -1,0 +1,150 @@
+id: item.undermounted-grenade-launcher
+name: Undermounted Grenade Launcher
+item:
+  level: 0
+  price:
+    credits: 50
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  usage: installed in two-handed weapon
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      weapon:
+        - hands: 2
+  weapon:
+    category: WEAPON_CATEGORY_MARTIAL
+    launches:
+      items:
+        kinds:
+          - ITEM_KIND_WEAPON
+        traits:
+          - name: grenade
+      actions: 1
+    range: 20
+    magazine: 1
+    expend: 1
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 50
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 250
+      weapon:
+        category: WEAPON_CATEGORY_MARTIAL
+        launches:
+          items:
+            kinds:
+              - ITEM_KIND_WEAPON
+            traits:
+              - name: grenade
+          actions: 1
+        range: 30
+        magazine: 1
+        expend: 1
+      traits:
+        - name: tech
+        - name: tracking
+          value: "1"
+    - grade: ITEM_GRADE_ADVANCED
+      level: 10
+      price:
+        credits: 8200
+      weapon:
+        category: WEAPON_CATEGORY_MARTIAL
+        launches:
+          items:
+            kinds:
+              - ITEM_KIND_WEAPON
+            traits:
+              - name: grenade
+          actions: 1
+        range: 40
+        magazine: 1
+        expend: 1
+      traits:
+        - name: tech
+        - name: tracking
+          value: "2"
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 16
+      price:
+        credits: 79000
+      weapon:
+        category: WEAPON_CATEGORY_MARTIAL
+        launches:
+          items:
+            kinds:
+              - ITEM_KIND_WEAPON
+            traits:
+              - name: grenade
+          actions: 1
+        range: 50
+        magazine: 1
+        expend: 1
+      traits:
+        - name: tech
+        - name: tracking
+          value: "3"
+  hands: 0
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Unlike a dedicated grenade launcher, it takes 10 minutes to load an
+      undermounted grenade launcher, reassembling the grenade into ammunition by
+      mounting it on a specialized reusable firing cap. Once a grenade has been
+      loaded, it can only be safely removed by disassembling the entire grenade,
+      destroying it in the process.
+
+
+      Activate—Launch [one-action] (attack) Effect You launch the loaded
+      grenade.
+
+
+      - Type commercial; Level 0; Price 50 credits
+
+        This grenade launcher has a range of 20 feet.
+
+      - Type tactical; Level 2; Price 250 credits
+
+        This grenade launcher has a range of 30 feet and the tracking +1 trait.
+
+      - Type advanced; Level 10; Price 8,200 credits
+
+        This grenade launcher has a range of 40 feet and the tracking +2 trait.
+
+      - Type superior; Level 16; Price 79,000 credits
+
+        This grenade launcher has a range of 50 feet and the tracking +3 trait.
+    page: 275
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Grenades can be launched from grenade launchers, instead of thrown,
+      using the grenade launcher’s range instead of the usual range of 70 feet.
+    page: 281
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 275

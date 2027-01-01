@@ -1,0 +1,142 @@
+id: item.entropic-destabilizer
+name: Entropic Destabilizer
+item:
+  level: 8
+  price:
+    credits: 5000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed in a weapon
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 5000
+    - grade: ITEM_GRADE_TACTICAL
+      level: 15
+      price:
+        credits: 65000
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_WHILE_WIELDED
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 4
+                damageTypeId: damage-type.void
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the weapon that holds the entropic
+                destabilizer, the target takes 4d4 persistent void damage, and
+                so does the shield it has raised. That weapon’s void damage
+                ignores void resistance and immunity, and also damages objects,
+                constructs and the like.
+        - id: critical-failure
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_AREA_DC
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical failure on the save against Area Fire or Auto-Fire with
+                the weapon that holds the entropic destabilizer, the target
+                takes 4d4 persistent void damage, and so does the shield it has
+                raised. That weapon’s void damage ignores void resistance and
+                immunity, and also damages objects, constructs and the like.
+traits:
+  - name: magical
+  - name: tech
+  - name: void
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you hit with the weapon, add 1d4 void damage to the damage dealt. In
+      addition, on a critical hit, the target takes 2d4 persistent void damage;
+      if the target has a shield raised, the shield takes the same amount of
+      persistent damage (its wielder rolls the flat check to see if the
+      persistent damage ends, or the GM rolls if the shield is no longer in
+      someone’s possession). Unlike normal void damage, the void damage from an
+      entropic destabilizer damages objects, constructs, and the like by eroding
+      them away.
+
+
+      - Type commercial; Level 8; Price 5,000 credits
+
+
+      - Type tactical; Level 15; Price 65,000 credits
+
+        The void damage dealt by this weapon ignores the target’s void resistance or immunity. Increase the persistent void damage dealt on a critical hit to 4d4.
+    page: 273
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 273
+effects:
+  - id: extra-damage
+    activation: ACTIVATION_WHILE_WIELDED
+    modifyItem:
+      items:
+        host: true
+      extraDamage:
+        - dice: 1
+          die: 4
+          damageTypeId: damage-type.void
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: On a critical hit with the weapon that holds the entropic
+          destabilizer, the target takes 2d4 persistent void damage, and so does
+          the shield it has raised. That extra void damage also damages objects,
+          constructs and the like.
+  - id: critical-failure
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical failure on the save against Area Fire or Auto-Fire with
+          the weapon that holds the entropic destabilizer, the target takes 2d4
+          persistent void damage, and so does the shield it has raised. That
+          extra void damage also damages objects, constructs and the like.

@@ -1,0 +1,48 @@
+id: item.riot-shield
+name: Riot Shield
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 251
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you have a riot shield or mobile bulwark raised, you can use the
+      Take Cover action (page 410) to increase the circumstance bonus to AC to
+      +4. This lasts until the shield is no longer raised or until any of the
+      normal conditions that end Take Cover occur, whichever comes first. If you
+      would provide lesser cover against an attack, having your riot shield or
+      mobile bulwark raised provides standard cover against it (and other
+      creatures can Take Cover as normal using the cover from your shield).
+    page: 250
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A large shield that slows its bearer a little and gives better cover
+      than most shields do.
+    page: 252
+item:
+  level: 0
+  price:
+    credits: 100
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 1
+  shield:
+    acBonus: 2
+    hardness: 5
+    hp: 20
+    brokenThreshold: 10
+    speedPenalty: 5
+    coverAcBonus: 4
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.shield
+    category: WEAPON_CATEGORY_MARTIAL

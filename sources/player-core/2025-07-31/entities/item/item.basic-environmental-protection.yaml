@@ -1,0 +1,53 @@
+id: item.basic-environmental-protection
+name: Basic Environmental Protection
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor with the exposed trait
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+      traits:
+        - name: exposed
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This upgrade protects the user against the effects of space as well as
+      thick and thin atmospheres. This armor loses the exposed trait for as long
+      as the upgrade is installed.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These items function as long as the armor’s environmental protections
+      (page 244) are active and can quickly recharge while a character is
+      resting as other functions in an armor enter sleep mode.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 268
+effects:
+  - id: exposed
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifyItem:
+      items:
+        host: true
+      removeTraits:
+        - name: exposed

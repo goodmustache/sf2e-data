@@ -1,0 +1,91 @@
+id: item.darkvision-capacitors
+name: Darkvision Capacitors
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 290
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      These replacement cybernetic eyes grant you darkvision. Darkvision
+      capacitors operate by emitting low-powered ultraviolet lasers that
+      receptors in the capacitors can detect. These lasers are visible to
+      creatures that can see on the ultraviolet light spectrum.
+
+
+      - Type tactical; Level 5; Price 1,600 credits
+
+        These upgraded capacitors include a wide-spectrum ocular implant that allows you to see infrared and ultraviolet light, including the lasers from other darkvision capacitors. You gain darkvision and a +2 item bonus to Perception checks to Seek if they involve sight.
+    page: 290
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 3
+  price:
+    credits: 600
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 600
+    - grade: ITEM_GRADE_TACTICAL
+      level: 5
+      price:
+        credits: 1600
+      effects:
+        - id: darkvision
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.darkvision-capacitors
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          grantSense:
+            senseId: sense.darkvision
+        - id: seek
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.darkvision-capacitors
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_PERCEPTION
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +2 item bonus to Seek if the check involves sight.
+effects:
+  - id: darkvision
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.darkvision-capacitors
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    grantSense:
+      senseId: sense.darkvision

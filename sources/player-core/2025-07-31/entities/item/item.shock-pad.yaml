@@ -1,0 +1,37 @@
+id: item.shock-pad
+name: Shock Pad
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: free-hand
+  - name: powered
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This flexible nanocarbon circuit can be installed as an upgrade into
+      gloves, kneepads, or similar appendage protectors to emit a powerful
+      electric shock when forcefully applied to a target.
+    page: 259
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 1
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.electricity
+    groupId: weapon-group.shock
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

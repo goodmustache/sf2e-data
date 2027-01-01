@@ -1,0 +1,43 @@
+id: item.microgoggles
+name: Microgoggles
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These bulky goggles include adjustable magnifying lenses and lights,
+      granting you a +2 item bonus to any skill check that benefits from
+      exceedingly close vision, such as detecting complicated forgeries,
+      identifying pathogens in blood samples, or crafting drugs or medicinals.
+    page: 240
+item:
+  level: 2
+  price:
+    credits: 250
+  bulk:
+    kind: BULK_KIND_LIGHT
+effects:
+  - id: close-vision
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.microgoggles
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +2 item bonus to a check that benefits from exceedingly close vision
+          while you wear the microgoggles.

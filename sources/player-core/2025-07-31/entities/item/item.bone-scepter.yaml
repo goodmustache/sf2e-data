@@ -1,0 +1,49 @@
+id: item.bone-scepter
+name: Bone Scepter
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: modular
+    value: C and shove, or V
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light club that deals cold or void damage, as its user sets it.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    groupId: weapon-group.club
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    modes:
+      - id: cold
+        label: Cold
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.cold
+        traits:
+          - name: analog
+          - name: modular
+            value: C and shove, or V
+          - name: shove
+      - id: void
+        label: Void
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.void
+        traits:
+          - name: analog
+          - name: modular
+            value: C and shove, or V

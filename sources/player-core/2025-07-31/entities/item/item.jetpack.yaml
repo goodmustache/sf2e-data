@@ -1,0 +1,118 @@
+id: item.jetpack
+name: Jetpack
+item:
+  level: 5
+  price:
+    credits: 1600
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 5
+      price:
+        credits: 1600
+    - grade: ITEM_GRADE_TACTICAL
+      level: 19
+      price:
+        credits: 350000
+      effects:
+        - id: fly
+          activation: ACTIVATION_TOGGLED
+          label: Jetpack active
+          toggleId: jetpack
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.jetpack
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          setSpeed:
+            movementId: movement.fly
+            value:
+              constant: 40
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate—Fly [one-action] (manipulate) Effect You activate a jetpack to
+      gain a fly Speed of 20 feet. This effect lasts for 1 minute or until you
+      Dismiss it. You can use an action to Fly 0 feet to hover in place, but
+      you’re off-guard while doing so. A jetpack can’t lift you if you’re
+      encumbered.
+
+
+      - Type commercial; Level 5; Price 1,600 credits
+
+
+      - Type tactical; Level 19; Price 350,000 credits
+
+        Increase the fly Speed of your jetpack to 40 feet. You aren’t off-guard while hovering in place.
+    page: 270
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 270
+effects:
+  - id: fly
+    activation: ACTIVATION_TOGGLED
+    label: Jetpack active
+    toggleId: jetpack
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.jetpack
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    setSpeed:
+      movementId: movement.fly
+      value:
+        constant: 20
+  - id: hovering
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: jetpack
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.jetpack
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: For 1 minute after you activate the commercial jetpack, you’re
+          off-guard while you hover in place with it.

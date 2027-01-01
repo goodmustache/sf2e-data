@@ -1,0 +1,104 @@
+id: item.duo-enhancers
+name: Duo-Enhancers
+rarity: RARITY_COMMON
+traits:
+  - name: invested
+  - name: magical
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 284
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This magitech interface is a sophisticated pair of linked bracers,
+      wristbands, gloves, or other garments suitable to the part of a creature’s
+      anatomy it uses to wield weapons. One of the paired enhancers includes a
+      screen that displays data about the weapons the wearer is wielding, and
+      the other enhancer contains magical crystals. When you wield a weapon in
+      the hand wearing the display, the weapon’s grade (such as tactical) is
+      replicated onto the weapon you’re wielding in the hand with the crystal
+      enhancer, but only for purposes of determining the weapon’s extra damage
+      dice and tracking trait (which adds an item bonus to attack rolls). Any
+      other properties of the weapon, such as its damage type, ammo, or
+      upgrades, aren’t replicated.
+
+
+      The replication functions only if you wear both enhancers, and it ends as
+      soon as you cease wielding a weapon in one of your hands. Consequently,
+      the benefit doesn’t apply to thrown attacks or if you’re holding a weapon
+      but not wielding it (such as holding in one hand a weapon that requires
+      two hands to wield, or holding a weapon in non-active hands).
+    page: 284
+item:
+  level: 3
+  price:
+    credits: 500
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: worn armbands or gloves
+effects:
+  - id: replicated-grade
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.duo-enhancers
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Duo-Enhancers: while you wield a weapon in each hand, the weapon in
+          the hand with the crystal enhancer uses the grade of the weapon in the
+          hand with the display for its extra damage dice and its tracking
+          trait. This doesn’t apply to thrown attacks."
+  - id: replicated-grade-damage
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.duo-enhancers
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon: {}
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Duo-Enhancers: while you wield a weapon in each hand, the weapon in
+          the hand with the crystal enhancer uses the grade of the weapon in the
+          hand with the display for its extra damage dice and its tracking
+          trait. This doesn’t apply to thrown attacks."
+  - id: replicated-grade-area
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.duo-enhancers
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Duo-Enhancers: while you wield a weapon in each hand, the weapon in
+          the hand with the crystal enhancer uses the grade of the weapon in the
+          hand with the display for its extra damage dice and its tracking
+          trait. This doesn’t apply to thrown attacks."

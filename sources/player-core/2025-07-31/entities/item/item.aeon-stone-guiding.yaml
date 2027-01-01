@@ -1,0 +1,66 @@
+id: item.aeon-stone-guiding
+name: Aeon Stone, Guiding
+rarity: RARITY_UNCOMMON
+traits:
+  - name: invested
+  - name: magical
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you invest one of these precisely shaped crystals, the stone orbits
+      your head (or another visible part of your anatomy if you don’t have a
+      head) instead of being worn on your body. You can stow an aeon stone with
+      an Interact action, and an orbiting stone can be snatched out of the air
+      with a successful Disarm action against you. A stowed or removed stone
+      remains invested, but its effects are suppressed until you return it to
+      orbit your head again.
+
+
+      There are various types of aeon stones, each with a different appearance
+      and magical effect. Each aeon stone also gains a resonant power when
+      slotted into specific items, such as weapons with the aeon trait or
+      antique magical devices called wayfinders.
+
+
+      Its resonant power allows you to cast guidance as an occult innate
+      cantrip.
+
+
+      Activate—Cosmic Luck [reaction] (concentrate, fortune) Frequency once per
+      day; Trigger You critically fail an attack roll, saving throw, or skill
+      check; Effect You change the critical failure into a failure.
+    page: 283
+item:
+  level: 15
+  price:
+    credits: 61000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: worn
+  installsInto:
+    - SLOT_KIND_STONE
+effects:
+  - id: cosmic-luck
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.aeon-stone-guiding
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_CHECKS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Guiding aeon stone, Cosmic Luck: once per day, when you critically
+          fail an attack roll, saving throw or skill check, you can use a
+          reaction to change the critical failure into a failure."

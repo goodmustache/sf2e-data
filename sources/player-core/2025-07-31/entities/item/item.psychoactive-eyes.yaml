@@ -1,0 +1,46 @@
+id: item.psychoactive-eyes
+name: Psychoactive Eyes
+rarity: RARITY_COMMON
+traits:
+  - name: magical
+  - name: magitech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 292
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can activate these dyes to enthrall those you look upon with varying
+      effects depending on the item’s type.
+
+
+      - Type commercial; Level 3; Price 500 credits
+
+        Activate—Gaze [two-actions] (concentrate, mental, visual) Frequency once per day; Effect You focus your eyes on a creature that can see you within 30 feet. The creature attempts a DC 17 Will saving throw with the following results.
+
+        Success The creature is unaffected.
+
+        Failure The creature is fascinated for 1 round.
+
+        Critical Failure The creature is fascinated for as long as it can see you. Taking a hostile action against the creature ends the effect.
+
+      - Type tactical; Level 6; Price 2,250 credits
+
+        Activate—Gaze [two-actions] (concentrate, incapacitation, mental, visual) As commercial, but increase the DC to 20 and the creature becomes helpful on a critical failure.
+    page: 292
+item:
+  level: 3
+  price:
+    credits: 500
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 500
+    - grade: ITEM_GRADE_TACTICAL
+      level: 6
+      price:
+        credits: 2250

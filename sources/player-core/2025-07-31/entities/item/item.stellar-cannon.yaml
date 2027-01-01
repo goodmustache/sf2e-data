@@ -1,0 +1,42 @@
+id: item.stellar-cannon
+name: Stellar Cannon
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: area
+    value: burst 10
+  - name: unwieldy
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 266
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A heavy weapon whose rounds go off in a small burst; it holds eight
+      projectiles.
+    page: 266
+item:
+  level: 0
+  price:
+    credits: 40
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 10
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.projectile
+    range: 50
+    reload: 1
+    magazine: 8
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    area:
+      shape: AREA_SHAPE_BURST
+      size: 10

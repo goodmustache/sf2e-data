@@ -1,0 +1,31 @@
+id: item.emergency-beacon
+name: Emergency Beacon
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This item requires a battery to be installed for it to operate. When
+      activated, this small, pod-shaped device transmits its location and emits
+      a flash of bright red light once per round, consuming 1 charge per day.
+      Any device capable of receiving signals can pick up a signal from an
+      emergency beacon, which can then be traced with a successful DC 15
+      Computers or Survival check. An emergency beacon’s transmissions have a
+      range of 100 miles over flat terrain, 50 miles in forests or hills, and 25
+      miles in mountainous terrain or underwater. Alternatively, an emergency
+      beacon can be installed in a starship’s or vehicle’s communications
+      system. In this case, its range is equal to that of the communications
+      array, and it consumes 1 charge per hour.
+    page: 239
+item:
+  level: 1
+  price:
+    credits: 100
+  bulk:
+    kind: BULK_KIND_LIGHT

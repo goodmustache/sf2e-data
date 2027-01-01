@@ -1,0 +1,30 @@
+id: item.quilted-armor
+name: Quilted Armor
+rarity: RARITY_COMMON
+traits:
+  - name: comfort
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Comfortable light armor made of cloth.
+    page: 247
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  armor:
+    acBonus: 2
+    dexCap: 2
+    checkPenalty: 1
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_LIGHT
+    strengthRequirement: 1
+    groupId: armor-group.cloth

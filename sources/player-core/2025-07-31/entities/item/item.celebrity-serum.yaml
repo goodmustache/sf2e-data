@@ -1,0 +1,54 @@
+id: item.celebrity-serum
+name: Celebrity Serum
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: serum
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 242
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] (manipulate)
+
+
+      This fizzy pink concoction is mildly intoxicating and grants a +1 item
+      bonus to Performance checks for 1 hour.
+    page: 242
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Medical items aren’t magical. As such, medical items don’t radiate magical
+      auras, and they can’t be dismissed or affected by dispel magic. Their
+      effects last for a set amount of time or until they’re countered in some
+      way, typically physically.
+
+
+      Some medical items have the tech trait. Some also have the consumable
+      trait, which means that the item is used up once activated. Rules for
+      creating medical items are found in the Craft activity on page 197, and
+      you must have the Serum Crafting skill feat (page 227) to Craft medical
+      items.
+    page: 241
+item:
+  level: 1
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+effects:
+  - id: performance
+    activation: ACTIVATION_TOGGLED
+    label: Celebrity serum active
+    toggleId: celebrity-serum
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 1

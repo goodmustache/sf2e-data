@@ -1,0 +1,101 @@
+id: item.hypopen
+name: Hypopen
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: nanite
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 242
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Each hypopen has different possible effects, and higher-level hypopens
+      can be used to produce the effects of lower-level hypopens. You usually
+      activate a hypopen as you inject it into yourself or another creature. You
+      can inject a hypopen only if a creature is within reach and is either
+      willing or unable to prevent you from doing so. You usually need only one
+      hand to inject a hypopen.
+    page: 242
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] (manipulate)
+
+
+      Different types have different effects.
+
+
+      - Type commercial; Level 1; Price 40 credits
+
+        Remove the fatigued condition or decrease the value of the clumsy or sickened condition by 1.
+
+      - Type tactical; Level 3; Price 120 credits
+
+        Produce the effects of a lower-level hypopen or remove the paralyzed condition.
+
+      - Type advanced; Level 6; Price 500 credits
+
+        Produce the effects of a lower-level hypopen or attempt a counteract check against one poison or disease afflicting the target. Use your Medicine modifier for the counteract modifier and half the hypopen’s level (rounded up) for the counteract rank.
+
+      - Type superior; Level 10; Price 2,000 credits
+
+        Produce the effects of a lower-level hypopen or attempt a flat check to end persistent poison or bleed damage. As this is particularly effective assistance, the DC of the flat check is reduced from 15 to 10 for this check.
+
+      - Type elite; Level 12; Price 3,500 credits
+
+        Produce the effects of a lower-level hypopen or become quickened for 1 minute. You can use the extra action to Step, Stride, or Strike.
+
+      - Type ultimate; Level 14; Price 7,000 credits
+
+        Produce the effects of a lower-level hypopen or gain fast healing 10 for 1 minute. If you have the drained condition, decrease its value by 1 instead of gaining fast healing.
+    page: 242
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Medical items aren’t magical. As such, medical items don’t radiate magical
+      auras, and they can’t be dismissed or affected by dispel magic. Their
+      effects last for a set amount of time or until they’re countered in some
+      way, typically physically.
+
+
+      Some medical items have the tech trait. Some also have the consumable
+      trait, which means that the item is used up once activated. Rules for
+      creating medical items are found in the Craft activity on page 197, and
+      you must have the Serum Crafting skill feat (page 227) to Craft medical
+      items.
+    page: 241
+item:
+  level: 1
+  price:
+    credits: 40
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 40
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 120
+    - grade: ITEM_GRADE_ADVANCED
+      level: 6
+      price:
+        credits: 500
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 2000
+    - grade: ITEM_GRADE_ELITE
+      level: 12
+      price:
+        credits: 3500
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 14
+      price:
+        credits: 7000

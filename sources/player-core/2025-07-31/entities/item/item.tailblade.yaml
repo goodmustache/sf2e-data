@@ -1,0 +1,34 @@
+id: item.tailblade
+name: Tailblade
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: analog
+  - name: finesse
+  - name: free-hand
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Adjustable bands secure this lightweight blade to a tail, tentacle, or
+      similar appendage.
+    page: 261
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 0
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.slashing
+    groupId: weapon-group.knife
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

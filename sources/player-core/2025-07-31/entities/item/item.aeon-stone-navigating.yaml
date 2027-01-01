@@ -1,0 +1,66 @@
+id: item.aeon-stone-navigating
+name: Aeon Stone, Navigating
+rarity: RARITY_UNCOMMON
+traits:
+  - name: invested
+  - name: magical
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you invest one of these precisely shaped crystals, the stone orbits
+      your head (or another visible part of your anatomy if you don’t have a
+      head) instead of being worn on your body. You can stow an aeon stone with
+      an Interact action, and an orbiting stone can be snatched out of the air
+      with a successful Disarm action against you. A stowed or removed stone
+      remains invested, but its effects are suppressed until you return it to
+      orbit your head again.
+
+
+      There are various types of aeon stones, each with a different appearance
+      and magical effect. Each aeon stone also gains a resonant power when
+      slotted into specific items, such as weapons with the aeon trait or
+      antique magical devices called wayfinders.
+
+
+      You gain a +2 item bonus to Piloting checks to Navigate. The resonant
+      power allows you to cast seek the stars as a divine innate cantrip.
+
+
+      Activate—Navigate [one-action] (concentrate) Frequency once per day;
+      Effect You concentrate on a Drift beacon you’ve visited before and
+      mentally chart a course for that location. You immediately know which
+      direction to travel to reach your destination, and your journey takes 1
+      day less if you’re piloting the ship.
+    page: 283
+item:
+  level: 16
+  price:
+    credits: 95000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: worn
+  installsInto:
+    - SLOT_KIND_STONE
+effects:
+  - id: navigate
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.aeon-stone-navigating
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Navigating aeon stone: +2 item bonus to Piloting checks to Navigate."

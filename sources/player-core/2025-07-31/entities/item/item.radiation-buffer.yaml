@@ -1,0 +1,240 @@
+id: item.radiation-buffer
+name: Radiation Buffer
+item:
+  level: 1
+  price:
+    credits: 130
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 130
+    - grade: ITEM_GRADE_TACTICAL
+      level: 6
+      price:
+        credits: 2150
+      effects:
+        - id: poison-note
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.radiation-buffer
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_AC
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Radiation Buffer: you have resistance 4 to poison damage from
+                radiation effects. Not in your resistances."
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.radiation-buffer
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +2 status bonus against radiation from your armor’s
+                radiation buffer.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 10
+      price:
+        credits: 22100
+      effects:
+        - id: poison-note
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.radiation-buffer
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_AC
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Radiation Buffer: you have resistance 8 to poison damage from
+                radiation effects. Not in your resistances."
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.radiation-buffer
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +3 status bonus against radiation from your armor’s
+                radiation buffer.
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 14
+      price:
+        credits: 35000
+      effects:
+        - id: poison-note
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.radiation-buffer
+                grades:
+                  - ITEM_GRADE_SUPERIOR
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_AC
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "Radiation Buffer: you have resistance 12 to poison damage from
+                radiation effects. Not in your resistances."
+        - id: fortitude
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.radiation-buffer
+                grades:
+                  - ITEM_GRADE_SUPERIOR
+              states:
+                - ITEM_STATE_WORN
+          note:
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown: +4 status bonus against radiation from your armor’s
+                radiation buffer.
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While you’re wearing armor with this upgrade, you gain resistance 2 to
+      poison damage from radiation effects and a +1 status bonus to Fortitude
+      saves against radiation.
+
+
+      - Type commercial; Level 1; Price 130 credits
+
+
+      - Type tactical; Level 6; Price 2,150 credits
+
+        The resistance is 4, and the status bonus is +2.
+
+      - Type advanced; Level 10; Price 22,100 credits
+
+        The resistance is 8, and the status bonus is +3.
+
+      - Type superior; Level 14; Price 35,000 credits
+
+        The resistance is 12, and the status bonus is +4.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These items function as long as the armor’s environmental protections
+      (page 244) are active and can quickly recharge while a character is
+      resting as other functions in an armor enter sleep mode.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 268
+effects:
+  - id: poison-note
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.radiation-buffer
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Radiation Buffer: you have resistance 2 to poison damage from
+          radiation effects. Not in your resistances."
+  - id: fortitude
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.radiation-buffer
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 status bonus against radiation from your armor’s
+          radiation buffer.

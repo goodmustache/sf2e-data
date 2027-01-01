@@ -1,0 +1,107 @@
+id: item.speed-suspension
+name: Speed Suspension
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 291
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain a +5-foot item bonus to your land Speed.
+
+      - Type tactical; Level 8; Price 4,000 credits
+
+        Increase the item bonus to 10-feet.
+
+      - Type advanced; Level 12; Price 16,000 credits
+
+        Increase the item bonus to 15-feet.
+    page: 291
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 4
+  price:
+    credits: 800
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 4
+      price:
+        credits: 800
+    - grade: ITEM_GRADE_TACTICAL
+      level: 8
+      price:
+        credits: 4000
+      effects:
+        - id: speed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.speed-suspension
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SPEED
+              key: movement.land
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 10
+    - grade: ITEM_GRADE_ADVANCED
+      level: 12
+      price:
+        credits: 16000
+      effects:
+        - id: speed
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.speed-suspension
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_IMPLANTED
+          activation: ACTIVATION_WHILE_EQUIPPED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_SPEED
+              key: movement.land
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 15
+effects:
+  - id: speed
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.speed-suspension
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 5

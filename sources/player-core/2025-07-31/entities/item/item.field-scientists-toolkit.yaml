@@ -1,0 +1,60 @@
+id: item.field-scientists-toolkit
+name: Field Scientist’s Toolkit
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A field scientist toolkit contains a chemalyzer, microscope, recording
+      tools, and specimen bags. A tactical field scientist toolkit grants a +1
+      item bonus on Recall Knowledge checks using Nature or an appropriate Lore
+      skill.
+    page: 239
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can make a set of tools (such as a maker’s toolkit or medkit)
+      easier to use by wearing it. This allows you to draw and replace the tools
+      as part of the action that uses them. You can wear up to 2 Bulk of tools
+      in this manner; tools beyond this limit must be stowed or drawn with an
+      Interact action to use.
+    page: 238
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re
+      holding it.
+    page: 241
+item:
+  level: 0
+  price:
+    credits: 175
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 175
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 350
+      effects:
+        - id: recall-knowledge
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SKILLS
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to Recall Knowledge using Nature or an appropriate Lore
+                skill with a tactical field scientist’s toolkit.
+  hands: 2
+  builtIn:
+    - id: chemalyzer
+      itemId: item.chemalyzer

@@ -1,0 +1,30 @@
+id: item.abadarcorp-travel-suit
+name: Abadarcorp Travel Suit
+rarity: RARITY_COMMON
+traits:
+  - name: exposed
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      Light cloth armor with room for two upgrades that leaves some of the
+      body exposed.
+    page: 246
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  armor:
+    acBonus: 1
+    dexCap: 3
+    upgradeSlots: 2
+    category: ARMOR_CATEGORY_LIGHT
+    strengthRequirement: 0
+    groupId: armor-group.cloth

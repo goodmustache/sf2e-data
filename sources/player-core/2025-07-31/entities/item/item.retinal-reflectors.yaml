@@ -1,0 +1,58 @@
+id: item.retinal-reflectors
+name: Retinal Reflectors
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 291
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These sheets of reflective material, implanted in your visual organs,
+      enhance your vision without changing your appearance. You gain low-light
+      vision and a +1 item bonus to Perception checks to Seek if they involve
+      sight.
+    page: 291
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 1
+  price:
+    credits: 200
+  augmentation: true
+effects:
+  - id: low-light-vision
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.retinal-reflectors
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    grantSense:
+      senseId: sense.low-light-vision
+  - id: seek
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.retinal-reflectors
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 item bonus to Seek if the check involves sight.

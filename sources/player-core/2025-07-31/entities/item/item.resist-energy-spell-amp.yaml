@@ -1,0 +1,55 @@
+id: item.resist-energy-spell-amp
+name: Resist Energy Spell Amp
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: magical
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 286
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Known on most worlds as “spell amps,” spell ampoules are ready-to-use
+      magic injections that confer the benefits of a spell of the specified
+      rank.
+
+
+      Activate—Inject [one-action] (manipulate) Effect You Cast the Spell at the
+      indicated rank.
+
+
+      - Type commercial resist energy spell amp; Level 6; Price 450 credits;
+      Effect 2nd-rank resist energy spell
+
+
+      - Type tactical resist energy spell amp; Level 10; Price 1,800 credits;
+      Effect 4th-rank resist energy spell
+
+
+      - Type advanced resist energy spell amp; Level 14; Price 5,850 credits;
+      Effect 7th-rank resist energy spell
+    page: 286
+item:
+  level: 6
+  price:
+    credits: 450
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 6
+      price:
+        credits: 450
+    - grade: ITEM_GRADE_TACTICAL
+      level: 10
+      price:
+        credits: 1800
+    - grade: ITEM_GRADE_ADVANCED
+      level: 14
+      price:
+        credits: 5850

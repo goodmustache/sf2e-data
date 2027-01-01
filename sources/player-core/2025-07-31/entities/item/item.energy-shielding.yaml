@@ -1,0 +1,382 @@
+id: item.energy-shielding
+name: Energy Shielding
+item:
+  level: 8
+  price:
+    credits: 4200
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 4200
+    - grade: ITEM_GRADE_TACTICAL
+      level: 12
+      price:
+        credits: 16200
+      effects:
+        - id: damage-type
+          activation: ACTIVATION_PASSIVE
+          choiceSet:
+            id: damage-type
+            prompt: Choose the damage type the upgrade was made for.
+            count:
+              constant: 1
+            optionList:
+              options:
+                - id: acid
+                  label: Acid
+                - id: cold
+                  label: Cold
+                - id: electricity
+                  label: Electricity
+                - id: fire
+                  label: Fire
+        - id: acid
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: acid
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.acid
+            value:
+              constant: 10
+        - id: cold
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: cold
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.cold
+            value:
+              constant: 10
+        - id: electricity
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: electricity
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.electricity
+            value:
+              constant: 10
+        - id: fire
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: fire
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_TACTICAL
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.fire
+            value:
+              constant: 10
+    - grade: ITEM_GRADE_ADVANCED
+      level: 18
+      price:
+        credits: 202200
+      effects:
+        - id: damage-type
+          activation: ACTIVATION_PASSIVE
+          choiceSet:
+            id: damage-type
+            prompt: Choose the damage type the upgrade was made for.
+            count:
+              constant: 1
+            optionList:
+              options:
+                - id: acid
+                  label: Acid
+                - id: cold
+                  label: Cold
+                - id: electricity
+                  label: Electricity
+                - id: fire
+                  label: Fire
+        - id: acid
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: acid
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_ADVANCED
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.acid
+            value:
+              constant: 15
+        - id: cold
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: cold
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_ADVANCED
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.cold
+            value:
+              constant: 15
+        - id: electricity
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: electricity
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_ADVANCED
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.electricity
+            value:
+              constant: 15
+        - id: fire
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            all:
+              items:
+                - term:
+                    kind: TERM_KIND_CHOICE_OPTION
+                    choiceId: damage-type
+                    value: fire
+                - term:
+                    kind: TERM_KIND_GEAR
+                    items:
+                      itemIds:
+                        - item.energy-shielding
+                      grades:
+                        - ITEM_GRADE_ADVANCED
+                    states:
+                      - ITEM_STATE_WORN
+          resistance:
+            damageTypeId: damage-type.fire
+            value:
+              constant: 15
+traits:
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain resistance 5 to acid, cold, electricity, or fire. The crafter
+      chooses the damage type when creating the upgrade. Multiple energy
+      shielding upgrades can be placed into a suit of armor, but each must
+      provide resistance to a different damage type.
+
+
+      - Type commercial; Level 8; Price 4,200 credits
+
+
+      - Type tactical; Level 12; Price 16,200 credits
+
+        You gain resistance 10 to the specified damage type.
+
+      - Type advanced; Level 18; Price 202,200 credits
+
+        You gain resistance 15 to the specified damage type.
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269
+effects:
+  - id: damage-type
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: damage-type
+      prompt: Choose the damage type the upgrade was made for.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: acid
+            label: Acid
+          - id: cold
+            label: Cold
+          - id: electricity
+            label: Electricity
+          - id: fire
+            label: Fire
+  - id: acid
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: damage-type
+              value: acid
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.energy-shielding
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+    resistance:
+      damageTypeId: damage-type.acid
+      value:
+        constant: 5
+  - id: cold
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: damage-type
+              value: cold
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.energy-shielding
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+    resistance:
+      damageTypeId: damage-type.cold
+      value:
+        constant: 5
+  - id: electricity
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: damage-type
+              value: electricity
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.energy-shielding
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+    resistance:
+      damageTypeId: damage-type.electricity
+      value:
+        constant: 5
+  - id: fire
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: damage-type
+              value: fire
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.energy-shielding
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+    resistance:
+      damageTypeId: damage-type.fire
+      value:
+        constant: 5

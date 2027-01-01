@@ -1,0 +1,90 @@
+id: item.artificial-immortalizer
+name: Artificial Immortalizer
+rarity: RARITY_COMMON
+traits:
+  - name: apex
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 292
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you succeed at a Fortitude save against an ongoing disease or poison,
+      you recover completely, regardless of its current stage. When you get this
+      augmentation, you either increase your Constitution modifier by 1 or
+      increase it to +4, whichever would give you a higher value.
+
+
+      Activate—Life Buffer [one-action] (manipulate) Frequency once per day;
+      Effect You gain 50 temporary Hit Points, which last for 1 hour.
+    page: 292
+item:
+  level: 17
+  price:
+    credits: 150000
+  augmentation: true
+  implantExemption: {}
+effects:
+  - id: attribute-boost
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.artificial-immortalizer
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_ATTRIBUTE_CHECK
+        key: ATTRIBUTE_CONSTITUTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Getting an artificial immortalizer increases your Constitution
+          modifier by 1 or to +4, whichever gives you the higher value.
+          Only one apex augmentation does this at a time, chosen at daily preparations.
+          The modifier shown here doesn’t include the increase.
+  - id: kind-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: kind
+      prompt: Whether it is biotech, cybernetics or magitech
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: biotech
+            label: Biotech
+            trait:
+              name: biotech
+          - id: cybernetics
+            label: Cybernetics
+            trait:
+              name: tech
+          - id: magitech
+            label: Magitech
+            trait:
+              name: magitech
+  - id: kind-trait
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.artificial-immortalizer
+      traitsChoice: kind
+  - id: kind-magical
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: kind
+        value: magitech
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.artificial-immortalizer
+      addTraits:
+        - name: magical

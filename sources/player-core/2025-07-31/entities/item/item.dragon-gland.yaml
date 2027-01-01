@@ -1,0 +1,97 @@
+id: item.dragon-gland
+name: Dragon Gland
+rarity: RARITY_COMMON
+traits:
+  - name: biotech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 288
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose your breath weapon’s damage type when the organ is biocrafted from
+      the following list: acid, cold, electricity, fire, or sonic. You gain the
+      following activation.
+
+
+      Activate—Exhale [one-action] (manipulate) Frequency once per 10 minutes;
+      Effect Each creature in a 15-foot cone takes damage with a basic Reflex
+      save. The damage depends on the augmentation’s version.
+
+
+      - Type commercial; Level 1; Price 150 credits
+
+        The damage is 1d6 and the DC is 15.
+
+      - Type tactical; Level 2; Price 300 credits
+
+        The damage is 2d6 and the DC is 16.
+
+      - Type advanced; Level 7; Price 3,300 credits
+
+        The damage is 4d6 and the DC is 23.
+
+      - Type superior; Level 12; Price 18,200 credits
+
+        The damage is 6d6 and the DC is 29.
+
+      - Type elite; Level 17; Price 135,000 credits
+
+        The damage is 10d6 and the DC is 37.
+
+      - Type ultimate; Level 20; Price 610,000 credits
+
+        The damage is 14d6 and the DC is 43.
+    page: 288
+item:
+  level: 1
+  price:
+    credits: 150
+  augmentation: true
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 150
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 300
+    - grade: ITEM_GRADE_ADVANCED
+      level: 7
+      price:
+        credits: 3300
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 12
+      price:
+        credits: 18200
+    - grade: ITEM_GRADE_ELITE
+      level: 17
+      price:
+        credits: 135000
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 20
+      price:
+        credits: 610000
+effects:
+  - id: damage-type-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: damage-type
+      prompt: The damage type of your breath weapon
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: acid
+            label: Acid
+          - id: cold
+            label: Cold
+          - id: electricity
+            label: Electricity
+          - id: fire
+            label: Fire
+          - id: sonic
+            label: Sonic

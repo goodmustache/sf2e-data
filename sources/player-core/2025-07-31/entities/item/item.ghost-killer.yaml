@@ -1,0 +1,44 @@
+id: item.ghost-killer
+name: Ghost Killer
+item:
+  level: 4
+  price:
+    credits: 750
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed on a weapon
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+traits:
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This upgrade lets you harm creatures without physical form. A ghost
+      killer weapon is particularly effective against incorporeal creatures,
+      which almost always have a specific vulnerability to ghost killer weapons.
+      Incorporeal creatures can touch, hold, and wield ghost killer weapons
+      (unlike most physical objects).
+    page: 273
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 273

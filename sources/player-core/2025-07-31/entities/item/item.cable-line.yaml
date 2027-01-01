@@ -1,0 +1,32 @@
+id: item.cable-line
+name: Cable Line
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 240
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A commercial cable line is coated in titanium alloy, while a tactical
+      cable line is coated in adamantine alloy.
+    page: 238
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: One purchase is a cable line of 50 feet.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 2
+  bulk:
+    kind: BULK_KIND_LIGHT
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 2
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 150

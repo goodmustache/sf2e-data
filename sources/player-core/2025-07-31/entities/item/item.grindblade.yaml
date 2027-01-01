@@ -1,0 +1,35 @@
+id: item.grindblade
+name: Grindblade
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: critical
+    value: knife
+  - name: fatal
+    value: d12
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A one-handed sword for trained specialists with an especially
+      dangerous critical hit.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 25
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.slashing
+    groupId: weapon-group.sword
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED

@@ -1,0 +1,34 @@
+id: item.compact-shield
+name: Compact Shield
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: compact
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 251
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A small, light shield that protects less than a full-sized one.
+    page: 251
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  shield:
+    acBonus: 1
+    hardness: 4
+    hp: 8
+    brokenThreshold: 4
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.shield
+    category: WEAPON_CATEGORY_MARTIAL

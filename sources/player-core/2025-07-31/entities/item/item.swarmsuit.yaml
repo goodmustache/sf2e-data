@@ -1,0 +1,32 @@
+id: item.swarmsuit
+name: Swarmsuit
+rarity: RARITY_COMMON
+traits:
+  - name: flexible
+  - name: noisy
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Flexible but noisy medium armor of the chain group for a strong wearer.
+    page: 247
+item:
+  level: 0
+  price:
+    credits: 75
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  armor:
+    acBonus: 4
+    dexCap: 1
+    checkPenalty: 2
+    speedPenalty: 5
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_MEDIUM
+    strengthRequirement: 3
+    groupId: armor-group.chain

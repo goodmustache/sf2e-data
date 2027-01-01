@@ -1,0 +1,33 @@
+id: item.container-ordinary
+name: Container, Ordinary
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Containers include backpacks, briefcases, duffel bags, and handbags. A
+      container holds up to 4 Bulk and the first 2 Bulk of those items don’t
+      count against your Bulk limits. If you’re carrying or stowing the
+      container rather than wearing it on your person, its Bulk is light instead
+      of negligible.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 1
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  lightWhenNotWorn: true
+  slots:
+    - id: contents
+      kind: SLOT_KIND_STORAGE
+      capacityBulk:
+        kind: BULK_KIND_VALUE
+        value: 4
+      ignoredBulk:
+        kind: BULK_KIND_VALUE
+        value: 2

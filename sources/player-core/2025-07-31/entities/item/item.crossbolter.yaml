@@ -1,0 +1,34 @@
+id: item.crossbolter
+name: Crossbolter
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A two-handed crossbow with a long range; it holds a single projectile.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 25
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 10
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.crossbow
+    range: 100
+    reload: 1
+    magazine: 1
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

@@ -1,0 +1,33 @@
+id: item.autorecognition-lens
+name: Autorecognition Lens
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 289
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An artificial eye lens microscopically wired into your brain
+      automatically tracks a database of associated names and faces as you meet
+      or interact with individuals. After you’ve learned someone’s name and
+      appearance, a tiny HUD displays their name to you whenever you’re looking
+      at them as long as you’re aware of their presence and their appearance
+      hasn’t dramatically changed (at the GM’s discretion). This doesn’t help
+      you see or identify people who are trying to hide or disguise their
+      appearance. This augmentation doesn’t count toward your implant limit.
+    page: 289
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 0
+  price:
+    credits: 5
+  augmentation: true
+  implantExemption: {}

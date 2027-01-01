@@ -1,0 +1,108 @@
+id: item.merciful
+name: Merciful
+item:
+  level: 4
+  price:
+    credits: 700
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed in a weapon
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+traits:
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A merciful weapon has the nonlethal trait and can’t be used to make a
+      lethal attack. Any persistent damage the weapon would deal is negated.
+
+
+      On a critical hit, a merciful weapon causes the target to become
+      fascinated with the weapon’s wielder for 1 minute, as the target is
+      bombarded with feelings of guilt and remorse. This is a mental effect. If
+      you have access to the weapon’s critical specialization effect, you choose
+      whether to use it or the merciful effect.
+    page: 274
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 274
+effects:
+  - id: nonlethal
+    activation: ACTIVATION_WHILE_WIELDED
+    modifyItem:
+      items:
+        host: true
+      addTraits:
+        - name: nonlethal
+  - id: no-lethal-attack
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          The weapon with the merciful upgrade can’t make a lethal attack, and
+          any persistent damage it would deal is negated.
+  - id: no-lethal-attack-area
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          The weapon with the merciful upgrade can’t make a lethal attack, and
+          any persistent damage it would deal is negated.
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical hit with the weapon with the merciful upgrade, the
+          target becomes fascinated with you for 1 minute (a mental effect). If
+          you have the weapon’s critical specialization effect, choose which of
+          the two to use.
+  - id: critical-failure
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical failure on the save against Area Fire or Auto-Fire with
+          the weapon with the merciful upgrade, the target becomes fascinated
+          with you for 1 minute (a mental effect). If you have the weapon’s
+          critical specialization effect, choose which of the two to use.

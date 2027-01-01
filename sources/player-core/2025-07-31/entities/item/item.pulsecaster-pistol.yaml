@@ -1,0 +1,37 @@
+id: item.pulsecaster-pistol
+name: Pulsecaster Pistol
+rarity: RARITY_COMMON
+traits:
+  - name: nonlethal
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A one-handed gun that subdues its target with nonlethal electricity;
+      it runs on battery charges.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.electricity
+    groupId: weapon-group.shock
+    range: 30
+    reload: 1
+    magazine: 10
+    expend: 2
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

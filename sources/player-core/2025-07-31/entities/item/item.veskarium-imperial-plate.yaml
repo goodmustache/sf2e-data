@@ -1,0 +1,33 @@
+id: item.veskarium-imperial-plate
+name: Veskarium Imperial Plate
+rarity: RARITY_COMMON
+traits:
+  - name: bulwark
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 248
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      The bulkiest heavy armor of its kind, made of composite, for a very
+      strong wearer.
+    page: 247
+item:
+  level: 0
+  price:
+    credits: 325
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 5
+  armor:
+    acBonus: 6
+    dexCap: 0
+    checkPenalty: 3
+    speedPenalty: 10
+    upgradeSlots: 1
+    category: ARMOR_CATEGORY_HEAVY
+    strengthRequirement: 4
+    groupId: armor-group.composite

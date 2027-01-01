@@ -1,0 +1,50 @@
+id: item.chem-tank
+name: Chem Tank
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown:
+      A chem tank holds 8 chems at commercial grade, 16 at tactical, 40 at
+      advanced, 48 at superior and 64 at elite.
+    page: 267
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: "It feeds a weapon whose magazine is given in chems and otherwise
+      works as a battery, but it can’t be recharged: an empty tank is replaced
+      by a new one."
+    page: 254
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 5
+    - grade: ITEM_GRADE_TACTICAL
+      level: 2
+      price:
+        credits: 10
+    - grade: ITEM_GRADE_ADVANCED
+      level: 4
+      price:
+        credits: 20
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 10
+      price:
+        credits: 30
+      bulk:
+        kind: BULK_KIND_LIGHT
+    - grade: ITEM_GRADE_ELITE
+      level: 12
+      price:
+        credits: 50
+      bulk:
+        kind: BULK_KIND_LIGHT

@@ -1,0 +1,34 @@
+id: item.neural-lash
+name: Neural Lash
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: nonlethal
+  - name: thought
+  - name: unwieldy
+  - name: versatile
+    value: S
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light, nonlethal weapon that harms the mind.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.mental
+    groupId: weapon-group.flail
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

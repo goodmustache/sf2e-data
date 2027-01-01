@@ -1,0 +1,37 @@
+id: item.force-needle
+name: Force Needle
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: backstabber
+  - name: concealable
+  - name: finesse
+  - name: injection
+  - name: tech
+  - name: ysoki
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When a full vial of liquid is inserted into the bottom of this
+      weapon’s hilt, it creates an energy needle to hold and inject its payload.
+    page: 261
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.dart
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

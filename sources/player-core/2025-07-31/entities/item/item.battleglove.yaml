@@ -1,0 +1,32 @@
+id: item.battleglove
+name: Battleglove
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: analog
+  - name: free-hand
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: An armored glove that turns a punch into a weapon attack while the
+      hand stays free.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 3
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.brawling
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

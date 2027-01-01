@@ -1,0 +1,54 @@
+id: item.shock-truncheon
+name: Shock Truncheon
+rarity: RARITY_COMMON
+traits:
+  - name: disarm
+  - name: modular
+    value: arc or nonlethal
+  - name: powered
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A light, powered club whose electricity either jumps to another target
+      or only subdues.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 16
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 6
+      damageTypeId: damage-type.electricity
+    groupId: weapon-group.club
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    modes:
+      - id: arc
+        label: Arc
+        traits:
+          - name: disarm
+          - name: modular
+            value: arc or nonlethal
+          - name: powered
+          - name: tech
+          - name: arc
+      - id: nonlethal
+        label: Nonlethal
+        traits:
+          - name: disarm
+          - name: modular
+            value: arc or nonlethal
+          - name: powered
+          - name: tech
+          - name: nonlethal

@@ -1,0 +1,23 @@
+id: item.data-chip
+name: Data Chip
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A data chip contains enough memory for a religious text, photo album,
+      personal journal, or the like. You can view the information on a data chip
+      with a computer, such as the one in your comm unit.
+    page: 239
+item:
+  level: 0
+  price:
+    credits: 2
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE

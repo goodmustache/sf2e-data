@@ -1,0 +1,33 @@
+id: item.chemalyzer
+name: Chemalyzer
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This handheld sampling unit grants a +1 circumstance bonus to skill
+      checks to identify an unknown drug, medicinal, poison, or other chemical
+      substance.
+    page: 238
+item:
+  level: 1
+  price:
+    credits: 150
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+effects:
+  - id: identify
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 circumstance bonus with the chemalyzer to identify an unknown drug,
+          medicinal, poison or other chemical substance.

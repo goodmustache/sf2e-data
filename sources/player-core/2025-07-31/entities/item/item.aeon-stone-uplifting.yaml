@@ -1,0 +1,84 @@
+id: item.aeon-stone-uplifting
+name: Aeon Stone, Uplifting
+rarity: RARITY_UNCOMMON
+traits:
+  - name: invested
+  - name: magical
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 283
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you invest one of these precisely shaped crystals, the stone orbits
+      your head (or another visible part of your anatomy if you don’t have a
+      head) instead of being worn on your body. You can stow an aeon stone with
+      an Interact action, and an orbiting stone can be snatched out of the air
+      with a successful Disarm action against you. A stowed or removed stone
+      remains invested, but its effects are suppressed until you return it to
+      orbit your head again.
+
+
+      There are various types of aeon stones, each with a different appearance
+      and magical effect. Each aeon stone also gains a resonant power when
+      slotted into specific items, such as weapons with the aeon trait or
+      antique magical devices called wayfinders.
+
+
+      Its resonant power gives you a +1 item bonus to Acrobatics checks.
+
+
+      Activate—Fly Free [two-actions] (concentrate) Frequency once per day;
+      Effect You gain a fly Speed for 1 minute equal to your Speed or 20 feet,
+      whichever is greater.
+    page: 283
+item:
+  level: 5
+  price:
+    credits: 1600
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: worn
+  installsInto:
+    - SLOT_KIND_STONE
+effects:
+  - id: acrobatics
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.aeon-stone-uplifting
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Uplifting aeon stone: +1 item bonus while the stone is slotted in an
+          item that gives it its resonant power."
+  - id: fly-free
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.aeon-stone-uplifting
+        states:
+          - ITEM_STATE_WORN
+    activation: ACTIVATION_WHILE_INVESTED
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Uplifting aeon stone, Fly Free: once per day, for 1 minute after you
+          activate it, you have a fly Speed equal to your Speed or 20 feet,
+          whichever is greater."

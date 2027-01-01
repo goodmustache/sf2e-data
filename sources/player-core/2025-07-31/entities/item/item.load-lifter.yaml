@@ -1,0 +1,179 @@
+id: item.load-lifter
+name: Load Lifter
+item:
+  level: 2
+  price:
+    credits: 550
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 2
+      price:
+        credits: 550
+    - grade: ITEM_GRADE_TACTICAL
+      level: 4
+      price:
+        credits: 750
+      effects:
+        - id: encumbered
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.load-lifter
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_BULK_LIMIT
+              key: encumbered
+            bonusType: BONUS_TYPE_UNTYPED
+            value:
+              constant: 2
+        - id: maximum
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.load-lifter
+                grades:
+                  - ITEM_GRADE_TACTICAL
+              states:
+                - ITEM_STATE_WORN
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_BULK_LIMIT
+              key: maximum
+            bonusType: BONUS_TYPE_UNTYPED
+            value:
+              constant: 2
+    - grade: ITEM_GRADE_ADVANCED
+      level: 6
+      price:
+        credits: 2100
+      effects:
+        - id: encumbered
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.load-lifter
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_BULK_LIMIT
+              key: encumbered
+            bonusType: BONUS_TYPE_UNTYPED
+            value:
+              constant: 3
+        - id: maximum
+          activation: ACTIVATION_WHILE_EQUIPPED
+          when:
+            term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.load-lifter
+                grades:
+                  - ITEM_GRADE_ADVANCED
+              states:
+                - ITEM_STATE_WORN
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_BULK_LIMIT
+              key: maximum
+            bonusType: BONUS_TYPE_UNTYPED
+            value:
+              constant: 3
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can carry an amount of Bulk equal to 6 plus your Strength modifier
+      without becoming encumbered, and you can hold and carry a total Bulk up to
+      11 plus your Strength modifier.
+
+
+      - Type commercial; Level 2; Price 550 credits
+
+
+      - Type tactical; Level 4; Price 750 credits
+
+        You can carry an amount of Bulk equal to 7 plus your Strength modifier without becoming encumbered, and you can hold and carry a total Bulk up to 12 plus your Strength modifier.
+
+      - Type advanced; Level 6; Price 2,100 credits
+
+        You can carry an amount of Bulk equal to 8 plus your Strength modifier without becoming encumbered, and you can hold and carry a total Bulk up to 13 plus your Strength modifier.
+    page: 270
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 270
+effects:
+  - id: encumbered
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.load-lifter
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 1
+  - id: maximum
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.load-lifter
+          grades:
+            - ITEM_GRADE_COMMERCIAL
+        states:
+          - ITEM_STATE_WORN
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: maximum
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 1

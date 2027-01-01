@@ -1,0 +1,34 @@
+id: item.invisibility-spell-amp
+name: Invisibility Spell Amp
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: magical
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 286
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Known on most worlds as “spell amps,” spell ampoules are ready-to-use
+      magic injections that confer the benefits of a spell of the specified
+      rank.
+
+
+      Activate—Inject [one-action] (manipulate) Effect You Cast the Spell at the
+      indicated rank.
+
+
+      Type invisibility spell amp; Level 4; Price 200 credits; Effect 2nd-rank
+      invisibility spell
+    page: 286
+item:
+  level: 4
+  price:
+    credits: 200
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand

@@ -1,0 +1,37 @@
+id: item.plasma-doshko
+name: Plasma Doshko
+rarity: RARITY_COMMON
+traits:
+  - name: critical
+    value: plasma
+  - name: powered
+  - name: sweep
+  - name: tech
+  - name: vesk
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A powered two-handed vesk axe that burns and is suited to striking one
+      foe after another.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 10
+      damageTypeId: damage-type.fire
+    groupId: weapon-group.axe
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

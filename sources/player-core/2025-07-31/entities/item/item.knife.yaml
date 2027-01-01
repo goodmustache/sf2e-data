@@ -1,0 +1,35 @@
+id: item.knife
+name: Knife
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: analog
+  - name: finesse
+  - name: thrown
+    value: "10"
+  - name: versatile
+    value: S
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A small blade that is quick in the hand and can be thrown a short way.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 2
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.knife
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

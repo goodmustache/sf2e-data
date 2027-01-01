@@ -1,0 +1,39 @@
+id: item.streetsweeper
+name: Streetsweeper
+rarity: RARITY_COMMON
+traits:
+  - name: boost
+    value: 1d10
+  - name: ranged-trip
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 267
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A heavy sonic gun that can knock its target down from afar; it runs on
+      battery charges.
+    page: 267
+item:
+  level: 0
+  price:
+    credits: 60
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 10
+      damageTypeId: damage-type.sonic
+    groupId: weapon-group.sonic
+    range: 40
+    reload: 1
+    magazine: 10
+    expend: 2
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED

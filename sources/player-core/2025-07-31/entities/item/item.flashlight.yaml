@@ -1,0 +1,38 @@
+id: item.flashlight
+name: Flashlight
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A flashlight sheds bright light. A commercial flashlight emits light
+      in a 30-foot emanation (and dim light in the next 30 feet). A tactical
+      flashlight emits its light in a 60-foot radius (and dim light in the next
+      60 feet) and is equipped with filters, which you can close to block or dim
+      the light. Activating the filters takes an Interact action.
+    page: 239
+item:
+  level: 0
+  price:
+    credits: 1
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 1
+    - grade: ITEM_GRADE_TACTICAL
+      level: 0
+      price:
+        credits: 15
+      bulk:
+        kind: BULK_KIND_LIGHT

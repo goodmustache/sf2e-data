@@ -1,0 +1,57 @@
+id: item.auto-cpr-unit
+name: Auto-CPR Unit
+item:
+  level: 2
+  price:
+    credits: 200
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you have the dying condition while wearing this armor, the DC of
+      your recovery checks is equal to 8 + your dying value (instead of 10 +
+      your dying value).
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269
+effects:
+  - id: recovery-dc
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.auto-cpr-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Auto-CPR Unit: while you wear the armor it is installed in, the DC of
+          your recovery checks is 8 + your dying value instead of 10 + your
+          dying value."

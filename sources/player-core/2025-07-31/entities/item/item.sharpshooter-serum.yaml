@@ -1,0 +1,61 @@
+id: item.sharpshooter-serum
+name: Sharpshooter Serum
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: serum
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 243
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] (manipulate)
+
+
+      This smoky orange liquid enhances your senses and reduces the circumstance
+      bonus to AC your targets gain from cover against your ranged Strikes for 5
+      minutes.
+
+
+      - Type commercial; Level 4; Price 140 credits
+
+        Reduce your targets’ circumstance bonus by 1.
+
+      - Type tactical; Level 14; Price 7,000 credits
+
+        Reduce your targets’ circumstance bonus by 2.
+    page: 243
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Medical items aren’t magical. As such, medical items don’t radiate magical
+      auras, and they can’t be dismissed or affected by dispel magic. Their
+      effects last for a set amount of time or until they’re countered in some
+      way, typically physically.
+
+
+      Some medical items have the tech trait. Some also have the consumable
+      trait, which means that the item is used up once activated. Rules for
+      creating medical items are found in the Craft activity on page 197, and
+      you must have the Serum Crafting skill feat (page 227) to Craft medical
+      items.
+    page: 241
+item:
+  level: 4
+  price:
+    credits: 140
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 4
+      price:
+        credits: 140
+    - grade: ITEM_GRADE_TACTICAL
+      level: 14
+      price:
+        credits: 7000

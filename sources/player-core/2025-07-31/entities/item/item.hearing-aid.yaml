@@ -1,0 +1,28 @@
+id: item.hearing-aid
+name: Hearing Aid
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 290
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Commonly available at UPB printing kiosks, this augmentation
+      restores or enhances hearing. This augmentation doesn’t count toward your
+      implant limit.
+    page: 290
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 0
+  price:
+    credits: 5
+  augmentation: true
+  implantExemption: {}

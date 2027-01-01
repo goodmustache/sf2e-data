@@ -1,0 +1,50 @@
+id: item.infiltrators-toolkit
+name: Infiltrator’s Toolkit
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You need an infiltrator’s toolkit to Pick Locks or Disable Devices (of
+      some types) using the Thievery skill. A tactical infiltrator’s toolkit
+      adds a +1 item bonus to checks to Pick Locks or Disable Devices.
+    page: 240
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can make a set of tools (such as a maker’s toolkit or medkit)
+      easier to use by wearing it. This allows you to draw and replace the tools
+      as part of the action that uses them. You can wear up to 2 Bulk of tools
+      in this manner; tools beyond this limit must be stowed or drawn with an
+      Interact action to use.
+    page: 238
+item:
+  level: 0
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 2
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 30
+    - grade: ITEM_GRADE_TACTICAL
+      level: 3
+      price:
+        credits: 500
+      effects:
+        - id: thievery
+          activation: ACTIVATION_WHILE_EQUIPPED
+          note:
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.thievery
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus to Pick a Lock or Disable a Device with a tactical
+                infiltrator’s toolkit.

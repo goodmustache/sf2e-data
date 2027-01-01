@@ -1,0 +1,43 @@
+id: item.adaptive-energy-shielding
+name: Adaptive Energy Shielding
+item:
+  level: 13
+  price:
+    credits: 22500
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor with the energy shielding upgrade
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+      hasInstalledIds:
+        - item.energy-shielding
+traits:
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Activate—Adapt [reaction] Frequency once per 10 minutes; Trigger You
+      take acid, cold, electricity, or fire damage; Effect Your energy shielding
+      upgrade changes to the triggering damage type. This lasts until you Adapt
+      again or uninstall any adaptive energy shielding or energy shielding
+      upgrade from the same armor. If you have multiple energy shielding
+      upgrades on this armor, choose one to change when you Adapt.
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269

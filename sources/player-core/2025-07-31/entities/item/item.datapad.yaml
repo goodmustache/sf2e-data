@@ -1,0 +1,39 @@
+id: item.datapad
+name: Datapad
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: These ubiquitous handheld computers incorporate a comm unit,
+      microphone, speaker, camera, infosphere browser, and data storage. They
+      can store thousands of hours of recordings, play games, and perform simple
+      computing functions, such as time tracking and notifications, word
+      processing, calculations, data processing, streaming media, and
+      broadcasting emergency alerts from local governments.
+    page: 239
+item:
+  level: 2
+  price:
+    credits: 250
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  slots:
+    - id: spell-chip
+      kind: SLOT_KIND_UPGRADE
+      accepts:
+        - itemIds:
+            - item.1st-rank-spell-chip
+            - item.2nd-rank-spell-chip
+            - item.3rd-rank-spell-chip
+            - item.4th-rank-spell-chip
+            - item.5th-rank-spell-chip
+            - item.6th-rank-spell-chip
+            - item.7th-rank-spell-chip
+            - item.8th-rank-spell-chip
+            - item.9th-rank-spell-chip

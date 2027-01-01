@@ -1,0 +1,177 @@
+id: item.medpatch
+name: Medpatch
+rarity: RARITY_COMMON
+traits:
+  - name: consumable
+  - name: healing
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can only apply a medpatch to a creature within your reach and it’s
+      usually impossible to apply a medpatch to an unwilling target unless the
+      target is paralyzed, petrified, or unconscious.
+    page: 241
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Activate [one-action] (manipulate)
+
+
+      You regain the listed number of Hit Points and gain an item bonus to
+      saving throws against diseases and poisons for 10 minutes.
+
+
+      - Type commercial; Level 1; Price 30 credits
+
+        The medpatch heals 1d6 Hit Points, and the bonus is +1.
+
+      - Type tactical; Level 5; Price 300 credits
+
+        The medpatch heals 3d6+6 Hit Points, and the bonus is +1.
+
+      - Type advanced; Level 9; Price 1,500 credits
+
+        The medpatch heals 5d6+12 Hit Points, and the bonus is +2.
+
+      - Type superior; Level 13; Price 6,000 credits
+
+        The medpatch heals 7d6+18 Hit Points, and the bonus is +2.
+
+      - Type elite; Level 15; Price 13,000 credits
+
+        The medpatch heals 8d6+21 Hit Points, and the bonus is +3.
+
+      - Type ultimate; Level 19; Price 80,000 credits
+
+        The medpatch heals 10d6+27 Hit Points, and the bonus is +4.
+    page: 241
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Medical items aren’t magical. As such, medical items don’t radiate magical
+      auras, and they can’t be dismissed or affected by dispel magic. Their
+      effects last for a set amount of time or until they’re countered in some
+      way, typically physically.
+
+
+      Some medical items have the tech trait. Some also have the consumable
+      trait, which means that the item is used up once activated. Rules for
+      creating medical items are found in the Craft activity on page 197, and
+      you must have the Serum Crafting skill feat (page 227) to Craft medical
+      items.
+    page: 241
+item:
+  level: 1
+  price:
+    credits: 30
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  usage: held in 1 hand
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 30
+      effects:
+        - id: saves
+          activation: ACTIVATION_TOGGLED
+          label: Medpatch active
+          toggleId: medpatch
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus against diseases and poisons for 10 minutes after you
+                activate a medpatch.
+    - grade: ITEM_GRADE_TACTICAL
+      level: 5
+      price:
+        credits: 300
+      effects:
+        - id: saves
+          activation: ACTIVATION_TOGGLED
+          label: Medpatch active
+          toggleId: medpatch
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +1 item bonus against diseases and poisons for 10 minutes after you
+                activate a medpatch.
+    - grade: ITEM_GRADE_ADVANCED
+      level: 9
+      price:
+        credits: 1500
+      effects:
+        - id: saves
+          activation: ACTIVATION_TOGGLED
+          label: Medpatch active
+          toggleId: medpatch
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 item bonus against diseases and poisons for 10 minutes after you
+                activate a medpatch.
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 13
+      price:
+        credits: 6000
+      effects:
+        - id: saves
+          activation: ACTIVATION_TOGGLED
+          label: Medpatch active
+          toggleId: medpatch
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 item bonus against diseases and poisons for 10 minutes after you
+                activate a medpatch.
+    - grade: ITEM_GRADE_ELITE
+      level: 15
+      price:
+        credits: 13000
+      effects:
+        - id: saves
+          activation: ACTIVATION_TOGGLED
+          label: Medpatch active
+          toggleId: medpatch
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +3 item bonus against diseases and poisons for 10 minutes after you
+                activate a medpatch.
+    - grade: ITEM_GRADE_ULTIMATE
+      level: 19
+      price:
+        credits: 80000
+      effects:
+        - id: saves
+          activation: ACTIVATION_TOGGLED
+          label: Medpatch active
+          toggleId: medpatch
+          note:
+            selector:
+              target: SELECTOR_TARGET_ALL_SAVES
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +4 item bonus against diseases and poisons for 10 minutes after you
+                activate a medpatch.

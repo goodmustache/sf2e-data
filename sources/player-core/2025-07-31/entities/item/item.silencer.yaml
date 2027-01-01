@@ -1,0 +1,79 @@
+id: item.silencer
+name: Silencer
+item:
+  level: 0
+  price:
+    credits: 10
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in ranged weapon without a loudener
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      weapon:
+        - range: WEAPON_RANGE_RANGED
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 0
+      price:
+        credits: 10
+    - grade: ITEM_GRADE_TACTICAL
+      level: 9
+      price:
+        credits: 7500
+      traits:
+        - name: magical
+        - name: tech
+      effects:
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                "On a critical hit with the weapon that holds the tactical silencer,
+                the target must succeed at a DC 27 Will save or be unable to
+                make sound: it can’t use sonic attacks or actions with the
+                auditory trait, or cast spells other than subtle ones."
+  exclusiveGroups:
+    - noise
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The weapon doesn’t make a loud noise when fired. However, creatures hit by
+      the ammunition might still cry out in pain.
+
+
+      - Type commercial; Level 0; Price 10 credits
+
+
+      - Type tactical; Level 9; Price 7,500 credits
+
+        A tactical silencer is a hybrid item with the magical and tech traits. Shots fired from a tactical silencer magically dampen sounds around them. On a critically successful Strike, the target becomes unable to make sound. The target can’t use sonic attacks, nor can it use actions with the auditory trait. This also prevents the target from casting spells due to the incantations or sounds involved in casting, with the exception of subtle spells. The target can resist the effects of the silencer with a successful DC 27 Will save.
+    page: 274
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 274

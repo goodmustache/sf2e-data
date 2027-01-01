@@ -1,0 +1,75 @@
+id: item.thermal-capacitor
+name: Thermal Capacitor
+item:
+  level: 1
+  price:
+    credits: 120
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 1
+      price:
+        credits: 120
+    - grade: ITEM_GRADE_TACTICAL
+      level: 6
+      price:
+        credits: 1800
+    - grade: ITEM_GRADE_ADVANCED
+      level: 10
+      price:
+        credits: 21300
+    - grade: ITEM_GRADE_SUPERIOR
+      level: 14
+      price:
+        credits: 37800
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This armor upgrade regulates heat, protecting you from extreme
+      temperatures. You’re protected from mild cold and mild heat.
+
+
+      - Type commercial; Level 1; Price 120 credits
+
+
+      - Type tactical; Level 6; Price 1,800 credits
+
+        You’re protected from severe cold and severe heat.
+
+      - Type advanced; Level 10; Price 21,300 credits
+
+        You’re protected from extreme cold and extreme heat.
+
+      - Type superior; Level 14; Price 37,800 credits
+
+        You’re protected from incredible cold and incredible heat.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      These items function as long as the armor’s environmental protections
+      (page 244) are active and can quickly recharge while a character is
+      resting as other functions in an armor enter sleep mode.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 268

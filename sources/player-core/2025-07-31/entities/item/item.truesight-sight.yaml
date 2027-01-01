@@ -1,0 +1,106 @@
+id: item.truesight-sight
+name: Truesight Sight
+item:
+  level: 8
+  price:
+    credits: 8000
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  usage: installed in a weapon (sight)
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+  exclusiveGroups:
+    - sight
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 8
+      price:
+        credits: 8000
+    - grade: ITEM_GRADE_TACTICAL
+      level: 13
+      price:
+        credits: 30000
+      effects:
+        - id: seek
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_PERCEPTION
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                +2 item bonus to visual checks to Seek while you look through the
+                truesight sight.
+traits:
+  - name: magical
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +1 item bonus to visual Perception checks to Seek when looking
+      through the scope.
+
+
+      Activate—See the Truth [two-actions] (manipulate) Frequency once per day;
+      Effect For the next 10 minutes, while looking through the scope, you can
+      see invisible creatures as though they weren’t invisible. Additionally,
+      you can see incorporeal creatures, like ghosts, hiding within 10 feet of
+      an object’s surface.
+
+
+      - Type commercial; Level 8; Price 8,000 credits
+
+
+      - Type tactical; Level 13; Price 30,000 credits
+
+        The item bonus is +2. When you activate See the Truth, you see the truth of the world. The GM rolls a secret counteract check with a +20 counteract modifier and a counteract rank of 7 against any illusion, morph, or polymorph effect in the area, but only for the purpose of determining whether you see through it, not to end the spell or effect.
+    page: 275
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Technological weapon upgrades are called weapon modifications, while
+      hybrid weapon upgrades are called weapon fusions.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can install a weapon upgrade with the Install Upgrade activity
+      (see page 268), which takes 10 minutes to perform. Unlike many other types
+      of equipment, weapon upgrades run on kinetic energy created by your body’s
+      motion and don’t need external batteries. They function only when
+      installed in a weapon you’re wielding.
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Some upgrades attach to or upgrade a specific part of a weapon. A
+      weapon can only have one such upgrade at a time. These will always be
+      designated in the upgrade’s usage entry, such as “installed in a weapon
+      (sight).”
+    page: 272
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Some weapon upgrades that have special activations and abilities can
+      be activated only a limited number of times per day, as described in the
+      weapon upgrade. This limit is independent of any costs for activating the
+      upgrade. This limit resets during your daily preparations. The limit is
+      inherent to the weapon upgrade, so if an ability that can be used only
+      once per day is used, it doesn’t refresh if the weapon upgrade is
+      uninstalled and reinstalled or is installed in another weapon, or if
+      another creature tries to activate the upgrade.
+    page: 272
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 275
+effects:
+  - id: seek
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 item bonus to visual checks to Seek while you look through the
+          truesight sight.

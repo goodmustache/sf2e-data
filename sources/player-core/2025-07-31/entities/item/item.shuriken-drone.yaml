@@ -1,0 +1,34 @@
+id: item.shuriken-drone
+name: Shuriken Drone
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: tech
+  - name: thrown
+  - name: recovery
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 266
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light throwing weapon that flies back after a miss.
+    page: 266
+item:
+  level: 0
+  price:
+    credits: 5
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.dart
+    range: 40
+    reload: 0
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

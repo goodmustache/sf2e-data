@@ -1,0 +1,50 @@
+id: item.container-designer
+name: Container, Designer
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Containers include backpacks, briefcases, duffel bags, and handbags. A
+      container holds up to 4 Bulk and the first 2 Bulk of those items don’t
+      count against your Bulk limits. If you’re carrying or stowing the
+      container rather than wearing it on your person, its Bulk is light instead
+      of negligible.
+
+
+      You gain a +1 item bonus to checks to Make an Impression on high society
+      individuals while carrying a designer container, such as a designer
+      handbag.
+    page: 238
+item:
+  level: 3
+  price:
+    credits: 100
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  lightWhenNotWorn: true
+  slots:
+    - id: contents
+      kind: SLOT_KIND_STORAGE
+      capacityBulk:
+        kind: BULK_KIND_VALUE
+        value: 4
+      ignoredBulk:
+        kind: BULK_KIND_VALUE
+        value: 2
+effects:
+  - id: impression
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 item bonus to Make an Impression on high society individuals while
+          you carry the designer container.

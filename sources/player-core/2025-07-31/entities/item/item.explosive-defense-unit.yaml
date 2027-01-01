@@ -1,0 +1,78 @@
+id: item.explosive-defense-unit
+name: Explosive Defense Unit
+item:
+  level: 8
+  price:
+    credits: 4200
+  bulk:
+    kind: BULK_KIND_LIGHT
+  usage: installed in armor
+  installsInto:
+    - SLOT_KIND_UPGRADE
+  installHost:
+    - kinds:
+        - ITEM_KIND_ARMOR
+  slots:
+    - id: grenade
+      kind: SLOT_KIND_STORAGE
+      accepts:
+        - traits:
+            - name: grenade
+      maxItems: 1
+traits:
+  - name: tech
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Reinforced custom armor plates automatically generate a containment field
+      to protect you from nearby explosions, granting you resistance 2 to area
+      damage (acid, cold, electricity, and fire damage only). You can also store
+      a grenade in the explosive defense unit and detonate it without harming
+      yourself.
+
+
+      Activate—Store Grenade [two-actions] (manipulate) Effect You place a
+      grenade inside a reinforced compartment in the explosive defense unit. You
+      can Interact to retrieve the grenade normally. You can store only one
+      grenade in the armor upgrade at a time.
+
+
+      Activate—Defensive Detonation [one-action] (manipulate) Requirements You
+      have a stored grenade; Effect You detonate the grenade stored in the
+      explosive defense unit. The explosion is centered on your space, but the
+      upgrade generates a containment field to protect you from its effects. The
+      grenade otherwise functions as if you’d activated it normally.
+    page: 269
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can install an armor upgrade with the Install Upgrade activity,
+      which takes 10 minutes to perform. Unlike many other types of equipment,
+      armor upgrades run on kinetic energy created by your body’s motion, and
+      they don’t need external batteries. They function only when installed in
+      armor you’re wearing properly.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 269
+effects:
+  - id: area-resistance
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.explosive-defense-unit
+        states:
+          - ITEM_STATE_WORN
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Explosive Defense Unit: you have resistance 2 to area damage, if it
+          is acid, cold, electricity or fire damage. Not in your resistances."

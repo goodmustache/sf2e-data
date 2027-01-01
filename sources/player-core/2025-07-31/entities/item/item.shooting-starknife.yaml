@@ -1,0 +1,37 @@
+id: item.shooting-starknife
+name: Shooting Starknife
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: analog
+  - name: deadly
+    value: d6
+  - name: finesse
+  - name: thrown
+    value: "20"
+  - name: versatile
+    value: S
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A light blade that is as good thrown as in the hand.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 17
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    damage:
+      dice: 1
+      die: 4
+      damageTypeId: damage-type.piercing
+    groupId: weapon-group.knife
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

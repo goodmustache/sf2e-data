@@ -1,0 +1,25 @@
+id: item.holospark
+name: Holospark
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      This tiny holoprojector is often disguised as an earring, lapel pin,
+      or pendant, It stores a simple visual projection of personal flair, such
+      as a halo or wings, accompanied by short audio, such as a clip of a
+      popular song or a sound effect. Your holospark can be programmed with a
+      computer, such as the one in your comm unit.
+    page: 240
+item:
+  level: 0
+  price:
+    credits: 3
+  bulk:
+    kind: BULK_KIND_LIGHT

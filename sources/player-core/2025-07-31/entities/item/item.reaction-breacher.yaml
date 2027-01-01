@@ -1,0 +1,38 @@
+id: item.reaction-breacher
+name: Reaction Breacher
+rarity: RARITY_COMMON
+traits:
+  - name: concussive
+  - name: razing
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A two-handed projectile weapon that is good at breaking objects; it
+      holds three projectiles.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 45
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 2
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 8
+      damageTypeId: damage-type.bludgeoning
+    groupId: weapon-group.projectile
+    range: 100
+    reload: 1
+    magazine: 3
+    expend: 1
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_SIMPLE

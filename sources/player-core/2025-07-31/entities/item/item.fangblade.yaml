@@ -1,0 +1,34 @@
+id: item.fangblade
+name: Fangblade
+rarity: RARITY_COMMON
+traits:
+  - name: backswing
+  - name: boost
+    value: 1d12
+  - name: powered
+  - name: tech
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A powered two-handed axe that can be charged for a deeper cut.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 27
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 2
+  weapon:
+    damage:
+      dice: 1
+      die: 10
+      damageTypeId: damage-type.slashing
+    groupId: weapon-group.axe
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL

@@ -1,0 +1,67 @@
+id: item.thermal-dynafan
+name: Thermal Dynafan
+rarity: RARITY_COMMON
+traits:
+  - name: agile
+  - name: concealable
+  - name: finesse
+  - name: powered
+  - name: tech
+  - name: twin
+  - name: modular
+    value: F and critical (flame), or C
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 265
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A light, powered fan that deals fire or cold damage and is meant to be
+      used in pairs.
+    page: 265
+item:
+  level: 0
+  price:
+    credits: 15
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  weapon:
+    groupId: weapon-group.cryo
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_ADVANCED
+    modes:
+      - id: fire
+        label: Fire
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.fire
+        traits:
+          - name: agile
+          - name: concealable
+          - name: finesse
+          - name: powered
+          - name: tech
+          - name: twin
+          - name: modular
+            value: F and critical (flame), or C
+          - name: critical
+            value: flame
+      - id: cold
+        label: Cold
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.cold
+        traits:
+          - name: agile
+          - name: concealable
+          - name: finesse
+          - name: powered
+          - name: tech
+          - name: twin
+          - name: modular
+            value: F and critical (flame), or C

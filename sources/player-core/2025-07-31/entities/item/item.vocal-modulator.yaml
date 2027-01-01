@@ -1,0 +1,49 @@
+id: item.vocal-modulator
+name: Vocal Modulator
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  page: 291
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A vocal modulator allows you to change the pitch, timbre, and tone of
+      your voice so you can imitate accents or pronounce alien languages. When
+      using Deception to Impersonate, you gain a +1 item bonus if the change in
+      your voice also helps your disguise (at the GM’s discretion).
+    page: 291
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Cybernetic augmentations are technological, not magical, though they
+      aren’t subject to any effect or attack that targets technology unless it
+      specifies that it affects cybernetics.
+    page: 289
+item:
+  level: 1
+  price:
+    credits: 90
+  augmentation: true
+effects:
+  - id: impersonate
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          itemIds:
+            - item.vocal-modulator
+        states:
+          - ITEM_STATE_IMPLANTED
+    activation: ACTIVATION_WHILE_EQUIPPED
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          +1 item bonus to Impersonate if the change in your voice also helps
+          your disguise (at the GM’s discretion).

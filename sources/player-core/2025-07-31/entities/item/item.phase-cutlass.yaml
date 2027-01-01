@@ -1,0 +1,60 @@
+id: item.phase-cutlass
+name: Phase Cutlass
+rarity: RARITY_COMMON
+traits:
+  - name: analog
+  - name: deadly
+    value: d6
+  - name: modular
+    value: S and analog, or V, powered, and tech
+  - name: sweep
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  page: 264
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A one-handed sword that cuts as steel or, when switched, deals void damage.
+    page: 264
+item:
+  level: 0
+  price:
+    credits: 18
+  bulk:
+    kind: BULK_KIND_VALUE
+    value: 1
+  hands: 1
+  weapon:
+    groupId: weapon-group.sword
+    upgradeSlots: 1
+    category: WEAPON_CATEGORY_MARTIAL
+    modes:
+      - id: slashing
+        label: Slashing
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.slashing
+        traits:
+          - name: analog
+          - name: deadly
+            value: d6
+          - name: modular
+            value: S and analog, or V, powered, and tech
+          - name: sweep
+      - id: void
+        label: Void
+        damage:
+          dice: 1
+          die: 6
+          damageTypeId: damage-type.void
+        traits:
+          - name: analog
+          - name: deadly
+            value: d6
+          - name: modular
+            value: S and analog, or V, powered, and tech
+          - name: sweep
+          - name: powered
+          - name: tech

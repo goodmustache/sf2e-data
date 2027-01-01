@@ -1,0 +1,47 @@
+id: item.fire-extinguisher
+name: Fire Extinguisher
+rarity: RARITY_COMMON
+traits:
+  - name: tech
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 241
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A fire extinguishes sprays foam in a 15-foot cone, automatically putting
+      out non-magical fires and attempting to counteract any magical fire
+      effects at 2nd rank with a +7 counteract modifier. A fire extinguisher
+      expends one chem each time it’s used and uses a chem tank up to the same
+      grade as the fire extinguisher (commercial, tactical, or advanced).
+
+
+      A tactical fire extinguisher counteracts magical fires at 4th rank with a
+      +14 modifier.
+
+
+      An advanced fire extinguisher counteracts magical fires at 6th rank with a
+      +19 modifier.
+    page: 239
+item:
+  level: 3
+  price:
+    credits: 40
+  bulk:
+    kind: BULK_KIND_LIGHT
+  hands: 1
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 3
+      price:
+        credits: 40
+    - grade: ITEM_GRADE_TACTICAL
+      level: 8
+      price:
+        credits: 800
+    - grade: ITEM_GRADE_ADVANCED
+      level: 12
+      price:
+        credits: 1200
