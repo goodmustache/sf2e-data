@@ -1,0 +1,45 @@
+id: spell.recharge-weapon
+name: Recharge Weapon
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 weapon with capacity
+
+
+      You touch a weapon with no remaining ammunition and recharge it with
+      magical energy. The target gains ammunition or charges equal to its expend
+      until the end of your next turn, allowing anyone holding the target to
+      make one Strike with the weapon. This spell only recharges weapons that
+      use ammunition with a cost of 10 credits or less.
+
+
+      Heightened (3rd) The target gains ammunition or charges equal to double
+      its expend.
+
+
+      Heightened (6th) The target gains ammunition or charges equal to triple
+      its expend.
+
+
+      Heightened (9th) The target gains ammunition or charges equal to quadruple
+      its expend.
+    page: 354
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 354

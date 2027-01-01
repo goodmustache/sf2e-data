@@ -1,0 +1,32 @@
+id: spell.tailwind
+name: Tailwind
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: air
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 hour
+
+
+      You gain a +10-foot
+      status bonus to your Speed.
+
+
+      Heightened (2nd) The duration increases to 8 hours.
+    page: 366
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 366

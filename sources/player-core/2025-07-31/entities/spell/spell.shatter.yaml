@@ -1,0 +1,34 @@
+id: spell.shatter
+name: Shatter
+spell:
+  rank: 2
+  traditions:
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: sonic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 unattended object
+
+
+      A high-frequency sonic attack shatters a nearby object. You deal 2d10
+      sonic damage to the object, ignoring the object’s Hardness if it is 4 or
+      lower.
+
+
+      Heightened (+1) The damage increases by 1d10, and the Hardness the spell
+      ignores increases by 2.
+    page: 358
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 358

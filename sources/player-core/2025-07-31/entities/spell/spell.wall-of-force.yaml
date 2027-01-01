@@ -1,0 +1,47 @@
+id: spell.wall-of-force
+name: Wall of Force
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: force
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration 1 minute
+
+
+      You form an invisible wall of pure magical force up to 50 feet long and up
+      to 20 feet high. The wall has no discernible thickness. You must create
+      the wall in an unbroken open space so its edges don’t pass through any
+      creatures or objects, or the spell is lost. The wall has AC 10, Hardness
+      30, and 60 Hit Points, and it’s immune to critical hits and precision
+      damage. The wall blocks physical effects from passing through it, and
+      because it’s made of force, it blocks incorporeal and ethereal creatures
+      as well. Teleportation effects can pass through the barrier, as can visual
+      effects (since the wall is invisible).
+
+
+      Wall of force is immune to effects of its rank or lower that attempt to
+      counteract it. The wall is automatically destroyed by a disintegrate spell
+      of any rank.
+
+
+      Heightened (+2) The Hit Points of the wall increase by 20.
+    page: 372
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 372

@@ -1,0 +1,40 @@
+id: spell.phantasmal-fleet
+name: Phantasmal Fleet
+spell:
+  rank: 8
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: illusion
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 60-foot burst
+
+
+      Defense Will
+
+
+      A menacing vision of a fleet of hostile starships fills the mind of each
+      creature in the area. The ships appear to be 1,000 feet overhead
+      bombarding the ground with laser fire. The vision deals 10d8 mental damage
+      with a basic Will save. On a critical failure, the target also believes
+      it’s being pursued and moves to take cover. It must spend an action to
+      Take Cover on each of its turns, which may require it to first move to a
+      new space or Drop Prone. It can attempt a new Will save at the end of each
+      of its turns, and on a success, it disbelieves the phantasm and stops
+      being forced to Take Cover.
+    page: 350
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 350

@@ -1,0 +1,42 @@
+id: spell.phantasmal-calamity
+name: Phantasmal Calamity
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: illusion
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 30-foot burst
+
+
+      Defense Will
+
+
+      A vision of apocalyptic destruction fills the mind of each creature in the
+      area. The vision deals 11d6 mental damage (basic Will save). On a critical
+      failure, the creature must also succeed at a Reflex save or believe it’s
+      trapped (stuck in a fissure, adrift at sea, or some other fate in keeping
+      with its vision). If it fails the second save, it’s also stunned for 1
+      minute. It can attempt a new Will save at the end of each of its turns,
+      and on a success, it disbelieves the illusion and recovers from the
+      stunned condition.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 350
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 350

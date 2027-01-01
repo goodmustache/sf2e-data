@@ -1,0 +1,37 @@
+id: spell.inject-nanobots
+name: Inject Nanobots
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: acid
+  - name: attack
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Defense AC
+
+
+      You inject magical nanobots into a creature. Make a melee spell attack
+      roll. On a hit, the target takes 4d6 acid damage. On a critical hit, the
+      target takes double damage and becomes confused for 1 round as nanobots
+      swarm through the target’s biological or mechanical systems.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 340
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 340

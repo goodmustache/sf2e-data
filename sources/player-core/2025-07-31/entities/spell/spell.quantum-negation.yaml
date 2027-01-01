@@ -1,0 +1,50 @@
+id: spell.quantum-negation
+name: Quantum Negation
+spell:
+  rank: 10
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: death
+  - name: focus
+  - name: mental
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range within your quantum field; Targets 1 creature
+
+
+      Defense basic Will
+
+
+      You expose a target to a reality in which it’s already dead, or never
+      existed in the first place. Once targeted, the creature becomes
+      temporarily immune for 1 minute. The effect of the spell depends on the
+      target’s level. If this spell brings a target of level 16 or lower to 0
+      Hit Points, it ceases to exist in this reality. At the GM’s discretion,
+      this may mean it’s impossible to restore the target to life without the
+      intervention of a deity, the wish ritual, or similar magic. A target of
+      17th level or higher merely dies instantly when this spell reduces it to 0
+      Hit Points, instead of being erased from reality. The target attempts a
+      basic Will save. This spell’s damage has no damage type.
+
+
+      13th or lower The target takes 9,999 damage. It reduces the degree of
+      success of its Will save by one step.
+
+
+      14th to 16th The target takes 25d10 damage.
+
+
+      17th or higher The target takes 20d10 damage.
+    page: 380
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 380
+automation: AUTOMATION_NONE

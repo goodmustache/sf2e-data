@@ -1,0 +1,52 @@
+id: spell.command
+name: Command
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: linguistic
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Will; Duration until the end of the target’s next turn
+
+
+      You shout a command that’s hard to ignore. You can command the target to
+      approach you, run away (as if it had the fleeing condition), release what
+      it’s holding, drop prone, or stand in place. It can’t Delay or take any
+      reactions until it has obeyed your command. The effects depend on the
+      target’s Will save.
+
+
+      Success The creature is unaffected.
+
+
+      Failure The creature must spend the first action on its next turn to obey
+      your command.
+
+
+      Critical Failure The target must use all its actions on its next turn to
+      obey your command.
+
+
+      Heightened (5th) You can target up to 10 creatures.
+    page: 322
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 322
+automation: AUTOMATION_NONE

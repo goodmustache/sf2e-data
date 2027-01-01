@@ -1,0 +1,69 @@
+id: spell.charm
+name: Charm
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: incapacitation
+  - name: manipulate
+  - name: mental
+  - name: subtle
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Will; Duration 1 hour
+
+
+      To the target, your words are honey and your visage seems bathed in a
+      dreamy haze. It must attempt a Will save, with a +4 circumstance bonus if
+      you or your allies recently threatened it or used hostile actions against
+      it.
+
+
+      You can Dismiss the spell. If you use hostile actions against the target,
+      the spell ends. When the spell ends, the target doesn’t necessarily
+      realize it was charmed unless its friendship with you or the actions you
+      convinced it to take clash with its expectations, meaning you could
+      potentially convince the target to continue being your friend via mundane
+      means.
+
+
+      Critical Success The target is unaffected and aware you tried to charm it.
+
+
+      Success The target is unaffected but thinks your spell was something
+      harmless instead of charm, unless it identifies the spell (see Identifying
+      Spells on page 301).
+
+
+      Failure The target’s attitude becomes friendly toward you. If it was
+      friendly, it becomes helpful. It can’t use hostile actions against you.
+
+
+      Critical Failure The target’s attitude becomes helpful toward you, and it
+      can’t use hostile actions against you.
+
+
+      Heightened (4th) The duration lasts until your next daily preparations.
+
+
+      Heightened (8th) The duration lasts until your next daily preparations,
+      and you can target up to 10 creatures.
+    page: 320
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 320
+automation: AUTOMATION_NONE

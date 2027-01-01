@@ -1,0 +1,52 @@
+id: spell.shadow-prison
+name: Shadow Prison
+spell:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: focus
+  - name: incapacitation
+  - name: manipulate
+  - name: mental
+  - name: mystic
+  - name: shadow
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Targets 1 creature
+
+
+      Defense Will
+
+
+      You cause memories of the target’s resentment, regret, and other negative
+      feelings to engorge its shadow until it grows large enough to swallow them
+      whole. The target attempts a Will saving throw. The target is then immune
+      to this spell for 1 minute.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target resists the spell before it’s completely swallowed up,
+      but shadowy tendrils cling to it, making the target slowed 1 for 1 round.
+
+
+      Failure The target is swallowed by its own shadow until the beginning of
+      your next turn. The target is invisible and paralyzed, cannot experience
+      or interact with the outside world, and cannot be targeted by any attacks
+      or other effects.
+
+
+      Critical Failure As failure, except the target is swallowed for 1 minute.
+    page: 377
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 377
+automation: AUTOMATION_NONE

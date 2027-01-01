@@ -1,0 +1,42 @@
+id: spell.gravity-field
+name: Gravity Field
+spell:
+  rank: 8
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 100 feet; Area 30-foot radius, 100-foot-tall cylinder
+
+
+      Duration sustained up to 1 minute
+
+
+      Bending the laws of the Universe to your will, you increase the forces of
+      gravity in an area. All flying creatures in the area descend 40 feet. The
+      entire area is greater difficult terrain for Flying and Climbing
+      creatures, and difficult terrain for creatures on the ground. Any creature
+      pulled to the ground by a gravity field takes bludgeoning damage as though
+      it had fallen.
+
+
+      Gravity in the area increases by one step (for example, zero-g becomes low
+      gravity, low gravity becomes standard, standard gravity becomes high
+      gravity, and high gravity becomes extreme gravity).
+    page: 334
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 334

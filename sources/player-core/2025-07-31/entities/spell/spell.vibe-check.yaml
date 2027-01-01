@@ -1,0 +1,48 @@
+id: spell.vibe-check
+name: Vibe Check
+spell:
+  rank: 2
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature
+
+
+      Defense Will; Duration 1 round
+
+
+      You share a mood by psychically projecting an intense emotion into a
+      creature’s mind. The target attempts a Will save. On a failure, the target
+      experiences your choice of the following emotions, but if you pick anger
+      or joy this spell gains the incapacitation trait.
+
+
+      - Anger On its next turn, the target spends its first action to attack the
+      nearest creature, even if it’s an ally.
+
+      - Joy The target can’t take any hostile actions.
+
+      - Fear The target becomes frightened 2.
+
+      - Sorrow The target is slowed 1 and bursts into tears.
+
+
+      Heightened (4th) The spell affects all creatures in a 20-foot burst. Each
+      creature must be affected by the same emotion.
+    page: 369
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 369

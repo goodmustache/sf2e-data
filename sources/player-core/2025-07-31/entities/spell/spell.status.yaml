@@ -1,0 +1,38 @@
+id: spell.status
+name: Status
+spell:
+  rank: 2
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: detection
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing living creature
+
+
+      Duration until your next daily preparations
+
+
+      As long as you and the target are on the same plane of existence and both
+      alive, you remain aware of its present state. You know the target’s
+      direction from you, distance from you, and any conditions affecting it.
+
+
+      Heightened (4th) The spell’s range increases to 30 feet, and you can
+      target up to 10 creatures.
+    page: 363
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 363

@@ -1,0 +1,42 @@
+id: spell.entropy-strike
+name: Entropy Strike
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: acid
+  - name: attack
+  - name: concentrate
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature or unattended object
+
+
+      Defense AC
+
+
+      You unleash a ray of entropy that rapidly and indiscriminately decays
+      matter. Make a ranged spell attack against the target’s AC. On a hit, the
+      target takes 5d8 void damage, or it takes 2d6 persistent acid damage and
+      is glitching 1 if it has the tech trait. On a critical hit, double the
+      damage, and if the creature has the tech trait, it’s glitching 2 and
+      stunned 1.
+
+
+      Heightened (+1) The damage increases by 1 die.
+    page: 330
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 330

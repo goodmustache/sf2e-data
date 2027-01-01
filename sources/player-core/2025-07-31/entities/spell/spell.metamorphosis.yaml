@@ -1,0 +1,36 @@
+id: spell.metamorphosis
+name: Metamorphosis
+spell:
+  rank: 9
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: polymorph
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 minute
+
+
+      You transform yourself into any form you could choose with a polymorph
+      spell in your spell repertoire or that you could prepare of 8th-rank or
+      lower (including any 8th-rank or lower heightened versions of spells you
+      know). You gain 40 temporary Hit Points rather than the amount normally
+      granted by the form.
+
+
+      You can Sustain the spell to enter a new form you haven’t used during this
+      metamorphosis. This replenishes your temporary Hit Points from this spell.
+    page: 344
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 344

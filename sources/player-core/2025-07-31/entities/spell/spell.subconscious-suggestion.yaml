@@ -1,0 +1,60 @@
+id: spell.subconscious-suggestion
+name: Subconscious Suggestion
+spell:
+  rank: 5
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: incapacitation
+  - name: linguistic
+  - name: manipulate
+  - name: mental
+  - name: subtle
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Will; Duration varies
+
+
+      You implant a subconscious suggestion deep within the target’s mind for
+      them to follow when a trigger you specify occurs (as described on page
+      301). You suggest a course of action to the target. Your directive must be
+      phrased in such a way as to seem like a logical course of action to the
+      target, and it can’t be self-destructive or obviously against the target’s
+      self-interest. The target must attempt a Will save.
+
+
+      Critical Success The target is unaffected and knows you tried to control
+      it.
+
+
+      Success The target is unaffected and thinks you were talking to them
+      normally, not casting a spell on them.
+
+
+      Failure The suggestion remains in the target’s subconscious until the next
+      time you prepare. If the trigger occurs before then, the target
+      immediately follows your suggestion. The effect has a duration of 1
+      minute, or until the target has completed a finite suggestion or the
+      suggestion becomes self-destructive or has other obvious negative effects.
+
+
+      Critical Failure As failure, but the duration is 1 hour.
+
+
+      Heightened (9th) You can target up to 10 creatures.
+    page: 363
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 363

@@ -1,0 +1,48 @@
+id: spell.event-horizon
+name: Event Horizon
+spell:
+  rank: 10
+  traditions:
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 50-foot burst
+
+
+      Defense Reflex; Duration 1 minute
+
+
+      You unleash the power of a supermassive black hole. All creatures in the
+      area take 6d10 bludgeoning and 6d10 void damage. Event horizon ignores up
+      to 10 resistance creatures in the area have to bludgeoning, and up to 10
+      resistance they have to void. Each creature attempts a Reflex save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage and is slowed 1 until the end of
+      its next turn.
+
+
+      Failure The creature takes full damage, is slowed 3 until the end of its
+      next turn, and slowed 1 for 1 minute.
+
+
+      Critical Failure The creature takes double damage, is slowed 3 until the
+      end of its next turn, and slowed 2 for 1 minute.
+    page: 330
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 330

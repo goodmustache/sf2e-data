@@ -1,0 +1,58 @@
+id: spell.avatar
+name: Avatar
+spell:
+  rank: 10
+  traditions:
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: polymorph
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Duration 1 minute
+
+      You transform into an avatar of your deity, assuming a Huge battle form. You have hands in this battle form and can take manipulate actions. You can Dismiss this spell.
+
+      You gain the following statistics and abilities regardless of which deity’s battle form you assume.
+
+      - AC = 25 + your level. Ignore your armor’s check penalty and Speed reduction.
+      - 30 temporary Hit Points.
+      - Darkvision.
+      - Cosmic trait.
+      - One or more attacks specific to your deity’s battle form, which are the only attacks you can Strike with. You’re trained with them. Your attack modifier is +33, and you use the listed damage. Melee attacks are Strength based (for the purposes of the enfeebled condition, for example) unless they have the finesse trait, and all ranged attacks are Dexterity based.
+      - Athletics modifier of +35, unless your own is higher.
+
+      You also gain the specific abilities listed for your deity below.
+
+      - Abadar Speed 50 feet, burrow 30 feet, immune to immobilized; Ranged [one-action] crossbolter (range increment 120 feet, reload 1), Damage 6d10+3 piercing.
+      - Besmara Speed 40 feet, swim 70 feet, immune to immobilized; Melee [one-action] rapier (deadly 3d8, disarm, finesse, reach 15 feet), Damage 6d6+6 piercing; Ranged [one-action] breaching gun (range 120 feet), Damage 6d6+3 piercing.
+      - Damoritosh Speed 70 feet, immune to immobilized; Melee [one-action] doshko (reach 15 feet, sweep), Damage 6d12+6 slashing; Ranged [two-actions] machine gun (analog, automatic, range 80 feet), Damage 6d6+3 piercing.
+      - The Devourer Speed 50 feet, burrow 30 feet, immune to immobilized; Melee [one-action] jaws (reach 15 feet), Damage 6d12+6 piercing; Melee [one-action] disintegration tendril (agile, reach 20 feet, versatile P), Damage 6d8+6 acid.
+      - Eloritu Speed 70 feet, ignore difficult terrain and greater difficult terrain; Melee [one-action] singing spear (reach 20 feet, versatile P), Damage 6d6+3 sonic; Ranged [one-action] singing spear (thrown 40 feet), Damage 3d8+1 piercing plus 3d8+1 sonic.
+      - Hylax Speed 70 feet, fly 70 feet, thoughtsense (precise) 60 feet; Melee [one-action] talon (reach 15 feet, versatile S), Damage 6d8+6 acid; Ranged [one-action] pacifying buzz (nonlethal, range 60 feet), Damage 6d6+3 mental.
+      - Ibra Speed 30 feet, fly 70 feet, ignore hazardous terrain; Melee [one-action] inscrutable touch (caster, finesse, reach 15 feet), Damage 6d6+3 fire; Ranged [one-action] plasma blast (range 100 feet), Damage 6d8+3 fire plus 2d8 persistent electricity.
+      - Lambatuin Speed 70 feet, fly 70 feet; Melee [one-action] polyglove (powered, professional [Computers], reach 15 feet, tech), Damage 6d8+6 electricity; Area Fire [two-actions] polyphonic jolt (30-foot cone, unwieldy), Damage 6d6+3 electricity.
+      - Lao Shu Po Speed 70 feet, climb 70 feet, immune to frightened; Melee [one-action] bite (reach 15 feet), Damage 6d8+6 piercing; Area Fire [two-actions] nightmare rat swarm (30-foot burst, range 120 feet), Damage 4d6+4 piercing plus 2d6 mental.
+      - Lissala Speed 70 feet, fly 70 feet, immune to emotion effects; Melee [one-action] whip (disarm, finesse, nonlethal, reach 10 feet, trip), Damage 6d8+6 slashing; Ranged [one-action] aeon rifle (aeon, caster, range 120 feet), Damage 6d6+4 fire.
+      - Meyel Speed 70 feet, fly 70 feet, immune to slow and stunned; Melee [one-action] battle ribbon (analog, finesse, reach 20 feet, trip), Damage 6d8+6 slashing; Area Fire [two-actions] fury storm (area, burst, 30 feet), Damage 6d6+4 electricity.
+      - The Newborn no land Speed, fly 70 feet, immune to mental effects; Ranged [one-action] planetary debris (range 120 feet), Damage 6d10 void.
+      - Oras Speed 50 feet, burrow 30 feet, fly 50 feet, swim 50 feet; Melee [one-action] tentacle (agile, finesse, reach 20 feet, versatile S), Damage 6d6 bludgeoning; Ranged [one-action] virulent protoslime (range 120 feet), Damage 6d6+3 poison.
+      - Pharasma Speed 70 feet, fly 70 feet; Melee [one-action] dagger (agile, finesse, reach 15 feet, thrown 40 feet, versatile S), Damage 6d6+6 piercing; Ranged [one-action] spiral blast (damages only undead, range 120 feet), Damage 6d8+3 vitality.
+      - Talavet Speed 70 feet, fly 70 feet; Melee [one-action] puzzleblade (analog, breakdown, reach 15 feet), Damage 6d6+3 slashing; Ranged [one-action] hearth blaze (fire, range 120 feet), Damage 6d6+3 fire.
+      - Triune Speed 70 feet, character and gear are immune to glitching; Melee [one-action] shock pad (nonlethal, reach 15 feet), Damage 6d6+6 electricity; Ranged [one-action] logic blast (range 120 feet), Damage 6d6+3 mental.
+      - Urgathoa Speed 70 feet, fly 70 feet; Melee [one-action] scythe (deadly 3d10, reach 15 feet, trip), Damage 6d10+6 slashing; Ranged [one-action] pallid bolt (range 120 feet), Damage 6d6+3 void.
+      - Weydan Speed 70 feet, fly 70 feet, immune to immobilized; Melee [one-action] battle glove (agile, freehand), Damage 6d4+6 bludgeoning; Ranged [one-action] laser rifle (range 100 feet), Damage 6d8+6 fire.
+      - Yaraesa Speed 30 feet, fly 70 feet, +4 status bonus to saves against mental effects; Melee [one-action] overwhelming touch (agile), Damage 6d6+4 mental; Ranged [one-action] seeker rifle (range 120 feet), Damage 6d10+2 piercing.
+      - Zon-Shelyn Speed 70 feet, fly 70 feet, ignore difficult terrain and greater difficult terrain; Melee [one-action] painglaive (deadly 3d8, reach 20 feet), Damage 6d8+6 slashing; Ranged [one-action] tortured opus (nonlethal, range 120 feet), Damage 3d6+1 sonic plus 3d6+1 mental.
+    page: 316
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 316
+automation: AUTOMATION_NONE

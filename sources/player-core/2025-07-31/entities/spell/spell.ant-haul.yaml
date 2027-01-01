@@ -1,0 +1,31 @@
+id: spell.ant-haul
+name: Ant Haul
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration 8 hours
+
+
+      The target can carry 3 more Bulk than normal before becoming encumbered
+      and up to a maximum of 6 more Bulk.
+    page: 316
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 316
+automation: AUTOMATION_NONE

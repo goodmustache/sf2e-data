@@ -1,0 +1,37 @@
+id: spell.detect-scrying
+name: Detect Scrying
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: detection
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 30-foot emanation
+
+
+      Duration 1 hour
+
+
+      By reading trace auras, you detect the presence of scrying effects in the
+      area. If detect scrying is higher rank than a scrying effect, you gain a
+      glimpse of the scrying creature and learn its approximate distance and
+      direction.
+
+
+      Heightened (6th) The duration is until your next daily preparations.
+    page: 325
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

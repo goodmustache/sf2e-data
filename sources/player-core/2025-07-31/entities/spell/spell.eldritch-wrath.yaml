@@ -1,0 +1,50 @@
+id: spell.eldritch-wrath
+name: Eldritch Wrath
+spell:
+  rank: 4
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 20-foot burst
+
+
+      Defense Will
+
+
+      You channel the bizarre powers that exist beyond the outer reaches of the
+      universe, dealing 3d12 mental damage to each creature in the area as
+      phantasmal claws, jaws, and tentacles lash out at each target. Each
+      creature in the area must attempt a Will save. The area is difficult
+      terrain for any creature sickened by the effects of this spell.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is sickened 1.
+
+
+      Critical Failure The creature takes double damage and is sickened 2.
+
+
+      Heightened (+1) The damage increases by 1d12.
+    page: 328
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 328

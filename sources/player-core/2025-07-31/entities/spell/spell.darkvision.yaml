@@ -1,0 +1,37 @@
+id: spell.darkvision
+name: Darkvision
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 hour
+
+
+      You gain darkvision.
+
+
+      Heightened (3rd) The spell’s range is touch and it targets 1 willing
+      creature.
+
+
+      Heightened (5th) The spell’s range is touch and it targets 1 willing
+      creature. The duration is until your next daily preparations.
+    page: 323
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 323

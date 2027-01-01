@@ -1,0 +1,35 @@
+id: spell.ghostly-carrier
+name: Ghostly Carrier
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet
+
+
+      Duration 1 minute
+
+
+      You create a Tiny, semi-corporeal figure with a form you choose. It hovers
+      near you for the duration. When you Cast a Spell that has a range of
+      touch, you can have the carrier move within range, deliver the spell to a
+      creature there, and return to you. If the carrier must attempt a spell
+      attack roll, it uses your normal bonuses. The carrier has your AC and
+      saves, but it’s destroyed by any damage.
+    page: 334
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 334

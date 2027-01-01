@@ -1,0 +1,36 @@
+id: spell.air-bubble
+name: Air Bubble
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: air
+  - name: concentrate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger A creature within range enters an environment where it can’t
+      breathe.
+
+
+      Range 60 feet; Targets the triggering creature
+
+
+      Duration 1 minute
+
+
+      A bubble of pure air appears around the target’s head, allowing it to
+      breathe normally. The effect ends as soon as the target returns to an
+      environment where it can breathe normally.
+    page: 314
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 314
+automation: AUTOMATION_NONE

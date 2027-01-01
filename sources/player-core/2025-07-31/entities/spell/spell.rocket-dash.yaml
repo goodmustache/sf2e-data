@@ -1,0 +1,36 @@
+id: spell.rocket-dash
+name: Rocket Dash
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: fire
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Defense Reflex
+
+
+      You emit a rocket of flame from behind you and blast forward. You move in
+      a straight line up to twice your Speed; you can move through spaces
+      occupied by creatures, and the movement doesn’t trigger reactions.
+      Creatures in the area take 6d12 fire damage with a basic Reflex save. On a
+      critical failure, a creature also takes 2d6 persistent fire damage and is
+      dazzled for 1 round. You reappear at the end of the line.
+
+
+      Heightened (+2) The fire damage increases by 2d12, and the persistent fire
+      damage on a critical failure increases by 1d6.
+    page: 356
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 356

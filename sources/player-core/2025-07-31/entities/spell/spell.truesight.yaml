@@ -1,0 +1,34 @@
+id: spell.truesight
+name: Truesight
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: revelation
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 10 minutes
+
+
+      You see things within 60 feet as they actually are. The GM rolls a secret
+      counteract check against any illusion, morph, or polymorph effect in the
+      area, but only for the purpose of determining whether you see through it
+      (for instance, if the check succeeds against a polymorph spell, you can
+      see the creature’s true form, but you don’t end the polymorph spell).
+    page: 368
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 368

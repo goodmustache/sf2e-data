@@ -1,0 +1,38 @@
+id: spell.toxic-cloud
+name: Toxic Cloud
+spell:
+  rank: 5
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: death
+  - name: manipulate
+  - name: poison
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 20-foot burst
+
+
+      Defense basic Fortitude; Duration 1 minute
+
+
+      You conjure a poisonous fog. This functions as mist, except the area moves
+      10 feet away from you each round. A breathing creature that starts its
+      turn in the area takes 6d8 poison damage with a basic Fortitude save. You
+      can Dismiss the spell.
+
+
+      Heightened (+1) The damage increases by 1d8.
+    page: 368
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 368

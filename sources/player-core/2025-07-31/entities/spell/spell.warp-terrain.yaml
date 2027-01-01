@@ -1,0 +1,30 @@
+id: spell.warp-terrain
+name: Warp Terrain
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You materialize terrain features from another reality within your quantum field. Choose one of the following effects, which lasts as long as your quantum field remains active, until you cast warp terrain again, or until you dismiss this spell.
+
+      - You cause the area of your quantum field to become difficult terrain. You determine the appearance of the warped terrain. You and your allies can move through the warped terrain normally and can Take Cover using its features.
+      - You suppress terrain in your field, turning any existing difficult or greater difficult terrain in your quantum field to normal terrain. This does not apply to effects that cause a creature to count squares as difficult terrain (such as a solarian’s graviton-attunement attacks). If you’re attempting to suppress terrain created by a spell or other magical effect, you must successfully counteract the effect.
+
+      Heightened (3rd) You can choose to have the quantum field fill with fog, smoke, or another phenomenon that obscures vision. This functions as mist. You can instead suppress one of these effects within your quantum field.
+
+      Heightened (6th) You can choose to have the quantum field become greater difficult terrain, or suppress greater difficult terrain.
+    page: 378
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 378
+automation: AUTOMATION_NONE

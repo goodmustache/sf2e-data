@@ -1,0 +1,39 @@
+id: spell.mending
+name: Mending
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets non-magical object of light Bulk or less
+
+
+      You repair the target item. You restore 5 Hit Points per spell rank to the
+      target, potentially removing the broken condition if this repairs it past
+      the item’s Broken Threshold. You can’t replace lost pieces or repair an
+      object that’s been completely destroyed.
+
+
+      Heightened (2nd) You can target a non-magical object of 1 Bulk or less.
+
+
+      Heightened (3rd) You can target a non-magical object of 2 Bulk or less, or
+      a magical object of 1 Bulk or less.
+    page: 344
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 344

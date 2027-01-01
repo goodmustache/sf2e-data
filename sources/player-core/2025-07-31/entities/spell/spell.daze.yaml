@@ -1,0 +1,40 @@
+id: spell.daze
+name: Daze
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+  - name: nonlethal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature
+
+
+      Defense Will; Duration 1 round
+
+
+      You push into the target’s mind and daze it with a mental jolt. The jolt
+      deals 1d6 mental damage, with a basic Will save. If the target critically
+      fails the save, it is also stunned 1.
+
+
+      Heightened (+2) The damage increases by 1d6.
+    page: 324
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

@@ -1,0 +1,48 @@
+id: spell.telekinetic-hand
+name: Telekinetic Hand
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 unattended object of light Bulk or less
+
+
+      Duration sustained
+
+
+      You create a floating, magical hand, either invisible or ghostlike, that
+      grasps the target object and levitates it slowly up to 20 feet in any
+      direction. When you Sustain the spell, you can move the object an
+      additional 20 feet. If the object is in the air when the spell ends, the
+      object falls.
+
+
+      Heightened (3rd) You can target an unattended object with a Bulk of 1 or
+      less.
+
+
+      Heightened (5th) The range increases to 60 feet, and you can target an
+      unattended object with a Bulk of 1 or less.
+
+
+      Heightened (7th) The range increases to 60 feet, and you can target an
+      unattended object with a Bulk of 2 or less.
+    page: 366
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 366

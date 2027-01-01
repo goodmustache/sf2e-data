@@ -1,0 +1,57 @@
+id: spell.sunburst
+name: Sunburst
+spell:
+  rank: 7
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: fire
+  - name: light
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 60-foot burst
+
+
+      Defense Reflex
+
+
+      A powerful globe of searing sunlight explodes in the area, dealing 8d10
+      fire damage to all creatures in the area, plus an additional 8d10 vitality
+      damage to undead creatures. Each creature in the area must attempt a
+      Reflex save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage.
+
+
+      Critical Failure The creature takes full damage and becomes blinded
+      permanently.
+
+
+      If the globe overlaps with an area of magical darkness, sunburst attempts
+      to counteract the darkness effect.
+
+
+      Heightened (+1) The fire damage increases by 1d10, and the vitality damage
+      against undead increases by 1d10.
+    page: 365
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 365

@@ -1,0 +1,28 @@
+id: spell.read-omens
+name: Read Omens
+spell:
+  rank: 4
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: prediction
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose a particular goal or activity you plan to engage in within 1 week,
+      or an event you expect might happen within 1 week. You learn a cryptic
+      clue or piece of advice that could help with the chosen event, often in
+      the form of a rhyme or omen.
+    page: 354
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 354

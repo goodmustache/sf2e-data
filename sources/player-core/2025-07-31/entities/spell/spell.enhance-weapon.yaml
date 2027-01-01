@@ -1,0 +1,45 @@
+id: spell.enhance-weapon
+name: Enhance Weapon
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 weapon that is unattended or wielded by a willing
+      creature
+
+
+      Duration 1 minute
+
+
+      If the target is a commercial or tactical weapon, it becomes an advanced
+      weapon, gaining a +1 item bonus to attack rolls and increasing the number
+      of weapon damage dice to two.
+
+
+      Heightened (6th) If the target is a commercial, tactical, advanced, or
+      superior weapon, it becomes an elite weapon, gaining a +2 item bonus to
+      attack rolls and increasing the number of weapon damage dice to three.
+
+
+      Heightened (9th) The target becomes a paragon weapon, gaining a +3 to item
+      bonus to attack rolls and increasing the number of weapon damage dice to
+      four.
+    page: 329
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 329

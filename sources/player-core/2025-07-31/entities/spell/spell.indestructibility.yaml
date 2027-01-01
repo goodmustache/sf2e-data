@@ -1,0 +1,33 @@
+id: spell.indestructibility
+name: Indestructibility
+spell:
+  rank: 10
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration until the start of your next turn
+
+
+      For the duration of the spell,
+      you are immune to any effect or damage that would harm you, excluding
+      effects caused by artifacts, deific power, and similarly powerful sources.
+      You can selectively allow yourself to be affected by anything you’re
+      willing to have affect you.
+    page: 340
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 340

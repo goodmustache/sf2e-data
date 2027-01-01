@@ -1,0 +1,35 @@
+id: spell.summon-fey
+name: Summon Fey
+spell:
+  rank: 1
+  traditions:
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: summon
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet
+
+
+      Duration sustained up to 1 minute
+
+
+      You summon a creature that has the fey trait and whose level is –1 to
+      fight for you.
+
+
+      Heightened As listed in the summon trait (page 370).
+    page: 364
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 364

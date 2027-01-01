@@ -1,0 +1,36 @@
+id: spell.void-seed
+name: Void Seed
+spell:
+  rank: 2
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 living creature
+
+
+      Defense Will; Duration 1 minute
+
+
+      You plant a seed of entropy within a creature. The target gains the void
+      healing ability (page 456). If the target would be healed by a non-void
+      effect with the healing trait, it takes damage instead. An unwilling
+      target can attempt a Will save to negate the effects.
+
+
+      Heightened (5th) You can target up to six living creatures.
+    page: 371
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 371

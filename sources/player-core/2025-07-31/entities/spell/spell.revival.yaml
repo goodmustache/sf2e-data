@@ -1,0 +1,42 @@
+id: spell.revival
+name: Revival
+spell:
+  rank: 10
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: healing
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets dead creatures and living creatures of your choice
+      within range
+
+
+      Duration sustained up to 1 minute
+
+
+      A burst of healing energy soothes living creatures and temporarily rouses
+      those recently slain. All living targets regain 10d8+40 Hit Points. You
+      return any number of dead targets to life temporarily, with the same
+      effects and limitations as raise dead (page 354). The raised creatures
+      have a number of temporary Hit Points equal to the Hit Points you gave
+      living creatures, but no normal Hit Points. The raised creatures can’t
+      regain Hit Points or gain temporary Hit Points in other ways, and once
+      revival’s duration ends, they lose all temporary Hit Points and die.
+      Revival can’t resurrect creatures killed by disintegrate or a death
+      effect. It has no effect on undead.
+    page: 355
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 355

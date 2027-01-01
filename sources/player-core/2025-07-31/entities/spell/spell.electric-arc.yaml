@@ -1,0 +1,37 @@
+id: spell.electric-arc
+name: Electric Arc
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: electricity
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 or 2 creatures
+
+
+      Defense basic Reflex
+
+
+      An arc of lightning leaps from one target to another. Each target takes
+      2d4 electricity damage with a basic Reflex save.
+
+
+      Heightened (+1) The damage increases by 1d4.
+    page: 328
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 328

@@ -1,0 +1,39 @@
+id: spell.verdant-code
+name: Verdant Code
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: plant
+  - name: wood
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 unattended object with the tech trait
+
+
+      Defense Reflex; Duration 1 minute
+
+
+      You cause flowering vines or other plant matter to grow from an unattended
+      tech object. Plant matter explodes from the target object, filling all
+      squares within a 20-foot burst. Whenever a creature starts its turn in the
+      area, it takes 2d6 piercing damage (basic Reflex save). On a critical
+      failure, the creature is immobilized for 1 round or until it Escapes
+      against your spell DC. The growth covers the object, requiring a creature
+      to succeed at a DC 5 flat check to physically access the object for the
+      spell’s duration.
+    page: 369
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 369

@@ -1,0 +1,35 @@
+id: spell.fireball
+name: Fireball
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: fire
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 20-foot burst
+
+
+      Defense basic Reflex
+
+
+      A roaring blast of fire detonates at a spot you designate, dealing 6d6
+      fire damage.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 332
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 332

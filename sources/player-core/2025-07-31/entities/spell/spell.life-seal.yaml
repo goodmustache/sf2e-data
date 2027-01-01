@@ -1,0 +1,46 @@
+id: spell.life-seal
+name: Life Seal
+spell:
+  rank: 3
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: concentrate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger A creature within range enters an environment that would be
+      harmful to it.
+
+
+      Range 60 feet; Targets the triggering creature
+
+
+      Duration 1 minute
+
+
+      A shimmering bubble envelops the target’s body, allowing it to breathe
+      normally in a vacuum or other unsafe environment and protecting it from
+      severe temperatures and radiation.
+
+
+      Heightened (7th) You can target up to 5 additional creatures to gain
+      protection against the environment the triggering creature entered. The
+      spell lasts for 8 hours and also protects against extreme temperatures and
+      radiation.
+
+
+      Heightened (10th) You can target up to 10 additional creatures to gain
+      protection against the environment the triggering creature entered. The
+      spell lasts until your next daily preparations and also protects against
+      incredible temperatures and radiation.
+    page: 342
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 342

@@ -1,0 +1,36 @@
+id: spell.energy-aegis
+name: Energy Aegis
+spell:
+  rank: 7
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 minute
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration until your next daily preparations
+
+
+      The target gains resistance 5 to acid, cold, electricity, fire, force,
+      sonic, vitality, and void damage.
+
+
+      Heightened (9th) The resistances increase to 10.
+    page: 329
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 329

@@ -1,0 +1,38 @@
+id: spell.desiccate
+name: Desiccate
+spell:
+  rank: 8
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Targets any number of living creatures
+
+
+      Defense basic Fortitude
+
+
+      You pull the moisture from the targets’ bodies, dealing 10d10 void damage.
+      Creatures made of water (such as water elementals) and plant creatures use
+      the outcome for one degree of success worse than the result of their
+      saving throw. Creatures whose bodies contain no significant moisture (such
+      as earth elementals) are immune to desiccate.
+
+
+      Heightened (+1) The damage increases by 1d10.
+    page: 324
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

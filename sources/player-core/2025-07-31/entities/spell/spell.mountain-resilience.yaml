@@ -1,0 +1,43 @@
+id: spell.mountain-resilience
+name: Mountain Resilience
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: earth
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration 20 minutes
+
+
+      The target’s skin hardens like the stone of a mountain face. It gains
+      resistance 5 to physical damage, except adamantine. Each time the target
+      is hit by a bludgeoning, piercing, or slashing attack, mountain
+      resilience’s duration decreases by 1 minute.
+
+
+      Heightened (6th) The resistance increases to 10.
+
+
+      Heightened (8th) The resistance increases to 15.
+
+
+      Heightened (10th) The resistance increases to 20.
+    page: 346
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 346

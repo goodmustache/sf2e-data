@@ -1,0 +1,45 @@
+id: spell.stumble
+name: Stumble
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 100 feet; Targets 1 creature
+
+
+      Defense Reflex
+
+
+      A burst of microgravity causes a tremor around the target, pulling it
+      toward the ground. The target must attempt a Reflex save.
+
+
+      Failure The target becomes off-guard for 1 round. If the target was
+      flying, swimming, or floating, it falls 10 feet downward.
+
+
+      Critical Failure The target falls prone. If the target was flying,
+      swimming, or floating, it falls 20 feet downward.
+
+
+      Heightened (+1) If the target falls, it falls an additional 5 feet on a
+      failure and 10 feet on a critical failure.
+    page: 363
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 363

@@ -1,0 +1,37 @@
+id: spell.speak-with-computers
+name: Speak with Computers
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 hour
+
+
+      You can ask questions of and receive answers from the spirits inhabiting a
+      computer. These synthetic spirits manifest within computer code and often
+      have personalities colored by the nature of the device, its condition, and
+      its applications and personalized settings. A computer’s perspective,
+      perception, and knowledge give it a worldview different enough from a
+      human’s that it doesn’t consider the same details important. Computers can
+      mostly answer questions about creatures that interfaced with them in the
+      past and what information is concealed within their files.
+
+
+      Heightened (6th) The duration is 8 hours.
+    page: 362
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 362

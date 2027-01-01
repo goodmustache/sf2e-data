@@ -1,0 +1,47 @@
+id: spell.cairn-form
+name: Cairn Form
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: earth
+  - name: manipulate
+  - name: morph
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature
+
+
+      Duration 1 minute
+
+
+      Your target’s skin becomes a thick carapace of solid stone, granting
+      resistance 5 to physical damage, except adamantine. The target gains a
+      fist unarmed attack that deals 2d6 bludgeoning damage. The target uses
+      their highest weapon or unarmed attack proficiency with these attacks, and
+      if they have weapon specialization or greater weapon specialization, they
+      add this damage as well. On a critical hit with one of these unarmed
+      attacks, the creature struck must succeed at a Fortitude save against the
+      target’s class DC or become stunned 1 for 1 round.
+
+
+      Heightened (6th) The resistance increases to 10, and the damage dealt by
+      the attacks increases to 3d6.
+
+
+      Heightened (10th) The resistance increases to 20, and the damage dealt by
+      the attacks increases to 4d6.
+    page: 318
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 318
+automation: AUTOMATION_NONE

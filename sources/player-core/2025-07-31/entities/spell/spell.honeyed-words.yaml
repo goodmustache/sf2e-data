@@ -1,0 +1,31 @@
+id: spell.honeyed-words
+name: Honeyed Words
+spell:
+  rank: 4
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 10 minutes
+
+
+      You gain a +4 status bonus
+      to Deception checks to Lie and against Perception checks to discern if you
+      are telling the truth, and you add your level even if untrained. If the
+      implausibility of your lies prompts a circumstance penalty or a DC
+      increase, reduce that penalty by half or increase it by half.
+    page: 337
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 337

@@ -1,0 +1,49 @@
+id: spell.doom-scroll
+name: Doom Scroll
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: incapacitation
+  - name: manipulate
+  - name: visual
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Area 15-foot burst
+
+
+      Defense Will; Duration sustained up to 1 minute
+
+
+      You magically broadcast grim news onto nearby devices, holo projectors,
+      screens, and other displays (including comm units on armor). Creatures in
+      the area who can see one or more displays must attempt a Will save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature is fascinated by the display.
+
+
+      Failure The creature is fascinated by the display and frightened 2 (even
+      if the fascination ends).
+
+
+      Critical Failure The creature is fascinated by the display, frightened 3,
+      and doomed 1 (even if the fascination ends).
+    page: 326
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 326

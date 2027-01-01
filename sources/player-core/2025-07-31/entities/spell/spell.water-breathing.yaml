@@ -1,0 +1,38 @@
+id: spell.water-breathing
+name: Water Breathing
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 minute
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: water
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets up to 5 creatures
+
+
+      Duration 1 hour
+
+
+      The targets can breathe underwater.
+
+
+      Heightened (3rd) The duration is 8 hours.
+
+
+      Heightened (4th) The duration is until your next daily preparations.
+    page: 374
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 374

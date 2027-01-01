@@ -1,0 +1,38 @@
+id: spell.soothe
+name: Soothe
+spell:
+  rank: 1
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: healing
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 willing creature
+
+
+      Duration 1 minute
+
+
+      You grace the target’s mind, boosting its mental defenses and healing its
+      wounds. The target regains 1d10+4 Hit Points when you Cast the Spell and
+      gains a +2 status bonus to saves against mental effects for the duration
+      of the spell.
+
+
+      Heightened (+1) The amount of healing increases by 1d10+4.
+    page: 361
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 361

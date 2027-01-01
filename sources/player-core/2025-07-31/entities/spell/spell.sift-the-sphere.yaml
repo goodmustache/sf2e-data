@@ -1,0 +1,48 @@
+id: spell.sift-the-sphere
+name: Sift the Sphere
+spell:
+  rank: 2
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: prediction
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You ritually sift through the local infosphere and gain mystical insight
+      about a topic. During the casting of this spell, ask about the results of
+      a particular course of action. The spell can predict results up to 30
+      minutes into the future and reveals the GM’s best guess among the
+      following outcomes.
+
+
+      - Weal The results will be good.
+
+      - Woe The results will be bad.
+
+      - Weal and Woe The results will be a mix of good and bad.
+
+      - Nothing There won’t be particularly good or bad results. The GM rolls a
+      secret DC 6 flat check. On a failure, the result is always “nothing.” This
+      makes it impossible to tell whether a “nothing” result is accurate. If
+      anyone asks about the same topic as the first casting of sift the sphere
+      during an additional casting, the GM uses the secret roll result from the
+      first casting. If circumstances change, it’s possible to get a different
+      result.
+
+
+      Heightened (4th) The spell can predict results up to 1 week into the
+      future.
+    page: 359
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 358

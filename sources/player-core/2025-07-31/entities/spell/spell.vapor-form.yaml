@@ -1,0 +1,39 @@
+id: spell.vapor-form
+name: Vapor Form
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: air
+  - name: concentrate
+  - name: manipulate
+  - name: polymorph
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing creature
+
+
+      Duration 5 minutes
+
+
+      The target transforms into a vaporous state. In this state, the target is
+      amorphous. It loses any item bonus to AC and all other effects and bonuses
+      from armor, and it uses its proficiency modifier for unarmored defense. It
+      gains resistance 8 to physical damage and is immune to precision damage.
+      It can’t cast spells, activate items, or use actions that have the attack
+      or manipulate trait. It gains a fly Speed of 10 feet and can slip through
+      tiny cracks. The target can Dismiss the spell.
+    page: 369
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 369

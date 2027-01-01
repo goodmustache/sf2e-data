@@ -1,0 +1,40 @@
+id: spell.frostbite
+name: Frostbite
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: cold
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Targets 1 creature
+
+
+      Defense Fortitude
+
+
+      An orb of biting cold coalesces around your target, freezing its body. The
+      target takes 2d4 cold damage with a basic Fortitude save. On a critical
+      failure, the target also gains weakness 1 to bludgeoning until the start
+      of your next turn.
+
+
+      Heightened (+1) The damage increases by 1d4 and the weakness on a critical
+      failure increases by 1.
+    page: 333
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 333

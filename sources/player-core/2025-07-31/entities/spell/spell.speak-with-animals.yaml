@@ -1,0 +1,29 @@
+id: spell.speak-with-animals
+name: Speak with Animals
+spell:
+  rank: 2
+  traditions:
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 hour
+
+
+      You can ask questions of, receive answers from, and use the Diplomacy
+      skill with animals. The spell doesn’t make them more friendly than normal.
+      Cunning animals are likely to be terse and evasive, while less intelligent
+      ones often make inane comments.
+    page: 362
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 362

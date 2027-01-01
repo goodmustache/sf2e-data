@@ -1,0 +1,45 @@
+id: spell.motivating-ringtone
+name: Motivating Ringtone
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: emotion
+  - name: healing
+  - name: manipulate
+  - name: subtle
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Requirements You have a comm unit, used as a locus, and the contact info
+      of the target.
+
+
+      Range 120 feet; Targets 1 comm unit
+
+
+      Duration 1 minute
+
+
+      You cause the target comm unit to play a cosmically composed personal
+      theme song specific to its owner. The creature who owns the target comm
+      unit regains 1d8+4 Hit Points when you Cast the Spell, a +5-foot status
+      bonus to all Speeds, and a +1 status bonus to saves against fear effects
+      for the duration as long as the comm unit continues to play the ringtone.
+
+
+      Heightened (+1) The amount of healing increases by 1d8+4.
+    page: 346
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 346

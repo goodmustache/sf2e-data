@@ -1,0 +1,38 @@
+id: spell.selective-invisibility
+name: Selective Invisibility
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: illusion
+  - name: manipulate
+  - name: subtle
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Targets 1 willing creature touched and one within range
+
+
+      Duration 1 minute
+
+
+      A willing creature you touch becomes invisible to everyone except a second
+      target within the spell’s range. If the invisible creature uses a hostile
+      action against anyone who isn’t the target that can see them, the spell
+      ends after that hostile action is completed.
+
+
+      Heightened (5th) You can make up to 6 willing creatures within 30 feet
+      invisible, but they all must have the same target.
+    page: 357
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 357

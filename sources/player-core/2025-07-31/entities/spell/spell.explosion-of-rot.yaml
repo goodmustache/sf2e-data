@@ -1,0 +1,51 @@
+id: spell.explosion-of-rot
+name: Explosion of Rot
+spell:
+  rank: 4
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: poison
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 20-foot burst
+
+
+      Defense Reflex
+
+
+      A giant pustule swells and explodes, coating everything around it in
+      life-draining rot. Creatures and plants in the area take 6d6 poison damage
+      and must attempt a Reflex save. Foliage and plant matter in the area
+      damaged by the spell no longer provide cover.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target takes half damage.
+
+
+      Failure The target takes full damage and is enfeebled 1.
+
+
+      Critical Failure The target takes double damage, 1d6 persistent poison
+      damage, and is enfeebled 2.
+
+
+      Heightened (+2) The initial damage increases by 2d6, and the persistent
+      damage on a critical failure increases by 1d6.
+    page: 331
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 331

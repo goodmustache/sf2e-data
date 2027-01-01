@@ -1,0 +1,36 @@
+id: spell.warp-time
+name: Warp Time
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You temporarily alter the timeline within your quantum field. Choose one of the following effects.
+
+      - Rewind You rewind your personal timeline to an earlier point in your life cycle. You gain 10 temporary Hit Points, which last for 1 minute.
+      - Fast Forward You accelerate the personal timeline of a creature in your quantum field to the end of its natural life cycle. The creature takes 1d10 void damage with a Fortitude save.
+
+        Critical Success The target is unaffected.
+
+        Success The target takes half damage.
+
+        Failure The target takes full damage and is enfeebled 1 for 1 round.
+
+        Critical Failure The target takes double damage and is enfeebled 1 for 1 minute.
+
+      Heightened (+2) Increase the damage by 1d10 and the temporary Hit Points by 5.
+    page: 380
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 380
+automation: AUTOMATION_NONE

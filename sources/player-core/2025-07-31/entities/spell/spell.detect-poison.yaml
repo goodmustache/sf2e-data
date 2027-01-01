@@ -1,0 +1,35 @@
+id: spell.detect-poison
+name: Detect Poison
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: detection
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 object or creature
+
+
+      You detect whether a creature is venomous or poisonous, or if an object is
+      poison or has been poisoned. You do not ascertain whether the target is
+      poisonous in multiple ways, nor do you learn the type or types of poison.
+      Certain substances, like lead and alcohol, are poisons and so mask other
+      poisons.
+
+
+      Heightened (2nd) You learn the number and types of poison.
+    page: 324
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

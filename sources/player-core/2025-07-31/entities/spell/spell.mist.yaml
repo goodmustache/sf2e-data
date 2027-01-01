@@ -1,0 +1,33 @@
+id: spell.mist
+name: Mist
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: water
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Area 20-foot burst
+
+
+      Duration 1 minute
+
+
+      You call forth a cloud of mist. All creatures within the mist become
+      concealed, and all creatures outside the mist become concealed to
+      creatures within it. You can Dismiss the cloud.
+    page: 345
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 345

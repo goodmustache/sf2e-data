@@ -1,0 +1,49 @@
+id: spell.noise-blast
+name: Noise Blast
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: sonic
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Area 10-foot burst
+
+
+      Defense Fortitude
+
+
+      A cacophonous noise blasts out, dealing 2d10 sonic damage. Each creature
+      must attempt a Fortitude save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is deafened for 1 round.
+
+
+      Critical Failure The creature takes double damage, is deafened for 1
+      minute, and is stunned 1.
+
+
+      Heightened (+1) The damage increases by 1d10.
+    page: 348
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 348

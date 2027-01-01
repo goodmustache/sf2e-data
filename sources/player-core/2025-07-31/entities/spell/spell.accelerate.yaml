@@ -1,0 +1,28 @@
+id: spell.accelerate
+name: Accelerate
+spell:
+  rank: 4
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: manipulate
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 minute
+
+
+      You gain the quickened condition and can use the extra action each round
+      only to Strike, Stride, or Step.
+    page: 380
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 380
+automation: AUTOMATION_NONE

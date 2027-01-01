@@ -1,0 +1,38 @@
+id: spell.peaceful-bubble
+name: Peaceful Bubble
+spell:
+  rank: 4
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Area 100-foot burst
+
+
+      Duration 24 hours
+
+
+      An opaque shell of drifting, iridescent runes covers the area, creating a
+      bubble. You can choose to make the burst smaller, in 10-foot increments.
+      The runes don’t block travel, but those inside the bubble can’t perceive
+      those outside it and vice versa. Detection and scrying effects are
+      likewise blocked.
+
+
+      Creatures sleeping within the bubble are immune to dreams sent by spells.
+      Those sleeping 8 hours reduce their doomed condition by 2 instead of 1.
+    page: 349
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 349

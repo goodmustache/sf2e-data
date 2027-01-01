@@ -1,0 +1,46 @@
+id: spell.delete
+name: Delete
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 dataset or tech item with the tracking trait
+
+
+      You delete data from a device or object with a flamboyant magical gesture.
+      This data might be handwritten, printed, or digital. You delete up to
+      1,500 words’ worth of text, one page of content, or one display screen
+      worth of text or other visual information. Non-magical writing in or on an
+      unattended or held object is automatically deleted. Attempt a counteract
+      check to delete digital or magical writing. If you fail to delete writing
+      that’s part of a hazard, you trigger the hazard. This can’t be used to
+      delete the contents of a spellbook or similar means of storing magical
+      formulas or spells.
+
+
+      If you target an attended tech item with the tracking trait, attempt a
+      counteract check. On a success, the item becomes glitching 1. A creature
+      holding the item can Interact to restart the software, reducing the
+      glitching value by 1.
+
+
+      Heightened (7th) You can delete all the data stored locally on a single
+      device or book, or all the data on a device or book related to a specific
+      name, topic, or category.
+    page: 324
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 324

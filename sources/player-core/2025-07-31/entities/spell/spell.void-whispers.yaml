@@ -1,0 +1,56 @@
+id: spell.void-whispers
+name: Void Whispers
+spell:
+  rank: 3
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: incapacitation
+  - name: linguistic
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Will; Duration varies
+
+
+      The target hears ominous sounds containing unspeakable mysteries from
+      beyond the stars that disorient its mind.
+      The target attempts a Will save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The target hears the strange whispers, becoming stupefied 1 for 1
+      round.
+
+
+      Failure The target begins to wander aimlessly, using each action to Step
+      in a random direction. When it moves, the target takes the safest route
+      and doesn’t enter hazardous terrain. The spell has a duration of 1 minute
+      or until a creature uses a hostile action against the target.
+
+
+      Critical Failure As failure, except the target babbles incoherently. Any
+      creature that begins its turn within 20 feet of the target must attempt a
+      Will saving throw. On a failure, it must use its first action on its next
+      turn to Step in a random direction and becomes immune to this spell for 24
+      hours. This is an incapacitation effect.
+    page: 371
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 371

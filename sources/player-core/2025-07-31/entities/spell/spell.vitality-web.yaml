@@ -1,0 +1,36 @@
+id: spell.vitality-web
+name: Vitality Web
+spell:
+  rank: 8
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: focus
+  - name: mystic
+  - name: vitality
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Targets 2 bonded creatures
+
+
+      Duration sustained up to 1 minute
+
+
+      Your network briefly manifests as a web of vital energy connecting members
+      of your bond. Each target gains fast healing 8. When you Cast the Spell
+      and the first time each round you Sustain the Spell, the targets gain 16
+      temporary Hit Points, which last for 1 round.
+
+
+      Heightened (+1) The number of targets and the fast healing increases by 1
+      and the temporary Hit Points increases by 2.
+    page: 377
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 377
+automation: AUTOMATION_NONE

@@ -1,0 +1,35 @@
+id: spell.supercharge-weapon
+name: Supercharge Weapon
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 weapon held by you or a willing ally
+
+
+      Duration 1 minute or until discharged
+
+
+      You draw in and condense ambient magical energy from around you to power
+      up a weapon. The next Strike made using that weapon is supercharged. That
+      Strike deals an additional 1d6 damage of the same type as the weapon’s
+      normal damage.
+
+
+      Heightened (+2) The extra damage increases by 1d6.
+    page: 365
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 365

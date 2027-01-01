@@ -1,0 +1,46 @@
+id: spell.infusion
+name: Infusion
+spell:
+  rank: 1
+  cast:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 3
+traits:
+  - name: concentrate
+  - name: focus
+  - name: manipulate
+  - name: mystic
+  - name: vitality
+  - name: void
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range varies; Targets 1 willing bonded creature
+
+
+      If the target is a willing creature, you restore 1d6 Hit Points. The
+      target is then temporarily immune for 10 minutes. The number of actions
+      you spend when Casting this Spell determines its targets, range, area, and
+      other parameters.
+
+
+      [one-action] The spell has a range of touch.
+
+
+      [two-actions] The spell has a range of 30 feet. If you’re healing a
+      creature, increase the Hit Points restored by 6.
+
+
+      [three-actions] You heal all bonded creatures in a 30-foot emanation.
+
+
+      Heightened (+1) The amount of healing increases by 1d6, and the extra
+      healing for the 2-action version increases by 6.
+    page: 376
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 376
+automation: AUTOMATION_NONE

@@ -1,0 +1,58 @@
+id: spell.eclipse-burst
+name: Eclipse Burst
+spell:
+  rank: 7
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: cold
+  - name: concentrate
+  - name: darkness
+  - name: manipulate
+  - name: void
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 60-foot burst
+
+
+      Defense Reflex
+
+
+      A globe of freezing darkness explodes in the area, dealing 8d10 cold
+      damage to creatures in the area, plus an additional 8d4 void damage to
+      living creatures. Each creature in the area must attempt a Reflex save.
+
+
+      If the globe overlaps with an area of magical light or affects a creature
+      affected by magical light, eclipse burst attempts to counteract the light
+      effect.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage.
+
+
+      Critical Failure The creature takes double damage and becomes blinded by
+      the darkness for an unlimited duration.
+
+
+      Heightened (+1) The cold damage increases by 1d10 and the void damage
+      against the living increases by 1d4.
+    page: 328
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 328

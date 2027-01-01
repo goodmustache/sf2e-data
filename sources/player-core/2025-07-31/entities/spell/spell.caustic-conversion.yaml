@@ -1,0 +1,39 @@
+id: spell.caustic-conversion
+name: Caustic Conversion
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: acid
+  - name: attack
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Targets 1 creature
+
+
+      Defense AC
+
+
+      You launch a torrent of magical nanites that begin dissolving your target.
+      Make a ranged spell attack against the target. On a hit, you deal 3d8 acid
+      damage plus 1d6 persistent acid damage. On a critical hit, double the
+      initial damage, but not the persistent damage.
+
+
+      Heightened (+2) The initial damage increases by 2d8, and the persistent
+      acid damage increases by 1d6.
+    page: 320
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 320
+automation: AUTOMATION_NONE

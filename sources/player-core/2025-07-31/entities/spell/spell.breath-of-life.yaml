@@ -1,0 +1,35 @@
+id: spell.breath-of-life
+name: Breath of Life
+spell:
+  rank: 5
+  traditions:
+    - tradition.divine
+  cast:
+    kind: ACTION_KIND_REACTION
+traits:
+  - name: concentrate
+  - name: healing
+  - name: vitality
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Trigger A living creature within range would die.
+
+
+      Range 60 feet; Targets the triggering creature
+
+
+      Your blessing revives a creature at the moment of its death. You prevent
+      the target from dying and restore 5d8 Hit Points to the target. You can’t
+      use breath of life if the triggering effect was a death effect or an
+      effect that leaves no remains, such as disintegrate.
+
+
+      Heightened (+2) The healing increases by 1d8.
+    page: 318
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 318
+automation: AUTOMATION_NONE

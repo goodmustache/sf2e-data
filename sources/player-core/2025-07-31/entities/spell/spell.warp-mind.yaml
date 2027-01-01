@@ -1,0 +1,51 @@
+id: spell.warp-mind
+name: Warp Mind
+spell:
+  rank: 7
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: incapacitation
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Targets 1 creature
+
+
+      Defense Will
+
+
+      You scramble a creature’s mental faculties and sensory input. The target
+      must attempt a Will saving throw. Regardless of the result of that save,
+      the target is then temporarily immune for 10 minutes. Warp mind’s effects
+      happen instantly, so dispel magic and other effects that counteract spells
+      can’t counteract them. However, wish rituals and abilities that can remove
+      non-magical effects can still counteract the effects.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target spends the first action on its next turn with the
+      confused condition.
+
+
+      Failure The target is confused for 1 minute.
+
+
+      Critical Failure The target is confused permanently.
+    page: 373
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 373

@@ -1,0 +1,50 @@
+id: spell.repulsion
+name: Repulsion
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: aura
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area emanation up to 40 feet
+
+
+      Defense Will; Duration 1 minute
+
+
+      You manifest an aura that prevents creatures from approaching you. When
+      casting the spell, you can make the area any radius you choose, up to 40
+      feet. A creature must attempt a Will save if it’s within the area when you
+      Cast the Spell or as soon as it enters the area while the spell is in
+      effect. Once a creature has attempted the save, it uses the same result
+      for that casting of repulsion. Any restrictions on a creature’s movement
+      apply only if it voluntarily moves toward you; if you move closer to a
+      creature, it doesn’t then need to move away.
+
+
+      Critical Success The creature’s movement is not restricted.
+
+
+      Success The creature treats each square in the area as difficult terrain
+      when moving closer to you.
+
+
+      Failure The creature can’t move closer to you within the area.
+    page: 355
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 355

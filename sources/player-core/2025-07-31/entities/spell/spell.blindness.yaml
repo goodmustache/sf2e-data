@@ -1,0 +1,46 @@
+id: spell.blindness
+name: Blindness
+spell:
+  rank: 3
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: incapacitation
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense Fortitude
+
+
+      You blind the target. The effect is determined by the target’s Fortitude
+      save. The target then becomes temporarily immune for 1 minute.
+
+
+      Critical Success The target is unaffected.
+
+
+      Success The target is blinded until its next turn begins.
+
+
+      Failure The target is blinded for 1 minute.
+
+
+      Critical Failure The target is blinded permanently.
+    page: 318
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 318
+automation: AUTOMATION_NONE

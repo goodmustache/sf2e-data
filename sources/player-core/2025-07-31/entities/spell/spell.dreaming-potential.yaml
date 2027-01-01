@@ -1,0 +1,35 @@
+id: spell.dreaming-potential
+name: Dreaming Potential
+spell:
+  rank: 5
+  traditions:
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 10 minutes
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing sleeping creature
+
+
+      Duration 8 hours
+
+
+      You draw the target into a lucid dream where it can explore the endless
+      possibilities of its own potential within the ever-changing backdrop of
+      its dreamscape. If it sleeps the full 8 hours uninterrupted, when it
+      wakes, it counts as having spent a day of downtime retraining, though it
+      can’t use dreaming potential for any retraining that would require either
+      an instructor or specialized knowledge it can’t access within the dream.
+    page: 327
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 327

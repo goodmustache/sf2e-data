@@ -1,0 +1,31 @@
+id: spell.x-ray-vision
+name: X-Ray Vision
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 10 minutes
+
+
+      You empower yourself to see through most materials and walls within 60
+      feet. Your sight is blocked by 2 feet of wood or plastic, 1 foot of stone,
+      2 inches of common metal, or any amount of lead or any starmetal, and you
+      can only see in black and white.
+    page: 374
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 374

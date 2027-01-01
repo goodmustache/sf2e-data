@@ -1,0 +1,51 @@
+id: spell.analyze-target
+name: Analyze Target
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: detection
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Duration 1 hour
+
+
+      You focus on the target, gathering data as magical holograms display
+      information. When the casting is complete, you learn biometric information
+      about the target, including its fingerprints, medical conditions, and
+      other basic physiological information. You or anyone you advise about the
+      analysis gains a +1 status bonus to checks to Impersonate the creature, to
+      Treat Wounds on the creature, and to Recall Knowledge about it. If the
+      target is illusory or under the effects of illusion magic, you detect this
+      only if the effect’s rank is lower than the rank of your analyze target
+      spell.
+
+
+      Heightened (3rd) The circumstance bonus increases to +2, and you can
+      target up to 10 creatures.
+
+
+      Heightened (6th) The circumstance bonus increases to +3, and you can
+      target any number of creatures.
+    page: 314
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 314
+automation: AUTOMATION_NONE

@@ -1,0 +1,49 @@
+id: spell.retrocognition
+name: Retrocognition
+spell:
+  rank: 7
+  traditions:
+    - tradition.arcane
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 minute
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration sustained
+
+
+      Opening your mind to mental echoes, you gain impressions from past events
+      that occurred in your current location. Retrocognition reveals psychic
+      impressions from events that occurred over the course of the last day
+      throughout the first minute of the duration, followed by impressions from
+      the next day back the next minute, and so on. These echoes don’t play out
+      like a vision but instead reveal impressions of emotions and metaphors
+      that provide cryptic clues and details of the past. If you witness a
+      traumatic or turbulent event through an impression, the spell ends unless
+      you succeed at a Will save with a DC of at least 30 and possibly as much
+      as 50, depending on the severity of the event. The GM determines whether
+      an event is traumatic and chooses the DC.
+
+
+      Heightened (8th) You gain impressions of events that occurred over the
+      previous year for each minute you concentrate, instead of the previous
+      day, though the details diminish, making it harder to distinguish
+      impressions from all but the most major events.
+
+
+      Heightened (9th) You gain impressions of events that occurred over the
+      previous century for each minute you concentrate, instead of the previous
+      day, though the details diminish, making it almost impossible to
+      distinguish impressions from all but the most major events.
+    page: 355
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 355

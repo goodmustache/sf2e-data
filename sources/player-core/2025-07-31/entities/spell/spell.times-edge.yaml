@@ -1,0 +1,49 @@
+id: spell.times-edge
+name: Time’s Edge
+spell:
+  rank: 3
+  traditions:
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 60-foot line
+
+
+      Defense Fortitude
+
+
+      You refract latent energy from the Dimension of Time into your current
+      plane in the form of a massive blade. The blade deals 5d6 slashing damage
+      to all creatures in the area as it causes time to pass rapidly in a thin
+      slice of their bodies. Creatures in the area must attempt a Fortitude
+      save.
+
+
+      Critical Success The creature is unaffected.
+
+
+      Success The creature takes half damage.
+
+
+      Failure The creature takes full damage and is sickened 1.
+
+
+      Critical Failure The creature takes double damage and is sickened 2.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 368
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 368

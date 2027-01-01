@@ -1,0 +1,32 @@
+id: spell.shuffle-repeat
+name: Shuffle Repeat
+spell:
+  rank: 4
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: emotion
+  - name: focus
+  - name: manipulate
+  - name: mental
+  - name: mystic
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 60 feet; Target 1 bonded creature
+
+
+      Duration sustained up to 1 minute
+
+
+      The target’s Strikes deal an additional die of sonic damage and the target
+      gains a +1 status bonus to Will saves and Will DCs.
+    page: 376
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 376
+automation: AUTOMATION_NONE

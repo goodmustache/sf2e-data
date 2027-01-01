@@ -1,0 +1,49 @@
+id: spell.ignition
+name: Ignition
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: attack
+  - name: cantrip
+  - name: concentrate
+  - name: fire
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 creature
+
+
+      Defense AC
+
+
+      You snap your fingers and point at a target, which begins to smolder. Make
+      a spell attack roll against the target’s AC, dealing 2d4 fire damage on a
+      hit. If the target is within your melee reach, you can choose to make a
+      melee spell attack with the flame instead of a ranged spell attack, which
+      increases all the spell’s damage dice to d6s.
+
+
+      Critical Success The target takes double damage and 1d4 persistent fire
+      damage.
+
+
+      Success The target takes full damage.
+
+
+      Heightened (+1) The initial damage increases by 1d4 and the persistent
+      fire damage on a critical hit increases by 1d4.
+    page: 338
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 338

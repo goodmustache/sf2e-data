@@ -1,0 +1,54 @@
+id: spell.promession
+name: Promession
+spell:
+  rank: 6
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attack
+  - name: cold
+  - name: concentrate
+  - name: death
+  - name: manipulate
+  - name: sonic
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 120 feet; Targets 1 creature or unattended object
+
+
+      Defense AC and Fortitude
+
+
+      You flash freeze a target then send subsonic waves through it, potentially
+      reducing it into fine powder. Make a spell attack against the target. If
+      you hit a target, the target takes 6d8 cold damage and must attempt a
+      Fortitude save. If you critically hit, the target gets a result one degree
+      of success worse than it rolled on its Fortitude save. A creature reduced
+      to 0 Hit Points is blasted to fine powder; its gear remains.
+
+
+      Critical Success The target is unaffected by further damage.
+
+
+      Success The target takes an additional 3d8 sonic damage.
+
+
+      Failure The target takes an additional 6d8 sonic damage.
+
+
+      Critical Failure The target takes an additional 12d8 sonic damage.
+
+
+      Heightened (+1) The cold and sonic damage each increase by 1d8.
+    page: 353
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 353

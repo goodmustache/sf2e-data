@@ -1,0 +1,37 @@
+id: spell.elemental-nova
+name: Elemental Nova
+spell:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: focus
+  - name: manipulate
+  - name: mystic
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 240 feet; Area 20-foot burst
+
+
+      Defense basic Reflex
+
+
+      A roaring blast of elemental energy erupts around your targets. Select an
+      elemental trait: air, earth, fire, metal, water, or wood. Elemental nova
+      gains the trait you choose. Elemental nova deals 11d6 damage based on the
+      chosen trait: electricity or sonic for air, bludgeoning or piercing for
+      earth, acid or slashing for metal, fire for fire, cold for water, or
+      poison for wood.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 375
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 375
+automation: AUTOMATION_NONE

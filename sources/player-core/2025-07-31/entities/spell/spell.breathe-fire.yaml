@@ -1,0 +1,35 @@
+id: spell.breathe-fire
+name: Breathe Fire
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: fire
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Area 15-foot cone
+
+
+      Defense basic Reflex
+
+
+      A gout of flame sprays from your mouth. You deal 2d6 fire damage to
+      creatures in the area with a basic Reflex save.
+
+
+      Heightened (+1) The damage increases by 2d6.
+    page: 318
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 318
+automation: AUTOMATION_NONE

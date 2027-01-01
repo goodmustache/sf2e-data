@@ -1,0 +1,42 @@
+id: spell.call-cosmos
+name: Call Cosmos
+spell:
+  rank: 9
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: cold
+  - name: concentrate
+  - name: fire
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 500 feet; Area 20-foot radius, 40-foot tall cylinder
+
+
+      Defense basic Reflex; Duration 1 minute
+
+
+      You reach into the void and call down a vertical column of dangerous
+      cosmic material that rains destruction upon creatures in the area and
+      shrouds the terrain around it in a swirl of stardust. This matter is made
+      up of bits of burning stars and chunks of frozen comets, and it deals 5d12
+      cold damage and 5d12 fire damage to every creature in the area when you
+      Cast the Spell. For the spell’s duration, the cosmic material reduces
+      visibility and mobility, making the area greater difficult terrain and
+      making everything seen within or through the area concealed.
+
+
+      Heightened (10th) The cold and fire damage each increase by 2d12.
+    page: 319
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 319
+automation: AUTOMATION_NONE

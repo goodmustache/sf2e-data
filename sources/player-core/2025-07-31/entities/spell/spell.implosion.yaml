@@ -1,0 +1,39 @@
+id: spell.implosion
+name: Implosion
+spell:
+  rank: 9
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 corporeal creature
+
+
+      Defense basic Fortitude; Duration sustained up to 1 minute
+
+
+      You crush the target by causing it to collapse in on itself, dealing 75
+      damage. The first time each round you Sustain the spell, you must choose a
+      new target to be subject to the same effect; the same creature can never
+      be targeted more than once with a single casting of this spell. You also
+      can’t affect more than one creature per turn with implosion. You can’t
+      target a creature that’s incorporeal, gaseous, or liquid, or otherwise
+      lacking a solid form.
+
+
+      Heightened (+1) The damage increases by 10.
+    page: 340
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 340

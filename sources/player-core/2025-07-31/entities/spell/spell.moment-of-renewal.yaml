@@ -1,0 +1,34 @@
+id: spell.moment-of-renewal
+name: Moment of Renewal
+spell:
+  rank: 8
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: healing
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets up to 6 creatures
+
+
+      The targets experience a day’s worth of recovery in an instant. Any
+      detrimental effects that would be gone after 24 hours end, though this
+      doesn’t shorten the duration of any active spells affecting the targets.
+      The targets regain Hit Points and recover from conditions as if they had
+      taken 24 hours of rest, but they do not make their daily preparations
+      again or gain any benefits of rest other than healing. The targets are
+      then temporarily immune for 1 day.
+    page: 345
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 345

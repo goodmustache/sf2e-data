@@ -1,0 +1,52 @@
+id: spell.holographic-memory
+name: Holographic Memory
+spell:
+  rank: 3
+  traditions:
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: mental
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 creature or corpse
+
+
+      Defense Will
+
+
+      You reach into the target’s mind, extract a specific memory you have some
+      awareness of, and project it into a hologram. Alternatively, when casting
+      this spell, you can choose to pull a random memory left to the GM’s
+      discretion. The holographic memory can be no longer than 5 minutes; if the
+      extracted memory is longer than this, the hologram simply ends at that
+      point. The hologram includes audio as well as visual components, but it
+      doesn’t contain haptic, olfactory, or other components. The hologram
+      typically plays a memory that takes place in a single scene, though it can
+      cut to multiple scenes if they’re accurate to the memory and its length
+      allows. The hologram plays the memory exactly as the target experienced it
+      and from the target’s perspective, so it often lacks context.
+
+
+      This spell can target any living, unconscious, or deceased sentient
+      creature with an Intelligence modifier of –3 or higher. If the target is
+      deceased, it can’t have been dead for longer than 1 week, or this spell
+      fails; once a corpse has been subjected to holographic memory by any
+      caster, any subsequent castings of holographic memory fail.
+
+
+      If the target is unwilling to share this memory, it can attempt a Will
+      save to resist this spell.
+    page: 337
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 337

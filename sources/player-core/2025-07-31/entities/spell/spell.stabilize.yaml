@@ -1,0 +1,32 @@
+id: spell.stabilize
+name: Stabilize
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: healing
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 30 feet; Targets 1 dying creature
+
+
+      The target loses the dying condition,
+      though it remains unconscious at 0 Hit Points.
+    page: 363
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 363

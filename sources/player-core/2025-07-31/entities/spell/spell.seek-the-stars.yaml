@@ -1,0 +1,34 @@
+id: spell.seek-the-stars
+name: Seek the Stars
+spell:
+  rank: 1
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  cantrip: true
+traits:
+  - name: cantrip
+  - name: concentrate
+  - name: manipulate
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you’re in Pact Worlds space, you immediately know which direction to
+      travel in order to reach the Starstone on Absalom Station. If you’re
+      outside the Pact System, you know the direction to the nearest Drift
+      beacon or the Starstone.
+
+
+      Heightened (7th) You can instead know the direction to a familiar
+      location, such as a world or way station you’ve visited.
+    page: 357
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 357

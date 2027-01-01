@@ -1,0 +1,31 @@
+id: spell.jump
+name: Jump
+spell:
+  rank: 1
+  traditions:
+    - tradition.arcane
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: manipulate
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You jump 30 feet in any direction without touching the ground. You must
+      land on a space of solid ground within 30 feet of you, or else you fall
+      after using your next action.
+
+
+      Heightened (3rd) The range becomes touch, the target changes to one
+      touched creature, and the duration becomes 1 minute, allowing the target
+      to jump as described whenever it takes the Leap action.
+    page: 342
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 342

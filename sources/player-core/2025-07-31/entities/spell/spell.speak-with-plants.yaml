@@ -1,0 +1,39 @@
+id: spell.speak-with-plants
+name: Speak with Plants
+spell:
+  rank: 3
+  traditions:
+    - tradition.divine
+    - tradition.occult
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: plant
+  - name: wood
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 1 hour
+
+
+      You can ask questions of and receive answers from plants and fungi, but
+      the spell doesn’t make them more friendly or intelligent than normal. Most
+      normal plants and fungi have a distinctive view of the world around them,
+      so they don’t recognize details about creatures or know anything about the
+      world beyond their immediate vicinity. Cunning plant or fungus monsters
+      are likely to be terse and evasive, while less intelligent ones often make
+      inane comments.
+
+
+      Heightened (4th) The duration is 8 hours.
+    page: 362
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 362

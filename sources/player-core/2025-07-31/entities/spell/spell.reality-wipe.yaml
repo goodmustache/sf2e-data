@@ -1,0 +1,34 @@
+id: spell.reality-wipe
+name: Reality Wipe
+spell:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: focus
+  - name: witchwarper
+rarity: RARITY_UNCOMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You reset reality within your quantum field, purging the area of all forms
+      of data. All written information and computer data in the area is subject
+      to the effects of delete. You attempt to counteract any spell whose area
+      or targets are in your quantum field, as dispel magic. If the counteract
+      attempt succeeds, it prevents only the portion of the spell inside your
+      quantum field (so if the spell also has targets outside your quantum
+      field, or part of its area is beyond your quantum field, those targets or
+      that area are affected normally).
+
+
+      Creatures in your quantum field take 8d6 spirit damage (basic Will save).
+      Creatures who critically fail are stupefied 2 for 1 minute.
+    page: 379
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 379
+automation: AUTOMATION_NONE

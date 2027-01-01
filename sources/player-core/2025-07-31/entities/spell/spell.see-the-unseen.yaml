@@ -1,0 +1,38 @@
+id: spell.see-the-unseen
+name: See the Unseen
+spell:
+  rank: 2
+  traditions:
+    - tradition.arcane
+    - tradition.divine
+    - tradition.occult
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: revelation
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Duration 10 minutes
+
+
+      Your gaze pierces through illusions and finds invisible creatures and
+      spirits. You can see invisible creatures as though they weren’t invisible,
+      although their features are blurred, making them concealed and difficult
+      to identify. You can also see incorporeal creatures, like ghosts, phased
+      through an object from within 10 feet of an object’s surface as blurry
+      shapes seen through those objects. Subtler clues also grant you a +2
+      status bonus to checks you make to disbelieve illusions.
+
+
+      Heightened (5th) This spell has a duration of 8 hours.
+    page: 357
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 357

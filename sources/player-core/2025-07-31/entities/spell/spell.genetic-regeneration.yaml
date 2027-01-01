@@ -1,0 +1,48 @@
+id: spell.genetic-regeneration
+name: Genetic Regeneration
+spell:
+  rank: 4
+  traditions:
+    - tradition.divine
+    - tradition.primal
+  cast:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: concentrate
+  - name: healing
+  - name: manipulate
+  - name: vitality
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range touch; Targets 1 willing creature
+
+
+      Duration sustained up to 1 minute
+
+
+      The target temporarily gains regeneration 7, which restores 7 Hit Points
+      to it at the start of each of its turns. While it has regeneration, the
+      target can’t die from taking damage, and its dying condition can’t
+      increase to a value that would kill it (this stops most creatures’ dying
+      condition at dying 3), though if its wounded value becomes 4 or higher, it
+      stays unconscious until its wounds are treated. If the target takes acid
+      or fire damage, its regeneration deactivates until after the end of its
+      next turn.
+
+
+      Once during the spell’s duration, the creature can forgo healing Hit
+      Points that round to regrow one damaged or ruined organ or reattach a
+      severed body part by spending an Interact action to hold the body part to
+      the area it was severed from.
+
+
+      Heightened (+1) Increase the regeneration value by 2.
+    page: 334
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 334
