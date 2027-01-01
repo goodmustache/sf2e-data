@@ -13,6 +13,7 @@ import { startsWith } from "../extract/entries.ts";
 import {
   clericSpellsIn,
   furtherEntries,
+  isActionOrFeat,
   isTermOf,
   separatorIn,
   separatorsIn,
@@ -961,7 +962,9 @@ const DESCRIBED_ELSEWHERE: ReadonlySet<string> = new Set([
   "heritage",
   "item",
   "movement",
+  "progression",
   "sense",
+  "skill",
   "spell",
   "subclass",
   "tradition",
@@ -978,6 +981,9 @@ function featuresOf(entries: CorpusEntry[]): ReadonlySet<string> {
   allFeatures.set(entries, features);
   return features;
 }
+
+/** The heading of a skill ends in its attribute, such as "Stealth (Dex)". */
+const SKILL_HEADING = / \((?:Str|Dex|Con|Int|Wis|Cha)\)$/i;
 
 const VERSATILE = " (Heritage)";
 
@@ -1061,7 +1067,7 @@ function isAboutArchetype(
   );
 }
 
-/** Whether `entry` prints an entity of `type`, for a class's text one of its features, or for a feat's, a heritage's or an item's what isn't about it. */
+/** Whether `entry` prints an entity of `type`, for a class's text one of its features, or for a feat's, a heritage's, an item's or a skill's what isn't about it. */
 function printsAnother(
   type: string,
   name: string,
@@ -1074,6 +1080,12 @@ function printsAnother(
       entry.type !== undefined || !isAboutHeritages(entry, candidates, entries)
     );
   if (type === "feat") return !isAboutArchetype(entry, candidates, entries);
+  if (type === "skill")
+    return (
+      isActionOrFeat(entry) ||
+      SKILL_HEADING.test(headingsOf(entry).at(-1) ?? "")
+    );
+  if (type === "progression") return entry.type !== undefined;
   if (entry.type !== undefined) return fitsType(entry, type);
   if (type === "item")
     return isAboutOtherItems(entry, name, candidates, entries);
