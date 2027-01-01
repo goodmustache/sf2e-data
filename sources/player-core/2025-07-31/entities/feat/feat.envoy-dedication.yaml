@@ -1,0 +1,97 @@
+id: feat.envoy-dedication
+name: Envoy Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_CHARISMA
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 2
+        - not:
+            term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.envoy
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Charisma +2
+    page: 175
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the envoy directives class feature (see page 104), but do not gain the Lead by Example benefits of the Get ’Em! envoy directive. You become trained in Deception, Diplomacy, or Intimidation plus another skill of your choice. If you were already trained in Deception, Diplomacy, and Intimidation, you instead become trained in an additional skill of your choice. You also become trained in envoy class DC.
+    page: 175
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 175
+effects:
+  - id: envoy-directives
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.envoy-directives
+  - id: envoy-skill
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: envoy-skill
+      prompt: Choose a skill of the envoy
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - skill.deception
+          - skill.diplomacy
+          - skill.intimidation
+  - id: envoy-skill-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: envoy-skill
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: skill
+      prompt: Choose another skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - id: skill-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: skill
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: You’re also trained in the envoy class DC, which isn’t counted here.
+  - id: lead-by-example
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Envoy Dedication: without Really Get Em!, your Get ’Em! has no Lead by Example benefits, so using two actions for it gives neither a Strike nor status bonuses to damage."

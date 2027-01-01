@@ -1,0 +1,163 @@
+id: feat.witchwarper-dedication
+name: Witchwarper Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_INTELLIGENCE
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 2
+        - not:
+            term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Intelligence +2
+    page: 180
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Choose a paradox (page 167). You become trained in the paradox’s skill or, if you were already trained, you become trained in a skill of your choice. You gain the Warp Reality action (page 164), but your quantum field is a 10-foot radius burst.
+
+      You cast spells like a witchwarper. You gain access to the Cast a Spell activity. You gain a spell repertoire with two common cantrips from the spell list associated with your paradox, from the spells granted by your paradox, or any other cantrips of that tradition you learn or discover. You’re trained in the spell attack modifier and spell DC statistics. Your key spellcasting attribute for witchwarper archetype spells is Intelligence, and they are witchwarper spells of your paradox’s tradition. You don’t gain any other abilities from your choice of paradox.
+    page: 180
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      The spellcasting ability from a spellcasting archetype also allows you to use Cast a Spell activations of items (such as spell chips and spell gems).
+
+      All spell slots you gain from spellcasting archetypes are subject to the restrictions within the archetype. For instance, the mystic archetype allows you to pick a connection when you take its dedication feat. If you pick a connection granting divine spells, the archetype then grants you spell slots you can use only to cast divine spells you prepare as a mystic, even if you are a witchwarper with occult spells in your repertoire.
+    page: 174
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 180
+effects:
+  - id: paradox
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: paradox
+      prompt: Choose a paradox
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - subclass.analyst
+          - subclass.anomaly
+          - subclass.gap-influenced
+          - subclass.precog
+  - id: paradox-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: paradox
+  - id: warp-reality
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.warp-reality
+  - id: spellcasting
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: witchwarper-archetype
+      kind: SPELLCASTING_KIND_SPONTANEOUS
+      attribute: ATTRIBUTE_INTELLIGENCE
+  - id: focus
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: witchwarper-archetype-focus
+      kind: SPELLCASTING_KIND_FOCUS
+      attribute: ATTRIBUTE_INTELLIGENCE
+  - id: tradition-arcane
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: paradox
+              value: subclass.analyst
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: paradox
+              value: subclass.anomaly
+    modifySpellcasting:
+      match:
+        entryIds:
+          - witchwarper-archetype
+          - witchwarper-archetype-focus
+      traditionId: tradition.arcane
+  - id: tradition-occult
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: paradox
+              value: subclass.gap-influenced
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: paradox
+              value: subclass.precog
+    modifySpellcasting:
+      match:
+        entryIds:
+          - witchwarper-archetype
+          - witchwarper-archetype-focus
+      traditionId: tradition.occult
+  - id: cantrips
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrips
+      prompt: Pick two cantrips.
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: witchwarper-archetype
+  - id: cantrips-known
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - cantrips
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: quantum-field
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+        key: witchwarper-archetype
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Witchwarper Dedication: the quantum field of your Warp Reality is a 10-foot burst instead of a 20-foot burst, before anything that enlarges it."

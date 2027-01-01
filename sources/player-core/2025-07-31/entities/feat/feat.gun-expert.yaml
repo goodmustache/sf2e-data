@@ -1,0 +1,162 @@
+id: feat.gun-expert
+name: Gun Expert
+feat:
+  level: 12
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.operative-dedication
+        - any:
+            items:
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+                    key: WEAPON_CATEGORY_SIMPLE
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+                    key: WEAPON_CATEGORY_MARTIAL
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+                    key: WEAPON_CATEGORY_ADVANCED
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+                    key: WEAPON_CATEGORY_UNARMED
+                  rank: PROFICIENCY_RANK_EXPERT
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: class.operative
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: feat.solar-manifestation-expert
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Operative Dedication, expert in any kind of weapon or unarmed attack
+    page: 177
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency ranks for simple and martial guns increase to expert.
+    page: 177
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 177
+effects:
+  - id: simple-guns
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_SIMPLE
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial-guns-rank
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.striker
+    choiceSet:
+      id: martial-guns-rank
+      prompt: Choose your rank for martial guns; with Operative Exploit, Gun Expert doesn’t raise it
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: expert
+            label: Raised to expert
+            when:
+              not:
+                all:
+                  items:
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: subclass.striker
+                    - term:
+                        kind: TERM_KIND_HAS_ENTITY
+                        value: feat.operative-exploit
+          - id: not-raised
+            label: Not raised by Gun Expert
+            when:
+              all:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: subclass.striker
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: feat.operative-exploit
+  - id: martial-guns
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - not:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.striker
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: martial-guns-rank
+              value: expert
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_MARTIAL
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: striker-martial-guns
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.operative-exploit
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_MARTIAL
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: While you have Operative Exploit as a Striker, Gun Expert doesn’t raise your proficiency with martial guns. If Gun Expert is the only reason you’re an expert with them, use trained instead.

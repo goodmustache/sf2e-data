@@ -16,6 +16,12 @@ feat:
         - term:
             kind: TERM_KIND_HAS_ENTITY
             value: class.witchwarper
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.basic-mystic-spellcasting
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.basic-witchwarper-spellcasting
 traits:
   - name: human
 rarity: RARITY_COMMON
@@ -40,6 +46,15 @@ automation: AUTOMATION_FULL
 effects:
   - id: tradition-choice
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     choiceSet:
       id: tradition
       prompt: Pick the tradition of the new spell.
@@ -51,6 +66,15 @@ effects:
           classEntry: true
   - id: replaced-choice
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     choiceSet:
       id: replaced
       prompt: Pick the spell of your repertoire that the new one replaces.
@@ -64,6 +88,15 @@ effects:
             classEntry: true
   - id: cantrip-choice
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     choiceSet:
       id: cantrip
       prompt: Pick the new cantrip.
@@ -76,9 +109,265 @@ effects:
           traditionChoice: tradition
   - id: cantrip
     activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.witchwarper
     grantSpells:
       entry:
         classEntry: true
       choiceIds:
         - cantrip
       replacesChoice: replaced
+  - id: spellcasting-choice
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        any:
+          items:
+            - term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: class.mystic
+            - term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: class.witchwarper
+    choiceSet:
+      id: spellcasting
+      prompt: Pick the spellcasting that gains the cantrip.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: mystic
+            label: Mystic archetype
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.basic-mystic-spellcasting
+          - id: witchwarper
+            label: Witchwarper archetype
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.basic-witchwarper-spellcasting
+  - id: tradition-choice-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    choiceSet:
+      id: tradition-mystic
+      prompt: Pick the tradition of the new spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_TRADITION
+        notTraditionOf:
+          entryId: mystic-archetype
+  - id: replaced-choice-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    choiceSet:
+      id: replaced-mystic
+      prompt: Pick the spell of your repertoire that the new one replaces.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          pickedIn:
+            entryId: mystic-archetype
+  - id: cantrip-choice-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    choiceSet:
+      id: cantrip-mystic
+      prompt: Pick the new cantrip.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          traditionChoice: tradition-mystic
+  - id: cantrip-mystic
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: mystic
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - cantrip-mystic
+      replacesChoice: replaced-mystic
+  - id: tradition-choice-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    choiceSet:
+      id: tradition-witchwarper
+      prompt: Pick the tradition of the new spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_TRADITION
+        notTraditionOf:
+          entryId: witchwarper-archetype
+  - id: replaced-choice-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    choiceSet:
+      id: replaced-witchwarper
+      prompt: Pick the spell of your repertoire that the new one replaces.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          pickedIn:
+            entryId: witchwarper-archetype
+  - id: cantrip-choice-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    choiceSet:
+      id: cantrip-witchwarper
+      prompt: Pick the new cantrip.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          traditionChoice: tradition-witchwarper
+  - id: cantrip-witchwarper
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.mystic
+                  - term:
+                      kind: TERM_KIND_HAS_ENTITY
+                      value: class.witchwarper
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: spellcasting
+              value: witchwarper
+    grantSpells:
+      entry:
+        entryId: witchwarper-archetype
+      choiceIds:
+        - cantrip-witchwarper
+      replacesChoice: replaced-witchwarper

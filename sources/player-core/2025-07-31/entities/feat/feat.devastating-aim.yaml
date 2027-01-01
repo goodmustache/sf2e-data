@@ -39,9 +39,14 @@ effects:
           - term:
               kind: TERM_KIND_HAS_ENTITY
               value: subclass.striker
-          - term:
-              kind: TERM_KIND_HAS_ENTITY
-              value: class.operative
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.operative
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.operative-exploit
     note:
       selector:
         target: SELECTOR_TARGET_STRIKE_DAMAGE
@@ -63,9 +68,14 @@ effects:
           - term:
               kind: TERM_KIND_HAS_ENTITY
               value: subclass.striker
-          - term:
-              kind: TERM_KIND_HAS_ENTITY
-              value: class.operative
+          - any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.operative
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: feat.operative-exploit
     note:
       selector:
         target: SELECTOR_TARGET_STRIKE_DAMAGE

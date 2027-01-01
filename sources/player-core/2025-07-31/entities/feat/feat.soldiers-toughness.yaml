@@ -1,0 +1,42 @@
+id: feat.soldiers-toughness
+name: Soldier’s Toughness
+feat:
+  level: 12
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.soldier-dedication
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SAVE
+              key: fortitude
+            rank: PROFICIENCY_RANK_EXPERT
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Soldier Dedication, expert in Fortitude saves.
+    page: 179
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank in Fortitude saves increases to master.
+    page: 179
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 179
+effects:
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE

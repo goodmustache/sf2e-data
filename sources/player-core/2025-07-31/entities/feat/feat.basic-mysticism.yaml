@@ -1,0 +1,44 @@
+id: feat.basic-mysticism
+name: Basic Mysticism
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.mystic-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Mystic Dedication
+    page: 176
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a 1st- or 2nd-level mystic feat.
+    page: 176
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 176
+effects:
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: feat
+      prompt: Choose a mystic feat
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - mystic
+        traitsMatch: TRAITS_MATCH_ANY
+        maxLevel:
+          constant: 2
+  - id: feat-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: feat

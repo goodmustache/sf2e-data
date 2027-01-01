@@ -55,6 +55,14 @@ effects:
       deitySpells: true
       signature: true
       onSpellList: true
+  - id: spells-archetype
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      deitySpells: true
+      signature: true
+      onSpellList: true
   - id: sanctification
     activation: ACTIVATION_PASSIVE
     grantSanctification: {}

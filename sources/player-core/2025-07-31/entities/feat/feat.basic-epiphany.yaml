@@ -1,0 +1,81 @@
+id: feat.basic-epiphany
+name: Basic Epiphany
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.mystic-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Mystic Dedication
+    page: 176
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain your connection’s initial epiphany spell. If you don’t already have one, you also gain a focus pool of 1 Focus Point, which you can Refocus by reflecting on your connection.
+    page: 176
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 176
+effects:
+  - id: focus-akashic
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.akashic
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.akashic-fount
+  - id: focus-elemental
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.elemental
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.elemental-weapon
+  - id: focus-healing
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.healing
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.infusion
+  - id: focus-rhythm
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.rhythm
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.anthem
+  - id: focus-shadow
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.shadow
+    grantSpells:
+      entry:
+        entryId: mystic-archetype-focus
+      spells:
+        - spellId: spell.shadow-snap

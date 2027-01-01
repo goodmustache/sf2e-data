@@ -1,0 +1,53 @@
+id: feat.advanced-leadership
+name: Advanced Leadership
+feat:
+  level: 6
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.basic-leadership
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Basic Leadership
+    page: 175
+  repeatable: true
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain one envoy feat. For the purpose of meeting its prerequisites, your envoy level is equal to half your character level.
+
+      Special You can select this feat more than once. Each time you select it, you gain another envoy feat.
+    page: 175
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 175
+effects:
+  - id: feat
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: feat
+      prompt: Choose an envoy feat
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - envoy
+        traitsMatch: TRAITS_MATCH_ANY
+        maxLevel:
+          op:
+            operator: OPERATOR_DIV_FLOOR
+            args:
+              - ref:
+                  kind: REF_KIND_LEVEL
+              - constant: 2
+  - id: feat-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: feat

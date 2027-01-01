@@ -1,0 +1,54 @@
+id: feat.operative-resiliency
+name: Operative Resiliency
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.operative-dedication
+        - not:
+            any:
+              items:
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.envoy
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.operative
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.witchwarper
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.solarian
+                - term:
+                    kind: TERM_KIND_HAS_ENTITY
+                    value: class.soldier
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Operative Dedication, class granting no more Hit Points per level than 6 + your Constitution
+    page: 177
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain 3 additional Hit Points for each operative archetype class feat you have. As you continue selecting operative archetype class feats, you continue to gain additional Hit Points in this way.
+    page: 177
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 177
+effects:
+  - id: hit-points
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Operative Resiliency: 3 additional Hit Points for each operative archetype class feat you have. They aren’t counted here."

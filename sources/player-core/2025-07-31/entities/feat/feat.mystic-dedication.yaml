@@ -1,0 +1,373 @@
+id: feat.mystic-dedication
+name: Mystic Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    all:
+      items:
+        - compare:
+            lhs:
+              ref:
+                kind: REF_KIND_ATTRIBUTE_MODIFIER
+                attribute: ATTRIBUTE_WISDOM
+            op: COMPARE_OP_GE
+            rhs:
+              constant: 2
+        - not:
+            term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.mystic
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Wisdom +2
+    page: 176
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Choose a connection (see page 119). You become trained in the connection’s skill or, if you were already trained, you become trained in a skill of your choice. You don’t gain any other abilities from your choice of connection. You gain the mystic bond class feature (see page 116).
+
+      You cast spells like a mystic and gain the Cast a Spell activity. You gain a spell repertoire with two common cantrips from the spell list granted by your connection, from the spells granted by your connection, or any other cantrips of that tradition you learn or discover. You’re trained in the spell attack modifier and spell DC statistics. Your key spellcasting attribute for mystic archetype spells is Wisdom, and they are mystic spells of your connection’s tradition.
+    page: 176
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      The spellcasting ability from a spellcasting archetype also allows you to use Cast a Spell activations of items (such as spell chips and spell gems).
+
+      All spell slots you gain from spellcasting archetypes are subject to the restrictions within the archetype. For instance, the mystic archetype allows you to pick a connection when you take its dedication feat. If you pick a connection granting divine spells, the archetype then grants you spell slots you can use only to cast divine spells you prepare as a mystic, even if you are a witchwarper with occult spells in your repertoire.
+    page: 174
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 176
+effects:
+  - id: connection
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: connection
+      prompt: Choose a connection
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - subclass.akashic
+          - subclass.elemental
+          - subclass.healing
+          - subclass.rhythm
+          - subclass.shadow
+  - id: connection-grant
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: connection
+  - id: mystic-bond
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.mystic-bond
+  - id: spellcasting
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: mystic-archetype
+      kind: SPELLCASTING_KIND_SPONTANEOUS
+      attribute: ATTRIBUTE_WISDOM
+  - id: focus
+    activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: mystic-archetype-focus
+      kind: SPELLCASTING_KIND_FOCUS
+      attribute: ATTRIBUTE_WISDOM
+  - id: tradition-occult
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: connection
+        value: subclass.akashic
+    modifySpellcasting:
+      match:
+        entryIds:
+          - mystic-archetype
+          - mystic-archetype-focus
+      traditionId: tradition.occult
+  - id: tradition-primal
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.rhythm
+    modifySpellcasting:
+      match:
+        entryIds:
+          - mystic-archetype
+          - mystic-archetype-focus
+      traditionId: tradition.primal
+  - id: tradition-divine
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.healing
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.shadow
+    modifySpellcasting:
+      match:
+        entryIds:
+          - mystic-archetype
+          - mystic-archetype-focus
+      traditionId: tradition.divine
+  - id: cantrip-source
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.akashic
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.elemental
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.rhythm
+          - term:
+              kind: TERM_KIND_CHOICE_EQUALS
+              choiceId: connection
+              value: subclass.shadow
+    choiceSet:
+      id: cantrip-source
+      prompt: Choose where your two cantrips come from
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: tradition
+            label: Two common cantrips of your connection’s tradition
+          - id: scan-environment
+            label: One of them and Scan Environment (Akashic)
+            when:
+              term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: connection
+                value: subclass.akashic
+          - id: recharge-weapon
+            label: One of them and Recharge Weapon (Elemental)
+            when:
+              term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: connection
+                value: subclass.elemental
+          - id: summon-instrument
+            label: One of them and Summon Instrument (Rhythm)
+            when:
+              term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: connection
+                value: subclass.rhythm
+          - id: figment
+            label: One of them and Figment (Shadow)
+            when:
+              term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: connection
+                value: subclass.shadow
+  - id: cantrip-scan-environment
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: cantrip-source
+        value: scan-environment
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.scan-environment
+  - id: cantrip-recharge-weapon
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: cantrip-source
+        value: recharge-weapon
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.recharge-weapon
+  - id: cantrip-summon-instrument
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: cantrip-source
+        value: summon-instrument
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.summon-instrument
+  - id: cantrip-figment
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: cantrip-source
+        value: figment
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.figment
+  - id: cantrips
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        any:
+          items:
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: scan-environment
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: recharge-weapon
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: summon-instrument
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: figment
+    choiceSet:
+      id: cantrips
+      prompt: Pick two cantrips.
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: mystic-archetype
+  - id: cantrips-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        any:
+          items:
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: scan-environment
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: recharge-weapon
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: summon-instrument
+            - term:
+                kind: TERM_KIND_CHOICE_OPTION
+                choiceId: cantrip-source
+                value: figment
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - cantrips
+  - id: cantrip
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: scan-environment
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: recharge-weapon
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: summon-instrument
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: figment
+    choiceSet:
+      id: cantrip
+      prompt: Pick one cantrip.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        rarity: RARITY_COMMON
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: mystic-archetype
+  - id: cantrip-known
+    activation: ACTIVATION_PASSIVE
+    when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: scan-environment
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: recharge-weapon
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: summon-instrument
+          - term:
+              kind: TERM_KIND_CHOICE_OPTION
+              choiceId: cantrip-source
+              value: figment
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      choiceIds:
+        - cantrip
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE

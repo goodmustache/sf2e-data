@@ -61,6 +61,19 @@ effects:
       spells:
         - spellId: spell.instant-virus
       signature: true
+  - id: instant-virus-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: instant-virus
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.instant-virus
+      signature: true
   - id: mending
     when:
       term:
@@ -71,6 +84,19 @@ effects:
     grantSpells:
       entry:
         entryId: mystic
+      spells:
+        - spellId: spell.mending
+      signature: true
+  - id: mending-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: mending
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
       spells:
         - spellId: spell.mending
       signature: true
@@ -87,6 +113,19 @@ effects:
       spells:
         - spellId: spell.summon-construct
       signature: true
+  - id: summon-construct-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-construct
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
+      spells:
+        - spellId: spell.summon-construct
+      signature: true
   - id: summon-robot
     when:
       term:
@@ -97,6 +136,19 @@ effects:
     grantSpells:
       entry:
         entryId: mystic
+      spells:
+        - spellId: spell.summon-robot
+      signature: true
+  - id: summon-robot-archetype
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-robot
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-archetype
       spells:
         - spellId: spell.summon-robot
       signature: true

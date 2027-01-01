@@ -1,0 +1,70 @@
+id: feat.mission-briefing
+name: Mission Briefing
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.starfinder-field-agent-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Starfinder Field Agent Dedication
+    page: 181
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are trained in Mission Lore, a special Lore skill that can be used only to Recall Knowledge, but on any topic related to an assignment, mission, or quest performed on behalf of another individual or organization. If you fail a check to Recall Knowledge with Mission Lore, you get the effects of the Dubious Knowledge skill feat unless the question was already answered during a mission briefing. If you have legendary proficiency in Society, you gain expert proficiency in Mission Lore, but you can’t increase your proficiency rank in Mission Lore by any other means.
+    page: 181
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 181
+effects:
+  - id: lore
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: lore
+      prompt: Lore skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      loreTopics:
+        - Mission
+      explicit:
+        ids:
+          - skill.lore
+  - id: mission-lore
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: mission-lore-expert
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.society
+        rank: PROFICIENCY_RANK_LEGENDARY
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: lore
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: mission-lore-use
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Unless another feat says otherwise, Mission Briefing lets you use Mission Lore only to Recall Knowledge about an assignment, mission, or quest you perform for someone else. If you fail, you get the effects of Dubious Knowledge unless the mission briefing already answered the question. You’re trained in Mission Lore, or an expert if you’re legendary in Society; nothing else can increase that rank.

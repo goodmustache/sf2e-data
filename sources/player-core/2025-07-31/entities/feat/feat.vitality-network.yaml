@@ -1,0 +1,59 @@
+id: feat.vitality-network
+name: Vitality Network
+feat:
+  level: 4
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.mystic-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Mystic Dedication
+    page: 176
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a vitality network with 10 Hit Points and can use Transfer Vitality to transfer up to 10 HP. Increase the maximum capacity of your vitality network by 10 at 10th, 15th, and 20th-level. Increase the amount you can transfer by 5 at 5th, 10th, 15th, and 20th-level.
+    page: 176
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 176
+effects:
+  - id: vitality-network
+    activation: ACTIVATION_PASSIVE
+    resource:
+      id: vitality-network
+      max:
+        levelTable:
+          entries:
+            - minLevel: 1
+              value:
+                constant: 10
+            - minLevel: 10
+              value:
+                constant: 20
+            - minLevel: 15
+              value:
+                constant: 30
+            - minLevel: 20
+              value:
+                constant: 40
+      recharge: RECHARGE_TEN_MINUTES
+  - id: transfer-vitality
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.transfer-vitality
+  - id: transfer-vitality-amount
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+        key: mystic-archetype
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Vitality Network: your Transfer Vitality transfers up to 10 Hit Points, 15 from 5th level, 20 from 10th, 25 from 15th and 30 at 20th. These amounts replace those on its card."

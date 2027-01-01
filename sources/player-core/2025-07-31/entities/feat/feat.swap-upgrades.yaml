@@ -1,0 +1,36 @@
+id: feat.swap-upgrades
+name: Swap Upgrades
+feat:
+  level: 10
+  category: FEAT_CATEGORY_ARCHETYPE
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 181
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are holding a repair kit, or you are wearing it and have a hand free.
+    page: 181
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.starfinder-field-agent-dedication
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Starfinder Field Agent Dedication
+    page: 181
+traits:
+  - name: archetype
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You draw and Install an Upgrade into a wielded weapon or worn armor. You can uninstall and stow an upgrade as part of this activity. If you have master proficiency in Crafting, you can Install two upgrades.
+    page: 181
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 181

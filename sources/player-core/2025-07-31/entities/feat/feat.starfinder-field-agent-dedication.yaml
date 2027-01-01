@@ -1,0 +1,54 @@
+id: feat.starfinder-field-agent-dedication
+name: Starfinder Field Agent Dedication
+feat:
+  level: 2
+  category: FEAT_CATEGORY_ARCHETYPE
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: member of the Starfinder Society, trained in Society
+    page: 181
+traits:
+  - name: archetype
+  - name: dedication
+  - name: multiclass
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You become an expert in Society. You gain the Additional Lore feat for Starfinder Lore; if you were already trained in Starfinder Lore, you also become trained in a Lore skill of your choice.
+
+      Special You can take this feat if you have the xenoarchaeologist archetype dedication feat (Starfinder Galaxy Guide) even if you haven’t taken two additional xenoarchaeologist feats. Xenoarchaeologist archetype feats count as Starfinder field agent feats, and vice-versa, for purposes of completing the archetypes.
+    page: 181
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "Additional Feats: 4th Danger Awareness (page 132)"
+    page: 181
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 181
+effects:
+  - id: society
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: additional-lore
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.additional-lore
+      presets:
+        - choiceId: lore-topic
+          picks:
+            picks:
+              - lore: Starfinder
