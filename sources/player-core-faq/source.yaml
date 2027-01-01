@@ -1,0 +1,21 @@
+# The FAQ prints no credit line. It carries the printed lines of the book it amends.
+id: player-core-faq
+title: Starfinder 2nd Edition Player Core FAQ
+kind: SOURCE_KIND_FAQ
+amends: player-core
+publisher: Paizo Inc.
+homepageUrl: https://paizo.com/starfinder/faq
+# The page prints no license notice. ORC is assumed from Player Core, the book it amends.
+license: LICENSE_ORC
+attribution: >-
+  Starfinder Player Core © 2025 Paizo Inc., Authors: Jessica Catalan, Thurston Hillman,
+  Jenny Jarzabski, Mike Kimmel, and Dustin Knight
+trademarkNotice: >-
+  Starfinder Player Core © 2025, Paizo Inc. Paizo, the Paizo golem, Pathfinder, Starfinder,
+  and other trademarks owned by Paizo are property of Paizo Inc. All rights reserved.
+authors:
+  - Jessica Catalan
+  - Thurston Hillman
+  - Jenny Jarzabski
+  - Mike Kimmel
+  - Dustin Knight
