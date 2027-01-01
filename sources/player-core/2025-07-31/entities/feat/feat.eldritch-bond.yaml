@@ -1,0 +1,33 @@
+id: feat.eldritch-bond
+name: Eldritch Bond
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.akashic
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: connection with occult spellcasting
+    page: 122
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the eldritch bond epiphany spell (page 377).
+    page: 122
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 122
+automation: AUTOMATION_FULL
+effects:
+  - id: epiphany
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.eldritch-bond

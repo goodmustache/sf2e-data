@@ -1,0 +1,50 @@
+id: feat.cosmic-infusion
+name: Cosmic Infusion
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: attuned
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      When you deal fire damage or persistent fire damage due to being photon-attuned, you can instead choose to deal vitality damage or persistent vitality damage, which damages creatures with void healing, such as undead.
+
+      While graviton-attuned, Strikes with your solar weapon cause the target to count all squares within 10 feet as difficult terrain, rather than just adjacent squares.
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144
+effects:
+  - id: vitality-flare
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Cosmic Infusion: fire damage and persistent fire damage that you deal with your solar flare because you’re photon-attuned can be vitality damage and persistent vitality damage instead."
+  - id: vitality-weapon
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-weapon
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Cosmic Infusion: fire damage and persistent fire damage that you deal with your solar weapon because you’re photon-attuned can be vitality damage and persistent vitality damage instead."
+  - id: terrain
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-weapon
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Cosmic Infusion: the difficult terrain that a hit with your solar weapon causes while you’re graviton-attuned includes all squares within 10 feet of the target, not only adjacent squares."

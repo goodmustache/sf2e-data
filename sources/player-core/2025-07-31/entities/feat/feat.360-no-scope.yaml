@@ -1,0 +1,32 @@
+id: feat.360-no-scope
+name: 360 No Scope
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Parkour. You can Aim and then make a ranged Strike with the gun you’re wielding during this movement, including when you’re falling.
+    page: 136
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.parkour
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Parkour
+    page: 136
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a gun.
+    page: 136

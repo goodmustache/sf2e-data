@@ -1,0 +1,17 @@
+id: feat.bullet-typhoon
+name: Bullet Typhoon
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use the Area Fire or Auto-Fire attacks as a single action. However, you can never make more than two such attacks in the same round.
+    page: 161
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 161

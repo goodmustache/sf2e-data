@@ -1,0 +1,284 @@
+id: class-feature.spell-repertoire-witchwarper
+name: Spell Repertoire
+classFeature:
+  classId: class.witchwarper
+  level: 1
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The collection of spells you can cast is called your spell repertoire. At
+      1st level, you learn two 1st-rank spells of your choice and four cantrips
+      of your choice as well as an additional spell and cantrip from your
+      paradox. You choose these from the common spells from the tradition
+      corresponding to your paradox. You can cast any spell in your spell
+      repertoire by using a spell slot of an appropriate spell rank.
+
+
+      You add to this spell repertoire as you increase in level. Each time you
+      get a spell slot (see Witchwarper Spells per Day on page 167), you add a
+      spell to your spell repertoire of the same rank. At 2nd level, select
+      another 1st-rank spell; at 3rd level, you gain a new spell from your
+      paradox and two other 2nd-rank spells, and so on. When you add spells, you
+      might add a higher-rank version of a spell you already have, so you can
+      cast a heightened version of that spell.
+
+
+      Though you gain them at the same rate, your spell slots and the spells in
+      your spell repertoire are separate. If a feat or other ability adds a
+      spell to your spell repertoire, it wouldn’t give you another spell slot,
+      and vice versa.
+    page: 165
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      **Swapping Spells in Your Repertoire**
+
+
+      As you gain new spells in your repertoire, you might want to replace some
+      of the spells you previously learned. Each time you gain a level and learn
+      new spells, you can swap out one of your old spells for a different spell
+      of the same rank. This spell can be a cantrip, but you can’t swap out
+      spells gained from your paradox. You can also swap out spells by
+      retraining during downtime.
+    page: 165
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 165
+automation: AUTOMATION_FULL
+effects:
+  - id: cantrips
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: cantrips
+      prompt: Pick four cantrips.
+      count:
+        constant: 4
+      filter:
+        kind: ENTITY_KIND_SPELL
+        spell:
+          cantrip: true
+          traditionOf:
+            entryId: witchwarper
+  - id: rank-1
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-1
+      prompt: Pick your 1st-rank spells.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 1
+              value:
+                constant: 2
+            - minLevel: 2
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 1
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+  - id: rank-2
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-2
+      prompt: Pick your 2nd-rank spells, or lower-rank spells at 2nd rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 3
+              value:
+                constant: 2
+            - minLevel: 4
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 2
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-3
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-3
+      prompt: Pick your 3rd-rank spells, or lower-rank spells at 3rd rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 5
+              value:
+                constant: 2
+            - minLevel: 6
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 3
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-4
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-4
+      prompt: Pick your 4th-rank spells, or lower-rank spells at 4th rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 7
+              value:
+                constant: 2
+            - minLevel: 8
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 4
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-5
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-5
+      prompt: Pick your 5th-rank spells, or lower-rank spells at 5th rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 9
+              value:
+                constant: 2
+            - minLevel: 10
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 5
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-6
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-6
+      prompt: Pick your 6th-rank spells, or lower-rank spells at 6th rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 11
+              value:
+                constant: 2
+            - minLevel: 12
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 6
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-7
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-7
+      prompt: Pick your 7th-rank spells, or lower-rank spells at 7th rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 13
+              value:
+                constant: 2
+            - minLevel: 14
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 7
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-8
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-8
+      prompt: Pick your 8th-rank spells, or lower-rank spells at 8th rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 15
+              value:
+                constant: 2
+            - minLevel: 16
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 8
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: rank-9
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-9
+      prompt: Pick your 9th-rank spells, or lower-rank spells at 9th rank.
+      count:
+        levelTable:
+          entries:
+            - minLevel: 17
+              value:
+                constant: 2
+            - minLevel: 18
+              value:
+                constant: 3
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 9
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: repertoire
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      choiceIds:
+        - cantrips
+        - rank-1
+        - rank-2
+        - rank-3
+        - rank-4
+        - rank-5
+        - rank-6
+        - rank-7
+        - rank-8
+        - rank-9

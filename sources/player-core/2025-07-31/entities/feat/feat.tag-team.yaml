@@ -1,0 +1,23 @@
+id: feat.tag-team
+name: Tag Team
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The target of your Get ’Em! is critically hit by an ally’s attack or critically fails a Reflex save against an ally’s attack or spell.
+    page: 112
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a Strike against the triggering creature. If it’s a ranged Strike, it must be in your weapon’s first range increment. This Strike doesn’t count toward your multiple attack penalty, and your multiple attack penalty doesn’t apply to this Strike.
+    page: 112
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 112

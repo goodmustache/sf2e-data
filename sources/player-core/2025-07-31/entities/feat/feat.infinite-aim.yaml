@@ -1,0 +1,17 @@
+id: feat.infinite-aim
+name: Infinite Aim
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 137
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can Aim as a free action.
+    page: 137
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS

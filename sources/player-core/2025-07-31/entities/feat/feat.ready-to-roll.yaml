@@ -1,0 +1,23 @@
+id: feat.ready-to-roll
+name: Ready to Roll
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You roll initiative.
+    page: 112
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Issue a 1-action directive.
+    page: 112
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 112

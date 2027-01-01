@@ -1,0 +1,34 @@
+id: feat.punitive-strike
+name: Punitive Strike
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature within your reach uses a manipulate action, makes a ranged Strike, uses a move action, or leaves a square during a move action it’s using.
+    page: 158
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your foe’s momentary lapse in defense gives you an opening Make a melee Strike against the triggering creature, ignoring the unwieldy trait on any weapons you’re wielding for this Strike. This Strike doesn’t count toward your multiple attack penalty, and your multiple attack penalty doesn’t apply to this Strike.
+    page: 158
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 158
+effects:
+  - id: multiple-attack-penalty
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_MELEE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: The Strike of Punitive Strike has no multiple attack penalty and doesn’t count toward it.

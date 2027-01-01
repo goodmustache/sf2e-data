@@ -1,0 +1,31 @@
+id: class-feature.umbral-stride
+name: Umbral Stride
+classFeature:
+  classId: class.mystic
+  level: 19
+traits:
+  - name: divine
+  - name: shadow
+  - name: teleportation
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 121
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Frequency once per round
+
+
+      Requirements You’re in dim light or darkness.
+
+
+      You can move between shadows as though you were taking a normal step. You
+      teleport up to 30 feet. The destination must be in dim light or darkness
+      and must be within your line of sight and line of effect.
+    page: 121
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 121
+automation: AUTOMATION_NONE

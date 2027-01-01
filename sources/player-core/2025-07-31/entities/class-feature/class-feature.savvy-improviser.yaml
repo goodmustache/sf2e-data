@@ -1,0 +1,59 @@
+id: class-feature.savvy-improviser
+name: Savvy Improviser
+classFeature:
+  classId: class.envoy
+  level: 11
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use Improvised Mastery twice per day. Additionally, the first time per day when you roll a natural 1 on a Deception, Diplomacy, or Intimidation check, you don’t automatically reduce your degree of success (you get a critical failure only if your result is 10 lower than the DC).
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: skills
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 15
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Improvised Mastery: twice per day, use master proficiency for a check with a skill in which you aren’t a master."
+  - id: deception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Savvy Improviser: the first natural 1 each day on a Deception, Diplomacy or Intimidation check doesn’t reduce your degree of success."
+  - id: diplomacy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Savvy Improviser: the first natural 1 each day on a Deception, Diplomacy or Intimidation check doesn’t reduce your degree of success."
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Savvy Improviser: the first natural 1 each day on a Deception, Diplomacy or Intimidation check doesn’t reduce your degree of success."

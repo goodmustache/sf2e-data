@@ -1,0 +1,35 @@
+id: feat.transcended-existence
+name: Transcended Existence
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: class-feature.transcendence
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: transcendence
+    page: 125
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain an additional 10th-rank spell slot.
+    page: 125
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 125
+automation: AUTOMATION_FULL
+effects:
+  - id: slot
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      slots:
+        - rank: 10
+          count:
+            constant: 1

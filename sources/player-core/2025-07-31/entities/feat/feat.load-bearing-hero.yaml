@@ -1,0 +1,42 @@
+id: feat.load-bearing-hero
+name: Load-Bearing Hero
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You and one adjacent ally attempt a Reflex or Fortitude save against the same effect.
+    page: 160
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The result of your save becomes one degree worse, but the result of your ally’s save becomes one degree higher.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160
+effects:
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: If you use Load-Bearing Hero, the result of your save is one degree worse, and the result of your ally’s save is one degree better.
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: If you use Load-Bearing Hero, the result of your save is one degree worse, and the result of your ally’s save is one degree better.

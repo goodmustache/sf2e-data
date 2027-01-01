@@ -1,0 +1,41 @@
+id: class-feature.operatives-specialization
+name: Operative’s Specialization
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 128
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Choose an operative’s specialization. This specialization grants you training in one skill, a skill feat for that skill, and an exploit. At 9th level, you gain the enhanced exploit granted by your specialization.
+    page: 128
+classFeature:
+  classId: class.operative
+  level: 1
+effects:
+  - id: martial-guns
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - not:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: subclass.striker
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_MARTIAL
+          traits:
+            - name: analog
+            - name: tech
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_RANGED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

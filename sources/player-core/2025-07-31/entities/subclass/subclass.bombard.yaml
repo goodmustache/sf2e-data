@@ -1,0 +1,24 @@
+id: subclass.bombard
+name: Bombard
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 153
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you attack with an area weapon, you can select a number of allies within the area equal to half your Constitution modifier. The selected allies are unaffected by the attack. In addition, enemies who succeed (but not critically succeed) on their save against an area attack you make are still suppressed until the start of your next turn.
+    page: 153
+subclass:
+  classId: class.soldier
+  subclassKind: fighting-style
+effects:
+  - id: area-attack
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Bombard: when you attack with an area weapon, you can select a number of allies in the area equal to half your Constitution modifier; they are unaffected. An enemy that succeeds, but doesn’t critically succeed, on its save against your area attack is still suppressed until the start of your next turn."

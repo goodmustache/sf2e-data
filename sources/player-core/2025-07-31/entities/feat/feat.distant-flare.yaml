@@ -1,0 +1,26 @@
+id: feat.distant-flare
+name: Distant Flare
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: solarian
+  - name: manifestation
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Increase the range increment of your solar flare by 15 feet.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143
+effects:
+  - id: range
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        itemIds:
+          - item.solar-flare
+      rangeBonus: 15

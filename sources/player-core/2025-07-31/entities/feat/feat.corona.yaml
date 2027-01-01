@@ -1,0 +1,26 @@
+id: feat.corona
+name: Corona
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You unleash a corona of stellar energy in a 10-foot emanation, which lasts until the end of your next turn. You can Sustain your Corona for up to 1 minute. If your attunement changes, your Corona’s attunement effect changes to match. While graviton-attuned, your Corona has the darkness trait. While photon-attuned, your Corona has the light trait.
+
+      Graviton-Attuned Your Corona is darkness that prevents light from penetrating the area. This acts as a darkness spell with a spell rank equal to half your level.
+
+      Photon-Attuned Your Corona is solar light that sheds bright light in the area (and dim light for the next 20 feet). While within your Corona’s bright light, invisible creatures become concealed, and creatures already concealed are no longer concealed.
+    page: 146
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 146

@@ -1,0 +1,23 @@
+id: class-feature.anchor
+name: Anchor
+classFeature:
+  classId: class.witchwarper
+  level: 1
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      At 1st level, select an anchor. The anchors presented in this book are
+      found on page 168.
+    page: 164
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You select your anchor at 1st level. Your anchor grants you a benefit
+      and an anchoring effect that occurs when you Sustain your quantum field,
+      including abilities with the anchoring trait.
+    page: 168
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 164
+automation: AUTOMATION_NONE

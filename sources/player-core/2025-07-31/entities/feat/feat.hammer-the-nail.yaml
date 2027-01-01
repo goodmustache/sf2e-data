@@ -1,0 +1,25 @@
+id: feat.hammer-the-nail
+name: Hammer the Nail
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.shoving-shot
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Shoving Shot
+    page: 160
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Increase the distance creatures are pushed by your Shoving Shot to 5 feet on a success, 10 feet on a failure, and 20 feet on a critical failure. In addition, on a critical failure, the target is also knocked prone.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160

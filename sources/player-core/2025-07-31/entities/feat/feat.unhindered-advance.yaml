@@ -1,0 +1,25 @@
+id: feat.unhindered-advance
+name: Unhindered Advance
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 134
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you use Tactical Advance, you ignore difficult terrain and greater difficult terrain.
+    page: 134
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.tactical-advance
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Tactical Advance
+    page: 134

@@ -1,0 +1,37 @@
+id: feat.bond-spell
+name: Bond Spell
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An ally within 30 feet Casts a Spell.
+    page: 124
+traits:
+  - name: mystic
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You pulse energy through your bond as your ally casts a spell, empowering
+      their spell in one of the following ways.
+
+
+      - If their spell deals damage or heals Hit Points and doesn’t have a
+      duration, you grant that spell a status bonus to damage or healing equal
+      to its rank.
+
+      - If their spell doesn’t have a spellshape effect applied to it, apply the
+      effects of any one spellshape feat you know to the spell. The spellshape
+      feat must be one that can be applied to the triggering spell, and you must
+      be able to use it (for instance, if the spellshape feat is usable only a
+      limited number of times per day).
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

@@ -1,0 +1,57 @@
+id: item.quasar
+name: Quasar
+item:
+  level: 13
+  price:
+    credits: 30000
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_ORBITAL_CRYSTAL
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+traits:
+  - name: magical
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Attacks with this weapon are a critical hit on a 19 on the die as long
+      as that result is a success. This property has no effect on a 19 if the
+      result would be a failure.
+    page: 277
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A solarian can add a solarian crystal to their solar weapon or solar
+      flare by spending an Interact action, and it remains until they remove it
+      with another Interact action. A solarian’s solar weapon and solar flare
+      can have one weapon potency and one striking crystal each, plus a number
+      of orbital crystals equal to the value of the weapon potency crystal
+      they’re using with their weapon or flare.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If a solarian uses multiple orbital crystals of the same type, only
+      the highest-level one applies.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 277
+effects:
+  - id: critical-range
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          With the solar weapon or solar flare that holds the quasar crystal, a
+          19 on the die is a critical hit if the result is a success.

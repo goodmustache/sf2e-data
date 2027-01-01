@@ -1,0 +1,39 @@
+id: feat.warp-wounds
+name: Warp Wounds
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.anomaly
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: anomaly paradox
+    page: 171
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy damages you.
+    page: 171
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy or willing ally is in your quantum field.
+    page: 171
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain resistance to all damage against the triggering attack equal
+      to half your level, and one enemy or willing ally in your quantum field
+      takes damage of the same type equal to the amount of damage prevented this
+      way, with a basic Fortitude save against your class DC.
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

@@ -1,0 +1,25 @@
+id: feat.secondary-directive
+name: Secondary Directive
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your last action this turn was issuing a 2-action directive.
+    page: 112
+traits:
+  - name: envoy
+  - name: flourish
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a Strike. If the Strike hits, the target is affected by a 1-action Get ’Em.
+    page: 112
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 112

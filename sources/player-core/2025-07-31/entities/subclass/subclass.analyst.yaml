@@ -1,0 +1,76 @@
+id: subclass.analyst
+name: Analyst
+subclass:
+  classId: class.witchwarper
+  subclassKind: paradox
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "Quantum Field When you Seek or Recall Knowledge, you can apply
+      the result against two related creatures, hazards, unattended objects, and
+      effects in your quantum field. Whenever you Sustain your quantum field,
+      you can Seek or Recall Knowledge against a target in your quantum field as
+      a free action."
+    page: 168
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 167
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    modifySpellcasting:
+      match:
+        entryIds:
+          - witchwarper
+          - witchwarper-focus
+      traditionId: tradition.arcane
+  - id: spells
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      spells:
+        - spellId: spell.analyze-target
+        - spellId: spell.sure-strike
+          rank: 1
+        - spellId: spell.sift-the-sphere
+          rank: 2
+        - spellId: spell.hypercognition
+          rank: 3
+        - spellId: spell.translocate
+          rank: 4
+        - spellId: spell.subjective-reality
+          rank: 5
+        - spellId: spell.truesight
+          rank: 6
+        - spellId: spell.retrocognition
+          rank: 7
+        - spellId: spell.disappearance
+          rank: 8
+        - spellId: spell.foresight
+          rank: 9
+  - id: initial-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.warp-probability

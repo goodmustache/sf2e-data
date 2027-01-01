@@ -1,0 +1,113 @@
+id: item.photon
+name: Photon
+item:
+  level: 7
+  price:
+    credits: 3600
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_ORBITAL_CRYSTAL
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 7
+      price:
+        credits: 3600
+    - grade: ITEM_GRADE_TACTICAL
+      level: 14
+      price:
+        credits: 45000
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_TOGGLED
+          label: Photon-Attuned
+          toggleId: photon-attuned
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 6
+                damageTypeId: damage-type.fire
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the solar weapon or solar flare that holds the
+                photon crystal while photon-attuned, the target must succeed at
+                a DC 31 Fortitude save or be blinded for 2 rounds. All damage
+                that weapon deals while you’re photon-attuned ignores the
+                target’s fire resistance.
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+traits:
+  - name: magical
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While photon attuned, your solar weapon or solar flare deals an extra 1d6
+      fire damage. On a critical hit while you’re photon attuned, the target
+      must succeed at a DC 23 Fortitude save or be blinded for 1 round.
+
+
+      - Type commercial; Level 7; Price 3,600 credits
+
+
+      - Type tactical; Level 14; Price 45,000 credits
+
+        The save DC is 31, and the target is blinded for 2 rounds. Damage dealt by your solar weapon or flare while photon attuned ignores the target’s resistance to fire.
+    page: 277
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A solarian can add a solarian crystal to their solar weapon or solar
+      flare by spending an Interact action, and it remains until they remove it
+      with another Interact action. A solarian’s solar weapon and solar flare
+      can have one weapon potency and one striking crystal each, plus a number
+      of orbital crystals equal to the value of the weapon potency crystal
+      they’re using with their weapon or flare.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If a solarian uses multiple orbital crystals of the same type, only
+      the highest-level one applies.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 277
+effects:
+  - id: extra-damage
+    activation: ACTIVATION_TOGGLED
+    label: Photon-Attuned
+    toggleId: photon-attuned
+    modifyItem:
+      items:
+        host: true
+      extraDamage:
+        - dice: 1
+          die: 6
+          damageTypeId: damage-type.fire
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical hit with the solar weapon or solar flare that holds the
+          photon crystal while photon-attuned, the target must succeed at a DC
+          23 Fortitude save or be blinded for 1 round.

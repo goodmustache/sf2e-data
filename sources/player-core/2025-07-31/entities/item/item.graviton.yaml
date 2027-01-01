@@ -1,0 +1,123 @@
+id: item.graviton
+name: Graviton
+item:
+  level: 7
+  price:
+    credits: 3600
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_ORBITAL_CRYSTAL
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 7
+      price:
+        credits: 3600
+    - grade: ITEM_GRADE_TACTICAL
+      level: 14
+      price:
+        credits: 45000
+      effects:
+        - id: extra-damage
+          activation: ACTIVATION_TOGGLED
+          label: Graviton-Attuned
+          toggleId: graviton-attuned
+          modifyItem:
+            items:
+              host: true
+            extraDamage:
+              - dice: 1
+                die: 6
+        - id: critical-hit
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                On a critical hit with the solar weapon or solar flare that holds the
+                graviton crystal while graviton-attuned, the target must succeed
+                at a DC 31 Fortitude save or be slowed 1 for 2 rounds.
+        - id: prone
+          activation: ACTIVATION_WHILE_WIELDED
+          note:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_DAMAGE
+              weapon:
+                host: true
+            text:
+              origin: TEXT_ORIGIN_PARAPHRASE
+              markdown:
+                When you hit an immobilized or suppressed creature with the solar
+                weapon or solar flare that holds the graviton crystal, it must
+                succeed at a DC 31 Fortitude save or be knocked prone.
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+traits:
+  - name: magical
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While graviton attuned, your solar weapon or solar flare deals an extra
+      1d6 damage of your solar weapon’s or flare’s damage type. On a critical
+      hit while you’re graviton attuned, the target must succeed at a DC 23
+      Fortitude save or be slowed 1 until the end of your next turn.
+
+
+      - Type commercial; Level 7; Price 3,600 credits
+
+
+      - Type tactical; Level 14; Price 45,000 credits
+
+        The save DC is 31, and the target is slowed 1 for 2 rounds. Additionally, when you hit an immobilized or suppressed creature with your solar weapon or solar flare, the target must succeed at a DC 31 Fortitude save or be knocked prone.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A solarian can add a solarian crystal to their solar weapon or solar
+      flare by spending an Interact action, and it remains until they remove it
+      with another Interact action. A solarian’s solar weapon and solar flare
+      can have one weapon potency and one striking crystal each, plus a number
+      of orbital crystals equal to the value of the weapon potency crystal
+      they’re using with their weapon or flare.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If a solarian uses multiple orbital crystals of the same type, only
+      the highest-level one applies.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 276
+effects:
+  - id: extra-damage
+    activation: ACTIVATION_TOGGLED
+    label: Graviton-Attuned
+    toggleId: graviton-attuned
+    modifyItem:
+      items:
+        host: true
+      extraDamage:
+        - dice: 1
+          die: 6
+  - id: critical-hit
+    activation: ACTIVATION_WHILE_WIELDED
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          host: true
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          On a critical hit with the solar weapon or solar flare that holds the
+          graviton crystal while graviton-attuned, the target must succeed at a
+          DC 23 Fortitude save or be slowed 1 until the end of your next turn.

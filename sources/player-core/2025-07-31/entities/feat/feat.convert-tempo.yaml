@@ -1,0 +1,35 @@
+id: feat.convert-tempo
+name: Convert Tempo
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 3
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.rhythm
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: rhythm connection
+    page: 124
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per minute
+    page: 124
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Stride a number of times equal to the actions you used. Your vitality
+      network regains 10 Hit Points per Stride you took.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

@@ -1,0 +1,83 @@
+id: subclass.healing
+name: Healing
+subclass:
+  classId: class.mystic
+  subclassKind: connection
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Harmony When you Transfer Vitality, attempt to counteract one
+      affliction affecting the target, or attempt to counteract one effect of
+      your choice imposing one of the following conditions on the target:
+      blinded, clumsy, dazzled, deafened, enfeebled, sickened.
+
+
+      Perfect Harmony Add doomed, drained, paralyzed, and stunned to the
+      list of conditions you can counteract with your harmony. In addition, if
+      you didn’t counteract the effect, but you would’ve if its counteract rank
+      were 2 lower, instead suppress the effect until the beginning of your next
+      turn. The effect’s duration doesn’t elapse while it’s suppressed.
+    page: 120
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 120
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    modifySpellcasting:
+      match:
+        entryIds:
+          - mystic
+          - mystic-focus
+      traditionId: tradition.divine
+  - id: spells
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.mystic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.stabilize
+        - spellId: spell.heal
+          rank: 1
+        - spellId: spell.false-vitality
+          rank: 2
+        - spellId: spell.entropy-strike
+          rank: 3
+        - spellId: spell.genetic-regeneration
+          rank: 4
+        - spellId: spell.breath-of-life
+          rank: 5
+        - spellId: spell.vampiric-exsanguination
+          rank: 6
+        - spellId: spell.execute
+          rank: 7
+        - spellId: spell.moment-of-renewal
+          rank: 8
+        - spellId: spell.massacre
+          rank: 9
+  - id: initial-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.mystic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.infusion

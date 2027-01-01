@@ -1,0 +1,79 @@
+id: subclass.rhythm
+name: Rhythm
+subclass:
+  classId: class.mystic
+  subclassKind: connection
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Harmony When you Transfer Vitality, you can extend the duration of any
+      active epiphany from the rhythm connection by 1 round.
+
+
+      Perfect Harmony The first time each round you Transfer Vitality, the
+      target who regained Hit Points can Stride as a free action. This has the
+      traversal trait.
+    page: 120
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 120
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    modifySpellcasting:
+      match:
+        entryIds:
+          - mystic
+          - mystic-focus
+      traditionId: tradition.primal
+  - id: spells
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.mystic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-instrument
+        - spellId: spell.motivating-ringtone
+          rank: 1
+        - spellId: spell.noise-blast
+          rank: 2
+        - spellId: spell.hypnotize
+          rank: 3
+        - spellId: spell.battle-sonata
+          rank: 4
+        - spellId: spell.synaptic-pulse
+          rank: 5
+        - spellId: spell.vibrant-pattern
+          rank: 6
+        - spellId: spell.howl
+          rank: 7
+        - spellId: spell.uncontrollable-dance
+          rank: 8
+        - spellId: spell.unfathomable-song
+          rank: 9
+  - id: initial-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.mystic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.anthem

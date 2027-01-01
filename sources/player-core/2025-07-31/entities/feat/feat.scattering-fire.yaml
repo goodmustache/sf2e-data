@@ -1,0 +1,28 @@
+id: feat.scattering-fire
+name: Scattering Fire
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.shoving-shot
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Shoving Shot
+    page: 160
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Shoving Shot, all creatures in the area attempt the Fortitude save to avoid forced movement, rather than just your primary target.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160

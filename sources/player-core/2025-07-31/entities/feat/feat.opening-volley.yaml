@@ -1,0 +1,36 @@
+id: feat.opening-volley
+name: Opening Volley
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 134
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a ranged Strike with your held gun. If the Strike is successful, your next melee attack this round against the same target gains a +2 circumstance bonus to the attack roll.
+    page: 135
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a gun and a melee weapon.
+    page: 134
+effects:
+  - id: melee
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          includeUnarmed: true
+          range: WEAPON_RANGE_MELEE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: After you hit with the ranged Strike of Opening Volley, your next melee attack this round against the same target gains a +2 circumstance bonus to the attack roll.

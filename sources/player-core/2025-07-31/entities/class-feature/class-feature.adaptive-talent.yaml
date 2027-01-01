@@ -1,0 +1,81 @@
+id: class-feature.adaptive-talent
+name: Adaptive Talent
+classFeature:
+  classId: class.envoy
+  level: 3
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      During your daily preparations, select one skill feat that you meet the prerequisites for. You gain this skill feat until you prepare again. Since you have this feat temporarily, you can’t use it as a prerequisite for a permanent character option. You can use this for effects that temporarily give you access to other abilities, such as taking Multilingual to temporarily learn a new language.
+
+      At 9th level and 15th level, increase the number of skill feats you gain this way by 1. You can use feats that you temporarily gain through adaptive talent as a prerequisite for other feats that you temporarily gain through adaptive talent, but you still can’t use them as prerequisites for permanent character options.
+    page: 106
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 106
+effects:
+  - id: adaptive-talent
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    choiceSet:
+      id: adaptive-talent
+      prompt: Choose a skill feat for today
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        traitsMatch: TRAITS_MATCH_ANY
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+  - id: adaptive-talent-grant
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantEntity:
+      choiceId: adaptive-talent
+  - id: adaptive-talent-higher
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.envoy
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    choiceSet:
+      id: adaptive-talent-higher
+      prompt: Choose a skill feat for today
+      count:
+        levelTable:
+          entries:
+            - minLevel: 1
+              value:
+                constant: 0
+            - minLevel: 9
+              value:
+                constant: 1
+            - minLevel: 15
+              value:
+                constant: 2
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        traitsMatch: TRAITS_MATCH_ANY
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+  - id: adaptive-talent-higher-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.envoy
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    grantEntity:
+      choiceId: adaptive-talent-higher

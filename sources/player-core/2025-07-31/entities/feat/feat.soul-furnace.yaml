@@ -1,0 +1,26 @@
+id: feat.soul-furnace
+name: Soul Furnace
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per affliction every 24 hours
+    page: 147
+traits:
+  - name: concentrate
+  - name: healing
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Choose a disease or poison you’re afflicted by. Lose a number of Hit Points equal to the level of the affliction. Attempt a new saving throw against the affliction, as though you were at the end of its listed interval. If you fail or critically fail this save, don’t increase the affliction’s stage.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147

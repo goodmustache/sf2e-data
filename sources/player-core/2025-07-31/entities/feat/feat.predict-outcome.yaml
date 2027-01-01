@@ -1,0 +1,25 @@
+id: feat.predict-outcome
+name: Predict Outcome
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 171
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You spend 10 minutes opening yourself to the mysteries of the
+      multiverse by peering across different timelines or analyzing probability
+      simulations. You gain the effects of augury, except you learn only about
+      the dangers ahead; any results of “good” are instead “nothing,” and
+      results of “mixed” are instead “bad.”
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

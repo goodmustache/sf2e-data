@@ -1,0 +1,32 @@
+id: feat.danger-zone
+name: Danger Zone
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: witchwarper
+  - name: zone
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "Your quantum field merges with a more dangerous reality, becoming
+      hazardous terrain that deals 1 damage to an enemy each time it enters a
+      square in the area. You choose the damage type when you use Danger Zone,
+      selecting from the following: acid, bludgeoning, cold, electricity, fire,
+      piercing, slashing, or sonic. Increase the damage by 1 at 12th, 16th, and
+      20th levels."
+    page: 171
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you’re legendary in Arcana or Occultism, you take only 1 minute to
+      Predict Outcome.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

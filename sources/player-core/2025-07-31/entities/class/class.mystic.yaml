@@ -1,0 +1,155 @@
+id: class.mystic
+name: Mystic
+class:
+  classTrait: mystic
+  keyAttributes:
+    - ATTRIBUTE_WISDOM
+  hpPerLevel: 6
+  additionalSkills:
+    constant: 3
+  advancement:
+    - level: 1
+      featureIds:
+        - class-feature.connection
+        - class-feature.initial-epiphany
+        - class-feature.mystic-bond
+        - class-feature.vitality-network
+        - class-feature.mystic-spellcasting
+        - class-feature.spell-repertoire-mystic
+    - level: 3
+      featureIds:
+        - class-feature.group-chat
+        - class-feature.reflex-expertise-mystic
+        - class-feature.signature-spells-mystic
+    - level: 5
+      featureIds:
+        - class-feature.fortitude-expertise-mystic
+    - level: 7
+      featureIds:
+        - class-feature.expert-spellcaster-mystic
+    - level: 9
+      featureIds:
+        - class-feature.resilient-soul
+    - level: 11
+      featureIds:
+        - class-feature.perception-expertise-mystic
+        - class-feature.weapon-expertise-mystic
+    - level: 13
+      featureIds:
+        - class-feature.armor-expertise-mystic
+        - class-feature.weapon-specialization-mystic
+    - level: 15
+      featureIds:
+        - class-feature.master-spellcaster-mystic
+    - level: 19
+      featureIds:
+        - class-feature.legendary-spellcaster-mystic
+        - class-feature.perfect-harmony
+        - class-feature.transcendence
+  subclassSlots:
+    - id: connection
+      label: Connection
+      level: 1
+      subclassKind: connection
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A spontaneous spellcaster whose connection sets the tradition of their
+      spells, and who heals bonded allies from a vitality network.
+    page: 115
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 115
+automation: AUTOMATION_FULL
+effects:
+  - id: key-boost
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_WISDOM
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: simple-weapons
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed-attacks
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: light-armor
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmored-defense
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE

@@ -1,0 +1,24 @@
+id: feat.spread-the-love
+name: Spread the Love
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 161
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Area Fire or Auto-Fire, selecting two different primary targets, rather than one.
+    page: 161
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 161

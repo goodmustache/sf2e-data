@@ -1,0 +1,23 @@
+id: feat.extend-directive
+name: Extend Directive
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your turn begins, and you issued a 2-action directive on your last turn.
+    page: 113
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You immediately issue the 1-action version of the directive that you issued on your previous turn.
+    page: 113
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 113

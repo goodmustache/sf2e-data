@@ -1,0 +1,163 @@
+id: class.witchwarper
+name: Witchwarper
+class:
+  classTrait: witchwarper
+  keyAttributes:
+    - ATTRIBUTE_CHARISMA
+    - ATTRIBUTE_INTELLIGENCE
+  hpPerLevel: 8
+  additionalSkills:
+    constant: 3
+  advancement:
+    - level: 1
+      featureIds:
+        - class-feature.paradox
+        - class-feature.anchor
+        - class-feature.quantum-field
+        - class-feature.witchwarper-spellcasting
+        - class-feature.spell-repertoire-witchwarper
+    - level: 3
+      featureIds:
+        - class-feature.isolated-spell-matrix
+        - class-feature.signature-spells-witchwarper
+    - level: 5
+      featureIds:
+        - class-feature.reflex-expertise-witchwarper
+    - level: 7
+      featureIds:
+        - class-feature.expert-spellcaster-witchwarper
+    - level: 9
+      featureIds:
+        - class-feature.magical-fortitude
+    - level: 11
+      featureIds:
+        - class-feature.perception-expertise-witchwarper
+        - class-feature.weapon-expertise-witchwarper
+    - level: 13
+      featureIds:
+        - class-feature.quantum-defenses
+        - class-feature.weapon-specialization-witchwarper
+    - level: 15
+      featureIds:
+        - class-feature.master-spellcaster-witchwarper
+    - level: 17
+      featureIds:
+        - class-feature.quantum-will
+    - level: 19
+      featureIds:
+        - class-feature.legendary-spellcaster-witchwarper
+        - class-feature.quantum-thesis
+        - class-feature.warped-infinities
+  subclassSlots:
+    - id: paradox
+      label: Paradox
+      level: 1
+      subclassKind: paradox
+    - id: anchor
+      label: Anchor
+      level: 1
+      subclassKind: anchor
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown:
+      A spontaneous spellcaster whose paradox sets the tradition of their
+      spells, and who bends reality within a quantum field.
+    page: 163
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 163
+automation: AUTOMATION_FULL
+effects:
+  - id: key-boost
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      chooseOneOf:
+        - attributes:
+            - ATTRIBUTE_CHARISMA
+            - ATTRIBUTE_INTELLIGENCE
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: simple-weapons
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed-attacks
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: light-armor
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmored-defense
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-attack
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_ATTACK
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: spell-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SPELL_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE

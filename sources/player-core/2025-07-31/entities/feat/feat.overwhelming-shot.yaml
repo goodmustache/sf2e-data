@@ -1,0 +1,20 @@
+id: feat.overwhelming-shot
+name: Overwhelming Shot
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "You Aim and then make a Strike against your mark. Select one of the following damage types: acid, bludgeoning, cold, electricity, fire, mental, piercing, poison, slashing, or sonic damage. Your shot ignores an amount of the target’s resistance to the selected damage type equal to your level. If the creature has a weakness to the selected damage type, increase that weakness by an amount equal to half your level. A creature’s immunities are unaffected."
+    page: 135
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2

@@ -1,0 +1,49 @@
+id: feat.confounding-disquisition
+name: Confounding Disquisition
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.deception
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.diplomacy
+            rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Deception or Diplomacy
+    page: 111
+traits:
+  - name: envoy
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Attempt a Deception or Diplomacy check against the Will DC of a single creature within 30 feet. The target is then temporarily immune to your Confounding Disquisition for 1 day.
+
+      Critical Success The target is stunned 1 and is stupefied 1 for 1 round.
+
+      Success The target is stupefied 1 for 1 round.
+
+      Failure The target takes a –1 status penalty to Perception checks and Will saves for 1 round.
+
+      Critical Failure The target is unaffected.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

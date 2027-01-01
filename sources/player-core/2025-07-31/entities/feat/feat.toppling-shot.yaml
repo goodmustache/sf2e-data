@@ -1,0 +1,24 @@
+id: feat.toppling-shot
+name: Toppling Shot
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Aim and then make a ranged Strike against your mark. If the Strike hits, the target is knocked back 5 feet. If this forced movement would cause them to collide with a creature or object, both the target and the creature (if any) take bludgeoning damage equal to your Aim damage. On a critical hit, the target is also knocked prone.
+    page: 135
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a gun.
+    page: 135

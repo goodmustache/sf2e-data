@@ -1,0 +1,32 @@
+id: class-feature.on-the-move
+name: On the Move
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +5-foot status bonus to your Speed. This increases to a +10-foot status bonus to your Speed at 16th level.
+    page: 131
+classFeature:
+  classId: class.operative
+  level: 11
+effects:
+  - id: speed
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_STATUS
+      value:
+        levelTable:
+          entries:
+            - minLevel: 1
+              value:
+                constant: 5
+            - minLevel: 16
+              value:
+                constant: 10

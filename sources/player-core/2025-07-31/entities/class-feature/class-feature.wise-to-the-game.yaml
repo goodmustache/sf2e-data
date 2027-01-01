@@ -1,0 +1,33 @@
+id: class-feature.wise-to-the-game
+name: Wise to the Game
+classFeature:
+  classId: class.envoy
+  level: 3
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +1 status bonus to your Perception DC against attempts to Feint or Lie to you and attempts to divert your attention with Create a Diversion, and a +1 status bonus to your Will DC against emotion effects.
+    page: 106
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 106
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Wise to the Game: +1 status bonus to your Perception DC against Feint, Lie and Create a Diversion."
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Wise to the Game: +1 status bonus to your Will DC against emotion effects."

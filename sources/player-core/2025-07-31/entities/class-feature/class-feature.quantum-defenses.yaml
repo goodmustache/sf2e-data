@@ -1,0 +1,34 @@
+id: class-feature.quantum-defenses
+name: Quantum Defenses
+classFeature:
+  classId: class.witchwarper
+  level: 13
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your proficiency ranks in light armor and unarmored defense increase
+      to expert.
+    page: 166
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 166
+automation: AUTOMATION_FULL
+effects:
+  - id: light-armor
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmored-defense
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

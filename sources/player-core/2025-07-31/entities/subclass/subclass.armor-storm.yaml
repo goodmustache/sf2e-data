@@ -1,0 +1,48 @@
+id: subclass.armor-storm
+name: Armor Storm
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 152
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You never count as being in the area of a ranged weapon you’ve made an attack with. You gain resistance equal to half your level (minimum 1) to all damage against attacks made by suppressed targets.
+
+      You don’t need a free hand to Disarm, Grapple, Reposition, Shove, or Trip. You gain a +1 status bonus on Athletics checks to Disarm, Grapple, Reposition, Shove, and Trip suppressed foes.
+
+      When you successfully Disarm, Grapple, Reposition, Shove, or Trip a creature, it becomes suppressed until the start of your next turn.
+    page: 152
+subclass:
+  classId: class.soldier
+  subclassKind: fighting-style
+effects:
+  - id: area
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Armor Storm: you never count as being in the area of a ranged weapon you’ve made an attack with."
+  - id: resistance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Armor Storm: you have resistance equal to half your level (minimum 1) to all damage from attacks made by suppressed targets. Not in your resistances."
+  - id: athletics
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Armor Storm: you don’t need a free hand to Disarm, Grapple, Reposition, Shove or Trip. You have a +1 status bonus to do so against suppressed foes, and a success suppresses the creature until the start of your next turn."

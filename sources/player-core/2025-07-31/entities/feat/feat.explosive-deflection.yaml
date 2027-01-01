@@ -1,0 +1,35 @@
+id: feat.explosive-deflection
+name: Explosive Deflection
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Expend an amount of ammunition from your gun equal to its usage, as if you’d fired the gun. You gain a +4 circumstance bonus to your Reflex save against the triggering grenade. Determine if you succeed on your save before rolling for anyone else in the area. If you succeed on your Reflex save, you cause the grenade to explode prematurely. Select a space of your choice directly between you and the attacker. The deflected grenade explodes in the selected space, and you don’t need to save again if you’re in the new explosion area.
+    page: 136
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re in the area of a grenade explosion.
+    page: 136
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re aware of the attack, wielding a gun, and not off-guard.
+    page: 136
+effects:
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use Explosive Deflection, you gain a +4 circumstance bonus to your Reflex save against the triggering grenade.

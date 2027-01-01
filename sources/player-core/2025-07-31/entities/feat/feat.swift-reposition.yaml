@@ -1,0 +1,33 @@
+id: feat.swift-reposition
+name: Swift Reposition
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 132
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Step or Leap and gain a +2 circumstance bonus on your Reflex save. You must still roll the Reflex save even if this ability moves you out of range of the triggering effect.
+    page: 132
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re about to roll a Reflex saving throw, but you haven’t rolled yet.
+    page: 132
+effects:
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: When you use the Swift Reposition reaction, you gain a +2 circumstance bonus to the triggering Reflex save.

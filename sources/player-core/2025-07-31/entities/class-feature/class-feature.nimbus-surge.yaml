@@ -1,0 +1,27 @@
+id: class-feature.nimbus-surge
+name: Nimbus Surge
+classFeature:
+  classId: class.solarian
+  level: 1
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [reaction]"
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Trigger A creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it’s using.
+
+      Make a melee Strike against the triggering creature. This Strike doesn’t count toward your multiple attack penalty, and your multiple attack penalty doesn’t apply to this Strike.
+
+      Graviton-Attuned If the Strike is a critical success, the target must succeed at a Fortitude save against your class DC or become enfeebled 1 until the end of its turn.
+
+      Photon-Attuned If the Strike is a critical success, the target must succeed at a Fortitude save against your class DC or become clumsy 1 until the start of its turn.
+    page: 141
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 141

@@ -1,0 +1,28 @@
+id: feat.flicker-strike
+name: Flicker Strike
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: cycle
+  - name: solarian
+  - name: teleportation
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Make a Strike with your solar weapon. On a hit, you teleport up to your Speed into an unoccupied square within reach of a different creature and then immediately make a solar weapon Strike against them. If your initial Strike fails, you don’t teleport, and the action ends.
+
+      Graviton-Attuned Increase the range to double your Speed.
+
+      Photon-Attuned If a Strike made as part of this action is a critical success, the struck target is dazzled until the end of its next turn.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147

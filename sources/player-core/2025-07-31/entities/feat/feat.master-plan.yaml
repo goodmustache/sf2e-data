@@ -1,0 +1,20 @@
+id: feat.master-plan
+name: Master Plan
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      During your daily preparations, you can review stratagems with up to five allies. Later, you can quickly advise each of these allies on your schemes using the reaction below.
+
+      New Plan [reaction] (fortune, linguistic) Trigger An ally you reviewed stratagems with is about to attempt an attack roll or skill check; Effect The ally rolls the triggering check twice and takes the better of the two results. That ally then becomes temporarily immune to your New Plan until your next daily preparations.
+    page: 112
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 112

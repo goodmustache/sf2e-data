@@ -1,0 +1,25 @@
+id: feat.vitality-web
+name: Vitality Web
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You learn the vitality web epiphany spell (page 377).
+    page: 125
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 125
+automation: AUTOMATION_FULL
+effects:
+  - id: epiphany
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.vitality-web

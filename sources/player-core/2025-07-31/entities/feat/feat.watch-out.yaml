@@ -1,0 +1,24 @@
+id: feat.watch-out
+name: Watch Out
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature targets an ally within 60 feet with an attack, and you can see both the attacker and your ally.
+    page: 108
+traits:
+  - name: concentrate
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You signal a warning to your ally, granting them a +2 circumstance bonus to AC against the triggering attack.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108

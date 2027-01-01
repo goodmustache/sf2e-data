@@ -1,0 +1,32 @@
+id: feat.cheer-up
+name: Cheer Up
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Medicine
+    page: 111
+traits:
+  - name: envoy
+  - name: healing
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "You encourage an adjacent ally to overcome their minor ailments by patting them on the back, providing them useful advice, or offering some form of comfort or inspiration. The target reduces the value of one of the following conditions of their choice by 2: clumsy, enfeebled, frightened, sickened, stupefied. The target then becomes temporarily immune to Cheer Up for 1 day."
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

@@ -1,0 +1,19 @@
+id: class-feature.re-forge-solar-weapon
+name: Re-Forge Solar Weapon
+classFeature:
+  classId: class.solarian
+  level: 1
+traits:
+  - name: concentrate
+  - name: exploration
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You spend 10 minutes focusing on the composition of your solar weapon. You can change your solar weapon’s damage type (typically choosing between bludgeoning, piercing, or slashing), selected traits, and weapon group. Your weapon maintains your selections until the next time you Re-Forge Solar Weapon.
+    page: 141
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 141

@@ -1,0 +1,212 @@
+id: feat.solar-rampart
+name: Solar Rampart
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re trained in heavy armor. Whenever you gain a class feature that grants you expert or greater proficiency in medium armor, you also gain that proficiency in heavy armor. You treat armor you wear of 2 Bulk or higher as though it were 1 Bulk lighter (to a minimum of 1 Bulk).
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144
+effects:
+  - id: heavy
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: heavy-follows-medium
+    activation: ACTIVATION_PASSIVE
+    mirrorProficiency:
+      from:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      to:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      minRank: PROFICIENCY_RANK_EXPERT
+      classFeaturesOnly: true
+  - id: bulk-2
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          armor:
+            - categories:
+                - ARMOR_CATEGORY_LIGHT
+                - ARMOR_CATEGORY_MEDIUM
+                - ARMOR_CATEGORY_HEAVY
+          minBulk:
+            kind: BULK_KIND_VALUE
+            value: 2
+          maxBulk:
+            kind: BULK_KIND_VALUE
+            value: 2
+        states:
+          - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+        minBulk:
+          kind: BULK_KIND_VALUE
+          value: 2
+        maxBulk:
+          kind: BULK_KIND_VALUE
+          value: 2
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 1
+  - id: bulk-3
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          armor:
+            - categories:
+                - ARMOR_CATEGORY_LIGHT
+                - ARMOR_CATEGORY_MEDIUM
+                - ARMOR_CATEGORY_HEAVY
+          minBulk:
+            kind: BULK_KIND_VALUE
+            value: 3
+          maxBulk:
+            kind: BULK_KIND_VALUE
+            value: 3
+        states:
+          - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+        minBulk:
+          kind: BULK_KIND_VALUE
+          value: 3
+        maxBulk:
+          kind: BULK_KIND_VALUE
+          value: 3
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 2
+  - id: bulk-4
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          armor:
+            - categories:
+                - ARMOR_CATEGORY_LIGHT
+                - ARMOR_CATEGORY_MEDIUM
+                - ARMOR_CATEGORY_HEAVY
+          minBulk:
+            kind: BULK_KIND_VALUE
+            value: 4
+          maxBulk:
+            kind: BULK_KIND_VALUE
+            value: 4
+        states:
+          - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+        minBulk:
+          kind: BULK_KIND_VALUE
+          value: 4
+        maxBulk:
+          kind: BULK_KIND_VALUE
+          value: 4
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 3
+  - id: bulk-5
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          armor:
+            - categories:
+                - ARMOR_CATEGORY_LIGHT
+                - ARMOR_CATEGORY_MEDIUM
+                - ARMOR_CATEGORY_HEAVY
+          minBulk:
+            kind: BULK_KIND_VALUE
+            value: 5
+          maxBulk:
+            kind: BULK_KIND_VALUE
+            value: 5
+        states:
+          - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+        minBulk:
+          kind: BULK_KIND_VALUE
+          value: 5
+        maxBulk:
+          kind: BULK_KIND_VALUE
+          value: 5
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 4
+  - id: bulk-6
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          armor:
+            - categories:
+                - ARMOR_CATEGORY_LIGHT
+                - ARMOR_CATEGORY_MEDIUM
+                - ARMOR_CATEGORY_HEAVY
+          minBulk:
+            kind: BULK_KIND_VALUE
+            value: 6
+          maxBulk:
+            kind: BULK_KIND_VALUE
+            value: 6
+        states:
+          - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+              - ARMOR_CATEGORY_HEAVY
+        minBulk:
+          kind: BULK_KIND_VALUE
+          value: 6
+        maxBulk:
+          kind: BULK_KIND_VALUE
+          value: 6
+      bulk:
+        kind: BULK_KIND_VALUE
+        value: 5

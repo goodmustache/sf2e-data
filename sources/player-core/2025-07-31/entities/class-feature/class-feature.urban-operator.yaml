@@ -1,0 +1,15 @@
+id: class-feature.urban-operator
+name: Urban Operator
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 130
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You ignore difficult terrain in urban environments, and greater difficult terrain from urban environments is only difficult terrain for you.
+    page: 130
+classFeature:
+  classId: class.operative
+  level: 5

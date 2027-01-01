@@ -1,0 +1,23 @@
+id: feat.clinging-flare
+name: Clinging Flare
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: attuned
+  - name: cycle
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a solar flare Strike. On a hit, the target is immobilized until the end of its next turn or until it Escapes (against your class DC), whichever comes first. On a critical hit, the target is additionally off-guard for as long as it’s immobilized.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147

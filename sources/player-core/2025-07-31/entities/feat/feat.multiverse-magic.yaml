@@ -1,0 +1,99 @@
+id: feat.multiverse-magic
+name: Multiverse Magic
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can have one spell in your spell repertoire (not one on your
+      paradox’s spell list) that isn’t from your spellcasting tradition. Select
+      this spell when you select this feat. You can cast that spell as a spell
+      of your spellcasting tradition, and it becomes a signature spell. You can
+      change the spell you choose when you gain a level.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: tradition
+      prompt: Pick the tradition of the new spell.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_TRADITION
+        notTraditionOf:
+          entryId: witchwarper
+  - id: replaced
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: replaced
+      prompt: Pick the spell of your repertoire that the new one replaces.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          levelTable:
+            entries:
+              - minLevel: 14
+                value:
+                  constant: 7
+              - minLevel: 15
+                value:
+                  constant: 8
+              - minLevel: 17
+                value:
+                  constant: 9
+              - minLevel: 19
+                value:
+                  constant: 10
+        spell:
+          cantrip: false
+          pickedIn:
+            entryId: witchwarper
+          pickRank: true
+  - id: spell
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: spell
+      prompt: Pick a spell of that tradition, of the same rank as the one it replaces.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          levelTable:
+            entries:
+              - minLevel: 14
+                value:
+                  constant: 7
+              - minLevel: 15
+                value:
+                  constant: 8
+              - minLevel: 17
+                value:
+                  constant: 9
+              - minLevel: 19
+                value:
+                  constant: 10
+        spell:
+          cantrip: false
+          traditionChoice: tradition
+          pickRank: true
+  - id: repertoire
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      choiceIds:
+        - spell
+      signature: true
+      replacesChoice: replaced

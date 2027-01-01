@@ -1,0 +1,81 @@
+id: feat.devastating-aim
+name: Devastating Aim
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 132
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Aim, increase the precision damage dice from d4s to d6s.
+    page: 132
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Devastating Aim, the precision damage dice of your Aim are d6s instead of d4s.
+  - id: striker-melee
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Devastating Aim, the precision damage dice of your Aim are d6s instead of d4s.
+  - id: striker-unarmed
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Devastating Aim, the precision damage dice of your Aim are d6s instead of d4s.

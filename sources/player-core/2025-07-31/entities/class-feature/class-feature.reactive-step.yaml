@@ -1,0 +1,24 @@
+id: class-feature.reactive-step
+name: Reactive Step
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 129
+traits:
+  - name: move
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [reaction]"
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Trigger A creature within your reach leaves a square during a move action it’s using.
+
+      You Step up to twice directly toward the triggering creature.
+    page: 129
+classFeature:
+  classId: class.operative
+  level: 1

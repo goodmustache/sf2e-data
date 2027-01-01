@@ -1,0 +1,40 @@
+id: class-feature.solarian-weapon-mastery
+name: Solarian Weapon Mastery
+classFeature:
+  classId: class.solarian
+  level: 13
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency ranks for simple weapons, martial weapons, and unarmed attacks increases to master.
+    page: 142
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 142
+effects:
+  - id: simple
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE

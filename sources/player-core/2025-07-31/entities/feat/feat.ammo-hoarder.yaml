@@ -1,0 +1,21 @@
+id: feat.ammo-hoarder
+name: Ammo Hoarder
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an automatic weapon.
+    page: 158
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your Auto-Fire has an expend equal to the number of targets in the area, rather than the number of targets in the area × 2.
+    page: 158
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 158

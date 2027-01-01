@@ -1,0 +1,32 @@
+id: feat.wormhole
+name: Wormhole
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 148
+traits:
+  - name: attuned
+  - name: cycle
+  - name: solarian
+  - name: teleportation
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Create two wormholes in unoccupied squares in line of effect that are within 100 feet, visible to you, and at least 15 feet apart. When a creature enters a wormhole’s space, they emerge in an unoccupied space of their choice adjacent to the other wormhole. A creature that isn’t flying treats all spaces lacking solid ground as occupied. If there’s no valid space for the creature to enter, then both wormholes collapse and the creature remains in the space where it entered the first wormhole. The wormholes last for 1 round before collapsing, but you can Sustain the wormholes for up to 1 minute. Use your attunement when you take the Wormhole action to determine its attuned effects.
+
+      Graviton-Attuned A creature beginning its turn adjacent to a wormhole must succeed at a Fortitude save against your class DC or be pulled into the wormhole.
+
+      Photon-Attuned A creature entering the wormhole becomes concealed until the start of its next turn.
+    page: 148
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 148

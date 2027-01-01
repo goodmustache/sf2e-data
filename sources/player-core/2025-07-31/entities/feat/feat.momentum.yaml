@@ -1,0 +1,31 @@
+id: feat.momentum
+name: Momentum
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your last action was a successful solar weapon Strike.
+    page: 147
+traits:
+  - name: attuned
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Step twice.
+
+      Graviton-Attuned You move 10 feet with each Step, rather than 5 feet.
+
+      Photon-Attuned You leave an afterimage in the square you started in. This image lasts until the end of your next turn but ends early if another creature enters the space. This afterimage counts as an ally to you and your allies for the purposes of flanking.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147

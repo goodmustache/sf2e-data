@@ -1,0 +1,33 @@
+id: class-feature.resolve-operative
+name: Resolve
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Will saves increases to master. When you roll a success on a Will save, you get a critical success instead.
+    page: 131
+classFeature:
+  classId: class.operative
+  level: 17
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: success
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Resolve: when you roll a success on a Will save, you get a critical success instead."

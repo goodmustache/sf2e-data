@@ -1,0 +1,25 @@
+id: feat.coordinated-fire
+name: Coordinated Fire
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 3
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding an area or automatic weapon.
+    page: 161
+traits:
+  - name: auditory
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Area Fire or Auto-Fire without selecting a primary target. Give a verbal order as part of your firing, selecting either Reload, Strike, or Take Cover. Every ally within 30 feet who hears and understands your order can perform the action you selected as a reaction.
+    page: 161
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 161

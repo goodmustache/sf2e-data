@@ -1,0 +1,38 @@
+id: feat.defensive-gunner
+name: Defensive Gunner
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 132
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Guns you wield gain the parry trait. If an appropriate weapon already has the parry trait, increase the circumstance bonus to AC it grants when used to parry from +1 to +2.
+    page: 132
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+effects:
+  - id: parry
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: analog
+              - name: tech
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_RANGED
+      addTraits:
+        - name: parry
+  - id: ac
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Defensive Gunner, if a gun already had the parry trait, the circumstance bonus to AC when you parry with it is +2 instead of +1.

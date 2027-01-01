@@ -1,0 +1,31 @@
+id: feat.kick-it-into-overdrive
+name: Kick It Into Overdrive
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 134
+traits:
+  - name: operative
+  - name: traversal
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You become quickened until the end of your turn, and you can use the extra action only to Stride.
+
+      When you use this ability, you can instead choose to become quickened until the end of your next turn, but at the end of this duration, you become fatigued for 2 rounds as your body recovers. You can still only use the extra action from quickened to Stride with this effect.
+    page: 134
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 134
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your turn begins.
+    page: 134

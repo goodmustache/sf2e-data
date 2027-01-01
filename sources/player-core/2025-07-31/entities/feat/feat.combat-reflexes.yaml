@@ -1,0 +1,17 @@
+id: feat.combat-reflexes
+name: Combat Reflexes
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 137
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: At the start of each enemy’s turn, you gain an additional reaction during that turn that you can use only for an operative reaction.
+    page: 137
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS

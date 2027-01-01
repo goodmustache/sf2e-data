@@ -1,0 +1,66 @@
+id: class-feature.soldier-weapon-expert
+name: Soldier Weapon Expert
+classFeature:
+  classId: class.soldier
+  level: 5
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency ranks for simple weapons, martial weapons, and unarmed attacks increases to expert. You gain access to the critical specialization effects of weapons with the area or automatic traits.
+    page: 154
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 154
+effects:
+  - id: simple
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: critical-specialization
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          traits:
+            - name: area
+            - name: automatic
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Soldier Weapon Expert: you gain access to the critical specialization effects of weapons with the area or automatic trait."
+  - id: area-critical-specialization
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          traits:
+            - name: area
+            - name: automatic
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Critical specialization: when you Area Fire or Auto-Fire with a weapon with the area or automatic trait, its critical specialization effect applies to each creature that critically fails its save."

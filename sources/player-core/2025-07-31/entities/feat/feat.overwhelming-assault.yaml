@@ -1,0 +1,26 @@
+id: feat.overwhelming-assault
+name: Overwhelming Assault
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your multiple attack penalty for attacks against suppressed targets is –4 (–3 with an agile weapon) on your second attack of the turn instead of –5, and –8 (–7 with an agile weapon) on your third and subsequent attacks of the turn instead of –10.
+    page: 156
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 156
+effects:
+  - id: multiple-attack-penalty
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Overwhelming Assault: your multiple attack penalty for attacks against suppressed targets is –4 (–3 with an agile weapon) on your second attack of the turn instead of –5, and –8 (–7 with an agile weapon) on your third and subsequent attacks of the turn instead of –10."

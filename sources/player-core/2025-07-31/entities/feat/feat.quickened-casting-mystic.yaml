@@ -1,0 +1,27 @@
+id: feat.quickened-casting-mystic
+name: Quickened Casting
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 124
+traits:
+  - name: concentrate
+  - name: mystic
+  - name: spellshape
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If your next action is to cast a mystic cantrip or a mystic spell
+      that’s at least 2 ranks lower than the highest-rank mystic spell slot you
+      have, reduce the number of actions to cast it by 1 (minimum 1 action).
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

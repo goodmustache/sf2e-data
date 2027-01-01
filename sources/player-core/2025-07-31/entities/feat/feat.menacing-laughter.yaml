@@ -1,0 +1,21 @@
+id: feat.menacing-laughter
+name: Menacing Laughter
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: auditory
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Attempt an Intimidation check to Demoralize each creature within 30 feet who’s suppressed.
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155

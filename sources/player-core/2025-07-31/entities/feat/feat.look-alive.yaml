@@ -1,0 +1,29 @@
+id: feat.look-alive
+name: Look Alive
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.watch-out
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Watch Out
+    page: 111
+traits:
+  - name: envoy
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You can use Watch Out before an ally in range attempts a Reflex save in addition to its original trigger. If you do, the circumstance bonus applies to their Reflex save against the triggering effect.
+
+      When you use Watch Out and the triggering attack fails or critically fails, or your ally succeeds or critically succeeds at the saving throw, your ally can also Stride up to 10 feet as a free action.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

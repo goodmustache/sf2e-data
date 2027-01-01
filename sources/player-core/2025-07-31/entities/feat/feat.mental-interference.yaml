@@ -1,0 +1,39 @@
+id: feat.mental-interference
+name: Mental Interference
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: mental
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attempt a skill check with your connection skill against the Will DC of a
+      foe you can see within 30 feet. The target is them temporarily immune for
+      1 hour.
+
+
+      Critical Success The target takes a –1 status penalty to attack rolls
+      and a –2 status penalty to Will saves for 1 minute. This effect ends early
+      if it uses a single action with the concentrate trait to shake off the
+      effects of the interference or immediately after you target it with a
+      hostile action.
+
+
+      Success As critical success, but the penalty to Will saves is –1.
+
+
+      Critical Failure You become off-guard against the next attack the
+      target attempts against you before the end of your next turn.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_NONE

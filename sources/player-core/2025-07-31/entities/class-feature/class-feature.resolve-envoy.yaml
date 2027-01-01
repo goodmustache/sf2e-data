@@ -1,0 +1,41 @@
+id: class-feature.resolve-envoy
+name: Resolve
+classFeature:
+  classId: class.envoy
+  level: 11
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Will saves increases to master. When you roll a success on a Will save, you get a critical success instead.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will-success
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 17
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Resolve: a success on a Will save is a critical success."

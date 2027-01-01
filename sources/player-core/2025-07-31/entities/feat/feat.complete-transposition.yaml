@@ -1,0 +1,25 @@
+id: feat.complete-transposition
+name: Complete Transposition
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: anchoring
+  - name: teleportation
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you use the Sustain action to move your quantum field, you can
+      teleport any number of creatures within the quantum field’s original area
+      to squares of your choice in its new area. You also teleport any items
+      they’re wearing or holding. This gives the Sustain action the
+      teleportation trait. Each target can attempt a Will save against your
+      class DC. Targets who succeed at the save are unaffected.
+    page: 173
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 173
+automation: AUTOMATION_NONE

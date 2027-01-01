@@ -1,0 +1,28 @@
+id: feat.homing-mote
+name: Homing Mote
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Triple the range increment of your solar flare. When you make a solar flare Strike against a target within your first range increment, you ignore the target’s concealment and cover.
+    page: 149
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 149
+effects:
+  - id: range
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        key: item.solar-flare
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Homing Mote: your solar flare’s range increment is tripled; the range shown doesn’t include this. Against a target within the first range increment, you ignore its concealment and cover."

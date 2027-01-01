@@ -1,0 +1,27 @@
+id: feat.network-attunement
+name: Network Attunement
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: concentrate
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Target any number of your bonded allies within 120 feet
+
+
+      Each ally can immediately choose to transfer up to 20 Hit Points from your
+      vitality network into themselves or up to 20 Hit Points from themselves
+      into the vitality network.
+    page: 125
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 125
+automation: AUTOMATION_NONE

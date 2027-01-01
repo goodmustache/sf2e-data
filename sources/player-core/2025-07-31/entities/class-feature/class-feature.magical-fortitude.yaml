@@ -1,0 +1,24 @@
+id: class-feature.magical-fortitude
+name: Magical Fortitude
+classFeature:
+  classId: class.witchwarper
+  level: 9
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Fortitude saves increases to expert.
+    page: 166
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 166
+automation: AUTOMATION_FULL
+effects:
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

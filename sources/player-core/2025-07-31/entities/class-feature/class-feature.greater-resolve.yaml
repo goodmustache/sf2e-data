@@ -1,0 +1,42 @@
+id: class-feature.greater-resolve
+name: Greater Resolve
+classFeature:
+  classId: class.envoy
+  level: 17
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Will saves increases to legendary. When you roll a success on a Will save, you get a critical success instead. When you roll a critical failure on a Will save, you get a failure instead. When you fail a Will save against a damaging effect, you take half damage.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will-success
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Greater Resolve: a success on a Will save is a critical success."
+  - id: will-failure
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Greater Resolve: a critical failure on a Will save is a failure. On a failure against a damaging effect, you take half damage."

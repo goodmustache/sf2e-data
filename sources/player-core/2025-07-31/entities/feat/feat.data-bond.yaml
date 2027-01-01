@@ -1,0 +1,102 @@
+id: feat.data-bond
+name: Data Bond
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.akashic
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: connection with occult spellcasting
+    page: 123
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      "You can speak with computers. Any construct creatures you summon are
+      considered part of your bond and don’t count against the maximum number of
+      creatures in your bond. During your daily preparations, choose one of the
+      following spells: instant virus, mending, summon construct, or summon
+      robot. You add the selected spell to your spell repertoire and signature
+      spells until your next daily preparations."
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: daily-spell
+    activation: ACTIVATION_PASSIVE
+    remadeDaily: true
+    choiceSet:
+      id: daily-spell
+      prompt: Pick the spell you add until your next daily preparations.
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: instant-virus
+            label: Instant Virus
+          - id: mending
+            label: Mending
+          - id: summon-construct
+            label: Summon Construct
+          - id: summon-robot
+            label: Summon Robot
+  - id: instant-virus
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: instant-virus
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.instant-virus
+      signature: true
+  - id: mending
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: mending
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.mending
+      signature: true
+  - id: summon-construct
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-construct
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-construct
+      signature: true
+  - id: summon-robot
+    when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: daily-spell
+        value: summon-robot
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.summon-robot
+      signature: true

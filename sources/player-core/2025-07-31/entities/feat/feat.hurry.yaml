@@ -1,0 +1,22 @@
+id: feat.hurry
+name: Hurry
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: envoy
+  - name: mental
+  - name: traversal
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: One ally within 30 feet who can sense you becomes quickened for 1 round. They can use the extra action to Interact, Step, or Stride. The target is then temporarily immune to Hurry for the next 10 minutes.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

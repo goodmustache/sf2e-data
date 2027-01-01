@@ -1,0 +1,56 @@
+id: class-feature.quantum-thesis
+name: Quantum Thesis
+classFeature:
+  classId: class.witchwarper
+  level: 19
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Add two common 10th-rank spells of your tradition to your repertoire.
+      You gain a single 10th-rank spell slot you can use to cast these spells,
+      using witchwarper spellcasting. Unlike with other spell slots, you can’t
+      use 10th-rank slots with abilities that give you more spell slots or that
+      let you cast spells without expending spell slots. You don’t gain more
+      10th-rank spells as you level up, but you can take the Quantum Research
+      feat (page 173) to gain a second slot.
+    page: 167
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 167
+automation: AUTOMATION_FULL
+effects:
+  - id: slot
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      slots:
+        - rank: 10
+          count:
+            constant: 1
+  - id: rank-10
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-10
+      prompt: Pick two 10th-rank spells, or lower-rank spells at 10th rank.
+      count:
+        constant: 2
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 10
+        rarity: RARITY_COMMON
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: witchwarper
+          pickRank: true
+  - id: repertoire
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      choiceIds:
+        - rank-10

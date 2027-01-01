@@ -1,0 +1,33 @@
+id: feat.collateral-witness
+name: Collateral Witness
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You reduce your primary target to 0 Hit Points using Auto-Fire.
+    page: 156
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Demoralize a single creature that was in the area of your Auto-Fire; you gain a +2 circumstance bonus to this check. If you have legendary proficiency in Intimidation, or if you have the action hero fighting style and the target of Collateral Witness is the enemy closest to you, you can use this as a free action with the same trigger.
+    page: 156
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 156
+effects:
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +2 circumstance bonus to Demoralize with Collateral Witness.

@@ -1,0 +1,24 @@
+id: class-feature.inscrutable
+name: Inscrutable
+classFeature:
+  classId: class.envoy
+  level: 17
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When a creature rolls a critical success or success on a Perception check to Sense Motive against you, or on a skill check to Gather Information or Recall Knowledge about your secrets, they get a failure instead. When you roll a critical failure or failure on a saving throw against an effect or ability that would read or reveal your thoughts, emotions, or intentions, you get a success instead.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Inscrutable: a critical failure or failure against an effect that would read or reveal your thoughts, emotions or intentions is a success."

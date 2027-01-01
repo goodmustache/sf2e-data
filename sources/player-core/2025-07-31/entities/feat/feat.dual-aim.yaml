@@ -1,0 +1,17 @@
+id: feat.dual-aim
+name: Dual Aim
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can have two marks at a time instead of one. When you Aim, you can select two marks, rather than one.
+    page: 135
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS

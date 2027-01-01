@@ -1,0 +1,25 @@
+id: feat.go-to-ground
+name: Go to Ground!
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 2
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You and all allies within 60 feet count any form of lesser cover as standard cover until the start of your next turn.
+
+      Lead by Example If you used two actions, Take Cover. Any allies within 60 feet can Take Cover as a reaction.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108

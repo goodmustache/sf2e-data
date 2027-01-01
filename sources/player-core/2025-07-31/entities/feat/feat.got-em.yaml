@@ -1,0 +1,27 @@
+id: feat.got-em
+name: Got ‘Em
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per round
+    page: 111
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An ally’s Strike hits the target of your Get ’Em!
+    page: 111
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your ally gains a status bonus to damage equal to your Charisma modifier.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

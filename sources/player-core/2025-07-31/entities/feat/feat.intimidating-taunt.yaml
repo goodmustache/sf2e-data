@@ -1,0 +1,44 @@
+id: feat.intimidating-taunt
+name: Intimidating Taunt
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 157
+traits:
+  - name: concentrate
+  - name: mental
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Attempt an Intimidation check and compare it to the Will DC of one enemy creature within 60 feet. This action has the auditory trait or visual trait, depending on how you taunt your enemy.
+    page: 157
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Critical Success
+    page: 157
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Until the start of your next turn, any hostile actions that the creature takes must include you as a target or include you in the area; otherwise, the creature takes a –2 circumstance penalty to attack rolls and to its save DC for those hostile actions.
+
+      Success As critical success, but only the first hostile action that the creature takes is affected.
+
+      Failure The creature is unaffected.
+    page: 157
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 157

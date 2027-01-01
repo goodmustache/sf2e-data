@@ -1,0 +1,25 @@
+id: class-feature.attune
+name: Attune
+classFeature:
+  classId: class.solarian
+  level: 1
+traits:
+  - name: concentrate
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Frequency once per round
+
+      You steady your body and mind and attune yourself to the stellar aspect of your choice. You become attuned to photon or graviton. You can also manifest any of your solar manifestations if they’re currently dormant and if you have the free hands to use them.
+
+      Special In addition to the above usage, you can also Attune as a free action when you roll initiative.
+    page: 140
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 140

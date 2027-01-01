@@ -1,0 +1,33 @@
+id: class-feature.digital-assessment
+name: Digital Assessment!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 105
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Choose a creature within 100 feet and Recall Knowledge about the target. When you succeed at identifying your target with Recall Knowledge, you note a resistance or immunity in the creature’s defenses in addition to any other benefits.
+
+      Lead by Example If you used two actions, you Strike the target. You and your allies gain a +1 circumstance bonus to AC against attacks made by the target until the start of your next turn. If the target has the tech trait, it must attempt a Fortitude save against your class DC. On a failure, the target becomes glitching 1. The target is then immune to Digital Assessment for 1 hour.
+    page: 105
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 105
+effects:
+  - id: armor-class
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: After a two-action Digital Assessment!, +1 circumstance bonus against the target’s attacks until the start of your next turn.

@@ -1,0 +1,27 @@
+id: feat.ill-be-back
+name: I’ll Be Back
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 157
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You regain consciousness after being unconscious.
+    page: 157
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Stand and Interact to draw a weapon or grab an unattended weapon.
+    page: 157
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 157

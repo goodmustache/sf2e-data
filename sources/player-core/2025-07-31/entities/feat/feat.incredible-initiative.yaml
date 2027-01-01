@@ -1,0 +1,42 @@
+id: feat.incredible-initiative
+name: Incredible Initiative
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +2 circumstance bonus to initiative rolls.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_FULL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: 2
+  - when:
+      any:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class-feature.operatives-edge
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class-feature.stellar-senses
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: 3

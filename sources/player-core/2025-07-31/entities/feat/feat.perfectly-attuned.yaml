@@ -1,0 +1,18 @@
+id: feat.perfectly-attuned
+name: Perfectly-Attuned
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If you would become graviton- or photon-attuned, you instead become perfectly-attuned. When you’re perfectly-attuned, you can choose which attunement bonus to benefit from (either graviton- or photon-attuned) when using any of your abilities. If any of your abilities require you to be in a specific attunement state, being perfectly-attuned counts as your choice of graviton- or photon-attuned.
+    page: 149
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 149

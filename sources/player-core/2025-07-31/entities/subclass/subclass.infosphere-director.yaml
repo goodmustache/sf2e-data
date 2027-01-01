@@ -1,0 +1,38 @@
+id: subclass.infosphere-director
+name: Infosphere Director
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 105
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Leadership Skill Computers
+
+      Leadership Perk You gain Digital Diversion as a bonus feat.
+
+      Leadership Directive Digital Assessment!
+    page: 105
+subclass:
+  classId: class.envoy
+  subclassKind: leadership-style
+effects:
+  - id: leadership-skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: leadership-perk
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.digital-diversion
+      ignorePrerequisites: true
+  - id: leadership-directive
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.digital-assessment

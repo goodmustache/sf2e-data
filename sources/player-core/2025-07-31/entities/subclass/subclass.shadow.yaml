@@ -1,0 +1,83 @@
+id: subclass.shadow
+name: Shadow
+subclass:
+  classId: class.mystic
+  subclassKind: connection
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "Harmony When you Transfer Vitality, the target’s shadow darkens
+      and swells, reducing bright light within a 10-foot emanation of the target
+      to dim light. This is a form of magical darkness and can overcome
+      non-magical light sources or attempt to counteract magical light as
+      described on page 299. The target becomes concealed while in this dim
+      light and can use the concealed condition to Hide. This lasts until the
+      end of your next turn."
+    page: 120
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "Perfect Harmony You gain the Umbral Stride action. When you
+      Transfer Vitality, the target can use this action once before the end of
+      their next turn."
+    page: 121
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 120
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    modifySpellcasting:
+      match:
+        entryIds:
+          - mystic
+          - mystic-focus
+      traditionId: tradition.divine
+  - id: spells
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.mystic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      spells:
+        - spellId: spell.figment
+        - spellId: spell.grim-tendrils
+          rank: 1
+        - spellId: spell.invisibility
+          rank: 2
+        - spellId: spell.slow
+          rank: 3
+        - spellId: spell.flicker
+          rank: 4
+        - spellId: spell.shadow-blast
+          rank: 5
+        - spellId: spell.mislead
+          rank: 6
+        - spellId: spell.eclipse-burst
+          rank: 7
+        - spellId: spell.disappearance
+          rank: 8
+        - spellId: spell.phantasmagoria
+          rank: 9
+  - id: initial-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.mystic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.shadow-snap

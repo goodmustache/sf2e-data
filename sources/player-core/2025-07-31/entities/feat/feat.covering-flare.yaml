@@ -1,0 +1,22 @@
+id: feat.covering-flare
+name: Covering Flare
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+traits:
+  - name: attuned
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Stride twice; at any point during this movement, you can make a solar flare Strike. On a hit, the target is also suppressed until the end of its next turn.
+    page: 148
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 148

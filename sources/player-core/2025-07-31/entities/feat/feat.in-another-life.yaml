@@ -1,0 +1,74 @@
+id: feat.in-another-life
+name: In Another Life
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: During your daily preparations, select one ancestry feat for your
+      ancestry that you meet the prerequisites for and don’t already have. You
+      gain that feat until your next daily preparations.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_FULL
+effects:
+  - id: ancestry-feat-12
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 13
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    grantFeatSlot:
+      level: 12
+      category: FEAT_CATEGORY_ANCESTRY
+  - id: ancestry-feat-13
+    when:
+      all:
+        items:
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 13
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 17
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    grantFeatSlot:
+      level: 13
+      category: FEAT_CATEGORY_ANCESTRY
+  - id: ancestry-feat-17
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 17
+    activation: ACTIVATION_PASSIVE
+    temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
+    remadeDaily: true
+    grantFeatSlot:
+      level: 17
+      category: FEAT_CATEGORY_ANCESTRY

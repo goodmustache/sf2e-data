@@ -1,0 +1,37 @@
+id: feat.scrub-psyche
+name: Scrub Psyche
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.gap-influenced
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Gap influenced paradox
+    page: 171
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You or an ally fail a save against a mental effect while within your
+      quantum field.
+    page: 171
+traits:
+  - name: fortune
+  - name: mental
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      The target rerolls their saving throw against the triggering effect
+      and must use the second result, even if it’s worse.
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

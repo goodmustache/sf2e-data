@@ -1,0 +1,34 @@
+id: class-feature.weapon-expertise-mystic
+name: Weapon Expertise
+classFeature:
+  classId: class.mystic
+  level: 11
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your proficiency rank for simple weapons and unarmed attacks increases
+      to expert.
+    page: 118
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 118
+automation: AUTOMATION_FULL
+effects:
+  - id: simple-weapons
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed-attacks
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

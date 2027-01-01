@@ -1,0 +1,17 @@
+id: feat.relentless-aim
+name: Relentless Aim
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 137
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When determining if you have line of effect to a target you’ve aimed at, you can choose one solid surface within your weapon’s first range increment to ricochet your shot to hit your target; determine line of effect from the chosen ricochet surface, rather than your location. If the creature is undetected, the GM still rolls a flat check in secret to see if you missed, but the flat check becomes DC 5.
+    page: 137
+feat:
+  level: 18
+  category: FEAT_CATEGORY_CLASS

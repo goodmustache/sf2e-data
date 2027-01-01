@@ -1,0 +1,25 @@
+id: feat.effortless-influencer
+name: Effortless Influencer
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.influence
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Influence
+    page: 112
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The frequency of Practiced Influencer increases to three times per day. Furthermore, when you succeed at a check with Deception, Diplomacy, or Intimidation, allies within 60 feet who witnessed your success gain a +1 status bonus to the next check they attempt with that skill within 1 minute (or a +2 bonus if your check was a critical success).
+    page: 112
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 112

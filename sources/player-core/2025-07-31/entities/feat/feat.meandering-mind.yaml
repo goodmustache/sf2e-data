@@ -1,0 +1,37 @@
+id: feat.meandering-mind
+name: Meandering Mind
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your quantum field is active.
+    page: 171
+traits:
+  - name: anchoring
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a +2 status bonus to saving throws against mental effects
+      until the start of your next turn.
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: saves
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Meandering Mind: +2 status bonus against mental effects until the
+          start of your next turn."

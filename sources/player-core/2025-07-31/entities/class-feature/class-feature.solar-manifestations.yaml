@@ -1,0 +1,198 @@
+id: class-feature.solar-manifestations
+name: Solar Manifestations
+classFeature:
+  classId: class.solarian
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "You can create and maintain three different manifestations: a solar flare, solar nimbus, and solar weapon. Your manifestations temporarily vanish if you become unattuned."
+    page: 140
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Nimbus Surge reaction.
+    page: 140
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Similar to spells, some solarian abilities get more powerful as you increase in level. These abilities ends with one or more “Level” entries. This either lists the levels at which the ability gets an upgrade or has an entry with a plus sign that describes a benefit that increases on a regular basis. For instance, the 4th-level Black Hole feat has a “Level (+2)” entry and would get stronger at 6th, 8th, 10th, 12th, 14th, 16th, 18th, and 20th levels.
+    page: 141
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 140
+effects:
+  - id: solar-flare
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.solar-flare
+      state: ITEM_STATE_WIELDED
+  - id: nimbus-surge
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.nimbus-surge
+  - id: damage-type
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: damage-type
+      prompt: Choose the damage type of your solar weapon
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - damage-type.bludgeoning
+          - damage-type.piercing
+          - damage-type.slashing
+  - id: group
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: group
+      prompt: Choose the weapon group of your solar weapon
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - weapon-group.axe
+          - weapon-group.brawling
+          - weapon-group.club
+          - weapon-group.flail
+          - weapon-group.hammer
+          - weapon-group.knife
+          - weapon-group.pick
+          - weapon-group.polearm
+          - weapon-group.spear
+          - weapon-group.sword
+  - id: traits
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: traits
+      prompt: Choose up to two traits of your solar weapon; reach and two-hand count as two, and you can pick versatile only once
+      optional: true
+      budget:
+        constant: 2
+      optionList:
+        options:
+          - id: disarm
+            label: Disarm
+            cost: 1
+            trait:
+              name: disarm
+          - id: free-hand
+            label: Free-Hand
+            cost: 1
+            trait:
+              name: free-hand
+          - id: grapple
+            label: Grapple
+            cost: 1
+            trait:
+              name: grapple
+          - id: nonlethal
+            label: Nonlethal
+            cost: 1
+            trait:
+              name: nonlethal
+          - id: parry
+            label: Parry
+            cost: 1
+            trait:
+              name: parry
+          - id: shove
+            label: Shove
+            cost: 1
+            trait:
+              name: shove
+          - id: sweep
+            label: Sweep
+            cost: 1
+            trait:
+              name: sweep
+          - id: trip
+            label: Trip
+            cost: 1
+            trait:
+              name: trip
+          - id: versatile-b
+            label: Versatile B
+            cost: 1
+            trait:
+              name: versatile
+              value: B
+          - id: versatile-p
+            label: Versatile P
+            cost: 1
+            trait:
+              name: versatile
+              value: P
+          - id: versatile-s
+            label: Versatile S
+            cost: 1
+            trait:
+              name: versatile
+              value: S
+          - id: reach
+            label: Reach
+            cost: 2
+            trait:
+              name: reach
+          - id: two-hand
+            label: Two-Hand 1d10
+            cost: 2
+            trait:
+              name: two-hand
+              value: d10
+          - id: agile
+            label: Agile
+            cost: 1
+            trait:
+              name: agile
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.twin-weapons
+          - id: twin
+            label: Twin
+            cost: 1
+            trait:
+              name: twin
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.twin-weapons
+  - id: solar-weapon
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.solar-weapon
+      state: ITEM_STATE_WIELDED
+      weaponConfig:
+        damageTypeChoice: damage-type
+        groupChoice: group
+        traitsChoice: traits
+  - id: photon-fire
+    activation: ACTIVATION_TOGGLED
+    label: Photon-Attuned
+    toggleId: photon-attuned
+    modifyItem:
+      items:
+        itemIds:
+          - item.solar-weapon
+      extraDamage:
+        - value:
+            op:
+              operator: OPERATOR_DIV_CEIL
+              args:
+                - ref:
+                    kind: REF_KIND_LEVEL
+                - constant: 2
+          damageTypeId: damage-type.fire
+  - id: graviton
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        key: item.solar-weapon
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Solar Manifestations: on a hit with your solar weapon while graviton-attuned, the target’s space and all adjacent squares are difficult terrain for it until the end of its next turn."
+  - id: re-forge-solar-weapon
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.re-forge-solar-weapon

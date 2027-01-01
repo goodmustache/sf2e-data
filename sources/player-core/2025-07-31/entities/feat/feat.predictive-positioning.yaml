@@ -1,0 +1,40 @@
+id: feat.predictive-positioning
+name: Predictive Positioning
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.precog
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: precog paradox
+    page: 171
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy damages you.
+    page: 171
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your quantum field is active.
+    page: 171
+traits:
+  - name: teleportation
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You instantly teleport up to your Speed to an area within your quantum
+      field. This movement doesn’t trigger reactions based on movement and
+      ignores hazards and terrain, but can’t pass through walls or other such
+      obstructions.
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

@@ -1,0 +1,31 @@
+id: feat.constellation-vortex
+name: Constellation Vortex
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: attuned
+  - name: concentrate
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You manifest a copy of your solar weapon, causing it to circle around you in a vortex, leaving constellation patterns in its wake. A creature that starts its turn adjacent to you takes damage of an amount and type equal to the weapon damage of your solar weapon, with a basic Reflex save against your class DC. If you already have an active vortex when you use Constellation Vortex, add another weapon to the vortex instead, up to a maximum of 3 weapons at any time. Each added weapon increases the damage of the vortex by 1. You can Sustain the vortex for up to 1 minute.
+
+      When the vortex ends, it shatters, dealing damage equal to your level, plus 1 for each weapon in the vortex, to all adjacent creatures. This damage is of the same type as your solar weapon.
+
+      Graviton-Attuned Increase the damage of the vortex by 2 per weapon (including the first).
+
+      Photon-Attuned Add 1 fire damage per weapon (including the first).
+
+      Level (+3) The damage from each additional weapon increases by 2, and the extra damage from your attunement effect increases by 1.
+    page: 145
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 145

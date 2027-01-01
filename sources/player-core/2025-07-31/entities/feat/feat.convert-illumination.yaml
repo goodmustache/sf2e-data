@@ -1,0 +1,39 @@
+id: feat.convert-illumination
+name: Convert Illumination
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.shadow
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: shadow connection
+    page: 124
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An area within 60 feet has its light level reduced due to magical darkness.
+    page: 124
+traits:
+  - name: darkness
+  - name: manipulate
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your vitality network regains Hit Points equal to the spell rank of
+      the magical darkness if the affected area was normally dim light, and
+      doubled if the affected area was normally bright light. Even if the
+      magical darkness ends, the area’s light level remains non-magical darkness
+      for 1 minute; this effect removes light in the area but isn’t magical
+      darkness and is automatically overcome by any form of magical light.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

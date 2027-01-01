@@ -1,0 +1,32 @@
+id: subclass.close-quarters
+name: Close Quarters
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 153
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: As long as you’re wielding a two-handed melee weapon, you meet the requirements for soldier feats that require an area weapon. When you’re using a soldier feat, any two-handed melee weapon you’re wielding gains area (burst 5 feet), and you’re unaffected by your attacks with that weapon. You can make a melee Strike with a two-handed melee weapon instead of a ranged Strike with primary target or any soldier feat. In addition, you gain the Whirling Swipe feat (page 155).
+    page: 153
+subclass:
+  classId: class.soldier
+  subclassKind: fighting-style
+effects:
+  - id: whirling-swipe
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.whirling-swipe
+      ignorePrerequisites: true
+  - id: soldier-feats
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_MELEE
+          hands: 2
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Close Quarters: while you use a soldier feat, this weapon has area (burst 5 feet) and you’re unaffected by your attacks with it. It meets the requirements of soldier feats that need an area weapon. You can make a melee Strike with it instead of a ranged Strike with primary target or any soldier feat."

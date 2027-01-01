@@ -1,0 +1,73 @@
+id: feat.advanced-epiphany
+name: Advanced Epiphany
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the advanced epiphany spell for your chosen connection.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_FULL
+effects:
+  - id: akashic-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.akashic
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.akashic-assistant
+  - id: elemental-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.elemental
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.elemental-barrier
+  - id: healing-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.healing
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.vitality-nova
+  - id: rhythm-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.rhythm
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.shuffle-repeat
+  - id: shadow-epiphany
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: subclass.shadow
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic-focus
+      spells:
+        - spellId: spell.cloying-shadows

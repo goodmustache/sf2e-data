@@ -1,0 +1,23 @@
+id: feat.quick-swap
+name: Quick Swap
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a two-handed weapon, and an enemy creature moves adjacent to you.
+    page: 155
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You stow your current weapon and draw another two-handed weapon. If you have multiple sets of arms, you can instead Switch Hands (page 254).
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155

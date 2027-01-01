@@ -1,0 +1,32 @@
+id: feat.borrow-spell
+name: Borrow Spell
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 172
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You use an action that Sustains your quantum field, and the quantum
+      field is still active.
+    page: 172
+traits:
+  - name: concentrate
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      During this turn, you can cast one spell without spending a spell slot
+      to do so. The spell must be in your repertoire.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

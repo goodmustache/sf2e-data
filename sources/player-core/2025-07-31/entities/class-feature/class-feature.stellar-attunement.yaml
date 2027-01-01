@@ -1,0 +1,23 @@
+id: class-feature.stellar-attunement
+name: Stellar Attunement
+classFeature:
+  classId: class.solarian
+  level: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You begin with two aspects: photon (the power of stars to emit heat, light, and plasma) and graviton (the power of stars to attract and imprison objects through gravity). At any time, you’re considered graviton-attuned, photon-attuned, or unattuned. Many of your abilities have additional effects based on your current attunement, and some abilities swap your current state of attunement to another state.
+
+      You gain the Attune action.
+    page: 140
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 140
+effects:
+  - id: attune
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: class-feature.attune

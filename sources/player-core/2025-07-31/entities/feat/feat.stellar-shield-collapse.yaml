@@ -1,0 +1,49 @@
+id: feat.stellar-shield-collapse
+name: Stellar Shield Collapse
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Solar Shield plus either Black Hole or Supernova
+    page: 148
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your Solar Shield is destroyed while you have it raised.
+    page: 148
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You haven’t used Black Hole or Supernova within the last 10 minutes.
+    page: 148
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.solar-shield
+        - any:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: feat.black-hole
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: feat.supernova
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Graviton-Attuned Immediately use Black Hole as a free action (if you have the Black Hole feat).
+
+      Photon-Attuned Immediately use Supernova as a free action (if you have the Supernova feat).
+    page: 148
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 148

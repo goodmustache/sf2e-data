@@ -1,0 +1,122 @@
+id: item.weapon-potency
+name: Weapon Potency
+item:
+  level: 2
+  price:
+    credits: 350
+  usage: added to solar weapon or solar flare
+  installsInto:
+    - SLOT_KIND_POTENCY_CRYSTAL
+  installHost:
+    - kinds:
+        - ITEM_KIND_WEAPON
+      itemIds:
+        - item.solar-weapon
+        - item.solar-flare
+  variants:
+    - grade: ITEM_GRADE_COMMERCIAL
+      level: 2
+      price:
+        credits: 350
+    - grade: ITEM_GRADE_TACTICAL
+      level: 10
+      price:
+        credits: 9350
+      effects:
+        - id: attack
+          activation: ACTIVATION_WHILE_WIELDED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_ATTACK
+              weapon:
+                host: true
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 2
+        - id: orbital-crystals
+          activation: ACTIVATION_WHILE_EQUIPPED
+          grantSlot:
+            slot:
+              id: orbital-crystal
+              kind: SLOT_KIND_ORBITAL_CRYSTAL
+              count: 2
+            items:
+              host: true
+    - grade: ITEM_GRADE_ADVANCED
+      level: 16
+      price:
+        credits: 89350
+      effects:
+        - id: attack
+          activation: ACTIVATION_WHILE_WIELDED
+          modifier:
+            selector:
+              target: SELECTOR_TARGET_STRIKE_ATTACK
+              weapon:
+                host: true
+            bonusType: BONUS_TYPE_ITEM
+            value:
+              constant: 3
+        - id: orbital-crystals
+          activation: ACTIVATION_WHILE_EQUIPPED
+          grantSlot:
+            slot:
+              id: orbital-crystal
+              kind: SLOT_KIND_ORBITAL_CRYSTAL
+              count: 3
+            items:
+              host: true
+traits:
+  - name: magical
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attack rolls with the solar weapon or flare gain a +1 item bonus, and the
+      weapon or flare can benefit from one orbital crystal.
+
+
+      - Type +1 weapon potency; Level 2; Price 350 credits
+
+
+      - Type +2 weapon potency; Level 10; Price 9,350 credits
+
+        The item bonus to attack rolls is +2, and the weapon or flare can benefit from two orbital crystals.
+
+      - Type +3 weapon potency; Level 16; Price 89,350 credits
+
+        The item bonus to attack rolls is +3, and the weapon or flare can benefit from three orbital crystals.
+    page: 276
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      A solarian can add a solarian crystal to their solar weapon or solar
+      flare by spending an Interact action, and it remains until they remove it
+      with another Interact action. A solarian’s solar weapon and solar flare
+      can have one weapon potency and one striking crystal each, plus a number
+      of orbital crystals equal to the value of the weapon potency crystal
+      they’re using with their weapon or flare.
+    page: 276
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 276
+effects:
+  - id: attack
+    activation: ACTIVATION_WHILE_WIELDED
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          host: true
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 1
+  - id: orbital-crystals
+    activation: ACTIVATION_WHILE_EQUIPPED
+    grantSlot:
+      slot:
+        id: orbital-crystal
+        kind: SLOT_KIND_ORBITAL_CRYSTAL
+      items:
+        host: true

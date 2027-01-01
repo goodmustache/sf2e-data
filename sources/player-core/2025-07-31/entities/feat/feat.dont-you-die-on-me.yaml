@@ -1,0 +1,22 @@
+id: feat.dont-you-die-on-me
+name: Don’t You Die on Me
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: emotion
+  - name: envoy
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Select an adjacent dying ally. Reduce the target’s dying value by 1. If this would reduce their dying value to 0, they lose the dying condition, don’t increase their wounded condition, and remain unconscious. The targeted ally then becomes temporarily immune to Don’t You Die on Me for 1 hour.
+    page: 109
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 109

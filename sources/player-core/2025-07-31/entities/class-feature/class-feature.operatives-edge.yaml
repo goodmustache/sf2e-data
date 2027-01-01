@@ -1,0 +1,31 @@
+id: class-feature.operatives-edge
+name: Operative’s Edge
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 130
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Perception increases to master. In addition, you gain a +2 circumstance bonus to initiative rolls, making you faster to react during combat. If you take the Incredible Initiative feat (page 222), your circumstance bonus to initiative rolls becomes +3 instead.
+    page: 130
+classFeature:
+  classId: class.operative
+  level: 7
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_MASTER
+      onRedundant: ON_REDUNDANT_NONE
+  - id: initiative
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: 2

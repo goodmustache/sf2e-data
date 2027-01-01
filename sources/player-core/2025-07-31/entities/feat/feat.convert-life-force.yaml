@@ -1,0 +1,33 @@
+id: feat.convert-life-force
+name: Convert Life Force
+feat:
+  level: 12
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: subclass.healing
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: healing connection
+    page: 124
+traits:
+  - name: concentrate
+  - name: mystic
+  - name: vitality
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      With extreme concentration, you can sacrifice your own Hit Points to
+      recharge your vitality network. Your vitality network regains Hit Points
+      equal to the amount you sacrifice.
+    page: 124
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 124
+automation: AUTOMATION_NONE

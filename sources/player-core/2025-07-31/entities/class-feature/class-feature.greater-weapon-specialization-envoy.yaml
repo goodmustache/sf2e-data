@@ -1,0 +1,24 @@
+id: class-feature.greater-weapon-specialization-envoy
+name: Greater Weapon Specialization
+classFeature:
+  classId: class.envoy
+  level: 15
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your damage from weapon specialization increases to 4 with weapons and unarmed attacks in which you’re an expert, 6 if you’re a master, and 8 if you’re legendary.
+    page: 107
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 107
+effects:
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Your damage from weapon specialization increases to 4 with weapons and unarmed attacks at expert rank, 6 at master and 8 at legendary. Not in the total.

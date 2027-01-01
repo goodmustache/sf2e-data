@@ -1,0 +1,31 @@
+id: class-feature.critical-aim
+name: Critical Aim
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 131
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The first time in each round when you Aim and successfully make a ranged Strike against your mark, add your weapon’s critical specialization effect to the attack even if you didn’t score a critical hit.
+    page: 131
+classFeature:
+  classId: class.operative
+  level: 15
+effects:
+  - id: critical-specialization
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Critical Aim: the first time in each round when you Aim and successfully make a ranged Strike against your mark, add your weapon’s critical specialization effect to the attack even if you didn’t score a critical hit."

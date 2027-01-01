@@ -1,0 +1,24 @@
+id: class-feature.keep-on-keeping-on
+name: Keep on Keeping On!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 105
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Select an ally within 30 feet. Until the start of your next turn, that ally increases the next healing they receive by an amount equal to your Charisma modifier plus half your level.
+
+      Lead by Example If you used two actions, you Battle Medicine the target, and the target only becomes immune to Battle Medicine for the next 10 minutes instead of 1 day.
+    page: 105
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 105

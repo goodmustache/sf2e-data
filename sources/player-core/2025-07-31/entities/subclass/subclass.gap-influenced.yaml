@@ -1,0 +1,75 @@
+id: subclass.gap-influenced
+name: Gap Influenced
+subclass:
+  classId: class.witchwarper
+  subclassKind: paradox
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Quantum Field
+    page: 168
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re concealed to creatures within your quantum field. When a creature within your quantum field hits you with an attack, you lose this benefit against that creature until the start of your next turn.
+    page: 168
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 168
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: tradition
+    activation: ACTIVATION_PASSIVE
+    modifySpellcasting:
+      match:
+        entryIds:
+          - witchwarper
+          - witchwarper-focus
+      traditionId: tradition.occult
+  - id: spells
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper
+      spells:
+        - spellId: spell.daze
+        - spellId: spell.delete
+          rank: 1
+        - spellId: spell.instant-virus
+          rank: 2
+        - spellId: spell.entropy-strike
+          rank: 3
+        - spellId: spell.confusion
+          rank: 4
+        - spellId: spell.synaptic-pulse
+          rank: 5
+        - spellId: spell.repulsion
+          rank: 6
+        - spellId: spell.warp-mind
+          rank: 7
+        - spellId: spell.disappearance
+          rank: 8
+        - spellId: spell.phantasmagoria
+          rank: 9
+  - id: initial-warp
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.witchwarper
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: witchwarper-focus
+      spells:
+        - spellId: spell.warp-presence

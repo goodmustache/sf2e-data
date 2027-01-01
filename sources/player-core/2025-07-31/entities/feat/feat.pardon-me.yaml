@@ -1,0 +1,38 @@
+id: feat.pardon-me
+name: Pardon Me
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_TRAINED
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Deception
+    page: 108
+traits:
+  - name: envoy
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use Deception instead of Acrobatics to Tumble Through using the target’s Will DC instead of Reflex DC. When you successfully Tumble Through using Deception, the foe whose space you passed through is suppressed until the end of its next turn.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Pardon Me: you can use Deception instead of Acrobatics to Tumble Through using the target’s Will DC instead of Reflex DC. When you successfully Tumble Through using Deception, the foe whose space you passed through is suppressed until the end of its next turn."

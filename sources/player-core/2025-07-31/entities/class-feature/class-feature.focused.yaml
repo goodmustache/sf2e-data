@@ -1,0 +1,33 @@
+id: class-feature.focused
+name: Focused
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 130
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you roll a success on a Reflex save against your mark, you get a critical success instead.
+    page: 130
+classFeature:
+  classId: class.operative
+  level: 3
+effects:
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 7
+    note:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Focused: when you roll a success on a Reflex save against your mark, you get a critical success instead."

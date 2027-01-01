@@ -1,0 +1,36 @@
+id: feat.nimbus-ward
+name: Nimbus Ward
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You would be damage by an attack, spell, or other effect.
+    page: 144
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re aware of the triggering effect and not off-guard.
+    page: 144
+traits:
+  - name: attuned
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain resistance equal to half your level (rounded up) until the start of your next turn. You choose the type of resistance when you use this action, depending on your current attunement.
+
+      You can use Nimbus Ward as a reaction only when the requirements and trigger are met, but you can use it as a 1-action activity without the requirements or trigger being met.
+
+      Graviton-Attuned Your resistance can be one of the following types of damage: bludgeoning, force, piercing, or slashing.
+
+      Photon-Attuned Your resistance can be one of the following types of energy damage: acid, cold, electricity, fire, or sonic.
+    page: 144
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 144

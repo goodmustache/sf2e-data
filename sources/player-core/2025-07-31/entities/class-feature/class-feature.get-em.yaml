@@ -1,0 +1,45 @@
+id: class-feature.get-em
+name: Get ’Em!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 104
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Select an enemy within 60 feet that you can see. You and your allies gain a +1 status bonus to attacks against that target until the beginning of your next turn.
+
+      Lead by Example If you used two actions, Strike the target. You gain a status bonus to the damage roll equal to your Charisma modifier. Regardless of whether the Strike hits, you and your allies gain a +1 status bonus to damage on subsequent Strikes made against the enemy until the start of your next turn. Increase the damage by 1 at 5th, 10th, 15th, and 20th levels.
+    page: 104
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 104
+effects:
+  - id: attack
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: +1 status bonus against the target of Get ’Em! until the beginning of your next turn.
+  - id: damage
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.envoy
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "If you used two actions for Get ’Em!: the Strike it gives has a status bonus equal to your Charisma modifier, and later Strikes against the target until the start of your next turn have a +1 status bonus, +2 from 5th level, +3 from 10th, +4 from 15th and +5 at 20th."

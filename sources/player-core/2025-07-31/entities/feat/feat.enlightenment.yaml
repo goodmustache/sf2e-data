@@ -1,0 +1,81 @@
+id: feat.enlightenment
+name: Enlightenment
+feat:
+  level: 20
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    any:
+      items:
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.akashic
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.occultism
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.elemental
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.nature
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.healing
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.medicine
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.rhythm
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.performance
+                  rank: PROFICIENCY_RANK_LEGENDARY
+        - all:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.shadow
+              - term:
+                  kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                  selector:
+                    target: SELECTOR_TARGET_SKILL
+                    key: skill.stealth
+                  rank: PROFICIENCY_RANK_LEGENDARY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in your connection skill
+    page: 125
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your vitality network has a maximum capacity of 200 Hit Points and
+      regains 20 Hit Points at the start of each turn instead of 8. You can bond
+      with any number of willing creatures.
+    page: 125
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 125
+automation: AUTOMATION_NONE

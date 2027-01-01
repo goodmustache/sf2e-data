@@ -1,0 +1,26 @@
+id: feat.run-cowards
+name: Run, Cowards!
+feat:
+  level: 14
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: An enemy who critically fails a save against your Area Fire or Auto-Fire is fleeing for 1 round.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160
+effects:
+  - id: fleeing
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Run, Cowards!: an enemy that critically fails its save against your Area Fire or Auto-Fire is fleeing for 1 round."

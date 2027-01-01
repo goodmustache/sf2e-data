@@ -1,0 +1,174 @@
+id: class.soldier
+name: Soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 151
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: A fighter with area and automatic weapons who wears any armor, suppresses the enemies who fail their saves and draws their fire away from allies.
+    page: 151
+class:
+  classTrait: soldier
+  keyAttributes:
+    - ATTRIBUTE_CONSTITUTION
+  hpPerLevel: 10
+  additionalSkills:
+    constant: 3
+  advancement:
+    - level: 1
+      featureIds:
+        - class-feature.suppressing-fire
+        - class-feature.primary-target
+        - class-feature.soldier-fighting-style
+        - class-feature.walking-armory
+    - level: 3
+      featureIds:
+        - class-feature.fearsome-bulwark
+        - class-feature.reflex-expertise-soldier
+    - level: 5
+      featureIds:
+        - class-feature.perception-expertise-soldier
+        - class-feature.soldier-weapon-expert
+    - level: 7
+      featureIds:
+        - class-feature.armor-expertise-soldier
+        - class-feature.soldier-expertise
+        - class-feature.tough-as-nails
+        - class-feature.weapon-specialization-soldier
+    - level: 11
+      featureIds:
+        - class-feature.soldiers-resolution
+    - level: 13
+      featureIds:
+        - class-feature.armor-mastery-soldier
+    - level: 15
+      featureIds:
+        - class-feature.soldier-weapon-mastery
+        - class-feature.unshakable-juggernaut
+    - level: 17
+      featureIds:
+        - class-feature.legendary-armor
+    - level: 19
+      featureIds:
+        - class-feature.legendary-soldier
+  subclassSlots:
+    - id: fighting-style
+      label: Fighting Style
+      level: 1
+      subclassKind: fighting-style
+effects:
+  - id: key-boost
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_CONSTITUTION
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: intimidation
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: simple
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: light
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: medium
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: heavy
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmored
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-feat
+    activation: ACTIVATION_PASSIVE
+    grantFeatSlot:
+      level: 1
+      category: FEAT_CATEGORY_CLASS

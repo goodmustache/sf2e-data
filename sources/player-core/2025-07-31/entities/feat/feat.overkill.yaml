@@ -1,0 +1,39 @@
+id: feat.overkill
+name: Overkill
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: soldier
+  - name: suppressed
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you suppress a creature with Area Fire or Auto-Fire and only one creature was in the area of your attack, or when you use Concentrated Shot, the target takes 1d10 persistent bleed damage. If you critically hit it with your primary target Strike, this increases to 2d10 persistent bleed damage.
+    page: 160
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 160
+effects:
+  - id: area-bleed
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Overkill: if you suppress a creature with Area Fire or Auto-Fire and it was the only creature in the area, 1d10 persistent bleed damage to it, or 2d10 if you critically hit it with your primary target Strike."
+  - id: concentrated-shot-bleed
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          traits:
+            - name: automatic
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Overkill: Concentrated Shot also deals 1d10 persistent bleed damage to the target, or 2d10 if you critically hit it with your primary target Strike."

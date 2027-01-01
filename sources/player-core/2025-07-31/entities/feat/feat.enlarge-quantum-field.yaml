@@ -1,0 +1,26 @@
+id: feat.enlarge-quantum-field
+name: Enlarge Quantum Field
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Increase your quantum field’s radius by 10 feet. Until your quantum
+      field deactivates, once per turn when you Sustain the quantum field,
+      increase its radius by an additional 5 feet (to a maximum of 50 additional
+      feet).
+    page: 171
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 171
+automation: AUTOMATION_NONE

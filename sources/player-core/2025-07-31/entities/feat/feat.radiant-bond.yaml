@@ -1,0 +1,20 @@
+id: feat.radiant-bond
+name: Radiant Bond
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you Transfer Vitality, you can select any number of bonded allies
+      to transfer to, though the total maximum number of Hit Points you can
+      transfer doesn’t increase.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_NONE

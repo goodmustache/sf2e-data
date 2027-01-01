@@ -1,0 +1,27 @@
+id: feat.destructive-dash
+name: Destructive Dash
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 133
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Stride up to your Speed. The squares you move through become difficult terrain.
+
+      A creature within reach of one of the affected squares can clear the area with an Interact action, removing any difficult terrain you created in the square.
+    page: 133
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re in an environment with suitable material to tear up, such as an urban environment.
+    page: 133

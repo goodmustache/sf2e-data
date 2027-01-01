@@ -1,0 +1,36 @@
+id: subclass.action-hero
+name: Action Hero
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 152
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you successfully make a ranged Strike with an automatic weapon, you suppress the target until the start of your next turn. In addition, when you Auto-Fire, the size of the cone is equal to the weapon’s full range increment, rather than half. When using the Auto-Fire action, you can designate a target anywhere in the cone to be your primary target, rather than the creature closest to you.
+    page: 152
+subclass:
+  classId: class.soldier
+  subclassKind: fighting-style
+effects:
+  - id: auto-fire
+    activation: ACTIVATION_PASSIVE
+    modifyItem:
+      items:
+        weapon:
+          - traits:
+              - name: automatic
+      fullRangeAutoFire: true
+  - id: suppress
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          traits:
+            - name: automatic
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Action Hero: a hit with a ranged Strike suppresses the target until the start of your next turn. When you Auto-Fire, your primary target can be anywhere in the cone, not only the creature closest to you."

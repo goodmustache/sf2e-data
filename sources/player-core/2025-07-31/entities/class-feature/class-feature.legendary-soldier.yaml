@@ -1,0 +1,23 @@
+id: class-feature.legendary-soldier
+name: Legendary Soldier
+classFeature:
+  classId: class.soldier
+  level: 19
+rarity: RARITY_COMMON
+automation: AUTOMATION_FULL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for your soldier class DC increases to legendary.
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155
+effects:
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_LEGENDARY
+      onRedundant: ON_REDUNDANT_NONE

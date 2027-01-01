@@ -1,0 +1,41 @@
+id: feat.extreme-accuracy
+name: Extreme Accuracy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 136
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Aim, the benefits apply if your mark is within range up to your weapon’s fourth range increment. Additionally, you ignore the penalty for attacking your mark at up to four range increments away.
+    page: 136
+feat:
+  level: 16
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.keep-them-in-your-sights
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Keep Them in Your Sights
+    page: 136
+effects:
+  - id: range
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_ITEM_TRAIT
+          value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: With Extreme Accuracy, you ignore the range penalty for attacking your mark at up to four range increments away, and the benefits of Aim apply up to that distance, not only to the second range increment as with Keep Them in Your Sights.

@@ -1,0 +1,25 @@
+id: item.solar-shield
+name: Solar Shield
+item:
+  price:
+    notForSale: true
+  bulk:
+    kind: BULK_KIND_NEGLIGIBLE
+  hands: 0
+  shield:
+    acBonus: 1
+    hardness: 1
+    hp: 7
+traits:
+  - name: attuned
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: This energy shield takes no hand and gives a +1 circumstance bonus to AC while raised. It has 5 + twice your level Hit Points and Hardness equal to half your level (rounded up), and it can’t be broken. If it’s destroyed, you can’t manifest a new one for 10 minutes. A shield that vanishes because you lose attunement returns with the Hit Points it had. It regains all lost Hit Points during your daily preparations and whenever you rest for at least 10 minutes, even after being destroyed.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143

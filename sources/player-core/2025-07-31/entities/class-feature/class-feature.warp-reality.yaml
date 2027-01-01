@@ -1,0 +1,38 @@
+id: class-feature.warp-reality
+name: Warp Reality
+classFeature:
+  classId: class.witchwarper
+  level: 1
+traits:
+  - name: concentrate
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 164
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Requirements Your quantum field isn’t active.
+
+
+      Your quantum field activates and lasts as long as you Sustain it (up to 10
+      minutes) or until the end of your next turn. Your quantum field is a
+      20-foot burst centered on a point you choose within 100 feet. While your
+      quantum field is active, you can use actions that have the anchoring
+      trait. Your quantum field’s other specific effects are determined by your
+      paradox. Choose whether any given creature in the area is affected by your
+      quantum field when you Warp Reality, each time you Sustain it, and when a
+      creature enters your quantum field. Each time you Sustain a quantum field
+      with the Sustain action (instead of an anchoring action), you can move it
+      to a new position within 100 feet.
+
+
+      Your quantum field automatically deactivates if you’re knocked out, if you
+      Dismiss it, or if you move more than 100 feet away from it.
+    page: 164
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 164
+automation: AUTOMATION_NONE

@@ -1,0 +1,24 @@
+id: feat.covering-fire
+name: Covering Fire
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 2
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Make a ranged Strike against a target and select one ally within range of the same attack. If your Strike hits your target, you deal no damage, but the targeted creature becomes suppressed and takes a –2 circumstance penalty on attacks made against your ally until the end of your next turn.
+
+      You can use Covering Fire as a 2-action activity to Area Fire or Auto-Fire instead of making a ranged Strike, affecting targets that fail their save.
+    page: 157
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 157

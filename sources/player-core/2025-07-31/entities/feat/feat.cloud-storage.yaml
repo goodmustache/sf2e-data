@@ -1,0 +1,148 @@
+id: feat.cloud-storage
+name: Cloud Storage
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: extradimensional
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can use your vitality network as an extradimensional storage
+      space, sliding items into and out of thin air as if it were a null space
+      chamber (pages 284). You can Interact with an item that weighs 1 Bulk or
+      less to stow it into your Cloud Storage. A creature in your bond and on
+      the same plane can remove an item from your Cloud Storage as an Interact
+      action, but doing so takes 2 actions instead of 1 action. Your Cloud
+      Storage has a capacity of 12 Bulk. This increases to 25 Bulk at 8th level,
+      50 Bulk at 12th level, and 75 Bulk at 16th level.
+    page: 123
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 123
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: cloud-storage-12
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_LT
+        rhs:
+          constant: 8
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: cloud-storage
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_VALUE
+              value: 1
+        capacityBulk:
+          kind: BULK_KIND_VALUE
+          value: 12
+        ignoredBulk:
+          kind: BULK_KIND_VALUE
+          value: 12
+        contentsWork: SLOT_CONTENTS_NOTHING
+      body: true
+  - id: cloud-storage-25
+    when:
+      all:
+        items:
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 8
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 12
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: cloud-storage
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_VALUE
+              value: 1
+        capacityBulk:
+          kind: BULK_KIND_VALUE
+          value: 25
+        ignoredBulk:
+          kind: BULK_KIND_VALUE
+          value: 25
+        contentsWork: SLOT_CONTENTS_NOTHING
+      body: true
+  - id: cloud-storage-50
+    when:
+      all:
+        items:
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 12
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_LT
+              rhs:
+                constant: 16
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: cloud-storage
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_VALUE
+              value: 1
+        capacityBulk:
+          kind: BULK_KIND_VALUE
+          value: 50
+        ignoredBulk:
+          kind: BULK_KIND_VALUE
+          value: 50
+        contentsWork: SLOT_CONTENTS_NOTHING
+      body: true
+  - id: cloud-storage-75
+    when:
+      compare:
+        lhs:
+          ref:
+            kind: REF_KIND_LEVEL
+        op: COMPARE_OP_GE
+        rhs:
+          constant: 16
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: cloud-storage
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_VALUE
+              value: 1
+        capacityBulk:
+          kind: BULK_KIND_VALUE
+          value: 75
+        ignoredBulk:
+          kind: BULK_KIND_VALUE
+          value: 75
+        contentsWork: SLOT_CONTENTS_NOTHING
+      body: true

@@ -1,0 +1,194 @@
+id: class.envoy
+name: Envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 103
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: An envoy leads with directives, such as Get ’Em!, that help the envoy and their allies, and has a leadership style with its own skill, perk and directive.
+    page: 103
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You gain more skill increases than members of other classes. At 2nd level and every level thereafter, you gain a skill increase. You can use this increase to either become trained in one skill you’re untrained in or to become an expert in one skill in which you’re already trained.
+
+      At 7th level, you can use skill increases to become a master in a skill in which you’re already an expert, and at 15th level, you can use them to become legendary in a skill in which you’re already a master.
+    page: 106
+class:
+  classTrait: envoy
+  keyAttributes:
+    - ATTRIBUTE_CHARISMA
+  hpPerLevel: 8
+  additionalSkills:
+    constant: 6
+  advancement:
+    - level: 1
+      featureIds:
+        - class-feature.envoy-directives
+        - class-feature.leadership-style
+    - level: 3
+      featureIds:
+        - class-feature.adaptive-talent
+        - class-feature.wise-to-the-game
+    - level: 5
+      featureIds:
+        - class-feature.improvised-mastery
+        - class-feature.perception-expertise-envoy
+        - class-feature.weapon-expertise-envoy
+    - level: 7
+      featureIds:
+        - class-feature.fortitude-expertise-envoy
+        - class-feature.leaders-confidence
+        - class-feature.weapon-specialization-envoy
+    - level: 9
+      featureIds:
+        - class-feature.envoy-expertise
+        - class-feature.hidden-agenda
+    - level: 11
+      featureIds:
+        - class-feature.perception-mastery
+        - class-feature.resolve-envoy
+        - class-feature.savvy-improviser
+    - level: 13
+      featureIds:
+        - class-feature.light-armor-expertise-envoy
+        - class-feature.tactician
+        - class-feature.weapon-mastery
+    - level: 15
+      featureIds:
+        - class-feature.greater-weapon-specialization-envoy
+        - class-feature.legendary-improvisation
+        - class-feature.reflex-mastery-envoy
+    - level: 17
+      featureIds:
+        - class-feature.greater-resolve
+        - class-feature.incredible-senses-envoy
+        - class-feature.inscrutable
+    - level: 19
+      featureIds:
+        - class-feature.light-armor-mastery-envoy
+        - class-feature.silver-tongue
+  subclassSlots:
+    - id: leadership-style
+      label: Leadership Style
+      level: 1
+      subclassKind: leadership-style
+effects:
+  - id: key-boost
+    activation: ACTIVATION_PASSIVE
+    attributeBoosts:
+      fixed:
+        - ATTRIBUTE_CHARISMA
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: fortitude
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: fortitude
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: reflex
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: reflex
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: will
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SAVE
+        key: will
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-skill
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: class-skill
+      prompt: Choose a class skill
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - skill.deception
+          - skill.diplomacy
+          - skill.intimidation
+  - id: class-skill-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      choiceId: class-skill
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: simple
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_SIMPLE
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: martial
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_MARTIAL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmed
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+        key: WEAPON_CATEGORY_UNARMED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: light
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: unarmored
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_UNARMORED
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-dc
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_CLASS_DC
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_NONE
+  - id: class-feat
+    activation: ACTIVATION_PASSIVE
+    grantFeatSlot:
+      level: 1
+      category: FEAT_CATEGORY_CLASS
+  - id: skill-increases
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SKILLS
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "You gain a skill increase at 2nd level and at every level after that, more often than other classes. The increases at even levels aren’t counted here: track them by hand."

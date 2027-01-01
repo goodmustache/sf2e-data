@@ -1,0 +1,25 @@
+id: feat.careful-strike
+name: Careful Strike
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: attuned
+  - name: flourish
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Make a Strike with your solar flare or solar weapon. It gains the following failure effect.
+
+      Failure Your attack deals damage equal to your Strength modifier. It doesn’t count as a hit and doesn’t trigger any other special abilities.
+    page: 147
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 147

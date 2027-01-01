@@ -1,0 +1,75 @@
+id: feat.whirling-swipe
+name: Whirling Swipe
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a two-handed melee weapon.
+    page: 155
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your weapon gains the area (burst 5 feet) and unwieldy traits until the end of the turn. If your weapon has reach, the burst radius becomes the reach of your weapon. Area Fire with the required weapon, centering the burst on a corner of a square you occupy. You’re excluded from the burst. If you’re using a weapon with the backswing or sweep trait, you gain a +1 circumstance bonus to the save DC of the attack. If you have the primary target class feature, the primary target Strike you make is a melee Strike, rather than a ranged Strike.
+    page: 155
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 155
+effects:
+  - id: area
+    activation: ACTIVATION_PASSIVE
+    label: Whirling Swipe
+    modifyItem:
+      items:
+        weapon:
+          - range: WEAPON_RANGE_MELEE
+            hands: 2
+      area:
+        shape: AREA_SHAPE_BURST
+        sizeFromReach: true
+        save: AREA_SAVE_REFLEX
+        actions: 2
+  - id: save-dc
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_AREA_DC
+        weapon:
+          range: WEAPON_RANGE_MELEE
+          hands: 2
+          traits:
+            - name: backswing
+            - name: sweep
+          traitsMatch: TRAIT_MODE_ANY
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: 1
+  - id: primary-target
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_MELEE
+          hands: 2
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Whirling Swipe: if you have the primary target class feature, the primary target Strike you make is a melee Strike with this weapon instead of a ranged Strike."
+  - id: unwieldy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_ATTACK
+        weapon:
+          range: WEAPON_RANGE_MELEE
+          hands: 2
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Whirling Swipe: the weapon is unwieldy until the end of the turn, so you can’t Strike with it more than once per round or use it to Strike as part of a reaction, such as Reactive Strike."

@@ -1,0 +1,157 @@
+id: feat.twin-weapons
+name: Twin Weapons
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: manifestation
+  - name: solarian
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a second solar weapon. When you take this feat or Re-Forge Solar Weapon, choose its traits separately from your first weapon. You can select a different damage type, traits, and weapon group for this second solar weapon. Add the agile and twin traits to the list of weapon traits you can apply to your solar weapons.
+    page: 143
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 143
+effects:
+  - id: second-damage-type
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: second-damage-type
+      prompt: Choose the damage type of your second solar weapon
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - damage-type.bludgeoning
+          - damage-type.piercing
+          - damage-type.slashing
+  - id: second-group
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: second-group
+      prompt: Choose the weapon group of your second solar weapon
+      count:
+        constant: 1
+      explicit:
+        ids:
+          - weapon-group.axe
+          - weapon-group.brawling
+          - weapon-group.club
+          - weapon-group.flail
+          - weapon-group.hammer
+          - weapon-group.knife
+          - weapon-group.pick
+          - weapon-group.polearm
+          - weapon-group.spear
+          - weapon-group.sword
+  - id: second-traits
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: second-traits
+      prompt: Choose up to two traits of your second solar weapon; reach and two-hand count as two, and you can pick versatile only once
+      optional: true
+      budget:
+        constant: 2
+      optionList:
+        options:
+          - id: disarm
+            label: Disarm
+            cost: 1
+            trait:
+              name: disarm
+          - id: free-hand
+            label: Free-Hand
+            cost: 1
+            trait:
+              name: free-hand
+          - id: grapple
+            label: Grapple
+            cost: 1
+            trait:
+              name: grapple
+          - id: nonlethal
+            label: Nonlethal
+            cost: 1
+            trait:
+              name: nonlethal
+          - id: parry
+            label: Parry
+            cost: 1
+            trait:
+              name: parry
+          - id: shove
+            label: Shove
+            cost: 1
+            trait:
+              name: shove
+          - id: sweep
+            label: Sweep
+            cost: 1
+            trait:
+              name: sweep
+          - id: trip
+            label: Trip
+            cost: 1
+            trait:
+              name: trip
+          - id: versatile-b
+            label: Versatile B
+            cost: 1
+            trait:
+              name: versatile
+              value: B
+          - id: versatile-p
+            label: Versatile P
+            cost: 1
+            trait:
+              name: versatile
+              value: P
+          - id: versatile-s
+            label: Versatile S
+            cost: 1
+            trait:
+              name: versatile
+              value: S
+          - id: reach
+            label: Reach
+            cost: 2
+            trait:
+              name: reach
+          - id: two-hand
+            label: Two-Hand 1d10
+            cost: 2
+            trait:
+              name: two-hand
+              value: d10
+          - id: agile
+            label: Agile
+            cost: 1
+            trait:
+              name: agile
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.twin-weapons
+          - id: twin
+            label: Twin
+            cost: 1
+            trait:
+              name: twin
+            when:
+              term:
+                kind: TERM_KIND_HAS_ENTITY
+                value: feat.twin-weapons
+  - id: second-weapon
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: item.solar-weapon
+      state: ITEM_STATE_WIELDED
+      separate: true
+      weaponConfig:
+        damageTypeChoice: second-damage-type
+        groupChoice: second-group
+        traitsChoice: second-traits

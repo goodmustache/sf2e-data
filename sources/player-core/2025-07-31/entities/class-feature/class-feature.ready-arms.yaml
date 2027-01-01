@@ -1,0 +1,24 @@
+id: class-feature.ready-arms
+name: Ready Arms!
+classFeature:
+  classId: class.envoy
+  level: 1
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action] to [two-actions]"
+    page: 105
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You and all allies within 30 feet can Interact to draw, Switch Hands, or swap weapons as a reaction.
+
+      Lead by Example If you used two actions, you can Strike, Area Fire, or Auto-Fire with a weapon you drew or swapped to (including by changing active set of hands). If your Strike hits or if a target failed its save against your Area Fire or Auto-Fire, one ally can make a Strike against the same target as a reaction.
+    page: 105
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 105

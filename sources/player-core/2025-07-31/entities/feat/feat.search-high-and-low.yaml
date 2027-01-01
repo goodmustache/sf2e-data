@@ -1,0 +1,34 @@
+id: feat.search-high-and-low
+name: Search High and Low!
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 2
+traits:
+  - name: directive
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Until the beginning of your next turn, you and your allies gain a +2 circumstance bonus to Perception checks to Seek. As your envoy level increases, increase the bonus to +3 at 7th level, +4 at 12th level, and +5 at 17th level.
+
+      Lead by Example If you used two actions, Seek. Each of your allies within 100 feet who can sense you can also immediately Seek as a reaction.
+    page: 109
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 109
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: After Search High and Low!, +2 circumstance bonus to Seek until the beginning of your next turn, +3 from 7th level, +4 from 12th and +5 from 17th.

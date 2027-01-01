@@ -1,0 +1,33 @@
+id: class-feature.sabotage
+name: Sabotage
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 129
+traits:
+  - name: concentrate
+  - name: manipulate
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [one-action]"
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Select a single tech creature or tech item within 15 feet that you can detect. If your target is a tech creature, attempt a Computers check against the creature’s Fortitude DC. If your target is a tech item, attempt a Computers check against the item’s DC or the Reflex DC of the creature possessing the item if the item is being carried, held, or worn.
+
+      If you’re an expert in Computers, you can Sabotage a tech creature or tech item within 30 feet. If you’re a master, this range increases to 45 feet. If you’re legendary, this range increases to 60 feet.
+
+      Critical Success The target becomes glitching 1 for 1 minute.
+
+      Success The target becomes glitching 1 for 2 rounds.
+
+      Failure Your attempt fails and requires more persistent analysis. The target is immune to your Sabotage until the end of your next turn.
+
+      Critical Failure Your attempt backfires. The target is immune to your Sabotage for 10 minutes.
+    page: 129
+classFeature:
+  classId: class.operative
+  level: 1

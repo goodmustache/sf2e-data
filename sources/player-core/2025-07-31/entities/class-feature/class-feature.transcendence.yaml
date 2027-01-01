@@ -1,0 +1,54 @@
+id: class-feature.transcendence
+name: Transcendence
+classFeature:
+  classId: class.mystic
+  level: 19
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain a single 10th-rank spell slot and can prepare a spell in that
+      slot using mystic spellcasting. Unlike with other spell slots, you can’t
+      use 10th-rank slots with abilities that give you more spell slots or that
+      let you cast spells without expending spell slots. You don’t gain more
+      10th-rank spells as you level up, but you can take the Transcended
+      Existence feat (page 125) to gain a second slot.
+    page: 119
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 119
+automation: AUTOMATION_FULL
+effects:
+  - id: slot
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      slots:
+        - rank: 10
+          count:
+            constant: 1
+  - id: rank-10
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: rank-10
+      prompt: Pick a 10th-rank spell, or a lower-rank spell at 10th rank.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_SPELL
+        maxLevel:
+          constant: 10
+        spell:
+          cantrip: false
+          traditionOf:
+            entryId: mystic
+          pickRank: true
+  - id: repertoire
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      choiceIds:
+        - rank-10

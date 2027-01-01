@@ -1,0 +1,115 @@
+id: subclass.skirmisher
+name: Skirmisher
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 129
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re trained in Acrobatics. You gain a skill feat for Acrobatics.
+    page: 129
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Exploit:"
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your ranged Strikes with one-handed ranged weapons don’t trigger reactions that are triggered by a ranged attack.
+    page: 129
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Enhanced Exploit:"
+    page: 129
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you make a successful Strike against an adjacent enemy with a one-handed ranged weapon, you calculate the damage as if the lowest-rolled weapon damage die for the attack had the maximum result instead. At 17th level, the two lowest-rolled damage dice increase to the maximum result.
+    page: 129
+subclass:
+  classId: class.operative
+  subclassKind: specialization
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: skill-feat
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    choiceSet:
+      id: skill-feat
+      prompt: Choose a skill feat for Acrobatics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          constant: 1
+        prerequisiteSkillId: skill.acrobatics
+  - id: skill-feat-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: class.operative
+    grantEntity:
+      choiceId: skill-feat
+  - id: skill-feat-by-level
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    choiceSet:
+      id: skill-feat-by-level
+      prompt: Choose a skill feat for Acrobatics
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - skill
+        maxLevel:
+          ref:
+            kind: REF_KIND_LEVEL
+        prerequisiteSkillId: skill.acrobatics
+  - id: skill-feat-by-level-grant
+    activation: ACTIVATION_PASSIVE
+    when:
+      not:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.operative
+    grantEntity:
+      choiceId: skill-feat-by-level
+  - id: enhanced-exploit
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 9
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          range: WEAPON_RANGE_RANGED
+          hands: 1
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Skirmisher’s enhanced exploit: when you hit an adjacent enemy with a one-handed ranged weapon, the lowest-rolled weapon damage die counts as its maximum result. From 17th level, the two lowest-rolled do."

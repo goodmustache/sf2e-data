@@ -1,0 +1,27 @@
+id: feat.influence
+name: Influence
+feat:
+  level: 4
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per day
+    page: 110
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re about to roll a Deception, Diplomacy, or Intimidation check, but you haven’t rolled yet.
+    page: 110
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You roll the triggering Deception, Diplomacy, or Intimidation check twice, and use the higher result.
+    page: 110
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 110

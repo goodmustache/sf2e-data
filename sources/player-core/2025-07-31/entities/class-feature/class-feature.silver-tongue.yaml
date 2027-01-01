@@ -1,0 +1,29 @@
+id: class-feature.silver-tongue
+name: Silver Tongue
+classFeature:
+  classId: class.envoy
+  level: 19
+traits:
+  - name: envoy
+  - name: fortune
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Action cost: [free-action]"
+    page: 108
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the following action.
+    page: 108
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Frequency once per day per skill
+
+      Trigger You roll a skill check for any of the following skills you’re legendary in: Deception, Diplomacy, Intimidation, or your leadership skill.
+
+      You can reroll the triggering skill check and use the better result.
+    page: 108
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 108

@@ -1,0 +1,60 @@
+id: feat.divine-bond
+name: Divine Bond
+feat:
+  level: 1
+  category: FEAT_CATEGORY_CLASS
+  prerequisites:
+    all:
+      items:
+        - any:
+            items:
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.healing
+              - term:
+                  kind: TERM_KIND_HAS_ENTITY
+                  value: subclass.shadow
+        - term:
+            kind: TERM_KIND_HAS_KIND
+            entityKind: ENTITY_KIND_DEITY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: connection with divine spellcasting, you worship a deity
+    page: 121
+traits:
+  - name: mystic
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You become trained in the listed divine skill associated with the
+      deity and add the listed cleric spells (pages 35–39) to your spell list
+      and spell repertoire as signature spells. If you were already trained in
+      the listed divine skill, you instead become trained in another skill of
+      your choice. You become bound by that deity’s anathema and can receive
+      that deity’s divine sanctification.
+    page: 121
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 121
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      deityDivineSkill: true
+  - id: spells
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: mystic
+      deitySpells: true
+      signature: true
+      onSpellList: true
+  - id: sanctification
+    activation: ACTIVATION_PASSIVE
+    grantSanctification: {}

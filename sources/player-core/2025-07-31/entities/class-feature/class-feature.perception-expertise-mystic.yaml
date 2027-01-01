@@ -1,0 +1,23 @@
+id: class-feature.perception-expertise-mystic
+name: Perception Expertise
+classFeature:
+  classId: class.mystic
+  level: 11
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency rank for Perception increases to expert.
+    page: 118
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 118
+automation: AUTOMATION_FULL
+effects:
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

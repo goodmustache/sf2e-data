@@ -1,0 +1,27 @@
+id: feat.quantum-entanglement
+name: Quantum Entanglement
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: anchoring
+  - name: concentrate
+  - name: witchwarper
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Until the start of your next turn, any creature who begins its turn
+      inside your quantum field must succeed at a Will saving throw against your
+      witchwarper class DC to move outside your quantum field. On a failure, the
+      action is disrupted. A creature that succeeds at this save is immune to
+      your Quantum Entanglement for 24 hours.
+    page: 172
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 172
+automation: AUTOMATION_NONE

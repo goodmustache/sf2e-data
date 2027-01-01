@@ -1,0 +1,43 @@
+id: feat.bring-it-on
+name: Bring It On!
+feat:
+  level: 8
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a two-handed weapon.
+    page: 158
+traits:
+  - name: soldier
+rarity: RARITY_COMMON
+automation: AUTOMATION_PARTIAL
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Until the start of your next turn, you take a –2 circumstance penalty to AC and gain resistance to all damage equal to half your level. If you have the armor storm fighting style, this resistance is doubled against attacks made by suppressed creatures.
+    page: 158
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 158
+effects:
+  - id: armor-class
+    activation: ACTIVATION_TOGGLED
+    label: Bring It On!
+    toggleId: bring-it-on
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_AC
+      bonusType: BONUS_TYPE_CIRCUMSTANCE
+      value:
+        constant: -2
+  - id: resistance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: "Bring It On!: until the start of your next turn, you have resistance to all damage equal to half your level. With the armor storm fighting style, the resistance is doubled against attacks made by suppressed creatures. Not in your resistances."

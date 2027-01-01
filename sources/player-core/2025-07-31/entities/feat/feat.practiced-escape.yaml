@@ -1,0 +1,23 @@
+id: feat.practiced-escape
+name: Practiced Escape
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 135
+traits:
+  - name: operative
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You attempt to Escape. If you succeed or critically succeed, you can also Stand or Step.
+    page: 135
+feat:
+  level: 10
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: A creature grabs, immobilizes, or restrains you.
+    page: 135

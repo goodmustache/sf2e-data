@@ -1,0 +1,17 @@
+id: feat.distant-feint
+name: Distant Feint
+feat:
+  level: 6
+  category: FEAT_CATEGORY_CLASS
+traits:
+  - name: envoy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If you’re wielding a ranged weapon, you can Feint against an opponent at a range of 100 feet, rather than just within melee reach. If you succeed, the opponent is off-guard against your melee and ranged attacks, rather than only your melee attacks.
+    page: 111
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 111

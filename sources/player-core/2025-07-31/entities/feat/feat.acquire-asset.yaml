@@ -1,0 +1,29 @@
+id: feat.acquire-asset
+name: Acquire Asset
+feat:
+  level: 2
+  category: FEAT_CATEGORY_CLASS
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.size-up
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Size Up
+    page: 109
+traits:
+  - name: envoy
+  - name: flourish
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Make a melee or ranged Strike against a creature that isn’t your asset. On a hit, your target becomes your asset as if you’d used Size Up. On a critical hit, you can also immediately attempt a check to Recall Knowledge about the target.
+    page: 109
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 109
