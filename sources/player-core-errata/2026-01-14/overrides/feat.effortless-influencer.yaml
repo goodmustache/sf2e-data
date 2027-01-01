@@ -1,0 +1,43 @@
+targetId: feat.effortless-influencer
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects,automation
+reason: "Errata item 17: the feat grants Assurance for three skills instead of more uses of another feat."
+errataRef: p. 112
+entity:
+  id: feat.effortless-influencer
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You gain the Assurance skill feat three times for Deception, Diplomacy, and Intimidation. Furthermore, when you succeed at a check with Deception, Diplomacy, or Intimidation, allies within 60 feet who witnessed your success gain a +1 status bonus to the next check they attempt with that skill within 1 minute (or a +2 bonus if your check was a critical success).
+      page: 112
+  effects:
+    - id: assurance-deception
+      activation: ACTIVATION_PASSIVE
+      grantEntity:
+        entityId: feat.assurance
+        ignorePrerequisites: true
+        presets:
+          - choiceId: assured-skill
+            picks:
+              picks:
+                - entityId: skill.deception
+    - id: assurance-diplomacy
+      activation: ACTIVATION_PASSIVE
+      grantEntity:
+        entityId: feat.assurance
+        ignorePrerequisites: true
+        presets:
+          - choiceId: assured-skill
+            picks:
+              picks:
+                - entityId: skill.diplomacy
+    - id: assurance-intimidation
+      activation: ACTIVATION_PASSIVE
+      grantEntity:
+        entityId: feat.assurance
+        ignorePrerequisites: true
+        presets:
+          - choiceId: assured-skill
+            picks:
+              picks:
+                - entityId: skill.intimidation
+  automation: AUTOMATION_PARTIAL

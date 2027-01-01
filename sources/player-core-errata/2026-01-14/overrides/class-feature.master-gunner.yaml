@@ -1,0 +1,106 @@
+targetId: class-feature.master-gunner
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 25: critical specialization covers every weapon and unarmed attack, not only guns."
+errataRef: p. 130
+entity:
+  id: class-feature.master-gunner
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: Your proficiency rank increases to master with simple and martial guns, and increases to expert with advanced guns. You gain access to the critical specialization effect for all weapons and unarmed attacks for which you have expert proficiency.
+      page: 130
+  effects:
+    - id: simple-guns
+      activation: ACTIVATION_PASSIVE
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          weapon:
+            categories:
+              - WEAPON_CATEGORY_SIMPLE
+            traits:
+              - name: analog
+              - name: tech
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_RANGED
+        rank: PROFICIENCY_RANK_MASTER
+        onRedundant: ON_REDUNDANT_NONE
+    - id: martial-guns
+      activation: ACTIVATION_PASSIVE
+      when:
+        not:
+          term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: subclass.striker
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          weapon:
+            categories:
+              - WEAPON_CATEGORY_MARTIAL
+            traits:
+              - name: analog
+              - name: tech
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_RANGED
+        rank: PROFICIENCY_RANK_MASTER
+        onRedundant: ON_REDUNDANT_NONE
+    - id: melee
+      activation: ACTIVATION_PASSIVE
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: subclass.striker
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          weapon:
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_MELEE
+            hands: 1
+        rank: PROFICIENCY_RANK_MASTER
+        onRedundant: ON_REDUNDANT_NONE
+    - id: unarmed-agile-finesse
+      activation: ACTIVATION_PASSIVE
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: subclass.striker
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          weapon:
+            categories:
+              - WEAPON_CATEGORY_UNARMED
+            traits:
+              - name: agile
+              - name: finesse
+            traitsMatch: TRAIT_MODE_ANY
+        rank: PROFICIENCY_RANK_MASTER
+        onRedundant: ON_REDUNDANT_NONE
+    - id: advanced-guns
+      activation: ACTIVATION_PASSIVE
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_WEAPON_PROFICIENCY
+          weapon:
+            categories:
+              - WEAPON_CATEGORY_ADVANCED
+            traits:
+              - name: analog
+              - name: tech
+            traitsMatch: TRAIT_MODE_ANY
+            range: WEAPON_RANGE_RANGED
+        rank: PROFICIENCY_RANK_EXPERT
+        onRedundant: ON_REDUNDANT_NONE
+    - id: critical-specialization
+      activation: ACTIVATION_PASSIVE
+      note:
+        selector:
+          target: SELECTOR_TARGET_STRIKE_ATTACK
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: "Master Gunner: you gain access to the critical specialization effect for all weapons and unarmed attacks for which you have expert proficiency."

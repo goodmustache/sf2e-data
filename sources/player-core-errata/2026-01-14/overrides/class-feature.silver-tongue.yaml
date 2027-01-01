@@ -1,0 +1,31 @@
+targetId: class-feature.silver-tongue
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects,automation
+reason: "Errata item 14: the feature also raises the envoy class DC to master."
+errataRef: p. 108
+entity:
+  id: class-feature.silver-tongue
+  text:
+    - origin: TEXT_ORIGIN_ORIGINAL
+      markdown: "Action cost: [free-action]"
+      page: 108
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: "Your proficiency rank for your envoy class DC increases to master. You gain the following action:"
+      page: 108
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        Frequency once per day per skill
+
+        Trigger You roll a skill check for any of the following skills you’re legendary in: Deception, Diplomacy, Intimidation, or your leadership skill.
+
+        You can reroll the triggering skill check and use the better result.
+      page: 108
+  effects:
+    - id: class-dc
+      activation: ACTIVATION_PASSIVE
+      grantProficiency:
+        selector:
+          target: SELECTOR_TARGET_CLASS_DC
+        rank: PROFICIENCY_RANK_MASTER
+        onRedundant: ON_REDUNDANT_NONE
+  automation: AUTOMATION_PARTIAL

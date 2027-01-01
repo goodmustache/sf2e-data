@@ -1,0 +1,45 @@
+targetId: item.solar-flare
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 28: the graviton-attuned Trip ignores range and the multiple attack penalty."
+errataRef: p. 140
+entity:
+  id: item.solar-flare
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        Your solar flare is a martial ranged weapon in the brawling weapon group with the attuned and solarian traits. It doesn’t take up a hand and doesn’t need to be held to be wielded. Your solar flare can’t be targeted by other creatures or removed from your person, except for when you become unattuned. Your attunement determines the damage type and range increment of your solar flare. You add your Strength modifier to damage rolls with your solar flare. You can improve the damage of your solar flare with solarian crystals (page 276).
+
+        Graviton-Attuned 1d8 bludgeoning, range increment 15 feet. On a critical success, you can attempt to Trip the target as a free action, ignoring range and multiple attack penalty, even if you don’t have a free hand.
+
+        Photon-Attuned 1d6 fire, range increment 30 feet. On a critical success, the target additionally takes 1d6 persistent fire damage.
+      page: 140
+  effects:
+    - id: strength
+      activation: ACTIVATION_PASSIVE
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.solarian
+      modifier:
+        selector:
+          target: SELECTOR_TARGET_STRIKE_DAMAGE
+          key: item.solar-flare
+        bonusType: BONUS_TYPE_UNTYPED
+        value:
+          ref:
+            kind: REF_KIND_ATTRIBUTE_MODIFIER
+            attribute: ATTRIBUTE_STRENGTH
+    - id: critical
+      activation: ACTIVATION_PASSIVE
+      when:
+        term:
+          kind: TERM_KIND_HAS_ENTITY
+          value: class.solarian
+      note:
+        selector:
+          target: SELECTOR_TARGET_STRIKE_DAMAGE
+          key: item.solar-flare
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: On a critical hit with your solar flare while graviton-attuned, you can attempt to Trip the target as a free action, ignoring range and multiple attack penalty, even if you don’t have a free hand; while photon-attuned, the target takes 1d6 persistent fire damage.

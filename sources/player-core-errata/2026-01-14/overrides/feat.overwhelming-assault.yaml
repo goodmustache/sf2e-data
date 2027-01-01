@@ -1,0 +1,20 @@
+targetId: feat.overwhelming-assault
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 35: the penalty with an agile weapon is –6 on the third attack."
+errataRef: p. 156
+entity:
+  id: feat.overwhelming-assault
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: Your multiple attack penalty for attacks against suppressed targets is –4 (–3 with an agile weapon) on your second attack of the turn instead of –5, and –8 (–6 with an agile weapon) on your third and subsequent attacks of the turn instead of –10.
+      page: 156
+  effects:
+    - id: multiple-attack-penalty
+      activation: ACTIVATION_PASSIVE
+      note:
+        selector:
+          target: SELECTOR_TARGET_STRIKE_ATTACK
+        text:
+          origin: TEXT_ORIGIN_PARAPHRASE
+          markdown: "Overwhelming Assault: your multiple attack penalty for attacks against suppressed targets is –4 (–3 with an agile weapon) on your second attack of the turn instead of –5, and –8 (–6 with an agile weapon) on your third and subsequent attacks of the turn instead of –10."

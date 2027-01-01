@@ -1,0 +1,11 @@
+targetId: feat.network-shield
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 21: the network loses Hit Points instead of you, with no resistance."
+errataRef: p. 123
+entity:
+  id: feat.network-shield
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: The triggering attack reduces your vitality network’s Hit Points instead of your own, up to twice your level. Any remaining damage after your Vitality Network is reduced to 0 Hit Points is dealt to you instead.
+      page: 123

@@ -1,0 +1,9 @@
+targetId: feat.greater-epiphany
+op: OVERRIDE_OP_PATCH
+fieldMask: feat.level
+reason: "Errata item 22: the feat is level 12."
+errataRef: p. 124
+entity:
+  id: feat.greater-epiphany
+  feat:
+    level: 12

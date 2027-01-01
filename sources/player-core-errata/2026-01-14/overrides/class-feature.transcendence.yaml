@@ -1,0 +1,45 @@
+targetId: class-feature.transcendence
+op: OVERRIDE_OP_PATCH
+fieldMask: text,effects
+reason: "Errata item 18: two common 10th-rank spells join the repertoire instead of one prepared spell."
+errataRef: p. 119
+entity:
+  id: class-feature.transcendence
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: Add two common 10th-rank spells of your tradition to your repertoire. You gain a single 10th-rank spell slot you can use to cast these spells, using mystic spellcasting. Unlike other spell slots, you don’t gain more 10th-rank spells as you level up, and they can’t be used for abilities that let you cast spells without expending spell slots or abilities that give you more spell slots. You can take the Transcended Existence mystic feat (page 125) to gain a second slot.
+      page: 119
+  effects:
+    - id: slot
+      activation: ACTIVATION_PASSIVE
+      grantSpells:
+        entry:
+          entryId: mystic
+        slots:
+          - rank: 10
+            count:
+              constant: 1
+    - id: rank-10
+      activation: ACTIVATION_PASSIVE
+      choiceSet:
+        id: rank-10
+        prompt: Pick two 10th-rank spells, or lower-rank spells at 10th rank.
+        count:
+          constant: 2
+        filter:
+          kind: ENTITY_KIND_SPELL
+          maxLevel:
+            constant: 10
+          rarity: RARITY_COMMON
+          spell:
+            cantrip: false
+            traditionOf:
+              entryId: mystic
+            pickRank: true
+    - id: repertoire
+      activation: ACTIVATION_PASSIVE
+      grantSpells:
+        entry:
+          entryId: mystic
+        choiceIds:
+          - rank-10

@@ -1,0 +1,11 @@
+targetId: feat.meditative-analysis
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 29: the sentence on the bonus is reworded."
+errataRef: p. 143
+entity:
+  id: feat.meditative-analysis
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: Attempt a check to Recall Knowledge about a creature. On a success, you gain a +1 circumstance bonus to your next Strike with a solar weapon against the target this round. If your Strike hits, you can choose which attunement benefit you gain for that strike. The subject of your check is temporarily immune to Meditative Analysis for 1 day.
+      page: 143

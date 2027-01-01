@@ -1,0 +1,10 @@
+targetId: feat.explosive-deflection
+op: OVERRIDE_OP_PATCH
+fieldMask: feat.actionCost
+reason: "Errata item 27: the feat is a reaction."
+errataRef: p. 136
+entity:
+  id: feat.explosive-deflection
+  feat:
+    actionCost:
+      kind: ACTION_KIND_REACTION

@@ -1,0 +1,9 @@
+targetId: feat.greater-warp
+op: OVERRIDE_OP_PATCH
+fieldMask: feat.level
+reason: "Errata item 40: the feat is level 12."
+errataRef: p. 172
+entity:
+  id: feat.greater-warp
+  feat:
+    level: 12

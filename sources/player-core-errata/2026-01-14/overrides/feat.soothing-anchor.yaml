@@ -1,0 +1,11 @@
+targetId: feat.soothing-anchor
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 38: the temporary Hit Points follow the character level."
+errataRef: p. 170
+entity:
+  id: feat.soothing-anchor
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You gain temporary Hit Points equal to your character level that last for 1 round.
+      page: 170

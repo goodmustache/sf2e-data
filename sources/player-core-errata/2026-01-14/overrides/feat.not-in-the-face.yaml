@@ -1,0 +1,20 @@
+targetId: feat.not-in-the-face
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 15: every penalty of the feat is a status penalty."
+errataRef: p. 110
+entity:
+  id: feat.not-in-the-face
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: |-
+        Attempt a Deception check against the triggering creature’s Will DC. The triggering creature is then immune to Not in the Face for 1 hour.
+
+        Critical Success Your attacker has second thoughts about harming you and is thoroughly thrown off. It takes a –2 status penalty to attack and damage rolls against you until the start of its next turn.
+
+        Success Your attacker is thrown off. It takes a –1 status penalty to attack rolls against you until the start of its next turn.
+
+        Failure Your attacker is temporarily thrown off. It takes a –1 status penalty to the triggering attack roll.
+
+        Critical Failure Your attacker is unaffected.
+      page: 110

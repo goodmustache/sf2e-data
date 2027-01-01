@@ -1,0 +1,11 @@
+targetId: feat.twisted-dark-zone
+op: OVERRIDE_OP_PATCH
+fieldMask: text
+reason: "Errata item 42: the confusion is an incapacitation effect and the immunity needs no critical success."
+errataRef: p. 172
+entity:
+  id: feat.twisted-dark-zone
+  text:
+    - origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: The area of your quantum field functions as though it were an area of 2nd-rank darkness. Creatures that begin their turn in the area must succeed at a Will save against your class DC or become confused for 1 round (this is an incapacitation effect). The creature then becomes immune for 24 hours. If this darkness is successfully counteracted, the quantum field’s other effects remain.
+      page: 172
