@@ -1,0 +1,51 @@
+id: heritage.akitonian-ysoki
+name: Akitonian Ysoki
+heritage:
+  ancestryId: ancestry.ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You gain the trained proficiency rank in Crafting and can use Crafting
+      instead of Thievery to Disable a Device. If you’re already trained in
+      Crafting, you instead gain the Quick Repair general feat.
+    page: 79
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 79
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: crafting
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_GRANT_ENTITY
+      redundantGrant:
+        entityId: feat.quick-repair
+        ignorePrerequisites: true
+  - id: disable-a-device-crafting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As an Akitonian Ysoki, you can use Crafting instead of Thievery to
+          Disable a Device.
+  - id: disable-a-device-thievery
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          As an Akitonian Ysoki, you can use Crafting instead of Thievery to
+          Disable a Device.

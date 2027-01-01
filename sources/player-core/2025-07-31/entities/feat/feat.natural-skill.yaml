@@ -1,0 +1,36 @@
+id: feat.natural-skill
+name: Natural Skill
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the trained proficiency rank in two skills of your choice.
+    page: 52
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 52
+automation: AUTOMATION_FULL
+effects:
+  - id: skills-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: skills
+      prompt: Pick two skills.
+      count:
+        constant: 2
+      allowLoreTopic: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - id: trained
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: skills

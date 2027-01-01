@@ -1,0 +1,50 @@
+id: feat.ysoki-lore
+name: Ysoki Lore
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain the trained proficiency rank in Acrobatics and Stealth. If you
+      would automatically become trained in one of those skills (from your
+      background or class, for example), you instead become trained in a skill
+      of your choice.
+
+
+      You also gain the Additional Lore general feat for Ysoki Lore.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_FULL
+effects:
+  - id: acrobatics
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: stealth
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+  - id: additional-lore
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.additional-lore
+      presets:
+        - choiceId: lore-topic
+          picks:
+            picks:
+              - lore: Ysoki

@@ -1,0 +1,22 @@
+id: heritage.tunnel-ysoki
+name: Tunnel Ysoki
+heritage:
+  ancestryId: ancestry.ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain the Quick Squeeze feat, even if you aren’t trained in
+      Acrobatics. Tight spaces not tight enough to require the Squeeze action
+      aren’t difficult terrain for you.
+    page: 80
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 80
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: quick-squeeze
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      entityId: feat.quick-squeeze
+      ignorePrerequisites: true

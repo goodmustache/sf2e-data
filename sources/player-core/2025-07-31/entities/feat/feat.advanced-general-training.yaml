@@ -1,0 +1,30 @@
+id: feat.advanced-general-training
+name: Advanced General Training
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+  repeatable: true
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a general feat of 7th level or lower. You must meet the feat’s
+      prerequisites.
+
+
+      Special You can select this feat multiple times, choosing a different feat
+      each time.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_FULL
+effects:
+  - id: general-feat
+    activation: ACTIVATION_PASSIVE
+    grantFeatSlot:
+      level: 7
+      category: FEAT_CATEGORY_GENERAL

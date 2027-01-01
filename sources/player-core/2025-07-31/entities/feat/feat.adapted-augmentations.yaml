@@ -1,0 +1,41 @@
+id: feat.adapted-augmentations
+name: Adapted Augmentations
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Choose one common augmentation with an item level of 1 or less. You
+      begin with this augmentation already installed in your body (you don’t
+      need to pay the credits to purchase this starting augmentation). This
+      augmentation doesn’t count toward your implant limit.
+    page: 52
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 52
+automation: AUTOMATION_FULL
+effects:
+  - id: augmentation-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: augmentation
+      prompt: Pick a common augmentation of level 1 or lower.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_ITEM
+        rarity: RARITY_COMMON
+        item:
+          kinds:
+            - ITEM_KIND_AUGMENTATION
+          maxLevel: 1
+  - id: augmentation
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: augmentation
+      implantExempt: true

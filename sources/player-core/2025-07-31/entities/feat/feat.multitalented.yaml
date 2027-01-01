@@ -1,0 +1,40 @@
+id: feat.multitalented
+name: Multitalented
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You gain a 2nd-level multiclass dedication feat (for more about
+      multiclass archetypes, see page 174), even if you normally couldn’t take
+      another dedication feat until you take more feats from your current
+      archetype.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_FULL
+effects:
+  - id: dedication-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: dedication
+      prompt: Pick a 2nd-level multiclass dedication feat.
+      count:
+        constant: 1
+      filter:
+        kind: ENTITY_KIND_FEAT
+        traits:
+          - dedication
+          - multiclass
+        traitsMatch: TRAITS_MATCH_ALL
+        maxLevel:
+          constant: 2
+  - id: dedication
+    activation: ACTIVATION_PASSIVE
+    grantEntity:
+      choiceId: dedication

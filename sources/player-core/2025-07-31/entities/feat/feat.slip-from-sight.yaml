@@ -1,0 +1,33 @@
+id: feat.slip-from-sight
+name: Slip from Sight
+feat:
+  level: 17
+  category: FEAT_CATEGORY_ANCESTRY
+  actionCost:
+    kind: ACTION_KIND_FREE
+  frequency:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: once per hour
+    page: 81
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You successfully use Stealth to Hide and become hidden from all your
+      current foes, or use Stealth to Sneak and become undetected to all your
+      current foes.
+    page: 81
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Using clever technology, magical talent, a divine blessing, or uncanny
+      luck, you slip from sight completely, becoming invisible for 1 minute, or
+      until you take a hostile action, whichever comes first.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_NONE

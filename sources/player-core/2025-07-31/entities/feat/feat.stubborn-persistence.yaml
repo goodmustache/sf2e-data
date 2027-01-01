@@ -1,0 +1,21 @@
+id: feat.stubborn-persistence
+name: Stubborn Persistence
+feat:
+  level: 13
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: human
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you would become fatigued, attempt a DC 17 flat check. On a
+      success, you aren’t fatigued. If the fatigued condition has an underlying
+      cause that you don’t address, such as lack of rest, you must attempt the
+      check again at an interval determined by the GM until you fail the flat
+      check or address the underlying cause.
+    page: 53
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 53
+automation: AUTOMATION_NONE

@@ -1,0 +1,36 @@
+id: feat.cheek-pouches
+name: Cheek Pouches
+feat:
+  level: 1
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Your cheeks are stretchy, and you can store up to four items of light
+      Bulk or less in these cheek pouches. None of these items can have a
+      dimension longer than 1 foot. As long as you have at least one item in
+      your cheek pouches, your speech is noticeably difficult to understand.
+      Placing an item in your cheek pouch or retrieving one is an Interact
+      action. You can empty your mouth with a single action, causing everything
+      you had stored in your cheek pouches to fall to the ground in your square.
+    page: 80
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 80
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: cheek-pouches
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: cheek-pouches
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_LIGHT
+        maxItems: 4
+      body: true

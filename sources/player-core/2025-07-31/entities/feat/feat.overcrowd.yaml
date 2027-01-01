@@ -1,0 +1,20 @@
+id: feat.overcrowd
+name: Overcrowd
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      As long as you’re Small, you can end your movement in the same square
+      as a Small ally. Only two creatures total can share the same space when
+      using this ability or a similar one.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_NONE

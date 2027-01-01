@@ -1,0 +1,41 @@
+id: feat.big-mouth
+name: Big Mouth
+feat:
+  level: 9
+  category: FEAT_CATEGORY_ANCESTRY
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Cheek Pouches
+    page: 81
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.cheek-pouches
+traits:
+  - name: ysoki
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Instead of storing up to four items of light Bulk in your cheek
+      pouches, you can store up to 1 Bulk worth of items. The maximum size of a
+      given item is unchanged.
+    page: 81
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 81
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: cheek-pouches
+    activation: ACTIVATION_PASSIVE
+    grantSlot:
+      slot:
+        id: cheek-pouches
+        kind: SLOT_KIND_STORAGE
+        accepts:
+          - maxBulk:
+              kind: BULK_KIND_LIGHT
+        capacityBulk:
+          kind: BULK_KIND_VALUE
+          value: 1
+      body: true
