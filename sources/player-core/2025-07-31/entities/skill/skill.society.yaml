@@ -1,0 +1,45 @@
+id: skill.society
+name: Society
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 206
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained in Society, you can use it for the following
+      general skill actions.
+
+
+      - Recall Knowledge (page 190) about celebrities, history, laws, social
+      structures, and cultural nuances of an organized society.
+
+      - Subsist (page 191) in a settlement by finding shelter, scrounging, or
+      begging for food.
+    page: 206
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Society to use it to Decipher Writing.
+
+
+      - Decipher Writing (page 186) that’s a coded message, text written in an
+      incomplete or archaic form, or in some cases, text in a language you don’t
+      know.
+    page: 206
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature on the lookout for forgeries, even one who was fooled on a
+      passive glance, can take time to closely examine a document to see if it’s
+      a forgery. They apply different techniques and analysis methods to look
+      beyond the surface elements and attempt a secret Perception or Society
+      check against the forger’s Society DC; any bonus you had to create the
+      forgery initially applies to this DC. On a success, the examiner knows the
+      document is a forgery. On a failure, they think the document is genuine
+      and can’t try again unless they get a new reason to be suspicious of the
+      document. If a PC examines a genuine document, the GM might still pretend
+      to roll a secret check before revealing the document is genuine.
+    page: 207
+skill:
+  attribute: ATTRIBUTE_INTELLIGENCE

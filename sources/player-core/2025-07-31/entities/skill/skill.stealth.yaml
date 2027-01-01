@@ -1,0 +1,59 @@
+id: skill.stealth
+name: Stealth
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 206
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: You hide, move unnoticed and conceal objects.
+    page: 206
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If you want to sneak around when there are creatures that can see you, use
+      a combination of Hide and Sneak.
+
+
+      - First, Hide behind something (either by taking advantage of cover or
+      having the concealed condition due to fog, a spell, or a similar effect).
+      A successful Stealth check makes you hidden, though the creatures still
+      know roughly where you are.
+
+
+      - Second, now that you’re hidden, you can Sneak. That means you can move
+      at half your Speed and attempt another Stealth check. If it’s successful,
+      you’re now undetected. That means the creatures don’t know which square
+      you’re in anymore.
+
+
+      If you were approaching creatures that didn’t know you were there, you
+      could Sneak right away, since they didn’t know your location to start
+      with. Some actions can cause you to become observed again, but they’re
+      mostly what you’d expect, such as standing out in the open, attacking
+      someone, or making a bunch of noise. Unobtrusive actions, such as
+      Recalling Knowledge or reloading, allow you to remain hidden or
+      undetected. If you Strike someone after successfully Hiding or Sneaking,
+      though, they’re off-guard to that Strike.
+
+
+      Creatures can try to find you using the Seek action, described on page
+      409.
+
+
+      Three conditions explain the states of detection. Remember that these
+      conditions are relative to each creature—you can be observed by one
+      creature while hidden to another and undetected by a third.
+    page: 208
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      In some cases, it can be impossible for a creature to fully observe you.
+      Typically this happens if you’re invisible, the observer is blinded, or
+      you’re in darkness and the creature can’t see in darkness. In such cases,
+      any critical failure you roll on a check to Sneak is a failure instead.
+      You also continue to be undetected if you lose cover or greater cover
+      against or are no longer concealed from such a creature.
+    page: 208
+skill:
+  attribute: ATTRIBUTE_DEXTERITY

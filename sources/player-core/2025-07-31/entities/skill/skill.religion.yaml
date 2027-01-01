@@ -1,0 +1,34 @@
+id: skill.religion
+name: Religion
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 206
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained in Religion, you can use it to Recall Knowledge.
+
+
+      - Recall Knowledge (page 190) about gods, their edicts and anathema,
+      divine agents, theology, myths, creatures of religious significance (like
+      celestials, fiends, and undead), Creation’s Forge, the Void, and the Outer
+      Spheres.
+    page: 206
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Religion to use it for the following general skill
+      actions.
+
+
+      - Decipher Writing (page 186) of a religious nature, including allegories,
+      homilies, and proverbs.
+
+      - Identify Magic (page 188), particularly magic of the divine tradition.
+
+      - Learn a Spell (page 189) from the divine tradition.
+    page: 206
+skill:
+  attribute: ATTRIBUTE_WISDOM

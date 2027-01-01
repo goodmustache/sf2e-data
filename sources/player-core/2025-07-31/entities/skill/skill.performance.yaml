@@ -1,0 +1,65 @@
+id: skill.performance
+name: Performance
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 203
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained in Performance, you can use it to Recall
+      Knowledge.
+
+
+      - Recall Knowledge (page 190) about impressive performances, specific
+      songs or media pieces, music groups, media personalities, and creatures
+      who use song or dance abilities (such as magic songs or dances).
+    page: 203
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Some performances require you to be more than just charismatic, and if
+      you don’t meet the demands of the art form or the audience, the GM might
+      apply a penalty based on the relevant attribute. For example, if you’re
+      dancing and have a negative Dexterity modifier, you might take a penalty.
+      Likewise, if you are orating and have a negative Intelligence modifier,
+      you might have to hope your raw Charisma can overcome the penalties from
+      your intellectual shortcomings—or ask someone to help write your speeches!
+    page: 203
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you use an action that utilizes the Performance skill, it gains one
+      or more traits relevant to the type of performance. The GM might change
+      these depending on the circumstances, but the most common traits are
+      listed on page 204.
+
+
+      If you want to be particularly skilled with one type of performance, you
+      can select the Virtuosic Performer skill feat (page 230). That feat breaks
+      down some of the performance listed above into specific instrument types,
+      and your GM might allow you to add your own type.
+    page: 203
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      | Performance | Additional Traits |
+
+      | --- | --- |
+
+      | Act or perform comedy | Auditory, linguistic, and visual |
+
+      | Dance | Move and visual |
+
+      | Play an instrument | Auditory and manipulate |
+
+      | Orate or sing | Auditory and linguistic |
+    page: 204
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Performance to use it to Earn Income.
+
+
+      - Earn Income (page 186) by staging a performance.
+    page: 204
+skill:
+  attribute: ATTRIBUTE_CHARISMA

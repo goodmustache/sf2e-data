@@ -1,0 +1,50 @@
+id: skill.crafting
+name: Crafting
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 196
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained, you can Recall Knowledge.
+
+
+      - Recall Knowledge (page 190) about the value of items, tech gear,
+      engineering, unusual materials, and tech creatures.
+    page: 196
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Crafting to use it to Earn Income.
+
+
+      - Earn Income (page 186) by crafting goods for the market.
+    page: 196
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you want to Craft medicinal, magical, or technological items, you
+      need to select the skill feat for Magical Crafting (page 224), Serum
+      Crafting (page 227), or Tech Crafting (page 229), in addition to being
+      trained.
+    page: 197
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Craft items with the consumable trait in batches, making up to
+      four of the same item at once with a single check. This requires you to
+      include the raw materials for all the items in the batch at the start, and
+      you must complete the batch all at once. You also Craft non-magical
+      ammunition in batches, using the quantity listed in the Ranged Weapons
+      Table (typically 10, page 265).
+    page: 197
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A written formula for an item helps you create it with less difficulty.
+      This has two functions. First, it reduces the time needed to start
+      Crafting from 2 days to 1, as you have less preparation to do. Second, you
+      can Craft uncommon and rarer items if you’re able to acquire their
+      formulas. See the rules on page 237 for information on formulas.
+    page: 197
+skill:
+  attribute: ATTRIBUTE_INTELLIGENCE

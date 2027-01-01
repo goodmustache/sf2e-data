@@ -1,0 +1,19 @@
+id: skill.survival
+name: Survival
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 208
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained, you can still use Survival to Subsist.
+
+
+      - Subsist (page 191) in the wild by foraging for food and building
+      shelter.
+    page: 208
+skill:
+  attribute: ATTRIBUTE_WISDOM

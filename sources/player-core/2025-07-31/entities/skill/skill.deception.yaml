@@ -1,0 +1,37 @@
+id: skill.deception
+name: Deception
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 198
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: You lie, disguise yourself and mislead others.
+    page: 198
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Using a holoskin (page 240) or shapeshifting abilities may allow you to
+      disguise in less time, but assuming a new disguise can still take 10
+      minutes to get into character and practice your mannerisms as this new
+      creature, at the GM’s discretion.
+
+
+      You can use this skill to pretend to be someone else on the infosphere,
+      but without a hacking toolkit anyone can use the Hack action to uncover
+      your identity without having to compare it to your Computers DC.
+    page: 198
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Checks using Deception, Diplomacy, and Intimidation are more difficult
+      when posting anonymously on an infosphere. In most cases, treat all checks
+      made using these skills on an infosphere as one degree of success worse,
+      depending on the circumstances of the check and the likelihood of someone
+      taking your messages seriously. This is especially true on attempts to
+      Lie, Make an Impression, and Coerce. Treat success normally if you have
+      real or falsified credentials, such as posting from an official account or
+      presenting evidence of your claims.
+    page: 200
+skill:
+  attribute: ATTRIBUTE_CHARISMA

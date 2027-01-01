@@ -1,0 +1,51 @@
+id: skill.nature
+name: Nature
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 202
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Even if you’re untrained in Nature, you can use it to Recall Knowledge.
+
+
+      - Recall Knowledge about fauna, flora, geography, weather, the
+      environment, natural creatures (like animals, beasts, fey, and plants),
+      the Universe, the First World, and the Elemental Planes.
+    page: 202
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Nature to use it for the following general skill
+      actions.
+
+
+      - Identify Magic (page 188), particularly magic of the primal tradition.
+
+      - Learn a Spell (page 189) from the primal tradition.
+    page: 202
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      An animal is an independent creature with limited intelligence. Most
+      animals understand only the simplest instructions, so you might be able to
+      instruct an animal to move to a certain square but not dictate a specific
+      path to get there, or command it to attack a certain creature but not to
+      make its attack nonlethal. The GM decides the specifics of the action the
+      animal uses.
+
+
+      The animal does what you commanded as soon as it can, usually as its first
+      action on its next turn. If you successfully commanded it multiple times,
+      it does what you said in order. It forgets all commands beyond what it can
+      accomplish on its turn. If multiple people command the same animal, the GM
+      determines how the animal reacts. The GM might also make the DC higher if
+      someone has already tried to Command the Animal that round.
+
+
+      If you have a pet, animal companion, familiar, or similar minion, you can
+      command it much more effectively.
+    page: 202
+skill:
+  attribute: ATTRIBUTE_WISDOM

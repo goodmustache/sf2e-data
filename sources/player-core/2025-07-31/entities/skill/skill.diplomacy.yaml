@@ -1,0 +1,76 @@
+id: skill.diplomacy
+name: Diplomacy
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 199
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: You improve what others think of you, ask them for favors and gather information.
+    page: 199
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your influence on NPCs is measured with a set of attitudes that reflect
+      how they view your character. The GM will supply additional nuance based
+      on the history and beliefs of the characters you’re interacting with, and
+      their attitudes can change in accordance with the story. The attitudes are
+      detailed in the Conditions Appendix and are summarized here.
+
+
+      - Helpful: Willing to help you and responds favorably to your requests.
+
+
+      - Friendly: Has a good attitude toward you, but won’t necessarily stick
+      their neck out to help you.
+
+
+      - Indifferent: Doesn’t care about you either way. (Most NPCs start out
+      indifferent.)
+
+
+      - Unfriendly: Dislikes you and doesn’t want to help you.
+
+
+      - Hostile: Actively works against you—and might attack you just because of
+      their dislike.
+
+
+      No one can ever change the attitude of a player character with these
+      skills. You can roleplay interactions with player characters, and even use
+      Diplomacy results if the player wants a mechanical sense of how convincing
+      or charming a character is, but players make the ultimate decisions about
+      how their characters respond.
+    page: 199
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your influence on an infosphere is measured using the same attitudes as
+      NPCs your character knows offline (GM Core). However, your character’s
+      activities and other people’s attitudes toward your character on a public
+      infosphere are easier to find and can result in characters having a
+      different initial attitude based on your online activities.
+
+
+      Using an alias can fool those who lack the skill or interest in figuring
+      out your identity, often requiring a character to Hack or Gather
+      Information against your Computers DC to figure out your identity and find
+      your content. This can also result in people harboring different attitudes
+      toward your character and their online persona. If someone discovers you
+      are responsible for creating unpleasant content or using a repugnant
+      persona online, their attitude toward you might worsen even if you were
+      previously friendly with them.
+    page: 199
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Checks using Deception, Diplomacy, and Intimidation are more difficult
+      when posting anonymously on an infosphere. In most cases, treat all checks
+      made using these skills on an infosphere as one degree of success worse,
+      depending on the circumstances of the check and the likelihood of someone
+      taking your messages seriously. This is especially true on attempts to
+      Lie, Make an Impression, and Coerce. Treat success normally if you have
+      real or falsified credentials, such as posting from an official account or
+      presenting evidence of your claims.
+    page: 200
+skill:
+  attribute: ATTRIBUTE_CHARISMA

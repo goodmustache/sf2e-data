@@ -1,0 +1,122 @@
+id: skill.lore
+name: Lore
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 200
+  releaseDate: "2025-07-31"
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Lore features many subcategories.
+
+
+      Most backgrounds make you trained in a specific subcategory of the Lore
+      skill. The GM determines what other subcategories they’ll allow as Lore
+      skills, though these categories are always less broad than any of the
+      other skills that allow you to Recall Knowledge, and they should never be
+      able to take the place of another skill’s Recall Knowledge action. For
+      instance, you couldn’t choose Magic Lore to recall the breadth of
+      knowledge about magic covered by Arcana, Nature, Occultism, and Religion,
+      or choose Adventuring Lore to give you all the information an adventurer
+      needs, or choose Planar Lore to gain all the information spread across
+      various skills and subcategories such as Heaven Lore.
+
+
+      If you’re making a check and multiple subcategories of Lore could apply,
+      or a non-Lore skill could apply, you can use whichever skill you prefer.
+      If there’s any doubt whether a Lore skill applies to a specific topic or
+      action, the GM decides whether it can be used or not.
+
+
+      Even if you’re untrained in Lore, you can use it to Recall Knowledge.
+
+
+      - Recall Knowledge (page 190) about the subject of the Lore skill’s
+      subcategory.
+    page: 200
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: Corporate Lore and Piracy Lore are two examples of a subcategory.
+      Every subcategory is a separate skill, and a skill increase that you apply
+      to one doesn’t change your proficiency in another.
+    page: 200
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must be trained in Lore to use it to Earn Income.
+
+
+      - Earn Income (page 186) by using your knowledge to practice a trade.
+    page: 200
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can learn any Lore skill your GM gives you permission to take. The
+      following list covers a wide variety of common Lore topics appropriate for
+      most campaigns. Backgrounds often grant you a Lore skill from this list.
+
+
+      - Alcohol Lore
+
+      - Art Lore
+
+      - Augmentation Lore
+
+      - Chemistry Lore
+
+      - Cooking Lore
+
+      - Corporate Lore
+
+      - Fashion Lore
+
+      - Gambling Lore
+
+      - Infosphere Lore
+
+      - Junker Lore
+
+      - Labor Lore
+
+      - Laboratory Lore
+
+      - Legal Lore
+
+      - Life Science Lore
+
+      - Market Lore
+
+      - Media Lore
+
+      - Mining Lore
+
+      - Music Lore
+
+      - Paranormal Lore
+
+      - Physical Science Lore
+
+      - Piracy Lore
+
+      - Psychology Lore
+
+      - Sports Lore
+
+      - Underworld Lore
+
+      - Vidgame Lore
+
+      - Technology Lore
+
+      - Travel Lore
+
+      - Warfare Lore
+
+      - Lore about a specific creature or narrow category of creatures (Giant
+      Lore, Robot Lore, Vampire Lore, etc.)
+    page: 201
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: A Lore subcategory can also cover one particular deity, planet, public organization or settlement, or a plane other than the one the game is set in.
+    page: 201
+skill:
+  attribute: ATTRIBUTE_INTELLIGENCE
+  isLoreTemplate: true
