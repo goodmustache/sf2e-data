@@ -61,6 +61,15 @@ effects:
     grantLanguage:
       choiceCount:
         constant: 1
+  - id: linguistic-prodigy-language
+    when:
+      term:
+        kind: TERM_KIND_HAS_ENTITY
+        value: feat.linguistic-prodigy
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      choiceCount:
+        constant: 1
 provenance:
   sourceId: player-core
   releaseDate: "2025-07-31"
