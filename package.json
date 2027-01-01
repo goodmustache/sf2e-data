@@ -16,6 +16,7 @@
     "attribution:check": "bun tools/attribution.ts --check",
     "coverage": "bun tools/coverage.ts",
     "draft": "bun tools/draft/cli.ts",
+    "text:check": "bun tools/text-check/cli.ts",
     "lint": "bun run --parallel --no-exit-on-error 'oxlint --type-aware --disable-nested-config' 'bun fmt --check'",
     "format": "bun fmt && oxlint --type-aware --disable-nested-config --fix && bun fmt",
     "typecheck": "tsrs --noEmit -p tsconfig.json",
