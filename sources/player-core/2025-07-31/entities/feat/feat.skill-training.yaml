@@ -1,0 +1,57 @@
+id: feat.skill-training
+name: Skill Training
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Intelligence +1
+    page: 228
+  prerequisites:
+    compare:
+      lhs:
+        ref:
+          kind: REF_KIND_ATTRIBUTE_MODIFIER
+          attribute: ATTRIBUTE_INTELLIGENCE
+      op: COMPARE_OP_GE
+      rhs:
+        constant: 1
+  repeatable: true
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You become trained in the skill of your choice.
+
+
+      Special You can select this feat multiple times, choosing a new skill to
+      become trained in each time.
+    page: 228
+effects:
+  - id: skill
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: skill
+      prompt: Choose a skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      distinctAcrossInstances: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - id: skill-training
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+      rank: PROFICIENCY_RANK_TRAINED
+      onRedundant: ON_REDUNDANT_CHOOSE_SKILL
+      choiceId: skill
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 228
+automation: AUTOMATION_FULL

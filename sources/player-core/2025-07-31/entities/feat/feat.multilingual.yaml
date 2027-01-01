@@ -1,0 +1,68 @@
+id: feat.multilingual
+name: Multilingual
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Society
+    page: 224
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+  repeatable: true
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You learn two new languages, chosen from common languages, uncommon
+      languages, and any others you have access to. You learn an additional
+      language if you are or become a master in Society and again if you are or
+      become legendary.
+
+
+      Special You can select this feat multiple times. Each time, you learn
+      additional languages.
+    page: 224
+effects:
+  - id: languages
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      choiceCount:
+        constant: 2
+  - id: master-language
+    when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.society
+        rank: PROFICIENCY_RANK_MASTER
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      choiceCount:
+        constant: 1
+  - id: legendary-language
+    when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.society
+        rank: PROFICIENCY_RANK_LEGENDARY
+    activation: ACTIVATION_PASSIVE
+    grantLanguage:
+      choiceCount:
+        constant: 1
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 224
+automation: AUTOMATION_FULL

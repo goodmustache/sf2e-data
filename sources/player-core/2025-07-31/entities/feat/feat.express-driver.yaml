@@ -1,0 +1,36 @@
+id: feat.express-driver
+name: Express Driver
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Piloting
+    page: 220
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When calculating your travel Speed for the day while piloting a vehicle,
+      you can attempt a Piloting check to increase your vehicle’s travel Speed
+      for long-term overland or aerial travel. The DC is determined by the GM
+      but is typically based on the vehicle’s piloting DC or a difficulty based
+      on the environment, whichever is harder. On a success, double your
+      vehicle’s travel Speed for the day. This has no effect on your vehicle’s
+      movement in encounters or on starships traveling through the Drift.
+    page: 220
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_NONE

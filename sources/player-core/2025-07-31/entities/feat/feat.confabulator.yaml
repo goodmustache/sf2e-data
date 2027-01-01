@@ -1,0 +1,33 @@
+id: feat.confabulator
+name: Confabulator
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Deception
+    page: 218
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Reduce the circumstance bonus a target gains for your previous attempts to
+      Create a Diversion or Lie to it from +4 to +2. If you’re a master in
+      Deception, reduce the bonus to +1, and if you’re legendary, your targets
+      don’t get these bonuses at all.
+    page: 218
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 218
+automation: AUTOMATION_NONE

@@ -1,0 +1,30 @@
+id: feat.prescient-consumable
+name: Prescient Consumable
+feat:
+  level: 7
+  category: FEAT_CATEGORY_GENERAL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Prescient Planner
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_HAS_ENTITY
+      value: feat.prescient-planner
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When using Prescient Planner, you can procure a consumable item from
+      your backpack, instead of a piece of adventuring gear. The consumable item
+      must still be common with a level no higher than half your level, and its
+      Bulk must be low enough that carrying it wouldn’t have made you
+      encumbered.
+    page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_NONE

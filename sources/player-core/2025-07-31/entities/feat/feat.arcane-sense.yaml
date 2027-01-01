@@ -1,0 +1,90 @@
+id: feat.arcane-sense
+name: Arcane Sense
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Arcana
+    page: 216
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.arcana
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can cast 1st-rank detect magic at will as an arcane innate spell. If
+      you’re a master in Arcana, the spell is heightened to 3rd rank; if you’re
+      legendary, it is heightened to 4th rank.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_FULL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    grantSpellcasting:
+      id: arcane-sense
+      traditionId: tradition.arcane
+      kind: SPELLCASTING_KIND_INNATE
+  - when:
+      not:
+        term:
+          kind: TERM_KIND_PROFICIENCY_AT_LEAST
+          selector:
+            target: SELECTOR_TARGET_SKILL
+            key: skill.arcana
+          rank: PROFICIENCY_RANK_MASTER
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: arcane-sense
+      spells:
+        - spellId: spell.detect-magic
+          rank: 1
+  - when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.arcana
+              rank: PROFICIENCY_RANK_MASTER
+          - not:
+              term:
+                kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                selector:
+                  target: SELECTOR_TARGET_SKILL
+                  key: skill.arcana
+                rank: PROFICIENCY_RANK_LEGENDARY
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: arcane-sense
+      spells:
+        - spellId: spell.detect-magic
+          rank: 3
+  - when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.arcana
+        rank: PROFICIENCY_RANK_LEGENDARY
+    activation: ACTIVATION_PASSIVE
+    grantSpells:
+      entry:
+        entryId: arcane-sense
+      spells:
+        - spellId: spell.detect-magic
+          rank: 4

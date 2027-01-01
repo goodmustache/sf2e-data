@@ -1,0 +1,43 @@
+id: feat.legendary-performer
+name: Legendary Performer
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Performance, Virtuosic Performer
+    page: 223
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            rank: PROFICIENCY_RANK_LEGENDARY
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.virtuosic-performer
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Creatures who have any listed skill in Society have heard of you and
+      usually have an attitude toward you one step better than normal, depending
+      on your reputation and the creature’s disposition. For instance, if you’re
+      well-known for cruel and demanding behavior, creatures might be
+      intimidated by you, rather than be friendly toward you. When you Earn
+      Income with Performance, you attract higher-level audiences than your
+      location would allow, as audiences flock to see you. Typically, this
+      increases the audiences available to your level or by two levels,
+      whichever is higher.
+    page: 223
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_NONE

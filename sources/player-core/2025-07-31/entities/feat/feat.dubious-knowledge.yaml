@@ -1,0 +1,95 @@
+id: feat.dubious-knowledge
+name: Dubious Knowledge
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in a skill with the Recall Knowledge action
+    page: 219
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.arcana
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.crafting
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.lore
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.medicine
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.nature
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.occultism
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.piloting
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.society
+            rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you fail (but don’t critically fail) a Recall Knowledge check using
+      any skill, you learn the correct answer and an erroneous answer, but you
+      don’t have any way to differentiate which is which. This can occur as
+      knowing something is significant, but not whether it’s good or bad.
+    page: 219
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 219
+automation: AUTOMATION_NONE

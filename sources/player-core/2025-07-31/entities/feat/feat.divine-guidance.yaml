@@ -1,0 +1,35 @@
+id: feat.divine-guidance
+name: Divine Guidance
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Religion
+    page: 219
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      rank: PROFICIENCY_RANK_LEGENDARY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Spend 10 minutes Deciphering Writing on religious scriptures of your deity
+      or philosophy while thinking about a particular problem or conundrum you
+      face, and then attempt a Religion check (DC determined by the GM). If you
+      succeed, you unearth a relevant passage, parable, or aphorism that can
+      help you move forward or change your thinking to help solve your
+      conundrum.
+    page: 219
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 219
+automation: AUTOMATION_NONE

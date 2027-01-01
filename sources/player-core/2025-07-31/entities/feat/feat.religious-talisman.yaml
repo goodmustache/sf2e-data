@@ -1,0 +1,83 @@
+id: feat.religious-talisman
+name: Religious Talisman
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Religion, follower of a specific religion
+    page: 227
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_MASTER
+        - term:
+            kind: TERM_KIND_HAS_KIND
+            entityKind: ENTITY_KIND_DEITY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can construct and bless a religious symbol of your deity in 10
+      minutes. While such talismans are traditionally scraps of paper with a
+      religious symbol drawn on them, they can take many forms, including body
+      art, a sticker, or even a virtual emoji. You can create a talisman only
+      for yourself and for the deity you worship. As long as you continue to
+      engage in activities that match your deity’s edicts you gain a +1 status
+      bonus to initiative rolls. If you violate your deity’s anathema, the
+      talisman is destroyed, and you take a –1 status penalty to initiative
+      rolls and Perception checks until you complete an atone ritual (page 382).
+    page: 227
+effects:
+  - id: talisman-initiative
+    when:
+      not:
+        term:
+          kind: TERM_KIND_TOGGLE_ACTIVE
+          value: anathema
+    activation: ACTIVATION_TOGGLED
+    label: Talisman, while you follow your deity’s edicts
+    toggleId: talisman
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      bonusType: BONUS_TYPE_STATUS
+      value:
+        constant: 1
+      label: Religious Talisman
+  - id: anathema-initiative
+    activation: ACTIVATION_TOGGLED
+    label: Anathema violated, until you atone
+    toggleId: anathema
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_INITIATIVE
+      bonusType: BONUS_TYPE_STATUS
+      value:
+        constant: -1
+      label: Religious Talisman
+  - id: anathema-perception
+    when:
+      term:
+        kind: TERM_KIND_TOGGLE_ACTIVE
+        value: anathema
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      bonusType: BONUS_TYPE_STATUS
+      value:
+        constant: -1
+      label: Religious Talisman
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 227
+automation: AUTOMATION_FULL

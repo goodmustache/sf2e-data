@@ -1,0 +1,44 @@
+id: feat.legendary-troll
+name: Legendary Troll
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Deception
+    page: 223
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_LEGENDARY
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You or your target are using a comm unit, datapad, or other computer.
+    page: 223
+traits:
+  - name: general
+  - name: mental
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attempt a Deception check against the Will DC of a target within 60 feet.
+      On a success, the target is off-guard for 1 round, and on a critical
+      success, it’s confused for 1 round. The target’s reaction gives you
+      information about it as though you’d attempted to Recall Knowledge using
+      an appropriate skill and received the same result on your roll. The target
+      is then temporarily immune to your Legendary Troll attempts for 24 hours.
+    page: 224
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_NONE

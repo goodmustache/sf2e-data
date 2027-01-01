@@ -1,0 +1,173 @@
+id: feat.armor-proficiency
+name: Armor Proficiency
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+  repeatable: true
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You become trained in light armor. If you already were trained in light
+      armor, you gain training in medium armor. If you were trained in both, you
+      become trained in heavy armor. If you are at least 13th level, you become
+      an expert in this armor type.
+
+
+      Special You can select this feat more than once. Each time, you become
+      trained in the next type of armor, as detailed above.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_FULL
+effects:
+  - id: light
+    when:
+      not:
+        term:
+          kind: TERM_KIND_PROFICIENCY_AT_LEAST
+          selector:
+            target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+            key: ARMOR_CATEGORY_LIGHT
+          rank: PROFICIENCY_RANK_TRAINED
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: medium
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - not:
+              term:
+                kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                selector:
+                  target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                  key: ARMOR_CATEGORY_MEDIUM
+                rank: PROFICIENCY_RANK_TRAINED
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: heavy
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_MEDIUM
+              rank: PROFICIENCY_RANK_TRAINED
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      rank: PROFICIENCY_RANK_TRAINED
+  - id: light-expert
+    when:
+      all:
+        items:
+          - not:
+              term:
+                kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                selector:
+                  target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                  key: ARMOR_CATEGORY_LIGHT
+                rank: PROFICIENCY_RANK_TRAINED
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 13
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_LIGHT
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: medium-expert
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - not:
+              term:
+                kind: TERM_KIND_PROFICIENCY_AT_LEAST
+                selector:
+                  target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                  key: ARMOR_CATEGORY_MEDIUM
+                rank: PROFICIENCY_RANK_TRAINED
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 13
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_MEDIUM
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE
+  - id: heavy-expert
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_LIGHT
+              rank: PROFICIENCY_RANK_TRAINED
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+                key: ARMOR_CATEGORY_MEDIUM
+              rank: PROFICIENCY_RANK_TRAINED
+          - compare:
+              lhs:
+                ref:
+                  kind: REF_KIND_LEVEL
+              op: COMPARE_OP_GE
+              rhs:
+                constant: 13
+    activation: ACTIVATION_PASSIVE
+    grantProficiency:
+      selector:
+        target: SELECTOR_TARGET_ARMOR_PROFICIENCY
+        key: ARMOR_CATEGORY_HEAVY
+      rank: PROFICIENCY_RANK_EXPERT
+      onRedundant: ON_REDUNDANT_NONE

@@ -1,0 +1,50 @@
+id: feat.group-coercion
+name: Group Coercion
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 221
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you Coerce, you can compare your Intimidation check result to the
+      Will DCs of up to five targets instead of one.
+
+
+      It’s possible to get a different degree of success for each target. The
+      number of targets you can Coerce in a single action increases to 10 if
+      you’re an expert, 25 if you’re a master, and 50 if you’re legendary.
+    page: 221
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 221
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          When you Coerce, you can compare your Intimidation check result to the Will DCs of up to five targets instead of one.
+
+
+          It’s possible to get a different degree of success for each target. The number of targets you can Coerce in a single action increases to 10 if you’re an expert, 25 if you’re a master, and 50 if you’re legendary.
+        page: 221

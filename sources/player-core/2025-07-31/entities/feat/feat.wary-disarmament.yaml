@@ -1,0 +1,61 @@
+id: feat.wary-disarmament
+name: Wary Disarmament
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Thievery
+    page: 231
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      If you trigger a device or set off a trap while disarming it, you gain
+      a +2 circumstance bonus to your AC or saving throw against the device or
+      trap. This applies only to attacks or effects triggered by your failed
+      attempt, not to any later ones, such as additional attacks from a complex
+      trap.
+    page: 231
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_AC
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          If you trigger a device or set off a trap while disarming it, you gain
+          a +2 circumstance bonus to your AC or saving throw against the device
+          or trap. This applies only to attacks or effects triggered by your
+          failed attempt, not to any later ones, such as additional attacks from
+          a complex trap.
+        page: 231
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          If you trigger a device or set off a trap while disarming it, you gain
+          a +2 circumstance bonus to your AC or saving throw against the device
+          or trap. This applies only to attacks or effects triggered by your
+          failed attempt, not to any later ones, such as additional attacks from
+          a complex trap.
+        page: 231
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 231
+automation: AUTOMATION_PARTIAL

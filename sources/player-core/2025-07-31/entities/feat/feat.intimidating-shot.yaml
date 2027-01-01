@@ -1,0 +1,51 @@
+id: feat.intimidating-shot
+name: Intimidating Shot
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Intimidation
+    page: 222
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You attempt to Demoralize a foe with your ranged weapon by firing it into
+      the air, using ammo equal to the weapon’s expend and the weapon’s maximum
+      range rather than the usual range of 30 feet. This check doesn’t take a –4
+      circumstance penalty if the target doesn’t share a language with you.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You attempt to Demoralize a foe with your ranged weapon by firing it
+          into the air, using ammo equal to the weapon’s expend and the weapon’s
+          maximum range rather than the usual range of 30 feet. This check
+          doesn’t take a –4 circumstance penalty if the target doesn’t share a
+          language with you.
+        page: 222

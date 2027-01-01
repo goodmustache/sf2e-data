@@ -1,0 +1,31 @@
+id: feat.powerful-leap
+name: Powerful Leap
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Athletics
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can jump 5 feet up with a vertical Leap without making a High
+      Jump. You also increase the horizontal distance when you Leap, including
+      as part of a High Jump or Long Jump, by 5 feet.
+    page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_NONE

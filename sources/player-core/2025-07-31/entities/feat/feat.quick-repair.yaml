@@ -1,0 +1,32 @@
+id: feat.quick-repair
+name: Quick Repair
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Crafting
+    page: 226
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      For you, the Repair activity loses the exploration trait and takes 1
+      minute instead of 10 minutes. If you’re a master in Crafting, it takes 3
+      actions. If you’re legendary, it takes 1 action.
+    page: 226
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 226
+automation: AUTOMATION_NONE

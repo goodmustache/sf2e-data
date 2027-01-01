@@ -1,0 +1,27 @@
+id: feat.fleet
+name: Fleet
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Your Speed increases by 5 feet.
+    page: 221
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 221
+automation: AUTOMATION_FULL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_SPEED
+        key: movement.land
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 5

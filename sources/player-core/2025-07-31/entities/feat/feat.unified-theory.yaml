@@ -1,0 +1,48 @@
+id: feat.unified-theory
+name: Unified Theory
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Arcana
+    page: 230
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.arcana
+      rank: PROFICIENCY_RANK_LEGENDARY
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Whenever you use a skill action or a skill feat that requires a
+      Nature, Occultism, or Religion check, depending on the magic tradition,
+      you can use Arcana instead. If you would normally take a penalty or have a
+      higher DC for using Arcana on other magic (such as when using Identify
+      Magic), you no longer do so.
+    page: 230
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.arcana
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          Whenever you use a skill action or a skill feat that requires a
+          Nature, Occultism, or Religion check, depending on the magic
+          tradition, you can use Arcana instead. If you would normally take a
+          penalty or have a higher DC for using Arcana on other magic (such as
+          when using Identify Magic), you no longer do so.
+        page: 230
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 230
+automation: AUTOMATION_PARTIAL

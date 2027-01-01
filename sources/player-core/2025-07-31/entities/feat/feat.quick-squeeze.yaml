@@ -1,0 +1,30 @@
+id: feat.quick-squeeze
+name: Quick Squeeze
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Acrobatics
+    page: 226
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Squeeze 5 feet per round (10 feet on a critical success). If
+      you’re legendary in Acrobatics, you Squeeze at full Speed.
+    page: 226
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 226
+automation: AUTOMATION_NONE

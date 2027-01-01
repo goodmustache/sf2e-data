@@ -1,0 +1,32 @@
+id: feat.serum-crafting
+name: Serum Crafting
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Crafting
+    page: 227
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can Craft serums and medical items with the consumable trait (page
+      197), though some have other requirements. When you select this feat, you
+      gain formulas for four common serums of 2nd level or lower.
+    page: 227
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 227
+automation: AUTOMATION_NONE

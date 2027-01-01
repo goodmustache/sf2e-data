@@ -1,0 +1,45 @@
+id: feat.robust-recovery
+name: Robust Recovery
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Medicine
+    page: 227
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: When you Treat a Disease or a Poison, or someone else uses one of
+      these actions on you, increase the circumstance bonus granted on a success
+      to +4, and if the result of the patient’s saving throw is a success, the
+      patient gets a critical success.
+    page: 227
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_ALL_SAVES
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          When you Treat a Disease or a Poison, or someone else uses one of
+          these actions on you, increase the circumstance bonus granted on a
+          success to +4, and if the result of the patient’s saving throw is a
+          success, the patient gets a critical success.
+        page: 227
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 227
+automation: AUTOMATION_PARTIAL

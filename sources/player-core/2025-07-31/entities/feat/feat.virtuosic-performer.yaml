@@ -1,0 +1,249 @@
+id: feat.virtuosic-performer
+name: Virtuosic Performer
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Performance
+    page: 230
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a +1 circumstance bonus when making a certain type of
+      performance. If you are a master in Performance, this bonus increases to
+      +2. Select one of the following specialties and apply the bonus when
+      attempting Performance checks of that type. If it’s unclear whether the
+      specialty applies, the GM decides.
+
+
+      | Specialty | Examples |
+
+      | --- | --- |
+
+      | Acting | Drama, live streams, reality shows |
+
+      | Comedy | Buffoonery, joke telling, stand-up routines |
+
+      | Dance | Ballet, ballroom, interpretive, pop, traditional |
+
+      | Keyboards | Keytar, organ, piano |
+
+      | Oratory | Epic, ode, poetry, storytelling |
+
+      | Percussion | Bells, chimes, drum kit, xylophone |
+
+      | Singing | Ballad, chant, pop, rock, shanty |
+
+      | Strings | Guitar, singing coil, theremin |
+
+      | Synths | Synth deck, turn table |
+
+      | Winds | Horn, flute, pipes |
+    page: 230
+effects:
+  - id: specialty
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: specialty
+      prompt: Choose a specialty
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: acting
+            label: Acting
+          - id: comedy
+            label: Comedy
+          - id: dance
+            label: Dance
+          - id: keyboards
+            label: Keyboards
+          - id: oratory
+            label: Oratory
+          - id: percussion
+            label: Percussion
+          - id: singing
+            label: Singing
+          - id: strings
+            label: Strings
+          - id: synths
+            label: Synths
+          - id: winds
+            label: Winds
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: acting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Acting): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: comedy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Comedy): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: dance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Dance): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: keyboards
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Keyboards): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: oratory
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Oratory): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: percussion
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Percussion): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: singing
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Singing): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: strings
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Strings): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: synths
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Synths): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: winds
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Virtuosic Performer (Winds): You gain a +1 circumstance bonus to
+          Performance checks of this specialty, or +2 if you’re a master in
+          Performance."
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 230
+automation: AUTOMATION_PARTIAL

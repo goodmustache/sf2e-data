@@ -1,0 +1,19 @@
+id: feat.untrained-improvisation
+name: Untrained Improvisation
+feat:
+  level: 3
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your proficiency bonus to untrained skill checks is equal to your
+      level –2. This improves to your level –1 at 5th level and your full level
+      at 7th level. This doesn’t allow you to use the skill’s trained actions.
+    page: 230
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 230
+automation: AUTOMATION_NONE

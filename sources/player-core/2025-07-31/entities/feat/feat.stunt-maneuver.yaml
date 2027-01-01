@@ -1,0 +1,44 @@
+id: feat.stunt-maneuver
+name: Stunt Maneuver
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Piloting
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Remove the reckless trait when you attempt a Stunt with a –1 penalty.
+      If you’re a master in Piloting, remove the reckless trait when you attempt
+      a Stunt with a –2 penalty or lower. If you’re legendary in Piloting,
+      remove the reckless trait from any Stunt you attempt.
+    page: 229
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          Remove the reckless trait when you attempt a Stunt with a –1 penalty. If you’re a master in Piloting, remove the reckless trait when you attempt a Stunt with a –2 penalty or lower. If you’re legendary in Piloting, remove the reckless trait from any Stunt you attempt.
+        page: 229

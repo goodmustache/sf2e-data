@@ -1,0 +1,26 @@
+id: feat.shield-block
+name: Shield Block
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: While you have your shield raised, you would take physical damage
+      (bludgeoning, piercing, or slashing) from an attack.
+    page: 228
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your shield prevents you from taking an amount of damage up to the
+      shield’s Hardness. You and the shield each take any remaining damage,
+      possibly breaking or destroying the shield.
+    page: 228
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 228
+automation: AUTOMATION_NONE

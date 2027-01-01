@@ -1,0 +1,55 @@
+id: feat.combat-hack
+name: Combat Hack
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Computers
+    page: 217
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      rank: PROFICIENCY_RANK_EXPERT
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You are holding or wearing a hacking toolkit and have a free hand.
+    page: 217
+traits:
+  - name: attack
+  - name: general
+  - name: manipulate
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Attempt a Computers check to Hack an adjacent creature, hazard, or item
+      with the tech trait. The DC is equal to the creature, item, or hazard’s
+      Fortitude DC, or the Fortitude DC of the creature attending the object. If
+      the target is an unattended object, the GM sets the DC for the check based
+      on the item’s level. The target is temporarily immune to your attempts to
+      Combat Hack it for 10 minutes.
+
+
+      Critical Success The target becomes glitching 2 for 1 round.
+
+
+      Success The target becomes glitching 1 for 1 round.
+
+
+      Critical Failure If the target has the glitching condition, reduce the
+      value of its glitching condition by 1.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_NONE

@@ -1,0 +1,47 @@
+id: feat.hefty-hauler
+name: Hefty Hauler
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Athletics
+    page: 221
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Increase your maximum and encumbered Bulk limits by 2.
+    page: 221
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 221
+automation: AUTOMATION_FULL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: encumbered
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2
+  - activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_BULK_LIMIT
+        key: maximum
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        constant: 2

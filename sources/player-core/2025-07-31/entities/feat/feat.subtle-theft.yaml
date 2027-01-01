@@ -1,0 +1,34 @@
+id: feat.subtle-theft
+name: Subtle Theft
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Thievery
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you successfully Steal something, observers (creatures other than
+      the creature you stole from) take a –2 circumstance penalty to their
+      Perception DCs to detect your theft. Additionally, if you first Create a
+      Diversion using Deception, taking a single Palm an Object or Steal action
+      doesn’t end your undetected condition.
+    page: 229
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_NONE

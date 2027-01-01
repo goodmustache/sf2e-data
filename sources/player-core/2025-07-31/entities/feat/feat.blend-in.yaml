@@ -1,0 +1,45 @@
+id: feat.blend-in
+name: Blend In
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Society
+    page: 217
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      While in a crowd of at least 10 other creatures, you can roll a Society
+      check in place of a Stealth check when using the Avoid Notice exploration
+      activity to see if enemies notice you. While in a settlement, you can use
+      Society in place of Deception when Impersonating a non-specific
+      individual.
+    page: 217
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 217
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          While in a crowd of at least 10 other creatures, you can roll a Society check in place of a Stealth check when using the Avoid Notice exploration activity to see if enemies notice you. While in a settlement, you can use Society in place of Deception when Impersonating a non-specific individual.
+        page: 217

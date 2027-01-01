@@ -1,0 +1,251 @@
+id: feat.specialty-crafting
+name: Specialty Crafting
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Crafting
+    page: 228
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Select one of the specialties listed below; you gain a +1 circumstance
+      bonus to Crafting checks to Craft items of that type. If you are a master
+      in Crafting, this bonus increases to +2. If it’s unclear whether the
+      specialty applies, the GM decides. Some specialties might apply only
+      partially. For example, if you were making an Abadarcorp travel suit and
+      had specialty in textiles, the GM might give you half your bonus because
+      the item requires both armorsmithing and textiles to craft.
+
+
+      | Specialty | Applicable Items |
+
+      | --- | --- |
+
+      | Armorsmithing | Armor, shields and upgrades |
+
+      | Artistry | Fine art, including jewelry and solarian crystals |
+
+      | Automotives | Vehicles, including spaceships |
+
+      | Chemicals | Alcohol, ammunition, explosives, and fuel |
+
+      | Computer | Comm units, datapads, and virtual items |
+
+      | Engineering | Tech gadgets and accessories |
+
+      | Gunsmithing | Firearms and firearm upgrades |
+
+      | Life Science | Biotechnology and some pharmaceuticals |
+
+      | Robotics | Drones, mechs, and robots |
+
+      | Textiles | Clothing, leather, and polymer armor |
+    page: 228
+effects:
+  - id: specialty
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: specialty
+      prompt: Choose a specialty
+      count:
+        constant: 1
+      optionList:
+        options:
+          - id: armorsmithing
+            label: Armorsmithing
+          - id: artistry
+            label: Artistry
+          - id: automotives
+            label: Automotives
+          - id: chemicals
+            label: Chemicals
+          - id: computer
+            label: Computer
+          - id: engineering
+            label: Engineering
+          - id: gunsmithing
+            label: Gunsmithing
+          - id: life-science
+            label: Life Science
+          - id: robotics
+            label: Robotics
+          - id: textiles
+            label: Textiles
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: armorsmithing
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Armorsmithing): You gain a +1 circumstance bonus
+          to Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: artistry
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Artistry): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: automotives
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Automotives): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: chemicals
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Chemicals): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: computer
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Computer): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: engineering
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Engineering): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: gunsmithing
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Gunsmithing): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: life-science
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Life Science): You gain a +1 circumstance bonus
+          to Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: robotics
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Robotics): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_OPTION
+        choiceId: specialty
+        value: textiles
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
+          "Specialty Crafting (Textiles): You gain a +1 circumstance bonus to
+          Crafting checks to Craft items of this specialty, or +2 if you’re a
+          master in Crafting."
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 228
+automation: AUTOMATION_PARTIAL

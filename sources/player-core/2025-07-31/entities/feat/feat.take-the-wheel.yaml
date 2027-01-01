@@ -1,0 +1,32 @@
+id: feat.take-the-wheel
+name: Take the Wheel
+feat:
+  level: 3
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Piloting
+    page: 229
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      rank: PROFICIENCY_RANK_EXPERT
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You Board and Take Control of an adjacent vehicle.
+    page: 229
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_NONE

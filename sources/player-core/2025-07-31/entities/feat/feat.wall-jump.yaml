@@ -1,0 +1,40 @@
+id: feat.wall-jump
+name: Wall Jump
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Athletics
+    page: 231
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use your momentum from a jump to propel yourself off a wall. If
+      you’re adjacent to a wall at the end of a jump (whether performing a High
+      Jump, Long Jump, or Leap), you don’t fall as long as your next action is
+      another jump. Your previous jump gives you momentum, letting you use High
+      Jump or Long Jump as a single action, but you don’t get to Stride as part
+      of the activity.
+
+
+      You can use Wall Jump only once in a turn, unless you’re legendary in
+      Athletics, in which case you can use it as many times as you can use
+      consecutive jump actions in that turn.
+    page: 231
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 231
+automation: AUTOMATION_NONE

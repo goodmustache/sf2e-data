@@ -1,0 +1,38 @@
+id: feat.fast-recovery
+name: Fast Recovery
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Constitution +2
+    page: 220
+  prerequisites:
+    compare:
+      lhs:
+        ref:
+          kind: REF_KIND_ATTRIBUTE_MODIFIER
+          attribute: ATTRIBUTE_CONSTITUTION
+      op: COMPARE_OP_GE
+      rhs:
+        constant: 2
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You regain twice as many Hit Points from resting. Each time you succeed at
+      a Fortitude save against an ongoing disease or poison, you reduce its
+      stage by 2, or by 1 against a virulent disease or poison. Each critical
+      success you achieve against an ongoing disease or poison reduces its stage
+      by 3, or by 2 against a virulent disease or poison. In addition, you
+      reduce the severity of your drained condition by 2 when you rest for a
+      night instead of by 1.
+    page: 220
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_NONE

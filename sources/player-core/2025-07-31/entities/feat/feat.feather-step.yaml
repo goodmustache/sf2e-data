@@ -1,0 +1,32 @@
+id: feat.feather-step
+name: Feather Step
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Dexterity +2
+    page: 220
+  prerequisites:
+    compare:
+      lhs:
+        ref:
+          kind: REF_KIND_ATTRIBUTE_MODIFIER
+          attribute: ATTRIBUTE_DEXTERITY
+      op: COMPARE_OP_GE
+      rhs:
+        constant: 2
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can Step into difficult terrain.
+    page: 220
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_NONE

@@ -1,0 +1,32 @@
+id: feat.kip-up
+name: Kip Up
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_FREE
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Acrobatics
+    page: 222
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You stand up. This movement doesn’t trigger reactions.
+    page: 222
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 222
+automation: AUTOMATION_NONE

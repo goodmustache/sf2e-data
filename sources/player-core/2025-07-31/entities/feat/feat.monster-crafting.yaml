@@ -1,0 +1,50 @@
+id: feat.monster-crafting
+name: Monster Crafting
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Survival
+    page: 224
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can use the body of a monster to help Craft items, using Survival
+      instead of Crafting for the Craft activity when you do so. If parts of the
+      monster’s body are valuable, you can expend them toward the item’s raw
+      material cost as well. (The GM makes the determination if the monster’s
+      entry doesn’t list any valuable materials from its body.)
+
+
+      If you spend additional days working on the item, reduce the Price using
+      the monster’s level instead of your own. Certain items may require
+      specific creatures in their Craft requirement.
+    page: 224
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 224
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          You can use the body of a monster to help Craft items, using Survival instead of Crafting for the Craft activity when you do so.
+        page: 224

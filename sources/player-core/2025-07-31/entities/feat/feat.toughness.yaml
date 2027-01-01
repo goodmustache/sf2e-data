@@ -1,0 +1,38 @@
+id: feat.toughness
+name: Toughness
+feat:
+  level: 1
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      Increase your maximum Hit Points by your level. You reduce the DC of
+      recovery checks by 1 (page 403).
+    page: 229
+effects:
+  - id: hit-points
+    activation: ACTIVATION_PASSIVE
+    modifier:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      bonusType: BONUS_TYPE_UNTYPED
+      value:
+        ref:
+          kind: REF_KIND_LEVEL
+      label: Toughness
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_HP_MAX
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: You reduce the DC of recovery checks by 1 (page 403).
+        page: 229
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 229
+automation: AUTOMATION_PARTIAL

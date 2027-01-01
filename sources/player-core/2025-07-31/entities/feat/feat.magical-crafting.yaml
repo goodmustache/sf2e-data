@@ -1,0 +1,31 @@
+id: feat.magical-crafting
+name: Magical Crafting
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Crafting
+    page: 224
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can Craft magic items (page 197), though some have other
+      requirements. When you select this feat, you gain formulas for four common
+      magic items of 2nd level or lower.
+    page: 224
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 224
+automation: AUTOMATION_NONE

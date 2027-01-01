@@ -1,0 +1,24 @@
+id: feat.ancestral-paragon
+name: Ancestral Paragon
+feat:
+  level: 3
+  category: FEAT_CATEGORY_GENERAL
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You gain a 1st-level ancestry feat.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_FULL
+effects:
+  - id: ancestry-feat
+    activation: ACTIVATION_PASSIVE
+    grantFeatSlot:
+      level: 1
+      category: FEAT_CATEGORY_ANCESTRY

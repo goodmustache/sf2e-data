@@ -1,0 +1,40 @@
+id: feat.feign-death
+name: Feign Death
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Deception
+    page: 220
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      rank: PROFICIENCY_RANK_EXPERT
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You take damage.
+    page: 221
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You lie prone and Impersonate a corpse. As long as you don’t take any
+      actions requiring anything other than your mind, you appear dead. To see
+      through your ruse, a creature must succeed at a check against your
+      Deception DC, either by Seeking or Recalling Knowledge. You can Ready an
+      Action without ending this effect if you’re a master in Deception.
+    page: 221
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 220
+automation: AUTOMATION_NONE

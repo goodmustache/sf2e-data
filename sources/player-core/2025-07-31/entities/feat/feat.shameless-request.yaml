@@ -1,0 +1,46 @@
+id: feat.shameless-request
+name: Shameless Request
+feat:
+  level: 7
+  category: FEAT_CATEGORY_SKILL
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      rank: PROFICIENCY_RANK_MASTER
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Diplomacy
+    page: 227
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      When you Request something, you reduce any DC increases for making an
+      outrageous request by 2, and if you roll a critical failure for your
+      Request, you get a failure instead. While this means you can never cause
+      your target to reduce their attitude toward you by making a Request, they
+      eventually tire of requests, even though they still have a positive
+      attitude toward you.
+    page: 228
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 227
+automation: AUTOMATION_PARTIAL
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown: >-
+          When you Request something, you reduce any DC increases for making an outrageous request by 2, and if you roll a critical failure for your Request, you get a failure instead.
+        page: 228

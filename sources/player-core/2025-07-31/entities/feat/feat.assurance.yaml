@@ -1,0 +1,535 @@
+id: feat.assurance
+name: Assurance
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in at least one skill
+    page: 216
+  prerequisites:
+    any:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.acrobatics
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.arcana
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.athletics
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.computers
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.crafting
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.deception
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.diplomacy
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.intimidation
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.lore
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.medicine
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.nature
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.occultism
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.performance
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.piloting
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.religion
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.society
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.stealth
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.survival
+            rank: PROFICIENCY_RANK_TRAINED
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.thievery
+            rank: PROFICIENCY_RANK_TRAINED
+  repeatable: true
+traits:
+  - name: fortune
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose a skill you’re trained in. You can forgo rolling a skill check for
+      that skill to instead receive a result of 10 + your proficiency bonus (do
+      not apply any other bonuses, penalties, or modifiers).
+
+
+      Special You can select this feat multiple times. Each time, choose a
+      different skill and gain the benefits for that skill.
+    page: 216
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 216
+automation: AUTOMATION_PARTIAL
+effects:
+  - id: assured-skill-choice
+    activation: ACTIVATION_PASSIVE
+    choiceSet:
+      id: assured-skill
+      prompt: Skill
+      count:
+        constant: 1
+      allowLoreTopic: true
+      distinctAcrossInstances: true
+      filter:
+        kind: ENTITY_KIND_SKILL
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.acrobatics
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.acrobatics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.arcana
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.arcana
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.athletics
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.athletics
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.computers
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.computers
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.crafting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.crafting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.deception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.deception
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.diplomacy
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.diplomacy
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.intimidation
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      not:
+        any:
+          items:
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.acrobatics
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.arcana
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.athletics
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.computers
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.crafting
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.deception
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.diplomacy
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.intimidation
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.medicine
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.nature
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.occultism
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.performance
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.piloting
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.religion
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.society
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.stealth
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.survival
+            - term:
+                kind: TERM_KIND_CHOICE_EQUALS
+                choiceId: assured-skill
+                value: skill.thievery
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.lore
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.medicine
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.nature
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.nature
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.occultism
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.occultism
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.performance
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.performance
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.piloting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.religion
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.religion
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.society
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.stealth
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.stealth
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.survival
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.survival
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.
+  - when:
+      term:
+        kind: TERM_KIND_CHOICE_EQUALS
+        choiceId: assured-skill
+        value: skill.thievery
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          Assurance: you can forgo rolling a check with this skill to instead
+          receive a result of 10 + your proficiency bonus. Don’t apply any other
+          bonuses, penalties or modifiers.

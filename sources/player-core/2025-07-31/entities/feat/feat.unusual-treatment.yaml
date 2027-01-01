@@ -1,0 +1,45 @@
+id: feat.unusual-treatment
+name: Unusual Treatment
+feat:
+  level: 2
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: expert in Medicine
+    page: 230
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.medicine
+      rank: PROFICIENCY_RANK_EXPERT
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When you succeed against a DC 20 check to Treat Wounds, you can also
+      reduce the value of one clumsy, enfeebled, or stupefied condition on the
+      patient by 1. If you’re able to treat more than one creature at once,
+      choose only one to gain this benefit. A creature can benefit from Unusual
+      Treatment only once per day.
+
+
+      If the condition results from an affliction, the affliction isn’t cured,
+      though the condition is reduced as long as the affliction remains at that
+      stage.
+
+
+      If you are a master in Medicine, add the drained condition to the list of
+      conditions you can remove if you succeed at a DC 30 check. If you are
+      legendary in Medicine, you reduce the chosen condition by 2 instead of by
+      1.
+    page: 230
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 230
+automation: AUTOMATION_NONE

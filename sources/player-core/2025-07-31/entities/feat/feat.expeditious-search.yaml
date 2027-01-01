@@ -1,0 +1,32 @@
+id: feat.expeditious-search
+name: Expeditious Search
+feat:
+  level: 7
+  category: FEAT_CATEGORY_GENERAL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Perception
+    page: 219
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      rank: PROFICIENCY_RANK_MASTER
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      When Searching, you take half as long as usual to Search a given area.
+      This means that while exploring, you double the Speed you can move while
+      ensuring you’ve Searched an area before walking into it (up to half your
+      Speed). If you’re legendary in Perception, you instead Search areas four
+      times as quickly.
+    page: 219
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 219
+automation: AUTOMATION_NONE

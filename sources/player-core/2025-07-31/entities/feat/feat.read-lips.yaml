@@ -1,0 +1,35 @@
+id: feat.read-lips
+name: Read Lips
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Society
+    page: 226
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.society
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You can read lips of others nearby who you can clearly see. The
+      language read must be one that you know. When you’re at your leisure, you
+      can do this automatically. In encounter mode or when attempting a more
+      difficult feat of lipreading, you’re fascinated and off-guard during each
+      round in which you focus on lip movements, and you must succeed at a
+      Society check (DC determined by the GM) to successfully read someone’s
+      lips.
+    page: 226
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 226
+automation: AUTOMATION_NONE

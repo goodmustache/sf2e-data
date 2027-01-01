@@ -1,0 +1,39 @@
+id: feat.legendary-linguist
+name: Legendary Linguist
+feat:
+  level: 15
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: legendary in Society, Multilingual
+    page: 223
+  prerequisites:
+    all:
+      items:
+        - term:
+            kind: TERM_KIND_PROFICIENCY_AT_LEAST
+            selector:
+              target: SELECTOR_TARGET_SKILL
+              key: skill.society
+            rank: PROFICIENCY_RANK_LEGENDARY
+        - term:
+            kind: TERM_KIND_HAS_ENTITY
+            value: feat.multilingual
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You can always talk to any creature that has a language—even a language
+      you don’t know—by creating a new pidgin language that uses simplified
+      terms and conveys basic concepts. To do so, you must first understand at
+      least what medium of communication the creature uses (speech, sign
+      language, and so on).
+    page: 223
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 223
+automation: AUTOMATION_NONE

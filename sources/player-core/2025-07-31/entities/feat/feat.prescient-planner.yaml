@@ -1,0 +1,33 @@
+id: feat.prescient-planner
+name: Prescient Planner
+feat:
+  level: 3
+  category: FEAT_CATEGORY_GENERAL
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You haven’t used this ability since the last time you were able to
+      purchase goods.
+    page: 225
+traits:
+  - name: general
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Cost the Price of the chosen item
+
+
+      You take 1 minute to remove your backpack, then carefully remove an item
+      you hadn’t previously declared that you purchased—you intuited that you
+      would come to need the item and purchased it at the latest opportunity.
+      The item must be a piece of adventuring gear (from the table on page 240
+      or other sources of adventuring gear), and can’t be a weapon, armor,
+      serum, magic item, or other treasure. It must be common with a level no
+      higher than half your level, and its Bulk must be low enough that carrying
+      it wouldn’t have made you encumbered.
+    page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_NONE

@@ -1,0 +1,53 @@
+id: feat.pickpocket
+name: Pickpocket
+feat:
+  level: 1
+  category: FEAT_CATEGORY_SKILL
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: trained in Thievery
+    page: 225
+  prerequisites:
+    term:
+      kind: TERM_KIND_PROFICIENCY_AT_LEAST
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      rank: PROFICIENCY_RANK_TRAINED
+traits:
+  - name: general
+  - name: skill
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown:
+      You can Steal or Palm an Object that’s closely guarded, such as in a
+      pocket, without taking the –5 penalty. You can’t steal objects that would
+      be extremely noticeable or time consuming to remove (like worn shoes or
+      armor or actively wielded objects). If you’re a master in Thievery, you
+      can attempt to Steal from a creature in combat or otherwise on guard. When
+      doing so, Stealing requires 2 actions instead of 1, and you take a –5
+      penalty.
+    page: 225
+effects:
+  - activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.thievery
+      text:
+        origin: TEXT_ORIGIN_VERBATIM_ORC
+        markdown:
+          You can Steal or Palm an Object that’s closely guarded, such as in a
+          pocket, without taking the –5 penalty. You can’t steal objects that
+          would be extremely noticeable or time consuming to remove (like worn
+          shoes or armor or actively wielded objects). If you’re a master in
+          Thievery, you can attempt to Steal from a creature in combat or
+          otherwise on guard. When doing so, Stealing requires 2 actions instead
+          of 1, and you take a –5 penalty.
+        page: 225
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 225
+automation: AUTOMATION_PARTIAL
