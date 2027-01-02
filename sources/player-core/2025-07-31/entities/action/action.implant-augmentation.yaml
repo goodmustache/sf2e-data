@@ -1,0 +1,32 @@
+id: action.implant-augmentation
+name: Implant Augmentation
+action:
+  prerequisitesText:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: master in Medicine or Augmentation Specialist
+    page: 431
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a medkit.
+    page: 431
+traits:
+  - name: exploration
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You safely implant or remove an augmentation on a willing creature. This
+      takes 1 hour per item level of the augmentation if using a medkit or half
+      the normal amount of time if you have access to a hospital or medical
+      facility. Most shops that sell augmentations have staff willing to perform
+      the surgery as part of the cost and are experienced enough that they can
+      perform the surgery in 10 minutes per item level instead of 1 hour per
+      item level. This activity can be performed in downtime mode, in which case
+      it loses the exploration trait and gains the downtime trait.
+    page: 431
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 431

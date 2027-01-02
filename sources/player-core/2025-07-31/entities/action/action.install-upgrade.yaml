@@ -1,0 +1,32 @@
+id: action.install-upgrade
+name: Install Upgrade
+action:
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a repair kit and one free hand.
+    page: 431
+traits:
+  - name: exploration
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You spend 10 minutes installing an upgrade into a suit of armor or weapon,
+      placing the upgrade into an empty upgrade slot. You can also use this
+      activity to uninstall an upgrade. You can’t install more upgrades than
+      there are upgrade slots.
+    page: 431
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You spend 10 minutes installing an upgrade into a suit of armor or weapon,
+      placing it into an empty upgrade slot. You can also use this activity to
+      uninstall an upgrade. You can’t install more upgrades than there are
+      upgrade slots. Installing or uninstalling an upgrade requires using a
+      repair toolkit with two hands.
+    page: 268
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 431

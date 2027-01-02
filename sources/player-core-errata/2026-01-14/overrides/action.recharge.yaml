@@ -1,0 +1,12 @@
+targetId: action.recharge
+op: OVERRIDE_OP_PATCH
+reason: Errata item 74 lets a battery be recharged before it is empty.
+fieldMask: action.requirements
+errataRef: p. 432
+entity:
+  id: action.recharge
+  action:
+    requirements:
+      origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: You have a battery.
+      page: 432

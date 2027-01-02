@@ -1,0 +1,21 @@
+id: action.detect-magic
+name: Detect Magic
+action: {}
+traits:
+  - name: concentrate
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You cast detect magic at regular intervals. You move at half your travel
+      speed or slower. You have no chance of accidentally overlooking a magic
+      aura at a travel speed up to 300 feet per minute, but must be traveling no
+      more than 150 feet per minute to detect magic auras before the party moves
+      into them.
+    page: 430
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 430

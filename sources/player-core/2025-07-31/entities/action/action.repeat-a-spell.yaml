@@ -1,0 +1,21 @@
+id: action.repeat-a-spell
+name: Repeat a Spell
+action: {}
+traits:
+  - name: concentrate
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You repeatedly cast the same spell while moving at half speed. Typically,
+      this spell is a cantrip that you want to have in effect in the event a
+      combat breaks out, and it must be one you can cast in 2 actions or fewer.
+      Repeating a spell that requires making complex decisions, such as figment,
+      can make you fatigued, as determined by the GM.
+    page: 432
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 432

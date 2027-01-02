@@ -1,0 +1,19 @@
+id: action.scout
+name: Scout
+action: {}
+traits:
+  - name: concentrate
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You scout ahead and behind the group to watch danger, moving at half
+      speed. At the start of the next encounter, every creature in your party
+      gains a +1 circumstance bonus to their initiative rolls.
+    page: 432
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 432

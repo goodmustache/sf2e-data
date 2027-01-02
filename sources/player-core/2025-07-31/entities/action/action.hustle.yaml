@@ -1,0 +1,21 @@
+id: action.hustle
+name: Hustle
+action: {}
+traits:
+  - name: exploration
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You strain yourself to move at double your travel speed. You can Hustle
+      only for a number of minutes equal to your Constitution modifier × 10
+      (minimum 10 minutes). If you’re in a group that’s Hustling, use the lowest
+      Constitution modifier among everyone to determine how fast the group can
+      Hustle together.
+    page: 431
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 431

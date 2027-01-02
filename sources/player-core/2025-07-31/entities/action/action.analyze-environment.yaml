@@ -1,0 +1,27 @@
+id: action.analyze-environment
+name: Analyze Environment
+action:
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You have environmental protection on your armor or a field scientist’s kit.
+    page: 430
+traits:
+  - name: concentrate
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You analyze your environment to determine whether it’s safe by checking
+      the gauges and sensors on your armor or a field scientist’s kit you’re
+      holding. You move at half your travel speed or slower. You automatically
+      detect any environmental hazard that your armor protects against,
+      including the severity of the environmental condition (such as the
+      temperature, radiation level, the presence or lack of air, and so on).
+    page: 430
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 430
