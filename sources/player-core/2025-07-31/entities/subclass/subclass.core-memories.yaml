@@ -176,3 +176,19 @@ effects:
         - choiceId: known-skill
           fromChoice: memory-skill
       ignorePrerequisites: true
+  - id: automatic-knowledge-lore
+    activation: ACTIVATION_PASSIVE
+    when:
+      term:
+        kind: TERM_KIND_PROFICIENCY_AT_LEAST
+        selector:
+          target: SELECTOR_TARGET_SKILL
+          key: skill.lore
+        rank: PROFICIENCY_RANK_EXPERT
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.lore
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: If you’re an expert in this Lore, Core Memories also gives you Automatic Knowledge with it, which isn’t added here.
