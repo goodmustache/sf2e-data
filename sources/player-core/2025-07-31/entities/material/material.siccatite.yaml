@@ -1,0 +1,47 @@
+id: material.siccatite
+name: Siccatite
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 11
+      ammunitionPrice:
+        credits: 1400
+      weaponPrice:
+        credits: 14000
+      weaponPricePerBulk:
+        credits: 1400
+    - grade: MATERIAL_GRADE_HIGH
+      level: 17
+      ammunitionPrice:
+        credits: 15000
+      weaponPrice:
+        credits: 150000
+      weaponPricePerBulk:
+        credits: 15000
+rarity: RARITY_RARE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Siccatite weapons automatically gain either a flaming module or frost
+      module weapon upgrade that deals 1d8 damage instead of 1d6, for hot and
+      cold siccatite respectively. High-grade siccatite gains a tactical flaming
+      module or tactical frost module instead. A thermal dynafan’s design makes
+      it easier to incorporate siccatite when constructing their heatsink in
+      pairs; you can purchase or craft a pair of connected thermal dynafans as
+      if it were a single weapon with 2 Bulk.
+
+
+      Type standard-grade siccatite ammunition; Level 11; Price 1,400 credits
+      (14,000 + 1,400 credits per Bulk for weapons); Craft Requirements at least
+      175 credits of siccatite (1,750 + 175 credits per Bulk for weapons)
+
+
+      Type high-grade siccatite ammunition; Level 17; Price 15,000 credits
+      (150,000 + 15,000 credits per Bulk for weapons); Craft Requirements at
+      least 7,500 credits of siccatite (75,000 + 7,500 credits per Bulk for
+      weapons)
+    page: 279
+provenance:
+  sourceId: player-core
+  page: 279
+  releaseDate: "2025-07-31"

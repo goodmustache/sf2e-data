@@ -1,0 +1,45 @@
+id: material.djezet
+name: Djezet
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 12
+      ammunitionPrice:
+        credits: 1800
+      weaponPrice:
+        credits: 18000
+      weaponPricePerBulk:
+        credits: 1800
+    - grade: MATERIAL_GRADE_HIGH
+      level: 18
+      ammunitionPrice:
+        credits: 22000
+      weaponPrice:
+        credits: 220000
+      weaponPricePerBulk:
+        credits: 22000
+rarity: RARITY_RARE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Critical hits made with djezet ammunition against a prepared or
+      spontaneous spellcaster cause the target to lose one prepared spell or one
+      spontaneous spell slot unless the target succeeds at a Will save (DC 30
+      for standard grade or DC 40 for high grade). The slot is randomly selected
+      from among the caster’s highest three spell ranks (and then from among the
+      spells prepared in that rank, for a prepared spellcaster).
+
+
+      Type standard-grade djezet ammunition; Level 12; Price 1,800 credits
+      (18,000 + 1,800 credits per Bulk for weapons); Craft Requirements at least
+      225 credits of djezet (2,250 + 225 credits per Bulk for weapons)
+
+
+      Type high-grade djezet ammunition; Level 18; Price 22,000 credits (220,000
+      + 22,000 credits per Bulk for weapons); Craft Requirements at least 11,000
+      credits of djezet (110,000 + 11,000 credits per Bulk for weapons)
+    page: 279
+provenance:
+  sourceId: player-core
+  page: 279
+  releaseDate: "2025-07-31"

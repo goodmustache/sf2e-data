@@ -1,0 +1,54 @@
+id: material.silver
+name: Silver
+material:
+  grades:
+    - grade: MATERIAL_GRADE_LOW
+      level: 2
+      ammunitionPrice:
+        credits: 40
+      weaponPrice:
+        credits: 400
+      weaponPricePerBulk:
+        credits: 40
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 10
+      ammunitionPrice:
+        credits: 880
+      weaponPrice:
+        credits: 8800
+      weaponPricePerBulk:
+        credits: 880
+    - grade: MATERIAL_GRADE_HIGH
+      level: 16
+      ammunitionPrice:
+        credits: 9000
+      weaponPrice:
+        credits: 90000
+      weaponPricePerBulk:
+        credits: 9000
+rarity: RARITY_COMMON
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Silver ammo deals additional damage to creatures with weakness to silver
+      and ignores the resistance of creatures like devils.
+
+
+      Type low-grade silver weapon; Level 2; Price 40 credits (400 + 40 credits
+      per Bulk for weapons); Craft Requirements at least 2 credits of silver (20
+      + 2 credits per Bulk for weapons)
+
+
+      Type standard-grade silver weapon; Level 10; Price 880 credits (8,800 +
+      880 credits per Bulk for weapons); Craft Requirements at least 110 credits
+      of silver (1,100 + 110 credits per Bulk for weapons)
+
+
+      Type high-grade silver weapon; Level 16; Price 9,000 credits (90,000 +
+      9,000 credits per Bulk for weapons); Craft Requirements at least 4,500
+      credits (45,000 + 4,500 credits per Bulk for weapons)
+    page: 279
+provenance:
+  sourceId: player-core
+  page: 279
+  releaseDate: "2025-07-31"

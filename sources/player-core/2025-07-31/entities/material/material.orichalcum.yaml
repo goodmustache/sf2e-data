@@ -1,0 +1,30 @@
+id: material.orichalcum
+name: Orichalcum
+material:
+  grades:
+    - grade: MATERIAL_GRADE_HIGH
+      level: 18
+      ammunitionPrice:
+        credits: 22500
+      weaponPrice:
+        credits: 225000
+      weaponPricePerBulk:
+        credits: 2250
+rarity: RARITY_RARE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Orichalcum weapons have an extra upgrade slot. Due to its temporal
+      properties, you can buy and install a quicklock weapon upgrade that only
+      functions with orichalcum ammunition and weapons for half the normal
+      price.
+
+
+      Type high-grade orichalcum weapon; Level 18; Price 22,500 credits (225,000
+      + 2,250 credits per Bulk for weapons); Craft Requirements at least 11,250
+      credits of orichalcum (112,500 + 11,250 credits per Bulk for weapons)
+    page: 279
+provenance:
+  sourceId: player-core
+  page: 279
+  releaseDate: "2025-07-31"

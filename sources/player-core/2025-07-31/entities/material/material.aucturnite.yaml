@@ -1,0 +1,45 @@
+id: material.aucturnite
+name: Aucturnite
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 11
+      ammunitionPrice:
+        credits: 920
+      weaponPrice:
+        credits: 9200
+      weaponPricePerBulk:
+        credits: 920
+    - grade: MATERIAL_GRADE_HIGH
+      level: 17
+      ammunitionPrice:
+        credits: 9600
+      weaponPrice:
+        credits: 96000
+      weaponPricePerBulk:
+        credits: 9600
+rarity: RARITY_RARE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Aucturnite weapons gain the critical (mental) trait. The weapon applies
+      the mental critical weapon specialization in addition to its group’s
+      normal critical weapon specialization effect with high-grade aucturnite or
+      a standard-grade aucturnite chakram. You can craft, buy, or improve a fear
+      projector upgrade permanently installed in a high-grade aucturnite chakram
+      for half the normal price, without using an upgrade slot.
+
+
+      Type standard-grade aucturnite ammunition; Level 11; Price 920 credits
+      (9,200 + 920 credits per Bulk for weapons); Craft Requirements at least
+      115 credits of aucturnite (1,150 + 115 credits per Bulk for weapons)
+
+
+      Type high-grade aucturnite ammunition; Level 17; Price 9,600 credits
+      (96,000 + 9,600 credits per Bulk for weapons); Craft Requirements at least
+      4,800 credits of aucturnite (48,000 + 4,800 credits per Bulk for weapons)
+    page: 278
+provenance:
+  sourceId: player-core
+  page: 278
+  releaseDate: "2025-07-31"
