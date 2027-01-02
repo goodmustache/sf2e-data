@@ -1,0 +1,34 @@
+id: action.point-out
+name: Point Out
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature is undetected by one or more of your allies but isn’t
+      undetected by you.
+    page: 411
+traits:
+  - name: auditory
+  - name: manipulate
+  - name: visual
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You indicate a creature that you can see to one or more allies, gesturing
+      in a direction and describing the distance verbally. That creature is
+      hidden to your allies, rather than undetected (page 425–426). This works
+      only for allies who can see you and are in a position where they could
+      potentially detect the target. If your allies can’t hear or understand
+      you, they must succeed at a Perception check against the creature’s
+      Stealth DC or they misunderstand and believe the target is in a different
+      location.
+    page: 411
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 411

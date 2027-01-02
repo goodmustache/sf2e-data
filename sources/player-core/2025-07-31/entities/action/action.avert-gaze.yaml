@@ -1,0 +1,20 @@
+id: action.avert-gaze
+name: Avert Gaze
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You avert your gaze from danger. You gain a +2 circumstance bonus to saves
+      against visual abilities that require you to look at a creature or object,
+      such as the radiant gaze of a solar nymph. Your gaze remains averted until
+      the start of your next turn.
+    page: 411
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 411

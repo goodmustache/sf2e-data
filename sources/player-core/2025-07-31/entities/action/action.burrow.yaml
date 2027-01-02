@@ -1,0 +1,25 @@
+id: action.burrow
+name: Burrow
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a burrow Speed.
+    page: 411
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You dig your way through dirt, sand, or a similar loose material at a rate
+      up to your burrow Speed. You can’t burrow through rock or other substances
+      denser than dirt unless you have an ability that allows you to do so.
+    page: 411
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 411

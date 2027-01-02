@@ -1,0 +1,43 @@
+id: action.reactive-strike
+name: Reactive Strike
+action:
+  actionCost:
+    kind: ACTION_KIND_REACTION
+  trigger:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      A creature within your reach uses a manipulate action or a move action,
+      makes a ranged attack, or leaves a square during a move action it’s using.
+    page: 414
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: Only a creature that has Reactive Strike can use it.
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You lash out at a foe that leaves an opening. Make a melee Strike against
+      the triggering creature. If your attack is a critical hit and the trigger
+      was a manipulate action, you disrupt that action. This Strike doesn’t
+      count toward your multiple attack penalty, and your multiple attack
+      penalty doesn’t apply to this Strike.
+    page: 414
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Some reactions and free actions are triggered by a creature using an
+      action with the move trait. Actions with the move trait can trigger
+      reactions or free actions throughout the course of the distance traveled.
+      Each time you exit a square within a creature’s reach, your movement
+      triggers those reactions and free actions (although no more than once per
+      move action for a given reacting creature). If you use a move action but
+      don’t move out of a square, the trigger instead happens at the end of that
+      action or ability.
+
+
+      Some actions, such as Step, specifically state they don’t trigger
+      reactions or free actions based on movement.
+    page: 414
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 414

@@ -1,0 +1,23 @@
+id: action.raise-a-shield
+name: Raise a Shield
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wielding a shield.
+    page: 411
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You position your shield to protect yourself. When you’ve Raised a Shield,
+      you gain its listed circumstance bonus to AC. Your shield remains raised
+      until the start of your next turn.
+    page: 411
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 411
