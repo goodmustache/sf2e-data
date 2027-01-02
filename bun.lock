@@ -7,7 +7,7 @@
       "dependencies": {
         "@bufbuild/protobuf": "^2.17.0",
         "@bufbuild/protovalidate": "^1.3.2",
-        "@goodmustache/sf2e-schema": "github:goodmustache/sf2e-schema#v0.13.0",
+        "@goodmustache/sf2e-schema": "github:goodmustache/sf2e-schema#v0.14.0",
         "ajv": "^8.20.0",
         "pdfjs-dist": "6.5.438",
         "yaml": "2.9.1",
@@ -31,7 +31,7 @@
 
     "@bufbuild/re2": ["@bufbuild/re2@0.6.2", "", {}, "sha512-/J0aKLB8jZSRe8P5h988GGA15pX/QTBcYvmUzvSdqSJlandchxDxbvykJf1RUpR4bgAEM3eobH8rarINw74bCQ=="],
 
-    "@goodmustache/sf2e-schema": ["@goodmustache/sf2e-schema@github:goodmustache/sf2e-schema#a7de9e6", { "dependencies": { "@bufbuild/protobuf": "^2.17.0" } }, "goodmustache-sf2e-schema-a7de9e6", "sha512-40qqkR8S+TUfxp1d3aA8B/apIdKayA/xj1QD6nT5TnwoA/BFEAGw0Fb4+XwyNV6v/yEMpwsejshfKK+PSF7N/Q=="],
+    "@goodmustache/sf2e-schema": ["@goodmustache/sf2e-schema@github:goodmustache/sf2e-schema#8916ee4", { "dependencies": { "@bufbuild/protobuf": "^2.17.0" } }, "goodmustache-sf2e-schema-8916ee4", "sha512-1XWmdXXbiWbpxoFsxJJqDpwlBwusI5V9EOCqBBvjPbaw4SerGNjz1Nof6+JVxZUMUExhPIa4lr7pfHtKFOeF1g=="],
 
     "@jridgewell/resolve-uri": ["@jridgewell/resolve-uri@3.1.3", "", {}, "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g=="],
 
