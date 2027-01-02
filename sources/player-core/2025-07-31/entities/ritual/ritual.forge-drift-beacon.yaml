@@ -1,0 +1,68 @@
+id: ritual.forge-drift-beacon
+name: Forge Drift Beacon
+ritual:
+  rank: 9
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 7 days
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: UPBs and offerings worth 100,000 credits in total
+    page: 385
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "3"
+    page: 385
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Computers
+    page: 385
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Crafting, Religion, Technology Lore
+    page: 385
+traits:
+  - name: consecration
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 40 feet; Targets 1 constructed space station
+
+
+      You consecrate a space station to the deity Triune by installing sacred
+      hardware and syncing it to the hyperspace plane of the Drift. It becomes a
+      Drift beacon that allows swifter travel to the surrounding region of space
+      as described on GM Core page 36.
+
+
+      The ritual requires at least 3 casters (to represent Triune’s tripartite
+      nature), but as many as 12 casters have been known to regularly perform
+      this ritual. If the number of casters is not a multiple of 3, the ritual
+      automatically fails.
+
+
+      Critical Success The forging succeeds, and the entire space station
+      becomes consecrated to Triune, gaining the effects of the consecrate
+      ritual (page 385) for a number of years equal to the number of casters who
+      performed the ritual.
+
+
+      Success The forging succeeds.
+
+
+      Failure The forging fails.
+
+
+      Critical Failure The forging fails spectacularly and causes a glitch in
+      Triune’s code, which might have tangible effects on the space station,
+      like glitch gremlin infestations, a visit from a spectra repair squad,
+      inexplicable technical difficulties becoming rampant, or even planar
+      glitches. For at least 1 year, further attempts to forge a Drift beacon at
+      the site fail.
+    page: 385
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 385

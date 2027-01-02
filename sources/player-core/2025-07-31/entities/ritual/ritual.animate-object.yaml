@@ -1,0 +1,85 @@
+id: ritual.animate-object
+name: Animate Object
+ritual:
+  rank: 2
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 day
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: rare oils, see Creature Creation Rituals (above)
+    page: 382
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "1"
+    page: 382
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Arcana (expert)
+    page: 382
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Crafting
+    page: 382
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 10 feet; Target 1 object
+
+
+      You transform the target into an animated object with a level up to that
+      allowed by the Creature Creation Rituals table and of a type corresponding
+      to the object (so a fire extinguisher would become an animated fire
+      extinguisher).
+
+
+      Critical Success The target becomes an animated object of the appropriate
+      type. If it’s at least 4 levels lower than you, you can make it a minion.
+      This gives it the minion trait, meaning it can use 2 actions when you
+      command it, and commanding it is a single action that has the auditory and
+      concentrate traits. You can have a maximum of four minions under your
+      control. If it doesn’t become a minion, you can give it one simple
+      command. It pursues that goal single-mindedly, ignoring any of your
+      subsequent commands.
+
+
+      Success As critical success, except an animated object that doesn’t become
+      your minion stays in place and attacks anyone that attacks it or tries to
+      steal or move it, rather than following your command.
+
+
+      Failure You fail to create the animated object.
+
+
+      Critical Failure You create the animated object, but it goes berserk and
+      attempts to destroy you.
+    page: 382
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      | Creature Level | Ritual Rank Required | Cost |
+      | --- | --- | --- |
+      | –1 or 0 | 2 | 150 credits |
+      | 1 | 2 | 600 credits |
+      | 2 | 3 | 1,050 credits |
+      | 3 | 3 | 1,800 credits |
+      | 4 | 4 | 3,000 credits |
+      | 5 | 4 | 4,800 credits |
+      | 6 | 5 | 7,500 credits |
+      | 7 | 5 | 10,800 credits |
+      | 8 | 6 | 15,000 credits |
+      | 9 | 6 | 21,000 credits |
+      | 10 | 7 | 30,000 credits |
+      | 11 | 7 | 42,000 credits |
+      | 12 | 8 | 60,000 credits |
+      | 13 | 8 | 90,000 credits |
+      | 14 | 9 | 135,000 credits |
+      | 15 | 9 | 195,000 credits |
+      | 16 | 10 | 300,000 credits |
+      | 17 | 10 | 450,000 credits |
+    page: 382
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 382
