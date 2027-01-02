@@ -1,0 +1,45 @@
+id: material.noqual
+name: Noqual
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 12
+      ammunitionPrice:
+        credits: 1600
+      weaponPrice:
+        credits: 16000
+      weaponPricePerBulk:
+        credits: 1600
+    - grade: MATERIAL_GRADE_HIGH
+      level: 18
+      ammunitionPrice:
+        credits: 24000
+      weaponPrice:
+        credits: 240000
+      weaponPricePerBulk:
+        credits: 24000
+rarity: RARITY_RARE
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Against summoned creatures and spell effects that can be damaged by
+      physical attacks, a Strike with a noqual weapon gains a circumstance bonus
+      to damage equal to twice the number of weapon damage dice. In addition,
+      noqual weapons disrupt spellcasters’ concentration, causing them to become
+      stupefied 1 for 1 round on a critical hit.
+
+
+      Type standard-grade noqual ammunition; Level 12; Price 1,600 credits
+      (16,000 + 1,600 credits per Bulk for weapons); Craft Requirements at least
+      200 credits of noqual (2,000 + 200 credits per Bulk for weapons)
+
+
+      Type high-grade noqual ammunition; Level 18; Price 24,000 credits (240,000
+      + 24,000 credits per Bulk for weapons); Craft Requirements at least 12,000
+      credits of noqual (120,000 + 12,000 credits per Bulk for weapons)
+    page: 279
+provenance:
+  sourceId: player-core
+  page: 279
+  releaseDate: "2025-07-31"

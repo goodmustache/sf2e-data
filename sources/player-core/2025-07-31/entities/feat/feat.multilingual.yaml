@@ -37,6 +37,7 @@ effects:
     grantLanguage:
       choiceCount:
         constant: 2
+      allowsUncommon: true
   - id: master-language
     when:
       term:
@@ -49,6 +50,7 @@ effects:
     grantLanguage:
       choiceCount:
         constant: 1
+      allowsUncommon: true
   - id: legendary-language
     when:
       term:
@@ -61,6 +63,7 @@ effects:
     grantLanguage:
       choiceCount:
         constant: 1
+      allowsUncommon: true
   - id: linguistic-prodigy-language
     when:
       term:

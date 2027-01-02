@@ -1,0 +1,100 @@
+id: ritual.create-undead
+name: Create Undead
+ritual:
+  rank: 2
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 day
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: black onyx, see Creature Creation Rituals (page 382)
+    page: 385
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "1"
+    page: 385
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Arcana (expert), Occultism (expert), or Religion (expert)
+    page: 385
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Religion
+    page: 385
+traits:
+  - name: unholy
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 10 feet; Target 1 dead creature
+
+
+      You transform the target into an undead creature with a level up to that
+      allowed in the Creature Creation Rituals table. There are many versions of
+      this ritual, each specific to a particular type of undead (one ritual for
+      all zombies, one for corpsefolk, one for nihili, and so on), and the
+      rituals that create rare undead are also rare.
+    page: 385
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Some kinds of undead arise only by a method of their own. No version of
+      this ritual can create them.
+    page: 385
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Critical Success The target becomes an undead creature of the appropriate
+      type. If it’s at least 4 levels lower than you, you can make it a minion.
+      This gives it the minion trait, meaning it can use 2 actions when you
+      command it, and commanding it is a single action that has the auditory and
+      concentrate traits. You can have a maximum of four minions under your
+      control. If it’s intelligent and doesn’t become a minion, the undead is
+      helpful to you for awakening it, though it’s still a horrid and evil
+      creature. If it’s unintelligent and doesn’t become a minion, you can give
+      it one simple command. It pursues that goal single-mindedly, ignoring any
+      of your subsequent commands.
+
+
+      Success As critical success, except an intelligent undead that doesn’t
+      become your minion is only friendly to you, and an unintelligent undead
+      that doesn’t become your minion leaves you alone unless you attack it. It
+      marauds the local area rather than following your command.
+
+
+      Failure You fail to create the undead.
+
+
+      Critical Failure You create the undead, but its soul, tortured by your
+      foul necromancy, is full of nothing but hatred for you. It attempts to
+      destroy you.
+    page: 385
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Creature Creation Rituals**
+
+      | Creature Level | Ritual Rank Required | Cost |
+      | --- | --- | --- |
+      | –1 or 0 | 2 | 150 credits |
+      | 1 | 2 | 600 credits |
+      | 2 | 3 | 1,050 credits |
+      | 3 | 3 | 1,800 credits |
+      | 4 | 4 | 3,000 credits |
+      | 5 | 4 | 4,800 credits |
+      | 6 | 5 | 7,500 credits |
+      | 7 | 5 | 10,800 credits |
+      | 8 | 6 | 15,000 credits |
+      | 9 | 6 | 21,000 credits |
+      | 10 | 7 | 30,000 credits |
+      | 11 | 7 | 42,000 credits |
+      | 12 | 8 | 60,000 credits |
+      | 13 | 8 | 90,000 credits |
+      | 14 | 9 | 135,000 credits |
+      | 15 | 9 | 195,000 credits |
+      | 16 | 10 | 300,000 credits |
+      | 17 | 10 | 450,000 credits |
+    page: 382
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 385

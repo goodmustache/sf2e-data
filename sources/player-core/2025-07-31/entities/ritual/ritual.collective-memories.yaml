@@ -1,0 +1,63 @@
+id: ritual.collective-memories
+name: Collective Memories
+ritual:
+  rank: 7
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 day
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: rare incense worth a total value of 3,000 credits
+    page: 384
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "2"
+    page: 384
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Occultism (master)
+    page: 384
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Performance, Society
+    page: 384
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You tap into mortalkind’s collective memories, knowledge, legends, tales,
+      and lore about a subject. The subject must be an important person, place,
+      or thing. If the subject is present, increase the degree of success of
+      your primary skill check by one step. If you have only vague information
+      about the subject before attempting the ritual, decrease the degree of
+      success of your primary skill check by one step. These modifiers cancel
+      each other out if you have a subject present with little to no baseline
+      information.
+
+
+      Critical Success For 1 hour after the ritual ends, you sort through
+      memories that are mostly coherent, emphasizing more accurate or useful
+      information over misremembered knowledge or exaggerated tales.
+
+
+      Success For 1 hour after the ritual ends, you learn useful information for
+      further inquiry that remains generally incomplete or enigmatic. As is the
+      nature of mortal memory and stories, you are likely to learn multiple
+      contradictory versions.
+
+
+      Failure You fail to learn anything useful.
+
+
+      Critical Failure Your mind becomes overwhelmed with the vast array of
+      knowledge at your disposal. You can’t sense or respond to anything in the
+      present for 1 week except to perform necessities like breathing and
+      sleeping. When you recover, however, you can retrain one of your skills
+      into a Lore based on the knowledge of a subject you were accessing, as if
+      you had spent 1 week retraining.
+    page: 384
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 384

@@ -1,0 +1,27 @@
+id: action.livestream
+name: Livestream
+action:
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You must have an item with a camera and one free hand, mount, or uniclamp.
+    page: 431
+traits:
+  - name: concentrate
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You record footage from your perspective using a comm unit or another
+      device with a camera. This can be broadcast to a live audience or stored
+      on a local device. The GM determines whether this significantly impacts
+      your travel speed depending on the nature of your recording; simple
+      footage doesn’t affect your travel, while playing to the camera or lining
+      up the best perspectives might require you to move at half speed.
+    page: 432
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 431

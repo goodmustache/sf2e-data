@@ -22,7 +22,19 @@ effects:
     activation: ACTIVATION_PASSIVE
     note:
       selector:
-        target: SELECTOR_TARGET_INITIATIVE
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: >-
+          With Quickened Processor, you gain a +1 circumstance bonus to
+          Perception checks for initiative rolls and a +2 circumstance bonus to
+          Piloting checks for initiative rolls.
+  - id: initiative-piloting
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.piloting
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
         markdown: >-

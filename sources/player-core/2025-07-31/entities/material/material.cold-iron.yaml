@@ -1,0 +1,55 @@
+id: material.cold-iron
+name: Cold Iron
+material:
+  grades:
+    - grade: MATERIAL_GRADE_LOW
+      level: 2
+      ammunitionPrice:
+        credits: 40
+      weaponPrice:
+        credits: 400
+      weaponPricePerBulk:
+        credits: 40
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 10
+      ammunitionPrice:
+        credits: 880
+      weaponPrice:
+        credits: 8800
+      weaponPricePerBulk:
+        credits: 880
+    - grade: MATERIAL_GRADE_HIGH
+      level: 16
+      ammunitionPrice:
+        credits: 9000
+      weaponPrice:
+        credits: 90000
+      weaponPricePerBulk:
+        credits: 9000
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Cold iron ammunition deals additional damage to creatures like devils and
+      gremlins that have a weakness to cold iron.
+
+
+      Type low-grade cold iron ammunition; Level 2; Price 40 credits (400 + 40
+      credits per Bulk for weapons); Craft Requirements at least 2 credits of
+      cold iron (20 + 2 credits per Bulk for weapons)
+
+
+      Type standard-grade cold iron ammunition; Level 10; Price 880 credits
+      (8,800 + 880 credits per Bulk for weapons); Craft Requirements at least
+      110 credits of cold iron (1,100 + 110 credits per Bulk for weapons)
+
+
+      Type high-grade cold iron ammunition; Level 16; Price 9,000 credits
+      (90,000 + 9,000 credits per Bulk for weapons); Craft Requirements at least
+      4,500 credits of cold iron (45,000 + 450 credits per Bulk for weapons)
+    page: 278
+provenance:
+  sourceId: player-core
+  page: 278
+  releaseDate: "2025-07-31"

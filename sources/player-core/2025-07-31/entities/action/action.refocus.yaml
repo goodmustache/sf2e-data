@@ -1,0 +1,27 @@
+id: action.refocus
+name: Refocus
+action:
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a focus pool.
+    page: 296
+traits:
+  - name: concentrate
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You spend 10 minutes performing deeds to restore your magical connection.
+      This restores 1 Focus Point to your focus pool. The deeds you need to
+      perform are specified in the class or ability that gives you your focus
+      spells. These deeds can usually overlap with other tasks that relate to
+      the source of your focus spells. For instance, a witchwarper with focus
+      points from their paradox can usually Refocus while using their paradox
+      skill.
+    page: 296
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 296

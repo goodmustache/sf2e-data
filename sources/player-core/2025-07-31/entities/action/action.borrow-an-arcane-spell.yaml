@@ -1,0 +1,24 @@
+id: action.borrow-an-arcane-spell
+name: Borrow an Arcane Spell
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 193
+  releaseDate: "2025-07-31"
+traits:
+  - name: concentrate
+  - name: exploration
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      If you’re an arcane spellcaster who prepares spells, you can attempt to prepare a spell from someone else’s arcane spellbook or the like. The GM sets the DC for the check based on the spell’s rank and rarity; it’s typically a bit easier than Learning the Spell (page 189).
+
+      Success You prepare the borrowed spell as part of your normal spell preparation.
+
+      Failure You fail to prepare the spell, but the spell slot remains available for you to prepare a different spell. You can’t try to borrow this spell again until the next time you prepare spells.
+    page: 193
+action:
+  skillIds:
+    - skill.arcana
+  trainedOnly: true

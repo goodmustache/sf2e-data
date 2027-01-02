@@ -34,6 +34,7 @@ effects:
       allowLoreTopic: true
       filter:
         kind: ENTITY_KIND_SKILL
+        minRank: PROFICIENCY_RANK_TRAINED
   - id: assurance
     activation: ACTIVATION_PASSIVE
     temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
@@ -175,3 +176,96 @@ effects:
         - choiceId: known-skill
           fromChoice: memory-skill
       ignorePrerequisites: true
+  - id: automatic-knowledge-lore
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.lore
+              rank: PROFICIENCY_RANK_EXPERT
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.acrobatics
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.arcana
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.athletics
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.computers
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.crafting
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.deception
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.diplomacy
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.intimidation
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.medicine
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.nature
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.occultism
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.performance
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.piloting
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.religion
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.society
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.stealth
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.survival
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.thievery
+    note:
+      selector:
+        target: SELECTOR_TARGET_SKILL
+        key: skill.lore
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: If you’re an expert in this Lore, Core Memories also gives you Automatic Knowledge with it, which isn’t added here.

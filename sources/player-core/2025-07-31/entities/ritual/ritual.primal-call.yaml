@@ -1,0 +1,43 @@
+id: ritual.primal-call
+name: Primal Call
+ritual:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 day
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      faerie circle ingredients worth a total of 10 credits × the spell rank ×
+      the target’s level
+    page: 387
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "4"
+    page: 387
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Nature (master)
+    page: 387
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Crafting, Diplomacy, Survival
+    page: 387
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 100 miles; Targets 1 animal, beast, fey, fungus, or plant
+
+
+      Duration see text
+
+
+      This functions as planar servitor except you craft a faerie circle and
+      call an animal, beast, fey, fungus, or plant from within 100 miles.
+    page: 387
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 387

@@ -1,0 +1,34 @@
+id: action.stunt
+name: Stunt
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.piloting
+  trainedOnly: true
+traits:
+  - name: manipulate
+  - name: move
+  - name: reckless
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You perform a stunt while Driving your vehicle, temporarily improving its effective capabilities at the risk of losing control. Drive your vehicle and choose a stunt. All Piloting checks attempted as part of your Stunt receive the listed penalty, including Piloting checks made to take a reckless action. If the Drive action and Stunt are both reckless, you must attempt the Piloting check to keep control of the vehicle twice.
+
+      | Stunt | Penalty | Benefit |
+      | --- | --- | --- |
+      | Back Off | –1 | Move half Speed backwards. |
+      | Evade | –1 | Move half Speed to gain a +1 status bonus to AC. |
+      | Flip and Burn | –1 | Move half Speed, then turn any direction. |
+      | Barrel Roll | –2 | Move half Speed to gain a +2 status bonus to AC. |
+      | Flyby | –2 | Move half Speed through an enemy square. |
+      | Drift | –2 | Move half Speed sideways without turning. |
+      | Turn in Place | –2 | Turn, then move full Speed. |
+    page: 205
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 205

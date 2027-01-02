@@ -1,0 +1,84 @@
+id: ritual.awaken-animal
+name: Awaken Animal
+ritual:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 day
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: herbs, 1/5 the value on Creature Creation Rituals (page 382)
+    page: 383
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "3"
+    page: 383
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Nature (master)
+    page: 383
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Lore (any), Society, Survival
+    page: 383
+traits:
+  - name: mental
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Range 10 feet; Target 1 animal of up to the level on the table
+
+
+      You grant intelligence to the target, transforming it into a beast. If it
+      was previously an animal companion or minion, it can no longer serve as
+      one.
+
+
+      Critical Success The target’s Intelligence, Wisdom, and Charisma modifiers
+      each increase to +2 if they were lower, and it becomes helpful to you for
+      awakening it.
+
+
+      Success The target’s Intelligence, Wisdom, and Charisma modifiers increase
+      to +0 if they were lower, and it becomes friendly to you for awakening it.
+
+
+      Failure You fail to awaken the target.
+
+
+      Critical Failure You accidentally awaken the target with a pure bestial
+      hatred toward you. The target’s Intelligence, Wisdom, and Charisma
+      modifiers increase to –2 if they were lower. It becomes hostile to you,
+      attempting to destroy you.
+    page: 383
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Creature Creation Rituals**
+
+      | Creature Level | Ritual Rank Required | Cost |
+      | --- | --- | --- |
+      | –1 or 0 | 2 | 150 credits |
+      | 1 | 2 | 600 credits |
+      | 2 | 3 | 1,050 credits |
+      | 3 | 3 | 1,800 credits |
+      | 4 | 4 | 3,000 credits |
+      | 5 | 4 | 4,800 credits |
+      | 6 | 5 | 7,500 credits |
+      | 7 | 5 | 10,800 credits |
+      | 8 | 6 | 15,000 credits |
+      | 9 | 6 | 21,000 credits |
+      | 10 | 7 | 30,000 credits |
+      | 11 | 7 | 42,000 credits |
+      | 12 | 8 | 60,000 credits |
+      | 13 | 8 | 90,000 credits |
+      | 14 | 9 | 135,000 credits |
+      | 15 | 9 | 195,000 credits |
+      | 16 | 10 | 300,000 credits |
+      | 17 | 10 | 450,000 credits |
+    page: 382
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 383

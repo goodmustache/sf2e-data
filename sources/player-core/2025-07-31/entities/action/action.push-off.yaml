@@ -1,0 +1,32 @@
+id: action.push-off
+name: Push Off
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You have at least one hand or leg (or suitable appendage) free, and you’re
+      untethered.
+    page: 411
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You use as leverage an object or creature of the same size as you or
+      larger to change the direction you’re floating in. Float up to half your
+      Speed in your chosen direction. The distance you move at the end of your
+      turn while untethered changes to the amount you moved during this action.
+
+
+      You can Push Off as a free action immediately after you make a successful
+      melee Strike or successfully Shove.
+    page: 411
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 411

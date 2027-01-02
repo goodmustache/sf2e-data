@@ -1,0 +1,47 @@
+id: action.disable-a-device
+name: Disable a Device
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 2
+  skillIds:
+    - skill.thievery
+    - skill.computers
+  trainedOnly: true
+traits:
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      This action allows you to disarm a trap or another complex device. Often,
+      a device requires numerous successes before becoming disabled, depending
+      on its construction and complexity. An infiltrator’s toolkit is helpful
+      and sometimes even required to Disable a Device, as determined by the GM,
+      and sometimes a device requires a higher proficiency rank in Thievery to
+      disable it.
+
+
+      Your Thievery check result determines your progress.
+
+
+      Critical Success You disable the device, or you achieve two successes
+      toward disabling a device requiring more than one success. You leave no
+      trace of your tampering, and you can rearm the device later, if that type
+      of device can be rearmed.
+
+
+      Success You disable the device, or you achieve one success toward
+      disabling a device that requires more than one success.
+
+
+      Critical Failure You trigger the device.
+    page: 209
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: You can use Computers instead of Thievery only for a computerized device.
+    page: 196
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 209

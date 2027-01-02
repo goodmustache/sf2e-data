@@ -1,0 +1,57 @@
+id: ritual.commune
+name: Commune
+ritual:
+  rank: 6
+  cast:
+    kind: ACTION_KIND_ACTIVITY
+    activityText: 1 day
+  cost:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: rare incense worth a total value of 1,500 credits
+    page: 384
+  secondaryCasters:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: "1"
+    page: 384
+  primaryCheck:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Computers (master), Nature (master), Occultism (master), or Religion
+      (master)
+    page: 384
+  secondaryChecks:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Computers, Nature, Occultism, or Religion (whichever is used for the
+      primary check)
+    page: 384
+traits:
+  - name: prediction
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Duration up to 10 minutes
+
+      You call upon an unknown, powerful being to answer questions. The being varies depending on the skill used for the primary check.
+
+      - Computers: Machine spirits, glitch gremlins, virtual artificial intelligences, and members of the Polyphonic Collective.
+      - Nature Primal spirits of nature, which know about animals, beasts, fey, fungi, plants, topography, and natural resources within a 3-mile radius.
+      - Occultism Planar and other mysterious entities such as elementals, forgotten spirits, and monitors, which know about forgotten knowledge, the planes, obscure secrets, and other esoterica.
+      - Religion Divine beings like celestials and fiends that know about the gods they serve and the god’s respective purview; these are typically a servitor of your deity if you have one.
+
+      You can ask up to seven questions that could be answered with “Yes” or “No.” The entity answers with one-word answers such as “Yes,” “No,” “Likely,” and “Unknown,” though its answers always reflect its own agenda and could be deceptive.
+
+      Critical Success You contact a more powerful entity aligned strongly with your interests, possibly even your deity. The entity won’t attempt to deceive you, though it still might not know the answers. When it’s important to provide clarity, the entity will answer your questions with up to five words, such as “If you leave immediately” or “That was true once.”
+
+      Success You can ask your questions and receive answers.
+
+      Failure You fail to contact an appropriate being.
+
+      Critical Failure You are exposed to the enormity of the cosmos and are stupefied 4 for 1 week (can’t remove by any means).
+    page: 384
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 384

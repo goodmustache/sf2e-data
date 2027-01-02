@@ -1,0 +1,47 @@
+id: action.release
+name: Release
+action:
+  actionCost:
+    kind: ACTION_KIND_FREE
+traits:
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You release something you’re holding in your hand or hands. This might
+      mean dropping an item, removing one hand from your weapon while continuing
+      to hold it in another hand, releasing a cable suspending an enercycle, or
+      performing a similar action. Unlike most manipulate actions, Release
+      doesn’t trigger reactions that can be triggered by actions with the
+      manipulate trait (such as Reactive Strike).
+
+
+      If you want to prepare to Release something outside of your turn, use the
+      Ready activity.
+    page: 409
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Changing Equipment**
+
+      | Change | Hands | Action |
+      | --- | --- | --- |
+      | Draw or put away a worn item, swap one item for another, or pick up an item¹ | 1 or 2 | Interact |
+      | Pass an item to or take an item from a willing creature² | 1 or 2 | Interact |
+      | Drop an item to the ground | 1 or 2 | Release |
+      | Detach a shield or item strapped to you | 1 | Interact |
+      | Change your grip by removing a hand from an item | 2 | Release |
+      | Change your grip by adding a hand to an item | 2 | Interact |
+      | Retrieve an item from a backpack³, sack, or similar container | 2 | Interact |
+
+      ¹ If you retrieve a two-handed item with only one hand, you still need to change your grip before you can wield or use it.
+
+      ² A creature must have a hand free for someone to pass an item to them, and they might then need to change their grip if they receive an item requiring two hands to wield or use.
+
+      ³ Retrieving an item stowed in your own backpack requires first taking off the backpack with a separate Interact action.
+    page: 235
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 409

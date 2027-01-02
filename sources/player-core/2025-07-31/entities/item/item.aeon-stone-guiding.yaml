@@ -64,3 +64,22 @@ effects:
           "Guiding aeon stone, Cosmic Luck: once per day, when you critically
           fail an attack roll, saving throw or skill check, you can use a
           reaction to change the critical failure into a failure."
+  - id: resonant-power
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          kinds:
+            - ITEM_KIND_WEAPON
+          traits:
+            - name: aeon
+          host: true
+          hasInstalledIds:
+            - item.aeon-stone-guiding
+    activation: ACTIVATION_WHILE_INVESTED
+    grantSpellcasting:
+      id: aeon-stone-guiding
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      spellIds:
+        - spell.guidance

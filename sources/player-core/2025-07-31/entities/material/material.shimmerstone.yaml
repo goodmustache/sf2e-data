@@ -1,0 +1,48 @@
+id: material.shimmerstone
+name: Shimmerstone
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 12
+      ammunitionPrice:
+        credits: 920
+      weaponPrice:
+        credits: 9200
+      weaponPricePerBulk:
+        credits: 920
+    - grade: MATERIAL_GRADE_HIGH
+      level: 18
+      ammunitionPrice:
+        credits: 9600
+      weaponPrice:
+        credits: 96000
+      weaponPricePerBulk:
+        credits: 9600
+rarity: RARITY_RARE
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Shimmerstone weapons gain the caster trait. Mental spells cast by a
+      character wielding a shimmerstone weapon or weapon loaded with
+      shimmerstone ammunition cause the weapon to deal mental damage until the
+      end of your next turn or until you cast another spell. You can buy and
+      install a merciful weapon upgrade that only functions with high-grade
+      shimmerstone ammunition and weapons for half the normal price, without
+      using an upgrade slot.
+
+
+      Type standard-grade shimmerstone ammunition; Level 12; Price 920 credits
+      (9,200 + 920 credits per Bulk for weapons); Craft Requirements at least
+      115 credits of shimmerstone (1,500 + 115 credits per Bulk for weapons)
+
+
+      Type high-grade shimmerstone ammunition; Level 18; Price 9,600 credits
+      (96,000 + 9,600 credits per Bulk for weapons); Craft Requirements at least
+      4,800 credits of shimmerstone (48,000 + 4,800 credits per Bulk for
+      weapons)
+    page: 279
+provenance:
+  sourceId: player-core
+  page: 279
+  releaseDate: "2025-07-31"

@@ -1,0 +1,47 @@
+id: material.abysium
+name: Abysium
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 11
+      ammunitionPrice:
+        credits: 2000
+      weaponPrice:
+        credits: 20000
+      weaponPricePerBulk:
+        credits: 2000
+    - grade: MATERIAL_GRADE_HIGH
+      level: 17
+      ammunitionPrice:
+        credits: 24000
+      weaponPrice:
+        credits: 240000
+      weaponPricePerBulk:
+        credits: 24000
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Abysium weapons are safely contained in an outer shell but have one fewer
+      upgrade slot. Abysium ammunition has to be loaded into a weapon’s empty
+      upgrade slot, effectively reducing the number of upgrades a weapon that
+      fires abysium projectiles can have by one. Abysium ammunition deals an
+      additional 1d4 poison damage on a successful Strike, and on a critical
+      hit, the target is sickened 1, or sickened 2 with high-grade abysium.
+
+
+      Type standard-grade abysium ammunition; Level 11; Price 2,000 credits
+      (20,000 + 2,000 credits per Bulk for weapons); Craft Requirements at least
+      250 credits of abysium (2,500 + 250 credits per Bulk for weapons)
+
+
+      Type high-grade abysium ammunition; Level 17; Price 24,000 credits
+      (240,000 + 24,000 credits per Bulk for weapons); Craft Requirements at
+      least 12,000 credits of abysium (120,000 + 12,000 credits per Bulk for
+      weapons)
+    page: 278
+provenance:
+  sourceId: player-core
+  page: 278
+  releaseDate: "2025-07-31"

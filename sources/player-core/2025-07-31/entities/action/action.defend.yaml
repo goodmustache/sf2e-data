@@ -1,0 +1,18 @@
+id: action.defend
+name: Defend
+action: {}
+traits:
+  - name: exploration
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You move at half your travel speed with your shield raised. If combat
+      breaks out, you gain the benefits of Raising a Shield before your first
+      turn begins.
+    page: 430
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 430

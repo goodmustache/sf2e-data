@@ -1,0 +1,25 @@
+id: action.stop
+name: Stop
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.piloting
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are piloting a vehicle in motion.
+    page: 205
+traits:
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You bring the vehicle to a stop.
+    page: 205
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 205

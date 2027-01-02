@@ -1,0 +1,41 @@
+id: action.conceal-an-object
+name: Conceal an Object
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.stealth
+traits:
+  - name: manipulate
+  - name: secret
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You hide a small object on your person (such as a weapon of light Bulk).
+      When you try to sneak a concealed object past someone who might notice it,
+      the GM rolls your Stealth check and compares it to this passive observer’s
+      Perception DC. Once the GM rolls your check for a concealed object, that
+      same result is used no matter how many passive observers you try to sneak
+      it past. If a creature is specifically searching you for an item, it can
+      attempt a Perception check against your Stealth DC (finding the object on
+      success).
+
+
+      You can also conceal an object somewhere other than your person, such as
+      in a garbage bin or inside a secret compartment behind a computer console.
+      In this case, characters Seeking in an area compare their Perception check
+      results to your Stealth DC to determine whether they find the object.
+
+
+      Success The object remains undetected.
+
+
+      Failure The searcher finds the object.
+    page: 207
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 207

@@ -1,0 +1,27 @@
+id: action.mount
+name: Mount
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You’re adjacent to a creature that is at least one size larger than you
+      and is willing to be your mount.
+    page: 411
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You move onto the creature and ride it. If you’re already mounted, you can
+      instead use this action to dismount, moving off the mount into a space
+      adjacent to it.
+    page: 411
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 411

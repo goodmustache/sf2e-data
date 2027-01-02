@@ -1,0 +1,36 @@
+id: action.demoralize
+name: Demoralize
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.intimidation
+traits:
+  - name: auditory
+  - name: concentrate
+  - name: emotion
+  - name: fear
+  - name: mental
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Choose a creature within 30 feet of you who
+      you’re aware of. Attempt an Intimidation check against that target’s Will
+      DC. If the target doesn’t understand the language you are speaking, or
+      you’re not speaking a language, you take a –4 circumstance penalty to the
+      check. Regardless of your result, the target is temporarily immune to your
+      attempts to Demoralize it for 10 minutes.
+
+
+      Critical Success The target becomes frightened 2.
+
+
+      Success The target becomes frightened 1.
+    page: 200
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 200

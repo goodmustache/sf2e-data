@@ -1,0 +1,22 @@
+id: action.crawl
+name: Crawl
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re prone, and your Speed is at least 10 feet.
+    page: 408
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You move 5 feet by crawling and continue to stay prone.
+    page: 408
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 408

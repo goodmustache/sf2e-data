@@ -34,7 +34,8 @@ effects:
     activation: ACTIVATION_PASSIVE
     note:
       selector:
-        target: SELECTOR_TARGET_INITIATIVE
+        target: SELECTOR_TARGET_SKILL
+        key: skill.intimidation
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
         markdown:

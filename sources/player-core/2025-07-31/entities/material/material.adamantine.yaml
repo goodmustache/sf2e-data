@@ -1,0 +1,45 @@
+id: material.adamantine
+name: Adamantine
+material:
+  grades:
+    - grade: MATERIAL_GRADE_STANDARD
+      level: 11
+      ammunitionPrice:
+        credits: 1400
+      weaponPrice:
+        credits: 14000
+      weaponPricePerBulk:
+        credits: 1400
+    - grade: MATERIAL_GRADE_HIGH
+      level: 17
+      ammunitionPrice:
+        credits: 13500
+      weaponPrice:
+        credits: 135000
+      weaponPricePerBulk:
+        credits: 13500
+rarity: RARITY_UNCOMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Adamantine ammunition treats any object it hits as if it had half as much
+      Hardness as usual, unless the object’s Hardness is higher than 5 for
+      standard-grade ammunition or 8 for high-grade ammunition.
+    page: 278
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      Type standard-grade adamantine ammunition; Level 11; Price 1,400 credits
+      (14,000 + 1,400 credits per Bulk for weapons); Craft Requirements at least
+      175 credits of adamantine (1,750 + 175 credits per Bulk for weapons)
+
+
+      Type high-grade adamantine ammunition; Level 17; Price 13,500 credits
+      (135,000 + 13,500 credits per Bulk for weapons); Craft Requirements at
+      least 6,750 credits of adamantine (67,500 + 6,750 credits per Bulk for
+      weapons)
+    page: 278
+provenance:
+  sourceId: player-core
+  page: 278
+  releaseDate: "2025-07-31"

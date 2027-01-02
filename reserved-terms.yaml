@@ -2111,6 +2111,8 @@
 - { term: "nihili", allowAsName: true, pinned: "hand call, #437: a kind of creature" }
 - { term: "noqual ammunition", allowAsName: true }
 - { term: "siccatite ammunition", allowAsName: true }
+- { term: "spectra", allowAsName: true, pinned: "hand call, #437: a kind of creature" }
+- { term: "sqoux", allowAsName: true, pinned: "hand call, #437: squox, as Player Core p. 202 spells it" }
 - { term: "the Cycle", allowAsName: true, pinned: "hand call, #426: only for the philosophy's own edict" }
 - { term: "the Great Absalom Relay", allowAsName: true }
 - { term: "the Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }

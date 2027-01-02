@@ -158,6 +158,7 @@ effects:
       distinctAcrossInstances: true
       filter:
         kind: ENTITY_KIND_SKILL
+        minRank: PROFICIENCY_RANK_TRAINED
   - when:
       term:
         kind: TERM_KIND_CHOICE_EQUALS

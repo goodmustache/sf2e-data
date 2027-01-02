@@ -1,0 +1,31 @@
+id: action.trip
+name: Trip
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 195
+  releaseDate: "2025-07-31"
+traits:
+  - name: attack
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You try to knock a creature to the ground. Attempt an Athletics check against the target’s Reflex DC.
+
+      Critical Success The target falls, lands prone, and takes 1d6 bludgeoning damage.
+
+      Success The target falls and lands prone.
+
+      Critical Failure You lose your balance, fall, and land prone.
+    page: 195
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.athletics
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have at least one hand free. Your target can’t be more than one size larger than you.
+    page: 195
