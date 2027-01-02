@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { entriesOf } from "../../corpus-text.ts";
-import { checkEntity, type Entity } from "../../text-check/compare.ts";
+import {
+  checkEntity,
+  type Entity,
+  tokensOf,
+} from "../../text-check/compare.ts";
 import {
   BLOCKS,
   ENTRIES,
@@ -712,6 +716,30 @@ describe("text:check of tables", () => {
     expect(
       ofLines([{ kind: "table", cells }], "| Robe |\n|---|\n| Plain |"),
     ).toMatchObject({ mismatches: [], notStored: [{ text: "| Bright |" }] });
+  });
+
+  it("[DATA-044] compares a superscript digit as the plain one", () => {
+    const marked = (cell: string, note: string) =>
+      ofLines(
+        [
+          {
+            kind: "table",
+            cells: [["Robe", "Bulk"], ["Plain1", "12"], ["1 It is heavy."]],
+          },
+        ],
+        `| Robe | Bulk |\n|---|---|\n| ${cell} | 12 |\n\n${note}`,
+      ).mismatches;
+    expect(marked("Plain¹", "¹ It is heavy.")).toEqual([]);
+    expect(marked("Plain1", "1 It is heavy.")).toEqual([]);
+    for (const digit of "⁰²³⁴⁵⁶⁷⁸⁹")
+      expect(marked(`Plain${digit}`, "It is heavy.")).toHaveLength(1);
+    expect(marked("Plain", "It is heavy.")).toHaveLength(1);
+  });
+
+  it("[DATA-044] reads each superscript digit", () => {
+    expect(tokensOf("Robes ⁰¹²³⁴⁵⁶⁷⁸⁹.")).toEqual([
+      { text: "Robes 0123456789." },
+    ]);
   });
 
   describe("with notes below it", () => {

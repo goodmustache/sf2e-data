@@ -231,6 +231,12 @@ export const straight = (text: string): string =>
 const printed = (text: string): string =>
   straight(text).replace(/[*_]/g, shield);
 
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** Raised digits as plain ones, as the corpus has the marks of footnotes. */
+const lowered = (text: string): string =>
+  text.replace(/[⁰¹²³⁴-⁹]/g, (digit) => String(SUPERSCRIPTS.indexOf(digit)));
+
 /** The marks of footnotes: asterisks directly after a word. */
 const MARKS = /(?<=[\p{L}\p{N})])\*+(?![\p{L}\p{N}])/gu;
 
@@ -264,7 +270,7 @@ const isDelimiter = (line: string, header: string): boolean => {
 
 /** The sentences and table rows of a stored block, in order. */
 export function tokensOf(markdown: string): Token[] {
-  const lines = straight(markdown)
+  const lines = lowered(straight(markdown))
     .replace(/\\\n/g, " ")
     .replace(/\\([!-/:-@[-`{-~])/g, (_, c: string) => shield(c))
     .split("\n");
