@@ -103,7 +103,7 @@ Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics, in the book's 
 - On an item with the invested trait ([RULING-021](https://github.com/goodmustache/telescope/blob/main/docs/rulings.md#ruling-021)), no check catches a mistake in these:
   - A benefit that needs investing is `ACTIVATION_WHILE_INVESTED`, or `ACTIVATION_TOGGLED` when the player turns it on. Each toggled effect needs the item invested too, also one for a mundane benefit.
   - Any other mundane benefit needs no investing. It is `ACTIVATION_PASSIVE` or another `ACTIVATION_WHILE_*`.
-  - When the printed usage is worn or held, the `when` of each `ACTIVATION_WHILE_INVESTED` and `ACTIVATION_TOGGLED` effect has a `GEAR` term for that usage. Left out are `grantSlot`, `grantHands` and a `modifyItem` with `grade`, whose `when` can't read gear.
+  - When the printed usage is worn or held, the `when` of each `ACTIVATION_WHILE_INVESTED` and `ACTIVATION_TOGGLED` effect has a `GEAR` term for that usage. Left out are `grantSlot`, `grantHands` and a `modifyItem` with `grade`, whose `when` can't read gear. A resonant power of an aeon stone is the exception: its term names the host in place of the usage, with `host: true` and the stone in `hasInstalledIds`. A weapon with the aeon trait needs no state (telescope RULING-098); a host that works only while worn, such as aeon armor, needs `worn`.
 
 ### Entries that another game's book prints
 
