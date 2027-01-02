@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import { MATERIAL } from "../../draft/material.ts";
 import type { Block } from "../../extract/types.ts";
 import { draftOf, printed, recordsOf, rules, traits } from "./helpers-draft.ts";
@@ -107,12 +108,31 @@ describe("[DATA-056] material drafts", () => {
   });
 
   it.each([
-    ["the weapon's", "40 credits (500 + 40 credits per Bulk for weapons)"],
-    ["the Bulk's", "40 credits (400 + 4 credits per Bulk for weapons)"],
-  ])("names a grade whose price is off in %s part", (_, price) => {
-    const record = text(line("standard-grade moon tin ammunition", 3, price));
+    ["the weapon's", 500, 40],
+    ["the Bulk's", 400, 4],
+  ])("keeps and names a price that is off in %s part", (_, weapon, perBulk) => {
+    const price = `40 credits (${weapon} + ${perBulk} credits per Bulk for weapons)`;
+    const { files } = draftOf(
+      MATERIAL,
+      material(
+        "Moon Tin Ammunition",
+        "ITEM",
+        line("standard-grade moon tin ammunition", 3, price),
+      ),
+    );
+    const record = files.get("material.moon-tin")!;
     expect(record).toContain("# TODO price off the pattern: standard\n");
-    expect(record).toContain("weaponPricePerBulk");
+    expect(parse(record)).toMatchObject({
+      material: {
+        grades: [
+          {
+            ammunitionPrice: { credits: 40 },
+            weaponPrice: { credits: weapon },
+            weaponPricePerBulk: { credits: perBulk },
+          },
+        ],
+      },
+    });
   });
 
   it("leaves out a level and a price that it can't read", () => {
