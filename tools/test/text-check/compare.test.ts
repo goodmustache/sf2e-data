@@ -41,6 +41,7 @@ describe("text:check of paragraphs", () => {
       mismatches: [],
       borrowed: [],
       elsewhere: [],
+      confirmed: [],
       reviewed: [],
       moved: [],
       changed: [],

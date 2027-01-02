@@ -249,6 +249,7 @@ function versionsOf(
             mismatches: report.mismatches.filter(isOwn),
             borrowed: report.borrowed.filter(isOwn),
             elsewhere: report.elsewhere.filter(isOwn),
+            confirmed: report.confirmed.filter(isOwn),
             moved: report.moved.filter(isOwn),
             changed: report.changed.filter(isOwn),
           };
@@ -289,6 +290,9 @@ const describe = (r: Checked): string[] => [
   ...r.elsewhere.map(
     (e) =>
       `  text under another heading ${e.path} (${pageOf(e.page)}): ${line(e.headings.join(" › "))} (${e.entry})`,
+  ),
+  ...r.confirmed.map(
+    (c) => `  confirmed on the page ${c.path} (${pageOf(c.page)})`,
   ),
   ...r.moved.map(
     (m) => `  moved sentence, check by hand ${m.path}: ${m.entry}`,
@@ -370,6 +374,7 @@ function summaryOf(reports: Checked[], stale: string[]): string[] {
     ...listed("candidates of which none is the owner's", (r) => r.untied),
     ...lent("from another entry", (r) => r.borrowed),
     ...lent("text under another heading", (r) => r.elsewhere),
+    ...listed("confirmed on the page", (r) => r.confirmed.length),
     ...lent("moved sentence, check by hand", (r) => r.moved),
     ...(labels.length > 0
       ? [`  lines that a field holds: ${labels.join(", ")}`]

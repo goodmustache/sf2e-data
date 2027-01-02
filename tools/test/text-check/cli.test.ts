@@ -305,6 +305,47 @@ describe("text:check", () => {
     expect((await run(reviewedItem(THINK), [], FLY)).code).toBe(1);
   });
 
+  it("[DATA-055] lists a block that only the reviewed list confirms, and fails when it isn't needed", async () => {
+    const WRONG = "Nobody whistles after dark.";
+    const files = demo(text(WRONG));
+    const item = (page = "7") =>
+      reviewedItem(WRONG, { id: "feat.loud-hum", page });
+    const run = (list: string, data = files) => check(data, [], CORPUS, list);
+    const open = await check(files);
+    expect(open.code).toBe(1);
+    expect(open.out).toContain(`sha256: ${hashOf(WRONG)}`);
+
+    const good = await run(item());
+    expect(good.code).toBe(0);
+    expect(good.out).toContain("confirmed on the page text[0] (page 7)");
+    expect(good.summary).toContain("0 mismatches");
+    expect(good.summary).toContain("confirmed on the page: feat.loud-hum 1");
+    expect(good.summary).not.toContain(WRONG);
+
+    for (const [list, data] of [
+      [item("8"), files],
+      [item(), demo("")],
+    ] as const) {
+      const r = await run(list, data);
+      expect(r.code).toBe(1);
+      expect(r.summary).toContain("stale in the reviewed list: feat.loud-hum");
+    }
+
+    // An errata that repeats the block doesn't list it again.
+    const both = (second: string) =>
+      `${text(WRONG)}${text(second).replace("text:\n", "")}`;
+    const repeated = await check(
+      {
+        ...demo(both(DAZED)),
+        ...errata("fix", D2, patch("text", both(OLD))),
+      },
+      [],
+      { ...CORPUS, fix: [] },
+      item(),
+    );
+    expect(repeated.out.split("confirmed on the page text[0]")).toHaveLength(2);
+  });
+
   it("[DATA-055] judges an entry of the reviewed list only in a run that compares its entity", async () => {
     const stale = reviewedItem("You can’t sing.");
     const files = two("");

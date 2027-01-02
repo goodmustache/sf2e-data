@@ -369,6 +369,41 @@ describe("text:check of what ties a text to its entity", () => {
     expect(tied.reviewed).toEqual([]);
   });
 
+  it("[DATA-055] passes a block that isn't in its entry when the reviewed list names it", () => {
+    const key = (text: string, page = "50") => keyOf(page, hashOf(text));
+    const WRONG = "You turn on your heels.";
+    const reel = (text: string, page = "50", ...keys: string[]) =>
+      check("action.reel", "Reel", ["Reel"], [[text, page]], new Set(keys));
+    const open = reel(WRONG);
+    expect(open.mismatches).toMatchObject([
+      { reason: "not in the entry", hash: hashOf(WRONG) },
+    ]);
+    expect(open.confirmed).toEqual([]);
+
+    const listed = reel(WRONG, "50", key(WRONG));
+    expect(listed.mismatches).toEqual([]);
+    expect(listed.confirmed).toEqual([{ path: "text[0]", page: "50" }]);
+    expect(listed.reviewed).toEqual([key(WRONG)]);
+
+    for (const other of [key(`${WRONG} More.`), key(WRONG, "51")])
+      expect(reel(WRONG, "50", other)).toMatchObject({
+        mismatches: [{ reason: "not in the entry" }],
+        confirmed: [],
+        reviewed: [],
+      });
+    // A text that is as printed, and one at fault for another reason.
+    expect(reel(REEL, "50", key(REEL))).toMatchObject({
+      mismatches: [],
+      confirmed: [],
+      reviewed: [],
+    });
+    expect(reel(REEL, "51", key(REEL, "51"))).toMatchObject({
+      mismatches: [{ reason: "wrong page" }],
+      confirmed: [],
+      reviewed: [],
+    });
+  });
+
   it("[DATA-055] hashes a text without its line breaks and kind of quotation marks", () => {
     expect(hashOf("It’s “loud”.\n\nVery.\n")).toBe(
       hashOf('It\'s "loud". Very.'),

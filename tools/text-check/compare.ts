@@ -77,7 +77,7 @@ export interface Mismatch {
   texts: string[];
   /** For text of another entity, its entry. */
   entry?: string;
-  /** For the same, the hash that the reviewed list names it by. */
+  /** For the same and for what isn't in the entry, the hash that the reviewed list names it by. */
   hash?: string;
 }
 
@@ -116,7 +116,9 @@ export interface EntityReport {
   borrowed: { path: string; entry: string }[];
   /** The blocks that hold text of a single other entry on their page. */
   elsewhere: Elsewhere[];
-  /** The keys of those that only the reviewed list passes. */
+  /** The blocks that aren't in their entry and that the reviewed list confirms on the page. */
+  confirmed: { path: string; page: string }[];
+  /** The keys of the blocks that only the reviewed list passes. */
   reviewed: string[];
   /** The blocks that an errata moves from another entry. */
   moved: { path: string; entry: string }[];
@@ -1336,6 +1338,7 @@ export function checkEntity(
     mismatches: [],
     borrowed: [],
     elsewhere: [],
+    confirmed: [],
     reviewed: [],
     moved: [],
     changed: [],
@@ -1422,7 +1425,16 @@ export function checkEntity(
         isMoved(block, tokens))
     )
       continue;
-    use(own);
+    if (!isMismatch(own) || own.reason !== "not in the entry") {
+      use(own);
+      continue;
+    }
+    const hash = hashOf(block.markdown);
+    const key = keyOf(page, hash);
+    if (entity.reviewed?.has(key)) {
+      report.confirmed.push({ path: block.path, page });
+      report.reviewed.push(key);
+    } else use({ ...own, hash });
   }
   for (const all of acts.values()) {
     const blocks = all.map(({ block }) => block);
