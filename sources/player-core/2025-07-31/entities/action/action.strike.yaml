@@ -27,6 +27,9 @@ text:
     page: 410
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
+      **Strike Statistics**
+
+
       See Attack Rolls on page 394 and Damage on page 398 for details on
       calculating your attack and damage rolls. The damage roll for a Strike
       uses the damage die of the weapon or unarmed attack, plus any modifiers,

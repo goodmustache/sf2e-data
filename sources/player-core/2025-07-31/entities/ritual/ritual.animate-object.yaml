@@ -58,6 +58,8 @@ text:
     page: 382
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: |-
+      **Creature Creation Rituals**
+
       | Creature Level | Ritual Rank Required | Cost |
       | --- | --- | --- |
       | –1 or 0 | 2 | 150 credits |

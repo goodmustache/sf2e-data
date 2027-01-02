@@ -16,6 +16,9 @@ text:
     page: 430
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
+      **Using Stealth with Other Senses**
+
+
       The Stealth skill is designed to use Hide for avoiding visual detection
       and Avoid Notice and Sneak to avoid being both seen and heard. For many
       special senses, a player can describe how they’re avoiding detection by

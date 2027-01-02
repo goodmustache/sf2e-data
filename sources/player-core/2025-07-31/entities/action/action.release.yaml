@@ -23,6 +23,8 @@ text:
     page: 409
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: |-
+      **Changing Equipment**
+
       | Change | Hands | Action |
       | --- | --- | --- |
       | Draw or put away a worn item, swap one item for another, or pick up an item¹ | 1 or 2 | Interact |

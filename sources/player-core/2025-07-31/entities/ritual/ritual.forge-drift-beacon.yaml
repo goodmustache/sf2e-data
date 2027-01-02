@@ -35,11 +35,13 @@ text:
       hardware and syncing it to the hyperspace plane of the Drift. It becomes a
       Drift beacon that allows swifter travel to the surrounding region of space
       as described on GM Core page 36.
-
-
-      The ritual requires at least 3 casters (to represent Triune’s tripartite
-      nature), but as many as 12 casters have been known to regularly perform
-      this ritual. If the number of casters is not a multiple of 3, the ritual
+    page: 385
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The ritual requires at least 3 casters, and more can take part.
+    page: 385
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      If the number of casters is not a multiple of 3, the ritual
       automatically fails.
 
 
@@ -61,7 +63,7 @@ text:
       inexplicable technical difficulties becoming rampant, or even planar
       glitches. For at least 1 year, further attempts to forge a Drift beacon at
       the site fail.
-    page: 385
+    page: 386
 provenance:
   sourceId: player-core
   releaseDate: "2025-07-31"

@@ -19,6 +19,7 @@ material:
       weaponPricePerBulk:
         credits: 15000
 rarity: RARITY_RARE
+automation: AUTOMATION_NONE
 text:
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-

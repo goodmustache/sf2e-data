@@ -67,8 +67,13 @@ text:
       - Piloting: models of mechs, vehicles, or starships, as well as specific equipment or parts that might be installed on them, and areas of piloting significance (like black holes, interstellar phenomena, or the Drift)
       - Religion: gods, their edicts and anathema, divine agents, theology, myths, creatures of religious significance (like celestials, fiends, and undead), Creation’s Forge, the Void, and the Outer Spheres
       - Society: celebrities, history, laws, social structures, and cultural nuances of an organized society
-
-      Using an applicable Lore to Recall Knowledge about a topic, such as Newborn Lore instead of Religion to recall details of the nascent outer god’s origins, typically comes with a lower DC. Your special interests can pay off! In some cases, you can get the GM’s permission to use a different but related skill, usually against a higher DC than normal. The GM might allow checks to Recall Knowledge using other skills. For example, you might assess the skill of a star athlete using Athletics. If you’re using a physical skill (like in this example), the GM will most likely have you use a mental modifier—typically Intelligence—instead of the skill’s normal physical attribute modifier.
+    page: 190
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: When a Lore skill fits the topic, using it in place of a broader skill such as Religion typically comes with a lower DC.
+    page: 190
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Your special interests can pay off! In some cases, you can get the GM’s permission to use a different but related skill, usually against a higher DC than normal. The GM might allow checks to Recall Knowledge using other skills. For example, you might assess the skill of a star athlete using Athletics. If you’re using a physical skill (like in this example), the GM will most likely have you use a mental modifier—typically Intelligence—instead of the skill’s normal physical attribute modifier.
     page: 190
   - origin: TEXT_ORIGIN_ORIGINAL
     markdown: "Recall Knowledge questions:"

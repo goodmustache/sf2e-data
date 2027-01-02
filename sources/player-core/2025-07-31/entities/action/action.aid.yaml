@@ -48,6 +48,9 @@ text:
     page: 408
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
+      **Aid Details**
+
+
       Long Tasks: For a task that takes longer than a round, you often need to
       spend more than one action preparing to help, as determined by the GM.
 
