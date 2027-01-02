@@ -348,6 +348,24 @@ describe("text:check of text under another heading", () => {
     expect(report.elsewhere).toEqual([]);
   });
 
+  it("[DATA-051] lists a general section's text for an action and a ritual, and none of an action or a printed type", () => {
+    for (const type of ["action", "ritual"]) {
+      const box = under(`${type}.loud`, "No hum carries in space.", "30");
+      expect(box.mismatches).toEqual([]);
+      expect(box.elsewhere).toMatchObject([{ entry: "tb/box" }]);
+      for (const [markdown, page] of [
+        ["A flare lights up.", "62"],
+        ["You belt out a hum.", "62"],
+      ] as const)
+        expect(under(`${type}.loud`, markdown, page)).toMatchObject({
+          elsewhere: [],
+          mismatches: [{ reason: "no entry" }],
+        });
+    }
+    expect(under("action.loud", "You bow.", "95").elsewhere).toEqual([]);
+    expect(under("ritual.loud", "You bow.", "95").elsewhere).toHaveLength(1);
+  });
+
   it("[DATA-051] lists the text of an entry of another type, and of a class's part that is no feature", () => {
     for (const [id, markdown, page, entry] of [
       ["sense.loud", "You belt out a hum.", "62", "tb/belt"],

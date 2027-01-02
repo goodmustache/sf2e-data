@@ -195,6 +195,10 @@ export const LABELS: Readonly<Record<string, string>> = {
   requirements: "Requirements",
   edicts: "Edicts",
   anathema: "Anathema",
+  cost: "Cost",
+  secondary_casters: "Secondary Casters",
+  primary_check: "Primary Check",
+  secondary_checks: "Secondary Checks",
 };
 const SPELLS = "Cleric Spells";
 
@@ -303,7 +307,7 @@ const pagesOf = ({ page, pdfPage, pageEnd = pdfPage }: Block) => ({
 
 /** A label at the start of a line, after a semicolon, or after an action's icon and traits. */
 const LABEL =
-  /(?:^|(?<=; )|(?<=\[[a-z-]+\] (?:\([^)]*\) )?))(?=(?:Prerequisites|Frequency|Trigger|Requirements|Cost|Effect|Edicts|Anathema|Cleric Spells) )/;
+  /(?:^|(?<=; )|(?<=\[[a-z-]+\] (?:\([^)]*\) )?))(?=(?:Prerequisites|Frequency|Trigger|Requirements|Cost|Secondary Casters|Primary Check|Secondary Checks|Effect|Edicts|Anathema|Cleric Spells) )/;
 
 /** A word before a colon that names a part of an entry, not an entity. */
 const PART =
@@ -459,7 +463,9 @@ function readText(entry: CorpusEntry): Text {
         const isItem = i > 0 && j === 0;
         const [, label, value = ""] =
           (part.search(LABEL) === 0 &&
-            /^(Cleric Spells|\w+) (.*?);? ?$/s.exec(part)) ||
+            /^(Cleric Spells|Secondary Casters|Primary Check|Secondary Checks|\w+) (.*?);? ?$/s.exec(
+              part,
+            )) ||
           [];
         if (label === undefined || label === "Effect") {
           add(part, isItem, label ? /^Effect / : term);
@@ -489,9 +495,9 @@ export function textOf(entry: CorpusEntry): Text {
   return text;
 }
 
-/** A name to compare: without case, and without a closing bracket such as "(Dex)". */
+/** A name to compare: without case, and without a closing bracket such as "(Dex)" or "[Reaction]". */
 export function nameKey(name: string): string {
-  const [key = ""] = straight(name).split(/\s*\([^()]*\)\s*$/);
+  const [key = ""] = straight(name).split(/\s*(?:\([^()]*\)|\[[^[\]]*\])\s*$/);
   return key.toLowerCase();
 }
 
@@ -575,6 +581,12 @@ const isUnder = ({ id }: Pick<CorpusEntry, "id">, owner: string): boolean =>
     .slice(1)
     .some((level) => level.replace(/[@#].*$/, "") === owner);
 
+/** What a book can print after the name of an entity of a type. */
+const NAME_ENDS: Readonly<Record<string, string>> = {
+  background: "background",
+  material: "ammunition",
+};
+
 /** The entries that print an entity of this name. */
 function namedOf(
   type: string,
@@ -582,7 +594,7 @@ function namedOf(
   entries: CorpusEntry[],
 ): CorpusEntry[] {
   const key = nameKey(name);
-  const names = [key, ...(type === "background" ? [`${key} background`] : [])];
+  const names = [key, `${key} ${NAME_ENDS[type] ?? ""}`];
   const fitting = [...entries, ...listedOf(entries)].filter((e) =>
     fitsType(e, type),
   );
@@ -966,6 +978,7 @@ const lendersOf = (
 
 /** The types whose entities a book also describes in general sections. */
 const DESCRIBED_ELSEWHERE: ReadonlySet<string> = new Set([
+  "action",
   "armor-group",
   "class",
   "class-feature",
@@ -975,6 +988,7 @@ const DESCRIBED_ELSEWHERE: ReadonlySet<string> = new Set([
   "item",
   "movement",
   "progression",
+  "ritual",
   "sense",
   "skill",
   "spell",
@@ -1079,7 +1093,11 @@ function isAboutArchetype(
   );
 }
 
-/** Whether `entry` prints an entity of `type`, for a class's text one of its features, or for a feat's, a heritage's, an item's or a skill's what isn't about it. */
+/**
+ * Whether `entry` prints an entity of `type`, for a class's text one of its features, for an action's another action or a
+ * feat, for a progression's or a ritual's any entity, or for a feat's, a heritage's, an item's or a skill's what isn't
+ * about it.
+ */
 function printsAnother(
   type: string,
   name: string,
@@ -1097,7 +1115,9 @@ function printsAnother(
       isActionOrFeat(entry) ||
       SKILL_HEADING.test(headingsOf(entry).at(-1) ?? "")
     );
-  if (type === "progression") return entry.type !== undefined;
+  if (type === "action") return isActionOrFeat(entry);
+  if (type === "progression" || type === "ritual")
+    return entry.type !== undefined;
   if (entry.type !== undefined) return fitsType(entry, type);
   if (type === "item")
     return isAboutOtherItems(entry, name, candidates, entries);

@@ -195,8 +195,8 @@ describe("text:check of lines that a field holds", () => {
   });
 
   it("[DATA-050] compares the Cost after a spell's Cast apart from it", () => {
-    const line = "Cast [two-actions]; Cost rare bells; Secondary Casters 2";
-    const cost = "Cost rare bells; Secondary Casters 2";
+    const line = "Cast [two-actions]; Cost rare bells; Singers 2";
+    const cost = "Cost rare bells; Singers 2";
     const of = (...markdowns: string[]) => {
       const text = markdowns.map((markdown) => ({
         origin: "TEXT_ORIGIN_VERBATIM_ORC",
@@ -226,9 +226,103 @@ describe("text:check of lines that a field holds", () => {
       listed: [cost],
       held: ["Cast"],
     });
-    expect(of("bells; Secondary Casters 2\n\nIt hums.").reasons).toHaveLength(
-      1,
+    expect(of("bells; Singers 2\n\nIt hums.").reasons).toHaveLength(1);
+  });
+
+  const RITE = [
+    "Cast 1 day; Cost rare bells worth 5 credits; Secondary Casters 2, who sing",
+    "Primary Check Music (expert) or Lore; Secondary Checks Dance; Tempo Lore",
+  ];
+  const rite = (fields: Record<string, string>, page = 4) => {
+    const texts = Object.entries(fields).map(([field, markdown]) => [
+      field,
+      { origin: "TEXT_ORIGIN_VERBATIM_ORC", markdown, page },
+    ]);
+    const report = reportOf(
+      {
+        id: "ritual.hymn",
+        name: "Hymn",
+        ritual: {
+          cast: { kind: "ACTION_KIND_ACTIVITY", activityText: "1 day" },
+          ...Object.fromEntries(texts),
+        },
+      },
+      RITE,
     );
+    return {
+      fails: report.mismatches.map((m) => `${m.path} ${m.reason}`),
+      listed: report.notStored.map((n) => n.text),
+      held: report.held,
+    };
+  };
+  const WHOLE = {
+    cost: "rare bells worth 5 credits",
+    secondaryCasters: "2, who sing",
+    primaryCheck: "Music (expert) or Lore",
+    secondaryChecks: "Dance; Tempo Lore",
+  };
+
+  it("[DATA-050] compares each labelled field of a ritual with its part of the line", () => {
+    expect(rite(WHOLE)).toEqual({ fails: [], listed: [], held: ["Cast"] });
+  });
+
+  it.each([
+    ["cost", "rare bells", "ritual.cost"],
+    ["secondaryCasters", "2", "ritual.secondaryCasters"],
+    ["primaryCheck", "Music (expert)", "ritual.primaryCheck"],
+    ["secondaryChecks", "Dance", "ritual.secondaryChecks"],
+    ["secondaryChecks", "Tempo Lore", "ritual.secondaryChecks"],
+    ["secondaryChecks", "Music (expert) or Lore", "ritual.secondaryChecks"],
+  ])(
+    "[DATA-050] fails on a ritual's %s that isn't the whole part: %s",
+    (field, text, path) => {
+      expect(rite({ ...WHOLE, [field]: text }).fails).toEqual([
+        `${path} differs from its label's line`,
+      ]);
+    },
+  );
+
+  it("[DATA-050] holds the lines of a ritual whose fields are paraphrased, and lists those without one", () => {
+    const paraphrase = { origin: "TEXT_ORIGIN_PARAPHRASE", markdown: "some" };
+    const ritual = {
+      cost: paraphrase,
+      secondaryCasters: paraphrase,
+      primaryCheck: paraphrase,
+      secondaryChecks: paraphrase,
+      requirements: paraphrase,
+    };
+    const lines = [...RITE, "Cast 1 day; Requirements You have a bell."];
+    expect(listed({ id: "ritual.hymn", name: "Hymn", ritual }, lines)).toEqual({
+      listed: ["Cast 1 day;", "Cast 1 day;"],
+      held: [
+        "Cost",
+        "Secondary Casters",
+        "Primary Check",
+        "Secondary Checks",
+        "Requirements",
+      ],
+    });
+  });
+
+  it("[DATA-050] holds the lines of an action", () => {
+    const paraphrase = { origin: "TEXT_ORIGIN_PARAPHRASE", markdown: "some" };
+    const action = {
+      prerequisitesText: paraphrase,
+      trigger: paraphrase,
+      requirements: paraphrase,
+    };
+    const lines = [
+      "Prerequisites trained in Music",
+      "Trigger A foe hums.",
+      "Requirements You have a bell.",
+    ];
+    expect(listed({ id: "action.hymn", name: "Hymn", action }, lines)).toEqual({
+      listed: [],
+      held: ["Prerequisites", "Trigger", "Requirements"],
+    });
+    expect(
+      listed({ id: "action.hymn", name: "Hymn", action: {} }, lines).listed,
+    ).toEqual(lines);
   });
 
   it("[DATA-050] lists a sentence that only starts with a word like a label", () => {
