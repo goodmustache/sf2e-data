@@ -1,0 +1,32 @@
+id: action.disarm
+name: Disarm
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 195
+  releaseDate: "2025-07-31"
+traits:
+  - name: attack
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You try to knock an item out of a creature’s grasp. Attempt an Athletics check against the target’s Reflex DC.
+
+      Critical Success You knock the item out of the target’s grasp. It falls to the ground in the target’s space.
+
+      Success You weaken your target’s grasp on the item. Further attempts to Disarm the target of that item gain a +2 circumstance bonus, and the target takes a –2 circumstance penalty to attacks with the item or other checks requiring a firm grasp on the item. The creature can end the effect by Interacting to change its grip on the item; otherwise, it lasts as long as the creature holds the item.
+
+      Critical Failure You lose your balance and become off-guard until the start of your next turn.
+    page: 195
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.athletics
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have at least one hand free. The target can’t be more than one size larger than you.
+    page: 195

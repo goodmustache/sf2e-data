@@ -1,0 +1,45 @@
+id: action.climb
+name: Climb
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 193
+  releaseDate: "2025-07-31"
+traits:
+  - name: move
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You attempt an Athletics check to move a maximum distance of 5 feet up, down, or across an incline. You’re off-guard while climbing unless you have a climb Speed. The GM determines the DC based on the nature of the incline and environmental circumstances; you might get an automatic critical success on an incline that’s trivial to climb. If your land Speed is 40 feet or higher, increase the maximum distance by 5 feet for every 20 feet of Speed above 20 feet.
+
+      Critical Success You move along the incline, increasing the maximum distance by 5 feet.
+
+      Success You move along the incline.
+
+      Critical Failure You fall. If you began the climb on stable ground, you fall and land prone.
+    page: 193
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Sample Climb Tasks**
+
+      Untrained ladder, steep slope, low-branched tree
+
+      Trained cable line, typical tree
+
+      Expert wall with small handholds and footholds
+
+      Master ceiling with handholds and footholds, rock wall
+
+      Legendary smooth surface
+    page: 193
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.athletics
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have two hands free.
+    page: 193
