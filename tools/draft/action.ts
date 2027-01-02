@@ -72,7 +72,7 @@ const isAction = (entry: CorpusEntry): boolean => {
   const headings = headingsOf(entry);
   return (
     !isBoxed(entry) &&
-    (entry.blocks[0]!.actions !== undefined || isActionOrFeat(entry)) &&
+    isActionOrFeat(entry) &&
     (isInSkills(headings) || SECTIONS.includes(headings.at(-2) ?? ""))
   );
 };

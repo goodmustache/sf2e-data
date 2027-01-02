@@ -14,6 +14,7 @@ import { startsWith } from "../extract/entries.ts";
 import {
   clericSpellsIn,
   furtherEntries,
+  belongsToAction,
   isActionOrFeat,
   isTermOf,
   separatorIn,
@@ -1094,8 +1095,8 @@ function isAboutArchetype(
 }
 
 /**
- * Whether `entry` prints an entity of `type`, for a class's text one of its features, for an action's another action or a
- * feat, for a progression's or a ritual's any entity, or for a feat's, a heritage's, an item's or a skill's what isn't
+ * Whether `entry` prints an entity of `type`, for a class's text one of its features, for an action's, a ritual's or a
+ * spell's what an action or a feat prints, for a progression's any entity, or for a feat's, a heritage's, an item's or a skill's what isn't
  * about it.
  */
 function printsAnother(
@@ -1115,9 +1116,9 @@ function printsAnother(
       isActionOrFeat(entry) ||
       SKILL_HEADING.test(headingsOf(entry).at(-1) ?? "")
     );
-  if (type === "action") return isActionOrFeat(entry);
-  if (type === "progression" || type === "ritual")
-    return entry.type !== undefined;
+  if (["action", "ritual", "spell"].includes(type))
+    return belongsToAction(entry, entries);
+  if (type === "progression") return entry.type !== undefined;
   if (entry.type !== undefined) return fitsType(entry, type);
   if (type === "item")
     return isAboutOtherItems(entry, name, candidates, entries);

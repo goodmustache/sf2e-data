@@ -145,9 +145,10 @@ export const isBelow = (entry: CorpusEntry, path: string[]): boolean => {
 const hasKind = ({ blocks }: CorpusEntry, kind: Block["kind"]): boolean =>
   blocks.some((block) => block.kind === kind);
 
-/** What stands under the heading of a skill and is no text of it: an action, or a feat. */
+/** Whether the entry prints an action, or a feat: one with a printed type, an icon beside its heading, traits or outcomes. */
 export const isActionOrFeat = (entry: CorpusEntry): boolean =>
   entry.type !== undefined ||
+  entry.blocks[0]?.actions !== undefined ||
   hasKind(entry, "trait-line") ||
   hasKind(entry, "outcome");
 
@@ -193,6 +194,19 @@ function sectionOf(main: CorpusEntry, entries: CorpusEntry[]): CorpusEntry[] {
       !isActionOrFeat(entry),
   );
 }
+
+/** Whether the entry prints an action or a feat, or is part of an action's own section. */
+export const belongsToAction = (
+  entry: CorpusEntry,
+  entries: CorpusEntry[],
+): boolean =>
+  isActionOrFeat(entry) ||
+  entries.some(
+    (action) =>
+      action.type === undefined &&
+      isActionOrFeat(action) &&
+      sectionOf(action, entries).some(({ id }) => id === entry.id),
+  );
 
 /**
  * The further entries whose text belongs to the entity that `main` prints. For a trait those are its definitions under
