@@ -17,6 +17,13 @@ export const GRADES = [
   "paragon",
 ];
 
+/**
+ * The grades of a precious material, which aren't those of an item.
+ *
+ * Rules: Starfinder Player Core › Equipment › Precious Ammunition & Weapons
+ */
+export const MATERIAL_GRADES = ["low", "standard", "high"];
+
 /** What a line `Type …; Level …; Price …` prints for one grade or type of an item. */
 export interface Version {
   grade?: string;
