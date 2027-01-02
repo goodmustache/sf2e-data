@@ -3716,6 +3716,58 @@ describe("spell references [DATA-041]", () => {
     expect(missing[0]).toContain("`skill.reeds`");
   });
 
+  it("[DATA-015] a ritual's cast is an activity", () => {
+    const of = (cast?: Json) => ({
+      id: "ritual.a",
+      ritual: { rank: 2, ...(cast && { cast }) },
+    });
+    const day = { kind: "ACTION_KIND_ACTIVITY", activityText: "1 day" };
+    for (const partial of [false, true]) {
+      expect(entityLocalErrors(of(day), { partial })).toEqual([]);
+      expect(entityLocalErrors(of(), { partial })).toEqual([]);
+      expect(
+        entityLocalErrors(of({ kind: "ACTION_KIND_ACTIONS", actions: 3 }), {
+          partial,
+        }),
+      ).toEqual([
+        "ritual cast has the kind ACTION_KIND_ACTIONS; expected ACTION_KIND_ACTIVITY",
+      ]);
+    }
+    expect(
+      entityLocalErrors({
+        id: "spell.a",
+        spell: { cast: { kind: "ACTION_KIND_ACTIONS", actions: 3 } },
+      }),
+    ).toEqual([]);
+  });
+
+  it("[DATA-015] validate refuses a ritual whose cast isn't an activity, also in a PATCH", () => {
+    const base = (cast: string) =>
+      validTree({
+        "demo/2026-01-01/entities/ritual/ritual.example.yaml": ENTITY(
+          "ritual.example",
+          {
+            body: `ritual: { rank: 2, cast: ${cast}, primaryCheck: { origin: TEXT_ORIGIN_ORIGINAL, markdown: Humming } }`,
+          },
+        ),
+      });
+    const day = "{ kind: ACTION_KIND_ACTIVITY, activityText: 1 day }";
+    const reaction = "{ kind: ACTION_KIND_REACTION }";
+    const patch = (mask: string, cast: string) => ({
+      ...base(day),
+      "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+      "demo/2026-06-01/overrides/ritual.example.yaml": `targetId: ritual.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity:\n  id: ritual.example\n  ritual: { cast: ${cast} }\n`,
+    });
+    const problem = [
+      "ritual cast has the kind ACTION_KIND_REACTION; expected ACTION_KIND_ACTIVITY",
+    ];
+    expect(messages(base(day))).toEqual([]);
+    expect(messages(base(reaction))).toEqual(problem);
+    expect(messages(patch("ritual.cast", day))).toEqual([]);
+    for (const mask of ["ritual.cast", "ritual.cast.kind"])
+      expect(messages(patch(mask, reaction)), mask).toEqual(problem);
+  });
+
   it("[DATA-015] an armor's group is an armor-group, on the item and on a variant", () => {
     const armor = (groupId: string) => ({
       id: "item.a",

@@ -616,6 +616,13 @@ function conventionErrors(
     needPrefix(str(o.prerequisiteSkillId), "prerequisiteSkillId", "skill");
     for (const id of strings(o.skillIds))
       needPrefix(id, "skillIds entry", "skill");
+    if (key === "ritual" && isObj(o.cast)) {
+      const cast = str(o.cast.kind);
+      if (cast !== "" && cast !== "ACTION_KIND_ACTIVITY")
+        errors.push(
+          `ritual cast has the kind ${cast}; expected ACTION_KIND_ACTIVITY`,
+        );
+    }
     if (key === "armor")
       needPrefix(str(o.groupId), "armor groupId", "armor-group");
     for (const id of strings(o.traditions))
