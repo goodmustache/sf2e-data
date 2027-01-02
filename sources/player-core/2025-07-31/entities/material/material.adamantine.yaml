@@ -20,13 +20,14 @@ material:
         credits: 13500
 rarity: RARITY_UNCOMMON
 text:
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      Adamantine ammunition treats any object it hits as if it had half as much
+      Hardness as usual, unless the object’s Hardness is higher than 5 for
+      standard-grade ammunition or 8 for high-grade ammunition.
+    page: 278
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
-      They treat any object they hit as if it had half as much Hardness as
-      usual, unless the object’s Hardness is higher than 5 for standard-grade
-      ammunition or 8 for high-grade ammunition.
-
-
       Type standard-grade adamantine ammunition; Level 11; Price 1,400 credits
       (14,000 + 1,400 credits per Bulk for weapons); Craft Requirements at least
       175 credits of adamantine (1,750 + 175 credits per Bulk for weapons)
