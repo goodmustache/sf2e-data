@@ -45,6 +45,27 @@ describe("readEntry", () => {
     expect(got.markdown).toBe("Range 5 feet; Area a lamp\n\nIt glows.");
   });
 
+  it("[DATA-056] keeps the skills after a semicolon in a line of secondary checks", () => {
+    const [entry] = entriesOf(
+      printed(
+        ["Lamps", "Glow"],
+        {},
+        ...rules(
+          "Primary Check Lamps; Secondary Checks Oil; Wick Lore",
+          "It glows.",
+        ),
+      ),
+    );
+    const { fields, markdown } = readEntry(entry!, {
+      labels: { "Primary Check": "field", "Secondary Checks": "field" },
+    });
+    expect([...fields].map(([label, { text }]) => [label, text])).toEqual([
+      ["Primary Check", "Lamps"],
+      ["Secondary Checks", "Oil; Wick Lore"],
+    ]);
+    expect(markdown).toBe("It glows.");
+  });
+
   it("[DATA-045] keeps a whole line in the text when one of its labels has no field", () => {
     const got = read(...rules("Trigger Dusk falls; Range 5 feet", "It glows."));
     expect(got.fields.get("Trigger")?.text).toBe("Dusk falls");

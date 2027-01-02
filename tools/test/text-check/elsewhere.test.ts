@@ -143,8 +143,10 @@ const BOOK: CorpusEntry[] = entriesOf([
       ["tb/mutes", "", undefined, "A mute fits in any horn."],
       ["tb/mutes/plug", "Plug", "ITEM", "The plug fills the bell."],
       ["tb/mutes/fitting", "Fitting a Mute", undefined, "Push it in."],
+      ["tb/mutes/mutes", "Mutes", undefined, "They are cones."],
       ["tb/straps", "", undefined, "A strap holds one horn."],
       ["tb/straps/sling", "Sling", "ITEM", "The sling goes round your neck."],
+      ["tb/straps/straps", "Straps", "ITEM", "These hold two horns."],
     ] as const
   ).flatMap(([id, name, type, text]) =>
     entryBlocks(id, name, type, "97", [text]).map((block) => ({
@@ -190,6 +192,27 @@ const BOOK: CorpusEntry[] = entriesOf([
         "Whistling (Dex)/Trill/Off Key",
         ["An off-key hum is hard to bear."],
       ],
+      ["tb/skills/duck", "Whistling (Dex)/Duck", ["You duck."]],
+      [
+        "tb/skills/keen-in",
+        "Whistling (Dex)/Keen (Trained)",
+        ["Keening hurts."],
+      ],
+      [
+        "tb/skills/keen",
+        "Whistling (Dex)/Keen (Trained)/Keen",
+        [ACTION, "You keen."],
+      ],
+      [
+        "tb/skills/keen-ways",
+        "Whistling (Dex)/Keen (Trained)/Ways",
+        ["Keen high."],
+      ],
+      [
+        "tb/skills/keen-box",
+        "Whistling (Dex)/Keen (Trained)/Tasks",
+        [{ kind: "sidebar", text: "Keening and trilling take a breath." }],
+      ],
     ] as const
   ).flatMap(([id, headings, blocks]) =>
     entryBlocks(id, headings.split("/").at(-1)!, undefined, "98", [
@@ -197,6 +220,10 @@ const BOOK: CorpusEntry[] = entriesOf([
     ]).map((block) => ({
       ...block,
       headings: ["Skills", "Skills", ...headings.split("/")],
+      // The icon beside the heading is all that shows this action.
+      ...(block.id === "tb/skills/duck#0"
+        ? { actions: ["one-action" as const] }
+        : {}),
     })),
   ),
   ...entryBlocks("tb/solo", "Solo", "FEAT", "98", ["You hum alone."]),
@@ -335,6 +362,12 @@ describe("text:check of text under another heading", () => {
     ["a feature's text in a class", "class.loud", "You know a verse.", "70"],
     ["another skill's text", "skill.loud", "You whistle well.", "98"],
     ["an action's text in a skill", "skill.loud", "You trill.", "98"],
+    [
+      "the text of an action with only an icon",
+      "skill.loud",
+      "You duck.",
+      "98",
+    ],
     ["a feat's text in a skill", "skill.loud", "You hum alone.", "98"],
     [
       "a feat's text in a progression",
@@ -346,6 +379,46 @@ describe("text:check of text under another heading", () => {
     const report = under(id, markdown, page);
     expect(reasons(report)).toEqual(["no entry"]);
     expect(report.elsewhere).toEqual([]);
+  });
+
+  it("[DATA-051] lists a general section's text for an action, a ritual and a spell, and none of an action or a printed type", () => {
+    for (const type of ["action", "ritual", "spell"]) {
+      for (const [markdown, page, entry] of [
+        ["No hum carries in space.", "30", "tb/box"],
+        ["Keening and trilling take a breath.", "98", "tb/skills/keen-box"],
+        ["A strap holds one horn.", "97", "tb/straps"],
+        ["A mute fits in any horn.", "97", "tb/mutes"],
+      ] as const) {
+        const box = under(`${type}.loud`, markdown, page);
+        expect(box.mismatches).toEqual([]);
+        expect(box.elsewhere).toMatchObject([{ entry }]);
+      }
+      for (const [markdown, page] of [
+        ["A flare lights up.", "62"],
+        ["You belt out a hum.", "62"],
+        ["You bow.", "95"],
+        ["You duck.", "98"],
+        ["Keening hurts.", "98"],
+        ["Keen high.", "98"],
+      ] as const)
+        expect(under(`${type}.loud`, markdown, page)).toMatchObject({
+          elsewhere: [],
+          mismatches: [{ reason: "no entry" }],
+        });
+    }
+  });
+
+  it("[DATA-051] passes the text of an action's own section", () => {
+    const report = check(
+      entity(
+        "action.keen",
+        "Keen",
+        { ...stored("Keening hurts.", "98"), path: "text[0]" },
+        { ...stored("You keen.", "98"), path: "text[1]" },
+        { ...stored("Keen high.", "98"), path: "text[2]" },
+      ),
+    );
+    expect(report).toMatchObject({ mismatches: [], elsewhere: [] });
   });
 
   it("[DATA-051] lists the text of an entry of another type, and of a class's part that is no feature", () => {

@@ -183,6 +183,7 @@ export function fitsType({ type }: CorpusEntry, entityType: string): boolean {
   const printed = type.toLowerCase();
   return (
     (ENTITY_TYPES[printed] ?? printed.replaceAll(" ", "-")) === entityType ||
+    (entityType === "material" && printed === "item") ||
     (entityType === "trait" && printed.endsWith(" trait"))
   );
 }

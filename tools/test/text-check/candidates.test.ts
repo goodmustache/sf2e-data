@@ -7,6 +7,7 @@ import { type Line, printed, rules, traits } from "../draft/helpers-draft.ts";
 
 const SPEECH = ["Skills", "Speech (Cha)"];
 const CONDITIONS = ["Appendix", "List of Conditions"];
+const HUM = ["Actions", "Recall a Hum (Untrained)"];
 const MOTH = ["Ancestries", "Moth"];
 const TRAITS = ["Spells", "Other Spell Traits"];
 const GEAR = ["Goods", "Adventuring Gear"];
@@ -34,6 +35,35 @@ const BOOK = entriesOf(
     printed([...CONDITIONS, "Sooty Rules", "Rain"], {}, boxed("Rain helps.")),
     printed([...CONDITIONS, "Sootyish"], {}, boxed("Not that.")),
     printed([...CONDITIONS, "Sooty Tales"], {}, ...rules("No box.")),
+
+    printed(HUM, {}, ...rules("You can hum.")),
+    printed([...HUM, "Recall a Hum"], {}, traits("SECRET"), ...rules("Hum.")),
+    printed([...HUM, "Sample Hums"], {}, ...rules("Low, high.")),
+    printed([...HUM, "Sample Hums", "Low Hums"], {}, ...rules("Lowest.")),
+    printed([...HUM, "Hum Songs"], {}, boxed("A song on a hum.")),
+    printed([...HUM, "Empty Hums"], {}),
+    printed([...HUM, "Forget a Hum"], {}, ...rules("Forget."), {
+      kind: "outcome",
+      text: "Success You forget.",
+    }),
+    printed(["Actions", "Buzz"], {}, traits("LOUD"), ...rules("You buzz.")),
+    printed(["Actions", "Buzz Kinds"], {}, ...rules("Loud, soft.")),
+    printed(
+      ["Actions", "Zoom [Reaction]"],
+      {},
+      boxed("Trigger A moth flies by."),
+    ),
+    printed(["Materials"], {}, ...rules("Materials have grades.")),
+    printed(
+      ["Materials", "Mothsteel"],
+      { entryType: "ITEM" },
+      ...rules("Soft."),
+    ),
+    printed(
+      ["Materials", "Mothsteel Ammunition"],
+      { entryType: "ITEM" },
+      ...rules("It flutters."),
+    ),
 
     printed(MOTH, {}, ...rules("Moths fly.")),
     printed([...MOTH, "Dust"], {}, ...rules("You have dust.")),
@@ -166,6 +196,52 @@ describe("candidates", () => {
     ],
   ])("[DATA-049] has %s", (_, id, name, texts) => {
     expect(textsOf(id, name)).toEqual(texts);
+  });
+
+  it("[DATA-049] doesn't add an action without a trait line or icon to itself", () => {
+    const book = entriesOf(
+      [
+        printed(["Actions", "Hum"], {}, ...rules("You can hum.")),
+        printed(["Actions", "Hum", "Hum"], {}, ...rules("Hum.")),
+      ].flat(),
+    );
+    const [section, main] = book;
+    expect(furtherEntries("action", main!, book)).toEqual([section]);
+  });
+
+  it.each<[string, string, string, string[]]>([
+    [
+      "an action's section and the entries in it",
+      "action.recall-a-hum",
+      "Recall a Hum",
+      ["Recall a Hum (Untrained)", "Recall a Hum", "Sample Hums"],
+    ],
+    ["an action in another section", "action.buzz", "Buzz", ["Buzz"]],
+    ["an action with its icon", "action.zoom", "Zoom", ["Zoom [Reaction]"]],
+    [
+      "a material and its ammunition",
+      "material.mothsteel",
+      "Mothsteel",
+      ["Mothsteel", "Mothsteel Ammunition"],
+    ],
+    [
+      "an item, without the ammunition",
+      "item.mothsteel",
+      "Mothsteel",
+      ["Mothsteel"],
+    ],
+    [
+      "a feat of a section's name",
+      "feat.recall-a-hum",
+      "Recall a Hum",
+      ["Recall a Hum (Untrained)", "Recall a Hum"],
+    ],
+  ])("[DATA-049] takes %s", (_, id, name, names) => {
+    expect(
+      candidatesOf({ id, name }, BOOK)
+        .map((entry) => entry.name)
+        .sort(),
+    ).toEqual([...names].sort());
   });
 
   it("[DATA-049] has no further entry with only a heading", () => {

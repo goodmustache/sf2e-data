@@ -1,4 +1,5 @@
-# Texts that `bun run text:check` can't tie to their entity and that a person found right (DATA-055).
+# Texts that `bun run text:check` can't tie to their entity, or that the corpus reads otherwise than the page,
+# and that a person found right (DATA-055).
 # Add one only after you compare it with the page. Write no text of the book here.
 - id: armor-group.cloth
   page: 246

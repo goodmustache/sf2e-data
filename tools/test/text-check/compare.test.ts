@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { entriesOf } from "../../corpus-text.ts";
-import { checkEntity, type Entity } from "../../text-check/compare.ts";
+import {
+  checkEntity,
+  type Entity,
+  tokensOf,
+} from "../../text-check/compare.ts";
 import {
   BLOCKS,
   ENTRIES,
@@ -41,6 +45,7 @@ describe("text:check of paragraphs", () => {
       mismatches: [],
       borrowed: [],
       elsewhere: [],
+      confirmed: [],
       reviewed: [],
       moved: [],
       changed: [],
@@ -711,6 +716,76 @@ describe("text:check of tables", () => {
     expect(
       ofLines([{ kind: "table", cells }], "| Robe |\n|---|\n| Plain |"),
     ).toMatchObject({ mismatches: [], notStored: [{ text: "| Bright |" }] });
+  });
+
+  it("[DATA-044] compares a superscript digit as the plain one", () => {
+    const marked = (cell: string, note: string) =>
+      ofLines(
+        [
+          {
+            kind: "table",
+            cells: [["Robe", "Bulk"], ["Plain1", "12"], ["1 It is heavy."]],
+          },
+        ],
+        `| Robe | Bulk |\n|---|---|\n| ${cell} | 12 |\n\n${note}`,
+      ).mismatches;
+    expect(marked("Plain¹", "¹ It is heavy.")).toEqual([]);
+    expect(marked("Plain1", "1 It is heavy.")).toEqual([]);
+    for (const digit of "⁰²³⁴⁵⁶⁷⁸⁹")
+      expect(marked(`Plain${digit}`, "It is heavy.")).toHaveLength(1);
+    expect(marked("Plain", "It is heavy.")).toHaveLength(1);
+  });
+
+  it("[DATA-044] reads each superscript digit in a cell", () => {
+    expect(tokensOf("| Robes ⁰¹²³⁴⁵⁶⁷⁸⁹ |\n|---|")).toMatchObject([
+      { text: "| Robes 0123456789 |" },
+    ]);
+  });
+
+  it("[DATA-044] compares a superscript digit that the book prints", () => {
+    const cells = [["Robe", "Bulk"], ["Plain¹", "1"], ["¹ It fills 10² feet."]];
+    const fails = (text: string) =>
+      ofLines([{ kind: "table", cells }], text).mismatches.length;
+    const table = (cell: string) =>
+      `| Robe | Bulk |\n|---|---|\n| ${cell} | 1 |`;
+    for (const text of [
+      table("Plain¹"),
+      table("Plain1"),
+      "¹ It fills 10² feet.",
+      "1 It fills 10² feet.",
+      "It fills 10² feet.",
+    ])
+      expect(fails(text)).toBe(0);
+    expect(fails("¹ It fills 102 feet.")).toBe(1);
+    expect(fails("² It fills 10² feet.")).toBe(1);
+  });
+
+  it("[DATA-044] compares each raised mark of a cell with several notes", () => {
+    const cells = [["Robe", "Bulk"], ["1 It is heavy. 2 It is loud. It hums."]];
+    const fails = (text: string) =>
+      ofLines([{ kind: "table", cells }], text).mismatches.length;
+    for (const text of [
+      "¹ It is heavy. ² It is loud. It hums.",
+      "1 It is heavy. 2 It is loud. It hums.",
+      "¹ It is heavy.\n\n² It is loud.",
+      "It is heavy. ² It is loud.",
+    ])
+      expect(fails(text)).toBe(0);
+    for (const text of [
+      "¹ It is heavy. ³ It is loud. It hums.",
+      "¹ It is heavy. It is loud. It hums.",
+      "¹ It is heavy. ² It is loud. ³ It hums.",
+    ])
+      expect(fails(text)).toBe(1);
+  });
+
+  it("[DATA-044] keeps a superscript digit outside tables and marks", () => {
+    const fails = (book: string, text: string) =>
+      ofLines([book], text).mismatches.length;
+    expect(fails("It deals 12 damage.", "It deals 1² damage.")).toBe(1);
+    expect(fails("2 robes hum.", "² robes hum.")).toBe(1);
+    expect(fails("It fills 10² feet.", "It fills 10² feet.")).toBe(0);
+    expect(fails("It fills 10² feet.", "It fills 102 feet.")).toBe(1);
   });
 
   describe("with notes below it", () => {

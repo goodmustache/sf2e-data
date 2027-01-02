@@ -256,8 +256,14 @@ describe("schema layers", () => {
     expect(enumDesc("SourceKind").typeName).toBe("sf2e.v1.SourceKind");
   });
 
-  it("BODY_MEMBERS has 23 members including class-feature, deity, philosophy and armor-group", () => {
-    expect(BODY_MEMBERS).toHaveLength(23);
+  it("BODY_MEMBERS has 26 members including class-feature, deity, philosophy, armor-group, ritual, action and material", () => {
+    expect(BODY_MEMBERS).toHaveLength(26);
+    for (const name of ["ritual", "action", "material"])
+      expect(BODY_MEMBERS).toContainEqual({
+        json: name,
+        proto: name,
+        prefix: name,
+      });
     expect(BODY_MEMBERS.find((m) => m.proto === "armor_group")).toEqual({
       json: "armorGroup",
       proto: "armor_group",

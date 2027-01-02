@@ -70,6 +70,13 @@ describe("collectRefs closure keys [DATA-011]", () => {
     expect([...refs].sort()).toEqual(["armor-group.reed", "skill.humming"]);
     expect(stray).toEqual([]);
   });
+  it("an action's skillIds are entity ids", () => {
+    const { refs, stray } = collectRefs({
+      action: { skillIds: ["skill.humming", "skill.reeds"] },
+    });
+    expect([...refs].sort()).toEqual(["skill.humming", "skill.reeds"]);
+    expect(stray).toEqual([]);
+  });
   it("featTraits, lineageTrait and classTrait are trait names", () => {
     const { refs } = collectRefs({
       ancestry: { featTraits: ["a"] },
@@ -3669,6 +3676,96 @@ describe("spell references [DATA-041]", () => {
       expect(entityLocalErrors(of("feat.humming"), { partial })).toEqual([
         "prerequisiteSkillId `feat.humming` is not a `skill.<x>` entity id",
       ]);
+  });
+
+  it("[DATA-015] an action's skillIds are skills", () => {
+    const of = (...skillIds: string[]) => ({
+      id: "action.a",
+      action: { skillIds },
+    });
+    expect(entityLocalErrors(of("skill.humming", "skill.reeds"))).toEqual([]);
+    for (const partial of [false, true])
+      expect(
+        entityLocalErrors(of("skill.humming", "feat.a", "trait.b"), {
+          partial,
+        }),
+      ).toEqual([
+        "skillIds entry `feat.a` is not a `skill.<x>` entity id",
+        "skillIds entry `trait.b` is not a `skill.<x>` entity id",
+      ]);
+  });
+
+  it("[DATA-011] [DATA-015] validate refuses an action whose skillIds name another entity or a missing skill", () => {
+    const tree = (skillId: string) =>
+      validTree({
+        "demo/2026-01-01/entities/action/action.example.yaml": ENTITY(
+          "action.example",
+          { body: `action: { skillIds: [${skillId}], trainedOnly: true }` },
+        ),
+        "demo/2026-01-01/entities/skill/skill.humming.yaml": ENTITY(
+          "skill.humming",
+          { body: "skill: { attribute: ATTRIBUTE_WISDOM }" },
+        ),
+      });
+    expect(messages(tree("skill.humming"))).toEqual([]);
+    expect(messages(tree("feat.example"))).toEqual([
+      "skillIds entry `feat.example` is not a `skill.<x>` entity id",
+    ]);
+    const missing = messages(tree("skill.reeds"));
+    expect(missing).toHaveLength(1);
+    expect(missing[0]).toContain("`skill.reeds`");
+  });
+
+  it("[DATA-015] a ritual's cast is an activity", () => {
+    const of = (cast?: Json) => ({
+      id: "ritual.a",
+      ritual: { rank: 2, ...(cast && { cast }) },
+    });
+    const day = { kind: "ACTION_KIND_ACTIVITY", activityText: "1 day" };
+    for (const partial of [false, true]) {
+      expect(entityLocalErrors(of(day), { partial })).toEqual([]);
+      expect(entityLocalErrors(of(), { partial })).toEqual([]);
+      expect(
+        entityLocalErrors(of({ kind: "ACTION_KIND_ACTIONS", actions: 3 }), {
+          partial,
+        }),
+      ).toEqual([
+        "ritual cast has the kind ACTION_KIND_ACTIONS; expected ACTION_KIND_ACTIVITY",
+      ]);
+    }
+    expect(
+      entityLocalErrors({
+        id: "spell.a",
+        spell: { cast: { kind: "ACTION_KIND_ACTIONS", actions: 3 } },
+      }),
+    ).toEqual([]);
+  });
+
+  it("[DATA-015] validate refuses a ritual whose cast isn't an activity, also in a PATCH", () => {
+    const base = (cast: string) =>
+      validTree({
+        "demo/2026-01-01/entities/ritual/ritual.example.yaml": ENTITY(
+          "ritual.example",
+          {
+            body: `ritual: { rank: 2, cast: ${cast}, primaryCheck: { origin: TEXT_ORIGIN_ORIGINAL, markdown: Humming } }`,
+          },
+        ),
+      });
+    const day = "{ kind: ACTION_KIND_ACTIVITY, activityText: 1 day }";
+    const reaction = "{ kind: ACTION_KIND_REACTION }";
+    const patch = (mask: string, cast: string) => ({
+      ...base(day),
+      "demo/2026-06-01/release.yaml": RELEASE("2026-06-01"),
+      "demo/2026-06-01/overrides/ritual.example.yaml": `targetId: ritual.example\nop: OVERRIDE_OP_PATCH\nreason: errata\nfieldMask: ${mask}\nentity:\n  id: ritual.example\n  ritual: { cast: ${cast} }\n`,
+    });
+    const problem = [
+      "ritual cast has the kind ACTION_KIND_REACTION; expected ACTION_KIND_ACTIVITY",
+    ];
+    expect(messages(base(day))).toEqual([]);
+    expect(messages(base(reaction))).toEqual(problem);
+    expect(messages(patch("ritual.cast", day))).toEqual([]);
+    for (const mask of ["ritual.cast", "ritual.cast.kind"])
+      expect(messages(patch(mask, reaction)), mask).toEqual(problem);
   });
 
   it("[DATA-015] an armor's group is an armor-group, on the item and on a variant", () => {

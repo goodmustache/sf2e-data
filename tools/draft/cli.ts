@@ -14,6 +14,7 @@ import { entriesOf, readBook } from "../corpus-text.ts";
 import { defaultOut, guardOut } from "../extract/outdir.ts";
 import { run as spawn } from "../extract/spawn.ts";
 import type { RunFn } from "../extract/types.ts";
+import { ACTION } from "./action.ts";
 import { ANCESTRY } from "./ancestry.ts";
 import { BACKGROUND } from "./background.ts";
 import { CONDITION } from "./condition.ts";
@@ -22,7 +23,9 @@ import { FEAT } from "./feat.ts";
 import { FEATURE } from "./feature.ts";
 import { HERITAGE } from "./heritage.ts";
 import { ITEM } from "./item.ts";
+import { MATERIAL } from "./material.ts";
 import { type DraftType, draftType, idsOf } from "./record.ts";
+import { RITUAL } from "./ritual.ts";
 import { SKILL } from "./skill.ts";
 import { SPELL } from "./spell.ts";
 import { TRAIT } from "./trait.ts";
@@ -40,6 +43,9 @@ export const TYPES: readonly DraftType[] = [
   DEITY,
   PHILOSOPHY,
   SKILL,
+  RITUAL,
+  ACTION,
+  MATERIAL,
 ];
 
 const USAGE = `usage: bun run draft <book> <type> [--out <dir>]

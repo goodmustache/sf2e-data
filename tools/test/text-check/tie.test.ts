@@ -44,8 +44,19 @@ const BOOK = entriesOf([
   ...at("Bands/piper/Solos", "70", ["Your horn hums."]),
   ...at("Bands/drummer/Solos", "70", ["Your horn roars."]),
   ...at("Bands/All", "70", ["Each horn is brass."]),
+  ...at("Moves/Ready", "80", ["You get set."]),
+  ...at("Moves/Search", "80", ["You look around."]),
+  ...at("Moves/Ready/Search Details", "81", ["A search takes a while."]),
+  ...at("Moves/Order", "81", ["When you act late, you lose your turn."]),
+  ...at("Moves/Stop Signs", "81", ["A sign halts a cart."]),
   ...at("Drummer", "61", ["You drum."]),
   ...at("Waltz", "51", ["You waltz."]),
+  ...entryBlocks("tb/mothsteel", "Mothsteel Ammunition", "ITEM", "90", [
+    "It flutters.",
+  ]),
+  ...entryBlocks("tb/hornglass", "Hornglass Ammunition", "ITEM", "90", [
+    "It rings.",
+  ]),
 ]);
 
 const check = (
@@ -268,6 +279,54 @@ describe("text:check of what ties a text to its entity", () => {
     );
   });
 
+  it("[DATA-049] takes the text under a material's name and Ammunition as the material's own", () => {
+    const material = (name: string, markdown: string) =>
+      result(
+        check(
+          `material.${name.toLowerCase()}`,
+          name,
+          ["Mothsteel", "Hornglass"],
+          [[markdown, "90"]],
+        ),
+      );
+    expect(material("Mothsteel", "It flutters.")).toEqual({
+      fails: [],
+      lists: [],
+    });
+    expect(material("Mothsteel", "It rings.").fails).toHaveLength(1);
+  });
+
+  it("[DATA-055] ties a box to the action that its text or heading names, or that has a text of its own", () => {
+    const move = (name: string, ...texts: [string, string][]) =>
+      result(
+        check(
+          `action.${name.toLowerCase()}`,
+          name,
+          ["Ready", "Search", "Stop"],
+          texts,
+        ),
+      );
+    const details: [string, string] = ["A search takes a while.", "81"];
+    const order: [string, string] = [
+      "When you act late, you lose your turn.",
+      "81",
+    ];
+    expect(move("Search", details)).toEqual(passes());
+    expect(move("Ready", ["You get set.", "80"], order)).toEqual({
+      fails: [],
+      lists: ["text[1]"],
+    });
+    expect(move("Ready", order).fails).toEqual([ANOTHER]);
+    for (const other of [
+      details,
+      ["A sign halts a cart.", "81"] as [string, string],
+    ])
+      expect(move("Ready", ["You get set.", "80"], other)).toEqual({
+        fails: ["text[1] text of another entity"],
+        lists: [],
+      });
+  });
+
   it("[DATA-055] tells two entities of one name apart by the heading of their owner", () => {
     const horn = (id: string, text: string) =>
       result(
@@ -308,6 +367,41 @@ describe("text:check of what ties a text to its entity", () => {
       new Set([key(COLD)]),
     );
     expect(tied.reviewed).toEqual([]);
+  });
+
+  it("[DATA-055] passes a block that isn't in its entry when the reviewed list names it", () => {
+    const key = (text: string, page = "50") => keyOf(page, hashOf(text));
+    const WRONG = "You turn on your heels.";
+    const reel = (text: string, page = "50", ...keys: string[]) =>
+      check("action.reel", "Reel", ["Reel"], [[text, page]], new Set(keys));
+    const open = reel(WRONG);
+    expect(open.mismatches).toMatchObject([
+      { reason: "not in the entry", hash: hashOf(WRONG) },
+    ]);
+    expect(open.confirmed).toEqual([]);
+
+    const listed = reel(WRONG, "50", key(WRONG));
+    expect(listed.mismatches).toEqual([]);
+    expect(listed.confirmed).toEqual([{ path: "text[0]", page: "50" }]);
+    expect(listed.reviewed).toEqual([key(WRONG)]);
+
+    for (const other of [key(`${WRONG} More.`), key(WRONG, "51")])
+      expect(reel(WRONG, "50", other)).toMatchObject({
+        mismatches: [{ reason: "not in the entry" }],
+        confirmed: [],
+        reviewed: [],
+      });
+    // A text that is as printed, and one at fault for another reason.
+    expect(reel(REEL, "50", key(REEL))).toMatchObject({
+      mismatches: [],
+      confirmed: [],
+      reviewed: [],
+    });
+    expect(reel(REEL, "51", key(REEL, "51"))).toMatchObject({
+      mismatches: [{ reason: "wrong page" }],
+      confirmed: [],
+      reviewed: [],
+    });
   });
 
   it("[DATA-055] hashes a text without its line breaks and kind of quotation marks", () => {

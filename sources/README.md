@@ -24,7 +24,7 @@ sources/
 
 ## Records
 
-The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.13.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
+The shape of every record (`Source`, `SourceRelease`, `Entity`, `Override`) and its body members is defined by [sf2e-schema](https://github.com/goodmustache/sf2e-schema) (pinned at v0.14.0); see its `model.md`. YAML keys are the proto3 JSON names (lowerCamelCase). `bun run validate` checks each file against the strict JSON Schema, `fromJson` and protovalidate, then each assembled release as a `ReleaseBundle`.
 
 ## Hands and grenades
 
@@ -70,16 +70,22 @@ Prefer `TEXT_ORIGIN_VERBATIM_ORC` wherever the text is mechanics, in the book's 
 - Traits resolve by name, so a trait name stays one entity.
 - An action printed on its own inside a class feature is a `class-feature` that its parent grants, because archetypes grant some of them. When it has its parent's name, one entity holds both texts.
 - An option that a table names and that has no entry in the book, such as "Mystic Luminary" (PC p. 121), isn't entered.
+- An action that the book prints as an entry of its own outside a class, feat, ancestry or item is an `action`. Cast a Spell and Activate an Item are general rules, not entries.
+- A later book's reprint of an action, ritual or material already entered isn't entered again. A different action of the same name gets its owner's name in the slug.
+- A material is named without "Ammunition": `material.cold-iron`.
 
 ### Text
 
-1. Mechanics text is verbatim, in the book's order. A line that has a field (traits, prerequisites, frequency, trigger, requirements, traditions) isn't repeated in `text`. When a field holds only a part of a line, that part is left out and the rest of the line stays, such as the Cost after a spell's Cast.
+1. Mechanics text is verbatim, in the book's order. A line that has a field (traits, prerequisites, frequency, trigger, requirements, traditions, and a ritual's cost, secondary casters, primary check and secondary checks) isn't repeated in `text`. When a field holds only a part of a line, that part is left out and the rest of the line stays, such as the Cost after a spell's Cast.
 2. Whole sentences that carry no rule are left out, usually the first one or two. So are deity titles, Areas of Concern, and the setting's names in the Lore skill's lists: a sentence or list item with such a name is left out whole when it carries no rule, else paraphrased without the name. A sentence is never cut. One that mixes a rule with Reserved Material is paraphrased, in a block of its own.
-3. An entity has one text block for each entry and origin, with the page where the block starts. An entity can hold several entries: a trait that the book defines more than once, a feat or class feature and its action of the same name, or an ancestry, skill or condition and the text printed under its heading, such as abilities and boxes ([DATA-049](../docs/specs/data-pipeline.md)). A skill's printed actions are entities of their own. A table or statistics block that the book prints apart from its entry is a further block with its own page.
-4. Action icons are written as the corpus writes them, `[one-action]`.
-5. An entry whose description is only flavor, such as most weapons, armor and shields, gets one original sentence. It is written from the name and the statistics, not from the description. A trait that the book uses and never defines gets one too.
-6. The corpus's `orc` class is a hint, not a clearance. A name in rules text that isn't in `reserved-terms.yaml` is added there as a candidate ([Reserved terms](#reserved-terms)) before the entry that needs it. An ordinary word that the book also uses as a name, such as Heaven or the Void, is allowed and isn't listed.
-7. A printed label that opens a rule but isn't part of its sentence, such as "Exploit:" or a key term's name, is an original text block of its own when `text:check` refuses it in front of the rule. The verbatim block with the rule follows it, and both have the page of the rule. The label block holds only the printed label (`subclass.ghost`) or, where the bare label would be unclear, a short lead-in that names the term (`class.operative`, "gun"). It never restates the rule.
+3. An entity has one text block for each entry and origin, with the page where the block starts. An entity can hold several entries: a trait that the book defines more than once, a feat or class feature and its action of the same name, an ancestry, skill or condition and the text printed under its heading, such as abilities and boxes, or an action and the general text of the section of its name ([DATA-049](../docs/specs/data-pipeline.md)). A skill's printed actions are entities of their own. A table or statistics block that the book prints apart from its entry is a further block with its own page. In a table cell, and as the mark at the start of a table's note, a raised footnote mark is stored as a superscript digit, such as `item¹`.
+4. An action that the book prints twice is one entity. Its fields come from the main list (PC pp. 408–411, 430–432), and the other printing is a further block. A second printing that another entity already holds, such as Push Off in `condition.untethered`, stays there only.
+5. A box or table with a rule goes by this order. What an entity already holds stays only there. Else a box or table with a rule for named actions or rituals is a further block, with its page, on each of them. Else it isn't entered: lists, story, advice and general rules.
+6. The grade lines of a material stay in `text` beside the fields, because only they hold the craft requirements.
+7. Action icons are written as the corpus writes them, `[one-action]`.
+8. An entry whose description is only flavor, such as most weapons, armor and shields, gets one original sentence. It is written from the name and the statistics, not from the description. A trait that the book uses and never defines gets one too.
+9. The corpus's `orc` class is a hint, not a clearance. A name in rules text that isn't in `reserved-terms.yaml` is added there as a candidate ([Reserved terms](#reserved-terms)) before the entry that needs it. An ordinary word that the book also uses as a name, such as Heaven or the Void, is allowed and isn't listed.
+10. A printed label that opens a rule but isn't part of its sentence, such as "Exploit:" or a key term's name, is an original text block of its own when `text:check` refuses it in front of the rule. The verbatim block with the rule follows it, and both have the page of the rule. The label block holds only the printed label (`subclass.ghost`) or, where the bare label would be unclear, a short lead-in that names the term (`class.operative`, "gun"). It never restates the rule.
 
 ### Effects
 

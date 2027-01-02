@@ -13,6 +13,19 @@ const HELD: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     Requirements: "requirements",
   },
   spell: { Traditions: "traditions", Cast: "cast" },
+  ritual: {
+    Cast: "cast",
+    Cost: "cost",
+    Requirements: "requirements",
+    "Secondary Casters": "secondaryCasters",
+    "Primary Check": "primaryCheck",
+    "Secondary Checks": "secondaryChecks",
+  },
+  action: {
+    Prerequisites: "prerequisitesText",
+    Trigger: "trigger",
+    Requirements: "requirements",
+  },
   item: { Level: "level", Price: "price", Usage: "usage", Bulk: "bulk" },
   deity: {
     Edicts: "edicts",

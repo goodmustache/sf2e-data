@@ -82,6 +82,7 @@ export const SKIPPED_STRING_FIELDS: readonly string[] = [
   "ClassBody.class_trait",
   "ProgressionBody.lineage_trait",
   "DeityBody.divine_skill_ids",
+  "ActionBody.skill_ids",
   "ChoiceFilter.traits",
   "ChoiceFilter.matches_choice",
   "ChoiceFilter.tradition_id",

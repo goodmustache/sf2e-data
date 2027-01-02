@@ -75,7 +75,7 @@ function treeOf(files: Record<string, string>) {
 }
 
 describe("draft", () => {
-  it("[DATA-045] [DATA-048] [DATA-052] has a draft for each type", () => {
+  it("[DATA-045] [DATA-048] [DATA-052] [DATA-056] has a draft for each type", () => {
     expect(TYPES.map(({ name }) => name)).toEqual(
       expect.arrayContaining([
         "feat",
@@ -90,6 +90,9 @@ describe("draft", () => {
         "deity",
         "philosophy",
         "skill",
+        "ritual",
+        "action",
+        "material",
       ]),
     );
   });

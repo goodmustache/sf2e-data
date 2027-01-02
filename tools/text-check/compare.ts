@@ -14,6 +14,7 @@ import { startsWith } from "../extract/entries.ts";
 import {
   clericSpellsIn,
   furtherEntries,
+  belongsToAction,
   isActionOrFeat,
   isTermOf,
   separatorIn,
@@ -76,7 +77,7 @@ export interface Mismatch {
   texts: string[];
   /** For text of another entity, its entry. */
   entry?: string;
-  /** For the same, the hash that the reviewed list names it by. */
+  /** For the same and for what isn't in the entry, the hash that the reviewed list names it by. */
   hash?: string;
 }
 
@@ -115,7 +116,9 @@ export interface EntityReport {
   borrowed: { path: string; entry: string }[];
   /** The blocks that hold text of a single other entry on their page. */
   elsewhere: Elsewhere[];
-  /** The keys of those that only the reviewed list passes. */
+  /** The blocks that aren't in their entry and that the reviewed list confirms on the page. */
+  confirmed: { path: string; page: string }[];
+  /** The keys of the blocks that only the reviewed list passes. */
   reviewed: string[];
   /** The blocks that an errata moves from another entry. */
   moved: { path: string; entry: string }[];
@@ -195,6 +198,10 @@ export const LABELS: Readonly<Record<string, string>> = {
   requirements: "Requirements",
   edicts: "Edicts",
   anathema: "Anathema",
+  cost: "Cost",
+  secondary_casters: "Secondary Casters",
+  primary_check: "Primary Check",
+  secondary_checks: "Secondary Checks",
 };
 const SPELLS = "Cleric Spells";
 
@@ -224,13 +231,20 @@ export const straight = (text: string): string =>
 const printed = (text: string): string =>
   straight(text).replace(/[*_]/g, shield);
 
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** `text` with its raised digits, such as the marks of footnotes, as plain ones. */
+const lowered = (text: string): string =>
+  text.replace(/[⁰¹²³⁴-⁹]/g, (digit) => String(SUPERSCRIPTS.indexOf(digit)));
+
 /** The marks of footnotes: asterisks directly after a word. */
 const MARKS = /(?<=[\p{L}\p{N})])\*+(?![\p{L}\p{N}])/gu;
 
 const split = (text: string): string[] =>
   sentencesOf(text).map((sentence) => unshield(sentence).replace(MARKS, ""));
 
-const cellOf = (text: string): string => split(unshieldText(text)).join(" ");
+const cellOf = (text: string): string =>
+  lowered(split(unshieldText(text)).join(" "));
 
 export const rowText = (row: string[]): string => `| ${row.join(" | ")} |`;
 
@@ -303,7 +317,7 @@ const pagesOf = ({ page, pdfPage, pageEnd = pdfPage }: Block) => ({
 
 /** A label at the start of a line, after a semicolon, or after an action's icon and traits. */
 const LABEL =
-  /(?:^|(?<=; )|(?<=\[[a-z-]+\] (?:\([^)]*\) )?))(?=(?:Prerequisites|Frequency|Trigger|Requirements|Cost|Effect|Edicts|Anathema|Cleric Spells) )/;
+  /(?:^|(?<=; )|(?<=\[[a-z-]+\] (?:\([^)]*\) )?))(?=(?:Prerequisites|Frequency|Trigger|Requirements|Cost|Secondary Casters|Primary Check|Secondary Checks|Effect|Edicts|Anathema|Cleric Spells) )/;
 
 /** A word before a colon that names a part of an entry, not an entity. */
 const PART =
@@ -373,7 +387,19 @@ function piecesOf(entry: CorpusEntry): Piece[] {
 }
 
 /** The mark of a note below a table. */
-const NOTE_MARK = /^(?:\* ?|\d )/;
+const NOTE_MARK = /^(?:\* ?|[\d⁰¹²³⁴-⁹] )/;
+
+/**
+ * The forms of a note's sentence: with its mark as a plain and as a raised digit, and of the `first` one also without
+ * it. The last is the form that errata change.
+ */
+function noteForms(sentence: string, first: boolean): string[] {
+  const [mark = ""] = NOTE_MARK.exec(sentence) ?? [];
+  const rest = sentence.slice(mark.length);
+  const plain = lowered(mark);
+  const raised = plain.replace(/\d/, (digit) => SUPERSCRIPTS[Number(digit)]!);
+  return [plain, raised, first ? "" : plain].map((start) => start + rest);
+}
 
 /** What stands before a definition's text: its term, the action icons and the brackets after it. */
 function termBefore(entry: CorpusEntry): RegExp | undefined {
@@ -386,24 +412,24 @@ function termBefore(entry: CorpusEntry): RegExp | undefined {
 }
 
 /** The sentences of the notes below a table, whose rows are the `units` after `start`: of the rows of one cell after its last row of several. */
-function notesOf(units: Unit[], start: number): Unit[] {
+function notesOf(units: Unit[], cells: string[][]): Unit[] {
+  const start = units.length - cells.length;
   const last = units.findLastIndex(
     ({ row }, i) => i >= start && row?.[1] !== undefined,
   );
   if (last === -1) return [];
-  return units.slice(last + 1).flatMap(({ row, page, end }, i) =>
-    split(row![0]!).map((sentence, j) => {
-      const rest = j === 0 ? sentence.replace(NOTE_MARK, "") : sentence;
-      return {
-        forms: rest === sentence ? [sentence] : [sentence, rest],
+  return units.slice(last + 1).flatMap(({ page, end }, i) =>
+    split(unshieldText(printed(cells[last + 1 - start + i]![0]!))).map(
+      (sentence, j) => ({
+        forms: noteForms(sentence, j === 0),
         page,
         end,
         item: j === 0,
         silent: false,
         note: last + 1 + i,
         shared: false,
-      };
-    }),
+      }),
+    ),
   );
 }
 
@@ -433,7 +459,7 @@ function readText(entry: CorpusEntry): Text {
       });
     }
     if (block.cells) {
-      units.push(...notesOf(units, units.length - cells.length));
+      units.push(...notesOf(units, cells));
       continue;
     }
     const isHead = kind === "heading" || kind === "trait-line";
@@ -459,7 +485,9 @@ function readText(entry: CorpusEntry): Text {
         const isItem = i > 0 && j === 0;
         const [, label, value = ""] =
           (part.search(LABEL) === 0 &&
-            /^(Cleric Spells|\w+) (.*?);? ?$/s.exec(part)) ||
+            /^(Cleric Spells|Secondary Casters|Primary Check|Secondary Checks|\w+) (.*?);? ?$/s.exec(
+              part,
+            )) ||
           [];
         if (label === undefined || label === "Effect") {
           add(part, isItem, label ? /^Effect / : term);
@@ -489,9 +517,9 @@ export function textOf(entry: CorpusEntry): Text {
   return text;
 }
 
-/** A name to compare: without case, and without a closing bracket such as "(Dex)". */
+/** A name to compare: without case, and without a closing bracket such as "(Dex)" or "[Reaction]". */
 export function nameKey(name: string): string {
-  const [key = ""] = straight(name).split(/\s*\([^()]*\)\s*$/);
+  const [key = ""] = straight(name).split(/\s*(?:\([^()]*\)|\[[^[\]]*\])\s*$/);
   return key.toLowerCase();
 }
 
@@ -575,6 +603,12 @@ const isUnder = ({ id }: Pick<CorpusEntry, "id">, owner: string): boolean =>
     .slice(1)
     .some((level) => level.replace(/[@#].*$/, "") === owner);
 
+/** What a book can print after the name of an entity of a type. */
+const NAME_ENDS: Readonly<Record<string, string>> = {
+  background: "background",
+  material: "ammunition",
+};
+
 /** The entries that print an entity of this name. */
 function namedOf(
   type: string,
@@ -582,7 +616,7 @@ function namedOf(
   entries: CorpusEntry[],
 ): CorpusEntry[] {
   const key = nameKey(name);
-  const names = [key, ...(type === "background" ? [`${key} background`] : [])];
+  const names = [key, `${key} ${NAME_ENDS[type] ?? ""}`];
   const fitting = [...entries, ...listedOf(entries)].filter((e) =>
     fitsType(e, type),
   );
@@ -966,6 +1000,7 @@ const lendersOf = (
 
 /** The types whose entities a book also describes in general sections. */
 const DESCRIBED_ELSEWHERE: ReadonlySet<string> = new Set([
+  "action",
   "armor-group",
   "class",
   "class-feature",
@@ -975,6 +1010,7 @@ const DESCRIBED_ELSEWHERE: ReadonlySet<string> = new Set([
   "item",
   "movement",
   "progression",
+  "ritual",
   "sense",
   "skill",
   "spell",
@@ -1079,7 +1115,11 @@ function isAboutArchetype(
   );
 }
 
-/** Whether `entry` prints an entity of `type`, for a class's text one of its features, or for a feat's, a heritage's, an item's or a skill's what isn't about it. */
+/**
+ * Whether `entry` prints an entity of `type`, for a class's text one of its features, for an action's, a ritual's or a
+ * spell's what an action or a feat prints, for a progression's any entity, or for a feat's, a heritage's, an item's or a skill's what isn't
+ * about it.
+ */
 function printsAnother(
   type: string,
   name: string,
@@ -1097,6 +1137,8 @@ function printsAnother(
       isActionOrFeat(entry) ||
       SKILL_HEADING.test(headingsOf(entry).at(-1) ?? "")
     );
+  if (["action", "ritual", "spell"].includes(type))
+    return belongsToAction(entry, entries);
   if (type === "progression") return entry.type !== undefined;
   if (entry.type !== undefined) return fitsType(entry, type);
   if (type === "item")
@@ -1315,6 +1357,7 @@ export function checkEntity(
     mismatches: [],
     borrowed: [],
     elsewhere: [],
+    confirmed: [],
     reviewed: [],
     moved: [],
     changed: [],
@@ -1401,7 +1444,16 @@ export function checkEntity(
         isMoved(block, tokens))
     )
       continue;
-    use(own);
+    if (!isMismatch(own) || own.reason !== "not in the entry") {
+      use(own);
+      continue;
+    }
+    const hash = hashOf(block.markdown);
+    const key = keyOf(page, hash);
+    if (entity.reviewed?.has(key)) {
+      report.confirmed.push({ path: block.path, page });
+      report.reviewed.push(key);
+    } else use({ ...own, hash });
   }
   for (const all of acts.values()) {
     const blocks = all.map(({ block }) => block);

@@ -17,6 +17,13 @@ export const GRADES = [
   "paragon",
 ];
 
+/**
+ * The grades of a precious material, which aren't those of an item.
+ *
+ * Rules: Starfinder Player Core › Equipment › Precious Ammunition & Weapons
+ */
+export const MATERIAL_GRADES = ["low", "standard", "high"];
+
 /** What a line `Type …; Level …; Price …` prints for one grade or type of an item. */
 export interface Version {
   grade?: string;
@@ -138,9 +145,10 @@ export const isBelow = (entry: CorpusEntry, path: string[]): boolean => {
 const hasKind = ({ blocks }: CorpusEntry, kind: Block["kind"]): boolean =>
   blocks.some((block) => block.kind === kind);
 
-/** What stands under the heading of a skill and is no text of it: an action, or a feat. */
+/** Whether the entry prints an action, or a feat: one with a printed type, an icon beside its heading, traits or outcomes. */
 export const isActionOrFeat = (entry: CorpusEntry): boolean =>
   entry.type !== undefined ||
+  entry.blocks[0]?.actions !== undefined ||
   hasKind(entry, "trait-line") ||
   hasKind(entry, "outcome");
 
@@ -168,9 +176,42 @@ export const endsAbilities = ({ name }: CorpusEntry): boolean =>
   /^You Might\b/.test(name);
 
 /**
+ * What the book prints about the action `main` beside its rules: when its heading stands directly below a section of its
+ * name, such as "Recall Knowledge (Untrained)", the section's introduction and the other entries directly below it. A box
+ * there is about more than the action.
+ */
+function sectionOf(main: CorpusEntry, entries: CorpusEntry[]): CorpusEntry[] {
+  const section = headingsOf(main).slice(0, -1);
+  const [name = ""] = (section.at(-1) ?? "").split(/ *\([^()]*\)$/);
+  if (entitySlug(name) !== entitySlug(main.name)) return [];
+  return entries.filter(
+    (entry) =>
+      startsWith(headingsOf(entry), section) &&
+      headingsOf(entry).length <= section.length + 1 &&
+      entry.id !== main.id &&
+      hasText(entry) &&
+      !isBoxed(entry) &&
+      !isActionOrFeat(entry),
+  );
+}
+
+/** Whether the entry prints an action or a feat, or is part of an action's own section. */
+export const belongsToAction = (
+  entry: CorpusEntry,
+  entries: CorpusEntry[],
+): boolean =>
+  isActionOrFeat(entry) ||
+  entries.some(
+    (action) =>
+      action.type === undefined &&
+      isActionOrFeat(action) &&
+      sectionOf(action, entries).some(({ id }) => id === entry.id),
+  );
+
+/**
  * The further entries whose text belongs to the entity that `main` prints. For a trait those are its definitions under
- * another heading. For an ancestry, a skill and a condition they stand directly under its own heading; for the last two
- * they are also the boxes on it elsewhere in its section.
+ * another heading, for an action the rest of a section of its name. For an ancestry, a skill and a condition they stand
+ * directly under its own heading; for the last two they are also the boxes on it elsewhere in its section.
  */
 export function furtherEntries(
   type: string,
@@ -183,10 +224,11 @@ export function furtherEntries(
     );
   // A definition of a glossary has no heading of its own.
   if (
-    !["ancestry", "skill", "condition"].includes(type) ||
+    !["action", "ancestry", "skill", "condition"].includes(type) ||
     headingsOf(main).at(-1) !== main.name
   )
     return [];
+  if (type === "action") return sectionOf(main, entries);
   const below = entries.filter((entry) => isBelow(entry, headingsOf(main)));
   if (type === "ancestry") {
     const end = below.findIndex(endsAbilities);

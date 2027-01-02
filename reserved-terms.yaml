@@ -30,6 +30,7 @@
 - { term: "Aballonian", allowAsName: false }
 - { term: "Absalom", allowAsName: true }
 - { term: "Absalom Pact", allowAsName: false }
+- { term: "Abysium", allowAsName: true, pinned: "hand call, #437: a precious material" }
 - { term: "Abysshead", allowAsName: false }
 - { term: "Acalata", allowAsName: false }
 - { term: "Accelsys", allowAsName: false }
@@ -39,6 +40,7 @@
 - { term: "Adolfo", allowAsName: false }
 - { term: "Adrielle", allowAsName: false }
 - { term: "Adrogall", allowAsName: false }
+- { term: "Adult abysium dragon", allowAsName: true }
 - { term: "Aedella", allowAsName: false }
 - { term: "Aeon Guard", allowAsName: true }
 - { term: "Aeon Throne", allowAsName: false }
@@ -88,6 +90,7 @@
 - { term: "Ameyel", allowAsName: false }
 - { term: "Amnieka", allowAsName: false }
 - { term: "Amnosi", allowAsName: false }
+- { term: "Ancient abysium dragon", allowAsName: true }
 - { term: "AndMagic", allowAsName: false }
 - { term: "Andrest", allowAsName: false }
 - { term: "Androffa", allowAsName: false }
@@ -423,6 +426,7 @@
 - { term: "Dissidanth", allowAsName: false }
 - { term: "Divarial", allowAsName: false }
 - { term: "Dixon", allowAsName: false }
+- { term: "Djezet", allowAsName: true, pinned: "hand call, #437: a precious material" }
 - { term: "Dmarangor", allowAsName: false }
 - { term: "Dnethri", allowAsName: false }
 - { term: "Dololola", allowAsName: false }
@@ -492,6 +496,7 @@
 - { term: "Elsebo", allowAsName: false }
 - { term: "Elysium", allowAsName: true }
 - { term: "Elytrio", allowAsName: false }
+- { term: "Embri", allowAsName: false, pinned: "hand call, #437" }
 - { term: "Embroi", allowAsName: false }
 - { term: "Emene-3", allowAsName: false }
 - { term: "Emex", allowAsName: false }
@@ -1191,6 +1196,7 @@
 - { term: "Necroforge", allowAsName: false }
 - { term: "Necroforges", allowAsName: false }
 - { term: "Necrovite", allowAsName: false, pinned: "hand call, #426" }
+- { term: "Necrovites", allowAsName: false, pinned: "hand call, #437" }
 - { term: "Nefain", allowAsName: false }
 - { term: "Nelumbo", allowAsName: false }
 - { term: "Neon Crypt", allowAsName: false }
@@ -1225,6 +1231,7 @@
 - { term: "Nocticula", allowAsName: false }
 - { term: "Noma", allowAsName: false }
 - { term: "Nomae", allowAsName: false }
+- { term: "Noqual", allowAsName: true, pinned: "hand call, #437: a precious material" }
 - { term: "Norikama", allowAsName: false }
 - { term: "Norikama Dropship", allowAsName: true }
 - { term: "Norna", allowAsName: false }
@@ -1562,6 +1569,7 @@
 - { term: "Shosodax", allowAsName: false }
 - { term: "Shumunue", allowAsName: false }
 - { term: "Shuuthul", allowAsName: false }
+- { term: "Siccatite", allowAsName: true, pinned: "hand call, #437: a precious material" }
 - { term: "Siga", allowAsName: false }
 - { term: "Signe", allowAsName: false }
 - { term: "Sihedron", allowAsName: false }
@@ -1735,6 +1743,7 @@
 - { term: "The Second City Settlement", allowAsName: false, pinned: "section heading" }
 - { term: "The Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
 - { term: "The Swarm", allowAsName: true }
+- { term: "The Vast", allowAsName: false, pinned: "hand call, #437" }
 - { term: "The Vimal Verse", allowAsName: false, pinned: "section heading" }
 - { term: "Thel-Sevai", allowAsName: false }
 - { term: "Theodrane", allowAsName: false }
@@ -1982,6 +1991,11 @@
 - { term: "Xemenea", allowAsName: false }
 - { term: "Xenelei", allowAsName: false }
 - { term: "Xenoprobe-74", allowAsName: false }
+- { term: "Xenowarden", allowAsName: false, pinned: "hand call, #437" }
+- { term: "Xenowarden Lore", allowAsName: false, pinned: "hand call, #437: blocked like Xenowarden" }
+- { term: "Xenowarden biohulk", allowAsName: true }
+- { term: "Xenowarden greenhorn", allowAsName: true }
+- { term: "Xenowarden rootsworn", allowAsName: true }
 - { term: "Xenowardens", allowAsName: false, pinned: "hand call, #426" }
 - { term: "Xibia", allowAsName: false }
 - { term: "Xibion", allowAsName: false }
@@ -2013,6 +2027,7 @@
 - { term: "Yorifa", allowAsName: false }
 - { term: "Yormin", allowAsName: false }
 - { term: "Yose", allowAsName: false }
+- { term: "Young abysium dragon", allowAsName: true }
 - { term: "Yridela", allowAsName: false }
 - { term: "Yrtak", allowAsName: false }
 - { term: "Yrus", allowAsName: false }
@@ -2067,6 +2082,8 @@
 - { term: "Zye", allowAsName: false }
 - { term: "Zyshe", allowAsName: false }
 - { term: "Zyym", allowAsName: false }
+- { term: "abysium ammunition", allowAsName: true }
+- { term: "adult abysium dragon", allowAsName: true }
 - { term: "aeon guard", allowAsName: true }
 - { term: "asteray", allowAsName: false, pinned: "hand call, #426" }
 - { term: "aucturnite ammunition", allowAsName: true }
@@ -2074,9 +2091,12 @@
 - { term: "battle saints", allowAsName: false, pinned: "hand call, #426" }
 - { term: "brutaris", allowAsName: false, pinned: "hand call, #426" }
 - { term: "brutaris Player", allowAsName: true }
+- { term: "civusdaemons", allowAsName: true, pinned: "hand call, #437: a kind of creature" }
+- { term: "corpsefolk", allowAsName: true, pinned: "hand call, #437: a kind of creature" }
 - { term: "cy-boar", allowAsName: false }
 - { term: "diabolic pact", allowAsName: true }
 - { term: "diaspora worm", allowAsName: true }
+- { term: "djezet ammunition", allowAsName: true }
 - { term: "drift pulse ammunition", allowAsName: true }
 - { term: "elemental planes", allowAsName: true }
 - { term: "gwereiad queen", allowAsName: true }
@@ -2086,10 +2106,20 @@
 - { term: "jinsul trooper", allowAsName: true }
 - { term: "juvenile nyssholora", allowAsName: true }
 - { term: "klokworx Nexus", allowAsName: true }
+- { term: "necrovite", allowAsName: false, pinned: "hand call, #437" }
+- { term: "necrovites", allowAsName: false, pinned: "hand call, #437" }
+- { term: "nihili", allowAsName: true, pinned: "hand call, #437: a kind of creature" }
+- { term: "noqual ammunition", allowAsName: true }
+- { term: "siccatite ammunition", allowAsName: true }
 - { term: "the Cycle", allowAsName: true, pinned: "hand call, #426: only for the philosophy's own edict" }
 - { term: "the Great Absalom Relay", allowAsName: true }
 - { term: "the Sihedron Cannon", allowAsName: true, pinned: "example sidebar" }
 - { term: "the Swarm", allowAsName: true, pinned: "hand call, #426" }
+- { term: "the Vast", allowAsName: false, pinned: "hand call, #437" }
 - { term: "the cycle", allowAsName: true }
 - { term: "the swarm", allowAsName: true }
+- { term: "the vast", allowAsName: true }
 - { term: "trained squox", allowAsName: true }
+- { term: "xenowarden", allowAsName: false, pinned: "hand call, #437" }
+- { term: "xenowardens", allowAsName: false, pinned: "hand call, #437" }
+- { term: "young abysium dragon", allowAsName: true }

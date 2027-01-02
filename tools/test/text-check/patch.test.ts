@@ -77,6 +77,27 @@ describe("text:check of patches", () => {
       entriesOf(entryBlocks("te/x", "Changes", undefined, "1", [item].flat())),
     );
 
+  it("[DATA-047] changes a later note of a cell with its mark as a plain digit", () => {
+    const cells = [["Robe", "Bulk"], ["1 It is heavy. 2 It is very loud."]];
+    const report = checkPatched(
+      entity("condition.dazed", "Dazed", stored("2 It is very quiet.", "13")),
+      entriesOf(
+        entryBlocks("tb/dazed", "Dazed", undefined, "13", [
+          { kind: "table", cells },
+        ]),
+      ),
+      entriesOf(
+        entryBlocks("te/x", "Changes", undefined, "1", [
+          "In Dazed, change “very loud” to “very quiet”.",
+        ]),
+      ),
+    );
+    expect(report.mismatches).toEqual([]);
+    expect(report.changed).toMatchObject([
+      { from: "2 It is very loud.", to: "2 It is very quiet." },
+    ]);
+  });
+
   it("[DATA-047] fails on a dropped word that no item has", () => {
     const at = (text: string) =>
       dazed(
