@@ -70,6 +70,13 @@ describe("collectRefs closure keys [DATA-011]", () => {
     expect([...refs].sort()).toEqual(["armor-group.reed", "skill.humming"]);
     expect(stray).toEqual([]);
   });
+  it("an action's skillIds are entity ids", () => {
+    const { refs, stray } = collectRefs({
+      action: { skillIds: ["skill.humming", "skill.reeds"] },
+    });
+    expect([...refs].sort()).toEqual(["skill.humming", "skill.reeds"]);
+    expect(stray).toEqual([]);
+  });
   it("featTraits, lineageTrait and classTrait are trait names", () => {
     const { refs } = collectRefs({
       ancestry: { featTraits: ["a"] },
@@ -3669,6 +3676,44 @@ describe("spell references [DATA-041]", () => {
       expect(entityLocalErrors(of("feat.humming"), { partial })).toEqual([
         "prerequisiteSkillId `feat.humming` is not a `skill.<x>` entity id",
       ]);
+  });
+
+  it("[DATA-015] an action's skillIds are skills", () => {
+    const of = (...skillIds: string[]) => ({
+      id: "action.a",
+      action: { skillIds },
+    });
+    expect(entityLocalErrors(of("skill.humming", "skill.reeds"))).toEqual([]);
+    for (const partial of [false, true])
+      expect(
+        entityLocalErrors(of("skill.humming", "feat.a", "trait.b"), {
+          partial,
+        }),
+      ).toEqual([
+        "skillIds entry `feat.a` is not a `skill.<x>` entity id",
+        "skillIds entry `trait.b` is not a `skill.<x>` entity id",
+      ]);
+  });
+
+  it("[DATA-011] [DATA-015] validate refuses an action whose skillIds name another entity or a missing skill", () => {
+    const tree = (skillId: string) =>
+      validTree({
+        "demo/2026-01-01/entities/action/action.example.yaml": ENTITY(
+          "action.example",
+          { body: `action: { skillIds: [${skillId}], trainedOnly: true }` },
+        ),
+        "demo/2026-01-01/entities/skill/skill.humming.yaml": ENTITY(
+          "skill.humming",
+          { body: "skill: { attribute: ATTRIBUTE_WISDOM }" },
+        ),
+      });
+    expect(messages(tree("skill.humming"))).toEqual([]);
+    expect(messages(tree("feat.example"))).toEqual([
+      "skillIds entry `feat.example` is not a `skill.<x>` entity id",
+    ]);
+    const missing = messages(tree("skill.reeds"));
+    expect(missing).toHaveLength(1);
+    expect(missing[0]).toContain("`skill.reeds`");
   });
 
   it("[DATA-015] an armor's group is an armor-group, on the item and on a variant", () => {

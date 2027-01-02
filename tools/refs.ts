@@ -31,6 +31,7 @@ const CLOSURE_KEYS = [
   "explicit.ids",
   "grantLanguage.fixed",
   "divineSkillIds",
+  "skillIds",
   "groupIds",
   "damageTypeIds",
   "itemIds",
@@ -613,6 +614,8 @@ function conventionErrors(
       needPrefix(id, "spellIds entry", "spell");
     needPrefix(str(o.traditionId), "traditionId", "tradition");
     needPrefix(str(o.prerequisiteSkillId), "prerequisiteSkillId", "skill");
+    for (const id of strings(o.skillIds))
+      needPrefix(id, "skillIds entry", "skill");
     if (key === "armor")
       needPrefix(str(o.groupId), "armor groupId", "armor-group");
     for (const id of strings(o.traditions))

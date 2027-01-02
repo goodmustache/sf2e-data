@@ -332,6 +332,51 @@ describe("Reserved-term check", () => {
     ).toEqual([{ term: "Zed", field: "Note.text" }]);
   });
 
+  it("[DATA-016] the text of a ritual and of an action is scanned, and an action's skillIds aren't", () => {
+    const block = { origin: "TEXT_ORIGIN_ORIGINAL", markdown: "About zed." };
+    const cost = { kind: "ACTION_KIND_ACTIVITY", activityText: "1 zed" };
+    const fields = (body: Record<string, unknown>) =>
+      reservedHits("Entity", { id: "x.y", name: "X", ...body }, [
+        { term: "zed", allowAsName: false },
+      ]).map((hit) => hit.field);
+    expect(
+      fields({
+        ritual: {
+          rank: 2,
+          cast: cost,
+          cost: block,
+          requirements: block,
+          secondaryCasters: block,
+          primaryCheck: block,
+          secondaryChecks: block,
+        },
+      }).sort(),
+    ).toEqual([
+      "ActionCost.activity_text",
+      "RitualBody.cost",
+      "RitualBody.primary_check",
+      "RitualBody.requirements",
+      "RitualBody.secondary_casters",
+      "RitualBody.secondary_checks",
+    ]);
+    expect(
+      fields({
+        action: {
+          actionCost: cost,
+          skillIds: ["skill.zed"],
+          prerequisitesText: block,
+          trigger: block,
+          requirements: block,
+        },
+      }).sort(),
+    ).toEqual([
+      "ActionBody.prerequisites_text",
+      "ActionBody.requirements",
+      "ActionBody.trigger",
+      "ActionCost.activity_text",
+    ]);
+  });
+
   it("[DATA-016] a curly apostrophe matches a straight one in a term, and the reverse", () => {
     expect(
       hitTerms("About Drifter\u2019s End today.", [["Drifter's End", false]]),
