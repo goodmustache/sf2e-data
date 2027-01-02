@@ -179,12 +179,89 @@ effects:
   - id: automatic-knowledge-lore
     activation: ACTIVATION_PASSIVE
     when:
-      term:
-        kind: TERM_KIND_PROFICIENCY_AT_LEAST
-        selector:
-          target: SELECTOR_TARGET_SKILL
-          key: skill.lore
-        rank: PROFICIENCY_RANK_EXPERT
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_PROFICIENCY_AT_LEAST
+              selector:
+                target: SELECTOR_TARGET_SKILL
+                key: skill.lore
+              rank: PROFICIENCY_RANK_EXPERT
+          - not:
+              any:
+                items:
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.acrobatics
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.arcana
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.athletics
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.computers
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.crafting
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.deception
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.diplomacy
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.intimidation
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.medicine
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.nature
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.occultism
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.performance
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.piloting
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.religion
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.society
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.stealth
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.survival
+                  - term:
+                      kind: TERM_KIND_CHOICE_EQUALS
+                      choiceId: memory-skill
+                      value: skill.thievery
     note:
       selector:
         target: SELECTOR_TARGET_SKILL
