@@ -40,7 +40,6 @@ const SAMPLE_TASKS = /^(?:Sample )?(.+) Tasks$/;
  * Modelling choice: a list, since the text of a box also names actions that it has no rule for.
  */
 const BOXES: Readonly<Record<string, readonly string[]>> = {
-  "income-earned": ["earn-income"],
   "extra-preparation": ["earn-income"],
   "ending-or-interrupting-tasks": ["earn-income"],
   "magical-traditions-and-skills": ["identify-magic", "learn-a-spell"],
