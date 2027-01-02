@@ -38,7 +38,7 @@ text:
     page: 385
   - origin: TEXT_ORIGIN_PARAPHRASE
     markdown: The ritual requires at least 3 casters, and more can take part.
-    page: 385
+    page: 386
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
       If the number of casters is not a multiple of 3, the ritual
