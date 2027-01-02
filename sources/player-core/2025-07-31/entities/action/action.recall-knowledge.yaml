@@ -1,0 +1,108 @@
+id: action.recall-knowledge
+name: Recall Knowledge
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 191
+  releaseDate: "2025-07-31"
+traits:
+  - name: concentrate
+  - name: secret
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You attempt a skill check to try to remember a bit of knowledge regarding a topic related to that skill. Suggest which skill you’d like to use and ask the GM one question. The GM determines the DC. You might need to collaborate with the GM to narrow down the question or skills, and you can decide not to Recall Knowledge before committing to the action if you don’t like your options.
+
+      Critical Success You recall the knowledge accurately. The GM answers your question truthfully and either tells you additional information or context, or answers one follow-up question.
+
+      Success You recall the knowledge accurately. The GM answers your question truthfully.
+
+      Critical Failure You recall incorrect information. The GM answers your question falsely (or decides to give you no information, as on a failure).
+    page: 191
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      Skills: Arcana, Computers, Crafting, Lore, Medicine, Nature, Occultism, Performance, Piloting, Religion, Society, others
+
+      To remember useful information on a topic, you can attempt to Recall Knowledge. This action is one you’re likely to use frequently.
+
+      You might know basic information about something without needing to attempt a check, but Recall Knowledge requires you to stop and think for a moment so you can recollect more specific facts and apply them. You might even need to spend time investigating first. For instance, to use Medicine to learn the cause of death, you might need to conduct a forensic examination before attempting to Recall Knowledge.
+    page: 190
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Recall Knowledge Tasks**
+
+      The following examples use Corporate Lore or Religion.
+
+      Untrained name of a CEO or core deity
+
+      Trained names of a company’s board members, major doctrines of a core deity
+
+      Expert hierarchy of a company’s employees, teachings of an ancient religious sect
+
+      Master hidden facilities and trade routes of an interplanetary corporation, major temples of a deity across Near Space
+    page: 191
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: Legendary a secret facility of a bioweapons maker that is hard to trace, the hidden doctrines of a religion, or holy sites in remote space far from the Pact Worlds
+    page: 191
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Recall Knowledge Skills**
+
+      The following skills can be used to Recall Knowledge about the listed topics. Some topics might appear on multiple lists, but the skills could give different information. For example, Arcana might tell you about the magical attacks of a magitech robot, whereas Crafting could tell you what material it’s made of and what sort of damage bypasses its resistances.
+
+      - Arcana: arcane theories, magical traditions, creatures of arcane significance, and the Elemental, Astral, and Void planes
+      - Computers: digital and virtual equipment, computer programs, vidgames, and fabrication programs
+      - Crafting: the value of items, tech gear, engineering, unusual materials, and tech creatures
+      - Lore: the subject of the Lore skill’s subcategory
+      - Medicine: diseases, poisons, wounds, and forensics
+      - Nature: fauna, flora, geography, weather, the environment, natural creatures (like animals, beasts, fey, and plants), the Universe, the First World, and the Elemental Planes
+    page: 190
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: "- Occultism: eldritch mysteries, esoteric cults, creatures tied to the occult (such as aberrations and spirits), places with anomalous properties, and esoteric planes such as the Astral Plane, Creation’s Forge, the Ethereal Plane, the Netherworld, and the Void"
+    page: 190
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      - Performance: impressive performances, specific songs or media pieces, music groups, media personalities, and creatures who use song or dance abilities (such as magic songs or dances)
+      - Piloting: models of mechs, vehicles, or starships, as well as specific equipment or parts that might be installed on them, and areas of piloting significance (like black holes, interstellar phenomena, or the Drift)
+      - Religion: gods, their edicts and anathema, divine agents, theology, myths, creatures of religious significance (like celestials, fiends, and undead), Creation’s Forge, the Void, and the Outer Spheres
+      - Society: celebrities, history, laws, social structures, and cultural nuances of an organized society
+
+      Using an applicable Lore to Recall Knowledge about a topic, such as Newborn Lore instead of Religion to recall details of the nascent outer god’s origins, typically comes with a lower DC. Your special interests can pay off! In some cases, you can get the GM’s permission to use a different but related skill, usually against a higher DC than normal. The GM might allow checks to Recall Knowledge using other skills. For example, you might assess the skill of a star athlete using Athletics. If you’re using a physical skill (like in this example), the GM will most likely have you use a mental modifier—typically Intelligence—instead of the skill’s normal physical attribute modifier.
+    page: 190
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Recall Knowledge questions:"
+    page: 190
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: The first time you come across a subject, you will probably ask what it is. The GM can answer with its name and a basic description.
+    page: 190
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      If you already know this base level of detail on the subject, the list below includes some reasonable questions. The GM determines what other questions to allow. Usually this is simple as long as you stick to one question. Any question must be about something observable in the game world, not the abstract numbers of the rules. The GM might tell you a malfunctioning robot’s Reflex save is its weakest—translating a concept your character could understand using the game term for clarity—but wouldn’t reveal the exact Reflex modifier. The GM can find more guidance in GM Core.
+
+      Creatures: “Can it be reasoned with?” “What environments does it live in?” “What’s its most notable offensive ability?” “Is it highly vulnerable or resistant to anything?” “Are any of its defenses weak?”
+
+      Magic: “How can it be avoided?” “What type of people use this magic?” “How long does it last?”
+
+      Organizations: “What kind of influence does it have?” “Where is it headquartered?” “How large is it?” “What kind of members does it have?” “Who are its major authorities?” “Do they have any notable allies and enemies?”
+
+      People: “What’s their personality like?” “What do they look like?” “Do they have any notable talents?” “Do they have notable allies and enemies?” “What kind of influence do they have?” “Do they have any vices?”
+
+      Sites: “What’s its general location?” “How large is it?” “What’s the government like?” “Do any notable people live there?” “What kind of monsters dwell there?” “What’s the environment and terrain like?”
+    page: 190
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.arcana
+    - skill.computers
+    - skill.crafting
+    - skill.lore
+    - skill.medicine
+    - skill.nature
+    - skill.occultism
+    - skill.performance
+    - skill.piloting
+    - skill.religion
+    - skill.society

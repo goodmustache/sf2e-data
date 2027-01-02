@@ -1,0 +1,83 @@
+id: action.learn-a-spell
+name: Learn a Spell
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 189
+  releaseDate: "2025-07-31"
+traits:
+  - name: concentrate
+  - name: exploration
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You can gain access to a new spell of your tradition from someone who knows that spell or from magical writing like a spellbook or scroll. If you can cast spells of multiple traditions, you can Learn a Spell of any of those traditions, but you must use the corresponding skill to do so. For example, if you were an elemental mystic with the witchwarper multiclass archetype, you couldn’t use Nature to add an arcane or occult spell to your witchwarper spell repertoire.
+
+      To learn the spell, you must do the following:
+
+      - Spend 1 hour per spell rank, during which you must remain in conversation with a person who knows the spell or have the magical writing in your possession.
+      - Have materials with the Price indicated in the Learning a Spell table.
+      - Attempt a skill check for the skill corresponding to your tradition (DC determined by the GM, often close to the DC on the Learning a Spell Table). Uncommon or rare spells have higher DCs; full guidelines for the GM appear on page 52 of Starfinder GM Core.
+
+      Critical Success You expend half the materials and learn the spell.
+
+      Success You expend the materials and learn the spell.
+
+      Failure You fail to learn the spell but can try again after you gain a level. The materials aren’t expended.
+
+      Critical Failure As failure, except you expend half the materials.
+    page: 189
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "Learning a Spell table:"
+    page: 189
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      | Spell Rank | Price | Typical DC |
+      | --- | --- | --- |
+      | 1st or cantrip | 20 credits | 15 |
+      | 2nd | 60 credits | 18 |
+      | 3rd | 160 credits | 20 |
+      | 4th | 360 credits | 23 |
+      | 5th | 700 credits | 26 |
+      | 6th | 1,400 credits | 28 |
+      | 7th | 3,000 credits | 31 |
+      | 8th | 6,500 credits | 34 |
+      | 9th | 15,000 credits | 36 |
+      | 10th | 70,000 credits | 41 |
+    page: 189
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: If you’re a spellcaster, you can use the skill corresponding to your magical tradition to learn a new spell of that tradition. The Learning a Spell table lists the Price of the materials needed to Learn a Spell of each rank. Learning a Spell is most useful for classes that use a limited spell list, like the witchwarper, though other classes might use it gain rare or uncommon spells.
+    page: 189
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Learned Spells**
+
+      If you have a spell repertoire, such as the mystic or witchwarper do, a spell you learn isn’t automatically added since you can only know a limited number of spells. Instead, you can select it when you add or swap spells. Otherwise, a spell you learn is added to your repository of spells, such as the spell database for a technomancer.
+    page: 190
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      **Magical Traditions and Skills**
+
+      Each magical tradition has a corresponding skill, as shown on the table below. You must have the trained proficiency rank in a skill to use it to Identify Magic or Learn a Spell. Something without a specific tradition, such as an item with the magical trait, can be identified using any of these skills.
+    page: 189
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      | Magical Tradition | Corresponding Skill |
+      | --- | --- |
+      | Arcane | Arcana |
+      | Divine | Religion |
+      | Occult | Occultism |
+      | Primal | Nature |
+    page: 189
+action:
+  skillIds:
+    - skill.arcana
+    - skill.nature
+    - skill.occultism
+    - skill.religion
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a spellcasting class feature, and the spell you want to learn is on your magical tradition’s spell list.
+    page: 189
