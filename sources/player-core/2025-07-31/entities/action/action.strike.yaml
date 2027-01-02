@@ -1,0 +1,40 @@
+id: action.strike
+name: Strike
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: attack
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You attack with a weapon you’re wielding or with an unarmed attack,
+      targeting one creature within your reach (for a melee attack) or within
+      range (for a ranged attack). Roll an attack roll using the attack modifier
+      for the weapon or unarmed attack you’re using, and compare the result to
+      the target creature’s AC to determine the effect.
+
+
+      Critical Success You make a damage roll according to the weapon or unarmed
+      attack and deal double damage (see page 399 for rules on doubling damage).
+
+
+      Success You make a damage roll according to the weapon or unarmed attack
+      and deal damage.
+    page: 410
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      See Attack Rolls on page 394 and Damage on page 398 for details on
+      calculating your attack and damage rolls. The damage roll for a Strike
+      uses the damage die of the weapon or unarmed attack, plus any modifiers,
+      bonuses, and penalties you have to damage. If you’re using a type of
+      attack other than a Strike, such as a spell attack or Grapple action, you
+      calculate damage differently (or not at all).
+    page: 410
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 410

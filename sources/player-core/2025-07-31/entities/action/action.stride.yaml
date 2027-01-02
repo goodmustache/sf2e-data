@@ -1,0 +1,18 @@
+id: action.stride
+name: Stride
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You move up to your Speed (page 412).
+    page: 410
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 410

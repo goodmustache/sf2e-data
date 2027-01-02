@@ -1,0 +1,29 @@
+id: action.step
+name: Step
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: Your Speed is at least 10 feet.
+    page: 410
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You carefully move 5 feet. Unlike most types of movement, Stepping doesn’t
+      trigger reactions, such as Reactive Strike, that can be triggered by move
+      actions or upon leaving or entering a square.
+
+
+      You can’t Step into difficult terrain (page 415), and you can’t Step using
+      a Speed other than your land Speed.
+    page: 410
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 410

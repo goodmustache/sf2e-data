@@ -1,0 +1,23 @@
+id: action.interact
+name: Interact
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+traits:
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You use your hand or hands to manipulate an object or the terrain. You can
+      grab an unattended or stored object, draw a weapon, swap a held item for
+      another (see the Changing Equipment table on page 235), open a door, or
+      achieve a similar effect. On rare occasions, you might have to attempt a
+      skill check to determine if your Interact action was successful.
+    page: 408
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 408
