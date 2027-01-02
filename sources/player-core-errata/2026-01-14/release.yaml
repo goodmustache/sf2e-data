@@ -1,8 +1,8 @@
-# Four items have no override, counted in the order the page prints them:
+# Three items have no override, counted in the order the page prints them:
 # - Item 19, the advanced epiphany of the rhythm connection: feat.advanced-epiphany already grants
 #   the corrected spell.
-# - Item 59, implanting augmentations (p. 288), item 72, the secondary casters of a ritual (p. 385),
-#   and item 73, the Counteract Table (p. 423): they correct general rules that no entity holds.
+# - Item 59, implanting augmentations (p. 288), and item 73, the Counteract Table (p. 423): they
+#   correct general rules that no entity holds.
 sourceId: player-core-errata
 releaseDate: "2026-01-14"
 retrievedOn: "2026-12-12"

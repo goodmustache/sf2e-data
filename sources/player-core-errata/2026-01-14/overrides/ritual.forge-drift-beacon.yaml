@@ -1,0 +1,12 @@
+targetId: ritual.forge-drift-beacon
+op: OVERRIDE_OP_PATCH
+reason: Errata item 72 gives the ritual 2 secondary casters.
+fieldMask: ritual.secondaryCasters
+errataRef: p. 385
+entity:
+  id: ritual.forge-drift-beacon
+  ritual:
+    secondaryCasters:
+      origin: TEXT_ORIGIN_VERBATIM_ORC
+      markdown: "2"
+      page: 385
