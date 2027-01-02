@@ -34,6 +34,7 @@ effects:
       allowLoreTopic: true
       filter:
         kind: ENTITY_KIND_SKILL
+        minRank: PROFICIENCY_RANK_TRAINED
   - id: assurance
     activation: ACTIVATION_PASSIVE
     temporary: TEMPORARY_LIMIT_PERMANENT_OPTIONS
