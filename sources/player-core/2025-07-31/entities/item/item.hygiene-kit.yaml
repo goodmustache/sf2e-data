@@ -10,12 +10,9 @@ text:
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown:
       This kit contains all the tools and products needed to practice good
-      grooming and hygiene.
-    page: 240
-  - origin: TEXT_ORIGIN_PARAPHRASE
-    markdown:
-      A kit made for one kind of creature has supplies that are of less use
-      to other creatures.
+      grooming and hygiene. Kits designed for specific creatures include
+      supplies (such as scale-care products for vesk or antennae grooming oil
+      for lashuntas or shirrens) that are of less use to other creatures.
     page: 240
 item:
   level: 0

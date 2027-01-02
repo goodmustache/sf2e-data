@@ -20,6 +20,12 @@ text:
       hour; Effect You manipulate your cosmetics to influence a creature as a
       4th-rank suggestion (DC 38).
     page: 293
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      If you chose cybernetics, this augmentation is technological rather than
+      magical. Even so, an effect or attack that targets technology affects it
+      only if it says that it affects cybernetics.
+    page: 289
 item:
   level: 17
   price:

@@ -11,10 +11,22 @@ text:
     markdown: An operative is an expert in guns who Aims at a mark to deal additional precision damage to it, and who has one specialization with its own skill and exploit.
     page: 127
   - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "The meaning of “expend” in the operative’s text:"
+    page: 132
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The number of charges or ammunition a ranged weapon consumes each time the weapon is fired.
+    page: 132
+  - origin: TEXT_ORIGIN_ORIGINAL
     markdown: "The meaning of “gun” in the operative’s text:"
     page: 132
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: Any ranged weapon with the analog or tech trait.
+    page: 132
+  - origin: TEXT_ORIGIN_ORIGINAL
+    markdown: "The meaning of “mark” in the operative’s text:"
+    page: 132
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: The target of your Aim.
     page: 132
 class:
   classTrait: operative

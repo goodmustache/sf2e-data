@@ -25,6 +25,12 @@ text:
       For 1 hour, your melee Strikes ignore the hardness of all objects and
       structures not made of adamantine or a harder material.
     page: 293
+  - origin: TEXT_ORIGIN_PARAPHRASE
+    markdown: >-
+      If you chose cybernetics, this augmentation is technological rather than
+      magical. Even so, an effect or attack that targets technology affects it
+      only if it says that it affects cybernetics.
+    page: 289
 item:
   level: 17
   price:
