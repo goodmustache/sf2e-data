@@ -150,9 +150,14 @@ function partsOf(text: string, labels: Labels): [string, string][] {
   return parts;
 }
 
-/** `; ` and a capital in a value that is no sentence stand before another label; prerequisites name feats. */
+/** The labels whose value names feats or skills, each after a semicolon. */
+const NAMES_AFTER_SEMICOLONS = ["Prerequisites", "Secondary Checks"];
+
+/** `; ` and a capital in another value that is no sentence stand before another label. */
 const hidesLabel = ([label, value]: [string, string]): boolean =>
-  label !== "Prerequisites" && /; \p{Lu}/u.test(value) && !END.test(value);
+  !NAMES_AFTER_SEMICOLONS.includes(label) &&
+  /; \p{Lu}/u.test(value) &&
+  !END.test(value);
 
 /** Writes printed bullets (`•`) as a Markdown list. A bullet on its own line belongs to the text below it. */
 const withLists = (markdown: string): string =>
