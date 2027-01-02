@@ -34,18 +34,21 @@ item:
                   - ITEM_GRADE_TACTICAL
               states:
                 - ITEM_STATE_WORN
-          note:
-            selector:
-              target: SELECTOR_TARGET_SPEED
-            text:
-              origin: TEXT_ORIGIN_PARAPHRASE
-              markdown:
-                The mobility enhancer reduces your armor’s penalty to Speeds by 10
-                feet.
+          modifyItem:
+            items:
+              kinds:
+                - ITEM_KIND_ARMOR
+              armor:
+                - categories:
+                    - ARMOR_CATEGORY_LIGHT
+                    - ARMOR_CATEGORY_MEDIUM
+                    - ARMOR_CATEGORY_HEAVY
+            armor:
+              speedPenalty: 0
 traits:
   - name: tech
 rarity: RARITY_COMMON
-automation: AUTOMATION_PARTIAL
+automation: AUTOMATION_FULL
 text:
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: |-
@@ -70,21 +73,70 @@ provenance:
   releaseDate: "2025-07-31"
   page: 270
 effects:
-  - id: speed-penalty
+  - id: speed-penalty-light-medium
     activation: ACTIVATION_WHILE_EQUIPPED
     when:
-      term:
-        kind: TERM_KIND_GEAR
+      all:
         items:
-          itemIds:
-            - item.mobility-enhancer
-          grades:
-            - ITEM_GRADE_COMMERCIAL
-        states:
-          - ITEM_STATE_WORN
-    note:
-      selector:
-        target: SELECTOR_TARGET_SPEED
-      text:
-        origin: TEXT_ORIGIN_PARAPHRASE
-        markdown: The mobility enhancer reduces your armor’s penalty to Speeds by 5 feet.
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.mobility-enhancer
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          - not:
+              term:
+                kind: TERM_KIND_GEAR
+                items:
+                  itemIds:
+                    - item.mobility-enhancer
+                  grades:
+                    - ITEM_GRADE_TACTICAL
+                states:
+                  - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        kinds:
+          - ITEM_KIND_ARMOR
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_LIGHT
+              - ARMOR_CATEGORY_MEDIUM
+      armor:
+        speedPenalty: 0
+  - id: speed-penalty-heavy
+    activation: ACTIVATION_WHILE_EQUIPPED
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_GEAR
+              items:
+                itemIds:
+                  - item.mobility-enhancer
+                grades:
+                  - ITEM_GRADE_COMMERCIAL
+              states:
+                - ITEM_STATE_WORN
+          - not:
+              term:
+                kind: TERM_KIND_GEAR
+                items:
+                  itemIds:
+                    - item.mobility-enhancer
+                  grades:
+                    - ITEM_GRADE_TACTICAL
+                states:
+                  - ITEM_STATE_WORN
+    modifyItem:
+      items:
+        kinds:
+          - ITEM_KIND_ARMOR
+        armor:
+          - categories:
+              - ARMOR_CATEGORY_HEAVY
+      armor:
+        speedPenalty: 5

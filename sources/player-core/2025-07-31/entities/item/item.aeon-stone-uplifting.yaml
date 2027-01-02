@@ -44,25 +44,26 @@ item:
   installsInto:
     - SLOT_KIND_STONE
 effects:
-  - id: acrobatics
+  - id: resonant-power
     when:
       term:
         kind: TERM_KIND_GEAR
         items:
-          itemIds:
+          kinds:
+            - ITEM_KIND_WEAPON
+          traits:
+            - name: aeon
+          host: true
+          hasInstalledIds:
             - item.aeon-stone-uplifting
-        states:
-          - ITEM_STATE_WORN
     activation: ACTIVATION_WHILE_INVESTED
-    note:
+    modifier:
       selector:
         target: SELECTOR_TARGET_SKILL
         key: skill.acrobatics
-      text:
-        origin: TEXT_ORIGIN_PARAPHRASE
-        markdown:
-          "Uplifting aeon stone: +1 item bonus while the stone is slotted in an
-          item that gives it its resonant power."
+      bonusType: BONUS_TYPE_ITEM
+      value:
+        constant: 1
   - id: fly-free
     when:
       term:

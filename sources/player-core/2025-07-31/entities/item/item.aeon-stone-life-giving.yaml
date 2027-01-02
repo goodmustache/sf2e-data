@@ -60,3 +60,26 @@ effects:
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
         markdown: "Life-giving aeon stone: +1 item bonus against inhaled poisons."
+  - id: resonant-power
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          kinds:
+            - ITEM_KIND_WEAPON
+          traits:
+            - name: aeon
+          host: true
+          hasInstalledIds:
+            - item.aeon-stone-life-giving
+    activation: ACTIVATION_WHILE_INVESTED
+    grantSpellcasting:
+      id: aeon-stone-life-giving
+      traditionId: tradition.divine
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 3
+          count:
+            constant: 1
+      spellIds:
+        - spell.life-seal

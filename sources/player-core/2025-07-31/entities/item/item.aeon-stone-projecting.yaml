@@ -67,3 +67,26 @@ effects:
         markdown:
           "Projecting aeon stone: when you Sense the Motive of a creature within
           30 feet, you also detect whether it has thoughts."
+  - id: resonant-power
+    when:
+      term:
+        kind: TERM_KIND_GEAR
+        items:
+          kinds:
+            - ITEM_KIND_WEAPON
+          traits:
+            - name: aeon
+          host: true
+          hasInstalledIds:
+            - item.aeon-stone-projecting
+    activation: ACTIVATION_WHILE_INVESTED
+    grantSpellcasting:
+      id: aeon-stone-projecting
+      traditionId: tradition.occult
+      kind: SPELLCASTING_KIND_INNATE
+      slots:
+        - rank: 1
+          count:
+            constant: 1
+      spellIds:
+        - spell.mind-skewer
