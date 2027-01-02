@@ -118,7 +118,7 @@ effects:
           range: WEAPON_RANGE_RANGED
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
-        markdown: Aim’s precision damage applies only to Strikes against your mark, with the weapon you Aimed, within its first range increment and while your Aim lasts.
+        markdown: Aim’s precision damage applies only to Strikes against your mark, with the weapon you Aimed and while your Aim lasts. Your mark must be within its first range increment unless a feat extends that.
   - id: striker-melee-damage-limits
     activation: ACTIVATION_PASSIVE
     when:
@@ -145,7 +145,7 @@ effects:
           hands: 1
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
-        markdown: Aim’s precision damage applies only to Strikes against your mark, with the attack you Aimed, within its first range increment if it’s ranged, and while your Aim lasts.
+        markdown: Aim’s precision damage applies only to Strikes against your mark, with the attack you Aimed and while your Aim lasts. If it’s ranged, your mark must be within its first range increment unless a feat extends that.
   - id: striker-unarmed-damage-limits
     activation: ACTIVATION_PASSIVE
     when:
@@ -172,7 +172,7 @@ effects:
           traitsMatch: TRAIT_MODE_ANY
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
-        markdown: Aim’s precision damage applies only to Strikes against your mark, with the attack you Aimed, within its first range increment if it’s ranged, and while your Aim lasts.
+        markdown: Aim’s precision damage applies only to Strikes against your mark, with the attack you Aimed and while your Aim lasts. If it’s ranged, your mark must be within its first range increment unless a feat extends that.
   - id: damage-1d4
     activation: ACTIVATION_PASSIVE
     when:
