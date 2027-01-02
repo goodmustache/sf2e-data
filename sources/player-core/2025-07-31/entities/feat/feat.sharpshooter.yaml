@@ -41,6 +41,60 @@ effects:
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
         markdown: Sharpshooter’s precision damage applies only to Strikes against the target of your Aim, with the weapon you Aimed, until the end of your turn.
+  - id: striker-melee-limits
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: sharpshooter
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.operative-exploit
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Sharpshooter’s precision damage applies only to Strikes against the target of your Aim, with the attack you Aimed, until the end of your turn.
+  - id: striker-unarmed-limits
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: sharpshooter
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: feat.operative-exploit
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Sharpshooter’s precision damage applies only to Strikes against the target of your Aim, with the attack you Aimed, until the end of your turn.
   - id: damage-1d4
     activation: ACTIVATION_PASSIVE
     when:

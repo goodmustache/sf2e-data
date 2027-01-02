@@ -96,6 +96,83 @@ effects:
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
         markdown: When you Aim with this attack as a Striker, reduce your mark’s circumstance bonus to AC from cover by 1. An operative reduces it by 2 from 11th level and by 4 from 17th level.
+  - id: damage-limits
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+          - not:
+              term:
+                kind: TERM_KIND_ITEM_TRAIT
+                value: area
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          range: WEAPON_RANGE_RANGED
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Aim’s precision damage applies only to Strikes against your mark, with the weapon you Aimed, within its first range increment and while your Aim lasts.
+  - id: striker-melee-damage-limits
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+          range: WEAPON_RANGE_MELEE
+          hands: 1
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Aim’s precision damage applies only to Strikes against your mark, with the attack you Aimed, within its first range increment if it’s ranged, and while your Aim lasts.
+  - id: striker-unarmed-damage-limits
+    activation: ACTIVATION_PASSIVE
+    when:
+      all:
+        items:
+          - term:
+              kind: TERM_KIND_TOGGLE_ACTIVE
+              value: aim
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: subclass.striker
+          - term:
+              kind: TERM_KIND_HAS_ENTITY
+              value: class.operative
+    note:
+      selector:
+        target: SELECTOR_TARGET_STRIKE_DAMAGE
+        weapon:
+          categories:
+            - WEAPON_CATEGORY_UNARMED
+          traits:
+            - name: agile
+            - name: finesse
+          traitsMatch: TRAIT_MODE_ANY
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown: Aim’s precision damage applies only to Strikes against your mark, with the attack you Aimed, within its first range increment if it’s ranged, and while your Aim lasts.
   - id: damage-1d4
     activation: ACTIVATION_PASSIVE
     when:
