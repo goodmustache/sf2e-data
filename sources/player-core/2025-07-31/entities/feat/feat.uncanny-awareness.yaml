@@ -30,9 +30,18 @@ effects:
       text:
         origin: TEXT_ORIGIN_PARAPHRASE
         markdown:
+          With Uncanny Awareness, if your initiative roll result is tied with
+          that of an opponent, you go first, regardless of whether you rolled
+          Perception or not.
+  - id: perception
+    activation: ACTIVATION_PASSIVE
+    note:
+      selector:
+        target: SELECTOR_TARGET_PERCEPTION
+      text:
+        origin: TEXT_ORIGIN_PARAPHRASE
+        markdown:
           With Uncanny Awareness, you gain a +2 circumstance bonus to Perception
-          checks for initiative rolls. If your initiative roll result is tied
-          with that of an opponent, you go first, regardless of whether you
-          rolled Perception or not. The first time each day that you roll
+          checks for initiative rolls. The first time each day that you roll
           Perception for initiative, you roll initiative twice and use the
           higher result.
