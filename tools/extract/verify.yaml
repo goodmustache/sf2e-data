@@ -497,6 +497,14 @@ expectations:
     pageEnd: 417
     kind: rules
     textSha: 0256c61b
+  - name: player-core-rank-line-split
+    book: player-core
+    id: player-core/skills/skills/computers-int/sample-operate-device-tasks@p196#rules-4
+    headings: [Skills, Skills, Computers (Int), Sample Operate Device Tasks]
+    page: "196"
+    pdfPage: 197
+    kind: rules
+    textSha: "69473297"
   - name: player-core-join-box-columns
     book: player-core
     id: player-core/skills/general-skill-actions/recall-knowledge-skills#sidebar-13

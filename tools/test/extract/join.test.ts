@@ -646,6 +646,162 @@ describe("joinPage", () => {
   });
 });
 
+describe("joinPage rank lines in one paragraph", () => {
+  const BOLD = "ABCDEF+Body-Bold";
+  /** The units of one leaf whose items each have an MCID of their own; children sit after the MCIDs. */
+  const read = (
+    items: TextItem[],
+    role = "P",
+    children: StructNode[] = [],
+    mcidAt?: number[],
+  ): Unit[] =>
+    joinPage(
+      {
+        pdfPage: 1,
+        width: 600,
+        height: 800,
+        items: [],
+        struct: node(
+          "Sect",
+          [],
+          [
+            node(
+              role,
+              items.map((_, m) => m),
+              children,
+              mcidAt ?? items.map(() => 0),
+            ),
+          ],
+        ),
+      },
+      [
+        ...items.map((i, mcid) => ({ ...i, mcid })),
+        ...children.flatMap((c) =>
+          c.mcids.map((mcid) => it_(`Note ${mcid}.`, { mcid })),
+        ),
+      ],
+      settings,
+    );
+  const texts = (...items: TextItem[]): string[] =>
+    read(items).map((u) => u.text);
+  /** A line that opens in bold, as pdfjs gives it: an empty line end at its start, the bold word, a space and the text. */
+  const line = (
+    word: string,
+    text: string,
+    y: number,
+    font = BOLD,
+  ): TextItem[] => [
+    it_("", { y, w: 0, h: 0, font, hasEOL: true }),
+    it_(word, { y, w: 30, font }),
+    it_(" ", { x: 30, y, w: 2, font }),
+    it_(text, { x: 32, y, w: 100 }),
+  ];
+
+  it("[EXTRACT-049] each rank's line is a unit with its own box and the paragraph's role, path and section", () => {
+    const units = read([
+      ...line("Trained", "wind a clock", 100),
+      ...line("Expert", "tune a kiln by ear", 88),
+      it_("and by smell", { y: 76, w: 60 }),
+      ...line("Master", "calm a storm glass", 64),
+    ]);
+    expect(
+      units.map((u) => [u.text, u.bbox, u.role, u.structPath, u.sect, u.font]),
+    ).toEqual(
+      [
+        ["Trained wind a clock", [0, 100, 132, 110]],
+        ["Expert tune a kiln by ear and by smell", [0, 76, 132, 98]],
+        ["Master calm a storm glass", [0, 64, 132, 74]],
+      ].map((u) => [...u, "P", ["Sect"], 1, BOLD]),
+    );
+  });
+  it("[EXTRACT-049] all five rank words start a unit, with spaces around the word allowed", () => {
+    expect(
+      texts(
+        ...line("Untrained", "a bun", 100),
+        ...line("Trained", "a loaf", 88),
+        ...line("Expert ", "a cake", 76),
+        ...line(" Master", "a tower", 64),
+        ...line("Legendary", "a castle", 52),
+      ),
+    ).toEqual([
+      "Untrained a bun",
+      "Trained a loaf",
+      "Expert a cake",
+      "Master a tower",
+      "Legendary a castle",
+    ]);
+  });
+  it("[EXTRACT-049] a line starts more than 2 pt below or above the last visible item, at any x", () => {
+    const at = (y: number, x = 200): string[] =>
+      texts(
+        ...line("Expert", "a cake", 100),
+        it_(" ", { y, w: 2 }),
+        it_("Master", { x, y, font: BOLD }),
+        it_(" a tower", { x: x + 10, y }),
+      );
+    expect(at(98)).toEqual(["Expert a cake Master a tower"]);
+    expect(at(97.9)).toEqual(["Expert a cake", "Master a tower"]);
+    expect(at(700)).toEqual(["Expert a cake", "Master a tower"]);
+    expect(at(88, 0)).toEqual(["Expert a cake", "Master a tower"]);
+  });
+  it("[EXTRACT-049] a bold rank word in the middle of a wrapped line starts no unit", () => {
+    expect(
+      texts(
+        ...line("Expert", "a cake", 100),
+        it_("as good as a ", { y: 88, w: 60 }),
+        it_("Master", { x: 60, y: 88, font: BOLD }),
+        it_(" would bake", { x: 70, y: 88 }),
+      ),
+    ).toEqual(["Expert a cake as good as a Master would bake"]);
+  });
+  it("[EXTRACT-049] a rank word that is not bold starts no unit", () => {
+    expect(
+      texts(
+        ...line("Expert", "a cake", 100),
+        ...line("Master", "a tower", 88, "ABCDEF+Body"),
+      ),
+    ).toEqual(["Expert a cake Master a tower"]);
+  });
+  it("[EXTRACT-049] a paragraph that does not open with a bold rank word is not split", () => {
+    const master = line("Master", "a tower", 88);
+    expect(texts(...line("Samples", "a cake", 100), ...master)).toEqual([
+      "Samples a cake Master a tower",
+    ]);
+    expect(
+      texts(...line("Expert", "a cake", 100, "ABCDEF+Body"), ...master),
+    ).toEqual(["Expert a cake Master a tower"]);
+  });
+  it("[EXTRACT-049] a bold line start that is not exactly a rank word starts no unit", () => {
+    for (const word of ["Special", "Mastery", "Grand Master", "master"])
+      expect(
+        texts(...line("Expert", "a cake", 100), ...line(word, "a tower", 88)),
+      ).toEqual([`Expert a cake ${word} a tower`]);
+  });
+  it("[EXTRACT-049] a leaf of another role is not split", () => {
+    expect(
+      read(
+        [...line("Expert", "a cake", 100), ...line("Master", "a tower", 88)],
+        "LI",
+      ).map((u) => u.text),
+    ).toEqual(["Expert a cake Master a tower"]);
+  });
+  it("[EXTRACT-049] leading blocks are read before all the units, other nested blocks after them", () => {
+    const items = [
+      ...line("Expert", "a cake", 100),
+      ...line("Master", "a tower", 88),
+    ];
+    // The first block comes before the paragraph's text, the second between its two lines.
+    expect(
+      read(
+        items,
+        "P",
+        [node("Div", [98]), node("Div", [99])],
+        [1, 1, 1, 1, 2, 2, 2, 2],
+      ).map((u) => u.text),
+    ).toEqual(["Note 98.", "Expert a cake", "Master a tower", "Note 99."]);
+  });
+});
+
 describe("joinPage loose lines", () => {
   const loose = (...lines: Array<[string, Partial<TextItem>]>): TextItem[] =>
     lines.map(([str, o]) => it_(str, { hasEOL: true, ...o }));

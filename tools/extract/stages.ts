@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 export const STAGE_VERSIONS: Record<string, number> = {
   reader: 2,
   pages: 3,
-  join: 8,
+  join: 9,
   paths: 20,
   entries: 7,
   tables: 4,

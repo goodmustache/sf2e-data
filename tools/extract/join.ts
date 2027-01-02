@@ -240,6 +240,33 @@ const family = (font: string): string => unprefixed(font).replace(STYLE, "");
 export const isBold = (font: string): boolean =>
   /bold/i.test(STYLE.exec(unprefixed(font))?.[0] ?? "");
 
+/** Whether an item is a proficiency rank set in bold, as it opens a line of a sample-task list. */
+const isRankWord = (i: TextItem): boolean =>
+  isBold(i.font) &&
+  /^(?:Untrained|Trained|Expert|Master|Legendary)$/.test(i.str.trim());
+
+/**
+ * The items of a paragraph, in parts [EXTRACT-049]: the PDF can tag two rank lines as one paragraph, so in one that
+ * opens with a bold rank word, each later line that opens with one starts a part. Blank items between two parts are
+ * dropped: they hold no text and would stretch a part's box.
+ */
+function rankParts(items: TextItem[]): TextItem[][] {
+  let prev = items[0]; // visible: `itemsOfMcids` drops leading blanks
+  if (prev === undefined || !isRankWord(prev)) return [items];
+  let part: TextItem[] = [];
+  const parts = [part];
+  for (const item of items) {
+    if (isRankWord(item) && Math.abs(item.y - prev.y) > 2) {
+      while (isBlank(part[part.length - 1] as TextItem)) part.pop();
+      part = [];
+      parts.push(part);
+    }
+    part.push(item);
+    if (!isBlank(item)) prev = item;
+  }
+  return parts;
+}
+
 /** Whether a line ends a sentence (closing quotes and brackets after the stop count). */
 const endsSentence = (line: TextItem[]): boolean =>
   /[.!?:]["'”’)\]]*$/.test(
@@ -254,7 +281,7 @@ const LOOSE_PITCH = 1.5;
 
 /**
  * Walks `page.struct` in order and joins `kept` items into one Unit per leaf-text role
- * [EXTRACT-008, EXTRACT-009]. `Table` subtrees become `{ role: "Table", text: "" }` placeholders in
+ * [EXTRACT-008, EXTRACT-009], or one per rank line of a "P" [EXTRACT-049]. `Table` subtrees become `{ role: "Table", text: "" }` placeholders in
  * order. A non-leaf node with its own MCIDs emits one Unit with its role before its children's; a run of consecutive inline children (Span, Em, Strong, Link) under a non-leaf node is one `P` Unit. Kept items whose MCID is absent from the struct tree become `noMcid` Units, one per line,
  * appended after the struct Units; their role is "P" and their `structPath` is empty.
  */
@@ -329,10 +356,13 @@ export function joinPage(
       const mcids: number[] = [];
       inlineMcids(node, mcids);
       const items = itemsOfMcids(mcids, byMcid);
-      const unit = make(node.role, path, items, sect);
+      const parts = node.role === "P" ? rankParts(items) : [items];
       const lead = leadingBlocks(node);
       for (const c of lead) walk(c, childPath, sect);
-      if (unit.text !== "") units.push(unit);
+      for (const part of parts) {
+        const unit = make(node.role, path, part, sect);
+        if (unit.text !== "") units.push(unit);
+      }
       for (const c of walkChildren(node).slice(lead.length))
         walk(c, childPath, sect);
       return;
