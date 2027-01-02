@@ -60,6 +60,10 @@ effects:
               op: COMPARE_OP_LT
               rhs:
                 constant: 6
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -87,6 +91,10 @@ effects:
               op: COMPARE_OP_GE
               rhs:
                 constant: 6
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -116,6 +124,10 @@ effects:
               op: COMPARE_OP_LT
               rhs:
                 constant: 6
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -156,6 +168,10 @@ effects:
               op: COMPARE_OP_GE
               rhs:
                 constant: 6
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:

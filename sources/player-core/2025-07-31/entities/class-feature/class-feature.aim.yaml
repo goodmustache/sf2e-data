@@ -118,6 +118,10 @@ effects:
               term:
                 kind: TERM_KIND_ITEM_TRAIT
                 value: area
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -154,6 +158,10 @@ effects:
           - not:
               term:
                 kind: TERM_KIND_ITEM_TRAIT
+                value: area
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
                 value: area
     modifyItem:
       items:
@@ -192,6 +200,10 @@ effects:
               term:
                 kind: TERM_KIND_ITEM_TRAIT
                 value: area
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -222,6 +234,10 @@ effects:
               term:
                 kind: TERM_KIND_ITEM_TRAIT
                 value: area
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -251,6 +267,10 @@ effects:
               op: COMPARE_OP_LT
               rhs:
                 constant: 5
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -298,6 +318,10 @@ effects:
               op: COMPARE_OP_LT
               rhs:
                 constant: 11
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -345,6 +369,10 @@ effects:
               op: COMPARE_OP_LT
               rhs:
                 constant: 17
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
@@ -385,6 +413,10 @@ effects:
               op: COMPARE_OP_GE
               rhs:
                 constant: 17
+          - not:
+              term:
+                kind: TERM_KIND_ACTION_TRAIT
+                value: area
     modifyItem:
       items:
         weapon:
