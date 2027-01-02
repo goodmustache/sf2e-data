@@ -143,6 +143,7 @@ const BOOK: CorpusEntry[] = entriesOf([
       ["tb/mutes", "", undefined, "A mute fits in any horn."],
       ["tb/mutes/plug", "Plug", "ITEM", "The plug fills the bell."],
       ["tb/mutes/fitting", "Fitting a Mute", undefined, "Push it in."],
+      ["tb/mutes/mutes", "Mutes", undefined, "They are cones."],
       ["tb/straps", "", undefined, "A strap holds one horn."],
       ["tb/straps/sling", "Sling", "ITEM", "The sling goes round your neck."],
       ["tb/straps/straps", "Straps", "ITEM", "These hold two horns."],
@@ -386,6 +387,7 @@ describe("text:check of text under another heading", () => {
         ["No hum carries in space.", "30", "tb/box"],
         ["Keening and trilling take a breath.", "98", "tb/skills/keen-box"],
         ["A strap holds one horn.", "97", "tb/straps"],
+        ["A mute fits in any horn.", "97", "tb/mutes"],
       ] as const) {
         const box = under(`${type}.loud`, markdown, page);
         expect(box.mismatches).toEqual([]);
