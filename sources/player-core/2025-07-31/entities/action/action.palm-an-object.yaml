@@ -1,0 +1,30 @@
+id: action.palm-an-object
+name: Palm an Object
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.thievery
+traits:
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You pick up a small, unattended object and try not to be noticed. Roll a
+      single Thievery check against the Perception DCs of all creatures who are
+      currently observing you. You can typically only Palm Objects of negligible
+      Bulk, though the GM might determine otherwise depending on the situation.
+
+
+      Success The creature doesn’t notice you Palming the Object.
+
+
+      Failure The creature notices you Palming the Object.
+    page: 209
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 209

@@ -1,0 +1,28 @@
+id: action.cover-tracks
+name: Cover Tracks
+action:
+  skillIds:
+    - skill.survival
+  trainedOnly: true
+traits:
+  - name: concentrate
+  - name: exploration
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You cover your tracks, moving up to half your travel Speed, using the
+      rules on page 430. You don’t need to attempt a Survival check to cover
+      your tracks, but anyone tracking you must succeed at a Survival check
+      against your Survival DC if it is higher than the normal DC to Track.
+
+
+      In some cases, you might Cover Tracks in an encounter. In this case, Cover
+      Tracks is a single action and doesn’t have the exploration trait.
+    page: 208
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 208

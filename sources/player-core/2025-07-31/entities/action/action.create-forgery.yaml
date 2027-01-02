@@ -1,0 +1,40 @@
+id: action.create-forgery
+name: Create Forgery
+action:
+  skillIds:
+    - skill.society
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You provide the proper writing materials for your forgery.
+    page: 206
+traits:
+  - name: downtime
+  - name: secret
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You create a forged document, usually over the course of a day or a week.
+      The GM rolls a secret DC 20 Society check. If you need to forge a specific
+      person’s writing, you need a sample of that person’s writing. Otherwise,
+      you need only to have seen a similar document, and you gain up to a +4
+      circumstance bonus to the check (the GM determines the bonus).
+
+
+      Success The forgery is of good enough quality that passive observers can’t
+      notice the fake (but see Examining Forgeries).
+
+
+      Failure The forgery has some obvious signs of being a fake, potentially
+      allowing passive observers to detect it. Each time a passive observer sees
+      the document, the GM compares your check result to the observer’s
+      Perception DC or Society DC, whichever is higher. If your result doesn’t
+      exceed a passive observer’s DC, that observer knows the document is a
+      forgery.
+    page: 206
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 206

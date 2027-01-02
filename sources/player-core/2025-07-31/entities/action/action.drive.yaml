@@ -1,0 +1,45 @@
+id: action.drive
+name: Drive
+action:
+  actionCost:
+    kind: ACTION_KIND_RANGE
+    actions: 1
+    maxActions: 3
+  skillIds:
+    - skill.piloting
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are piloting a vehicle.
+    page: 204
+traits:
+  - name: move
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You pilot your vehicle to move. Decide how many actions you intend to
+      spend before you begin Driving. The effects depend on the number of
+      actions you spend. You can’t Drive through spaces occupied by creatures,
+      even if they are allies.
+
+
+      [one-action] Attempt a Piloting check. On a success, the vehicle moves up
+      to its Speed and can turn normally. On a failure, the vehicle moves its
+      Speed in a straight line. On a critical failure, the vehicle moves its
+      Speed in a straight line and becomes uncontrolled.
+
+
+      [two-actions] (reckless) The vehicle moves up to twice its Speed in a
+      straight line at the vehicle’s current heading.
+
+
+      [three-actions] (reckless) You take a –5 penalty on your Piloting check to
+      maintain control of the vehicle. The vehicle moves up to three times its
+      Speed in a straight line at the vehicle’s current heading.
+    page: 204
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 204

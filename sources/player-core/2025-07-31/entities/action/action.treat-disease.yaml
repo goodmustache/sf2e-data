@@ -1,0 +1,39 @@
+id: action.treat-disease
+name: Treat Disease
+action:
+  skillIds:
+    - skill.medicine
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You’re wearing or holding a medkit (page 240).
+    page: 201
+traits:
+  - name: downtime
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You spend at least 8 hours caring for a diseased creature. Attempt a
+      Medicine check against the disease’s DC. After you attempt to Treat a
+      Disease for a creature, you can’t try again until after that creature’s
+      next save against the disease.
+
+
+      Critical Success You grant the creature a +4 circumstance bonus to its
+      next saving throw against the disease.
+
+
+      Success You grant the creature a +2 circumstance bonus to its next saving
+      throw against the disease.
+
+
+      Critical Failure Your efforts cause the creature to take a –2 circumstance
+      penalty to its next save against the disease.
+    page: 201
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 201

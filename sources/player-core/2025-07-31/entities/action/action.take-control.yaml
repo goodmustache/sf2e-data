@@ -1,0 +1,30 @@
+id: action.take-control
+name: Take Control
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.piloting
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You are aboard a vehicle and adjacent to its controls.
+    page: 205
+traits:
+  - name: manipulate
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You take control of a vehicle. Attempt a Piloting check; on a success, you
+      become the vehicle’s pilot, or regain control of the vehicle if it was
+      uncontrolled. Some vehicles have complicated controls that cause this
+      action to become a multi-action activity, and most vehicles take at least
+      3 actions to start if they aren’t activated.
+    page: 205
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 205

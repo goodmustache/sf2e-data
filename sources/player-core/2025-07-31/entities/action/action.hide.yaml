@@ -1,0 +1,53 @@
+id: action.hide
+name: Hide
+action:
+  actionCost:
+    kind: ACTION_KIND_ACTIONS
+    actions: 1
+  skillIds:
+    - skill.stealth
+traits:
+  - name: secret
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      You huddle behind cover or greater cover or deeper into concealment to
+      become hidden, rather than observed. The GM rolls your Stealth check in
+      secret and compares the result to the Perception DC of each creature
+      you’re observed by but that you have cover or greater cover against or are
+      concealed from. You get a +2 circumstance bonus to your check if you have
+      standard cover (or +4 from greater cover).
+
+
+      Success If the creature could see you, you are now hidden from it instead
+      of observed. If you were hidden from or undetected by the creature, you
+      retain that condition.
+
+
+      If you successfully become hidden to a creature but then cease to have
+      cover or greater cover against it or be concealed from it, you become
+      observed again. You cease being hidden if you do anything except Hide,
+      Sneak, or Step. If you attempt to Strike a creature, the creature remains
+      off-guard against that attack, and you then become observed. If you do
+      anything else, you become observed just before you act unless the GM
+      determines otherwise. The GM might allow you to perform a particularly
+      unobtrusive action without being noticed, possibly requiring another
+      Stealth check.
+
+
+      If a creature uses Seek to make you observed by it, you must successfully
+      Hide to become hidden from it again.
+    page: 207
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: >-
+      The Stealth skill is designed to use Hide for avoiding visual detection and Avoid Notice and Sneak to avoid being both seen and heard. For many special senses, a player can describe how they’re avoiding detection by that special sense and use the most applicable Stealth action. For instance, a creature stepping lightly to avoid being detected via tremorsense would be using Sneak.
+
+
+      In some cases, rolling a Dexterity-based Stealth skill check to Sneak doesn’t make the most sense. For example, a PC trying to avoid being detected by a creature that senses heartbeats might meditate to slow their heart rate, using Wisdom instead of Dexterity for their Stealth check. When a creature could detect you using multiple different senses, use your lowest applicable attribute modifier.
+    page: 425
+provenance:
+  sourceId: player-core
+  releaseDate: "2025-07-31"
+  page: 207
