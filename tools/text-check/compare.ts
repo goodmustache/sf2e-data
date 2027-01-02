@@ -233,7 +233,7 @@ const printed = (text: string): string =>
 
 const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-/** Raised digits as plain ones, as the corpus has the marks of footnotes. */
+/** `text` with its raised digits, such as the marks of footnotes, as plain ones. */
 const lowered = (text: string): string =>
   text.replace(/[⁰¹²³⁴-⁹]/g, (digit) => String(SUPERSCRIPTS.indexOf(digit)));
 
@@ -243,7 +243,8 @@ const MARKS = /(?<=[\p{L}\p{N})])\*+(?![\p{L}\p{N}])/gu;
 const split = (text: string): string[] =>
   sentencesOf(text).map((sentence) => unshield(sentence).replace(MARKS, ""));
 
-const cellOf = (text: string): string => split(unshieldText(text)).join(" ");
+const cellOf = (text: string): string =>
+  lowered(split(unshieldText(text)).join(" "));
 
 export const rowText = (row: string[]): string => `| ${row.join(" | ")} |`;
 
@@ -270,7 +271,7 @@ const isDelimiter = (line: string, header: string): boolean => {
 
 /** The sentences and table rows of a stored block, in order. */
 export function tokensOf(markdown: string): Token[] {
-  const lines = lowered(straight(markdown))
+  const lines = straight(markdown)
     .replace(/\\\n/g, " ")
     .replace(/\\([!-/:-@[-`{-~])/g, (_, c: string) => shield(c))
     .split("\n");
@@ -386,7 +387,16 @@ function piecesOf(entry: CorpusEntry): Piece[] {
 }
 
 /** The mark of a note below a table. */
-const NOTE_MARK = /^(?:\* ?|\d )/;
+const NOTE_MARK = /^(?:\* ?|[\d⁰¹²³⁴-⁹] )/;
+
+/** The forms of a note's first sentence: with its mark as a plain and as a raised digit, and without it. */
+function noteForms(sentence: string): string[] {
+  const [mark = ""] = NOTE_MARK.exec(sentence) ?? [];
+  const rest = sentence.slice(mark.length);
+  const plain = lowered(mark);
+  const raised = plain.replace(/\d/, (digit) => SUPERSCRIPTS[Number(digit)]!);
+  return [...new Set([plain, raised, ""])].map((start) => start + rest);
+}
 
 /** What stands before a definition's text: its term, the action icons and the brackets after it. */
 function termBefore(entry: CorpusEntry): RegExp | undefined {
@@ -399,24 +409,24 @@ function termBefore(entry: CorpusEntry): RegExp | undefined {
 }
 
 /** The sentences of the notes below a table, whose rows are the `units` after `start`: of the rows of one cell after its last row of several. */
-function notesOf(units: Unit[], start: number): Unit[] {
+function notesOf(units: Unit[], cells: string[][]): Unit[] {
+  const start = units.length - cells.length;
   const last = units.findLastIndex(
     ({ row }, i) => i >= start && row?.[1] !== undefined,
   );
   if (last === -1) return [];
-  return units.slice(last + 1).flatMap(({ row, page, end }, i) =>
-    split(row![0]!).map((sentence, j) => {
-      const rest = j === 0 ? sentence.replace(NOTE_MARK, "") : sentence;
-      return {
-        forms: rest === sentence ? [sentence] : [sentence, rest],
+  return units.slice(last + 1).flatMap(({ page, end }, i) =>
+    split(unshieldText(printed(cells[last + 1 - start + i]![0]!))).map(
+      (sentence, j) => ({
+        forms: j === 0 ? noteForms(sentence) : [sentence],
         page,
         end,
         item: j === 0,
         silent: false,
         note: last + 1 + i,
         shared: false,
-      };
-    }),
+      }),
+    ),
   );
 }
 
@@ -446,7 +456,7 @@ function readText(entry: CorpusEntry): Text {
       });
     }
     if (block.cells) {
-      units.push(...notesOf(units, units.length - cells.length));
+      units.push(...notesOf(units, cells));
       continue;
     }
     const isHead = kind === "heading" || kind === "trait-line";
