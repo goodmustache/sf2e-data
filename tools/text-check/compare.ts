@@ -389,13 +389,16 @@ function piecesOf(entry: CorpusEntry): Piece[] {
 /** The mark of a note below a table. */
 const NOTE_MARK = /^(?:\* ?|[\d⁰¹²³⁴-⁹] )/;
 
-/** The forms of a note's first sentence: with its mark as a plain and as a raised digit, and without it. */
-function noteForms(sentence: string): string[] {
+/**
+ * The forms of a note's sentence: with its mark as a plain and as a raised digit, and of the `first` one also without
+ * it. The last is the form that errata change.
+ */
+function noteForms(sentence: string, first: boolean): string[] {
   const [mark = ""] = NOTE_MARK.exec(sentence) ?? [];
   const rest = sentence.slice(mark.length);
   const plain = lowered(mark);
   const raised = plain.replace(/\d/, (digit) => SUPERSCRIPTS[Number(digit)]!);
-  return [...new Set([plain, raised, ""])].map((start) => start + rest);
+  return [plain, raised, first ? "" : plain].map((start) => start + rest);
 }
 
 /** What stands before a definition's text: its term, the action icons and the brackets after it. */
@@ -418,7 +421,7 @@ function notesOf(units: Unit[], cells: string[][]): Unit[] {
   return units.slice(last + 1).flatMap(({ page, end }, i) =>
     split(unshieldText(printed(cells[last + 1 - start + i]![0]!))).map(
       (sentence, j) => ({
-        forms: j === 0 ? noteForms(sentence) : [sentence],
+        forms: noteForms(sentence, j === 0),
         page,
         end,
         item: j === 0,

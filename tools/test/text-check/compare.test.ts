@@ -760,6 +760,25 @@ describe("text:check of tables", () => {
     expect(fails("² It fills 10² feet.")).toBe(1);
   });
 
+  it("[DATA-044] compares each raised mark of a cell with several notes", () => {
+    const cells = [["Robe", "Bulk"], ["1 It is heavy. 2 It is loud. It hums."]];
+    const fails = (text: string) =>
+      ofLines([{ kind: "table", cells }], text).mismatches.length;
+    for (const text of [
+      "¹ It is heavy. ² It is loud. It hums.",
+      "1 It is heavy. 2 It is loud. It hums.",
+      "¹ It is heavy.\n\n² It is loud.",
+      "It is heavy. ² It is loud.",
+    ])
+      expect(fails(text)).toBe(0);
+    for (const text of [
+      "¹ It is heavy. ³ It is loud. It hums.",
+      "¹ It is heavy. It is loud. It hums.",
+      "¹ It is heavy. ² It is loud. ³ It hums.",
+    ])
+      expect(fails(text)).toBe(1);
+  });
+
   it("[DATA-044] keeps a superscript digit outside tables and marks", () => {
     const fails = (book: string, text: string) =>
       ofLines([book], text).mismatches.length;
