@@ -33,7 +33,3 @@
   page: 202
   sha256: 92f503540b63e1deca8f1d6a91aaa96d6c73a83d7a148eae501f13fef2a79af7
   reason: The box "Commanded Animals" is about Command an Animal, an action of this skill, but names no skill and stands above the skill's heading.
-- id: action.operate-device
-  page: 196
-  sha256: 7aab25078096452f71ce14f8664b9b1991dd45962d04b77224f2dbf20e1f4113
-  reason: The page prints the Master task on a line of its own. The corpus joins it to the Expert line.
