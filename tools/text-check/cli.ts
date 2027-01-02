@@ -95,7 +95,7 @@ export function bookOf(
   return book.id;
 }
 
-/** A block that isn't tied to its entity and that a person found right. */
+/** A block that isn't tied to its entity, or that the corpus reads otherwise than the page, and that a person found right. */
 interface Reviewed {
   id: string;
   key: string;
