@@ -1223,4 +1223,379 @@ describe("assemble page-break joins", () => {
       ),
     ).toHaveLength(3);
   });
+
+  const ends = (units: EntryUnit[]) =>
+    assemble(units, entry, pageMap).map((b) => [b.kind, b.text, b.pageEnd]);
+  const box = {
+    sidebar: "Lamp Safety",
+    entryPath: [...SECTION, "Lamp Safety"],
+  };
+  const otherBox = {
+    sidebar: "Bell Care",
+    entryPath: [...SECTION, "Bell Care"],
+  };
+
+  it("[EXTRACT-009] the text of a pictured page neither ends nor starts a broken paragraph and stays its own block", () => {
+    for (const page of [3, 4]) {
+      const h = feat();
+      const picture = unit(page, "Figure", "a filled sheet with many boxes.", {
+        ...fields(h),
+      });
+      expect(ends([h, body(h, START), picture, body(h, "room.", 4)])).toEqual([
+        ["heading", "QUICK TINKER FEAT 3", undefined],
+        ["rules", `${START} room.`, 4],
+        ["rules", "a filled sheet with many boxes.", undefined],
+      ]);
+    }
+  });
+
+  describe("over pages with no main-flow text", () => {
+    it("[EXTRACT-048] a paragraph goes on after pages that hold only boxes, captions, labels and pictured pages", () => {
+      const h = feat();
+      const out = ends([
+        h,
+        body(h, START),
+        unit(4, "P", "A boxed note about the lamp.", box),
+        unit(4, "Table", "", { cells: [["a"]], ...box }),
+        unit(4, "Caption", "A GLOW MOTH AT REST BY DAY"),
+        unit(4, "P", "The seventh moth of the row.", { caption: true }),
+        unit(4, "P", "Glow Moth"),
+        unit(4, "Figure", "a filled sheet with many boxes."),
+        body(h, "room.", 5),
+      ]);
+      expect(out).toHaveLength(8);
+      expect(out[1]).toEqual(["rules", `${START} room.`, 5]);
+    });
+
+    const blocking: [string, (h: EntryUnit) => EntryUnit[]][] = [
+      ["a paragraph", () => [unit(4, "P", "The bell rings at dusk.")]],
+      [
+        "a heading",
+        () => [
+          unit(4, "H2", "BELLS", {
+            heading: { level: 2, source: "outline" },
+            entryPath: ["Hazard Appendix", "Bells"],
+          }),
+        ],
+      ],
+      ["a table", () => [unit(4, "Table", "", { cells: [["a"]] })]],
+    ];
+    for (const [name, between] of blocking) {
+      it(`[EXTRACT-048] ${name} outside a box on the page between stops the join`, () => {
+        const h = feat();
+        const units = [
+          h,
+          body(h, START),
+          unit(4, "P", "A boxed note.", box),
+          ...between(h),
+          body(h, "room.", 5),
+        ];
+        expect(assemble(units, entry, pageMap)).toHaveLength(units.length);
+      });
+    }
+
+    it("[EXTRACT-048] a table that runs onto the page between stops the join", () => {
+      const h = feat();
+      const units = [
+        unit(3, "Table", "", { cells: [["a"]], pageEnd: 4 }),
+        h,
+        body(h, START),
+        unit(4, "P", "A boxed note.", box),
+        body(h, "room.", 5),
+      ];
+      expect(assemble(units, entry, pageMap)).toHaveLength(units.length);
+    });
+
+    it("[EXTRACT-048] text that runs onto the next page is not joined to a block on that page", () => {
+      const units = [
+        unit(3, "P", START, { pageEnd: 4 }),
+        unit(4, "P", "room."),
+      ];
+      expect(assemble(units, entry, pageMap)).toHaveLength(units.length);
+    });
+
+    it("[EXTRACT-048] a stat line never skips a page", () => {
+      const h = head("Glowmoth Swarm", "CREATURE");
+      const units = [
+        h,
+        body(h, START),
+        unit(4, "P", "A boxed note.", box),
+        body(h, "room.", 5),
+      ];
+      expect(assemble(units, entry, pageMap)).toHaveLength(units.length);
+    });
+  });
+
+  describe("at a column inside a box", () => {
+    const left = { bbox: [80, 75, 283, 156] as EntryUnit["bbox"] };
+    const right = { bbox: [301, 663, 506, 684] as EntryUnit["bbox"] };
+
+    it("[EXTRACT-048] a boxed sentence goes on at the top of the next column of its page", () => {
+      const out = assemble(
+        [
+          unit(3, "P", START, { ...box, ...left }),
+          unit(3, "P", "water and dust.", { ...box, ...right }),
+        ],
+        entry,
+        pageMap,
+      );
+      expect(out.map((b) => [b.kind, b.text, b.pageEnd, b.bbox])).toEqual([
+        ["sidebar", `${START} water and dust.`, undefined, left.bbox],
+      ]);
+    });
+
+    it("[EXTRACT-048] a boxed sentence broken at a page and then at a column is one block", () => {
+      expect(
+        ends([
+          unit(3, "P", START, { ...box, ...right }),
+          unit(4, "P", "room and the hall and the", { ...box, ...left }),
+          unit(4, "P", "cellar.", { ...box, ...right }),
+        ]),
+      ).toEqual([["sidebar", `${START} room and the hall and the cellar.`, 4]]);
+    });
+
+    const apart: [string, EntryUnit[]][] = [
+      [
+        "both blocks are in one column",
+        [
+          unit(3, "P", START, { ...box, bbox: [80, 200, 283, 260] }),
+          unit(3, "P", "water and dust.", { ...box, ...left }),
+        ],
+      ],
+      [
+        "the second block starts below the first",
+        [
+          unit(3, "P", START, { ...box, bbox: [80, 300, 283, 360] }),
+          unit(3, "P", "water.", { ...box, bbox: [301, 200, 506, 260] }),
+        ],
+      ],
+      [
+        "the second block is higher up in a column to the left",
+        [
+          unit(3, "P", START, { ...box, bbox: [301, 75, 506, 156] }),
+          unit(3, "P", "water.", { ...box, bbox: [80, 663, 283, 684] }),
+        ],
+      ],
+      [
+        "the first block ends a sentence",
+        [
+          unit(3, "P", `${START} room.`, { ...box, ...left }),
+          unit(3, "P", "water and dust.", { ...box, ...right }),
+        ],
+      ],
+      [
+        "the second block opens in a bold font",
+        [
+          unit(3, "P", START, { ...box, ...left }),
+          unit(3, "P", "water.", { ...box, ...right, font: "Body-Bold" }),
+        ],
+      ],
+      [
+        "the second block is in another box",
+        [
+          unit(3, "P", START, { ...box, ...left }),
+          unit(3, "P", "water and dust.", { ...otherBox, ...right }),
+        ],
+      ],
+      [
+        "the second block is a list item",
+        [
+          unit(3, "P", START, { ...box, ...left }),
+          unit(3, "LI", "water and dust.", { ...box, ...right }),
+        ],
+      ],
+      [
+        "the blocks are in the main flow",
+        [unit(3, "P", START, left), unit(3, "P", "water and dust.", right)],
+      ],
+    ];
+    for (const [name, units] of apart) {
+      it(`[EXTRACT-048] no column join when ${name}`, () => {
+        expect(assemble(units, entry, pageMap)).toHaveLength(units.length);
+      });
+    }
+  });
+
+  describe("from a box to the next page", () => {
+    const main = (text: string, page: number, extra = {}) =>
+      unit(page, "P", text, extra);
+
+    it("[EXTRACT-048] a box unfinished at the page's end goes on in the first main-flow text of the next page", () => {
+      const out = assemble(
+        [
+          main("The bell rings at dusk.", 3),
+          unit(3, "P", START, box),
+          main("water and dust.", 4),
+          main("The bell rings at dawn.", 4),
+        ],
+        entry,
+        pageMap,
+      );
+      expect(out.map((b) => [b.id, b.text, b.pageEnd])).toEqual([
+        [
+          "fixture-manual/hazard-appendix/list-of-hazards@p2#rules-1",
+          "The bell rings at dusk.",
+          undefined,
+        ],
+        [
+          "fixture-manual/hazard-appendix/list-of-hazards/lamp-safety@p2#sidebar-1",
+          `${START} water and dust.`,
+          4,
+        ],
+        [
+          "fixture-manual/hazard-appendix/list-of-hazards@p2#rules-2",
+          "The bell rings at dawn.",
+          undefined,
+        ],
+      ]);
+    });
+
+    it("[EXTRACT-048] another box, a caption, a label and a pictured page at the head of the next page are skipped", () => {
+      const out = ends([
+        main("The bell rings at dusk.", 3),
+        unit(3, "Figure", "a filled sheet with many boxes"),
+        unit(3, "P", START, box),
+        unit(4, "P", "A note about the bell.", otherBox),
+        unit(4, "Caption", "A GLOW MOTH AT REST BY DAY"),
+        main("Glow Moth", 4),
+        unit(4, "Figure", "a filled sheet with many boxes"),
+        main("water and dust.", 4),
+      ]);
+      expect(out).toHaveLength(7);
+      expect(out[2]).toEqual(["sidebar", `${START} water and dust.`, 4]);
+    });
+
+    it("[EXTRACT-048] an unfinished main flow takes its own continuation, not the box", () => {
+      expect(
+        ends([
+          main("The bell rings when the watch takes the", 3),
+          unit(3, "P", START, box),
+          main("tower.", 4),
+        ]),
+      ).toEqual([
+        ["rules", "The bell rings when the watch takes the tower.", 4],
+        ["sidebar", START, undefined],
+      ]);
+    });
+
+    it("[EXTRACT-048] only the first main-flow text is joined to the box, even when it is unfinished too", () => {
+      expect(
+        ends([
+          main("The bell rings at dusk.", 3),
+          unit(3, "P", START, box),
+          main("water and dust and the", 4),
+          main("cellar.", 4),
+        ]),
+      ).toEqual([
+        ["rules", "The bell rings at dusk.", undefined],
+        ["sidebar", `${START} water and dust and the`, 4],
+        ["rules", "cellar.", undefined],
+      ]);
+    });
+
+    const bell = "The bell rings at dusk.";
+    const apart: [string, EntryUnit[]][] = [
+      [
+        "the main flow is unfinished under another heading",
+        [
+          main("The bell rings when the watch takes the", 3, {
+            entryPath: ["Hazard Appendix", "Bells"],
+          }),
+          unit(3, "P", START, box),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "the main flow ends with a heading, even one that ends a sentence",
+        [
+          main(bell, 3),
+          { ...section(), text: "WHO RINGS THE BELL?" },
+          unit(3, "P", START, box),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "the main flow ends with a table, even one that ends a sentence",
+        [
+          main(bell, 3),
+          unit(3, "Table", bell, { cells: [["a"]] }),
+          unit(3, "P", START, box),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "the box ends a sentence",
+        [
+          main(bell, 3),
+          unit(3, "P", `${START} room.`, box),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "the broken box text is not the last of the page's boxes",
+        [
+          main(bell, 3),
+          unit(3, "P", START, box),
+          unit(3, "P", "A note about the bell.", otherBox),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "a heading follows the broken text in the box",
+        [
+          main(bell, 3),
+          unit(3, "P", START, box),
+          unit(3, "H4", "OIL", {
+            heading: { level: 4, source: "struct" },
+            sidebar: box.sidebar,
+            entryPath: [...box.entryPath, "Oil"],
+          }),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "a heading opens the next page",
+        [
+          main(bell, 3),
+          unit(3, "P", START, box),
+          { ...section(), pdfPage: 4 },
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "the text is not the first main-flow text of the next page",
+        [
+          main(bell, 3),
+          unit(3, "P", "You carry the brass lamp through wind", box),
+          main("The bell rings at dawn.", 4),
+          main("water and dust.", 4),
+        ],
+      ],
+      [
+        "the text opens in a bold font",
+        [
+          main(bell, 3),
+          unit(3, "P", START, box),
+          main("water and dust.", 4, { font: "Body-Bold" }),
+        ],
+      ],
+      [
+        "the text is a list item",
+        [
+          main(bell, 3),
+          unit(3, "P", START, box),
+          unit(4, "LI", "water and dust."),
+        ],
+      ],
+      [
+        "the text is two pages on",
+        [main(bell, 3), unit(3, "P", START, box), main("water and dust.", 5)],
+      ],
+    ];
+    for (const [name, units] of apart) {
+      it(`[EXTRACT-048] nothing is joined to the box when ${name}`, () => {
+        expect(assemble(units, entry, pageMap)).toHaveLength(units.length);
+      });
+    }
+  });
 });
