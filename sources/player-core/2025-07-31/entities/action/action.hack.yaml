@@ -1,0 +1,31 @@
+id: action.hack
+name: Hack
+rarity: RARITY_COMMON
+automation: AUTOMATION_NONE
+provenance:
+  sourceId: player-core
+  page: 196
+  releaseDate: "2025-07-31"
+traits:
+  - name: exploration
+text:
+  - origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: |-
+      You try to access, control, or change an active secured system. In most cases, this attempt is made against a local computer system that you access directly or indirectly through use of a hacking toolkit. Attempt a Computers check to determine if you can access the targeted system. Computers with improved systems might require multiple successes to access.
+
+      Critical Success You access the system, or you achieve two successes toward accessing a system requiring more than one success. You leave no trace of your tampering.
+
+      Success You access the system, or you achieve one success toward accessing a system that requires more than one success.
+
+      Failure You fail to access the system or achieve any success toward accessing a system that requires more than one success. Some computerized systems might have security measures that activate on a failure.
+
+      Critical Failure You activate specially ingrained security protocols or completely lock yourself out of the system. Being locked out of a system prevents you from attempting another check to access it for the next hour.
+    page: 196
+action:
+  skillIds:
+    - skill.computers
+  trainedOnly: true
+  requirements:
+    origin: TEXT_ORIGIN_VERBATIM_ORC
+    markdown: You have a hacking toolkit.
+    page: 196
