@@ -29,11 +29,11 @@ text:
       you are in an environment with cardinal directions, you have a sense of
       those directions.
     page: 208
-  - origin: TEXT_ORIGIN_ORIGINAL
-    markdown: Sense Direction Tasks
-    page: 208
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
+      **Sense Direction Tasks**
+
+
       Untrained determine a cardinal direction
 
 

@@ -34,11 +34,11 @@ text:
 
       Critical Failure You demonstrate only incompetence.
     page: 204
-  - origin: TEXT_ORIGIN_ORIGINAL
-    markdown: Sample Perform Tasks
-    page: 204
   - origin: TEXT_ORIGIN_VERBATIM_ORC
     markdown: >-
+      **Sample Perform Tasks**
+
+
       Untrained casual audience
 
 
